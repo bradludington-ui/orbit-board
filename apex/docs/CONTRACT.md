@@ -2849,3 +2849,7 @@ numbers are not wrapping"* and *"Can I click and drag a requirement up or down i
 - **Nothing wraps:** every cell is one line; a figure, a heading and the strip are never cut; a name or its second line too
   long for its column ends in an ellipsis and is whole on hover. On a phone the table scrolls in its own box.
 - **Saved:** only the ranking, as before. Whether Rack & Stack is on is not saved.
+- **The PDFs follow it; the spend plan does not move:** a move in Rack & Stack is the order of the unfunded list at the end of
+  both PDFs (Discretionary: every line, ranked 1 to N, each service and total as Rack & Stack shows them; Discretionary and
+  Mandatory: the tracker's lines alone, in the same order). The spend plan pages, the Summary, the Overview and the PDFs'
+  spend plan pages are the same before and after any move. `rack-stack.test.mjs` holds both, and the figures by hand.

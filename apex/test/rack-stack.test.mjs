@@ -63,6 +63,16 @@ try {
   S.setSettings({ asOf: '2026-10' });
   S.setUfr(TRK, '2026-11-10T12:00:00.000Z'); S.setUfrMandatory(true);
   await settle(60);
+  // §68 what Rack & Stack must leave alone: the spend plan pages (the appropriation's page, the Summary and the Overview) and the
+  // PDFs' spend plan pages, read before any line is moved and again after
+  const pdfOf = mode => { const R = Wd.eval('ui_pubData(ui_model(), ' + J(mode) + ')'), d = R.D.docs.find(x => x.id === 'ap:om');
+    const txt = S.publishPages(d, Wd.eval('ui_pubCtx')(R.Mp, R.P)).pages.flatMap(pg => pg.ops.filter(o => o.t === 'text').map(o => o.s)).filter(z => !/^Printed |Printed \d|days ago/.test(z));
+    const at = txt.indexOf('Unfunded requirements');
+    return { body: txt.slice(0, at).map(z => z.replace(/\s*\|\s*Printed .*$/, '')), list: txt.slice(at) }; };
+  const planSnap = async () => { const out = {};
+    for (const v of ['om', 'summary', 'overview']) { await click(doc.querySelector('#uiNav [data-v="' + v + '"]')); out[v] = main().textContent.replace(/\s+/g, ' '); }
+    out.pdfDm = pdfOf('dm').body; out.pdfD = pdfOf('d').body; return out; };
+  const plan0 = await planSnap();
   await click(doc.querySelector('#uiNav [data-v="ufr"]'));
   const shell = doc.getElementById('uiShell');
   C.chk('the full list has the Rack & Stack button, not pressed, and the left menu is there', !!main().querySelector('#uiRsBtn') && main().querySelector('#uiRsBtn').getAttribute('aria-pressed') === 'false' && !shell.classList.contains('rsfold'));
@@ -142,6 +152,32 @@ try {
   await click(main().querySelector('#uiRsBtn'));
   C.eq('Mandatory switch off: the tracker’s lines and figures alone', J([main().querySelector('#uiRsStrip').textContent.match(/\$[\d,]+K/g), view().length]), J([['$10,300K', '$10,100K', '$0K', '$10,100K'], 4]));
   S.setUfrMandatory(true); await settle(60);
+  // the PDFs follow Rack & Stack: the Discretionary PDF's unfunded list is every line, in the order set there, ranked 1 to N,
+  // each service and the total as Rack & Stack shows them; the Discretionary and Mandatory PDF's is the tracker's lines alone,
+  // in the same order
+  const rowsOf = list => { const out = []; for (let i = 0; i < list.length; i++) if (list[i] === 'FY27' && /^\d+$/.test(list[i + 1])) out.push(list.slice(i + 1, i + 3).concat(list.slice(i + 5, i + 12))); return out; };
+  await click(doc.querySelector('#uiNav [data-v="ufr"]'));
+  if (!main().querySelector('#uiRsT')) await click(main().querySelector('#uiRsBtn'));
+  const rsNow = view().map(r => r[1]), rsAmt = rows().map(tr => cells(tr).slice(3, 9).concat([tr.querySelector('.utot').firstChild.textContent]).map(x => x === '-' ? '-' : x + ',000'));
+  const LD = rowsOf(pdfOf('d').list), LDM = rowsOf(pdfOf('dm').list);
+  C.eq('the Discretionary PDF’s unfunded list is in the Rack & Stack order, ranked 1 to N', J(LD.map(r => [r[0], r[1]])), J(rsNow.map((t, i) => [String(i + 1), t])));
+  C.eq('and each line’s services and total are what Rack & Stack shows', J(LD.map(r => r.slice(2))), J(rsAmt));
+  C.eq('the Discretionary and Mandatory PDF’s list is the tracker’s lines alone, in the same order',
+    J(LDM.map(r => r[1])), J(rsNow.filter(t => !['Kit', 'Option Year Spares'].includes(t))));
+  C.chk('the Discretionary PDF’s Total unfunded is the strip’s total, $17,400K', pdfOf('d').list.join('|').includes('Total unfunded|13,600,000|1,000,000|800,000|2,000,000|-|-|17,400,000'));
+  await click(main().querySelector('.rsbtn[aria-pressed=true]'));
+  // the spend plan pages did not move, and their figures are the pull's, worked out by hand from the rows above:
+  //   Approved 4,000 + 3,000 + 2,000 + 500 + 800 = $10.30M; AV 2,000 + 500 + 800 = $3.30M, PP 7.00M; Dec 7.00, Jan 2.00, Feb 0.50, Mar 0.80
+  //   PDF (both lanes): USAF 7,500,000, AFRC 800,000, STOVL 2,000,000, TOTAL Approved 10,300,000, Required 10,300,000 + the tracker's 10,100,000
+  //   PDF (Discretionary): Approved 3,000,000; Delta (17,400,000), every unfunded dollar
+  const plan1 = await planSnap();
+  for (const k of Object.keys(plan0)) C.eq('Rack & Stack moved nothing on ' + k, J(plan1[k]), J(plan0[k]));
+  C.chk('the O&M spend plan page: FY2027 Approved 10.30, AV 3.30, PP 7.00, the months 7.00 2.00 0.50 0.80, cumulative to 10.30',
+    /FY202710\.3010\.30†/.test(plan1.om) && /Air Vehicle \(AV\)3\.30/.test(plan1.om) && /Propulsion \(PP\)7\.00/.test(plan1.om) && /Monthly Totals10\.30---7\.002\.000\.500\.80-------10\.30/.test(plan1.om) && /Cumulative Totals10\.30---7\.009\.009\.5010\.30/.test(plan1.om), plan1.om.slice(0, 600));
+  C.chk('the Summary and the Overview say Approved $10.30M for O&M FY2027, the strip’s “in the spend plan”', /O&MFY202710\.30/.test(plan1.summary) && /TOTAL - Sustainment10\.30/.test(plan1.summary) && /Approved \(\$M\)10\.30/.test(plan1.overview));
+  const bd = plan1.pdfDm.join('|'), bD = plan1.pdfD.join('|');
+  C.chk('the PDF (both lanes): Approved by service and in total, Required = Approved + the tracker', bd.includes('USAF|$|16,600,000|$|7,500,000|-|$|7,500,000|$|(9,100,000)') && bd.includes('USAF AFRC|$|800,000|$|800,000') && bd.includes('USMC (F-35B)|$|2,000,000|$|2,000,000') && bd.includes('TOTAL|$|20,400,000|$|10,300,000|-|$|10,300,000|$|(10,100,000)') && bd.includes('Air Vehicle (AV)|FY2027|3.30') && bd.includes('Propulsion (PP)|FY2027|7.00'));
+  C.chk('the PDF (Discretionary): Approved $3,000,000, and every unfunded dollar in the Delta', bD.includes('TOTAL|$|20,400,000|$|3,000,000|-|$|3,000,000|$|(17,400,000)') && bD.includes('FY2027|3.00|3.00†'));
   // a view-only copy has no Rack & Stack
   const vo = loadTool({ html: S.viewOnlyHtml('2026-11-12T13:00:00.000Z') });
   for (let i = 0; i < 200 && !vo.window.document.getElementById('uiMain'); i++) await settle(5);
