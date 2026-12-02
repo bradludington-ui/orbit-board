@@ -1356,7 +1356,7 @@ function ui_ufrBody(M, V) {
   const U = ui.ufr, K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
   const tile = ui_tile;
   const req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
-  const lns = n => SP.fmtInt(n) + (n === 1 ? ' line' : ' lines'), mn = V.tiles.mand ? V.tiles.mand.n : 0;
+  const lns = n => SP.fmtInt(n) + (n === 1 ? ' line' : ' lines'), mn = V.lines.filter(l => l.mand).length;   // §67 the Mandatory lines of their own (a combined line is the tracker's)
   const bars = (id, head, items) => ui_bars(id, head, items, SP.fmtK, 'Nothing unfunded.');
   if (!V.n) return '<p class="none" id="uiUfrNone">No unfunded requirement matches. Clear filters shows the whole list.'
     + (V.tiles.mand.hidden ? ' The Filter’s Mandatory lane switch hides ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' Mandatory line.' : ' Mandatory lines.') : '') + '</p>';
@@ -1406,13 +1406,19 @@ function ui_ufrBody(M, V) {
       + '</th></tr>' + g.lines.map(l => {
     const open = U.open === l.id, alt = (zebra++ % 2) ? ' alt' : '';
     const rc = rankCell(l, gk, G.n), oi = ordOf(l, gk);
-    return '<tr class="' + (open ? 'cur' : alt.trim()) + (l.mand ? ' umand' : '') + (oi >= 0 ? ' mv' : '') + '" data-ufr="' + ui_e(l.id) + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>' + rc + '<th scope="row" class="lab"' + (oi >= 0 ? ' title="Drag to move it to another rank; Alt with an up or down arrow moves it too"' : '') + '><button type="button" class="tg" data-act="ufropen" data-k="' + ui_e(l.id)
-      + '" data-fkey="ufropen:' + ui_e(l.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + ui_e(l.title || '(no title)') + '</button>' + '</th><td class="uccar">' + (l.ccar ? ui_e(l.ccar) : '<span class="fsub">none</span>') + '</td>'
+    return '<tr class="' + (open ? 'cur' : alt.trim()) + (l.mand ? ' umand' : l.both ? ' uboth' : '') + (oi >= 0 ? ' mv' : '') + '" data-ufr="' + ui_e(l.id) + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>' + rc + '<th scope="row" class="lab"' + (oi >= 0 ? ' title="Drag to move it to another rank; Alt with an up or down arrow moves it too"' : '') + '><button type="button" class="tg" data-act="ufropen" data-k="' + ui_e(l.id)
+      + '" data-fkey="ufropen:' + ui_e(l.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + ui_e(l.title || '(no title)') + '</button>'
+      + (l.both ? '<span class="fsub ubn"><b>+ Mandatory</b> ' + (l.parts.length === 1 ? '“' + ui_e(l.parts[0].title || '(no title)') + '”' : SP.fmtInt(l.parts.length) + ' plan events') + '</span>'
+        : l.pend && l.pend.length ? '<span class="fsub ubn">Pair to confirm with ' + (l.mand ? 'the tracker line' : 'a Mandatory plan event') + ' (above)</span>' : '')
+      + '</th><td class="uccar">' + (l.ccar ? ui_e(l.ccar) : '<span class="fsub">none</span>') + '</td>'
       + '<td><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(l.pmoLabel) + '</td>'
-      + l.amt.map(ui_k).join('') + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtK(l.sum)) + '</td><td>' + ui_e(l.status) + '</td>' + mandCell(l, 'exec') + mandCell(l, 'sfcb')
+      + l.amt.map(ui_k).join('') + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtK(l.sum)) + (l.both ? '<span class="usplit">tracker ' + ui_e(SP.fmtK(l.sum - l.mandSum)) + ' · Mand ' + ui_e(SP.fmtK(l.mandSum)) + '</span>' : '') + '</td><td>' + ui_e(l.status) + (l.both ? ' <span class="ubtag">+ Mandatory</span>' : '') + '</td>' + mandCell(l, 'exec') + mandCell(l, 'sfcb')
       + (l.plan ? ui_k(l.plan.approved) : '<td class="n uonly">Unfunded only</td>') + '</tr>'
       // the words sit in a box held to the list's visible width on a phone (review I31), so the sentence wraps on screen
-      + (open ? '<tr class="cur udetail"><td></td><td colspan="' + (cols - 1) + '"><div class="udet">' + (l.mand
+      + (open ? '<tr class="cur udetail"><td></td><td colspan="' + (cols - 1) + '"><div class="udet">'
+        + (l.both ? '<p class="ubdet"><strong>One line for the tracker’s shortfall and Mandatory funding not received:</strong> the tracker’s ' + ui_e(K(l.sum - l.mandSum)) + ' beyond Mandatory, plus '
+          + l.parts.map(p => '“' + ui_e(p.title || '(no title)') + '” ' + ui_e(K(p.total))).join(', ') + ' on Mandatory budgets in the CCaR pull. The Filter’s Mandatory lane switch off leaves the tracker’s part alone.</p>' : '')
+        + (l.mand
         ? '<strong>A Mandatory plan event in the CCaR pull</strong>' + (l.record ? ', of ' + ui_e(l.record) : '') + ': ' + ui_e(K(l.sum)) + ' on Mandatory budgets in ' + ui_e(g.apLabel) + ' FY' + g.fy
           + (l.plan && l.plan.obligated ? ', ' + ui_e(K(l.plan.obligated)) + ' of it marked awarded' : '') + '. It is listed here as unfunded because Mandatory funding has not been received. The spend plan pages and the PDFs still count it as Approved.'
         : l.plan
@@ -1440,7 +1446,7 @@ function ui_ufrBody(M, V) {
     + tile('sfcb', 'SFCB approved', ui_e(K(V.tiles.sfcb.sum)), req(V.tiles.sfcb.n), V.tiles.sfcb.sum)
     + tile('only', 'Not in the spend plan', SP.fmtInt(V.tiles.only), 'unfunded only: no plan event yet', V.tiles.only)
     + (V.mand && V.mand.on ? (V.tiles.mand.hidden && !V.tiles.mand.n ? tile('mand', 'Mandatory, not received', 'Hidden', 'by the Filter’s Mandatory lane switch: ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' plan event' : ' plan events'))
-      : tile('mand', 'Mandatory, not received', ui_e(K(V.tiles.mand.sum)), SP.fmtInt(V.tiles.mand.n) + (V.tiles.mand.n === 1 ? ' plan event' : ' plan events') + ' from the CCaR pull', V.tiles.mand.sum)) : '')
+      : tile('mand', 'Mandatory, not received', ui_e(K(V.tiles.mand.sum)), SP.fmtInt(V.tiles.mand.n) + (V.tiles.mand.n === 1 ? ' plan event' : ' plan events') + ' from the CCaR pull' + (V.tiles.mand.combined ? ', ' + SP.fmtInt(V.tiles.mand.combined) + ' combined with the tracker' : ''), V.tiles.mand.sum)) : '')
     + '</div><div class="pmotwo">' + bars('pmo', 'Unfunded by PMO ($K)', V.byPmo) + bars('svc', 'Unfunded by service ($K)', V.bySvc) + '</div>'
     + chk + ui_listHead('ufr', 'Every unfunded requirement, by rank', V.n)
     + (edit ? '<p class="cardnote" id="uiUfrRankHow">Drag a line by its title, or type a rank, to put a list in your own order, 1 to N within its appropriation and fiscal year. Your order is used in place of the tracker’s, here, on the PDFs and in a view-only copy, '
@@ -1456,9 +1462,25 @@ function ui_ufrBody(M, V) {
     + 'A rank is the line’s place in its whole appropriation and fiscal year, across every PMO, so a PMO picked shows gaps in the numbers. '
     + 'Approved in plan is the CCaR amount in that record’s plan events' + (V.skipped ? '; ' + SP.fmtInt(V.skipped) + ' line' + (V.skipped === 1 ? ' is' : 's are') + ' not shown, of a year APEX shows no figures for' : '') + '.</p>';
 }
+// §67 the tracker lines a Mandatory plan event was combined into, the pairs waiting for the keeper's answer (Combine or Keep
+// separate), and the pairs the keeper kept apart (Combine instead). Each answer is the keeper's, kept by the pair.
+function ui_ufrPairsHtml(m, edit) {
+  const cb = m.combined || [], pd = m.pairs || [], ap = m.apart || [];
+  if (!cb.length && !pd.length && !ap.length) return '';
+  const can = edit && !ui_vo() && ui_fn('setUfrPair');
+  ui.reg.ufrPair = [];
+  const where = x => SP.APS.some(a => a.id === x.ap) ? (SP.APS.find(a => a.id === x.ap).label + ' FY' + x.fy) : x.ap + ' FY' + x.fy;
+  const btn = (x, v, label, cls) => { if (!can) return ''; const i = ui.reg.ufrPair.length; ui.reg.ufrPair.push({ key: x.key, v, x });
+    return '<button type="button" class="' + cls + '" data-act="ufrpair" data-i="' + i + '" data-fkey="ufrpair:' + ui_e(x.key) + ':' + v + '">' + label + '</button>'; };
+  const pair = (x, btns) => '<li class="upair"><span class="upt"><b>' + ui_e(x.ccar) + '</b> (' + ui_e(where(x)) + '): tracker “' + ui_e(x.trk) + '” and Mandatory “' + ui_e(x.mand) + '”</span>' + btns + '</li>';
+  return (cb.length ? '<h4 class="sub">Combined with the tracker (' + cb.length + ')</h4><p class="cardnote" id="uiUfrComb">' + cb.map(x => ui_e(x.title || '(no title)') + ' (' + ui_e(x.ccar) + (x.n > 1 ? ', ' + x.n + ' plan events' : '') + ')').join(' · ') + '. Each is one line below.</p>' : '')
+    + (pd.length ? '<h4 class="sub">Pairs to confirm (' + pd.length + ')</h4><p class="cardnote">Same CCaR record, and the titles do not match word for word. Until you answer, both are listed as they are.</p><ul class="speclist upairs" id="uiUfrPairs">'
+      + pd.map(x => pair(x, btn(x, 'y', 'Combine', 'upy') + btn(x, 'n', 'Keep separate', 'upn'))).join('') + '</ul>' : '')
+    + (ap.length ? '<h4 class="sub">Kept separate by you (' + ap.length + ')</h4><ul class="speclist upairs" id="uiUfrApart">' + ap.map(x => pair(x, btn(x, '', 'Combine instead', 'upn'))).join('') + '</ul>' : '');
+}
 // §45 the Mandatory switch. The keeper turns it on or off; a view-only copy made with it on says so and cannot change it.
 function ui_ufrMandCard(V, vo) {
-  const m = V.mand || { on: false, avail: 0, availCents: 0, overlap: [] };
+  const m = V.mand || { on: false, avail: 0, availCents: 0, overlap: [], combined: [], pairs: [], apart: [] };
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K', ev = n => SP.fmtInt(n) + (n === 1 ? ' plan event' : ' plan events');
   if (vo) return m.on ? '<section class="card umandcard" id="uiUfrMand"><p class="umandsay"><strong>Mandatory funding not received.</strong> The ' + ev(m.n) + ' on Mandatory budgets in the whole CCaR pull (' + ui_e(K(m.cents))
     + ') are listed below as unfunded, each marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the Filter and the pickers show. The spend plan pages still count that money as Approved.</p></section>' : '';
@@ -1466,7 +1488,7 @@ function ui_ufrMandCard(V, vo) {
   return '<section class="card umandcard" id="uiUfrMand"><label class="chk umandsw"><input type="checkbox" data-act="ufrmand" data-fkey="ufrmand"' + (m.on ? ' checked' : '') + '> Mandatory funding not received: list Mandatory plan events as unfunded</label>'
     + '<p class="cardnote">' + (m.on ? 'On: the ' : 'Off: the list is the UFR tracker alone. On, the ') + ev(m.avail) + ' on Mandatory budgets in the ' + (m.on ? 'whole ' : '') + 'CCaR pull (' + ui_e(K(m.availCents)) + ') '
     + (m.on ? 'are' : 'would be') + ' listed below as unfunded, one line a plan event, marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status' + (m.on ? '; the Mandatory, not received tile counts those the Filter and the pickers show' : '') + '. This affects the Unfunded page only: the spend plan pages and the PDFs still count Mandatory as Approved. A view-only copy made with this on shows them too.</p>'
-    + (m.on && m.overlap.length ? '<h4 class="sub">To check (' + m.overlap.length + ')</h4><ul class="speclist" id="uiUfrMandChk">' + m.overlap.map(f => '<li>' + ui_e(f) + '</li>').join('') + '</ul>' : '') + '</section>';
+    + (m.on ? ui_ufrPairsHtml(m, true) : '') + '</section>';
 }
 function ui_vUfr(M) {
   const V = ui_ufrData(M), U = ui.ufr, vo = ui_vo();
@@ -1710,13 +1732,13 @@ function ui_pubState() {
   // §45 with the Mandatory switch on, the Unfunded page lists the pull's Mandatory plan events too. The PDFs and Settings
   // read the tracker's lists alone (ufr); the Unfunded page reads both (ufrAll), ranked as one list
   const on = st.ufrMand === true;
-  let mand = { on, n: 0, cents: 0, overlap: [], avail: 0, availCents: 0 }, lists = raw;
+  let mand = { on, n: 0, cents: 0, overlap: [], combined: [], pairs: [], apart: [], avail: 0, availCents: 0 }, lists = raw;
   if (ui_fn('ufrWithMandatory')) {
     let Mf = null;
     try { const M = ui_model(); Mf = M ? ui_pubModel(M) : null; } catch (e) { Mf = null; }
     if (Mf) {
-      const W = SP.ufrWithMandatory(raw, Mf, st.ufrMandSet);
-      mand = { on, n: on ? W.n : 0, cents: on ? W.cents : 0, overlap: on ? W.overlap : [], avail: W.n, availCents: W.cents };
+      const W = SP.ufrWithMandatory(raw, Mf, st.ufrMandSet, st.ufrPairs);
+      mand = { on, n: on ? W.n : 0, cents: on ? W.cents : 0, overlap: [], combined: on ? W.combined || [] : [], pairs: on ? W.pairs || [] : [], apart: on ? W.apart || [] : [], avail: W.n, availCents: W.cents };
       if (on) lists = W.ufr;
     }
   }
@@ -1743,7 +1765,7 @@ function ui_pubData(M, mode) {
   const P = ui_pubState(), Mfull = ui_pubModel(M);
   if (mode !== 'd') return { Mp: Mfull, P, mode: 'dm', D: SP.publishData(Mfull, P.ufr, P.pub, { fys: ui.pub.fys, settings: ui_settings() }) };
   const st = ui_state() || {}, raw = st.ufr && typeof st.ufr === 'object' ? st.ufr : {};
-  const W = ui_fn('ufrWithMandatory') ? SP.ufrWithMandatory(raw, Mfull, st.ufrMandSet).ufr : raw;
+  const W = ui_fn('ufrWithMandatory') ? SP.ufrWithMandatory(raw, Mfull, st.ufrMandSet, st.ufrPairs).ufr : raw;
   const lists = ui_fn('ufrRanked') ? SP.ufrRanked(W, st.ufrRank).ufr : W, Mp = ui_pubModelDisc();
   return { Mp, P, mode: 'd', D: SP.publishData(Mp, lists, P.pub, { fys: ui.pub.fys, settings: ui_settings() }) };
 }
@@ -3318,7 +3340,7 @@ function ui_render() {
   const ae = document.activeElement;
   const fk = ae && ae.getAttribute ? ae.getAttribute('data-fkey') : null;
   const inMain = !!(ae && ui.els.main.contains(ae));
-  ui.reg = { nodes: new Map(), scopes: [], ord: [], blocks: [], pblocks: [], ufr: [], ufrMand: [], pmos: [], naPmos: [], naPmoLabels: [], auth: [], special: [], budgets: [], diff: [] };
+  ui.reg = { nodes: new Map(), scopes: [], ord: [], blocks: [], pblocks: [], ufr: [], ufrMand: [], ufrPair: [], pmos: [], naPmos: [], naPmoLabels: [], auth: [], special: [], budgets: [], diff: [] };
   const has = ui_hasData();
   // a view-only copy has no way to a view its menu does not hold; were one asked for anyhow, it is the Summary
   if (ui_vo() && ui.view !== 'help' && !ui_nav().some(g => g.items.some(([id]) => id === ui.view))) ui.view = UI_HOME;
@@ -3782,6 +3804,12 @@ function ui_onClick(ev) {
       const gk = t.getAttribute('data-g');
       if (ui_fn('setUfrRank') && SP.setUfrRank(gk, null)) ui_say('That list is back in the tracker’s ranks; your ranking of it was taken off.', 'ok');
       ui_render(); break;
+    }
+    case 'ufrpair': {
+      const e = ui.reg.ufrPair && ui.reg.ufrPair[Number(t.getAttribute('data-i'))];
+      if (e && ui_fn('setUfrPair') && SP.setUfrPair(e.key, e.v === '' ? 'y' : e.v))
+        ui_say((e.v === 'n' ? 'Kept separate: ' : 'Combined into one line: ') + 'tracker “' + e.x.trk + '” and Mandatory “' + e.x.mand + '” (CCaR ' + e.x.ccar + '). Save to keep it in this page’s file.', 'ok');
+      ui_render(); return;
     }
     case 'ufrforget': {
       const st = ui_state() || {}, X = SP.ufrRanked(ui_pubState().lists, st.ufrRank);

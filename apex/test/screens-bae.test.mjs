@@ -260,11 +260,14 @@ try {
   await block('bae-all', async () => {
     const T = await boot();
     await T.pick([file('pull-all.xlsx'), file('bae.xlsx')]);
+    // the import's own message, read before Data through is set: setting it replaces the message whenever the import's default
+    // (the month before the day the test runs) is not Oct-2026 already
+    const impMsg = T.msg();
     await T.asOf('2026-10');
     // §14.7 the rows COUNTED, as the BAE Report sheet's Counted column says Yes, never the rows read and the whole report's money (review I4-6)
     const yes = X.bae.counted.filter(x => x[1] === 'Yes').length;
-    C.chk('import: the message names the report and the rows it counts', T.msg().includes('Imported the BAE report “bae.xlsx” › “Sheet1”, which has no date in its file name: 119 rows, '
-      + yes + ' of them counted (sustainment budgets of FY2025 or later); not counted: ') && yes > 0 && yes < 119 && !/Approved \$/.test(T.msg()), T.msg());
+    C.chk('import: the message names the report and the rows it counts', impMsg.includes('Imported the BAE report “bae.xlsx” › “Sheet1”, which has no date in its file name: 119 rows, '
+      + yes + ' of them counted (sustainment budgets of FY2025 or later); not counted: ') && yes > 0 && yes < 119 && !/Approved \$/.test(impMsg), impMsg);
     const at = T.SP.state.bae.current.importedAt;
     const top = flat(T.doc.getElementById('uiPulls').textContent);
     C.chk('top bar: names the report, the day it came in, and that its name has no date', top.endsWith('· BAE report “bae.xlsx” imported ' + day(at) + ' (no date in its file name)'), top);
