@@ -131,6 +131,21 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
 - **Check:** the same board with and without a carried pull holding the base year prints the same column; the mutation puts
   the pull's test back.
 
+#### 173. The Allocate sheet's column lines (Brad, 2 Dec 2026: "A with the totals heading from B")
+- **What he sees:** on Allocate's every-requirement sheet (FY28 Full Fund, mandatory off) the lines that tell one column from the
+  next are missing in places. Photographed on his board, v2.24.
+- **Why:** the divider between services is drawn only on each service's Req cells (`.allocview .avs td.q, th.q` and `th.sv`),
+  so a service's Disc column runs straight into the next service. The five pinned rows (Requirement, Budget authority,
+  Allocated, Left in the lane, Still unfunded) have no column lines at all. Nothing separates the last service from the
+  all-services totals, whose heading cell is blank. A service that asks nothing shows `·` under Req and nothing under Disc.
+- **What (mockup "A + B's totals", chosen):** a thin line down every column, header and pinned rows included; a navy rule
+  between services and a heavier one before the totals; every other requirement row lightly shaded. From B: the totals block
+  sits on grey under its own heading, *All services*, and stays grey on the shaded rows. A service that asks nothing shows a
+  dash in both cells. Presentation only: no figure, box or control moves (`npm run controls` unchanged).
+- **Check:** Chromium, every theme and density: each service's first column and the totals' first column carry the rule in the
+  header, pinned and body rows; `npm run standards` stays clean; Present still fits 1920 without sideways scroll
+  (`tools/alloc-view.mjs` B); a photograph of the sheet before and after.
+
 #### 149. The Requirements page and the RECORD panel: the review of 21 Nov 2026 (Brad, 21 Nov 2026: "Go with recommendations")
 - **149.18–149.53 were built in v2.22** (folded into item 155 on Brad's go of 25 Nov); see Shipped › v2.22.
 - **Asked:** Brad, 21 Nov 2026: *"review the front landing page where my requirements are listed to include the pop up window after clicking a requirement ... for redundant clicks and information ... simplicity but usefulness."*
