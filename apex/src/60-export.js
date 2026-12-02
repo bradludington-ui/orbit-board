@@ -1252,7 +1252,7 @@ SP.listOfUfr = function listOfUfr(V) {
     rows.push({ k: 'group', c: [g.apLabel + ' FY' + g.fy] });
     for (const l of g.lines) {
       const rk = /^\s*\d+\s*$/.test(String(l.rank)) ? Number(l.rank) : l.rank;
-      rows.push({ k: 'line', c: [rk, (l.title || '(no title)'), l.ccar || '', l.pmoLabel].concat(l.amt, [l.sum, l.status, l.exec, l.sfcb, l.plan ? l.plan.approved : 'Unfunded only']) });
+      rows.push({ k: 'line', c: [rk, (l.title || '(no title)'), l.ccar || '', l.pmoLabel].concat(l.amt, [l.sum, l.statusOut || l.status, l.exec, l.sfcb, l.plan ? l.plan.approved : 'Unfunded only']) });
     }
     rows.push({ k: 'sub', c: ['', 'Subtotal, ' + g.apLabel + ' FY' + g.fy + (g.lines.length < nAll ? ' (the lines shown)' : ''), '', ''].concat(V.svc.map((_, k) => g.lines.reduce((n, l) => n + l.amt[k], 0)),
       [g.lines.reduce((n, l) => n + l.sum, 0)], pad(4)) });

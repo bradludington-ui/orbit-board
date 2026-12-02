@@ -2800,3 +2800,27 @@ bottom:
 - **Open <appropriation> spend plan.**
 
 Nothing on the card is a new figure: every amount is the requirement's or its plan events', as before.
+
+## 67. One unfunded line for a requirement on the tracker with Mandatory not received (Brad, 2 Dec 2026)
+
+Brad: *"In some cases, mandatory funding is allocated to a requirement, but this still short funding and is on my UFR list.
+Can we consolidate into one UFR line? How do we handle a slight change in the Plan Event/Requirement Title name?"*, then
+*"the tracker shows the shortfall beyond Mandatory"* (so the two are added) and *"Build as shown"* on the mock-up.
+`SP.ufrWithMandatory(ufr, Mfull, set, pairs)`:
+
+- **Pairing**, within an appropriation, fiscal year and CCaR record (a line with no record is never paired): the keeper's
+  answer for the pair first (`SP.setUfrPair(key, 'y' | 'n' | '')`, kept in `ufrPairs` by `SP.ufrPairKey`); else one tracker
+  line and one Mandatory plan event on the record are combined whatever the titles; else a plan event whose title has a
+  tracker line's words (`SP.ufrTitleWords`: case, spacing, punctuation and order aside) is combined; else it is a **pair to
+  confirm** with the tracker line nearest it, and both lines stay as they are. A record on the tracker with a Mandatory plan
+  event is never left silently counted twice: the old "check it is not counted twice" list is gone (`overlap` is empty).
+- **A combined line** is the tracker's line (its title, rank, status, Exec ready?, SFCB action, so the keeper's ranking stays
+  on it) with each service the sum: `both`, `trk` (its own figures), `parts`, `mandCents`, `mandTotal`, `absorbed` (the plan
+  events' rank keys: a ranking made before does not report them as gone).
+- **On the page**: a blue bar; the plan event under the title; "tracker X · Mand Y" under the total; "+ Mandatory" beside the
+  status; the card lists what was combined, the pairs to confirm (Combine, Keep separate) and the ones kept apart (Combine
+  instead). With the Filter's Mandatory lane off a combined line is the tracker's alone; the Mandatory tile counts every plan
+  event, combined ones too. Show Mandatory lists a combined line, Show UFR tracker lists it.
+- **The Discretionary PDF and the list's workbook** show the same combined line; its status reads "… + Mandatory". The money
+  on the unfunded list is the same combined or kept apart.
+

@@ -353,6 +353,7 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
     const a = atom(l.ap, l.fy, pk, ccarKey, SP.normKey(l.mand ? (l.record || l.title) : l.title));
     for (let i = 0; i <= PB_NSVC; i++) a.ufr[i] += l.cents[i] || 0;
     if (!a.ufrTitle) { a.ufrTitle = l.mand ? (l.record || l.title) : l.title; a.ufrCcar = l.ccar; }
+    for (const p of l.both && Array.isArray(l.parts) ? l.parts : []) { const ek = 'mand\u0001' + SP.normKey(p.title); let e = a.pes.get(ek); if (!e) a.pes.set(ek, (e = { sp: new Map(), first: '' })); pb_tally(e.sp, pb_txt(p.title)); }
     if (l.mand) { const ek = 'mand\u0001' + SP.normKey(l.title); let e = a.pes.get(ek); if (!e) a.pes.set(ek, (e = { sp: new Map(), first: '' })); pb_tally(e.sp, pb_txt(l.title)); }
     const line = Object.assign({}, l, { pmoKey: pk, pmoLabel: pmoLabel.get(pk) });
     a.ufrLines.push(line); ufrKept.push(line);
@@ -874,7 +875,7 @@ SP.publishPages = function publishPages(doc, ctx) {
         into(nd('TD', nd('TR', utab), { ColSpan: 15 }), () => T(ux[0] + 4, y + 7.8, k, { size: 7, bold: true })); y += 11;
       }
       const tl = SP.pdfWrap(l.title || '(no title)', 6.3, false, ux[3] - ux[2] - 6, 3);
-      const sl = SP.pdfWrap(l.status, 6, false, ux[13] - ux[12] - 4, 3), al = SP.pdfWrap(l.sfcb, 6, false, ux[15] - ux[14] - 4, 3);
+      const sl = SP.pdfWrap(l.both ? (l.status ? l.status + ' + Mandatory' : 'Mandatory') : l.status, 6, false, ux[13] - ux[12] - 4, 3), al = SP.pdfWrap(l.sfcb, 6, false, ux[15] - ux[14] - 4, 3);
       const pl = SP.pdfWrap(doc.kind === 'ap' ? l.pmoLabel : pb_apLabel(l.ap), 6, false, ux[4] - ux[3] - 4, 3);
       const h = Math.max(10, Math.max(tl.length, sl.length, al.length, pl.length) * 7.2 + 3.5);
       if (y + h > PB.bodyEnd) { uTop(true); Rc(ux[0], y, ux[15] - ux[0], 11, { fill: PB.band, stroke: PB.rule, lw: 0.4 }); T(ux[0] + 4, y + 7.8, k + ' (continued)', { size: 7, bold: true }); y += 11; }
@@ -894,6 +895,8 @@ SP.publishPages = function publishPages(doc, ctx) {
     }
     closePart();
     sumRow('Total unfunded', U, true);
+    // §67 a tracker line a Mandatory plan event was added into says so, and how much of it is Mandatory
+    if (U.some(l => l.both)) { y += 4; if (y + 30 > PB.bodyEnd) uTop(true); cur = nd('P'); for (const s0 of SP.pdfWrap('Lines whose Funding Status ends + Mandatory are a UFR tracker line with the Mandatory plan events of the same requirement added in: the tracker gives the shortfall beyond Mandatory, so the line is the two together, each service its own sum.', 6.5, false, PB.R - PB.L)) { if (y + 8 > PB.bodyEnd) uTop(true); T(PB.L, y + 7, s0, { size: 6.5, color: PB.mut }); y += 8; } cur = null; }
     if (U.some(l => l.mand)) { y += 4; if (y + 30 > PB.bodyEnd) uTop(true); cur = nd('P'); for (const s0 of SP.pdfWrap('Lines whose Funding Status is Mandatory are Mandatory plan events from the CCaR pull, listed as unfunded because Mandatory funding has not been received. ' + (C.mandOff ? 'The spend plan pages above are the Discretionary money alone, and each of these lines is in its CCaR record’s Required and Delta there.' : 'The spend plan pages above still count them as Approved, and they are not in any Required.'), 6.5, false, PB.R - PB.L)) { T(PB.L, y + 7, s0, { size: 6.5, color: PB.mut }); y += 8; } cur = null; }
     if (U.some(l => l.cents[PB_NSVC])) { y += 4; cur = nd('P'); T(PB.L, y + 7, 'A Total larger than its services holds an amount the tracker gave under no service.', { size: 6.5, color: PB.mut }); }
   }
@@ -1055,30 +1058,97 @@ SP.ufrMandatory = function ufrMandatory(Mfull) {
 // §49 a Mandatory line's Exec ready? and SFCB action are the keeper's (the CCaR pull has neither): kept by the line's
 // appropriation, fiscal year, CCaR record and plan event title, as a ranking keeps a line, so a new pull keeps them
 SP.ufrMandKey = function ufrMandKey(l) { return l.ap + '|' + l.fy + '|' + SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title); };
-SP.ufrWithMandatory = function ufrWithMandatory(ufr, Mfull, set) {
-  const S = set && typeof set === 'object' ? set : {};
-  const out = {}, lines = SP.ufrMandatory(Mfull).map(l => { const k = SP.ufrMandKey(l), v = Object.prototype.hasOwnProperty.call(S, k) && S[k] && typeof S[k] === 'object' ? S[k] : null;
-    return v ? Object.assign({}, l, { exec: typeof v.exec === 'string' ? v.exec : '', sfcb: typeof v.sfcb === 'string' ? v.sfcb : '' }) : l; }), overlap = [];
-  const src = ufr && typeof ufr === 'object' ? ufr : {};
-  for (const k of Object.keys(src)) out[k] = src[k];
-  const onTracker = new Set();
-  for (const k of Object.keys(src)) for (const l of (src[k] && Array.isArray(src[k].lines) ? src[k].lines : [])) if (SP.normKey(l.ccar) !== '') onTracker.add(l.ap + '|' + l.fy + '|' + SP.normKey(l.ccar));
-  const said = new Set(), last = new Map();
+// §67 ONE LINE FOR A REQUIREMENT ON THE TRACKER WITH MANDATORY FUNDING NOT RECEIVED. Brad, 2 Dec 2026: "In some cases,
+// mandatory funding is allocated to a requirement, but this still short funding and is on my UFR list. Can we consolidate into
+// one UFR line? How do we handle a slight change in the Plan Event/Requirement Title name?" and "the tracker shows the
+// shortfall beyond Mandatory": so a Mandatory plan event and the tracker's line for the same requirement are ADDED into the
+// tracker's line (the tracker's title, rank, status, Exec ready? and SFCB action), each service its own sum.
+// Which pairs: within an appropriation, fiscal year and CCaR record (a line with no record is never paired),
+//   - the keeper's own answer for the pair first (SP.setUfrPair: 'y' combine, 'n' keep apart), kept by the pair's key;
+//   - else, one tracker line and one Mandatory plan event on the record: combined, whatever the titles;
+//   - else, a Mandatory plan event whose title is one tracker line's, read word by word (SP.ufrTitleWords: case, spacing,
+//     punctuation and word order aside): combined;
+//   - else the Mandatory plan event is a pair to confirm with the tracker line whose title is nearest it, and both lines stay
+//     as they are until the keeper answers. A record on the tracker with a Mandatory plan event is never left silently
+//     counted twice: each such plan event is combined, waiting for an answer, or kept apart by the keeper.
+//   SP.ufrWithMandatory(ufr, Mfull, set, pairs) -> { ufr, n, cents, combined: [{ap, fy, ccar, title, n}], pairs: [{key, ap,
+//     fy, ccar, trk, mand}], apart: [same], overlap: [] }   n and cents are every Mandatory plan event's, combined or not.
+//     A combined line: the tracker's line with cents and total the sums, both: true, trk: {cents, total} (its own figures),
+//     mand: false, parts: [{title, record, cents, total, obligated, key}] (the plan events it took in), mandCents, mandTotal,
+//     mandObligated, absorbed: [rank keys of the plan events, so a ranking made before keeps quiet about them].
+SP.ufrTitleWords = function ufrTitleWords(t) { return String(t ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).sort().join(' '); };
+SP.ufrPairKey = function ufrPairKey(ap, fy, ccar, mandTitle, trkTitle) { return ap + '|' + fy + '|' + SP.normKey(ccar) + '\u0001' + SP.normKey(mandTitle) + '\u0002' + SP.normKey(trkTitle); };
+function pb_words(a, b) {
+  const A = new Set(SP.ufrTitleWords(a).split(' ').filter(Boolean)), B = new Set(SP.ufrTitleWords(b).split(' ').filter(Boolean));
+  if (!A.size || !B.size) return 0;
+  let n = 0; for (const w of A) if (B.has(w)) n++;
+  return 2 * n / (A.size + B.size);
+}
+SP.ufrWithMandatory = function ufrWithMandatory(ufr, Mfull, set, pairs) {
+  const S = set && typeof set === 'object' ? set : {}, P = pairs && typeof pairs === 'object' ? pairs : {};
+  const ans = k => Object.prototype.hasOwnProperty.call(P, k) ? P[k] : '';
+  const lines = SP.ufrMandatory(Mfull).map(l => { const k = SP.ufrMandKey(l), v = Object.prototype.hasOwnProperty.call(S, k) && S[k] && typeof S[k] === 'object' ? S[k] : null;
+    return v ? Object.assign({}, l, { exec: typeof v.exec === 'string' ? v.exec : '', sfcb: typeof v.sfcb === 'string' ? v.sfcb : '' }) : l; });
+  const out = {}, src = ufr && typeof ufr === 'object' ? ufr : {};
+  // the tracker's lines, copied, by appropriation, fiscal year and CCaR record
+  const trk = new Map();
+  for (const k of Object.keys(src)) {
+    const f = src[k];
+    if (!f || !Array.isArray(f.lines)) { out[k] = f; continue; }
+    const ls = f.lines.map(l => Object.assign({}, l));
+    out[k] = Object.assign({}, f, { lines: ls });
+    for (const l of ls) { const ck = SP.normKey(l.ccar); if (ck === '') continue; const g = l.ap + '|' + l.fy + '|' + ck; if (!trk.has(g)) trk.set(g, []); trk.get(g).push(l); }
+  }
+  const mandOf = new Map();
+  for (const m of lines) { const ck = SP.normKey(m.ccar); if (ck === '') continue; const g = m.ap + '|' + m.fy + '|' + ck; if (!mandOf.has(g)) mandOf.set(g, []); mandOf.get(g).push(m); }
+  const combined = new Map(), pend = [], apart = [], taken = new Set();
+  const join = (t, m) => {
+    if (!t.both) { t.trk = { cents: t.cents.slice(), total: t.total }; t.both = true; t.parts = []; t.absorbed = []; t.mandCents = pb_zeros(); t.mandTotal = 0; t.mandObligated = 0; }
+    t.cents = t.cents.map((c, i) => c + (m.cents[i] || 0)); t.total += m.total;
+    for (let i = 0; i <= PB_NSVC; i++) t.mandCents[i] += m.cents[i] || 0;
+    t.mandTotal += m.total; t.mandObligated += m.obligated || 0;
+    t.parts.push({ title: m.title, record: m.record, cents: m.cents, total: m.total, obligated: m.obligated || 0, key: SP.ufrMandKey(m) });
+    t.absorbed.push(SP.normKey(m.ccar) + '\u0001' + SP.normKey(m.title));
+    const ck = t.ap + '|' + t.fy + '|' + SP.normKey(t.ccar) + '\u0001' + t.row;
+    if (!combined.has(ck)) combined.set(ck, { ap: t.ap, fy: t.fy, ccar: t.ccar, title: t.title, n: 0 });
+    combined.get(ck).n++;
+    taken.add(m);
+  };
+  for (const [g, Ms] of mandOf) {
+    const T = trk.get(g);
+    if (!T) continue;
+    for (const m of Ms) {
+      const key = t => SP.ufrPairKey(m.ap, m.fy, m.ccar, m.title, t.title);
+      const yes = T.find(t => ans(key(t)) === 'y');
+      if (yes) { join(yes, m); continue; }
+      // each pair the keeper kept apart is said (so it can be combined instead); the plan event is then offered with a line left
+      for (const t of T) if (ans(key(t)) === 'n') apart.push({ key: key(t), ap: m.ap, fy: m.fy, ccar: m.ccar, trk: t.title, mand: m.title });
+      const open = T.filter(t => ans(key(t)) !== 'n');
+      if (!open.length) continue;
+      if (T.length === 1 && Ms.length === 1) { join(T[0], m); continue; }
+      const same = open.filter(t => SP.ufrTitleWords(t.title) === SP.ufrTitleWords(m.title));
+      if (same.length === 1) { join(same[0], m); continue; }
+      const best = open.slice().sort((a, b) => pb_words(m.title, b.title) - pb_words(m.title, a.title))[0];
+      pend.push({ key: key(best), ap: m.ap, fy: m.fy, ccar: m.ccar, trk: best.title, mand: m.title });
+      best.pend = (best.pend || []).concat([m.title]); m.pend = [best.title];
+    }
+  }
+  // each Mandatory plan event not taken in: a line of its own after the tracker's lines of its appropriation and year
+  const last = new Map();
   for (const k of Object.keys(src)) for (const l of (src[k] && Array.isArray(src[k].lines) ? src[k].lines : [])) {
     const gk = l.ap + '|' + l.fy, n = Number(l.rank);
     last.set(gk, Math.max((last.get(gk) || 0) + 1, isFinite(n) && l.rank !== '' ? n : 0));
   }
   for (const l0 of lines) {
+    if (taken.has(l0)) continue;
     const gk = l0.ap + '|' + l0.fy, at = (last.get(gk) || 0) + 1;
     last.set(gk, at);
     const l = Object.assign({}, l0, { rank: String(at) });
     const k = String(l.fy);
     const f = out[k] && Array.isArray(out[k].lines) ? out[k] : { fy: l.fy, name: '', importedAt: '', lines: [], notes: [], mandOnly: true };
     out[k] = Object.assign({}, f, { lines: f.lines.concat([l]) });
-    const ok = l.ap + '|' + l.fy + '|' + SP.normKey(l.ccar);
-    if (onTracker.has(ok) && !said.has(ok)) { said.add(ok); overlap.push(pb_apLabel(l.ap) + ' FY' + l.fy + ': CCaR ' + l.ccar + ' is on the UFR tracker and has Mandatory plan events listed too; check it is not counted twice.'); }
   }
-  return { ufr: out, n: lines.length, cents: lines.reduce((a, l) => a + l.total, 0), overlap };
+  return { ufr: out, n: lines.length, cents: lines.reduce((a, l) => a + l.total, 0), combined: [...combined.values()], pairs: pend, apart, overlap: [] };
 };
 
 // §43 MY RANKING OF THE UNFUNDED LIST. Brad, 20 Nov 2026: "I want the unfunded section to allow me to be able to adjust the
@@ -1119,6 +1189,8 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     const g = groups[gk] = { n: ls.length, mine: !!mine, order: ls.map(l => l.rk), gone: 0 };
     if (!mine) continue;
     const have = new Map(ls.map(l => [l.rk, l])), at = new Set(mine.map(e => e.k));
+    // §67 a Mandatory plan event ranked before it was combined into a tracker line is in that line now, not gone
+    const absorbed = new Set(ls.flatMap(l => Array.isArray(l.absorbed) ? l.absorbed : []));
     const order = mine.filter(e => have.has(e.k)).map(e => have.get(e.k)).concat(ls.filter(l => !at.has(l.rk)));
     const where = pb_apLabel(ls[0].ap) + ' FY' + ls[0].fy;
     g.order = order.map(l => l.rk);
@@ -1127,7 +1199,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
       l.rankNew = !at.has(l.rk);
       l.rankDiff = !l.rankNew && !l.mand && num(l.rankFile) !== 1e9 && num(l.rankFile) !== i + 1;   // a Mandatory line's number is APEX's own, not a tracker's
     });
-    const diff = order.filter(l => l.rankDiff), fresh = order.filter(l => l.rankNew), gone = mine.filter(e => !have.has(e.k));
+    const diff = order.filter(l => l.rankDiff), fresh = order.filter(l => l.rankNew), gone = mine.filter(e => !have.has(e.k) && !absorbed.has(e.k));
     if (diff.length) flags.push(where + ': ' + diff.length + ' line' + (diff.length === 1 ? ' is' : 's are') + ' ranked differently from the tracker, and your rank is used: '
       + diff.map(l => name(l.title, l.ccar) + ' is ' + l.rank + ' (tracker ' + l.rankFile + ')').join('; ') + '.');
     for (const l of fresh) flags.push(where + ': ' + name(l.title, l.ccar) + (l.mand ? ' is a Mandatory plan event from the CCaR pull' : ' is on the tracker') + ' and not in your ranking; it is ' + l.rank + ', after the lines you ranked.');
@@ -1196,7 +1268,12 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
   const svcIdx = [];
   const raw = D.docs.filter(d => d.kind === 'ap').flatMap(d => d.ufr);
   for (let i = 0; i <= PB_NSVC; i++) if (on(i) && (i < PB_NSVC || raw.some(l => l.cents[PB_NSVC]))) svcIdx.push(i);
-  const all = raw.map(l => {
+  // §45's Mandatory lines have a lane, and the Filter's Mandatory switch takes them off as it takes Mandatory off every other
+  // page; the tracker's lines have none, and the lane switches leave them alone (§37). §67 a combined line keeps its tracker
+  // part with the switch off, and is the tracker's line alone again.
+  const mandLaneOn = !(view && view.lane && view.lane.mand === false);
+  const all = raw.map(l0 => {
+    const l = l0.both && !mandLaneOn ? Object.assign({}, l0, { cents: l0.trk.cents, total: l0.trk.total, both: false, parts: [], mandCents: pb_zeros(), mandTotal: 0, mandHid: l0.parts.length }) : l0;
     const ck = SP.normKey(l.ccar), prime = ck !== '' && special.has(ck);
     const r = recs.get(l.ap + '|' + l.fy + '|' + (prime ? '*' : l.pmoKey) + '|' + (ck !== '' ? ck : '\u0001' + SP.normKey(l.title)));
     const amt = svcIdx.map(i => l.cents[i] || 0);
@@ -1204,7 +1281,9 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
     if (r && !r.ufrOnly) { plan = { approved: 0, obligated: 0 }; r.svc.forEach((x, i) => { if (on(i)) { plan.approved += x.approved; plan.obligated += x.obligated; } }); }
     // §45 a Mandatory plan event IS in the plan: what the plan carries for it is its own amount, the one listed here
     if (l.mand) plan = { approved: amt.reduce((a, b) => a + b, 0), obligated: l.obligated || 0 };
-    return Object.assign({}, l, { amt, sum: amt.reduce((a, b) => a + b, 0), plan, prime,
+    const mandAmt = l.both ? svcIdx.map(i => l.mandCents[i] || 0) : null;
+    return Object.assign({}, l, { amt, sum: amt.reduce((a, b) => a + b, 0), plan, prime, mandSum: mandAmt ? mandAmt.reduce((a, b) => a + b, 0) : 0,
+      statusOut: l.both ? (l.status ? l.status + ' + Mandatory' : 'Mandatory') : l.status,
       execReady: /^\s*y/i.test(l.exec), sfcbApproved: /approv/i.test(l.sfcb), id: l.ap + '|' + l.fy + '|' + l.sheet + '|' + l.row });
   });
   const uniq = (list, key, label) => { const m = new Map(); for (const x of list) { const k = key(x); if (k !== '' && k !== null && k !== undefined && !m.has(k)) m.set(k, label(x)); } return [...m]; };
@@ -1215,27 +1294,24 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
     statuses: uniq(all, l => l.status, l => l.status).sort((a, b) => pb_cmp(SP.normKey(a[0]), SP.normKey(b[0]))),
   };
   const q = SP.normKey(f.q);
-  // §45's Mandatory lines have a lane, and the Filter's Mandatory switch takes them off as it takes Mandatory off every other
-  // page; the tracker's lines have none, and the lane switches leave them alone (§37). Their ranks are given before this,
-  // so a line hidden here keeps its number (review I81).
-  const mandLaneOn = !(view && view.lane && view.lane.mand === false);
+  // a Mandatory line's rank is given before this, so a line hidden here keeps its number (review I81)
   const shown = all.filter(l => (f.pmo === null || f.pmo === undefined || l.pmoKey === f.pmo) && (!f.ap || l.ap === f.ap) && (!f.fy || String(l.fy) === String(f.fy))
     && (f.status === null || f.status === undefined || f.status === '' || l.status === f.status)
-    && (!f.kind || (f.kind === 'mand') === !!l.mand)   // §57 Show: 'trk' the tracker's lines, 'mand' the Mandatory plan events
+    && (!f.kind || (f.kind === 'mand' ? !!(l.mand || l.both) : !l.mand))   // §57 Show: 'trk' the tracker's lines, 'mand' the Mandatory plan events (§67 a combined line is both)
     && (q === '' || SP.normKey(l.title).includes(q) || SP.normKey(l.ccar).includes(q)));
-  const lines = mandLaneOn ? shown : shown.filter(l => !l.mand), mandHidden = shown.length - lines.length;
+  const lines = mandLaneOn ? shown : shown.filter(l => !l.mand), mandHidden = shown.length - lines.length + shown.reduce((n, l) => n + (l.mandHid || 0), 0);
   const sumOf = ls => ls.reduce((n, l) => n + l.sum, 0);
   const groups = [];
   for (const l of lines) { const g = groups[groups.length - 1]; if (g && g.ap === l.ap && g.fy === l.fy) g.lines.push(l); else groups.push({ ap: l.ap, apLabel: pb_apLabel(l.ap), fy: l.fy, lines: [l] }); }
   const byPmo = picks.pmos.map(([key, label]) => ({ key, label, sum: sumOf(lines.filter(l => l.pmoKey === key)), color: SP.publishColor(key, false) })).filter(x => x.sum !== 0)
     .sort((a, b) => b.sum - a.sum || pb_cmp(a.label, b.label));
   const files = Object.keys(ufr && typeof ufr === 'object' ? ufr : {}).sort().map(k => ({ fy: ufr[k].fy, name: ufr[k].name || '', at: ufr[k].importedAt || '', mandOnly: ufr[k].mandOnly === true }));
-  const mand = lines.filter(l => l.mand);
+  const mand = lines.filter(l => l.mand), both = lines.filter(l => l.both);
   return { files, all: all.length, n: lines.length, svc: svcIdx.map(i => ({ i, label: PB_UFR_SVC[i] })), picks, groups, lines,
     total: { amt: svcIdx.map((_, k) => lines.reduce((n, l) => n + l.amt[k], 0)), sum: sumOf(lines) },
     tiles: { sum: sumOf(lines), n: lines.length, aps: new Set(lines.map(l => l.ap)).size, exec: { sum: sumOf(lines.filter(l => l.execReady)), n: lines.filter(l => l.execReady).length },
       sfcb: { sum: sumOf(lines.filter(l => l.sfcbApproved)), n: lines.filter(l => l.sfcbApproved).length }, only: lines.filter(l => !l.plan).length,
-      mand: Object.assign({ sum: sumOf(mand), n: mand.length }, mandHidden ? { hidden: mandHidden } : {}) },
+      mand: Object.assign({ sum: sumOf(mand) + both.reduce((n, l) => n + l.mandSum, 0), n: mand.length + both.reduce((n, l) => n + l.parts.length, 0) }, both.length ? { combined: both.length } : {}, mandHidden ? { hidden: mandHidden } : {}) },
     byPmo, bySvc: svcIdx.map((i, k) => ({ label: PB_UFR_SVC[i], sum: lines.reduce((n, l) => n + l.amt[k], 0) })),
     skipped: D.ufrSkipped.reduce((n, x) => n + x.n, 0) };
 };

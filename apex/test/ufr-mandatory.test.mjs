@@ -53,7 +53,10 @@ try {
   const W = SP.ufrWithMandatory({ 2027: TRK }, M);
   C.eq('added to the tracker’s list for the year, numbered after its lines; an appropriation the tracker has no line for starts at 1', J([W.n, W.cents, W.ufr[2027].lines.map(l => [l.ap, l.rank, l.title, !!l.mand])]),
     J([4, 670000000, [['om', '1', 'Depot tooling', false], ['om', '2', 'Tessa A', false], ['om', '3', 'Lot One', true], ['om', '4', 'Lot Two', true], ['om', '5', 'Repair', true], ['sp', '1', 'Kit', true]]]));
-  C.eq('a CCaR record on the tracker that has Mandatory plan events too is flagged, once', J(W.overlap), J(['O&M FY2027: CCaR C1 is on the UFR tracker and has Mandatory plan events listed too; check it is not counted twice.']));
+  // §67 a CCaR record on the tracker with two Mandatory plan events whose titles are not the tracker line's: each is a pair to
+  // confirm, and nothing is combined until the keeper answers
+  C.eq('§67 a record on the tracker with two Mandatory plan events of other titles: two pairs to confirm, nothing combined', J([W.overlap, W.combined, W.pairs.map(x => [x.ccar, x.trk, x.mand])]),
+    J([[], [], [['C1', 'Tessa A', 'Lot One'], ['C1', 'Tessa A', 'Lot Two']]]));
   C.chk('the tracker’s own list is not changed', TRK.lines.length === 2 && J(Object.keys(TRK.lines[0])).indexOf('mand') < 0);
   const W0 = SP.ufrWithMandatory({}, M);
   C.eq('with no tracker loaded the year gets a list of its own, marked as Mandatory only', J([W0.ufr[2027].mandOnly, W0.ufr[2027].lines.map(l => l.ap + ' ' + l.rank + ' ' + l.title), W0.overlap]),
@@ -125,8 +128,8 @@ try {
   C.eq('five tiles: the total takes them in, and the fifth says how much is Mandatory', J([tile('sum'), tile('only'), tile('mand'), main().querySelector('.tiles').classList.contains('tiles5')]),
     J([['$8,100K', '6 lines (2 requirements on the tracker, 4 Mandatory plan events), 2 appropriations'], ['1', 'unfunded only: no plan event yet'], ['$6,700K', '4 plan events from the CCaR pull'], true]));
   C.eq('the total row', [...main().querySelectorAll('#uiUfrT tr.utotal td.n')].map(x => x.textContent).join(' '), '6,300 300 - 1,500 - - 8,100');
-  C.eq('the record on the tracker and among the Mandatory plan events is flagged under the switch', J([...main().querySelectorAll('#uiUfrMandChk li')].map(li => li.textContent)),
-    J(['O&M FY2027: CCaR C1 is on the UFR tracker and has Mandatory plan events listed too; check it is not counted twice.']));
+  C.eq('§67 the record on the tracker and among the Mandatory plan events is a pair to confirm under the switch, each with its two answers', J([...main().querySelectorAll('#uiUfrPairs li')].map(li => [li.querySelector('.upt').textContent, [...li.querySelectorAll('button')].map(b => b.textContent)])),
+    J([['C1 (O&M FY2027): tracker “Tessa A” and Mandatory “Lot One”', ['Combine', 'Keep separate']], ['C1 (O&M FY2027): tracker “Tessa A” and Mandatory “Lot Two”', ['Combine', 'Keep separate']]]));
   await click([...main().querySelectorAll('#uiUfrT .tg')].find(b => b.textContent === 'Lot Two'));
   C.chk('a Mandatory line opened says what it is, and that the spend plan still counts it', /A Mandatory plan event in the CCaR pull, of Tessa A: \$1,800K on Mandatory budgets in O&M FY2027\. It is listed here as unfunded because Mandatory funding has not been received\. The spend plan pages and the PDFs still count it as Approved\./
     .test(main().querySelector('tr.udetail').textContent), main().querySelector('tr.udetail').textContent);

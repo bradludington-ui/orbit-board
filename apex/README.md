@@ -302,6 +302,17 @@ for the switches.
   on shows the Mandatory lines and cannot change the switch. On a Mandatory line you set **Exec ready?** (Yes, No or
   blank) and **SFCB action** yourself, since the pull carries neither; the Exec ready and SFCB approved tiles count them,
   they are kept with the line when a new pull is imported, and a view-only copy shows them without a way to change them.
+  **One line when a requirement is on both:** your tracker gives the shortfall *beyond* Mandatory, so a Mandatory plan
+  event and the tracker's line for the same requirement are added into one line, under the tracker's title, rank, status,
+  Exec ready? and SFCB action (a blue bar at its left edge; under its title, the plan event it took in; under its total,
+  the tracker's part and the Mandatory part; its status reads with + Mandatory). They are paired within an appropriation,
+  fiscal year and CCaR record: one tracker line and one Mandatory plan event on a record are combined whatever their
+  titles say; otherwise a plan event whose title is a tracker line's words (case, spacing, punctuation and word order
+  aside) is combined; any other plan event on a record you have on the tracker is listed under **Pairs to confirm**, with
+  **Combine** and **Keep separate**, and both lines stay as they are until you answer. Your answer is kept in the plan,
+  so a new tracker or pull keeps it; **Kept separate by you** lists the ones you kept apart, each with **Combine
+  instead**. With the Filter's Mandatory lane off, a combined line is the tracker's figure alone. The Discretionary PDF
+  shows the same combined line.
   **Your own ranking:** in your own file (not a view-only copy) each line's rank is a box. Drag a line by its title, or type
   a rank, to put a list in your order, 1 to N within its appropriation and fiscal year. Your order is used in
   place of the tracker's on this page, on the PDFs and in a view-only copy. Importing the tracker again replaces
