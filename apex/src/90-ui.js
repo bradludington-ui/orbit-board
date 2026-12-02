@@ -54,6 +54,7 @@ const ui = {
   ovFy: undefined,          // the Overview's fiscal year: undefined until picked (the execution year, if it has a block), 'all', or an FY
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
+  rs: { on: false, ap: null, fy: null, moved: null },   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
   srrb: { pmo: null, ap: null, fy: null, q: '' },            // the SRRB view's pickers and its Find box (§44)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
   pub: { fys: null, miss: false }, pubM: null,   // Publish spend plan (§33): the years ticked (null: every year), only records with no description, its own model
   open: new Map(),          // scope -> Map(path key -> true/false): a node opened or closed by hand
@@ -1334,8 +1335,10 @@ function ui_vSlides(M) {
 // UNFUNDED (UFR) (CONTRACT §37): the unfunded list, under Browse. The pickers and the Find box narrow the list, and the
 // tiles, the two charts and the total follow; the Filter's services apply as on every view. Amounts are $K, as the tracker
 // is kept. Nothing here changes the plan: the list is imported in Settings (§39).
-function ui_ufrData(M) {
+function ui_ufrData(M, F) {
   const P = ui_pubState(), U = ui.ufr;
+  // §68 Rack & Stack asks for one appropriation and year, every PMO, whatever the list's own pickers hold
+  if (F) { const X = SP.ufrView(ui_pubModel(M), ui_view(), P.ufrAll, P.pub, ui_settings(), F); X.rank = P.rank; X.mand = P.mand; return X; }
   const mk = () => { const X = SP.ufrView(ui_pubModel(M), ui_view(), P.ufrAll, P.pub, ui_settings(), U); X.rank = P.rank; X.mand = P.mand; return X; };
   // §57 Show is offered only while the Mandatory lines are listed: with the switch off it is taken off
   if (U.kind && !(P.mand && P.mand.on)) U.kind = null;
@@ -1490,7 +1493,101 @@ function ui_ufrMandCard(V, vo) {
     + (m.on ? 'are' : 'would be') + ' listed below as unfunded, one line a plan event, marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status' + (m.on ? '; the Mandatory, not received tile counts those the Filter and the pickers show' : '') + '. This affects the Unfunded page only: the spend plan pages and the PDFs still count Mandatory as Approved. A view-only copy made with this on shows them too.</p>'
     + (m.on ? ui_ufrPairsHtml(m, true) : '') + '</section>';
 }
+// §68 RACK & STACK (Brad, 2 Dec 2026, for the SFWG's rack and stack: "a button within the Unfunded area for me to click",
+// "I also need to see all the US Services amounts", "make sure ... words are not wrapping or numbers are not wrapping").
+// The keeper's working copy only: a view-only copy has neither the button nor the view. One appropriation and fiscal year at
+// a time, every PMO, in rank order; the left menu folds away for room. A move here is the same ranking (§43) the full list,
+// the PDFs and a view-only copy use: the view adds no ranking of its own, and nothing it shows is saved but the ranking.
+function ui_rsCan() { return !ui_vo() && ui_fn('setUfrRank') && ui_fn('ufrMove'); }
+function ui_rsOn() { return !!(ui.rs.on && ui_rsCan()); }
+// the PMO's letters, for room: "Product Support Management (PSM)" -> "PSM"; a name with none is shown whole
+function ui_rsPmo(label) { const m = /\(([^()]{1,12})\)\s*$/.exec(String(label || '')); return m ? m[1] : String(label || ''); }
+// the appropriation and year Rack & Stack shows: the one picked, else the list's own picker's, else the first that has lines;
+// the year the one picked if that appropriation has it, else the plan's execution year, else its first
+function ui_rsPick(M) {
+  const all = ui_ufrData(M, { pmo: null, ap: null, fy: null, status: null, kind: null, q: '' });
+  const aps = all.picks.aps.map(a => a[0]);
+  const ap = aps.includes(ui.rs.ap) ? ui.rs.ap : aps.includes(ui.ufr.ap) ? ui.ufr.ap : (aps[0] || null);
+  const fys = [...new Set(all.lines.filter(l => l.ap === ap).map(l => String(l.fy)))].sort((a, b) => Number(a) - Number(b));
+  const E = M && M.E ? String(M.E) : '';
+  const fy = fys.includes(String(ui.rs.fy)) ? String(ui.rs.fy) : fys.includes(String(ui.ufr.fy)) ? String(ui.ufr.fy) : fys.includes(E) ? E : (fys[0] || null);
+  ui.rs.ap = ap; ui.rs.fy = fy;
+  return { all, aps: all.picks.aps, ap, fys, fy };
+}
+// the strip's four figures: Approved in the spend plan (the Summary's row for that appropriation and year), and the unfunded
+// split three ways. A combined line (§67) is the tracker's part and its Mandatory part; nothing is counted twice.
+function ui_rsStrip(lines, approved) {
+  let trk = 0, mand = 0;
+  for (const l of lines) { if (l.mand) mand += l.sum; else if (l.both) { trk += l.sum - l.mandSum; mand += l.mandSum; } else trk += l.sum; }
+  return { approved: Number.isSafeInteger(approved) ? approved : null, trk, mand, total: trk + mand, n: lines.length };
+};
+function ui_vRackStack(M) {
+  const P = ui_rsPick(M), U = ui.rs;
+  const V = P.ap && P.fy ? ui_ufrData(M, { pmo: null, ap: P.ap, fy: P.fy, status: null, kind: null, q: '' }) : null;
+  const g = V && V.groups[0], gk = P.ap + '|' + P.fy, RK = (V && V.rank) || { groups: {} }, G = RK.groups[gk] || { order: [], n: g ? g.lines.length : 0, mine: false };
+  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, P.ap])[1], where = apLabel + ' FY' + P.fy;
+  const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
+  const row = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows.find(r => r.ap === P.ap && String(r.fy) === String(P.fy)) : null;
+  const lines = g ? g.lines : [], S = ui_rsStrip(lines, row ? row.approved : null);
+  const head = '<div class="ovhead rshead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2><span class="grow"></span>'
+    + '<button type="button" class="rsbtn" data-act="rs" data-v="off" data-fkey="rs:on" aria-pressed="true">Rack &amp; Stack <span class="rson">ON</span></button>'
+    + '<button type="button" class="rsback" data-act="rs" data-v="off" data-fkey="rs:back">Back to the full list</button></div>'
+    + '<p class="cardnote rsnote" id="uiRsHow">Rack &amp; Stack: one appropriation and year at a time, every PMO, in rank order. Drag a line by its ⠿, type a rank, or use ▲ ▼ Top. Each move is the same ranking as the full list, the PDFs and a view-only copy.</p>'
+    + '<div class="findbar rsbar"><span class="seg" role="group" aria-label="Appropriation">' + P.aps.map(([v, w]) => '<button type="button" data-act="rsap" data-v="' + ui_e(v) + '" data-fkey="rsap:' + ui_e(v) + '" aria-pressed="' + (v === P.ap ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
+    + '<label class="rsfy">Fiscal year <select data-act="rsfy" data-fkey="rsfy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label></div>';
+  if (!g) return head + '<p class="none" id="uiRsNone">No unfunded line in ' + ui_e(where) + '.</p>';
+  const tile = (cls, label, v, sub) => '<div class="rsc ' + cls + '"><div class="rsl">' + label + '</div><div class="rsv">' + v + '</div><div class="rss">' + sub + '</div></div>';
+  const strip = '<div class="rsstrip" id="uiRsStrip">'
+    + tile('rsf', ui_e(where) + ' · in the spend plan', S.approved === null ? '—' : ui_e(K(S.approved)), 'Approved, as on the Summary')
+    + tile('rst', 'Unfunded · on the tracker', ui_e(K(S.trk)), 'the shortfall on your UFR tracker')
+    + tile('rsm', 'Mandatory · not received', ui_e(K(S.mand)), 'still on Mandatory budgets in CCaR')
+    + tile('rsu', 'Total unfunded', ui_e(K(S.total)), SP.fmtInt(S.n) + (S.n === 1 ? ' line' : ' lines')) + '</div>';
+  const keys = G.order && G.order.length ? G.order : [], n = G.n || lines.length;
+  ui.reg.ufr = []; ui.reg.ufrMand = [];
+  const mandCell = (l, f) => {
+    if (!(l.mand && ui_fn('setUfrMandStatus') && ui_fn('ufrMandKey'))) return '<td class="rsx" title="' + ui_e(l[f]) + '">' + ui_e(l[f]) + '</td>';
+    const i = ui.reg.ufrMand.length, nm = ui_e(l.title || '(no title)');
+    ui.reg.ufrMand.push({ key: SP.ufrMandKey(l), title: l.title || '(no title)' });
+    return f === 'exec'
+      ? '<td class="rsx"><select class="umx" data-act="ufrmx" data-i="' + i + '" data-fkey="ufrmx:' + ui_e(l.id) + '" aria-label="Exec ready? for ' + nm + '">'
+        + ['', 'Yes', 'No'].map(v => '<option value="' + v + '"' + (l.exec === v ? ' selected' : '') + '>' + (v || '—') + '</option>').join('') + '</select></td>'
+      : '<td class="rsx"><select class="ums" data-act="ufrms" data-i="' + i + '" data-fkey="ufrms:' + ui_e(l.id) + '" aria-label="SFCB action for ' + nm + '">'
+        + [''].concat(UI_SFCB, l.sfcb && !UI_SFCB.includes(l.sfcb) ? [l.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (l.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || '—') + '</option>').join('') + '</select></td>';
+  };
+  let run = 0;
+  const body = lines.map((l, idx) => {
+    run += l.sum;
+    const nm = l.title || '(no title)', pos = keys.indexOf(l.rk) + 1 || idx + 1, i = ui.reg.ufr.length;
+    ui.reg.ufr.push({ gk, rk: l.rk, title: nm, rank: l.rank, n, pos });
+    const oi = keys.length > 1 && keys.includes(l.rk) ? ui.reg.ord.push({ kind: 'ufr', slot: gk, key: l.rk, keys, ufr: ui.reg.ufr[i], label: nm }) - 1 : -1;
+    const moved = U.moved && U.moved.gk === gk && U.moved.rk === l.rk;
+    const kind = l.mand ? '<span class="rspill rpm">Mandatory, not received</span>' : l.both ? '<span class="rspill rpb">Tracker + Mandatory</span>' : '<span class="rspill rpt">Tracker</span>';
+    const extra = l.both ? ' <span class="rsmb">+ Mandatory ' + (l.parts.length === 1 ? '“' + ui_e(l.parts[0].title || '(no title)') + '”' : SP.fmtInt(l.parts.length) + ' plan events') + '</span>' : '';
+    const two = kind + ' <span class="rscc">' + (l.ccar ? ui_e(l.ccar) : 'no CCaR record') + '</span>' + extra;
+    const dis = (b, why) => b ? ' disabled title="' + why + '"' : '';
+    return '<tr class="rsrow' + (l.mand ? ' umand' : l.both ? ' uboth' : '') + (moved ? ' rsmoved' : '') + (oi >= 0 ? ' mv' : '') + '" data-ufr="' + ui_e(l.id) + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>'
+      + '<td class="rsrk"><span class="rsrkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id) + '" aria-label="Rank of ' + ui_e(nm) + ', 1 to ' + n + '">'
+      + '<span class="rsud"><button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="up" data-fkey="rsup:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' up one"' + dis(pos <= 1, 'Already first') + '>▲</button>'
+      + '<button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="down" data-fkey="rsdn:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' down one"' + dis(pos >= n, 'Already last') + '>▼</button></span>'
+      + '<button type="button" class="rsmv rstop" data-act="rsmv" data-i="' + i + '" data-to="top" data-fkey="rstop:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' to rank 1"' + dis(pos <= 1, 'Already first') + '>Top</button></span>'
+      + (moved ? '<span class="rswas">was #' + ui_e(U.moved.from) + ' → #' + ui_e(U.moved.to) + '</span>' : '') + '</td>'
+      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1"><button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button></div>'
+      + '<div class="rsn2" title="' + ui_e((l.mand ? 'Mandatory, not received' : l.both ? 'Tracker + Mandatory' : 'Tracker') + ' · ' + (l.ccar || 'no CCaR record') + (l.both ? ' · + Mandatory ' + l.parts.map(p => '“' + (p.title || '(no title)') + '”').join(', ') : '')) + '">' + two + '</div></th>'
+      + '<td class="rspmo" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
+      + l.amt.map(ui_k).join('')
+      + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtK(l.sum)) + (l.both ? '<span class="usplit">trk ' + ui_e(SP.fmtK(l.sum - l.mandSum)) + ' · M ' + ui_e(SP.fmtK(l.mandSum)) + '</span>' : '') + '</td>'
+      + '<td class="n rsrun" data-c="' + run + '">' + ui_e(SP.fmtK(run)) + '</td>' + mandCell(l, 'exec') + mandCell(l, 'sfcb') + '</tr>';
+  }).join('');
+  const cols = '<colgroup><col class="rscrk"><col><col class="rscpmo">' + V.svc.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rscrun"><col class="rscex"><col class="rscsf"></colgroup>';
+  // the strip sits in the table's head, so the two stay pinned together as the list scrolls
+  const ncol = 7 + V.svc.length;
+  return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
+    + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB action</th></tr></thead><tbody>'
+    + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
+    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it. Press a requirement’s name to open it on the full list.</p>';
+}
 function ui_vUfr(M) {
+  if (ui_rsOn()) { const V0 = ui_ufrData(M); if (V0.files.length) return ui_vRackStack(M); }
   const V = ui_ufrData(M), U = ui.ufr, vo = ui_vo();
   if (!V.files.length) return '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2></div><p class="none" id="uiUfrEmpty">No unfunded list is loaded'
     + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here.') + '</p>' + ui_ufrMandCard(V, vo);
@@ -1506,7 +1603,7 @@ function ui_vUfr(M) {
     + sel('status', 'Funding status', V.picks.statuses, U.status)
     + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
-    + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2><span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
+    + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>';
 }
@@ -1518,6 +1615,7 @@ function ui_ufrRank(e, to) {
   const list = SP.ufrMove(ui_pubState().lists, st.ufrRank, e.gk, e.rk, n);
   if (!list) { ui_render(); return; }
   const at = list.findIndex(x => x.k === e.rk) + 1;
+  if (e.pos && ui_rsOn() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };   // §68 the line just moved, lit until another is
   if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking; the tracker’s ranks are noted where they differ.', 'ok');
   ui_render();
 }
@@ -3356,6 +3454,8 @@ function ui_render() {
   // pictures print it (§18)
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
   ui.els.main.innerHTML = html;
+  // §68 Rack & Stack folds the left menu away, for the table's room
+  if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead'));
   ui_layout();
   ui_printPicks();
   // the window's title names the view once there is data (review I64, WCAG 2.4.2): browser tabs, history and a screen
@@ -3805,6 +3905,14 @@ function ui_onClick(ev) {
       if (ui_fn('setUfrRank') && SP.setUfrRank(gk, null)) ui_say('That list is back in the tracker’s ranks; your ranking of it was taken off.', 'ok');
       ui_render(); break;
     }
+    case 'rs': { const on = t.getAttribute('data-v') === 'on' && ui_rsCan(); ui.rs.on = on; ui.rs.moved = null; if (on) { ui.rs.ap = null; ui.rs.fy = null; } ui_render(); try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } break; }
+    case 'rsap': { ui.rs.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui_render(); break; }
+    case 'rsmv': {
+      const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))], w = t.getAttribute('data-to');
+      if (e) ui_ufrRank(e, w === 'top' ? 1 : w === 'up' ? e.pos - 1 : e.pos + 1);
+      return;
+    }
+    case 'rsopen': { const k = t.getAttribute('data-k'); ui.ufr = { pmo: null, ap: ui.rs.ap, fy: ui.rs.fy, status: null, kind: null, q: '', open: k }; ui.rs.on = false; ui.rs.moved = null; ui_render(); break; }
     case 'ufrpair': {
       const e = ui.reg.ufrPair && ui.reg.ufrPair[Number(t.getAttribute('data-i'))];
       if (e && ui_fn('setUfrPair') && SP.setUfrPair(e.key, e.v === '' ? 'y' : e.v))
@@ -3900,6 +4008,7 @@ function ui_onChange(ev) {
       if (['pmo', 'ap', 'fy'].includes(f)) { ui.srrb[f] = t.value === UI_FIND_ALL ? null : t.value.slice(1); ui_render(); }
       return;
     }
+    case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'ufrf': {
       const f = t.getAttribute('data-f');
       if (['pmo', 'ap', 'fy', 'status'].includes(f)) { ui.ufr[f] = t.value === UI_FIND_ALL ? null : t.value.slice(1); ui_render(); }

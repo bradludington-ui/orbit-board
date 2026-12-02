@@ -320,6 +320,13 @@ for the switches.
   Anything that does not line up is listed under *Your ranking: to check*: lines you rank differently from the tracker,
   lines on the tracker you have not ranked, and ranked lines the tracker no longer has. *Use the tracker's ranks* undoes
   a list's ranking.
+  **Rack & Stack** (the button on the Unfunded page, in your working copy only) is for the SFWG: one appropriation and
+  fiscal year at a time, every PMO, in rank order, with the left menu folded away. At the top: what is in the spend plan
+  (the Summary's Approved), unfunded on the tracker, Mandatory not received, and the total. Each line shows every service,
+  its total and a **Running** total (it and every line above it). Move a line with ▲, ▼ or **Top**, by typing a rank, or
+  by dragging it by its name; the line just moved is lit and says where it came from. It is the same ranking as the full
+  list and the PDFs. Nothing wraps: a name too long for its column ends in "…" and is whole when you hover over it. Press a
+  name to open it on the full list; **Back to the full list** returns you there.
 - **Unobligated.** Every item not yet obligated, in one table. You can filter it by appropriation, FY and PMO. Filtered by a PMO, it shows
   that PMO's own items, the ones its PMO tab lists: where other PMOs share a plan event, only that PMO's rows count. A
   filter stays chosen when the switches leave it nothing to show (it says so, and its list comes back when they show it);

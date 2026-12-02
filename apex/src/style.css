@@ -625,6 +625,70 @@ table.ufrt .umx,table.ufrt .ums{font:inherit;padding:1px 3px;border:1px solid va
 .usw{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid #6b7889;margin-right:6px;vertical-align:-1px}
 .ufrbar input[type=search]{max-width:100%}
 
+/* §68 Rack & Stack: the keeper's working view of one appropriation and year, for the SFWG. Nothing wraps: every cell is one
+   line, the name and its second line cut with an ellipsis where the room runs out, the whole of each on hover. */
+.rsbtn{margin-left:auto;min-height:32px;padding:4px 14px;font-weight:700;border:2px solid var(--acc);border-radius:7px;background:#fff;color:var(--acc);white-space:nowrap}
+.rsbtn[aria-pressed=true]{background:#d4a24e;border-color:#7a4f00;color:#1b1b1b}
+.rsbtn .rson{font-size:11px;background:#1b1b1b;color:#ffd27a;border-radius:8px;padding:1px 6px;margin-left:4px}
+.rsback{min-height:32px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.rshead{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.rshead .grow{flex:1}
+.rsnote{margin:2px 0 8px}
+.rsbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px}
+.rsbar .seg button{min-height:32px;padding:4px 16px;font-size:15px;white-space:nowrap}
+.rsbar .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+.rsfy{font-weight:700;white-space:nowrap}.rsfy select{font-size:15px;margin-left:6px}
+.rsstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px 0 10px;background:var(--spanel)}
+.rsc{background:#fff;border:1px solid var(--sline);border-left-width:6px;border-radius:8px;padding:8px 12px;min-width:0}
+.rsc.rsf{border-left-color:#2b7a3d}.rsc.rst{border-left-color:#1f5fa8}.rsc.rsm{border-left-color:#8a5a00}.rsc.rsu{border-left-color:var(--acc);background:#f4f7fb}
+.rsl,.rsv,.rss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsl{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#3b4553;font-weight:800}
+.rsv{font-size:24px;font-weight:800;color:#111;line-height:1.25}
+.rss{font-size:12px;color:#3b4553}
+.rstw{background:var(--cell);border:1px solid var(--sline);border-radius:8px}
+@media (min-width:641px){table.grid.rst thead{position:sticky;top:var(--topH, 96px);z-index:6}}
+table.grid.rst tr.rsstripr > td{padding:0;border:0;background:var(--spanel);white-space:normal;overflow:visible}
+table.grid.rst{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px}
+table.grid.rst th,table.grid.rst td{border-width:0 1px 1px 0}
+table.grid.rst thead tr.hd th{background-clip:padding-box}
+table.rst th,table.rst td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 6px;border-bottom:1px solid var(--sline);vertical-align:middle}
+table.grid.rst thead tr.hd th{font-size:12.5px;text-align:left;padding:6px 5px}
+table.grid.rst thead tr.hd th.n{text-align:right}
+table.rst col.rscrk{width:132px}table.rst col.rscpmo{width:60px}table.rst col.rscsv{width:70px}table.rst col.rsctot{width:112px}
+table.rst col.rscrun{width:98px}table.rst col.rscex{width:100px}table.rst col.rscsf{width:150px}
+table.rst td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.rst td.utot{font-weight:800;font-size:15px}
+table.rst td.utot .usplit{display:block;font-weight:400;font-size:11.5px;color:#3b4553}
+table.rst td.rsrun{font-weight:700;background:rgba(37,57,77,.06)}
+table.rst tr.rsrow:nth-child(even) > *{background-color:rgba(255,255,255,.55)}
+table.rst tr.umand > td.rsrk{box-shadow:inset 5px 0 #8a5a00}
+table.rst tr.uboth > td.rsrk{box-shadow:inset 5px 0 #1f5fa8}
+table.rst tr.rsmoved > *{background:#fff1c8 !important}
+table.rst tr.rsmoved{outline:3px solid #d4a24e;outline-offset:-3px}
+.rsrkw{display:flex;align-items:center;gap:4px}
+.rsrkw .urk{width:44px;font-size:15px;font-weight:800;text-align:center;padding:3px 2px}
+.rsud{display:flex;flex-direction:column;gap:2px}
+.rsmv{min-width:30px;min-height:22px;padding:0 4px;font-size:12px;line-height:1}
+.rsmv.rstop{min-height:46px;font-weight:800;font-size:12px}
+.rsmv:disabled{opacity:.4}
+.rswas{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:800;background:#d4a24e;color:#1b1b1b;border-radius:10px;padding:1px 8px}
+table.rst th.rsnm{text-align:left;font-weight:400}
+.rsn1,.rsn2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsn1 .tg{font-weight:800;font-size:15px;color:#111;background:none;border:0;padding:0;text-align:left;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+table.grid.rst tr.mv > th.lab{padding-left:20px}
+table.grid.rst tr.mv > th.lab::before{top:50%;transform:translateY(-50%);left:5px;font-size:16px}
+.rsn2{font-size:12px;color:#3b4553;margin-top:3px}
+.rspill{font-size:11.5px;font-weight:700;border-radius:9px;padding:1px 7px}
+.rspill.rpt{background:#e3e8ee;color:#1b2533}.rspill.rpb{background:#dde9f7;color:#16457d}.rspill.rpm{background:#f6e7c8;color:#5b3a00}
+.rscc{font-weight:700;color:#1b2533}.rsmb{color:#6b4300;font-weight:700}
+table.rst td.rspmo{font-weight:700}
+table.rst .umx,table.rst .ums{font:inherit;padding:1px 3px;border:1px solid var(--sedge);border-radius:4px;background:#fff;color:#111;max-width:100%}
+table.rst tr.utotal th{text-align:right}
+table.rst tr.utotal th,table.rst tr.utotal td{border-top:2px solid var(--sink);background:#dde6f4;font-weight:700}
+@media (max-width:1500px){table.rst{font-size:13px}.rsn1 .tg{font-size:14px}table.rst td.utot{font-size:14px}table.rst col.rscsv{width:66px}table.rst col.rsctot{width:116px}table.rst col.rscrun{width:96px}table.rst col.rscex{width:92px}table.rst col.rscsf{width:128px}table.rst col.rscrk{width:124px}table.rst td.utot .usplit{font-size:11px}.rsv{font-size:21px}}
+@media (min-width:641px){.shell.rsfold > nav.views{display:none !important}}
+@media (max-width:640px){.rstw{overflow-x:auto}.rshead{flex-wrap:wrap}.rsbtn{margin-left:0}.rsstrip{grid-template-columns:repeat(2,minmax(0,1fr))}table.rst{min-width:1150px}}
+
 
 /* §38 ON A PHONE (640 px and narrower). Brad, 19 Nov 2026: "I like how it looks now but is there a way the UI when seen on a
    phone is good?" The same page, the same colours; what changes is what a small screen cannot afford. Measured at 390 px
