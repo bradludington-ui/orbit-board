@@ -2824,3 +2824,32 @@ Can we consolidate into one UFR line? How do we handle a slight change in the Pl
 - **The Discretionary PDF and the list's workbook** show the same combined line; its status reads "… + Mandatory". The money
   on the unfunded list is the same combined or kept apart.
 
+
+## 68. Rack & Stack: the unfunded list one appropriation and year at a time, for the SFWG (Brad, 2 Dec 2026)
+
+Brad, for the SFWG's rack and stack: *"maybe a button within the Unfunded area for me to click"*, *"I also need to see all
+the US Services amounts, not just a total"*, *"make sure we can clearly read everything and that words are not wrapping or
+numbers are not wrapping"* and *"Can I click and drag a requirement up or down in priority?"*, from mock-ups; no cut line
+(*"Unfundeds are unfunded"*).
+
+- **Where:** a **Rack & Stack** button on the Unfunded page, in the keeper's working copy only (`ui_rsCan()`: not a
+  view-only copy, and the ranking functions are there). Pressed again, or **Back to the full list**, it is the full list as
+  it was left, its pickers untouched (`ui.rs` is its own state; `ui.ufr` is not changed by it).
+- **What it shows:** one appropriation (a button each) and one fiscal year (a picker), every PMO, in rank order. The left
+  menu folds away (`.shell.rsfold`) for room. Above the table, in its head so the two stay pinned together: **in the spend
+  plan** (the Summary's Approved for that appropriation and year), **Unfunded on the tracker**, **Mandatory, not received**
+  (a combined line, §67, counted once in each part) and **Total unfunded**. Each line: rank, its name and under it its kind
+  (Tracker, Tracker + Mandatory, Mandatory, not received) and CCaR record, the PMO's letters (its name on hover), every
+  service shown by the Filter, Total ($K), **Running** (the total of the line and every line above it), Exec ready? and SFCB
+  action (set here on a Mandatory line, as on the full list).
+- **Moving a line:** ▲, ▼ and **Top** on every line, a rank typed in its box, a drag by the name cell, or Alt with an up or
+  down arrow. Every move goes through `ui_ufrRank`, so it is the same ranking (§43) the full list, the PDFs and a view-only
+  copy use; the view adds none of its own. The line just moved is lit, with "was #N → #M", until another is moved or the
+  appropriation or year changes. The full list keeps §49: no up or down buttons there.
+- **Nothing wraps:** every cell is one line; a figure, a heading and the strip are never cut; a name or its second line too
+  long for its column ends in an ellipsis and is whole on hover. On a phone the table scrolls in its own box.
+- **Saved:** only the ranking, as before. Whether Rack & Stack is on is not saved.
+- **The PDFs follow it; the spend plan does not move:** a move in Rack & Stack is the order of the unfunded list at the end of
+  both PDFs (Discretionary: every line, ranked 1 to N, each service and total as Rack & Stack shows them; Discretionary and
+  Mandatory: the tracker's lines alone, in the same order). The spend plan pages, the Summary, the Overview and the PDFs'
+  spend plan pages are the same before and after any move. `rack-stack.test.mjs` holds both, and the figures by hand.
