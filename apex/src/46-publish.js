@@ -1257,8 +1257,7 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
 //     ufr      the lists as given, every line with rk (its key) and rankFile (the tracker's rank); in a group the keeper
 //              has ranked, rank is the line's place 1..N: the keeper's lines in the keeper's order, then any line the
 //              keeper has not ranked, in the tracker's order. A group never ranked is as the tracker has it.
-//     flags    the disconnects: lines ranked differently from the tracker, a line on the tracker the keeper has not
-//              ranked, a ranked line the tracker no longer has
+//     flags    the disconnects: a line on the tracker the keeper has not ranked, a ranked line the tracker no longer has
 SP.ufrRanked = function ufrRanked(ufr, ranks) {
   const out = {}, groups = {}, flags = [];
   const R = ranks && typeof ranks === 'object' ? ranks : {};
@@ -1293,11 +1292,10 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     order.forEach((l, i) => {
       l.rank = String(i + 1);
       l.rankNew = !at.has(l.rk);
-      l.rankDiff = !l.rankNew && !l.mand && num(l.rankFile) !== 1e9 && num(l.rankFile) !== i + 1;   // a Mandatory line's number is APEX's own, not a tracker's
     });
-    const diff = order.filter(l => l.rankDiff), fresh = order.filter(l => l.rankNew), gone = mine.filter(e => !have.has(e.k) && !absorbed.has(e.k));
-    if (diff.length) flags.push(where + ': ' + diff.length + ' line' + (diff.length === 1 ? ' is' : 's are') + ' ranked differently from the tracker, and your rank is used: '
-      + diff.map(l => name(l.title, l.ccar) + ' is ' + l.rank + ' (tracker ' + l.rankFile + ')').join('; ') + '.');
+    // §73 a line ranked differently from the tracker is not said, on the line or in this list (Brad, 3 Dec 2026: "Let's remove
+    // the tracker position reference"): the keeper's ranking is the ranking, and the tracker's number is only where a new line starts
+    const fresh = order.filter(l => l.rankNew), gone = mine.filter(e => !have.has(e.k) && !absorbed.has(e.k));
     for (const l of fresh) flags.push(where + ': ' + name(l.title, l.ccar) + (l.mand ? ' is a Mandatory plan event from the CCaR pull' : ' is on the tracker') + ' and not in your ranking; it is ' + l.rank + ', after the lines you ranked.');
     g.gone = gone.length;
     for (const e of gone) flags.push(where + ': ' + name(e.t, e.c) + (e.m ? ' is in your ranking and is not listed: it was a Mandatory plan event, and the Mandatory switch is off or the pull no longer has it.'

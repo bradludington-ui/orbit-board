@@ -47,12 +47,12 @@ try {
   X = SP.ufrRanked(U1, R);
   C.eq('ranked: 1 to N in the keeper’s order, the tracker’s rank beside it; the other appropriation is untouched', J([ranksOf(X, 'om'), ranksOf(X, 'sp'), X.groups['om|2027'].mine, X.groups['sp|2027'].mine]),
     J([[['1', 'Delta', '4', 400], ['2', 'Alpha', '1', 100], ['3', 'Bravo', '2', 200], ['4', 'Charlie', '3', 300]], [['1', 'Echo', '1', 50]], true, false]));
-  C.eq('the disconnect is flagged, once for the group, naming every line that differs', J(X.flags),
-    J(['O&M FY2027: 4 lines are ranked differently from the tracker, and your rank is used: “Delta” (CCaR C4) is 1 (tracker 4); “Alpha” (CCaR C1) is 2 (tracker 1); “Bravo” (CCaR C2) is 3 (tracker 2); “Charlie” (CCaR C3) is 4 (tracker 3).']));
+  // §73 (Brad, 3 Dec 2026: "Let's remove the tracker position reference"): a rank that differs from the tracker's is not flagged
+  C.eq('a line ranked differently from the tracker is not flagged: the keeper’s ranking is the ranking (§73)', J(X.flags), '[]');
   // Bravo to 2: Delta, Bravo, Alpha, Charlie. Charlie is 4 on both, so three differ... the tracker has Charlie 3: four differ still but Bravo agrees (2 and 2)
   R = { 'om|2027': SP.ufrMove(U1, R, 'om|2027', keyOf('Bravo'), 2) };
   X = SP.ufrRanked(U1, R);
-  C.eq('Bravo moved to 2: Delta, Bravo, Alpha, Charlie; a line where both agree is not flagged', J([ranksOf(X, 'om').map(r => r[1]), X.flags[0].match(/“\w+”/g)]), J([['Delta', 'Bravo', 'Alpha', 'Charlie'], ['“Delta”', '“Alpha”', '“Charlie”']]));
+  C.eq('Bravo moved to 2: Delta, Bravo, Alpha, Charlie, and still nothing flagged', J([ranksOf(X, 'om').map(r => r[1]), X.flags]), J([['Delta', 'Bravo', 'Alpha', 'Charlie'], []]));
   C.eq('a place past the end is the last place; a place before the start is the first; a line not in the group moves nothing',
     J([SP.ufrMove(U1, R, 'om|2027', keyOf('Delta'), 99).map(e => e.t), SP.ufrMove(U1, R, 'om|2027', keyOf('Charlie'), 0).map(e => e.t), SP.ufrMove(U1, R, 'om|2027', 'nope', 1), SP.ufrMove(U1, R, 'ff|2027', keyOf('Delta'), 1)]),
     J([['Bravo', 'Alpha', 'Charlie', 'Delta'], ['Charlie', 'Delta', 'Bravo', 'Alpha'], null, null]));
@@ -67,8 +67,7 @@ try {
   // the same CCaR record under another title is another line too: the title is half of what a line is known by
   const two = SP.ufrRanked({ 2027: Object.assign({}, T1, { lines: [line('om', 10, 1, 'Bravo Two', 'C2', 10), line('om', 11, 2, 'Bravo', 'C2', 20)] }) }, { 'om|2027': [{ k: keyOf('Bravo'), c: 'C2', t: 'Bravo' }] });
   C.eq('the same CCaR record under another title is another line: the ranked Bravo is 1, Bravo Two is new and 2', J(ranksOf(two, 'om').map(r => [r[0], r[1]]).concat([two.ufr[2027].lines.map(l => !!l.rankNew)])), J([['1', 'Bravo'], ['2', 'Bravo Two'], [true, false]]));
-  C.eq('every disconnect is flagged: ranks that differ, lines not ranked, a ranked line that is gone', J(X.flags), J([
-    'O&M FY2027: 3 lines are ranked differently from the tracker, and your rank is used: “ delta ” (CCaR c4) is 1 (tracker 2); “Bravo” (CCaR C2) is 2 (tracker 1); “Alpha” (CCaR C1) is 3 (tracker 4).',
+  C.eq('every disconnect is flagged: lines not ranked and a ranked line that is gone, never a rank that differs (§73)', J(X.flags), J([
     'O&M FY2027: “Foxtrot” (CCaR C6) is on the tracker and not in your ranking; it is 4, after the lines you ranked.',
     'O&M FY2027: “Alpha” (CCaR C9) is on the tracker and not in your ranking; it is 5, after the lines you ranked.',
     'O&M FY2027: “Charlie” (CCaR C3) is in your ranking and is no longer on the tracker; it is not listed.']));
@@ -130,11 +129,11 @@ try {
   C.chk('a rank box says its range: 1 to the number of lines of its appropriation and year', box('Delta').querySelector('input.urk').max === '4' && box('Echo').querySelector('input.urk').max === '1');
   S.markSaved && S.markSaved();
   await type('Delta', '1');
-  C.eq('1 typed in Delta’s box: Delta, Alpha, Bravo, Charlie, each with the tracker’s rank noted under it', J(rows()), J([['1', 'Delta', 'tracker 4'], ['2', 'Alpha', 'tracker 1'], ['3', 'Bravo', 'tracker 2'], ['4', 'Charlie', 'tracker 3'], ['1', 'Echo', '']]));
+  C.eq('1 typed in Delta’s box: Delta, Alpha, Bravo, Charlie, and no tracker position under any rank (§73)', J(rows()), J([['1', 'Delta', ''], ['2', 'Alpha', ''], ['3', 'Bravo', ''], ['4', 'Charlie', ''], ['1', 'Echo', '']]));
   C.chk('the message says where it went, and the plan is unsaved', /“Delta” is rank 1 of 4\./.test(doc.querySelector('.msg').textContent) && S.isDirty(), doc.querySelector('.msg').textContent);
   C.chk('the group says it is in your ranking and offers the tracker’s ranks back; the other group does not', (() => { const g = [...main().querySelectorAll('tr.ugrp')].map(x => x.textContent);
     return /^O&M FY2027 · 4 lines, ranked 1 to 4 across every PMO in your ranking Use the tracker’s ranks$/.test(g[0]) && g[1] === 'Initial Spares FY2027 · 1 line, in the UFR tracker’s ranks'; })(), [...main().querySelectorAll('tr.ugrp')].map(x => x.textContent).join(' | '));
-  C.eq('the disconnect is listed on the page', J([...main().querySelectorAll('#uiUfrRankChk li')].map(li => li.textContent.replace(/:.*/, ''))), J(['O&M FY2027']));
+  C.eq('a rank that differs from the tracker’s is not listed on the page (§73)', J([...main().querySelectorAll('#uiUfrRankChk li')].map(li => li.textContent.replace(/:.*/, ''))), '[]');
   // §49 no ▲ ▼: a line is dragged by its title (jsdom has no layout, so a clientY of -1 is the top half of a row, 1 the bottom)
   C.chk('§49 no up or down buttons, and each line of a list of two or more can be dragged', !main().querySelector('[data-act=ufrup], [data-act=ufrdown], .urkb')
     && ['Alpha', 'Bravo', 'Charlie', 'Delta'].every(t => box(t).classList.contains('mv') && box(t).hasAttribute('data-o')) && !box('Echo').hasAttribute('data-o'));
@@ -165,14 +164,14 @@ try {
   // the tracker imported again, through the store as the Settings button does
   S.setUfr(T2, '2026-11-12T12:00:00.000Z'); await click(doc.querySelector('#uiNav [data-v=ufr]'));
   //   the keeper's order Charlie, Bravo, Delta, Alpha: Charlie is gone -> 1 Bravo, 2 delta, 3 Alpha(C1), then Foxtrot 4, Alpha(C9) 5
-  C.eq('after the tracker is imported again: the ranking holds, new lines follow and say so', J(rows().slice(0, 5)), J([['1', 'Bravo', ''], ['2', ' delta ', ''], ['3', 'Alpha', 'tracker 4'], ['4', 'Foxtrot', 'not ranked by you'], ['5', 'Alpha', 'not ranked by you']]));
-  C.eq('the page lists every disconnect', [...main().querySelectorAll('#uiUfrRankChk li')].length, 4);
+  C.eq('after the tracker is imported again: the ranking holds, new lines follow and say so', J(rows().slice(0, 5)), J([['1', 'Bravo', ''], ['2', ' delta ', ''], ['3', 'Alpha', ''], ['4', 'Foxtrot', 'not ranked by you'], ['5', 'Alpha', 'not ranked by you']]));
+  C.eq('the page lists every disconnect: two lines not ranked, one gone (§73: no rank that differs)', [...main().querySelectorAll('#uiUfrRankChk li')].length, 3);
   C.chk('and offers to take the line that is gone out of the ranking', /Take the 1 line no longer on the tracker out of your ranking/.test(main().querySelector('[data-act=ufrforget]').textContent));
   await click(doc.querySelector('#uiNav [data-v=settings]'));
-  C.chk('Settings lists the same disconnects under To check on the unfunded list', [...main().querySelectorAll('#uiUfrNotes li')].filter(li => /your rank|your ranking/.test(li.textContent)).length === 4, main().querySelector('#uiUfrNotes') && main().querySelector('#uiUfrNotes').textContent);
+  C.chk('Settings lists the same disconnects under To check on the unfunded list', [...main().querySelectorAll('#uiUfrNotes li')].filter(li => /your rank|your ranking/.test(li.textContent)).length === 3, main().querySelector('#uiUfrNotes') && main().querySelector('#uiUfrNotes').textContent);
   await click(doc.querySelector('#uiNav [data-v=ufr]'));
   await click(main().querySelector('[data-act=ufrforget]'));
-  C.chk('taken out: Charlie is no longer in the ranking, and three disconnects are left', J(S.state.ufrRank['om|2027'].map(e => e.t.trim())) === J(['Bravo', 'Delta', 'Alpha']) && [...main().querySelectorAll('#uiUfrRankChk li')].length === 3 && !main().querySelector('[data-act=ufrforget]'),
+  C.chk('taken out: Charlie is no longer in the ranking, and two disconnects are left', J(S.state.ufrRank['om|2027'].map(e => e.t.trim())) === J(['Bravo', 'Delta', 'Alpha']) && [...main().querySelectorAll('#uiUfrRankChk li')].length === 2 && !main().querySelector('[data-act=ufrforget]'),
     J(S.state.ufrRank['om|2027']));
   // a view-only copy: the keeper's ranks, as text, with nothing to change and nothing flagged
   const vo = loadTool({ html: S.viewOnlyHtml('2026-11-12T13:00:00.000Z') });

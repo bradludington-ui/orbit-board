@@ -2309,9 +2309,8 @@ Event Title."*
 - **The keeper's rank is the rank everywhere** (`SP.ufrRanked`, applied where the screens read the lists): the Unfunded
   page, the PDFs' unfunded lists, a view-only copy.
 - **Disconnects are flagged**, on the Unfunded page (*Your ranking: to check*) and under Settings' *To check on the
-  unfunded list*: the lines ranked differently from the tracker (one flag for a group, naming each, and *tracker N*
-  under each such rank); a line on the tracker the keeper has not ranked (*not ranked by you*); a ranked line the
-  tracker no longer has; a ranking whose list is not loaded.
+  unfunded list*: a line on the tracker the keeper has not ranked (*not ranked by you*); a ranked line the tracker no
+  longer has; a ranking whose list is not loaded. A line ranked differently from the tracker is not flagged (§73).
 - **Undoing.** *Use the tracker's ranks* on a group's heading takes its ranking off. *Take the lines no longer on the
   tracker out of your ranking* clears those flags.
 - The ranking is saved in the file and comes across with **Import from last version**. A group never ranked is exactly
@@ -2944,3 +2943,10 @@ Manage data's buttons wrapping wherever they fell.
 - **Manage data:** Data through and First FY side by side over their boxes, the buttons two to a row, the last alone taking the row.
 - `phone.test.mjs` holds it at 390 and 360 px, on every view, the Filter and Manage data: each box 40 px high with its word over
   it, every row of a group filled edge to edge, the switches in two even columns. The layout as it was before fails it.
+
+## §73 No tracker position on the unfunded ranking (Brad, 3 Dec 2026: "Let's remove the tracker position reference")
+
+The keeper's ranking is the ranking. A line ranked differently from the UFR tracker no longer shows *tracker N* under its
+rank, and *Your ranking: to check* no longer lists the lines whose rank differs from the tracker's. Nothing else changes:
+the tracker's order still places a line the keeper has not ranked (*not ranked by you*), and the other flags, *Use the
+tracker's ranks* and the ranking saved in the file are as they were. `ufr-rank.test.mjs` holds it.

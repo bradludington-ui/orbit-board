@@ -1398,7 +1398,7 @@ function ui_ufrBody(M, V) {
     ui.reg.ufr.push({ gk, rk: l.rk, title: l.title || '(no title)', rank: l.rank, n });
     return '<td class="urank"><span class="urkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id)
       + '" aria-label="Rank of ' + ui_e(l.title || '(no title)') + ', 1 to ' + n + '"></span>'
-      + (l.rankDiff ? '<span class="fsub urkf">tracker ' + ui_e(l.rankFile) + '</span>' : l.rankNew ? '<span class="fsub urkf">not ranked by you</span>' : '') + '</td>';
+      + (l.rankNew ? '<span class="fsub urkf">not ranked by you</span>' : '') + '</td>';
   };
   // with a BAE report loaded, the CCaR figure is named CCaR plan, as What changed names it (review P4-2, I15): Approved is
   // then the report's on the Summary
@@ -1868,7 +1868,7 @@ function ui_ufrRank(e, to) {
   if (!list) { ui_render(); return; }
   const at = list.findIndex(x => x.k === e.rk) + 1;
   if (e.pos && ui_rsLive() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };   // §68 the line just moved, lit until another is
-  if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking; the tracker’s ranks are noted where they differ.', 'ok');
+  if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking.', 'ok');
   ui_render();
 }
 function ui_ufrRedraw() {

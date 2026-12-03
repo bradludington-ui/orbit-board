@@ -317,8 +317,8 @@ for the switches.
   a rank, to put a list in your order, 1 to N within its appropriation and fiscal year. Your order is used in
   place of the tracker's on this page, on the PDFs and in a view-only copy. Importing the tracker again replaces
   everything else about a line and keeps your ranking on it: a line is known by its CCaR record and its title together.
-  Anything that does not line up is listed under *Your ranking: to check*: lines you rank differently from the tracker,
-  lines on the tracker you have not ranked, and ranked lines the tracker no longer has. *Use the tracker's ranks* undoes
+  Anything that does not line up is listed under *Your ranking: to check*: lines on the tracker you have not ranked,
+  and ranked lines the tracker no longer has. Where your rank differs from the tracker's, yours is used and nothing is said. *Use the tracker's ranks* undoes
   a list's ranking.
   **Rack & Stack** (the button on the Unfunded page, in your working copy only) is for the SFWG: one appropriation and
   fiscal year at a time, every PMO, in rank order, with the left menu folded away. At the top: what is in the spend plan
