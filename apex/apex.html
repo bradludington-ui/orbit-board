@@ -643,11 +643,21 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   .sfctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:end}
   .sfctl label{display:flex;flex-direction:column;align-items:stretch;text-align:left;font-size:12.5px;gap:2px}.sfctl select{width:100%}
   .sfctl .grow{display:none}.sfctl .sfcount{align-self:center}
-  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:end}
-  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label{display:flex;flex-direction:column;align-items:stretch;gap:2px;font-size:12.5px;min-width:0}
-  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label select,.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label input{width:100%;min-width:0;box-sizing:border-box}
-  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label:has(input[type=search]),.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > input[type=search]{grid-column:1 / -1}
-  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > .grow{display:none}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar),.sfctl,.acts.filt,.acts.pubhead,#uiMain p.acts:has(> label > select){display:flex !important;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-left:0;margin-right:0}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label,.sfctl > label,.acts.filt > label,.acts.pubhead > label,#uiMain p.acts:has(> label > select) > label{flex:1 1 calc(50% - 4px);min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;font-size:12.5px;font-weight:600;text-align:left}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label > select,.sfctl > label > select,.acts.filt > label > select,.acts.pubhead > label > select,#uiMain p.acts:has(> label > select) > label > select,.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label > input:not([type=checkbox]):not([type=radio]),.sfctl > label > input:not([type=checkbox]):not([type=radio]),.acts.filt > label > input:not([type=checkbox]):not([type=radio]),.acts.pubhead > label > input:not([type=checkbox]):not([type=radio]),#uiMain p.acts:has(> label > select) > label > input:not([type=checkbox]):not([type=radio]),.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > input:not([type=checkbox]):not([type=radio]),.sfctl > input:not([type=checkbox]):not([type=radio]),.acts.filt > input:not([type=checkbox]):not([type=radio]),.acts.pubhead > input:not([type=checkbox]):not([type=radio]),#uiMain p.acts:has(> label > select) > input:not([type=checkbox]):not([type=radio]){width:100% !important;min-width:0;max-width:none;box-sizing:border-box;height:40px;margin:0;font-size:16px;font-weight:400}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label:has(input[type=search]),.sfctl > label:has(input[type=search]),.acts.filt > label:has(input[type=search]),.acts.pubhead > label:has(input[type=search]),#uiMain p.acts:has(> label > select) > label:has(input[type=search]),.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > input[type=search],.sfctl > input[type=search],.acts.filt > input[type=search],.acts.pubhead > input[type=search],#uiMain p.acts:has(> label > select) > input[type=search],.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > input#uiFindQ,.sfctl > input#uiFindQ,.acts.filt > input#uiFindQ,.acts.pubhead > input#uiFindQ,#uiMain p.acts:has(> label > select) > input#uiFindQ{flex-basis:100%}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > button,.sfctl > button,.acts.filt > button,.acts.pubhead > button,#uiMain p.acts:has(> label > select) > button{flex:1 1 calc(50% - 4px);min-height:40px;margin:0;font-size:14px}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > .grow,.sfctl > .grow,.acts.filt > .grow,.acts.pubhead > .grow,#uiMain p.acts:has(> label > select) > .grow{display:none}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > span:not(.grow),.sfctl > span:not(.grow),.acts.filt > span:not(.grow),.acts.pubhead > span:not(.grow),#uiMain p.acts:has(> label > select) > span:not(.grow){flex:1 1 calc(50% - 4px);align-self:center}
+  #uiSwitches:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 8px 0;padding:8px 12px}
+  #uiSwitches > .fl,#uiSwitches > .shownline,#uiSwitches > .showall{grid-column:1 / -1}
+  #uiSwitches > label.chk{display:flex;align-items:center;gap:6px;min-height:32px;margin:0}
+  .manage .bar1m{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:8px 10px}
+  .manage .bar1m > label.fld{flex:1 1 calc(50% - 4px);min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;font-size:12.5px}
+  .manage .bar1m > label.fld > input{width:100%;box-sizing:border-box;height:40px;font-size:16px;margin:0}
+  .manage .bar1m > button{flex:1 1 calc(50% - 4px);min-height:40px;margin:0}
+  .manage .bar1m > .grow{display:none}
   .umandcard > .cardnote{display:none}
 }
 .tw{position:relative}

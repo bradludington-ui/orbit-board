@@ -2928,3 +2928,19 @@ At 640 px and narrower only; nothing changes on a computer, and no figure change
 - The view starts at 183 px down at 390 px wide (it was 280). `phone.test.mjs` holds the top bar at 390 and 360 (More alone,
   then pressed and pressed again) and at 641 and 1366 (no More, the buttons there); `rack-stack-layout.test.mjs` and
   `sfwg-layout.test.mjs` hold every tile on the screen at 390.
+
+## §72 Every page's pickers one way on a phone (Brad, 3 Dec 2026: "Clean up the drop downs and boxes on the phone UI, they're all over the place")
+
+At 640 px and narrower only. Before this each view laid its pickers out its own way: Requirements, Calendar and Charts two to a
+row with the word over the box; Unobligated and PMO Spend Plan with the word beside a box of its own width; Unfunded its own
+grid; a picker left alone on its row at half width (FY on Calendar and Charts, Order, Funding status); the Filter's switches and
+Manage data's buttons wrapping wherever they fell.
+
+- **One rule** for every group of pickers (`.findbar` other than the Rack & Stack, SFWG and appropriation bars; `.sfctl`;
+  `.acts.filt`; `.acts.pubhead`; a `p.acts` holding a drop-down): a flex row that wraps, each labelled box half the row with its
+  word over it, every box 40 px high in 16 px type, every button 40 px high; a box or button left alone on its row grows to the
+  whole row, so nothing has to count them. A Find box takes the whole row.
+- **The Filter's switches** two to a row in even columns; the Services and Lanes headings and the line under them a row each.
+- **Manage data:** Data through and First FY side by side over their boxes, the buttons two to a row, the last alone taking the row.
+- `phone.test.mjs` holds it at 390 and 360 px, on every view, the Filter and Manage data: each box 40 px high with its word over
+  it, every row of a group filled edge to edge, the switches in two even columns. The layout as it was before fails it.
