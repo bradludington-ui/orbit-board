@@ -5158,11 +5158,8 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     order.forEach((l, i) => {
       l.rank = String(i + 1);
       l.rankNew = !at.has(l.rk);
-      l.rankDiff = !l.rankNew && !l.mand && num(l.rankFile) !== 1e9 && num(l.rankFile) !== i + 1;
     });
-    const diff = order.filter(l => l.rankDiff), fresh = order.filter(l => l.rankNew), gone = mine.filter(e => !have.has(e.k) && !absorbed.has(e.k));
-    if (diff.length) flags.push(where + ': ' + diff.length + ' line' + (diff.length === 1 ? ' is' : 's are') + ' ranked differently from the tracker, and your rank is used: '
-      + diff.map(l => name(l.title, l.ccar) + ' is ' + l.rank + ' (tracker ' + l.rankFile + ')').join('; ') + '.');
+    const fresh = order.filter(l => l.rankNew), gone = mine.filter(e => !have.has(e.k) && !absorbed.has(e.k));
     for (const l of fresh) flags.push(where + ': ' + name(l.title, l.ccar) + (l.mand ? ' is a Mandatory plan event from the CCaR pull' : ' is on the tracker') + ' and not in your ranking; it is ' + l.rank + ', after the lines you ranked.');
     g.gone = gone.length;
     for (const e of gone) flags.push(where + ': ' + name(e.t, e.c) + (e.m ? ' is in your ranking and is not listed: it was a Mandatory plan event, and the Mandatory switch is off or the pull no longer has it.'
@@ -10006,7 +10003,7 @@ function ui_ufrBody(M, V) {
     ui.reg.ufr.push({ gk, rk: l.rk, title: l.title || '(no title)', rank: l.rank, n });
     return '<td class="urank"><span class="urkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id)
       + '" aria-label="Rank of ' + ui_e(l.title || '(no title)') + ', 1 to ' + n + '"></span>'
-      + (l.rankDiff ? '<span class="fsub urkf">tracker ' + ui_e(l.rankFile) + '</span>' : l.rankNew ? '<span class="fsub urkf">not ranked by you</span>' : '') + '</td>';
+      + (l.rankNew ? '<span class="fsub urkf">not ranked by you</span>' : '') + '</td>';
   };
   const apw = ui_rep(M) ? 'CCaR plan' : 'Approved';
   const rows = V.groups.map(g => { const gk = g.ap + '|' + g.fy, G = RK.groups[gk] || { n: g.lines.length, mine: false };
@@ -10419,7 +10416,7 @@ function ui_ufrRank(e, to) {
   if (!list) { ui_render(); return; }
   const at = list.findIndex(x => x.k === e.rk) + 1;
   if (e.pos && ui_rsLive() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };
-  if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking; the tracker’s ranks are noted where they differ.', 'ok');
+  if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking.', 'ok');
   ui_render();
 }
 function ui_ufrRedraw() {
