@@ -1244,7 +1244,7 @@ SP.listOfPmo = function listOfPmo(mine) {
 SP.listOfUfr = function listOfUfr(V) {
   const cols = [{ h: 'Rank', w: 7, t: 'n' }, { h: 'Requirement', w: 40, t: 's' }, { h: 'CCaR Record', w: 14, t: 's' }, { h: 'PMO', w: 22, t: 's' }]
     .concat(V.svc.map(x => ({ h: x.label + ' ($K)', w: 11, t: 'k' })))
-    .concat([{ h: 'Total ($K)', w: 12, t: 'k' }, { h: 'Funding status', w: 16, t: 's' }, { h: 'Exec ready?', w: 11, t: 's' }, { h: 'SFCB action', w: 18, t: 's' }, { h: 'Approved in plan ($K)', w: 14, t: 'k' }]);
+    .concat([{ h: 'Total ($K)', w: 12, t: 'k' }, { h: 'Funding status', w: 16, t: 's' }, { h: 'Exec ready?', w: 11, t: 's' }, { h: 'SFCB Action', w: 18, t: 's' }, { h: 'Approved in plan ($K)', w: 14, t: 'k' }]);
   const pad = n => Array(n).fill('');
   const rows = [], RK = V.rank && V.rank.groups ? V.rank.groups : {};
   for (const g of V.groups) {

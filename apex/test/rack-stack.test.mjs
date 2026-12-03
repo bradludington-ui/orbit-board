@@ -91,7 +91,7 @@ try {
     J([['O&M FY2027 · in the spend plan', '$10,300K', 'Approved, as on the Summary'], ['Unfunded · on the tracker', '$10,100K', 'the shortfall on your UFR tracker'],
       ['Mandatory · not received', '$7,300K', 'still on Mandatory budgets in CCaR'], ['Total unfunded', '$17,400K', '6 lines']]));
   C.eq('the strip is in the table’s head, so it stays pinned with the column headings', J([!!main().querySelector('#uiRsT thead #uiRsStrip'), [...main().querySelectorAll('#uiRsT thead tr.hd th')].map(t => t.textContent)]),
-    J([true, ['Rank', 'Requirement', 'PMO', 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total ($K)', 'Running ($K)', 'Exec ready?', 'SFCB action']]));
+    J([true, ['Rank', 'Requirement', 'PMO', 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total ($K)', 'Running ($K)', 'Exec ready?', 'SFCB Action']]));
   const view = () => rows().map(tr => [tr.querySelector('input.urk').value, tr.querySelector('.rsn1 .tg').textContent, tr.querySelector('.rspill').textContent, tr.querySelector('.rspmo').textContent, tr.querySelector('.utot').textContent, tr.querySelector('.rsrun').textContent]);
   C.eq('every line of O&M FY2027, every PMO, in rank order: its kind, the PMO’s letters, the total (a combined line’s split under it) and the running total',
     J(view()), J([['1', 'Engine Depot Repair - Lot 2', 'Tracker + Mandatory', 'PP', '11,000trk 7,000 · M 4,000', '11,000'], ['2', 'Overhaul, Phase II', 'Tracker + Mandatory', 'AV', '3,500trk 1,500 · M 2,000', '14,500'],
@@ -100,7 +100,7 @@ try {
   C.eq('the line’s second line: its CCaR record, and what Mandatory plan event was added in', J([rows()[0].querySelector('.rsn2').textContent, rows()[3].querySelector('.rsn2').textContent]), J(['Tracker + Mandatory K1 + Mandatory “Lot 2 Engine Repair”', 'Tracker K9']));
   C.eq('the total row adds the lines: USAF 10,000 + 1,500 + 700 + 900 + 500', cells(main().querySelector('#uiRsT tr.utotal')).join('|'), 'Total, O&M FY2027|13,600|1,000|800|2,000|-|-|17,400|');
   C.chk('the PMO’s whole name is on hover', rows()[0].querySelector('.rspmo').getAttribute('title') === 'Propulsion (PP)', rows()[0].querySelector('.rspmo').getAttribute('title'));
-  C.chk('a Mandatory line’s Exec ready? and SFCB action can be set here; a tracker line’s are the tracker’s, as text', !!rows()[5].querySelector('select.umx') && !!rows()[5].querySelector('select.ums') && !rows()[0].querySelector('select') && rows()[0].querySelector('td.rsx').textContent === 'Yes');
+  C.chk('a Mandatory line’s Exec ready? and SFCB Action can be set here, and a tracker line’s too, showing the tracker’s own until changed (§74)', !!rows()[5].querySelector('select.umx') && !!rows()[5].querySelector('select.ums') && !!rows()[0].querySelector('select.umx') && rows()[0].querySelector('select.umx').value === 'Yes');
   // ▲ ▼ Top
   const btn = (i, w) => rows()[i].querySelector('[data-act=rsmv][data-to=' + w + ']');
   C.chk('the first line cannot go up or to the top; the last cannot go down', btn(0, 'up').disabled && btn(0, 'top').disabled && btn(5, 'down').disabled && !btn(0, 'down').disabled && !btn(5, 'up').disabled);

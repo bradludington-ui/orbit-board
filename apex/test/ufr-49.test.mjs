@@ -113,9 +113,9 @@ try {
   C.eq('… and the whole list is Alpha, Delta, Bravo, Charlie', J(S.state.ufrRank['om|2027'].map(e => e.t)), J(['Alpha', 'Delta', 'Bravo', 'Charlie']));
   await click(main().querySelector('[data-act=ufrclear]'));
   // the Mandatory lines: Exec ready? and SFCB action
-  C.chk('with the Mandatory switch off, no line has a status control', !main().querySelector('select.umx, select.ums'));
+  C.chk('with the Mandatory switch off, no line has a Mandatory status control (§74: tracker lines have their own)', !main().querySelector('[data-act=ufrmx], [data-act=ufrms]'));
   const sw = main().querySelector('input[data-act=ufrmand]'); sw.checked = true; await change(sw);
-  C.eq('switch on: each Mandatory line has an Exec ready? picker and an SFCB action box; a tracker line has neither',
+  C.eq('switch on: each Mandatory line has an Exec ready? picker and an SFCB Action box; a tracker line has neither Mandatory control',
     J(['Lot One', 'Repair', 'Kit', 'Alpha'].map(n => [n, !!box(n).querySelector('select.umx[data-act=ufrmx]'), !!box(n).querySelector('select.ums[data-act=ufrms]')])),
     J([['Lot One', true, true], ['Repair', true, true], ['Kit', true, true], ['Alpha', false, false]]));
   C.eq('the picker offers blank, Yes and No', J([...box('Repair').querySelector('select.umx').options].map(o => o.value)), J(['', 'Yes', 'No']));
@@ -127,7 +127,7 @@ try {
   const ex = box('Repair').querySelector('select.umx'); ex.value = 'Yes'; await change(ex);
   const sf = box('Repair').querySelector('select.ums'); sf.value = 'Approved'; await change(sf);
   C.chk('set on Repair: it stays set, the message says so, and the plan is unsaved', box('Repair').querySelector('select.umx').value === 'Yes' && box('Repair').querySelector('select.ums').value === 'Approved'
-    && /SFCB action for “Repair” is “Approved”\. Save to keep it/.test(doc.querySelector('.msg').textContent) && S.isDirty(), doc.querySelector('.msg').textContent);
+    && /SFCB Action for “Repair” is “Approved”\. Save to keep it/.test(doc.querySelector('.msg').textContent) && S.isDirty(), doc.querySelector('.msg').textContent);
   C.eq('the tiles count it: Exec ready and SFCB approved each add Repair’s $1,500K', J([tile('exec'), tile('sfcb')]),
     J([['$1,600K', '2 of 8 lines'], ['$1,600K', '2 requirements']]));
   { const s2 = box('Lot One').querySelector('select.ums'); s2.value = 'Info Requested'; await change(s2); }
