@@ -1159,7 +1159,8 @@ SP.ufrWithMandatory = function ufrWithMandatory(ufr, Mfull, set, pairs) {
 // undo them: an edit is kept by the line it was made to (its CCaR record and title AS THE TRACKER HAS THEM, the key a ranking
 // keeps a line by, §43), and the line keeps that key whatever the edit renames, so it keeps its rank too.
 //   E   { add: [{id, ap, fy, title, ccar, pmo, cents[7], exec, sfcb, at}],          lines the keeper added
-//         edit: {key: {title, ccar, pmo, cents[7], was: {title, ccar, pmo, cents}, at}},   a tracker line as the keeper has it;
+//         edit: {key: {title, ccar, pmo, cents[7], exec?, sfcb?, was: {title, ccar, pmo, cents, exec, sfcb}, at}},   a tracker line as the keeper has it
+//               (exec and sfcb only where the keeper's differ from the tracker's, §74);
 //               was is the tracker's line when it was edited, to say when the tracker has changed it since
 //         del: {key: {line: {ap, fy, title, ccar, pmo, cents, total, added}, at}},  lines taken off (a tracker's or an added one)
 //         log: [{at, act, where, title, said}] }                                    every change, newest last
@@ -1204,13 +1205,16 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
       if (own(DL, key)) { used.add(key); f.delRk = (f.delRk || []).concat([l.rkKeep]); deleted.push({ key, at: DL[key].at || '', line: DL[key].line || { ap: l.ap, fy: l.fy, title: l.title, ccar: l.ccar, pmo: l.pmo, cents: l.cents, total: l.total } }); continue; }
       if (own(ED, key)) {
         used.add(key);
-        const e = ED[key], trk = { title: l.title, ccar: l.ccar, pmo: l.pmo, cents: l.cents.slice() }, changed = [];
+        const e = ED[key], trk = { title: l.title, ccar: l.ccar, pmo: l.pmo, cents: l.cents.slice(), exec: String(l.exec || ''), sfcb: String(l.sfcb || '') }, changed = [];
         for (const k of ['title', 'ccar', 'pmo']) if (typeof e[k] === 'string' && e[k] !== l[k]) { changed.push(k); l[k] = e[k]; }
+        // §74 the keeper's Exec ready? and SFCB Action, where set, over the tracker's
+        for (const k of ['exec', 'sfcb']) if (typeof e[k] === 'string' && e[k] !== trk[k]) { changed.push(k); l[k] = e[k]; }
         if (Array.isArray(e.cents) && e.cents.length === PB_NSVC + 1 && !pb_ufrSame(e.cents, l.cents)) { changed.push('cents'); l.cents = e.cents.slice(); l.total = l.cents.reduce((a, c) => a + c, 0); }
         l.trk0 = trk; l.edited = changed; l.editAt = e.at || '';
         if (e.was && typeof e.was === 'object') {
-          const moved = ['title', 'ccar', 'pmo'].filter(k => typeof e.was[k] === 'string' && e.was[k] !== trk[k]).concat(Array.isArray(e.was.cents) && !pb_ufrSame(e.was.cents, trk.cents) ? ['cents'] : []);
-          if (moved.length) flags.push(where(l.ap, l.fy) + ': “' + (l.title || '(no title)') + '” — the tracker has changed its ' + moved.map(k => ({ title: 'title', ccar: 'CCaR record', pmo: 'PMO', cents: 'amounts' })[k]).join(', ')
+          const moved = ['title', 'ccar', 'pmo'].filter(k => typeof e.was[k] === 'string' && e.was[k] !== trk[k]).concat(Array.isArray(e.was.cents) && !pb_ufrSame(e.was.cents, trk.cents) ? ['cents'] : [])
+            .concat(['exec', 'sfcb'].filter(k => typeof e[k] === 'string' && typeof e.was[k] === 'string' && e.was[k] !== trk[k]));
+          if (moved.length) flags.push(where(l.ap, l.fy) + ': “' + (l.title || '(no title)') + '” — the tracker has changed its ' + moved.map(k => ({ title: 'title', ccar: 'CCaR record', pmo: 'PMO', cents: 'amounts', exec: 'Exec ready?', sfcb: 'SFCB Action' })[k]).join(', ')
             + ' since you edited it; your edit is used. “Back to the tracker’s” on the line takes the tracker’s.');
         }
       }

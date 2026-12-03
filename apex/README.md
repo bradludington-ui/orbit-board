@@ -300,11 +300,15 @@ for the switches.
   and nothing to keep in step; switch it off and the list is the tracker alone again. For now this changes the Unfunded
   page only: the PDFs have their own two downloads (see Spend plan PDFs). A view-only copy made with the switch
   on shows the Mandatory lines and cannot change the switch. On a Mandatory line you set **Exec ready?** (Yes, No or
-  blank) and **SFCB action** yourself, since the pull carries neither; the Exec ready and SFCB approved tiles count them,
+  blank) and **SFCB Action** yourself, since the pull carries neither; the Exec ready and SFCB approved tiles count them,
   they are kept with the line when a new pull is imported, and a view-only copy shows them without a way to change them.
+  **A tracker line's Exec ready? and SFCB Action are yours to change too**, on the list, in Rack & Stack and in its Edit form.
+  Each shows the tracker's own value until you pick another; your pick is kept as your edit of the line, so importing the
+  tracker again keeps it (and says so if the tracker has changed that value since). Picking the tracker's value again
+  takes your edit off.
   **One line when a requirement is on both:** your tracker gives the shortfall *beyond* Mandatory, so a Mandatory plan
   event and the tracker's line for the same requirement are added into one line, under the tracker's title, rank, status,
-  Exec ready? and SFCB action (a blue bar at its left edge; under its title, the plan event it took in; under its total,
+  Exec ready? and SFCB Action (a blue bar at its left edge; under its title, the plan event it took in; under its total,
   the tracker's part and the Mandatory part; its status reads with + Mandatory). They are paired within an appropriation,
   fiscal year and CCaR record: one tracker line and one Mandatory plan event on a record are combined whatever their
   titles say; otherwise a plan event whose title is a tracker line's words (case, spacing, punctuation and word order

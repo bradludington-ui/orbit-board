@@ -82,6 +82,8 @@ async function boot(html) {
 function body(R) { return { head: R.rows[5], data: R.rows.slice(6, R.rows.length - 1) }; }
 const M = v => (typeof v === 'number' ? Math.round(v * 1e8) : v);        // $M back to cents
 const Kc = v => (typeof v === 'number' ? Math.round(v * 1e5) : v);       // $K back to cents
+// §74 a tracker line's Exec ready? and SFCB Action are pickers on screen: what is chosen is what the file says
+const sel = el => { const x = el.querySelector('select'); return x ? x.value : el.textContent; };
 const cnum = el => (el.hasAttribute('data-c') ? Number(el.getAttribute('data-c')) : el.textContent);
 
 try {
@@ -171,7 +173,7 @@ try {
     if (tr.classList.contains('usub') || tr.classList.contains('utotal')) return ['T', tr.querySelector('th').textContent].concat([...tr.querySelectorAll('td.n')].map(cnum));
     const ch = [...tr.children], inp = ch[0].querySelector('input'), ns = ch.length - 9;
     return ['L', inp ? inp.value : ch[0].textContent, tr.querySelector('.tg').textContent, ch[2].querySelector('.fsub') ? '' : ch[2].textContent, ch[3].textContent]
-      .concat(ch.slice(4, 5 + ns).map(cnum), [ch[5 + ns].textContent, ch[6 + ns].textContent, ch[7 + ns].textContent, cnum(ch[8 + ns])]);
+      .concat(ch.slice(4, 5 + ns).map(cnum), [ch[5 + ns].textContent, sel(ch[6 + ns]), sel(ch[7 + ns]), cnum(ch[8 + ns])]);
   });
   const ufrBook = L => { const ns = L.head.length - 9;
     return L.data.map(r => r.slice(1).every(v => v === '') ? ['G', r[0]] : r[0] === '' ? ['T', r[1]].concat(r.slice(4, 5 + ns).map(Kc))
@@ -179,7 +181,7 @@ try {
   R = await A.press('ufr'); L = body(R);
   const NS = L.head.length - 9;
   C.eq('Unfunded, Propulsion picked: the header row (Rank, Requirement, CCaR Record, PMO, a column a service in $K, then the rest)', J([L.head.slice(0, 4), L.head.slice(4, 4 + NS).every(h => / \(\$K\)$/.test(h)), L.head.slice(4 + NS)]),
-    J([['Rank', 'Requirement', 'CCaR Record', 'PMO'], true, ['Total ($K)', 'Funding status', 'Exec ready?', 'SFCB action', 'Approved in plan ($K)']]));
+    J([['Rank', 'Requirement', 'CCaR Record', 'PMO'], true, ['Total ($K)', 'Funding status', 'Exec ready?', 'SFCB Action', 'Approved in plan ($K)']]));
   C.eq('… the service columns are the screen’s', J(L.head.slice(4, 4 + NS).map(h => h.replace(/ \(\$K\)$/, ''))), J([...A.main().querySelectorAll('#uiUfrT thead th')].slice(4, 4 + NS).map(th => th.textContent)));
   C.eq('… each list’s heading is a row of its own', J(R.rows[6]), J(['O&M FY2027']));
   C.eq('… every line, subtotal and total is the screen’s, in its order, figures back to the cent', J(ufrBook(L)), J(ufrScreen()));

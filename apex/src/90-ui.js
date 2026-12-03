@@ -1381,16 +1381,12 @@ function ui_ufrBody(M, V) {
   // §49 a Mandatory line's Exec ready? and SFCB action, set by the keeper (the CCaR pull carries neither)
   ui.reg.ufrMand = []; ui.reg.ufrEd = [];
   const mandCell = (l, f) => {
+    // §74 a tracker line, or one the keeper added, is set through its §69 edit, so a new import keeps the keeper's pick
+    if (edit && !l.mand && ui_edCan()) { const j = ui_edReg(l); if (j >= 0) return ui_ufrPick(f === 'exec' ? 'ufrlx' : 'ufrls', j, l, f, f === 'exec' ? 'uexec' : '', '\u2014'); }
     if (!(edit && l.mand && ui_fn('setUfrMandStatus') && ui_fn('ufrMandKey'))) return '<td' + (f === 'exec' ? ' class="uexec"' : '') + '>' + ui_e(l[f]) + '</td>';
-    const i = ui.reg.ufrMand.length, nm = ui_e(l.title || '(no title)');
+    const i = ui.reg.ufrMand.length;
     ui.reg.ufrMand.push({ key: SP.ufrMandKey(l), title: l.title || '(no title)' });
-    return f === 'exec'
-      ? '<td class="uexec"><select class="umx" data-act="ufrmx" data-i="' + i + '" data-fkey="ufrmx:' + ui_e(l.id) + '" aria-label="Exec ready? for ' + nm + '">'
-        + ['', 'Yes', 'No'].map(v => '<option value="' + v + '"' + (l.exec === v ? ' selected' : '') + '>' + (v || '\u2014') + '</option>').join('') + '</select></td>'
-      // §56 SFCB action is one of the tracker's four (Brad's picture of its drop-down); a value saved before §56 that is not one
-      // of them is still offered, as it was typed, until another is chosen
-      : '<td><select class="ums" data-act="ufrms" data-i="' + i + '" data-fkey="ufrms:' + ui_e(l.id) + '" aria-label="SFCB action for ' + nm + '">'
-        + [''].concat(UI_SFCB, l.sfcb && !UI_SFCB.includes(l.sfcb) ? [l.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (l.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || '\u2014') + '</option>').join('') + '</select></td>';
+    return ui_ufrPick(f === 'exec' ? 'ufrmx' : 'ufrms', i, l, f, f === 'exec' ? 'uexec' : '', '\u2014');
   };
   const rankCell = (l, gk, n) => {
     if (!edit) return '<td class="urank">' + ui_e(l.rank) + '</td>';
@@ -1462,10 +1458,10 @@ function ui_ufrBody(M, V) {
     + chk + ui_listHead('ufr', 'Every unfunded requirement, by rank', V.n)
     + (edit ? '<p class="cardnote" id="uiUfrRankHow">Drag a line by its title, or type a rank, to put a list in your own order, 1 to N within its appropriation and fiscal year. Your order is used in place of the tracker’s, here, on the PDFs and in a view-only copy, '
       + 'and is kept when a tracker is imported again: a line is known by its CCaR record and its title together, and everything else about it is the tracker’s.'
-      + (V.mand && V.mand.on ? ' On a Mandatory line you set Exec ready? and SFCB action here; they are kept the same way.' : '') + '</p>' : '')
+      + (V.mand && V.mand.on ? ' You set Exec ready? and SFCB Action here on any line; they are kept the same way.' : '') + '</p>' : '')
     + (V.lines.some(l => l.mand) ? '<p class="ukey" id="uiUfrKey"><span class="ukeybar" aria-hidden="true"></span>Mandatory plan event from the CCaR pull, not yet received (its Funding status reads Mandatory)</p>' : '')
     + '<div class="fsheet tw"><table class="grid findt ufrt" id="uiUfrT"><thead><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">CCaR Record</th><th scope="col">PMO</th>'
-    + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col">Funding status</th><th scope="col">Exec ready?</th><th scope="col">SFCB action</th>'
+    + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col">Funding status</th><th scope="col">Exec ready?</th><th scope="col">SFCB Action</th>'
     + '<th scope="col" class="n">Approved in plan ($K)</th></tr></thead><tbody>' + rows
     + '<tr class="band utotal"><th colspan="4" scope="row">Total unfunded' + (V.groups.length > 1 ? ', every list shown' : '') + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="4"></td></tr></tbody></table></div>'
 
@@ -1562,14 +1558,11 @@ function ui_vRackStack(M, SF) {
   const keys = G.order && G.order.length ? G.order : [], n = G.n || lines.length;
   ui.reg.ufr = []; ui.reg.ufrMand = []; ui.reg.ufrEd = [];
   const mandCell = (l, f) => {
+    if (!l.mand && ui_edCan()) { const j = ui_edReg(l); if (j >= 0) return ui_ufrPick(f === 'exec' ? 'ufrlx' : 'ufrls', j, l, f, 'rsx', '—'); }   // §74
     if (!(l.mand && ui_fn('setUfrMandStatus') && ui_fn('ufrMandKey'))) return '<td class="rsx" title="' + ui_e(l[f]) + '">' + ui_e(l[f]) + '</td>';
-    const i = ui.reg.ufrMand.length, nm = ui_e(l.title || '(no title)');
+    const i = ui.reg.ufrMand.length;
     ui.reg.ufrMand.push({ key: SP.ufrMandKey(l), title: l.title || '(no title)' });
-    return f === 'exec'
-      ? '<td class="rsx"><select class="umx" data-act="ufrmx" data-i="' + i + '" data-fkey="ufrmx:' + ui_e(l.id) + '" aria-label="Exec ready? for ' + nm + '">'
-        + ['', 'Yes', 'No'].map(v => '<option value="' + v + '"' + (l.exec === v ? ' selected' : '') + '>' + (v || '—') + '</option>').join('') + '</select></td>'
-      : '<td class="rsx"><select class="ums" data-act="ufrms" data-i="' + i + '" data-fkey="ufrms:' + ui_e(l.id) + '" aria-label="SFCB action for ' + nm + '">'
-        + [''].concat(UI_SFCB, l.sfcb && !UI_SFCB.includes(l.sfcb) ? [l.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (l.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || '—') + '</option>').join('') + '</select></td>';
+    return ui_ufrPick(f === 'exec' ? 'ufrmx' : 'ufrms', i, l, f, 'rsx', '—');
   };
   let run = 0;
   const body = lines.map((l, idx) => {
@@ -1601,7 +1594,7 @@ function ui_vRackStack(M, SF) {
   // the strip sits in the table's head, so the two stay pinned together as the list scrolls
   const ncol = 7 + V.svc.length;
   return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
-    + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB action</th></tr></thead><tbody>'
+    + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB Action</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
@@ -1746,7 +1739,8 @@ function ui_edReg(l) {
   if (!ui.reg.ufrEd) ui.reg.ufrEd = [];
   const trkCents = l.trk && Array.isArray(l.trk.cents) ? l.trk.cents : l.cents;   // a combined line's tracker part
   const now = { title: l.title || '', ccar: l.ccar || '', pmo: l.pmo || '', cents: trkCents.slice() };
-  const was = l.trk0 ? { title: l.trk0.title, ccar: l.trk0.ccar, pmo: l.trk0.pmo, cents: l.trk0.cents.slice() } : now;
+  const was = l.trk0 ? { title: l.trk0.title, ccar: l.trk0.ccar, pmo: l.trk0.pmo, cents: l.trk0.cents.slice(), exec: String(l.trk0.exec || ''), sfcb: String(l.trk0.sfcb || '') }
+    : Object.assign({}, now, { exec: l.exec || '', sfcb: l.sfcb || '' });   // §74 the tracker's own Exec ready? and SFCB Action, to tell the keeper's apart
   ui.reg.ufrEd.push({ key: SP.ufrEditKey(l.ap, l.fy, l.rk), ap: l.ap, fy: l.fy, now, was, added: !!l.added, edited: !!(l.edited && l.edited.length), exec: l.exec || '', sfcb: l.sfcb || '', pmoLabel: l.pmoLabel || '', total: trkCents.reduce((a, c) => a + c, 0), mandParts: l.both && Array.isArray(l.parts) ? l.parts.map(p => p.title || '(no title)') : [] });
   return ui.reg.ufrEd.length - 1;
 }
@@ -1790,8 +1784,9 @@ function ui_edFormHtml(M) {
     + (F.mandParts && F.mandParts.length ? 'These are the tracker’s amounts alone; the Mandatory plan event' + (F.mandParts.length === 1 ? ' “' + ui_e(F.mandParts[0]) + '” added in is' : 's added in are') + ' CCaR’s, and stay as they are. ' : '')
     + (F.edited ? 'The tracker has: “' + ui_e(F.was.title) + '”, CCaR ' + ui_e(F.was.ccar || 'none') + ', PMO ' + ui_e(F.was.pmo || 'none') + ', ' + ui_e('$' + (SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0)) === '-' ? '0' : SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0))) + 'K') + '.' : '') + '</p>' : '';
   const amts = '<div class="uamts" role="group" aria-label="Amounts by service, $K">' + UI_UFR_SVC.map((s, i) => fld('k' + i, ui_e(s) + ' ($K)', '<input type="text" inputmode="decimal" data-act="ufredf" data-f="k' + i + '" data-fkey="ufred:k' + i + '" value="' + ui_e(F.k[i]) + '" aria-label="' + ui_e(s) + ', $K">', 'uamt')).join('') + '</div>';
-  const st = F.added ? fld('exec', 'Exec ready?', '<select data-act="ufredf" data-f="exec" data-fkey="ufred:exec">' + ['', 'Yes', 'No'].map(v => '<option value="' + v + '"' + (F.exec === v ? ' selected' : '') + '>' + (v || '—') + '</option>').join('') + '</select>')
-    + fld('sfcb', 'SFCB action', '<select data-act="ufredf" data-f="sfcb" data-fkey="ufred:sfcb">' + [''].concat(UI_SFCB, F.sfcb && !UI_SFCB.includes(F.sfcb) ? [F.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (F.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || '—') + '</option>').join('') + '</select>') : '';
+  // §74 every line's Exec ready? and SFCB Action, a tracker line's too; a value the tracker spells otherwise is offered as it is
+  const st = fld('exec', 'Exec ready?', '<select data-act="ufredf" data-f="exec" data-fkey="ufred:exec">' + ['', 'Yes', 'No'].concat(F.exec && !['Yes', 'No'].includes(F.exec) ? [F.exec] : []).map(v => '<option value="' + ui_e(v) + '"' + (F.exec === v ? ' selected' : '') + '>' + (ui_e(v) || '—') + '</option>').join('') + '</select>')
+    + fld('sfcb', 'SFCB Action', '<select data-act="ufredf" data-f="sfcb" data-fkey="ufred:sfcb">' + [''].concat(UI_SFCB, F.sfcb && !UI_SFCB.includes(F.sfcb) ? [F.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (F.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || '—') + '</option>').join('') + '</select>');
   return '<section class="card ufred" id="uiUfrEd" aria-labelledby="uiUfrEdH"><h3 id="uiUfrEdH">' + ui_e(nm) + '</h3>' + where
     + '<div class="ufrow">' + fld('title', 'Requirement title', txt('title', F.title, 300, 'uiUfrEdTitle'), 'utitle') + fld('ccar', 'CCaR record', txt('ccar', F.ccar, 80)) + fld('pmo', 'PMO', '<select data-act="ufredf" data-f="pmo" data-fkey="ufred:pmo"><option value=""' + (F.pmo ? '' : ' selected') + '>—</option>' + pmos.map(pmoOpt).join('') + '</select>') + st + '</div>'
     + amts + trkNote + (F.err ? '<p class="uerr" role="alert" id="uiUfrEdErr">' + ui_e(F.err) + '</p>' : '')
@@ -1808,7 +1803,7 @@ function ui_edSave() {
   const cents = F.k.map(ui_kIn), bad = cents.findIndex(c => c === null);
   if (bad >= 0) { F.err = UI_UFR_SVC[bad] + ': “' + F.k[bad] + '” is not an amount in $K (a number of zero or more, up to three decimals).'; ui_render(); return; }
   const fields = { title: F.title, ccar: F.ccar, pmo: F.pmo, cents, ap: F.ap, fy: Number(F.fy) };
-  if (F.added) { fields.exec = F.exec; fields.sfcb = F.sfcb; }
+  fields.exec = F.exec; fields.sfcb = F.sfcb;   // §74 on every line, a tracker line's too
   const r = F.mode === 'add' ? SP.ufrAddLine(fields) : SP.ufrEditLine(F.key, fields, F.was);
   if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
   const t = String(F.title).trim();
@@ -2106,7 +2101,19 @@ const UI_PUB_PROGRAM = 'F-35 Sustainment';
 //   'dm'  Discretionary and Mandatory: the body is both lanes; the list at the end is the tracker's, in the keeper's ranking
 //   'd'   Discretionary: the body is the Discretionary lane alone; the list at the end is the tracker's and every Mandatory
 //         plan event of the pull (§45's lines, whatever the Unfunded page's switch), ranked together in the keeper's ranking
-// §56 the SFCB action a Mandatory line can be given: the UFR tracker's own four, in its order
+// §74 the picker of a line's Exec ready? or SFCB Action: act is ufrmx/ufrms (a Mandatory line, §49) or ufrlx/ufrls (a tracker line
+// or one the keeper added, through its §69 edit), i its registry entry, cls the cell's class
+function ui_ufrPick(act, i, l, f, cls, dash) {
+  const nm = ui_e(l.title || '(no title)'), td = '<td' + (cls ? ' class="' + cls + '"' : '') + '>';
+  return f === 'exec'
+    ? td + '<select class="umx" data-act="' + act + '" data-i="' + i + '" data-fkey="' + act + ':' + ui_e(l.id) + '" aria-label="Exec ready? for ' + nm + '">'
+      + ['', 'Yes', 'No'].concat(l.exec && !['Yes', 'No'].includes(l.exec) ? [l.exec] : []).map(v => '<option value="' + ui_e(v) + '"' + (l.exec === v ? ' selected' : '') + '>' + (ui_e(v) || dash) + '</option>').join('') + '</select></td>'
+    // §56 SFCB Action is one of the tracker's four (Brad's picture of its drop-down); a value that is not one of them (saved before
+    // §56, or as the tracker spells it) is still offered, as it was, until another is chosen
+    : td + '<select class="ums" data-act="' + act + '" data-i="' + i + '" data-fkey="' + act + ':' + ui_e(l.id) + '" aria-label="SFCB Action for ' + nm + '">'
+      + [''].concat(UI_SFCB, l.sfcb && !UI_SFCB.includes(l.sfcb) ? [l.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (l.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || dash) + '</option>').join('') + '</select></td>';
+}
+// §56 the SFCB Action a Mandatory line can be given: the UFR tracker's own four, in its order
 const UI_SFCB = Object.freeze(['Approved', 'Denied', 'Info Requested', 'Deferred']);
 const UI_PUB_MODES = Object.freeze({ d: 'Discretionary', dm: 'Discretionary and Mandatory' });
 function ui_pubModelDisc() {
@@ -4293,7 +4300,17 @@ function ui_onChange(ev) {
     case 'ufrrank': { const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))]; if (e) ui_ufrRank(e, t.value); return; }
     case 'ufrmx': case 'ufrms': {
       const e = ui.reg.ufrMand && ui.reg.ufrMand[Number(t.getAttribute('data-i'))], f = act === 'ufrmx' ? 'exec' : 'sfcb';
-      if (e && ui_fn('setUfrMandStatus') && SP.setUfrMandStatus(e.key, f, t.value)) ui_say((f === 'exec' ? 'Exec ready?' : 'SFCB action') + ' for “' + e.title + '” is ' + (String(t.value).trim() ? '“' + String(t.value).trim() + '”' : 'blank') + '. Save to keep it in this page’s file.', 'ok');
+      if (e && ui_fn('setUfrMandStatus') && SP.setUfrMandStatus(e.key, f, t.value)) ui_say((f === 'exec' ? 'Exec ready?' : 'SFCB Action') + ' for “' + e.title + '” is ' + (String(t.value).trim() ? '“' + String(t.value).trim() + '”' : 'blank') + '. Save to keep it in this page’s file.', 'ok');
+      ui_render(); return;
+    }
+    case 'ufrlx': case 'ufrls': {   // §74 a tracker line's (or an added line's) Exec ready? or SFCB Action, through its §69 edit
+      const e = ui.reg.ufrEd && ui.reg.ufrEd[Number(t.getAttribute('data-i'))], f = act === 'ufrlx' ? 'exec' : 'sfcb', w = f === 'exec' ? 'Exec ready?' : 'SFCB Action';
+      if (e && ui_edCan()) {
+        const r = SP.ufrEditLine(e.key, { title: e.now.title, ccar: e.now.ccar, pmo: e.now.pmo, cents: e.now.cents.slice(), [f]: t.value }, e.was);
+        if (r && r.ok) ui_say(w + ' for “' + (e.now.title || '(no title)') + '” is ' + (String(t.value).trim() ? '“' + String(t.value).trim() + '”' : 'blank')
+          + (!e.added && String(t.value) === String(e.was[f] || '') ? ', the tracker’s own.' : '.') + ' Save to keep it in this page’s file.', 'ok');
+        else ui_say('Not changed: ' + ((r && r.why) || 'the change was refused') + '.', 'err');
+      }
       ui_render(); return;
     }
     case 'ufrmand': {

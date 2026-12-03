@@ -2950,3 +2950,20 @@ The keeper's ranking is the ranking. A line ranked differently from the UFR trac
 rank, and *Your ranking: to check* no longer lists the lines whose rank differs from the tracker's. Nothing else changes:
 the tracker's order still places a line the keeper has not ranked (*not ranked by you*), and the other flags, *Use the
 tracker's ranks* and the ranking saved in the file are as they were. `ufr-rank.test.mjs` holds it.
+
+## §74 Exec ready? and SFCB Action on the tracker's own lines (Brad, 3 Dec 2026: "I need to be able to adjust UFR imported item columns for Exec Ready? and SFCB action. Also make the a on Action capital")
+
+- **Where:** the keeper's working copy, on the full Unfunded list, in Rack & Stack (also inside SFWG mode) and in a line's §69
+  Edit form. A line from the UFR tracker (combined with a Mandatory plan event or not) and a line the keeper added get the same
+  two pickers a Mandatory line has (§49, §56): Exec ready? (blank, Yes, No) and SFCB Action (blank and the tracker's four). A value
+  the tracker spells otherwise is offered as it is until another is picked. A view-only copy shows the values as text.
+- **Kept as the line's §69 edit** (`SP.ufrEditLine`): `state.ufrEdits.edit[key]` gains `exec` and `sfcb`, each only where the
+  keeper's differs from the tracker's; `was` records the tracker's own. `SP.ufrEdited` puts them on the line, so every surface
+  that reads the list (the list, Rack & Stack, Download this list, the PDFs, a view-only copy) shows the keeper's. Importing the
+  tracker again keeps them; a value the keeper did not set follows the tracker; when the tracker changes a value under the
+  keeper's, the line is flagged as for any §69 edit. Picking the tracker's own value again takes the edit off when nothing else
+  is edited. The change log says each change. The opening check refuses an edit whose `exec` or `sfcb` is not text.
+- **The heading** is SFCB Action, with a capital A, on the list, in Rack & Stack, in the Edit form, in the messages and on
+  Download this list.
+- A Mandatory plan event is unchanged (§49): its values are kept by `SP.setUfrMandStatus`, not as an edit.
+- `ufr-status.test.mjs` holds it.

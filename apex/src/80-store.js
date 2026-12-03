@@ -302,7 +302,7 @@ function st_checkUfrEdits(E) {
   const txt = (o, ks) => ks.every(k => o[k] === undefined || typeof o[k] === 'string');
   if (E.add !== undefined && !(Array.isArray(E.add) && E.add.every(a => st_isObj(a) && typeof a.id === 'string' && typeof a.ap === 'string' && Number.isInteger(a.fy) && typeof a.title === 'string' && cents(a.cents) && txt(a, ['ccar', 'pmo', 'exec', 'sfcb', 'at']))))
     return no + 'a line added is not a line)';
-  if (E.edit !== undefined && !(st_isObj(E.edit) && Object.keys(E.edit).every(k => k.indexOf('\u0002') > 0 && st_isObj(E.edit[k]) && typeof E.edit[k].title === 'string' && cents(E.edit[k].cents) && txt(E.edit[k], ['ccar', 'pmo', 'at']))))
+  if (E.edit !== undefined && !(st_isObj(E.edit) && Object.keys(E.edit).every(k => k.indexOf('\u0002') > 0 && st_isObj(E.edit[k]) && typeof E.edit[k].title === 'string' && cents(E.edit[k].cents) && txt(E.edit[k], ['ccar', 'pmo', 'at', 'exec', 'sfcb']))))
     return no + 'an edit is not a line)';
   if (E.del !== undefined && !(st_isObj(E.del) && Object.keys(E.del).every(k => k.indexOf('\u0002') > 0 && st_isObj(E.del[k]) && st_isObj(E.del[k].line))))
     return no + 'a line deleted is not a line)';
@@ -1221,7 +1221,7 @@ function st_ufrSaid(was, now) {
   const svc = ['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'No service'];   // the Unfunded page's own names (PB_UFR_SVC)
   now.cents.forEach((c, i) => { const w = (was.cents || [])[i] || 0; if (w !== c) out.push(svc[i] + ' ' + ST_K(w) + ' → ' + ST_K(c)); });
   if (was.exec !== undefined && now.exec !== undefined && was.exec !== now.exec) out.push('Exec ready? ' + (was.exec || '—') + ' → ' + (now.exec || '—'));
-  if (was.sfcb !== undefined && now.sfcb !== undefined && was.sfcb !== now.sfcb) out.push('SFCB action ' + (was.sfcb || '—') + ' → ' + (now.sfcb || '—'));
+  if (was.sfcb !== undefined && now.sfcb !== undefined && was.sfcb !== now.sfcb) out.push('SFCB Action ' + (was.sfcb || '—') + ' → ' + (now.sfcb || '—'));
   return out.join('; ');
 }
 // a line added: -> {ok, id, key} or {ok: false, why}
@@ -1261,13 +1261,24 @@ SP.ufrEditLine = function ufrEditLine(key, fields, was, nowIso) {
     return { ok: true };
   }
   if (!st_isObj(was) || typeof was.title !== 'string' || !Array.isArray(was.cents)) return { ok: false, why: 'the tracker’s line was not given' };
-  const trk = { title: was.title, ccar: String(was.ccar || ''), pmo: String(was.pmo || ''), cents: was.cents.slice() };
-  const cur = st_own(E.edit, key) ? E.edit[key] : null, before = cur ? { title: cur.title, ccar: cur.ccar, pmo: cur.pmo, cents: cur.cents } : trk;
-  const now = { title: r.line.title, ccar: r.line.ccar, pmo: r.line.pmo, cents: r.line.cents };
+  // §74 a tracker line's Exec ready? and SFCB Action are the keeper's to set too (Brad, 3 Dec 2026: "I need to be able to adjust
+  // UFR imported item columns for Exec Ready? and SFCB action"): kept in the edit only where they differ from the tracker's, so
+  // the tracker's own value still shows through until the keeper picks another; a field not given keeps what it has
+  const tx = v => String(v === undefined || v === null ? '' : v);
+  const trk = { title: was.title, ccar: tx(was.ccar), pmo: tx(was.pmo), cents: was.cents.slice(), exec: tx(was.exec), sfcb: tx(was.sfcb) };
+  const cur = st_own(E.edit, key) ? E.edit[key] : null;
+  const before = cur ? { title: cur.title, ccar: cur.ccar, pmo: cur.pmo, cents: cur.cents, exec: typeof cur.exec === 'string' ? cur.exec : trk.exec, sfcb: typeof cur.sfcb === 'string' ? cur.sfcb : trk.sfcb } : trk;
+  const now = { title: r.line.title, ccar: r.line.ccar, pmo: r.line.pmo, cents: r.line.cents,
+    exec: r.line.exec !== undefined ? r.line.exec : before.exec, sfcb: r.line.sfcb !== undefined ? r.line.sfcb : before.sfcb };
   const said = st_ufrSaid(before, now);
   if (!said) return { ok: true, same: true };
   if (!st_ufrSaid(trk, now)) { delete E.edit[key]; st_ufrLog(E, at, 'back', g[0], g[1], now.title, said + ' (the tracker’s again)'); }
-  else { E.edit[key] = Object.assign({}, now, { was: cur && cur.was ? cur.was : trk, at }); st_ufrLog(E, at, 'edit', g[0], g[1], now.title, said); }
+  else {
+    const keep = { title: now.title, ccar: now.ccar, pmo: now.pmo, cents: now.cents };
+    if (now.exec !== trk.exec) keep.exec = now.exec;
+    if (now.sfcb !== trk.sfcb) keep.sfcb = now.sfcb;
+    E.edit[key] = Object.assign(keep, { was: cur && cur.was ? cur.was : trk, at }); st_ufrLog(E, at, 'edit', g[0], g[1], now.title, said);
+  }
   st_ufrPut(E);
   return { ok: true };
 };
