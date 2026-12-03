@@ -72,7 +72,10 @@ try {
     await p.waitForTimeout(150);
     const m = await p.evaluate(() => {
       const out = { wrapped: [], cutFig: [], cutNoTitle: [], cutNames: 0 };
-      const root = document.querySelectorAll('#uiRsT th, #uiRsT td, #uiRsStrip .rsc, .rshead button, .rsbar button, .rsfy');
+      // §71 on a phone the strip's labels may wrap, whole: they are checked below, on the screen and not cut
+      const phone = window.innerWidth <= 640;
+      const root = document.querySelectorAll('#uiRsT th, #uiRsT td, ' + (phone ? '' : '#uiRsStrip .rsc, ') + '.rshead button, .rsbar button, .rsfy');
+      out.tiles = [...document.querySelectorAll('#uiRsStrip .rsc')].filter(t => { const r = t.getBoundingClientRect(), l = t.querySelector('.rsl'); return r.left < 0 || r.right > window.innerWidth + 1 || l.scrollWidth > l.clientWidth + 1; }).map(t => t.querySelector('.rsl').textContent);
       for (const el of root) { if (el.closest('tr.rsstripr') && el.tagName === 'TD') continue;
         const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
         while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n);
@@ -89,6 +92,7 @@ try {
     });
     C.eq('at ' + width + ' px: no text in Rack & Stack breaks onto a second line', J(m.wrapped), '[]');
     C.eq('at ' + width + ' px: the page does not scroll sideways', m.sideways, 0);
+    C.eq('at ' + width + ' px: every tile of the strip is on the screen, its words whole (§71: on a phone it stays put as the table scrolls)', J(m.tiles), '[]');
     C.eq('at ' + width + ' px: anything cut is a name or its second line, and has its whole text on hover', J(m.cutNoTitle), '[]');
     if (!mobile) {
       C.eq('at ' + width + ' px: no figure, heading, PMO or strip value is cut', J(m.cutFig), '[]');

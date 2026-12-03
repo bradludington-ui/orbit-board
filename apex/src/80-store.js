@@ -249,7 +249,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -279,6 +279,18 @@ function st_checkUfrMandSet(m) {
 function st_checkUfrPairs(m) {
   if (m === undefined || m === null) return '';
   if (!st_isObj(m) || !Object.keys(m).every(k => m[k] === 'y' || m[k] === 'n')) return 'its answers on combining Mandatory plan events with tracker lines are not yes or no by pair';
+  return '';
+}
+// §70 the SFWG's marks on funded requirements: {done: {key: at}, note: {key: {t, at}}}, every key a requirement's key
+// (appropriation|FY|PMO, title and CCaR record) and every part text
+const ST_SFWG_NOTE_MAX = 2000;
+function st_checkSfwg(F) {
+  if (F === undefined || F === null) return '';
+  const no = 'its SFWG ticks and notes are not in the shape this page reads (';
+  if (!st_isObj(F)) return no + 'not a table)';
+  if (F.done !== undefined && !(st_isObj(F.done) && Object.keys(F.done).every(k => typeof F.done[k] === 'string'))) return no + 'a Discussed tick is not a time)';
+  if (F.note !== undefined && !(st_isObj(F.note) && Object.keys(F.note).every(k => st_isObj(F.note[k]) && typeof F.note[k].t === 'string' && F.note[k].t.length <= ST_SFWG_NOTE_MAX && (F.note[k].at === undefined || typeof F.note[k].at === 'string'))))
+    return no + 'a note is not text of up to ' + ST_SFWG_NOTE_MAX + ' characters)';
   return '';
 }
 // §69 the keeper's own lines on the unfunded list: {add: [line], edit: {key: line}, del: {key: {line, at}}, log: [entry]}
@@ -1043,6 +1055,8 @@ SP.takeSettings = function takeSettings(text, name) {
   if (hasUfr) brings.push('the unfunded list' + (n(inc.ufr) === 1 ? '' : 's') + ' for ' + st_list(Object.keys(inc.ufr).sort().map(k => 'FY' + k)));
   if (st_isObj(inc.ufrEdits) && !st_checkUfrEdits(inc.ufrEdits)) { const I = inc.ufrEdits, na = (I.add || []).length, ne = n(I.edit), nd = n(I.del);   // §69
     if (na || ne || nd) brings.push('your own unfunded lines (' + na + ' added, ' + ne + ' edited, ' + nd + ' deleted)'); }
+  if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note);   // §70
+    if (nt || nn) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's') + ')'); }
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
   const mineUfr = st_isObj(st.ufr) && hasUfr && Object.keys(inc.ufr).some(k => st_own(st.ufr, k) && JSON.stringify(st.ufr[k]) !== JSON.stringify(inc.ufr[k]));
@@ -1054,7 +1068,7 @@ SP.takeSettings = function takeSettings(text, name) {
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s settings, and “' + fname + '” was not read into it.' };
   }
-  const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits]);
+  const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]);
   if (next) st.settings = next;
   if (hasPub) st.publish = st_clone(inc.publish);
   if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}; for (const k of Object.keys(inc.ufr)) u[k] = st_clone(inc.ufr[k]); st.ufr = u; }
@@ -1075,7 +1089,14 @@ SP.takeSettings = function takeSettings(text, name) {
     E.log.sort((a, b) => String(a.at).localeCompare(String(b.at)));
     if (E.add.length || Object.keys(E.edit).length || Object.keys(E.del).length || E.log.length) st.ufrEdits = E;
   }
-  if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
+  // §70 and the SFWG's marks: a tick or note this page does not hold comes across; one it holds is kept
+  if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) {
+    const F = st_sfwgF();
+    for (const k of Object.keys(inc.sfwg.done || {})) if (!st_own(F.done, k)) F.done[k] = inc.sfwg.done[k];
+    for (const k of Object.keys(inc.sfwg.note || {})) if (!st_own(F.note, k)) F.note[k] = st_clone(inc.sfwg.note[k]);
+    if (Object.keys(F.done).length || Object.keys(F.note).length) st.sfwg = F;
+  }
+  if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
   st_changed(false);
   return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '. This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
 };
@@ -1338,6 +1359,51 @@ SP.setPublish = function setPublish(patch) {
   st_changed(false);
   return true;
 };
+// §70 THE SFWG'S MARKS on the funded requirements (Brad, 3 Dec 2026): a Discussed tick and a note, each by the requirement's
+// key (SP.requirementsOf's key: appropriation|FY, then its PMO, title and CCaR record as compared), saved in the file and
+// carried by Import from last version, never in a view-only copy. Refused in a view-only copy.
+function st_sfwgF() { const st = SP.state; const F = st_isObj(st.sfwg) ? st.sfwg : {};
+  if (!st_isObj(F.done)) F.done = {}; if (!st_isObj(F.note)) F.note = {}; return F; }
+function st_sfwgPut(F) {
+  const st = SP.state;
+  if (!Object.keys(F.done).length && !Object.keys(F.note).length) delete st.sfwg; else st.sfwg = F;
+  st_changed(false);
+}
+const st_sfwgKeyOk = k => typeof k === 'string' && k.length > 0 && k.length <= 1000;
+// -> the marks, a copy: {done: {key: at}, note: {key: {t, at}}}
+SP.sfwgMarks = function sfwgMarks() { const F = SP.state && st_isObj(SP.state.sfwg) ? SP.state.sfwg : {};
+  return { done: st_isObj(F.done) ? st_clone(F.done) : {}, note: st_isObj(F.note) ? st_clone(F.note) : {} }; };
+// tick or untick: -> true when it changed something
+SP.sfwgSetDiscussed = function sfwgSetDiscussed(key, on, nowIso) {
+  if (SP.isViewOnly() || !st_sfwgKeyOk(key)) return false;
+  const F = st_sfwgF();
+  if (!!on === st_own(F.done, key)) return false;
+  if (on) F.done[key] = nowIso || new Date().toISOString(); else delete F.done[key];
+  st_sfwgPut(F);
+  return true;
+};
+// a note as typed (spaces at its ends taken off; blank removes it): -> {ok, changed} or {ok: false, why}
+SP.sfwgSetNote = function sfwgSetNote(key, text, nowIso) {
+  if (SP.isViewOnly()) return { ok: false, why: 'a view-only copy cannot be changed' };
+  if (!st_sfwgKeyOk(key)) return { ok: false, why: 'that requirement cannot be named' };
+  const t = String(text === undefined || text === null ? '' : text).replace(/\r\n?/g, '\n').trim();
+  if (t.length > ST_SFWG_NOTE_MAX) return { ok: false, why: 'a note is at most ' + ST_SFWG_NOTE_MAX + ' characters (this one is ' + t.length + ')' };
+  const F = st_sfwgF(), had = st_own(F.note, key) ? F.note[key].t : '';
+  if (had === t) return { ok: true, changed: false };
+  if (t) F.note[key] = { t, at: nowIso || new Date().toISOString() }; else delete F.note[key];
+  st_sfwgPut(F);
+  return { ok: true, changed: true };
+};
+// every Discussed tick on the requirements whose key starts with 'ap|fy|' taken off (the notes stay): -> how many
+SP.sfwgClearDiscussed = function sfwgClearDiscussed(ap, fy) {
+  if (SP.isViewOnly()) return 0;
+  const F = st_sfwgF(), pre = String(ap) + '|' + String(fy) + '|';
+  const ks = Object.keys(F.done).filter(k => k.startsWith(pre));
+  if (!ks.length) return 0;
+  for (const k of ks) delete F.done[k];
+  st_sfwgPut(F);
+  return ks.length;
+};
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and without what a
 // reader has no view of (the pulls it replaced, the report it replaced, the import history and the last import report:
 // the Data checks views are not in a view-only copy, and those are most of a file's size). This page is not changed.
@@ -1351,6 +1417,8 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   c.lastImport = null;
   // §69 the keeper's own lines travel (they are the list it shows); the log of how they were made does not
   if (st_isObj(c.ufrEdits)) c.ufrEdits.log = [];
+  // §70 a view-only copy has no SFWG mode, so it carries none of the SFWG's ticks and notes
+  delete c.sfwg;
   return st_htmlFor(c);
 };
 SP.isDirty = function isDirty() { return st_dirty; };

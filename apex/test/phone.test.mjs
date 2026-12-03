@@ -84,6 +84,8 @@ try {
     await p.waitForTimeout(150);
     return { p, errs, cx };
   };
+  // §71 the top bar's buttons: which show, by their words
+  const topBtns = p => p.evaluate(() => [...document.querySelectorAll('#uiTop > .bar1 > button')].filter(b => getComputedStyle(b).display !== 'none' && !b.hidden).map(b => b.textContent));
   const measure = p => p.evaluate(() => {
     const de = document.documentElement, cs = e => getComputedStyle(e), R = e => e.getBoundingClientRect();
     const btn = document.getElementById('uiNavBtn'), nav = document.getElementById('uiNav'), top = document.getElementById('uiTop') || document.querySelector('header.top');
@@ -91,7 +93,7 @@ try {
     return { sx: de.scrollWidth - de.clientWidth, btn: cs(btn).display !== 'none', btnH: Math.round(R(btn).height), nav: cs(nav).display !== 'none', topPos: cs(top).position,
       mainTop: Math.round(R(document.getElementById('uiMain')).top + scrollY), small: small.slice(0, 5), topH: de.style.getPropertyValue('--topH') };
   });
-  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'pmos', 'om', 'ufr', 'overview', 'summary', 'slides', 'publish', 'na', 'report', 'settings'];
+  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'summary', 'slides', 'publish', 'na', 'report', 'settings'];
 
   // a phone
   for (const width of [390, 360]) {
@@ -102,6 +104,13 @@ try {
     C.eq('at ' + width + ' px: the Menu button shows, the menu is folded, the top bar is not pinned', J([m.btn, m.nav, m.topPos]), J([true, false, 'static']));
     C.chk('at ' + width + ' px: the Menu button is a finger high', m.btnH >= 44, m.btnH);
     C.chk('at ' + width + ' px: the view starts within 300 px of the top (it was 400 with the menu open)', m.mainTop <= 300, m.mainTop);
+    // §71 (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered"): the top bar's buttons fold behind More
+    C.eq('at ' + width + ' px: the top bar shows More alone; Export Excel, Help and Manage data are folded behind it', J(await topBtns(p)), J(['More']));
+    C.chk('at ' + width + ' px: the view starts within 220 px of the top (at 390 px it was 280 before the top bar was folded, 183 after)', m.mainTop <= 220, m.mainTop);
+    await p.evaluate(() => document.getElementById('uiMore').click()); await p.waitForTimeout(100);
+    C.eq('at ' + width + ' px: More pressed shows them (Full screen is not offered on a phone), and says Less', J([await topBtns(p), await p.evaluate(() => document.getElementById('uiMore').getAttribute('aria-expanded'))]), J([['Less', 'Export Excel', 'Help', 'Manage data'], 'true']));
+    await p.evaluate(() => document.getElementById('uiMore').click()); await p.waitForTimeout(100);
+    C.eq('at ' + width + ' px: pressed again, they fold', J(await topBtns(p)), J(['More']));
     C.eq('at ' + width + ' px: what is pinned is the CUI line and the Menu button, and headings stick under exactly that', m.topH, (20 + m.btnH) + 'px');
     const bad = [], tiny = []; let after = null;
     for (const id of ids) {
@@ -141,6 +150,7 @@ try {
     const { p, errs, cx } = await open({ width, height: 900 }, false);
     const m = await measure(p);
     C.eq('at ' + width + ' px: no Menu button, the menu is on the page, the top bar is pinned', J([m.btn, m.nav, m.topPos]), J([false, true, 'sticky']));
+    C.chk('at ' + width + ' px: no More; the top bar’s buttons are all there', (await topBtns(p)).join('|').startsWith('Export Excel') && !(await topBtns(p)).includes('More'), J(await topBtns(p)));
     C.eq('at ' + width + ' px: no script error', J(errs), '[]');
     await cx.close();
   }

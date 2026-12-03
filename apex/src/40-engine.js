@@ -1942,6 +1942,7 @@ SP.overviewOf = function overviewOf(M, fy) {
 //   -> [{ key, ap, apLabel, fy, pmo, pmoKey, title, ccar, budgets, pid, sub, planned, awarded, remaining, n,
 //         state: 'awarded'|'planned'|'late'|'nodate', next: 'YYYY-MM'|null,
 //         events: [{pe, desc, ym: 'YYYY-MM'|null, col, cents, awarded: bool, tag: ''|'Unprogrammed'|'Forecast', late: bool}] }]
+//   svc (§70): the requirement's cents by service, SP.SERVICES's six then Service not identified; they add to planned
 //   pid, sub and each plan event's desc: the distinct PMT PID#, Sub-PMO and Event Description texts its rows carry (review
 //   I52), in name order; none is a figure, and people's names are never read
 //   (col is the event's column in model.cols: Prior Yr, Oct to Sep of the execution year, the next-year column, No date)
@@ -1957,7 +1958,7 @@ SP.requirementsOf = function requirementsOf(M) {
     for (const r of b.rows || []) {
       const d = r.d, k = d.k.pmo + '\u0000' + d.k.title + '\u0000' + d.k.ccar;
       let q = by.get(k);
-      if (!q) by.set(k, (q = { pmoKey: d.k.pmo, sp: [new Map(), new Map(), new Map()], budgets: new Map(), pid: new Map(), sub: new Map(), planned: 0, awarded: 0, n: 0, ev: new Map() }));
+      if (!q) by.set(k, (q = { pmoKey: d.k.pmo, sp: [new Map(), new Map(), new Map()], budgets: new Map(), pid: new Map(), sub: new Map(), planned: 0, awarded: 0, n: 0, ev: new Map(), svc: ENG_ALL_SVC.map(() => 0) }));
       eng_tally(q.sp[0], eng_txt(d.pmo)); eng_tally(q.sp[1], eng_txt(d.title)); eng_tally(q.sp[2], eng_txt(d.ccar));
       const bn = eng_txt(d.budget).trim();
       if (bn) q.budgets.set(SP.normKey(bn), bn);
@@ -1965,6 +1966,7 @@ SP.requirementsOf = function requirementsOf(M) {
       if (mo.pid) q.pid.set(SP.normKey(mo.pid), mo.pid);
       if (mo.sub) q.sub.set(SP.normKey(mo.sub), mo.sub);
       q.planned += r.cents; q.n++;
+      const si = ENG_ALL_SVC.indexOf(d.svc); if (si >= 0) q.svc[si] += r.cents;   // §70 by service, as SP.SERVICES orders them, then Service not identified
       const exec = d.status === 'exec';
       if (exec) q.awarded += r.cents;
       const ym = r.col !== ENG_NODATE && typeof d.date === 'string' && /^\d{4}-\d{2}/.test(d.date) ? d.date.slice(0, 7) : null;
@@ -1985,7 +1987,7 @@ SP.requirementsOf = function requirementsOf(M) {
       list.push({ key: b.key + '|' + k, ap: b.ap, apLabel: b.apLabel, fy: b.fy, pmoKey: q.pmoKey, pmo: eng_major(q.sp[0], ENG_BLANK.pmo),
         title: eng_major(q.sp[1], ENG_BLANK.title), ccar: eng_major(q.sp[2], ENG_BLANK.ccar), budgets: [...q.budgets.values()].sort(eng_cmp),
         pid: [...q.pid.values()].sort(eng_cmp), sub: [...q.sub.values()].sort(eng_cmp),
-        planned: q.planned, awarded: q.awarded, remaining: q.planned - q.awarded, n: q.n, state, next, events });
+        planned: q.planned, awarded: q.awarded, remaining: q.planned - q.awarded, n: q.n, state, next, events, svc: q.svc });
     }
     list.sort((x, y) => eng_cmp(x.title, y.title) || eng_cmp(x.ccar, y.ccar) || eng_cmp(x.pmo, y.pmo));
     for (const x of list) out.push(x);

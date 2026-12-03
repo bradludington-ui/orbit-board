@@ -334,6 +334,17 @@ for the switches.
   keeps its rank. A line you add goes to the bottom of its list. Deleted lines are listed below the list with Restore,
   and every change is in the Change log. Mandatory plan events are CCaR's and are not edited here. The PDFs and a
   view-only copy show the list as you have edited it.
+- **SFWG** (in the menu, in your working copy only) is for the SFWG meeting. The left menu folds away; you pick one
+  appropriation and fiscal year at the top, and it serves two tabs. **Exit SFWG mode** goes back to where you were.
+  **Funded requirements** lists every requirement with Discretionary money in the spend plan for that appropriation and
+  year, grouped by PMO with each PMO's subtotal, then the total: each service, Total, Awarded, Still to award, the next
+  month to award and a status (On track, Late, Awarded or No date). Mandatory money is not on it, and the Filter's services
+  apply. Across the top: in the spend plan, Awarded, Still to award, how many are late, and the unfunded total. Press a
+  requirement to see its plan events and type an **SFWG note**; tick **Discussed** as the group goes through it. Sort
+  (largest first, next award, late first) and Show (all, late only, not yet discussed) help you work through it; **Clear
+  the ticks** readies the list for the next meeting and keeps the notes. The ticks and notes are saved in your file and
+  come across with Import from last version; a view-only copy has no SFWG mode and none of them.
+  **Unfunded · Rack & Stack** is Rack & Stack for the same appropriation and year, with add, edit and delete.
 - **Unobligated.** Every item not yet obligated, in one table. You can filter it by appropriation, FY and PMO. Filtered by a PMO, it shows
   that PMO's own items, the ones its PMO tab lists: where other PMOs share a plan event, only that PMO's rows count. A
   filter stays chosen when the switches leave it nothing to show (it says so, and its list comes back when they show it);
@@ -477,7 +488,10 @@ the message line says nothing is unsaved.
 APEX opens on a phone as the same page. On a narrow screen the menu folds behind a **Menu** button that names the view you
 are on: press it, pick a view, and it folds again. The top bar scrolls away as you read; the CUI line and the Menu button
 stay. Wide tables scroll sideways inside their own box and keep their first column in place, so you can always see which
-row a figure belongs to. Nothing about the figures changes, and on a computer the page looks as it always has.
+row a figure belongs to. The top bar keeps the brand, the date of the data and the save state; **Export Excel**, **Help**
+and **Manage data** fold behind a **More** button (press it again, **Less**, to fold them). A view's figures across the top
+stay on the screen two to a row while the table under them scrolls sideways, and the pickers sit two to a row with their
+names above them. Nothing about the figures changes, and on a computer the page looks as it always has.
 
 ## Export Excel
 

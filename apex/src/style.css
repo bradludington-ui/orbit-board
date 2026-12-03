@@ -716,6 +716,78 @@ button.udel{border-color:#9b1c1c;color:#9b1c1c;background:#fff;margin-left:auto}
 .udelt td,.udelt th,.ulogt td{white-space:nowrap}
 .ulogt td.ulogw{white-space:normal;min-width:20em}
 .ulog summary{cursor:pointer;font-weight:700;font-size:16px}
+/* §70 SFWG MODE: a navy head, one appropriation and year for two tabs, and the funded list grouped by PMO */
+.sfhead{display:flex;align-items:center;gap:12px;background:var(--acc);color:var(--onAcc);border-radius:8px;padding:8px 14px;margin:0 0 8px}
+.sfhead .grow{flex:1}.sftitle{margin:0;font-size:19px;font-weight:700;color:var(--onAcc)}.sfsub{opacity:.9}
+.sfhead .sfexit{background:var(--onAcc);color:var(--acc);border:0;border-radius:5px;padding:4px 14px;font:inherit;font-weight:700;cursor:pointer}
+.sfbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 8px}
+.sfbar .seg button{min-height:32px;padding:4px 16px;font-size:15px;white-space:nowrap}
+.sfbar .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+.sfbar .seg + .seg{margin-left:18px}
+.sfctl{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 8px}.sfctl .grow{flex:1}
+.sfctl select{font:inherit;padding:2px 4px}.sfcount{color:var(--smut)}
+.sfrs{margin-bottom:4px}
+.rsstrip.sfstrip{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rsc.sfa{border-left-color:#1f5fa8}.rsc.sfr{border-left-color:#5d6b7b}.rsc.sfl{border-left-color:var(--wine)}
+table.sft col.rscsv{width:82px}table.sft col.rsctot{width:104px}table.sft td.n{font-size:13.5px}table.rst col.sfcno{width:40px}table.rst col.sfcnx{width:92px}table.rst col.sfcst{width:88px}table.rst col.sfcdd{width:84px}
+table.sft td.c{text-align:center}
+table.sft tr.sfpmo > *{background:#dde6f0;font-weight:700;border-top:1px solid var(--sedge)}
+table.sft tr.sfpmo .tg{font-weight:700;white-space:nowrap}.sfn{white-space:nowrap}.sfn{font-weight:400;color:var(--smut);font-size:12.5px}
+table.sft th.sfnm{text-align:left;font-weight:400}
+table.sft th.sfnm .tg{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.sfcc{font-size:12.5px;color:var(--smut);overflow:hidden;text-overflow:ellipsis}.sfhasnote{color:var(--slink);font-weight:700}
+table.sft tr.sfreq:nth-child(even) > *{background-color:rgba(255,255,255,.55)}
+table.sft tr.sfopen > *{background:#fff6d8 !important}
+table.sft tr.sfdid td.sfno{box-shadow:inset 5px 0 #2b7a3d}
+.sfst{display:inline-block;white-space:nowrap;padding:0 8px;border-radius:9px;font-size:12.5px;font-weight:700}
+.sfst.sfok{background:#d6e8d0;color:#1f4a17}.sfst.sflate{background:#f3d2d8;color:var(--wine)}.sfst.sfdone{background:#d4e0ee;color:#0b4f8a}.sfst.sfnd{background:#e6e8eb;color:#3b4553}
+table.sft .sfchk{width:18px;height:18px}
+table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
+.sfdetw{padding:4px 4px 8px;max-width:760px}.sfdh{font-weight:700;margin:0 0 4px}
+.sfpes{list-style:none;margin:0 0 8px;padding:0}
+.sfpes li{display:grid;grid-template-columns:minmax(0,1fr) 90px 100px 120px;gap:10px;padding:3px 0;border-top:1px solid #e3dfc6}
+.sfpes .sfpa{text-align:right;font-variant-numeric:tabular-nums}.sfpes .sfpm,.sfpes .sfpa{white-space:nowrap}.sflatew{color:var(--wine)}
+.sfnote{display:block;font-weight:700}.sfnh{font-weight:400;color:var(--smut);font-size:12.5px}
+.sfnote textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-weight:400;padding:5px 7px;border:1px solid var(--sedge);border-radius:5px;background:#fff;color:#111;resize:vertical}
+.rsnmt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfhead{flex-wrap:wrap}table.sft{min-width:1340px}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
+
+/* §71 THE PHONE, LESS CLUTTERED (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered"). 640 px and narrower only: the
+   top bar is the brand, the year, the save state and More, with the dates on one small line under them; Export Excel, Full
+   screen, Help and Manage data fold behind More (Full screen is not offered on a phone: the page already fills it); the
+   Filter is a button its words' width; a strip in a table that scrolls sideways stays on the screen. */
+.morebtn{display:none}
+@media (max-width:640px){
+  header.top .bar1{align-items:center;gap:4px 8px;padding:6px 10px 5px}
+  header.top .savest{font-size:12px;padding:2px 8px;min-height:0}
+  header.top .morebtn{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;font:inherit;font-weight:700;border:1px solid var(--sedge);border-radius:6px;background:var(--sbtn);color:var(--sink);cursor:pointer}
+  header.top .morebtn[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
+  header.top:not(.moreopen) > .bar1 > button:not(.morebtn){display:none !important}
+  header.top .bar1 > #uiFs{display:none !important}
+  header.top .asof,header.top .upd{order:10;font-size:12px}
+  header.top .upd{padding:1px 8px}
+  header.top.moreopen > .bar1 > button:not(.morebtn){order:20;min-height:36px;padding:4px 12px}
+  button.filtbtn{display:inline-block;width:auto;max-width:calc(100% - 16px);min-height:32px;margin:6px 8px 0}
+  /* the strip of a table that scrolls in its own box stays on the screen, two tiles to a row */
+  table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:calc(100vw - 48px);box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rsc{padding:6px 9px}.rsv{font-size:18px}.rsl{white-space:normal;overflow:visible;font-size:11px}.rsstrip .rss{display:none}
+  /* SFWG mode: its head on one line, its pickers and controls tighter */
+  .sfhead{flex-wrap:nowrap;padding:6px 10px;gap:8px}.sftitle{font-size:16px}.sfhead .sfsub{display:none}
+  .sfhead .sfexit{padding:4px 10px;min-height:34px;font-size:14px}
+  .sfbar{gap:6px 8px}.sfbar .seg button{font-size:14px;padding:4px 10px;min-height:36px}.sfbar .seg + .seg{margin-left:0}
+  .sfctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:end}
+  .sfctl label{display:flex;flex-direction:column;align-items:stretch;text-align:left;font-size:12.5px;gap:2px}.sfctl select{width:100%}
+  .sfctl .grow{display:none}.sfctl .sfcount{align-self:center}
+  /* a page's pickers two to a row, each word over its box; a Find box the row's whole width */
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:end}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label{display:flex;flex-direction:column;align-items:stretch;gap:2px;font-size:12.5px;min-width:0}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label select,.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label input{width:100%;min-width:0;box-sizing:border-box}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > label:has(input[type=search]),.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > input[type=search]{grid-column:1 / -1}
+  .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > .grow{display:none}
+  /* the Mandatory switch's long explanation is Help's on a phone: the switch says what it does */
+  .umandcard > .cardnote{display:none}
+}
+
 /* §38 ON A PHONE (640 px and narrower). Brad, 19 Nov 2026: "I like how it looks now but is there a way the UI when seen on a
    phone is good?" The same page, the same colours; what changes is what a small screen cannot afford. Measured at 390 px
    before this: the top bar and the open menu filled the first 400 px of an 844 px screen and the top bar stayed pinned
