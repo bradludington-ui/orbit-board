@@ -1,0 +1,97 @@
+// SFWG mode in Chromium (CONTRACT §70), as §68 holds Rack & Stack: at 1920, 1440 and 1366 px wide no figure, heading, PMO
+// line or strip value in the funded list is cut or breaks onto a second line, a requirement's name too long for its column
+// ends in an ellipsis and is whole on hover, the page does not scroll sideways, the left menu is folded away and the head is
+// pinned. At 390 px (a phone) the table scrolls in its own box and the page does not. Invented data, with one name long
+// enough to be cut and a requirement opened, so its plan events and its note are measured too.
+//
+//   node apex/test/sfwg-layout.test.mjs
+process.env.TZ = 'America/New_York';
+import { chromium } from 'playwright-core';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CHROME } from '../../tools/chrome.mjs';
+import { pageHtml, scratchDir, checks } from './harness.mjs';
+
+const C = checks('sfwg-layout');
+const J = x => JSON.stringify(x);
+const HEADERS = ['FY', 'Month', 'CCaR No', 'Title', 'Budget', 'C/L', 'SB', 'Plan Event', 'Date', 'Amount', 'Alloc', 'Event Description', 'OPR', 'PMT PID#', 'Contracting POC', 'Material Lead', 'PM/TPOC',
+  'Obligation Category', 'PMO', 'Sub-PMO', 'Category', 'Navy SI Code', 'IPT', 'Spares WBS', 'Quantity', 'CLINs', 'AF EEIC', 'RCN', 'PSR', 'CSR', 'Contract Mod', 'Cost Element'];   // CONTRACT §2, restated
+const q = v => { const s = v === undefined || v === null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = rows => [HEADERS.join(',')].concat(rows.map(o => HEADERS.map(h => q(o[h])).join(','))).join('\n');
+const SV = ['USAF O&M- Tessa Base Discretionary', 'USAF ANG O&M Tessa', 'USAF AFRC O&M Tessa', 'USN STOVL O&M Tessa', 'USN USMC CV O&M Tessa', 'USN CV O&M Tessa'];
+const PMOS = ['Air Vehicle (AV)', 'Propulsion (PP)', 'Combat Data Systems (CDS)', 'Product Support Management (PSM)'];
+const TITLES = ['Airframe Readiness Bundle', 'Engine Module Pool', 'Mission Data File Tools', 'Depot Activation Phase 2', 'Landing Gear Repair Line',
+  'An invented requirement title long enough to run past its column at every width this test measures and be cut with an ellipsis, as Rack and Stack cuts its names'];
+// every service on every requirement, two plan events each, amounts up to nine figures of dollars so the widest $K figures are measured
+const rows = [];
+TITLES.forEach((t, i) => SV.forEach((b, s) => [0, 1].forEach(e => rows.push({ FY: 2027, 'CCaR No': 'TS' + (1001 + i), Title: t, Budget: b, 'Plan Event': 'Invented event ' + i + '-' + e,
+  Date: e ? '2027-03-02' : '2026-10-05', Amount: String(98765432 + i * 1000000 + s * 10000 + e), Alloc: e ? 'Not Allocated' : 'Actual Execution is allocated', PMO: PMOS[i % 4] }))));
+const TRK = { ok: true, fy: 2027, name: 'UFR FY27.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
+  { ap: 'om', fy: 2027, sheet: 'O&M', row: 10, rank: '1', title: 'Invented unfunded line', pmo: 'AV', ccar: 'TS2001', cents: [60000000, 0, 0, 0, 0, 0, 0], total: 60000000, status: 'Unfunded', exec: '', sfcb: '' }] };
+let browser = null, scratch = null;
+try {
+  scratch = scratchDir('apex-sf-');
+  const file = join(scratch.dir, 'apex.html');
+  writeFileSync(file, pageHtml({}));
+  browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  for (const [width, mobile] of [[1920, false], [1440, false], [1366, false], [390, true]]) {
+    const cx = await browser.newContext(mobile ? { viewport: { width, height: 800 }, isMobile: true, hasTouch: true } : { viewport: { width, height: 900 } });
+    const p = await cx.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.goto(pathToFileURL(file).href);
+    await p.waitForSelector('#uiMain');
+    await p.evaluate(async ([text, ufr]) => { SP.applyImport(await SP.parseFiles([{ name: 'om.csv', data: text }], { now: '2026-11-09T12:00:00.000Z' })); SP.setSettings({ asOf: '2026-10' }); SP.setUfr(ufr, '2026-11-10T12:00:00.000Z'); }, [csv(rows), TRK]);
+    await p.waitForSelector('#uiNav button[data-v=sfwg]', { state: 'attached' });
+    await p.evaluate(() => { document.querySelector('#uiNav button[data-v=sfwg]').click(); });
+    await p.waitForTimeout(150);
+    await p.evaluate(() => { document.querySelector('#uiSfT [data-act=sfopen]').click(); });
+    await p.waitForTimeout(150);
+    await p.evaluate(() => { const c = document.querySelector('#uiSfT input[data-act=sfdone]'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
+    await p.waitForTimeout(150);
+    const m = await p.evaluate(() => {
+      const out = { wrapped: [], cutFig: [], cutNoTitle: [], cutNames: 0 };
+      // a text node on two lines (each text node alone: a button and its note beside it sit at different heights by their sizes)
+      const two = el => { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) return true; } return false; };
+      for (const el of document.querySelectorAll('#uiSfT td.n, #uiSfT thead tr.hd th, #uiSfT tr.sfpmo th, #uiSfT tr.utotal th, #uiSfT .sfst, #uiSfT td.c, #uiSfStrip .rsv, ' + (window.innerWidth <= 640 ? '' : '#uiSfStrip .rsl, ') + '#uiSfBar button, #uiSfHead button, .sfpes .sfpm, .sfpes .sfpa'))
+        if (two(el)) out.wrapped.push(el.textContent.trim().slice(0, 40));
+      for (const el of document.querySelectorAll('#uiSfT td.n, #uiSfT thead tr.hd th, #uiSfStrip .rsv, #uiSfStrip .rsl, #uiSfT .sfst'))
+        if (el.scrollWidth > el.clientWidth + 1) out.cutFig.push(el.textContent.trim().slice(0, 30));
+      for (const el of document.querySelectorAll('#uiSfT th.sfnm .tg')) if (el.scrollWidth > el.clientWidth + 1) { out.cutNames++; if (!el.getAttribute('title')) out.cutNoTitle.push(el.textContent.slice(0, 30)); }
+      // the strip and an opened requirement's detail reach the table's last column, as the headings do
+      const lastH = [...document.querySelectorAll('#uiSfT thead tr.hd th')].pop().getBoundingClientRect().right;
+      out.span = [document.querySelector('#uiSfT tr.rsstripr > td'), document.querySelector('#uiSfT tr.sfdet > td:last-child')].map(td => Math.abs(td.getBoundingClientRect().right - lastH) <= 1);
+      out.tiles = [...document.querySelectorAll('#uiSfStrip .rsc')].filter(t => { const r = t.getBoundingClientRect(), l = t.querySelector('.rsl'); return r.left < 0 || r.right > window.innerWidth + 1 || l.scrollWidth > l.clientWidth + 1; }).map(t => t.querySelector('.rsl').textContent);
+      const de = document.documentElement, box = document.querySelector('.rstw');
+      out.sideways = de.scrollWidth - de.clientWidth; out.inBox = box.scrollWidth - box.clientWidth;
+      out.nav = getComputedStyle(document.getElementById('uiNav')).display;
+      out.pos = getComputedStyle(document.querySelector('#uiSfT thead')).position;
+      const ta = document.querySelector('#uiSfT textarea[data-act=sfnote]'); out.note = !!ta && ta.getBoundingClientRect().left >= 0 && ta.getBoundingClientRect().right <= de.clientWidth + 1;
+      return out;
+    });
+    C.eq('at ' + width + ' px: no figure, heading, PMO line, status, strip value, or plan event month or amount breaks onto a second line (a plan event’s name may, and on a phone a tile’s label)', J(m.wrapped), '[]');
+    C.eq('at ' + width + ' px: the page does not scroll sideways', m.sideways, 0);
+    C.eq('at ' + width + ' px: every tile of the strip is on the screen, its words whole', J(m.tiles), '[]');
+    C.eq('at ' + width + ' px: the strip and an opened requirement’s detail span the whole table', J(m.span), J([true, true]));
+    C.eq('at ' + width + ' px: a name cut is whole on hover', J(m.cutNoTitle), '[]');
+    C.chk('at ' + width + ' px: the opened requirement’s note box is whole on the screen (on a phone, without scrolling the table sideways)', m.note);
+    if (!mobile) {
+      C.eq('at ' + width + ' px: no figure, heading, status or strip value is cut', J(m.cutFig), '[]');
+      C.eq('at ' + width + ' px: the table fits without its own scroll bar, the menu is folded away, and the head is pinned', J([m.inBox <= 0, m.nav, m.pos]), J([true, 'none', 'sticky']));
+      C.chk('at ' + width + ' px: the long name is cut and the others are whole', m.cutNames === 1, m.cutNames);
+    } else C.chk('at 390 px: the table scrolls in its own box', m.inBox > 0, m.inBox);
+    // the Unfunded tab: Rack & Stack inside the mode, with no sideways scroll
+    await p.evaluate(() => document.querySelector('[data-act=sftab][data-v=ufr]').click()); await p.waitForTimeout(150);
+    const u = await p.evaluate(() => ({ rs: !!document.getElementById('uiRsT'), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    C.eq('at ' + width + ' px: the Unfunded tab draws Rack & Stack, and the page does not scroll sideways', J(u), J({ rs: true, sideways: 0 }));
+    C.eq('at ' + width + ' px: no script error', J(errs), '[]');
+    await cx.close();
+  }
+} catch (err) {
+  console.error(err);
+  C.chk('the test ran to its end', false, (err && err.message) || String(err));
+} finally {
+  if (browser) await browser.close();
+  if (scratch) scratch.rm();
+}
+C.done();

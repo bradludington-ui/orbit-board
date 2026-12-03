@@ -18,7 +18,7 @@ const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 // THE MENU (CONTRACT §20), grouped by what a reader is looking for. Find a requirement is first; the page opens on the Summary (UI_HOME, §29).
 const UI_NAV = [
-  { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts']] },
+  { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },   // §70 SFWG mode
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
   { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])).concat([['ufr', 'Unfunded']]) },
   { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['srrb', 'SRRB'], ['publish', 'Spend Plan PDFs']] },
@@ -29,7 +29,8 @@ const UI_VIEWS = UI_NAV.flatMap(g => g.items);
 // A VIEW-ONLY COPY (CONTRACT §35) has no Data checks and no Set up: the menu is the reader's part of it
 const UI_NAV_HIDDEN_VO = ['Data checks', 'Set up'];
 function ui_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly(); }
-function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)) : UI_NAV; }
+// §70 nor SFWG mode
+function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg') })) : UI_NAV; }
 const UI_CURVES = [
   ['om1', 'O&M, first year'], ['om2', 'O&M, second year or later (expired: fully obligated)'],
   ['p1', 'Procurement, first year'], ['p2', 'Procurement, second year'], ['p3', 'Procurement, third year'],
@@ -55,6 +56,8 @@ const ui = {
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
   rs: { on: false, ap: null, fy: null, moved: null },
+  sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME },   // §70 SFWG mode: its tab, appropriation and year, order, Show, what is open, and the view it came from
+  sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
   ufrEd: null,   // §69 the Add or Edit form on the Unfunded page, while it is open   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
   srrb: { pmo: null, ap: null, fy: null, q: '' },            // the SRRB view's pickers and its Find box (§44)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
   pub: { fys: null, miss: false }, pubM: null,   // Publish spend plan (§33): the years ticked (null: every year), only records with no description, its own model
@@ -72,6 +75,7 @@ const ui = {
   els: null,
   focusTo: null,            // the data-fkey the keyboard goes to when its own control is gone after the next draw
   asOfHint: false,          // the message line holds the note about a Data through still being typed
+  topMore: false,           // §71 the phone's More, open or folded; never saved
   navOpen: false,           // the phone's menu, open or folded (§38); never saved
   topH: 0,                  // the sticky top's height as last measured: what a top that grows has just covered
 };
@@ -1504,12 +1508,16 @@ function ui_ufrMandCard(V, vo) {
 // the PDFs and a view-only copy use: the view adds no ranking of its own, and nothing it shows is saved but the ranking.
 function ui_rsCan() { return !ui_vo() && ui_fn('setUfrRank') && ui_fn('ufrMove'); }
 function ui_rsOn() { return !!(ui.rs.on && ui_rsCan()); }
+// §70 Rack & Stack is on screen: on the Unfunded page, or as SFWG mode's second tab
+function ui_rsLive() { return ui_rsOn() || (ui.view === 'sfwg' && ui.sfwg.tab === 'ufr' && ui_rsCan()); }
 // the PMO's letters, for room: "Product Support Management (PSM)" -> "PSM"; a name with none is shown whole
 function ui_rsPmo(label) { const m = /\(([^()]{1,12})\)\s*$/.exec(String(label || '')); return m ? m[1] : String(label || ''); }
 // the appropriation and year Rack & Stack shows: the one picked, else the list's own picker's, else the first that has lines;
 // the year the one picked if that appropriation has it, else the plan's execution year, else its first
-function ui_rsPick(M) {
+function ui_rsPick(M, S) {
   const all = ui_ufrData(M, { pmo: null, ap: null, fy: null, status: null, kind: null, q: '' });
+  // §70 in SFWG mode the appropriation and year are SFWG mode's, whether or not the list has a line there
+  if (S) { ui.rs.ap = S.ap; ui.rs.fy = S.fy; return { all, aps: all.picks.aps, ap: S.ap, fys: [S.fy], fy: S.fy }; }
   const aps = all.picks.aps.map(a => a[0]);
   const ap = aps.includes(ui.rs.ap) ? ui.rs.ap : aps.includes(ui.ufr.ap) ? ui.ufr.ap : (aps[0] || null);
   const fys = [...new Set(all.lines.filter(l => l.ap === ap).map(l => String(l.fy)))].sort((a, b) => Number(a) - Number(b));
@@ -1525,21 +1533,25 @@ function ui_rsStrip(lines, approved) {
   for (const l of lines) { if (l.mand) mand += l.sum; else if (l.both) { trk += l.sum - l.mandSum; mand += l.mandSum; } else trk += l.sum; }
   return { approved: Number.isSafeInteger(approved) ? approved : null, trk, mand, total: trk + mand, n: lines.length };
 };
-function ui_vRackStack(M) {
-  const P = ui_rsPick(M), U = ui.rs;
+function ui_vRackStack(M, SF) {
+  const P = ui_rsPick(M, SF), U = ui.rs;
   const V = P.ap && P.fy ? ui_ufrData(M, { pmo: null, ap: P.ap, fy: P.fy, status: null, kind: null, q: '' }) : null;
   const g = V && V.groups[0], gk = P.ap + '|' + P.fy, RK = (V && V.rank) || { groups: {} }, G = RK.groups[gk] || { order: [], n: g ? g.lines.length : 0, mine: false };
-  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, P.ap])[1], where = apLabel + ' FY' + P.fy;
+  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, (SP.APS.find(a => a.id === P.ap) || { label: P.ap }).label])[1], where = apLabel + ' FY' + P.fy;
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
   const row = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows.find(r => r.ap === P.ap && String(r.fy) === String(P.fy)) : null;
   const lines = g ? g.lines : [], S = ui_rsStrip(lines, row ? row.approved : null);
-  const head = '<div class="ovhead rshead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2><span class="grow"></span>'
+  let head = '<div class="ovhead rshead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2><span class="grow"></span>'
     + '<button type="button" class="rsbtn" data-act="rs" data-v="off" data-fkey="rs:on" aria-pressed="true">Rack &amp; Stack <span class="rson">ON</span></button>'
     + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="rs" data-fkey="ufradd:rs" id="uiRsAdd">＋ Add a line</button>' : '')
     + '<button type="button" class="rsback" data-act="rs" data-v="off" data-fkey="rs:back">Back to the full list</button></div>'
     + '<p class="cardnote rsnote" id="uiRsHow">Rack &amp; Stack: one appropriation and year at a time, every PMO, in rank order. Drag a line by its ⠿, type a rank, or use ▲ ▼ Top. Each move is the same ranking as the full list, the PDFs and a view-only copy.</p>'
     + '<div class="findbar rsbar"><span class="seg" role="group" aria-label="Appropriation">' + P.aps.map(([v, w]) => '<button type="button" data-act="rsap" data-v="' + ui_e(v) + '" data-fkey="rsap:' + ui_e(v) + '" aria-pressed="' + (v === P.ap ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
     + '<label class="rsfy">Fiscal year <select data-act="rsfy" data-fkey="rsfy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label></div>' + ui_edFormHtml(M);
+  // §70 inside SFWG mode its own bar picks the appropriation and year, and nothing here leaves the mode
+  const headS = '<div class="ovhead rshead sfrs"><span class="grow"></span>' + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="rs" data-fkey="ufradd:rs" id="uiRsAdd">＋ Add a line</button>' : '') + '</div>'
+    + '<p class="cardnote rsnote" id="uiRsHow">Rack &amp; Stack: every PMO, in rank order. Drag a line by its ⠿, type a rank, or use ▲ ▼ Top. Each move is the same ranking as the Unfunded page, the PDFs and a view-only copy.</p>' + ui_edFormHtml(M);
+  if (SF) head = headS;
   if (!g) return head + '<p class="none" id="uiRsNone">No unfunded line in ' + ui_e(where) + '.</p>';
   const tile = (cls, label, v, sub) => '<div class="rsc ' + cls + '"><div class="rsl">' + label + '</div><div class="rsv">' + v + '</div><div class="rss">' + sub + '</div></div>';
   const strip = '<div class="rsstrip" id="uiRsStrip">'
@@ -1578,7 +1590,7 @@ function ui_vRackStack(M) {
       + '<button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="down" data-fkey="rsdn:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' down one"' + dis(pos >= n, 'Already last') + '>▼</button></span>'
       + '<button type="button" class="rsmv rstop" data-act="rsmv" data-i="' + i + '" data-to="top" data-fkey="rstop:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' to rank 1"' + dis(pos <= 1, 'Already first') + '>Top</button></span>'
       + (moved ? '<span class="rswas">was #' + ui_e(U.moved.from) + ' → #' + ui_e(U.moved.to) + '</span>' : '') + '</td>'
-      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button></div>'
+      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + (SF ? '<span class="rsnmt" title="' + ui_e(nm) + '">' + ui_e(nm) + '</span>' : '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button>') + '</div>'
       + '<div class="rsn2" title="' + ui_e((l.mand ? 'Mandatory, not received' : l.added ? 'New, added by you' : l.both ? 'Tracker + Mandatory' : 'Tracker') + (l.edited && l.edited.length ? ' · edited by you' : '') + ' · ' + (l.ccar || 'no CCaR record') + (l.both ? ' · + Mandatory ' + l.parts.map(p => '“' + (p.title || '(no title)') + '”').join(', ') : '')) + '">' + two + '</div></th>'
       + '<td class="rspmo" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
       + l.amt.map(ui_k).join('')
@@ -1591,8 +1603,137 @@ function ui_vRackStack(M) {
   return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB action</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it. Press a requirement’s name to open it on the full list.' + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
+    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
+// ---------------------------------------------------------------------------------------------------------------
+// §70 SFWG MODE (Brad, 3 Dec 2026: "an SFWG mode for the dashboard ... the unfunded portion we just knocked out is part of it"
+// and "a better way to see all funded requirements listed to be reviewed and discussed in this group setting"; from the
+// mock-up: grouped by PMO, a Discussed tick and a note saved in the file, Discretionary only, one appropriation and year at a
+// time, not in a view-only copy). The left menu folds away; one appropriation and year are picked once for two tabs:
+//   Funded requirements: SP.requirementsOf over a model of the Discretionary lane alone (the Filter's services still apply),
+//     one appropriation and year, grouped by PMO in the spend plan's PMO order, with each PMO's subtotal and the total.
+//   Unfunded · Rack & Stack: §68's Rack & Stack for the same appropriation and year, with §69's add, edit and delete.
+// Nothing on the funded list is a new figure: each is the requirement's, as Find a requirement shows it, Discretionary only.
+// ---------------------------------------------------------------------------------------------------------------
+function ui_sfCan() { return !ui_vo() && ui_fn('sfwgSetDiscussed') && ui_fn('sfwgSetNote'); }
+// the model of the Discretionary lane alone, the Filter's services kept; built once per model on screen
+function ui_sfModel(M) {
+  if (ui.sfM && ui.sfM.of === M) return ui.sfM.M;
+  const V = JSON.parse(JSON.stringify(ui_view())); V.lane = { disc: true, mand: false };
+  let Md = null;
+  try { Md = SP.buildModel(ui_pulls(), ui_settings(), V, ui_bae()); } catch (e) { Md = null; }
+  ui.sfM = { of: M, M: Md, reqs: Md ? SP.requirementsOf(Md) : [] };
+  return Md;
+}
+// the appropriations and years the two tabs can show: any with Discretionary money in the spend plan or a line on the
+// unfunded list; the one picked if it is there, else the execution year, else the first
+function ui_sfPick(M) {
+  ui_sfModel(M);
+  const Md = ui.sfM.M, U = ui.sfwg;
+  let ufrAll = null;
+  try { ufrAll = ui_rsCan() ? ui_ufrData(M, { pmo: null, ap: null, fy: null, status: null, kind: null, q: '' }) : null; } catch (e) { ufrAll = null; }
+  const fysOf = ap => [...new Set(((Md && Md.blocks) || []).filter(b => b.ap === ap && b.approved !== 0).map(b => String(b.fy))
+    .concat(ufrAll ? ufrAll.lines.filter(l => l.ap === ap).map(l => String(l.fy)) : []))].sort((a, b) => Number(a) - Number(b));
+  const aps = SP.APS.filter(a => fysOf(a.id).length).map(a => [a.id, a.label]);
+  const ap = aps.some(a => a[0] === U.ap) ? U.ap : (aps[0] ? aps[0][0] : null);
+  const fys = ap ? fysOf(ap) : [], E = M && M.E ? String(M.E) : '';
+  const fy = fys.includes(String(U.fy)) ? String(U.fy) : fys.includes(E) ? E : (fys[0] || null);
+  U.ap = ap; U.fy = fy;
+  return { aps, ap, fys, fy, ufrAll };
+}
+const UI_SF_SORT = [['big', 'Largest first'], ['next', 'Next award, earliest first'], ['late', 'Late first']];
+const UI_SF_SHOW = [['', 'All'], ['late', 'Late only'], ['todo', 'Not yet discussed']];
+const UI_SF_ST = { awarded: ['Awarded', 'sfdone'], planned: ['On track', 'sfok'], late: ['Late', 'sflate'], nodate: ['No date', 'sfnd'] };
+// the funded list for one appropriation and year: the requirements, by PMO in the block's own PMO order (§4.4), each PMO's
+// sums and the total. Every sum is of the requirements' own figures.
+function ui_sfFunded(M, ap, fy) {
+  const Md = ui_sfModel(M), b = Md && (Md.blocks || []).find(x => x.ap === ap && String(x.fy) === String(fy));
+  const reqs = ui.sfM.reqs.filter(r => r.ap === ap && String(r.fy) === String(fy));
+  const order = b ? b.tree.map(n => n.key) : [];
+  const keys = [...new Set(order.concat(reqs.map(r => r.pmoKey)))];
+  const zero = () => SP.SERVICES.map(() => 0).concat([0]);
+  const add = (s, r) => { r.svc.forEach((c, i) => { s.svc[i] += c; }); s.planned += r.planned; s.awarded += r.awarded; s.n++; if (r.state === 'late') s.late++; };
+  const tot = { svc: zero(), planned: 0, awarded: 0, n: 0, late: 0 };
+  const pmos = keys.map(k => {
+    const rs = reqs.filter(r => r.pmoKey === k), s = { key: k, label: rs.length ? rs[0].pmo : k, reqs: rs, svc: zero(), planned: 0, awarded: 0, n: 0, late: 0 };
+    for (const r of rs) { add(s, r); add(tot, r); }
+    return s;
+  }).filter(p => p.reqs.length);
+  return { ap, fy, pmos, tot, has: !!b };
+}
+function ui_vSfwg(M) {
+  const P = ui_sfPick(M), U = ui.sfwg, K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
+  const S0 = ui_settings(), asOf = S0 && S0.asOf ? SP.asOfLabel(S0.asOf) : '';
+  const tab = ui_rsCan() && U.tab === 'ufr' ? 'ufr' : 'funded';
+  const apLabel = P.ap ? (P.aps.find(a => a[0] === P.ap) || [P.ap, P.ap])[1] : '', where = P.ap ? apLabel + ' FY' + P.fy : '';
+  const seg = (lab, items, act, cur) => '<span class="seg" role="group" aria-label="' + lab + '">' + items.map(([v, w]) => '<button type="button" data-act="' + act + '" data-v="' + ui_e(v) + '" data-fkey="' + act + ':' + ui_e(v) + '" aria-pressed="' + (v === cur ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>';
+  const head = '<div class="sfhead" id="uiSfHead"><h2 class="sftitle">SFWG session</h2><span class="sfsub">' + (asOf ? 'Data through ' + ui_e(asOf) + ' · ' : '') + 'money in $K</span><span class="grow"></span>'
+    + '<button type="button" class="sfexit" data-act="sfwg" data-v="off" data-fkey="sfwg:off">Exit SFWG mode</button></div>'
+    + '<div class="findbar sfbar" id="uiSfBar">' + (P.aps.length ? seg('Appropriation', P.aps, 'sfap', P.ap)
+      + '<label class="rsfy">Fiscal year <select data-act="sffy" data-fkey="sffy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label>' : '')
+    + seg('SFWG tab', [['funded', 'Funded requirements']].concat(ui_rsCan() ? [['ufr', 'Unfunded · Rack & Stack']] : []), 'sftab', tab) + '</div>';
+  if (!P.ap) return head + '<p class="none" id="uiSfNone">No Discretionary money in the spend plan and no unfunded line to show.</p>';
+  if (tab === 'ufr') { ui.rs.ap = P.ap; ui.rs.fy = P.fy; return head + ui_vRackStack(M, { ap: P.ap, fy: P.fy }); }
+  const F = ui_sfFunded(M, P.ap, P.fy), marks = ui_fn('sfwgMarks') ? SP.sfwgMarks() : { done: {}, note: {} };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  // the unfunded total beside the funded figures, as Rack & Stack's strip counts it
+  let ufr = null;
+  try { if (ui_rsCan()) { const V = ui_ufrData(M, { pmo: null, ap: P.ap, fy: P.fy, status: null, kind: null, q: '' }); ufr = ui_rsStrip(V.groups[0] ? V.groups[0].lines : [], null).total; } } catch (e) { ufr = null; }
+  const all = F.pmos.flatMap(p => p.reqs), nDone = all.filter(r => own(marks.done, r.key)).length;
+  const tile = (cls, label, v, sub) => '<div class="rsc ' + cls + '"><div class="rsl">' + label + '</div><div class="rsv">' + v + '</div><div class="rss">' + sub + '</div></div>';
+  const strip = '<div class="rsstrip sfstrip" id="uiSfStrip">'
+    + tile('rsf', ui_e(where) + ' · in the spend plan', ui_e(K(F.tot.planned)), 'Discretionary, ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements'))
+    + tile('sfa', 'Awarded', ui_e(K(F.tot.awarded)), 'marked Actual Execution in CCaR')
+    + tile('sfr', 'Still to award', ui_e(K(F.tot.planned - F.tot.awarded)), 'in the spend plan, not yet awarded')
+    + tile('sfl', 'Late', SP.fmtInt(F.tot.late) + (F.tot.late === 1 ? ' requirement' : ' requirements'), asOf ? 'a month to award at ' + ui_e(asOf) + ' or earlier' : 'a month to award already closed')
+    + tile('rsu', 'Unfunded · Rack &amp; Stack', ufr === null ? '—' : ui_e(K(ufr)), 'the other tab') + '</div>';
+  const sel = (lab, list, act, cur) => '<label>' + lab + ' <select data-act="' + act + '" data-fkey="' + act + '">' + list.map(([v, w]) => '<option value="' + ui_e(v) + '"' + (v === cur ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
+  const ctl = '<div class="sfctl" id="uiSfCtl">' + sel('Sort', UI_SF_SORT, 'sfsort', U.sort) + sel('Show', UI_SF_SHOW, 'sfshow', U.show) + '<span class="grow"></span>'
+    + '<span class="sfcount" id="uiSfCount">' + SP.fmtInt(nDone) + ' of ' + SP.fmtInt(all.length) + ' discussed</span>'
+    + (nDone ? '<button type="button" data-act="sfclear" data-fkey="sfclear">Clear the ticks</button>' : '') + '</div>';
+  if (!F.pmos.length) return head + strip + '<p class="none" id="uiSfNone">No Discretionary money in the spend plan for ' + ui_e(where) + '.</p>';
+  const svcIdx = SP.SERVICES.map((_, i) => i).filter(i => ui_view().svc[SP.SERVICES[i]] !== false).concat(F.tot.svc[SP.SERVICES.length] !== 0 || all.some(r => r.svc[SP.SERVICES.length] !== 0) ? [SP.SERVICES.length] : []);
+  const SVL = UI_UFR_SVC;
+  const cmp = {
+    big: (a, b) => b.planned - a.planned || ui_cmpTxt(a.title, b.title),
+    next: (a, b) => (a.next === null) - (b.next === null) || String(a.next || '').localeCompare(String(b.next || '')) || b.planned - a.planned,
+    late: (a, b) => (b.state === 'late') - (a.state === 'late') || b.planned - a.planned || ui_cmpTxt(a.title, b.title) }[U.sort] || ((a, b) => b.planned - a.planned);
+  const shown = r => !U.show || (U.show === 'late' ? r.state === 'late' : !own(marks.done, r.key));
+  ui.reg.sf = [];
+  const ncol = 8 + svcIdx.length;   // #, the requirement, each service, Total, Awarded, Still to award, Next award, Status, Discussed
+  let num = 0, body = '';
+  for (const p of F.pmos) {
+    const rs = p.reqs.filter(shown).sort(cmp);
+    const cl = U.closed.has(p.key);
+    body += '<tr class="sfpmo"><th colspan="2" scope="rowgroup" class="lab" title="' + ui_e(p.label + ', ' + p.n + (p.n === 1 ? ' requirement' : ' requirements')) + '"><button type="button" class="tg" data-act="sfpmo" data-k="' + ui_e(p.key) + '" data-fkey="sfpmo:' + ui_e(p.key) + '" aria-expanded="' + (cl ? 'false' : 'true') + '">' + (cl ? '▸ ' : '▾ ') + ui_e(p.label) + '</button> <span class="sfn">' + SP.fmtInt(p.n) + (p.n === 1 ? ' requirement' : ' requirements') + (rs.length !== p.n ? ', ' + SP.fmtInt(rs.length) + ' shown' : '') + '</span></th>'
+      + svcIdx.map(i => ui_k(p.svc[i])).join('') + '<td class="n b" data-c="' + p.planned + '">' + ui_e(SP.fmtK(p.planned)) + '</td>' + ui_k(p.awarded) + ui_k(p.planned - p.awarded) + '<td colspan="3"></td></tr>';
+    if (cl) { num += rs.length; continue; }
+    for (const r of rs) {
+      num++;
+      const i = ui.reg.sf.push({ key: r.key, title: r.title }) - 1, open = U.open.has(r.key), st = UI_SF_ST[r.state] || ['', ''];
+      const nm = r.title, done = own(marks.done, r.key), note = own(marks.note, r.key) ? marks.note[r.key].t : '';
+      body += '<tr class="sfreq' + (open ? ' sfopen' : '') + (done ? ' sfdid' : '') + '" data-sf="' + i + '"><td class="c sfno">' + num + '</td>'
+        + '<th scope="row" class="lab sfnm"><button type="button" class="tg" data-act="sfopen" data-i="' + i + '" data-fkey="sfopen:' + ui_e(r.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + ui_e(nm) + '">' + (open ? '▾ ' : '▸ ') + ui_e(nm) + '</button>'
+        + '<div class="sfcc">' + ui_e(r.ccar) + (note ? ' · <span class="sfhasnote">note</span>' : '') + '</div></th>'
+        + svcIdx.map(j => ui_k(r.svc[j])).join('') + '<td class="n b" data-c="' + r.planned + '">' + ui_e(SP.fmtK(r.planned)) + '</td>' + ui_k(r.awarded) + ui_k(r.remaining)
+        + '<td class="c">' + (r.next ? ui_e(SP.ymWords(r.next)) : '—') + '</td><td class="c"><span class="sfst ' + st[1] + '">' + st[0] + '</span></td>'
+        + '<td class="c"><input type="checkbox" class="sfchk" data-act="sfdone" data-i="' + i + '" data-fkey="sfdone:' + ui_e(r.key) + '"' + (done ? ' checked' : '') + (ui_sfCan() ? '' : ' disabled') + ' aria-label="Discussed: ' + ui_e(nm) + '"></td></tr>';
+      if (open) {
+        const ev = r.events.map(e => '<li><span class="sfpe">' + ui_e(e.pe) + (e.tag ? ' <span class="tag">' + ui_e(e.tag) + '</span>' : '') + '</span><span class="sfpm">' + (e.ym ? ui_e(SP.ymWords(e.ym)) : 'No date') + '</span><span class="sfpa">' + ui_e(K(e.cents)) + '</span><span class="sfpw">'
+          + (e.awarded ? 'awarded' : e.late ? '<b class="sflatew">late</b>' : 'not yet awarded') + '</span></li>').join('');
+        body += '<tr class="sfdet"><td></td><td colspan="' + (ncol - 1) + '"><div class="sfdetw"><div class="sfdh">Plan events · Discretionary</div><ul class="sfpes">' + ev + '</ul>'
+          + '<label class="sfnote">SFWG note <span class="sfnh">(saved in this page’s file; not in a view-only copy)</span><textarea rows="3" maxlength="2000" data-act="sfnote" data-i="' + i + '" data-fkey="sfnote:' + ui_e(r.key) + '"' + (ui_sfCan() ? '' : ' disabled') + ' aria-label="SFWG note on ' + ui_e(nm) + '">' + ui_e(note) + '</textarea></label></div></td></tr>';
+      }
+    }
+  }
+  const cols = '<colgroup><col class="sfcno"><col>' + svcIdx.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rsctot"><col class="rsctot"><col class="sfcnx"><col class="sfcst"><col class="sfcdd"></colgroup>';
+  return head + ctl + '<div class="rstw"><table class="grid rst sft" id="uiSfT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">#</th><th scope="col" class="lab">Requirement · CCaR record</th>'
+    + svcIdx.map(i => '<th scope="col" class="n">' + ui_e(SVL[i]) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Awarded</th><th scope="col" class="n">Still to award</th><th scope="col">Next award</th><th scope="col">Status</th><th scope="col">Discussed</th></tr></thead><tbody>'
+    + body + '<tr class="band utotal"><th colspan="2" scope="row">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
+    + ui_k(F.tot.planned) + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
+    + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The Filter’s services apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
+}
+function ui_cmpTxt(a, b) { return String(a || '').localeCompare(String(b || ''), 'en', { sensitivity: 'base' }); }
 // ---------------------------------------------------------------------------------------------------------------
 // §69 THE KEEPER'S OWN LINES (SP.ufrEdited): add a line, edit or delete one, the lines deleted (with Restore) and the log.
 // The keeper's working copy only, on the full list and in Rack & Stack. A Mandatory plan event is CCaR's, not edited here.
@@ -1726,7 +1867,7 @@ function ui_ufrRank(e, to) {
   const list = SP.ufrMove(ui_pubState().lists, st.ufrRank, e.gk, e.rk, n);
   if (!list) { ui_render(); return; }
   const at = list.findIndex(x => x.k === e.rk) + 1;
-  if (e.pos && ui_rsOn() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };   // §68 the line just moved, lit until another is
+  if (e.pos && ui_rsLive() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };   // §68 the line just moved, lit until another is
   if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking; the tracker’s ranks are noted where they differ.', 'ok');
   ui_render();
 }
@@ -2998,7 +3139,7 @@ function ui_vSettings(M) {
 // a requirement, My PMO, the unfunded list); and a list of the sections, each a link, sits under the opening note. A
 // section this list does not name is kept, last, in its own place: nothing written later is lost from the copy.
 const UI_HELP_READER_FIRST = ['The figures', 'Finding a requirement', 'My PMO and the Award calendar', 'The unfunded list', 'The Overview', 'Which rows count'];
-const UI_HELP_KEEPER_ONLY = ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements'];
+const UI_HELP_KEEPER_ONLY = ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
 function ui_vHelp() {
   const html = ui_vHelpAll();
   return ui_vo() ? ui_helpReader(html) : html;
@@ -3097,6 +3238,13 @@ function ui_vHelpAll() {
       'The pickers (PMO, appropriation, fiscal year, Funding status) and the Find box narrow the list; the tiles, the two charts and the total follow. A service switched off in the Filter is left out of every amount.',
       'Press a requirement to see it beside its spend plan: Approved, Obligated, Remaining, and Required (Approved plus the unfunded amount). A line with no plan event in the spend plan says Unfunded only.',
       'Exec ready counts the lines whose Exec Ready? says yes; SFCB approved counts those whose SFCB Action says approved.',
+    ])
+    + '<h3 class="sub">SFWG mode</h3>' + li([
+      '<strong>SFWG</strong>, in the menu, is for the SFWG meeting: the left menu folds away, and one appropriation and fiscal year, picked at the top, serve two tabs. <strong>Exit SFWG mode</strong> goes back to where you were.',
+      '<strong>Funded requirements</strong> lists every requirement with Discretionary money in the spend plan for that appropriation and year, grouped by PMO (each PMO with its subtotal), then the total: each service, Total, Awarded (marked Actual Execution in CCaR), Still to award, its next month to award and its status (On track, Late, Awarded or No date). Mandatory money is not on this list. The Filter’s services apply. Figures are $K.',
+      'Press a requirement to see its plan events and to type an <strong>SFWG note</strong>; tick <strong>Discussed</strong> as the group goes through the list. Sort puts each PMO’s requirements largest first, by next award, or late first; Show narrows them to the late ones or the ones not yet discussed. <strong>Clear the ticks</strong> takes every Discussed tick off that appropriation and year, for the next meeting; the notes stay.',
+      'The ticks and the notes are saved in this page’s file and come across with Import from last version. A view-only copy has no SFWG mode and carries none of them.',
+      '<strong>Unfunded · Rack &amp; Stack</strong> is Rack &amp; Stack for the same appropriation and year: rank, add, edit and delete lines there as on the Unfunded page.',
     ])
     + '<h3 class="sub">Publishing spend plans</h3>' + li([
       '<strong>Spend plan PDFs</strong> makes a PDF for each appropriation (every PMO, each fiscal year its own section) and one for each PMO (that PMO’s data only). '
@@ -3234,6 +3382,8 @@ function ui_skeleton() {
     + '<span class="vobadge" id="uiVo" hidden title="This copy is for viewing. Nothing in it can be changed, imported or saved; the Filter and the pickers still work.">View only</span>'
     + '<span class="grow"></span>'
     + '<span class="savest" id="uiSave" role="status"></span>'
+    // §71 ON A PHONE the four buttons fold behind More (the stylesheet shows it at 640 px and narrower only)
+    + '<button type="button" class="morebtn" data-act="topmore" data-fkey="topmore" id="uiMore" aria-expanded="false" aria-controls="uiTop">More</button>'
     + '<button type="button" data-act="export" data-fkey="export">Export Excel</button>'
     + '<button type="button" data-act="fullscreen" data-fkey="fullscreen" id="uiFs" aria-pressed="false" hidden>Full screen</button>'
     + '<button type="button" data-act="help" data-fkey="help" id="uiHelp" aria-pressed="false">Help</button>'
@@ -3268,7 +3418,7 @@ function ui_skeleton() {
     upd: document.getElementById('uiUpd'), pulls: document.getElementById('uiPulls'), msg: document.getElementById('uiMsg'), nav: document.getElementById('uiNav'), navBtn: document.getElementById('uiNavBtn'), shell: document.getElementById('uiShell'),
     filters: document.getElementById('uiFilters'), main: document.getElementById('uiMain'), file: document.getElementById('uiFile'),
     msgx: document.getElementById('uiMsgX'), printHead: document.getElementById('uiPrintHead'),
-    vo: document.getElementById('uiVo'), asOfText: document.getElementById('uiAsOfText'), manage: document.getElementById('uiManage'), manageBtn: document.getElementById('uiManageBtn'),
+    vo: document.getElementById('uiVo'), more: document.getElementById('uiMore'), top: document.getElementById('uiTop'), asOfText: document.getElementById('uiAsOfText'), manage: document.getElementById('uiManage'), manageBtn: document.getElementById('uiManageBtn'),
   };
 }
 
@@ -3396,6 +3546,7 @@ function ui_drawTop(M) {
   E.manageBtn.setAttribute('aria-expanded', ui.manage ? 'true' : 'false');
   E.save.hidden = vo || (st === 'saved' && !ui.manage);
   E.help.setAttribute('aria-pressed', ui.view === 'help' ? 'true' : 'false');
+  if (E.more && E.top) { E.more.setAttribute('aria-expanded', ui.topMore ? 'true' : 'false'); E.more.textContent = ui.topMore ? 'Less' : 'More'; E.top.classList.toggle('moreopen', !!ui.topMore); }   // §71
   ui_fsSync();
   const P = ui_pulls();
   // "imported", never "pulled": the date is when the pull came into this page, which is not when CCaR made it (a pull
@@ -3522,6 +3673,7 @@ function ui_drawMain(M) {
   if (v === 'slides') return ui_vSlides(M);
   if (v === 'publish') return ui_vPublish(M);
   if (v === 'ufr') return ui_vUfr(M);
+  if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vSummary(M);
   if (v === 'srrb') return ui_vSrrb(M);
   if (UI_AP_LABEL[v]) return ui_vAp(M, v);
   if (v === 'pmos') return ui_vPmos(M);
@@ -3568,7 +3720,7 @@ function ui_render() {
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
   ui.els.main.innerHTML = html;
   // §68 Rack & Stack folds the left menu away, for the table's room
-  if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead'));
+  if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', (ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead')) || (ui.view === 'sfwg' && !!ui.els.main.querySelector('.sfhead')));
   ui_layout();
   ui_printPicks();
   // the window's title names the view once there is data (review I64, WCAG 2.4.2): browser tabs, history and a screen
@@ -3885,6 +4037,7 @@ function ui_onClick(ev) {
   switch (act) {
     case 'view': {
       const v = t.getAttribute('data-v'), moved = v !== ui.view;
+      if (v === 'sfwg' && ui.view !== 'sfwg') ui.sfwg.back = ui.view;   // §70 Exit SFWG mode goes back here
       ui.view = v;
       ui.navOpen = false;   // a view chosen from the phone's menu folds it again
       ui_render();
@@ -3909,6 +4062,10 @@ function ui_onClick(ev) {
       break;
     case 'manage':
       ui.manage = !ui.manage;
+      ui_renderBars();
+      break;
+    case 'topmore':   // §71 the phone's More: the top bar's buttons shown or folded; never saved
+      ui.topMore = !ui.topMore;
       ui_renderBars();
       break;
     case 'filt':
@@ -4020,7 +4177,7 @@ function ui_onClick(ev) {
     }
     // §69 the keeper's own lines
     case 'ufradd': { ui_edOpen(null, t.getAttribute('data-v') === 'rs' ? 'rs' : 'list'); ui_render(); ui_edFocus(); break; }
-    case 'ufredit': { const e = ui.reg.ufrEd && ui.reg.ufrEd[Number(t.getAttribute('data-i'))]; if (e) { ui_edOpen(e, ui_rsOn() ? 'rs' : 'list'); ui_render(); ui_edFocus(); } break; }
+    case 'ufredit': { const e = ui.reg.ufrEd && ui.reg.ufrEd[Number(t.getAttribute('data-i'))]; if (e) { ui_edOpen(e, ui_rsLive() ? 'rs' : 'list'); ui_render(); ui_edFocus(); } break; }
     case 'ufredsave': { ui_edSave(); ui_edFocus(); break; }
     case 'ufredcancel': { ui.ufrEd = null; ui_render(); break; }
     case 'ufredback': { const F = ui.ufrEd; if (F && SP.ufrRevertLine(F.key)) ui_say('“' + (F.was && F.was.title) + '” is the tracker’s line again: your edit is taken off. It keeps its rank.', 'ok'); ui.ufrEd = null; ui_render(); break; }
@@ -4033,6 +4190,21 @@ function ui_onClick(ev) {
     case 'ufrrestore': { const k = ui.reg.ufrDel && ui.reg.ufrDel[Number(t.getAttribute('data-i'))]; if (k && SP.ufrRestoreLine(k)) ui_say('Restored: the line is back on the list, in its place.', 'ok'); ui_render(); break; }
     case 'ufrorph': { const k = ui.reg.ufrOrph && ui.reg.ufrOrph[Number(t.getAttribute('data-i'))]; if (k && SP.ufrDropOrphan(k)) ui_say('Dropped your change to a line the tracker no longer has.', 'ok'); ui_render(); break; }
     case 'rs': { const on = t.getAttribute('data-v') === 'on' && ui_rsCan(); ui.rs.on = on; ui.rs.moved = null; if (on) { ui.rs.ap = null; ui.rs.fy = null; } ui_render(); try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } break; }
+    // §70 SFWG mode
+    case 'sfwg': { const b = ui.sfwg.back && ui.sfwg.back !== 'sfwg' ? ui.sfwg.back : UI_HOME; ui.view = b; ui_render(); ui_toTop(); break; }
+    case 'sfap': { ui.sfwg.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui.sfwg.open = new Set(); ui_render(); break; }
+    case 'sftab': { ui.sfwg.tab = t.getAttribute('data-v') === 'ufr' && ui_rsCan() ? 'ufr' : 'funded'; ui.rs.moved = null; ui.ufrEd = null; ui_render(); break; }
+    case 'sfopen': { const e = ui.reg.sf && ui.reg.sf[Number(t.getAttribute('data-i'))]; if (e) { if (ui.sfwg.open.has(e.key)) ui.sfwg.open.delete(e.key); else ui.sfwg.open.add(e.key); ui_render(); } break; }
+    case 'sfpmo': { const k = t.getAttribute('data-k'); if (ui.sfwg.closed.has(k)) ui.sfwg.closed.delete(k); else ui.sfwg.closed.add(k); ui_render(); break; }
+    case 'sfclear': {
+      const ap = ui.sfwg.ap, fy = ui.sfwg.fy, a = SP.APS.find(x => x.id === ap);
+      let yes = false;
+      try { yes = !!window.confirm('Take every Discussed tick off ' + (a ? a.label : ap) + ' FY' + fy + '? The notes stay.'); } catch (e) { yes = false; }
+      if (!yes || !ui_fn('sfwgClearDiscussed')) break;
+      const n = SP.sfwgClearDiscussed(ap, fy);
+      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + (a ? a.label : ap) + ' FY' + fy + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
+      ui.focusTo = 'sfsort'; ui_render(); break;
+    }
     case 'rsap': { ui.rs.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui_render(); break; }
     case 'rsmv': {
       const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))], w = t.getAttribute('data-to');
@@ -4136,6 +4308,22 @@ function ui_onChange(ev) {
       return;
     }
     case 'ufredf': { ui_edRead(); return; }
+    case 'sffy': { ui.sfwg.fy = t.value || null; ui.rs.moved = null; ui.sfwg.open = new Set(); ui_render(); return; }
+    case 'sfsort': { ui.sfwg.sort = UI_SF_SORT.some(x => x[0] === t.value) ? t.value : 'big'; ui_render(); return; }
+    case 'sfshow': { ui.sfwg.show = UI_SF_SHOW.some(x => x[0] === t.value) ? t.value : ''; ui_render(); return; }
+    case 'sfdone': {
+      const e = ui.reg.sf && ui.reg.sf[Number(t.getAttribute('data-i'))];
+      if (e && ui_sfCan() && SP.sfwgSetDiscussed(e.key, t.checked === true)) ui_say('“' + e.title + '” is ' + (t.checked ? 'marked Discussed' : 'no longer marked Discussed') + '. Save to keep it in this page’s file.', 'ok');
+      ui_render(); return;
+    }
+    case 'sfnote': {
+      const e = ui.reg.sf && ui.reg.sf[Number(t.getAttribute('data-i'))];
+      if (!e || !ui_sfCan()) return;
+      const r = SP.sfwgSetNote(e.key, t.value);
+      if (!r.ok) ui_say('The note on “' + e.title + '” was not kept: ' + r.why + '.', 'err');
+      else if (r.changed) ui_say((String(t.value).trim() ? 'Note on “' + e.title + '” kept.' : 'Note on “' + e.title + '” taken off.') + ' Save to keep it in this page’s file.', 'ok');
+      ui_render(); return;
+    }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'ufrf': {
       const f = t.getAttribute('data-f');

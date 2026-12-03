@@ -2880,3 +2880,67 @@ programme offices bring new requirements to the SFWG, and there is no submit but
   Import from last version, not in a view-only copy.
 - **Everywhere:** the edits are the list the screens, the PDFs, the strip and a view-only copy read. A saved plan whose edits are
   not in the shape this page reads is refused, saying why. `ufr-edit.test.mjs` holds all of it.
+
+## 70. SFWG mode: the funded requirements and Rack & Stack, for the meeting (Brad, 3 Dec 2026)
+
+Brad: *"an SFWG mode for the dashboard. One where I click into it and the unfunded portion we just knocked out is part of it. I
+also need a better way to see all funded requirements listed to be reviewed and discussed in this group setting."* From the
+mock-up, his answers: grouped by PMO; a Discussed tick and a note, saved in the file; Discretionary only; one appropriation
+at a time; not in a view-only copy; no minutes tab.
+
+- **Where:** **SFWG** in the menu's first group, in the keeper's working copy only (a view-only copy's menu leaves it out).
+  It folds the left menu away, as Rack & Stack does. **Exit SFWG mode** goes back to the view it was opened from.
+- **One appropriation and year for both tabs:** a button for each appropriation with Discretionary money in the spend plan or
+  a line on the unfunded list, and a fiscal year picker over that appropriation's years of either; the execution year first.
+- **Funded requirements:** `SP.requirementsOf` over a model of the Discretionary lane alone (the Filter's services kept, its
+  lanes not), the chosen appropriation and year, grouped by PMO in the block's own PMO order (§4.4), each PMO with its
+  subtotal, then the total. Each line: number, title and CCaR record, the shown services (and Service not identified where a
+  requirement has some), Total, Awarded (Actual Execution), Still to award, the next month to award, and the status
+  (`planned` On track, `late` Late, `awarded` Awarded, `nodate` No date), all in $K. Nothing is a new figure:
+  `requirementsOf` now carries `svc`, each requirement's cents by service (SP.SERVICES, then Service not identified), which add
+  to its Planned. The strip: in the spend plan, Awarded, Still to award, how many are late, and Rack & Stack's total unfunded.
+  Sort (largest first, next award, late first) orders each PMO's lines; Show (all, late only, not yet discussed) narrows them
+  and leaves the PMO sums and the strip whole. A PMO folds. A line opens to its plan events (month, amount, awarded or late)
+  and its note.
+- **The SFWG's marks:** `state.sfwg = {done: {key: at}, note: {key: {t, at}}}`, keyed by the requirement's key (appropriation|FY,
+  PMO, title and CCaR record as compared), so a new pull keeps them. `SP.sfwgSetDiscussed`, `SP.sfwgSetNote` (trimmed; blank
+  removes it; at most 2,000 characters, said when refused) and `SP.sfwgClearDiscussed(ap, fy)` (asks first; the notes stay)
+  write them, as unsaved work; each refuses in a view-only copy. They are saved in the file, checked on opening, carried by
+  Import from last version (a mark this page holds is kept), and left out of a view-only copy.
+- **Unfunded · Rack & Stack:** §68's Rack & Stack for the same appropriation and year, with §69's add, edit and delete, its own
+  appropriation and year pickers and Back left out, and its names not leading out of the mode. Its moves are the ranking.
+- **The spend plan is not changed** by anything here. `sfwg.test.mjs` holds the figures by hand, the marks, the tab, Exit, save,
+  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366 and 390 px.
+
+## §71 A cleaner phone layout (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered")
+
+At 640 px and narrower only; nothing changes on a computer, and no figure changes anywhere.
+
+- **The top bar:** the brand, the date of the data, the last update and the save state stay. **Export Excel**, **Help** and
+  **Manage data** fold behind **More** (`#uiMore`, `aria-expanded`, `aria-controls="uiTop"`; pressed it reads **Less**);
+  **Full screen** is never offered on a phone. The rule reaches only the top bar's own row (`header.top > .bar1`), never the
+  Manage data bar under it. More is hidden above 640 px.
+- **The Filter button** is as wide as its words.
+- **A strip of figures above a table that scrolls sideways** (Rack & Stack, SFWG) is held to the screen's width, two tiles to a
+  row, so every tile can be read without scrolling.
+- **Pickers** (`.findbar`, other than the Rack & Stack, SFWG and Unfunded bars, which have their own) sit two to a row with
+  their names above them; the Find box takes the whole row. The Mandatory card's note is left out.
+- The view starts at 183 px down at 390 px wide (it was 280). `phone.test.mjs` holds the top bar at 390 and 360 (More alone,
+  then pressed and pressed again) and at 641 and 1366 (no More, the buttons there); `rack-stack-layout.test.mjs` and
+  `sfwg-layout.test.mjs` hold every tile on the screen at 390.
+
+## §72 Every page's pickers one way on a phone (Brad, 3 Dec 2026: "Clean up the drop downs and boxes on the phone UI, they're all over the place")
+
+At 640 px and narrower only. Before this each view laid its pickers out its own way: Requirements, Calendar and Charts two to a
+row with the word over the box; Unobligated and PMO Spend Plan with the word beside a box of its own width; Unfunded its own
+grid; a picker left alone on its row at half width (FY on Calendar and Charts, Order, Funding status); the Filter's switches and
+Manage data's buttons wrapping wherever they fell.
+
+- **One rule** for every group of pickers (`.findbar` other than the Rack & Stack, SFWG and appropriation bars; `.sfctl`;
+  `.acts.filt`; `.acts.pubhead`; a `p.acts` holding a drop-down): a flex row that wraps, each labelled box half the row with its
+  word over it, every box 40 px high in 16 px type, every button 40 px high; a box or button left alone on its row grows to the
+  whole row, so nothing has to count them. A Find box takes the whole row.
+- **The Filter's switches** two to a row in even columns; the Services and Lanes headings and the line under them a row each.
+- **Manage data:** Data through and First FY side by side over their boxes, the buttons two to a row, the last alone taking the row.
+- `phone.test.mjs` holds it at 390 and 360 px, on every view, the Filter and Manage data: each box 40 px high with its word over
+  it, every row of a group filled edge to edge, the switches in two even columns. The layout as it was before fails it.

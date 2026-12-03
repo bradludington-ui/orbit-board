@@ -84,6 +84,8 @@ try {
     await p.waitForTimeout(150);
     return { p, errs, cx };
   };
+  // §71 the top bar's buttons: which show, by their words
+  const topBtns = p => p.evaluate(() => [...document.querySelectorAll('#uiTop > .bar1 > button')].filter(b => getComputedStyle(b).display !== 'none' && !b.hidden).map(b => b.textContent));
   const measure = p => p.evaluate(() => {
     const de = document.documentElement, cs = e => getComputedStyle(e), R = e => e.getBoundingClientRect();
     const btn = document.getElementById('uiNavBtn'), nav = document.getElementById('uiNav'), top = document.getElementById('uiTop') || document.querySelector('header.top');
@@ -91,7 +93,30 @@ try {
     return { sx: de.scrollWidth - de.clientWidth, btn: cs(btn).display !== 'none', btnH: Math.round(R(btn).height), nav: cs(nav).display !== 'none', topPos: cs(top).position,
       mainTop: Math.round(R(document.getElementById('uiMain')).top + scrollY), small: small.slice(0, 5), topH: de.style.getPropertyValue('--topH') };
   });
-  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'pmos', 'om', 'ufr', 'overview', 'summary', 'slides', 'publish', 'na', 'report', 'settings'];
+  // §72 every page's pickers one way: in each group of pickers every box is 40 px high, a box's word is over it, and each row
+  // of the group is filled from edge to edge (one left alone on its row takes the whole row). Returns what is not so.
+  const PICKERS = '.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar), .sfctl, .acts.filt, .acts.pubhead, #uiMain p.acts:has(> label > select), #uiSwitches, .manage .bar1m';
+  const pickers = (p, where) => p.evaluate(([sel, where]) => {
+    const out = [], R = e => e.getBoundingClientRect(), d = e => (e.tagName + '.' + (e.className || '') + ' ' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24)).replace(/\s+/g, ' ');
+    for (const g of document.querySelectorAll(sel)) {
+      if (!R(g).width || getComputedStyle(g).display === 'none') continue;
+      const cs = getComputedStyle(g), gl = R(g).left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), gr = R(g).right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+      for (const b of g.querySelectorAll(':scope > label > select, :scope > label > input:not([type=checkbox]):not([type=radio]), :scope > select, :scope > input:not([type=checkbox]):not([type=radio])')) {
+        const h = R(b).height; if (h && (h < 39 || h > 41.5)) out.push(where + ': ' + d(b) + ' is ' + Math.round(h) + ' px high');
+        const lab = b.parentElement.tagName === 'LABEL' ? b.parentElement : null;
+        if (lab) { const t = [...lab.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) { const rg = document.createRange(); rg.selectNodeContents(t); if (rg.getBoundingClientRect().bottom > R(b).top + 1) out.push(where + ': the word of ' + d(lab) + ' is beside its box, not over it'); } }
+      }
+      if (g.id === 'uiSwitches') { const ch = [...g.querySelectorAll(':scope > label.chk')], xs = [...new Set(ch.map(k => Math.round(R(k).left)))], ws = [...new Set(ch.map(k => Math.round(R(k).width)))];
+        if (xs.length !== 2 || ws.length !== 1) out.push(where + ': the switches are not in two even columns (' + xs.length + ' left edges, ' + ws.length + ' widths)'); }
+      const kids = [...g.children].filter(k => R(k).width > 0 && R(k).height > 0 && getComputedStyle(k).position !== 'absolute'), rows = [];
+      for (const k of kids) { const t = R(k).top, r = rows.find(x => Math.abs(x.t - t) < 6 || (t < x.b - 6 && R(k).bottom > x.t + 6)); if (r) { r.k.push(k); r.b = Math.max(r.b, R(k).bottom); } else rows.push({ t, b: R(k).bottom, k: [k] }); }
+      for (const r of rows) { const l = Math.min(...r.k.map(k => R(k).left)), rt = Math.max(...r.k.map(k => R(k).right));
+        if (g.id === 'uiSwitches' || (g.classList.contains('bar1m') && r.k.some(k => k.tagName === 'SPAN'))) continue;
+        if (l - gl > 2 || gr - rt > 2) out.push(where + ': a row of ' + d(g) + ' runs ' + Math.round(l - gl) + ' to ' + Math.round(gr - rt) + ' px short of its edges (' + r.k.map(d).join(' | ') + ')'); }
+    }
+    return out;
+  }, [PICKERS, where]);
+  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'summary', 'slides', 'publish', 'na', 'report', 'settings'];
 
   // a phone
   for (const width of [390, 360]) {
@@ -102,8 +127,15 @@ try {
     C.eq('at ' + width + ' px: the Menu button shows, the menu is folded, the top bar is not pinned', J([m.btn, m.nav, m.topPos]), J([true, false, 'static']));
     C.chk('at ' + width + ' px: the Menu button is a finger high', m.btnH >= 44, m.btnH);
     C.chk('at ' + width + ' px: the view starts within 300 px of the top (it was 400 with the menu open)', m.mainTop <= 300, m.mainTop);
+    // §71 (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered"): the top bar's buttons fold behind More
+    C.eq('at ' + width + ' px: the top bar shows More alone; Export Excel, Help and Manage data are folded behind it', J(await topBtns(p)), J(['More']));
+    C.chk('at ' + width + ' px: the view starts within 220 px of the top (at 390 px it was 280 before the top bar was folded, 183 after)', m.mainTop <= 220, m.mainTop);
+    await p.evaluate(() => document.getElementById('uiMore').click()); await p.waitForTimeout(100);
+    C.eq('at ' + width + ' px: More pressed shows them (Full screen is not offered on a phone), and says Less', J([await topBtns(p), await p.evaluate(() => document.getElementById('uiMore').getAttribute('aria-expanded'))]), J([['Less', 'Export Excel', 'Help', 'Manage data'], 'true']));
+    await p.evaluate(() => document.getElementById('uiMore').click()); await p.waitForTimeout(100);
+    C.eq('at ' + width + ' px: pressed again, they fold', J(await topBtns(p)), J(['More']));
     C.eq('at ' + width + ' px: what is pinned is the CUI line and the Menu button, and headings stick under exactly that', m.topH, (20 + m.btnH) + 'px');
-    const bad = [], tiny = []; let after = null;
+    const bad = [], tiny = [], lined = []; let after = null;
     for (const id of ids) {
       await p.tap('#uiNavBtn'); await p.waitForTimeout(60);
       const openNow = await p.evaluate(() => getComputedStyle(document.getElementById('uiNav')).display !== 'none');
@@ -113,9 +145,17 @@ try {
       if (m.sx > 1) bad.push(id + ': the page scrolls ' + m.sx + ' px sideways');
       if (m.nav) bad.push(id + ': the menu stayed open');
       if (m.small.length) tiny.push(id + ': ' + m.small.join(', '));
+      lined.push(...await pickers(p, id));
     }
     C.eq('at ' + width + ' px: on every view the menu opens, folds once a view is chosen, and the page does not scroll sideways', J(bad), '[]');
     C.eq('at ' + width + ' px: nothing pressed in a view is under 30 px high', J(tiny), '[]');
+    // §72 (Brad, 3 Dec 2026: "Clean up the drop downs and boxes on the phone UI, they're all over the place")
+    await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=find]'); await p.waitForTimeout(200);
+    await p.tap('.filtbtn'); await p.waitForTimeout(150); lined.push(...await pickers(p, 'the Filter')); await p.tap('.filtbtn'); await p.waitForTimeout(100);
+    await p.evaluate(() => { document.getElementById('uiMore').click(); document.getElementById('uiManageBtn').click(); }); await p.waitForTimeout(200);
+    lined.push(...await pickers(p, 'Manage data'));
+    await p.evaluate(() => { document.getElementById('uiManageBtn').click(); document.getElementById('uiMore').click(); }); await p.waitForTimeout(150);
+    C.eq('at ' + width + ' px: on every view, the Filter and Manage data, each picker is 40 px high with its word over it, and every row of pickers is filled edge to edge (§72)', J(lined), '[]');
     // tiles two to a row
     await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=overview]'); await p.waitForTimeout(200);
     C.eq('at ' + width + ' px: the Overview’s tiles are two to a row', await p.evaluate(() => { const t = [...document.querySelectorAll('#uiMain .tiles .tile')].slice(0, 4).map(e => Math.round(e.getBoundingClientRect().top)); return [t[0] === t[1], t[2] === t[3], t[2] > t[0]]; }).then(J), J([true, true, true]));
@@ -141,6 +181,7 @@ try {
     const { p, errs, cx } = await open({ width, height: 900 }, false);
     const m = await measure(p);
     C.eq('at ' + width + ' px: no Menu button, the menu is on the page, the top bar is pinned', J([m.btn, m.nav, m.topPos]), J([false, true, 'sticky']));
+    C.chk('at ' + width + ' px: no More; the top bar’s buttons are all there', (await topBtns(p)).join('|').startsWith('Export Excel') && !(await topBtns(p)).includes('More'), J(await topBtns(p)));
     C.eq('at ' + width + ' px: no script error', J(errs), '[]');
     await cx.close();
   }
