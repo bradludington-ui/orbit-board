@@ -690,6 +690,32 @@ table.rst tr.utotal th,table.rst tr.utotal td{border-top:2px solid var(--sink);b
 @media (max-width:640px){.rstw{overflow-x:auto}.rshead{flex-wrap:wrap}.rsbtn{margin-left:0}.rsstrip{grid-template-columns:repeat(2,minmax(0,1fr))}table.rst{min-width:1150px}}
 
 
+/* §69 the keeper's own lines: Add, Edit, Delete, the lines deleted and the log */
+.uaddbtn{min-height:32px;padding:4px 14px;font-weight:700;white-space:nowrap;border:2px solid #2b7a3d;border-radius:7px;background:#fff;color:#1f5c2d;margin-left:8px}
+.ufred{border:2px solid var(--acc);margin:10px 0}
+.ufred h3{margin:0 0 6px}
+.ufwhere{margin:0 0 8px;font-weight:700;color:#3b4553}
+.ufrow,.uamts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:6px 0}
+.ufld{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:#3b4553;text-align:left}
+.ufld > span{align-self:flex-start;text-align:left}
+.ufld input,.ufld select{font:inherit;font-size:15px;font-weight:400;min-height:32px;padding:3px 7px;border:1px solid var(--sedge);border-radius:5px;background:#fff;color:#111}
+.ufld.utitle input{width:min(30em,80vw)}
+.ufld.ufy input{width:6.5em}
+.ufld.uamt input{width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
+.uerr{color:#9b1c1c;font-weight:700;margin:6px 0}
+.ufred .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ufred .acts button{min-height:32px;padding:4px 14px}
+button.udel{border-color:#9b1c1c;color:#9b1c1c;background:#fff;margin-left:auto}
+.utag{font-size:11px;font-weight:700;border-radius:9px;padding:0 7px;white-space:nowrap}
+.utag.unew{background:#dcefe0;color:#1f5c2d}.utag.ued{background:#efe3f6;color:#5a2a7a}
+.rspill.rpn{background:#dcefe0;color:#1f5c2d}.rspill.rpe{background:#efe3f6;color:#5a2a7a}
+.rsed{min-width:26px;min-height:24px;padding:0 4px;margin-right:4px;font-size:13px;line-height:1;vertical-align:middle}
+.rsn1{display:flex;align-items:center;min-width:0}.rsn1 .tg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uedacts .cardnote{margin-left:8px}
+.udelcard table,.ulog table{width:100%}
+.udelt td,.udelt th,.ulogt td{white-space:nowrap}
+.ulogt td.ulogw{white-space:normal;min-width:20em}
+.ulog summary{cursor:pointer;font-weight:700;font-size:16px}
 /* §38 ON A PHONE (640 px and narrower). Brad, 19 Nov 2026: "I like how it looks now but is there a way the UI when seen on a
    phone is good?" The same page, the same colours; what changes is what a small screen cannot afford. Measured at 390 px
    before this: the top bar and the open menu filled the first 400 px of an 844 px screen and the top bar stayed pinned

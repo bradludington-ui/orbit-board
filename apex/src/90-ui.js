@@ -54,7 +54,8 @@ const ui = {
   ovFy: undefined,          // the Overview's fiscal year: undefined until picked (the execution year, if it has a block), 'all', or an FY
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
-  rs: { on: false, ap: null, fy: null, moved: null },   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
+  rs: { on: false, ap: null, fy: null, moved: null },
+  ufrEd: null,   // §69 the Add or Edit form on the Unfunded page, while it is open   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
   srrb: { pmo: null, ap: null, fy: null, q: '' },            // the SRRB view's pickers and its Find box (§44)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
   pub: { fys: null, miss: false }, pubM: null,   // Publish spend plan (§33): the years ticked (null: every year), only records with no description, its own model
   open: new Map(),          // scope -> Map(path key -> true/false): a node opened or closed by hand
@@ -1338,8 +1339,8 @@ function ui_vSlides(M) {
 function ui_ufrData(M, F) {
   const P = ui_pubState(), U = ui.ufr;
   // §68 Rack & Stack asks for one appropriation and year, every PMO, whatever the list's own pickers hold
-  if (F) { const X = SP.ufrView(ui_pubModel(M), ui_view(), P.ufrAll, P.pub, ui_settings(), F); X.rank = P.rank; X.mand = P.mand; return X; }
-  const mk = () => { const X = SP.ufrView(ui_pubModel(M), ui_view(), P.ufrAll, P.pub, ui_settings(), U); X.rank = P.rank; X.mand = P.mand; return X; };
+  if (F) { const X = SP.ufrView(ui_pubModel(M), ui_view(), P.ufrAll, P.pub, ui_settings(), F); X.rank = P.rank; X.mand = P.mand; X.ed = P.ed; return X; }
+  const mk = () => { const X = SP.ufrView(ui_pubModel(M), ui_view(), P.ufrAll, P.pub, ui_settings(), U); X.rank = P.rank; X.mand = P.mand; X.ed = P.ed; return X; };
   // §57 Show is offered only while the Mandatory lines are listed: with the switch off it is taken off
   if (U.kind && !(P.mand && P.mand.on)) U.kind = null;
   const V = mk();
@@ -1374,7 +1375,7 @@ function ui_ufrBody(M, V) {
     if (keys.length < 2 || !keys.includes(l.rk)) return -1;
     const o = ui.reg.ord.length; ui.reg.ord.push({ kind: 'ufr', slot: gk, key: l.rk, keys, ufr: ui.reg.ufr[ui.reg.ufr.length - 1], label: l.title || '(no title)' }); return o; };
   // §49 a Mandatory line's Exec ready? and SFCB action, set by the keeper (the CCaR pull carries neither)
-  ui.reg.ufrMand = [];
+  ui.reg.ufrMand = []; ui.reg.ufrEd = [];
   const mandCell = (l, f) => {
     if (!(edit && l.mand && ui_fn('setUfrMandStatus') && ui_fn('ufrMandKey'))) return '<td' + (f === 'exec' ? ' class="uexec"' : '') + '>' + ui_e(l[f]) + '</td>';
     const i = ui.reg.ufrMand.length, nm = ui_e(l.title || '(no title)');
@@ -1411,6 +1412,7 @@ function ui_ufrBody(M, V) {
     const rc = rankCell(l, gk, G.n), oi = ordOf(l, gk);
     return '<tr class="' + (open ? 'cur' : alt.trim()) + (l.mand ? ' umand' : l.both ? ' uboth' : '') + (oi >= 0 ? ' mv' : '') + '" data-ufr="' + ui_e(l.id) + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>' + rc + '<th scope="row" class="lab"' + (oi >= 0 ? ' title="Drag to move it to another rank; Alt with an up or down arrow moves it too"' : '') + '><button type="button" class="tg" data-act="ufropen" data-k="' + ui_e(l.id)
       + '" data-fkey="ufropen:' + ui_e(l.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + ui_e(l.title || '(no title)') + '</button>'
+      + (l.added ? ' <span class="utag unew">New</span>' : l.edited && l.edited.length ? ' <span class="utag ued">Edited</span>' : '')
       + (l.both ? '<span class="fsub ubn"><b>+ Mandatory</b> ' + (l.parts.length === 1 ? '“' + ui_e(l.parts[0].title || '(no title)') + '”' : SP.fmtInt(l.parts.length) + ' plan events') + '</span>'
         : l.pend && l.pend.length ? '<span class="fsub ubn">Pair to confirm with ' + (l.mand ? 'the tracker line' : 'a Mandatory plan event') + ' (above)</span>' : '')
       + '</th><td class="uccar">' + (l.ccar ? ui_e(l.ccar) : '<span class="fsub">none</span>') + '</td>'
@@ -1430,6 +1432,8 @@ function ui_ufrBody(M, V) {
         : '<strong>Not in the spend plan:</strong> no plan event in ' + ui_e(g.apLabel) + ' FY' + g.fy + ' carries this CCaR record' + (l.prime ? '' : ' under ' + ui_e(l.pmoLabel)) + ', so Approved is $0 and Required is this unfunded ' + ui_e(K(l.sum)) + '.')
         // a line with no plan event has no requirement to open (review I14: the button landed on "No requirement matches"); the
         // words above already say it is not in the spend plan. The button names the line's own appropriation and year.
+        + (() => { const ei = ui_edReg(l); return ei < 0 ? '' : '<div class="acts uedacts"><button type="button" data-act="ufredit" data-i="' + ei + '" data-fkey="ufredit:' + ui_e(l.id) + '">Edit or delete this line</button>'
+          + (l.added ? '<span class="cardnote">A line you added' + (l.editAt ? ' (' + ui_e(String(l.editAt).slice(0, 10)) + ')' : '') + '.</span>' : l.edited && l.edited.length ? '<span class="cardnote">Edited by you: ' + ui_e(l.edited.map(k => ({ title: 'title', ccar: 'CCaR record', pmo: 'PMO', cents: 'amounts' })[k]).join(', ')) + '. The tracker has “' + ui_e(l.trk0.title) + '”.</span>' : '') + '</div>'; })()
         + (l.ccar && (l.plan || l.mand) ? '<div class="acts"><button type="button" data-act="reqfind" data-q="' + ui_e(l.ccar) + '" data-ap="' + ui_e(g.ap) + '" data-fy="' + ui_e(g.fy) + '" data-fkey="ufrreq:' + ui_e(l.id) + '">Open this requirement</button>'
           + (l.prime ? '<span class="cardnote">A prime contract: its spend plan figures are over every PMO.</span>' : '') + '</div>' : '') + '</div></td></tr>' : '');
   }).join('')
@@ -1531,10 +1535,11 @@ function ui_vRackStack(M) {
   const lines = g ? g.lines : [], S = ui_rsStrip(lines, row ? row.approved : null);
   const head = '<div class="ovhead rshead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2><span class="grow"></span>'
     + '<button type="button" class="rsbtn" data-act="rs" data-v="off" data-fkey="rs:on" aria-pressed="true">Rack &amp; Stack <span class="rson">ON</span></button>'
+    + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="rs" data-fkey="ufradd:rs" id="uiRsAdd">＋ Add a line</button>' : '')
     + '<button type="button" class="rsback" data-act="rs" data-v="off" data-fkey="rs:back">Back to the full list</button></div>'
     + '<p class="cardnote rsnote" id="uiRsHow">Rack &amp; Stack: one appropriation and year at a time, every PMO, in rank order. Drag a line by its ⠿, type a rank, or use ▲ ▼ Top. Each move is the same ranking as the full list, the PDFs and a view-only copy.</p>'
     + '<div class="findbar rsbar"><span class="seg" role="group" aria-label="Appropriation">' + P.aps.map(([v, w]) => '<button type="button" data-act="rsap" data-v="' + ui_e(v) + '" data-fkey="rsap:' + ui_e(v) + '" aria-pressed="' + (v === P.ap ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
-    + '<label class="rsfy">Fiscal year <select data-act="rsfy" data-fkey="rsfy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label></div>';
+    + '<label class="rsfy">Fiscal year <select data-act="rsfy" data-fkey="rsfy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label></div>' + ui_edFormHtml(M);
   if (!g) return head + '<p class="none" id="uiRsNone">No unfunded line in ' + ui_e(where) + '.</p>';
   const tile = (cls, label, v, sub) => '<div class="rsc ' + cls + '"><div class="rsl">' + label + '</div><div class="rsv">' + v + '</div><div class="rss">' + sub + '</div></div>';
   const strip = '<div class="rsstrip" id="uiRsStrip">'
@@ -1543,7 +1548,7 @@ function ui_vRackStack(M) {
     + tile('rsm', 'Mandatory · not received', ui_e(K(S.mand)), 'still on Mandatory budgets in CCaR')
     + tile('rsu', 'Total unfunded', ui_e(K(S.total)), SP.fmtInt(S.n) + (S.n === 1 ? ' line' : ' lines')) + '</div>';
   const keys = G.order && G.order.length ? G.order : [], n = G.n || lines.length;
-  ui.reg.ufr = []; ui.reg.ufrMand = [];
+  ui.reg.ufr = []; ui.reg.ufrMand = []; ui.reg.ufrEd = [];
   const mandCell = (l, f) => {
     if (!(l.mand && ui_fn('setUfrMandStatus') && ui_fn('ufrMandKey'))) return '<td class="rsx" title="' + ui_e(l[f]) + '">' + ui_e(l[f]) + '</td>';
     const i = ui.reg.ufrMand.length, nm = ui_e(l.title || '(no title)');
@@ -1561,7 +1566,9 @@ function ui_vRackStack(M) {
     ui.reg.ufr.push({ gk, rk: l.rk, title: nm, rank: l.rank, n, pos });
     const oi = keys.length > 1 && keys.includes(l.rk) ? ui.reg.ord.push({ kind: 'ufr', slot: gk, key: l.rk, keys, ufr: ui.reg.ufr[i], label: nm }) - 1 : -1;
     const moved = U.moved && U.moved.gk === gk && U.moved.rk === l.rk;
-    const kind = l.mand ? '<span class="rspill rpm">Mandatory, not received</span>' : l.both ? '<span class="rspill rpb">Tracker + Mandatory</span>' : '<span class="rspill rpt">Tracker</span>';
+    const kind = (l.mand ? '<span class="rspill rpm">Mandatory, not received</span>' : l.added ? '<span class="rspill rpn">New</span>' : l.both ? '<span class="rspill rpb">Tracker + Mandatory</span>' : '<span class="rspill rpt">Tracker</span>')
+      + (l.edited && l.edited.length ? ' <span class="rspill rpe">Edited</span>' : '');
+    const ei = ui_edReg(l);
     const extra = l.both ? ' <span class="rsmb">+ Mandatory ' + (l.parts.length === 1 ? '“' + ui_e(l.parts[0].title || '(no title)') + '”' : SP.fmtInt(l.parts.length) + ' plan events') + '</span>' : '';
     const two = kind + ' <span class="rscc">' + (l.ccar ? ui_e(l.ccar) : 'no CCaR record') + '</span>' + extra;
     const dis = (b, why) => b ? ' disabled title="' + why + '"' : '';
@@ -1571,8 +1578,8 @@ function ui_vRackStack(M) {
       + '<button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="down" data-fkey="rsdn:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' down one"' + dis(pos >= n, 'Already last') + '>▼</button></span>'
       + '<button type="button" class="rsmv rstop" data-act="rsmv" data-i="' + i + '" data-to="top" data-fkey="rstop:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' to rank 1"' + dis(pos <= 1, 'Already first') + '>Top</button></span>'
       + (moved ? '<span class="rswas">was #' + ui_e(U.moved.from) + ' → #' + ui_e(U.moved.to) + '</span>' : '') + '</td>'
-      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1"><button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button></div>'
-      + '<div class="rsn2" title="' + ui_e((l.mand ? 'Mandatory, not received' : l.both ? 'Tracker + Mandatory' : 'Tracker') + ' · ' + (l.ccar || 'no CCaR record') + (l.both ? ' · + Mandatory ' + l.parts.map(p => '“' + (p.title || '(no title)') + '”').join(', ') : '')) + '">' + two + '</div></th>'
+      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button></div>'
+      + '<div class="rsn2" title="' + ui_e((l.mand ? 'Mandatory, not received' : l.added ? 'New, added by you' : l.both ? 'Tracker + Mandatory' : 'Tracker') + (l.edited && l.edited.length ? ' · edited by you' : '') + ' · ' + (l.ccar || 'no CCaR record') + (l.both ? ' · + Mandatory ' + l.parts.map(p => '“' + (p.title || '(no title)') + '”').join(', ') : '')) + '">' + two + '</div></th>'
       + '<td class="rspmo" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
       + l.amt.map(ui_k).join('')
       + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtK(l.sum)) + (l.both ? '<span class="usplit">trk ' + ui_e(SP.fmtK(l.sum - l.mandSum)) + ' · M ' + ui_e(SP.fmtK(l.mandSum)) + '</span>' : '') + '</td>'
@@ -1584,13 +1591,117 @@ function ui_vRackStack(M) {
   return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB action</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it. Press a requirement’s name to open it on the full list.</p>';
+    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it. Press a requirement’s name to open it on the full list.' + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
+}
+// ---------------------------------------------------------------------------------------------------------------
+// §69 THE KEEPER'S OWN LINES (SP.ufrEdited): add a line, edit or delete one, the lines deleted (with Restore) and the log.
+// The keeper's working copy only, on the full list and in Rack & Stack. A Mandatory plan event is CCaR's, not edited here.
+// The form is one card above the list; amounts are typed in $K, as the tracker keeps them.
+const UI_UFR_SVC = Object.freeze(['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'No service']);
+function ui_edCan() { return ui_rsCan() && ui_fn('ufrAddLine') && ui_fn('ufrEditLine') && ui_fn('ufrDeleteLine') && ui_fn('ufrEditKey'); }
+// a line on screen -> its entry in ui.reg.ufrEd (index), or -1 for a line not edited here
+function ui_edReg(l) {
+  if (!ui_edCan() || l.mand) return -1;
+  if (!ui.reg.ufrEd) ui.reg.ufrEd = [];
+  const trkCents = l.trk && Array.isArray(l.trk.cents) ? l.trk.cents : l.cents;   // a combined line's tracker part
+  const now = { title: l.title || '', ccar: l.ccar || '', pmo: l.pmo || '', cents: trkCents.slice() };
+  const was = l.trk0 ? { title: l.trk0.title, ccar: l.trk0.ccar, pmo: l.trk0.pmo, cents: l.trk0.cents.slice() } : now;
+  ui.reg.ufrEd.push({ key: SP.ufrEditKey(l.ap, l.fy, l.rk), ap: l.ap, fy: l.fy, now, was, added: !!l.added, edited: !!(l.edited && l.edited.length), exec: l.exec || '', sfcb: l.sfcb || '', pmoLabel: l.pmoLabel || '', total: trkCents.reduce((a, c) => a + c, 0), mandParts: l.both && Array.isArray(l.parts) ? l.parts.map(p => p.title || '(no title)') : [] });
+  return ui.reg.ufrEd.length - 1;
+}
+// $K as typed -> whole cents, or null: "1,500", "1500.25", "" (0)
+function ui_kIn(s) {
+  const t = String(s === undefined || s === null ? '' : s).replace(/[,$\s]/g, '').replace(/k$/i, '');
+  if (t === '') return 0;
+  if (!/^\d+(\.\d{0,3})?$/.test(t)) return null;
+  return Math.round(Number(t) * 100000);
+}
+function ui_kOut(c) { if (!c) return ''; const v = c / 100000; return String(Math.round(v * 1000) / 1000); }
+function ui_edOpen(e, from) {
+  ui.ufrEd = e ? { mode: 'edit', key: e.key, ap: e.ap, fy: e.fy, title: e.now.title, ccar: e.now.ccar, pmo: e.now.pmo, k: e.now.cents.map(ui_kOut), exec: e.exec, sfcb: e.sfcb,
+    added: e.added, edited: e.edited, was: e.was, pmoLabel: e.pmoLabel, total: e.total, mandParts: e.mandParts || [], snap: { title: e.now.title, ccar: e.now.ccar, pmo: e.now.pmo, cents: e.now.cents.slice(), total: e.total, added: e.added }, err: '', from }
+    : { mode: 'add', key: '', ap: from === 'rs' ? ui.rs.ap : (ui.ufr.ap || 'om'), fy: from === 'rs' ? ui.rs.fy : (ui.ufr.fy || (ui_model() && ui_model().E) || ''), title: '', ccar: '', pmo: '', k: UI_UFR_SVC.map(() => ''), exec: '', sfcb: '', added: true, err: '', from };
+}
+// the form's fields as they stand in the page (what was typed), into ui.ufrEd
+function ui_edRead() {
+  const F = ui.ufrEd, root = ui.els.main && ui.els.main.querySelector('#uiUfrEd');
+  if (!F || !root) return F;
+  const v = n => { const x = root.querySelector('[data-f="' + n + '"]'); return x ? x.value : undefined; };
+  for (const n of ['title', 'ccar', 'pmo', 'exec', 'sfcb', 'ap', 'fy']) { const x = v(n); if (x !== undefined) F[n] = x; }
+  F.k = UI_UFR_SVC.map((_, i) => { const x = v('k' + i); return x === undefined ? F.k[i] : x; });
+  return F;
+}
+function ui_edFormHtml(M) {
+  const F = ui.ufrEd;
+  if (!F) return '';
+  const add = F.mode === 'add', nm = add ? 'Add a line to the unfunded list' : 'Edit “' + (F.was && F.was.title || F.title || '(no title)') + '”';
+  // the line's own PMO as the tracker spells it ("AV") stands in for the PMO it reads as, so leaving it alone changes nothing
+  const own = F.pmo && !SP.PMO_ORDER.includes(F.pmo) ? F.pmo : '', ownAs = own && F.pmoLabel ? F.pmoLabel : own;
+  const pmos = SP.PMO_ORDER.filter(p => !(own && p === ownAs)).concat(own ? [own] : []).sort((a, b) => (a === own ? ownAs : a).localeCompare(b === own ? ownAs : b));
+  const pmoOpt = p => '<option value="' + ui_e(p) + '"' + (p === F.pmo ? ' selected' : '') + '>' + ui_e(p === own ? ownAs : p) + '</option>';
+  const fld = (n, label, inner, cls) => '<label class="ufld' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span>' + inner + '</label>';
+  const txt = (n, val, max, id) => '<input type="text" data-act="ufredf" data-f="' + n + '"' + (id ? ' id="' + id + '"' : '') + ' maxlength="' + max + '" value="' + ui_e(val) + '" data-fkey="ufred:' + n + '">';
+  const where = add
+    ? fld('ap', 'Appropriation', '<select data-act="ufredf" data-f="ap" data-fkey="ufred:ap">' + SP.APS.map(a => '<option value="' + ui_e(a.id) + '"' + (a.id === F.ap ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select>')
+      + fld('fy', 'Fiscal year', '<input type="number" min="2000" max="2100" step="1" data-act="ufredf" data-f="fy" data-fkey="ufred:fy" value="' + ui_e(F.fy) + '">', 'ufy')
+    : '<p class="ufwhere">' + ui_e((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label + ' FY' + F.fy) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
+  const trkNote = !add && !F.added ? '<p class="cardnote">Your edit sits on top of the tracker: importing the tracker again does not undo it, and the line keeps its rank. '
+    + (F.mandParts && F.mandParts.length ? 'These are the tracker’s amounts alone; the Mandatory plan event' + (F.mandParts.length === 1 ? ' “' + ui_e(F.mandParts[0]) + '” added in is' : 's added in are') + ' CCaR’s, and stay as they are. ' : '')
+    + (F.edited ? 'The tracker has: “' + ui_e(F.was.title) + '”, CCaR ' + ui_e(F.was.ccar || 'none') + ', PMO ' + ui_e(F.was.pmo || 'none') + ', ' + ui_e('$' + (SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0)) === '-' ? '0' : SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0))) + 'K') + '.' : '') + '</p>' : '';
+  const amts = '<div class="uamts" role="group" aria-label="Amounts by service, $K">' + UI_UFR_SVC.map((s, i) => fld('k' + i, ui_e(s) + ' ($K)', '<input type="text" inputmode="decimal" data-act="ufredf" data-f="k' + i + '" data-fkey="ufred:k' + i + '" value="' + ui_e(F.k[i]) + '" aria-label="' + ui_e(s) + ', $K">', 'uamt')).join('') + '</div>';
+  const st = F.added ? fld('exec', 'Exec ready?', '<select data-act="ufredf" data-f="exec" data-fkey="ufred:exec">' + ['', 'Yes', 'No'].map(v => '<option value="' + v + '"' + (F.exec === v ? ' selected' : '') + '>' + (v || '—') + '</option>').join('') + '</select>')
+    + fld('sfcb', 'SFCB action', '<select data-act="ufredf" data-f="sfcb" data-fkey="ufred:sfcb">' + [''].concat(UI_SFCB, F.sfcb && !UI_SFCB.includes(F.sfcb) ? [F.sfcb] : []).map(v => '<option value="' + ui_e(v) + '"' + (F.sfcb === v ? ' selected' : '') + '>' + (ui_e(v) || '—') + '</option>').join('') + '</select>') : '';
+  return '<section class="card ufred" id="uiUfrEd" aria-labelledby="uiUfrEdH"><h3 id="uiUfrEdH">' + ui_e(nm) + '</h3>' + where
+    + '<div class="ufrow">' + fld('title', 'Requirement title', txt('title', F.title, 300, 'uiUfrEdTitle'), 'utitle') + fld('ccar', 'CCaR record', txt('ccar', F.ccar, 80)) + fld('pmo', 'PMO', '<select data-act="ufredf" data-f="pmo" data-fkey="ufred:pmo"><option value=""' + (F.pmo ? '' : ' selected') + '>—</option>' + pmos.map(pmoOpt).join('') + '</select>') + st + '</div>'
+    + amts + trkNote + (F.err ? '<p class="uerr" role="alert" id="uiUfrEdErr">' + ui_e(F.err) + '</p>' : '')
+    + '<div class="acts"><button type="button" class="primary" data-act="ufredsave" data-fkey="ufred:save">' + (add ? 'Add the line' : 'Save changes') + '</button>'
+    + '<button type="button" data-act="ufredcancel" data-fkey="ufred:cancel">Cancel</button>'
+    + (!add && F.edited ? '<button type="button" data-act="ufredback" data-fkey="ufred:back">Back to the tracker’s</button>' : '')
+    + (!add ? '<button type="button" class="udel" data-act="ufreddel" data-fkey="ufred:del">Delete this line</button>' : '') + '</div>'
+    + (add ? '<p class="cardnote">A line you add goes to the bottom of its appropriation and year; move it with the rank like any other. It is yours: importing the tracker does not touch it.</p>' : '') + '</section>';
+}
+function ui_edFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiUfrEd'); if (!r) return; const f = r.querySelector('#uiUfrEdErr') ? r.querySelector('#uiUfrEdTitle') : r.querySelector('#uiUfrEdTitle'); r.scrollIntoView && r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) { /* jsdom */ } }
+function ui_edSave() {
+  const F = ui_edRead();
+  if (!F) return;
+  const cents = F.k.map(ui_kIn), bad = cents.findIndex(c => c === null);
+  if (bad >= 0) { F.err = UI_UFR_SVC[bad] + ': “' + F.k[bad] + '” is not an amount in $K (a number of zero or more, up to three decimals).'; ui_render(); return; }
+  const fields = { title: F.title, ccar: F.ccar, pmo: F.pmo, cents, ap: F.ap, fy: Number(F.fy) };
+  if (F.added) { fields.exec = F.exec; fields.sfcb = F.sfcb; }
+  const r = F.mode === 'add' ? SP.ufrAddLine(fields) : SP.ufrEditLine(F.key, fields, F.was);
+  if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
+  const t = String(F.title).trim();
+  ui.ufrEd = null;
+  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + ((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label) + ' FY' + F.fy + ', at the bottom of its list. Save to keep it in this file.'
+    : r.same ? 'Nothing changed on “' + t + '”.' : 'Saved your changes to “' + t + '”. It keeps its rank. Save to keep them in this file.', 'ok');
+  ui_render();
+}
+// the lines deleted (Restore), the tracker's changes under an edit, edits to lines the tracker no longer has, and the log
+function ui_edBelowHtml(V) {
+  if (!ui_edCan() || !V || !V.ed) return '';
+  const D = V.ed, st = ui_state() || {}, log = st.ufrEdits && Array.isArray(st.ufrEdits.log) ? st.ufrEdits.log : [];
+  const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
+  ui.reg.ufrDel = D.deleted.map(d => d.key); ui.reg.ufrOrph = D.orphan.map(o => o.key);
+  const day = s => ui_e(String(s || '').slice(0, 16).replace('T', ' '));
+  const del = D.deleted.length ? '<section class="card udelcard" id="uiUfrDeleted"><h3>Deleted lines (' + D.deleted.length + ')</h3><table class="grid udelt"><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">Where</th><th scope="col">CCaR</th><th scope="col" class="n">Total ($K)</th><th scope="col">Deleted</th><th scope="col"></th></tr></thead><tbody>'
+    + D.deleted.map((d, i) => { const l = d.line || {}, a = SP.APS.find(x => x.id === l.ap);
+      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e((a ? a.label : l.ap) + ' FY' + l.fy) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
+        + '<td><button type="button" data-act="ufrrestore" data-i="' + i + '" data-fkey="ufrrestore:' + i + '">Restore</button></td></tr>'; }).join('') + '</tbody></table></section>' : '';
+  const chg = D.flags.length || D.orphan.length ? '<section class="card urankchk" id="uiUfrEdChk"><h3>Your edits: to check (' + (D.flags.length + D.orphan.length) + ')</h3><ul class="speclist">'
+    + D.flags.map(f => '<li>' + ui_e(f) + '</li>').join('')
+    + D.orphan.map((o, i) => '<li>' + ui_e(o.where) + ': your ' + (o.kind === 'edit' ? 'edit to' : 'deletion of') + ' “' + ui_e(o.title || '(no title)') + '”' + (o.ccar ? ' (CCaR ' + ui_e(o.ccar) + ')' : '') + ' is kept, and the tracker no longer has that line. '
+      + '<button type="button" data-act="ufrorph" data-i="' + i + '" data-fkey="ufrorph:' + i + '">Drop it</button></li>').join('') + '</ul></section>' : '';
+  const acts = { add: 'Added', edit: 'Edited', back: 'Back to tracker', delete: 'Deleted', restore: 'Restored', drop: 'Dropped' };
+  const lg = log.length ? '<details class="card ulog" id="uiUfrLog"><summary>Change log (' + log.length + ')</summary><table class="grid ulogt"><thead><tr class="hd"><th scope="col">When</th><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Requirement</th><th scope="col">What</th></tr></thead><tbody>'
+    + log.slice().reverse().map(x => '<tr><td>' + day(x.at) + '</td><td>' + ui_e(acts[x.act] || x.act) + '</td><td>' + ui_e(x.where) + '</td><td>' + ui_e(x.title) + '</td><td class="ulogw">' + ui_e(x.said) + '</td></tr>').join('') + '</tbody></table></details>' : '';
+  void K;
+  return del + chg + lg;
 }
 function ui_vUfr(M) {
   if (ui_rsOn()) { const V0 = ui_ufrData(M); if (V0.files.length) return ui_vRackStack(M); }
   const V = ui_ufrData(M), U = ui.ufr, vo = ui_vo();
   if (!V.files.length) return '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2></div><p class="none" id="uiUfrEmpty">No unfunded list is loaded'
-    + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here.') + '</p>' + ui_ufrMandCard(V, vo);
+    + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here' + (ui_edCan() ? ', or <button type="button" class="tg" data-act="ufradd" data-v="list" data-fkey="ufradd:empty" id="uiUfrAdd">add a line yourself</button>' : '') + '.') + '</p>' + ui_edFormHtml(M) + ui_ufrMandCard(V, vo);
   const sel = (f, label, opts, cur) => ui_pickSel('ufrf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.status !== null || !!U.kind || U.q !== '';
   // §49 the appropriation as one button each (Brad: "a filter for unfundeds to select each Appropriation")
@@ -1603,9 +1714,9 @@ function ui_vUfr(M) {
     + sel('status', 'Funding status', V.picks.statuses, U.status)
     + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
-    + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
+    + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>';
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml(M) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
 }
 // the Find box narrows as it is typed in: only what is below the bar is drawn again, so the box keeps the keyboard
 // §43 one line moved to a rank: the group's whole order is kept as the keeper's from then on
@@ -1825,7 +1936,9 @@ function ui_ufrBlock(P, D, o) {
 function ui_pubState() {
   const st = ui_state() || {};
   // §43 the unfunded lists in the keeper's ranking: what every view, the PDFs and a view-only copy show
-  const raw = st.ufr && typeof st.ufr === 'object' ? st.ufr : {};
+  const raw0 = st.ufr && typeof st.ufr === 'object' ? st.ufr : {};
+  // §69 the keeper's own lines and edits, on top of the tracker as imported
+  const ed = ui_fn('ufrEdited') ? SP.ufrEdited(raw0, st.ufrEdits) : { ufr: raw0, deleted: [], orphan: [], flags: [] }, raw = ed.ufr;
   const ranked = lists => (ui_fn('ufrRanked') ? SP.ufrRanked(lists, st.ufrRank) : { ufr: lists, groups: {}, flags: [] });
   // §45 with the Mandatory switch on, the Unfunded page lists the pull's Mandatory plan events too. The PDFs and Settings
   // read the tracker's lists alone (ufr); the Unfunded page reads both (ufrAll), ranked as one list
@@ -1841,7 +1954,7 @@ function ui_pubState() {
     }
   }
   const X = ranked(lists), Xp = lists === raw ? X : ranked(raw);
-  return { ufr: Xp.ufr, ufrAll: X.ufr, lists, pub: st.publish && typeof st.publish === 'object' ? st.publish : {}, rank: X, mand };
+  return { ufr: Xp.ufr, ufrAll: X.ufr, lists, pub: st.publish && typeof st.publish === 'object' ? st.publish : {}, rank: X, mand, ed };
 }
 const UI_PUB_PROGRAM = 'F-35 Sustainment';
 // §55 TWO DOWNLOADS (Brad, 22 Nov 2026: "a button that allows me to download discretionary and then another button that
@@ -1862,7 +1975,7 @@ function ui_pubModelDisc() {
 function ui_pubData(M, mode) {
   const P = ui_pubState(), Mfull = ui_pubModel(M);
   if (mode !== 'd') return { Mp: Mfull, P, mode: 'dm', D: SP.publishData(Mfull, P.ufr, P.pub, { fys: ui.pub.fys, settings: ui_settings() }) };
-  const st = ui_state() || {}, raw = st.ufr && typeof st.ufr === 'object' ? st.ufr : {};
+  const st = ui_state() || {}, raw0 = st.ufr && typeof st.ufr === 'object' ? st.ufr : {}, raw = ui_fn('ufrEdited') ? SP.ufrEdited(raw0, st.ufrEdits).ufr : raw0;   // §69
   const W = ui_fn('ufrWithMandatory') ? SP.ufrWithMandatory(raw, Mfull, st.ufrMandSet, st.ufrPairs).ufr : raw;
   const lists = ui_fn('ufrRanked') ? SP.ufrRanked(W, st.ufrRank).ufr : W, Mp = ui_pubModelDisc();
   return { Mp, P, mode: 'd', D: SP.publishData(Mp, lists, P.pub, { fys: ui.pub.fys, settings: ui_settings() }) };
@@ -3905,6 +4018,20 @@ function ui_onClick(ev) {
       if (ui_fn('setUfrRank') && SP.setUfrRank(gk, null)) ui_say('That list is back in the tracker’s ranks; your ranking of it was taken off.', 'ok');
       ui_render(); break;
     }
+    // §69 the keeper's own lines
+    case 'ufradd': { ui_edOpen(null, t.getAttribute('data-v') === 'rs' ? 'rs' : 'list'); ui_render(); ui_edFocus(); break; }
+    case 'ufredit': { const e = ui.reg.ufrEd && ui.reg.ufrEd[Number(t.getAttribute('data-i'))]; if (e) { ui_edOpen(e, ui_rsOn() ? 'rs' : 'list'); ui_render(); ui_edFocus(); } break; }
+    case 'ufredsave': { ui_edSave(); ui_edFocus(); break; }
+    case 'ufredcancel': { ui.ufrEd = null; ui_render(); break; }
+    case 'ufredback': { const F = ui.ufrEd; if (F && SP.ufrRevertLine(F.key)) ui_say('“' + (F.was && F.was.title) + '” is the tracker’s line again: your edit is taken off. It keeps its rank.', 'ok'); ui.ufrEd = null; ui_render(); break; }
+    case 'ufreddel': { const F = ui.ufrEd; if (!F) break;
+      const t0 = F.snap.title || '(no title)';
+      if (SP.ufrDeleteLine(F.key, F.snap))
+        ui_say('Deleted “' + t0 + '”. It is under Deleted lines below the list, where Restore puts it back in its place.'
+          + (F.mandParts && F.mandParts.length ? ' The Mandatory plan event' + (F.mandParts.length === 1 ? ' “' + F.mandParts[0] + '” it was combined with stays on the list as a Mandatory line: CCaR has it.' : 's it was combined with stay on the list as Mandatory lines: CCaR has them.') : '') + ' Save to keep this in the file.', 'ok');
+      ui.ufrEd = null; ui_render(); break; }
+    case 'ufrrestore': { const k = ui.reg.ufrDel && ui.reg.ufrDel[Number(t.getAttribute('data-i'))]; if (k && SP.ufrRestoreLine(k)) ui_say('Restored: the line is back on the list, in its place.', 'ok'); ui_render(); break; }
+    case 'ufrorph': { const k = ui.reg.ufrOrph && ui.reg.ufrOrph[Number(t.getAttribute('data-i'))]; if (k && SP.ufrDropOrphan(k)) ui_say('Dropped your change to a line the tracker no longer has.', 'ok'); ui_render(); break; }
     case 'rs': { const on = t.getAttribute('data-v') === 'on' && ui_rsCan(); ui.rs.on = on; ui.rs.moved = null; if (on) { ui.rs.ap = null; ui.rs.fy = null; } ui_render(); try { window.scrollTo(0, 0); } catch (e) { /* jsdom */ } break; }
     case 'rsap': { ui.rs.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui_render(); break; }
     case 'rsmv': {
@@ -4008,6 +4135,7 @@ function ui_onChange(ev) {
       if (['pmo', 'ap', 'fy'].includes(f)) { ui.srrb[f] = t.value === UI_FIND_ALL ? null : t.value.slice(1); ui_render(); }
       return;
     }
+    case 'ufredf': { ui_edRead(); return; }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'ufrf': {
       const f = t.getAttribute('data-f');

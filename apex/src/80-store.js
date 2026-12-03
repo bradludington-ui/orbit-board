@@ -249,7 +249,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -279,6 +279,23 @@ function st_checkUfrMandSet(m) {
 function st_checkUfrPairs(m) {
   if (m === undefined || m === null) return '';
   if (!st_isObj(m) || !Object.keys(m).every(k => m[k] === 'y' || m[k] === 'n')) return 'its answers on combining Mandatory plan events with tracker lines are not yes or no by pair';
+  return '';
+}
+// §69 the keeper's own lines on the unfunded list: {add: [line], edit: {key: line}, del: {key: {line, at}}, log: [entry]}
+function st_checkUfrEdits(E) {
+  if (E === undefined || E === null) return '';
+  const no = 'its own lines on the unfunded list are not in the shape this page reads (';
+  if (!st_isObj(E)) return no + 'not a table)';
+  const cents = c => Array.isArray(c) && c.length === SP.SERVICES.length + 1 && c.every(x => Number.isSafeInteger(x));
+  const txt = (o, ks) => ks.every(k => o[k] === undefined || typeof o[k] === 'string');
+  if (E.add !== undefined && !(Array.isArray(E.add) && E.add.every(a => st_isObj(a) && typeof a.id === 'string' && typeof a.ap === 'string' && Number.isInteger(a.fy) && typeof a.title === 'string' && cents(a.cents) && txt(a, ['ccar', 'pmo', 'exec', 'sfcb', 'at']))))
+    return no + 'a line added is not a line)';
+  if (E.edit !== undefined && !(st_isObj(E.edit) && Object.keys(E.edit).every(k => k.indexOf('\u0002') > 0 && st_isObj(E.edit[k]) && typeof E.edit[k].title === 'string' && cents(E.edit[k].cents) && txt(E.edit[k], ['ccar', 'pmo', 'at']))))
+    return no + 'an edit is not a line)';
+  if (E.del !== undefined && !(st_isObj(E.del) && Object.keys(E.del).every(k => k.indexOf('\u0002') > 0 && st_isObj(E.del[k]) && st_isObj(E.del[k].line))))
+    return no + 'a line deleted is not a line)';
+  if (E.log !== undefined && !(Array.isArray(E.log) && E.log.every(x => st_isObj(x) && txt(x, ['at', 'act', 'where', 'title', 'said']))))
+    return no + 'its log is not a list of changes)';
   return '';
 }
 function st_checkUfr(u) {
@@ -1024,6 +1041,8 @@ SP.takeSettings = function takeSettings(text, name) {
   if (hasPub) brings.push('the publishing settings (' + n(inc.publish.desc) + ' description' + (n(inc.publish.desc) === 1 ? '' : 's') + ', ' + n(inc.publish.fm) + ' FM Lead' + (n(inc.publish.fm) === 1 ? '' : 's')
     + (inc.publish.emblem ? ', an emblem' : '') + ')');
   if (hasUfr) brings.push('the unfunded list' + (n(inc.ufr) === 1 ? '' : 's') + ' for ' + st_list(Object.keys(inc.ufr).sort().map(k => 'FY' + k)));
+  if (st_isObj(inc.ufrEdits) && !st_checkUfrEdits(inc.ufrEdits)) { const I = inc.ufrEdits, na = (I.add || []).length, ne = n(I.edit), nd = n(I.del);   // §69
+    if (na || ne || nd) brings.push('your own unfunded lines (' + na + ' added, ' + ne + ' edited, ' + nd + ' deleted)'); }
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
   const mineUfr = st_isObj(st.ufr) && hasUfr && Object.keys(inc.ufr).some(k => st_own(st.ufr, k) && JSON.stringify(st.ufr[k]) !== JSON.stringify(inc.ufr[k]));
@@ -1035,7 +1054,7 @@ SP.takeSettings = function takeSettings(text, name) {
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s settings, and “' + fname + '” was not read into it.' };
   }
-  const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs]);
+  const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits]);
   if (next) st.settings = next;
   if (hasPub) st.publish = st_clone(inc.publish);
   if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}; for (const k of Object.keys(inc.ufr)) u[k] = st_clone(inc.ufr[k]); st.ufr = u; }
@@ -1044,7 +1063,19 @@ SP.takeSettings = function takeSettings(text, name) {
   if (inc.ufrMand === true) st.ufrMand = true;   // §45 the Mandatory switch comes across when it was on
   if (st_isObj(inc.ufrMandSet) && !st_checkUfrMandSet(inc.ufrMandSet)) { const u = st_isObj(st.ufrMandSet) ? st.ufrMandSet : {}; for (const k of Object.keys(inc.ufrMandSet)) u[k] = st_clone(inc.ufrMandSet[k]); if (Object.keys(u).length) st.ufrMandSet = u; }   // §49
   if (st_isObj(inc.ufrPairs) && !st_checkUfrPairs(inc.ufrPairs)) { const u = st_isObj(st.ufrPairs) ? st.ufrPairs : {}; for (const k of Object.keys(inc.ufrPairs)) u[k] = inc.ufrPairs[k]; if (Object.keys(u).length) st.ufrPairs = u; }   // §67
-  if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
+  // §69 and the keeper's own lines: added lines by their id, edits and deletions by their line, the log joined in time order
+  if (st_isObj(inc.ufrEdits) && !st_checkUfrEdits(inc.ufrEdits)) {
+    const E = st_isObj(st.ufrEdits) ? st_clone(st.ufrEdits) : { add: [], edit: {}, del: {}, log: [] }, I = inc.ufrEdits;
+    E.add = Array.isArray(E.add) ? E.add : []; E.edit = st_isObj(E.edit) ? E.edit : {}; E.del = st_isObj(E.del) ? E.del : {}; E.log = Array.isArray(E.log) ? E.log : [];
+    for (const a of I.add || []) if (!E.add.some(x => x.id === a.id)) E.add.push(st_clone(a));
+    for (const k of Object.keys(I.edit || {})) if (!st_own(E.edit, k)) E.edit[k] = st_clone(I.edit[k]);
+    for (const k of Object.keys(I.del || {})) if (!st_own(E.del, k)) E.del[k] = st_clone(I.del[k]);
+    const seen = new Set(E.log.map(x => JSON.stringify(x)));
+    for (const x of I.log || []) if (!seen.has(JSON.stringify(x))) E.log.push(st_clone(x));
+    E.log.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    if (E.add.length || Object.keys(E.edit).length || Object.keys(E.del).length || E.log.length) st.ufrEdits = E;
+  }
+  if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
   st_changed(false);
   return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '. This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
 };
@@ -1123,6 +1154,148 @@ SP.setUfrPair = function setUfrPair(key, v) {
   st_changed(false);
   return true;
 };
+// §69 the keeper's own lines on the unfunded list (SP.ufrEdited reads them): lines added, tracker lines edited, lines
+// deleted, and the log of every change. Refused in a view-only copy. Amounts are whole cents by service (seven, the last money
+// no service column carries); a line added must name an appropriation APEX knows, a fiscal year and a title.
+const ST_UFR_LOG_MAX = 1000;
+function st_ufrE() { const st = SP.state; const E = st_isObj(st.ufrEdits) ? st.ufrEdits : { add: [], edit: {}, del: {}, log: [] };
+  if (!Array.isArray(E.add)) E.add = []; if (!st_isObj(E.edit)) E.edit = {}; if (!st_isObj(E.del)) E.del = {}; if (!Array.isArray(E.log)) E.log = []; return E; }
+function st_ufrPut(E) {
+  const st = SP.state;
+  if (!E.add.length && !Object.keys(E.edit).length && !Object.keys(E.del).length && !E.log.length) delete st.ufrEdits; else st.ufrEdits = E;
+  st_changed(false);
+}
+function st_ufrLog(E, at, act, ap, fy, title, said) {
+  const a = SP.APS.find(x => x.id === ap);
+  E.log.push({ at, act, where: (a ? a.label : String(ap)) + ' FY' + fy, title: String(title || ''), said: String(said || '') });
+  if (E.log.length > ST_UFR_LOG_MAX) E.log.splice(0, E.log.length - ST_UFR_LOG_MAX);
+}
+// the fields of a line as typed -> {line} or {why}
+function st_ufrFields(f, needWhere) {
+  if (!st_isObj(f)) return { why: 'nothing was given' };
+  const t = v => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim();
+  const line = { title: t(f.title), ccar: t(f.ccar), pmo: t(f.pmo) };
+  if (!line.title) return { why: 'a line needs a requirement title' };
+  if (line.title.length > 300) return { why: 'the title is longer than 300 characters' };
+  if (line.ccar.length > 80) return { why: 'the CCaR record is longer than 80 characters' };
+  if (line.pmo.length > 120) return { why: 'the PMO is longer than 120 characters' };
+  if (!(Array.isArray(f.cents) && f.cents.length === SP.SERVICES.length + 1 && f.cents.every(c => Number.isSafeInteger(c) && c >= 0))) return { why: 'the amounts are not whole dollars of zero or more by service' };
+  line.cents = f.cents.slice();
+  if (needWhere) {
+    if (!SP.APS.some(a => a.id === f.ap)) return { why: 'pick an appropriation' };
+    const fy = Number(f.fy);
+    if (!Number.isInteger(fy) || fy < 2000 || fy > 2100) return { why: 'pick a fiscal year' };
+    if (!line.cents.some(c => c > 0)) return { why: 'a line added needs an amount on at least one service' };
+    line.ap = f.ap; line.fy = fy;
+  }
+  for (const k of ['exec', 'sfcb']) if (f[k] !== undefined) line[k] = t(f[k]).slice(0, k === 'exec' ? 40 : 200);
+  return { line };
+}
+const ST_K = c => '$' + (Math.round(c / 100000)).toLocaleString('en-US') + 'K';
+function st_ufrSaid(was, now) {
+  const out = [];
+  if (was.title !== now.title) out.push('title “' + was.title + '” → “' + now.title + '”');
+  if (was.ccar !== now.ccar) out.push('CCaR record ' + (was.ccar || 'none') + ' → ' + (now.ccar || 'none'));
+  if (was.pmo !== now.pmo) out.push('PMO ' + (was.pmo || 'none') + ' → ' + (now.pmo || 'none'));
+  const svc = ['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'No service'];   // the Unfunded page's own names (PB_UFR_SVC)
+  now.cents.forEach((c, i) => { const w = (was.cents || [])[i] || 0; if (w !== c) out.push(svc[i] + ' ' + ST_K(w) + ' → ' + ST_K(c)); });
+  if (was.exec !== undefined && now.exec !== undefined && was.exec !== now.exec) out.push('Exec ready? ' + (was.exec || '—') + ' → ' + (now.exec || '—'));
+  if (was.sfcb !== undefined && now.sfcb !== undefined && was.sfcb !== now.sfcb) out.push('SFCB action ' + (was.sfcb || '—') + ' → ' + (now.sfcb || '—'));
+  return out.join('; ');
+}
+// a line added: -> {ok, id, key} or {ok: false, why}
+SP.ufrAddLine = function ufrAddLine(fields, nowIso) {
+  if (SP.isViewOnly()) return { ok: false, why: 'a view-only copy cannot be changed' };
+  const r = st_ufrFields(fields, true);
+  if (!r.line) return { ok: false, why: r.why };
+  const E = st_ufrE(), at = nowIso || new Date().toISOString();
+  let id = at.replace(/\D/g, '').slice(0, 14) || 'x', n = 1;
+  while (E.add.some(a => a.id === id + (n === 1 ? '' : '-' + n)) || st_own(E.del, r.line.ap + '|' + r.line.fy + '\u0002add\u0001' + id + (n === 1 ? '' : '-' + n))) n++;
+  if (n > 1) id += '-' + n;
+  E.add.push(Object.assign({ id }, r.line, { exec: r.line.exec || '', sfcb: r.line.sfcb || '', at }));
+  const sv = ['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'No service'];
+  st_ufrLog(E, at, 'add', r.line.ap, r.line.fy, r.line.title, 'added: CCaR ' + (r.line.ccar || 'none') + ', PMO ' + (r.line.pmo || 'none') + ', '
+    + r.line.cents.map((c, i) => c ? sv[i] + ' ' + ST_K(c) : '').filter(Boolean).join(', ') + ' (total ' + ST_K(r.line.cents.reduce((x, c) => x + c, 0)) + ')');
+  st_ufrPut(E);
+  return { ok: true, id, key: r.line.ap + '|' + r.line.fy + '\u0002add\u0001' + id };
+};
+// a line edited. key is SP.ufrEditKey's. An added line is changed where it is kept; a tracker line gets an edit kept by its
+// key, with the tracker's line as it is (was) to say later when the tracker changes it. An edit that puts back every field
+// the tracker has is no edit, and is taken off.
+SP.ufrEditLine = function ufrEditLine(key, fields, was, nowIso) {
+  if (SP.isViewOnly()) return { ok: false, why: 'a view-only copy cannot be changed' };
+  if (typeof key !== 'string' || key.indexOf('\u0002') < 0) return { ok: false, why: 'that line is not known' };
+  const r = st_ufrFields(fields, false);
+  if (!r.line) return { ok: false, why: r.why };
+  const E = st_ufrE(), at = nowIso || new Date().toISOString(), g = key.slice(0, key.indexOf('\u0002')).split('|'), rk = key.slice(key.indexOf('\u0002') + 1);
+  if (rk.indexOf('add\u0001') === 0) {
+    const a = E.add.find(x => x.id === rk.slice(4));
+    if (!a) return { ok: false, why: 'that added line is no longer kept' };
+    const before = { title: a.title, ccar: a.ccar, pmo: a.pmo, cents: a.cents, exec: a.exec, sfcb: a.sfcb }, now = Object.assign({}, before, r.line);
+    const said = st_ufrSaid(before, now);
+    if (!said) return { ok: true, same: true };
+    Object.assign(a, r.line, { at });
+    st_ufrLog(E, at, 'edit', g[0], g[1], a.title, said);
+    st_ufrPut(E);
+    return { ok: true };
+  }
+  if (!st_isObj(was) || typeof was.title !== 'string' || !Array.isArray(was.cents)) return { ok: false, why: 'the tracker’s line was not given' };
+  const trk = { title: was.title, ccar: String(was.ccar || ''), pmo: String(was.pmo || ''), cents: was.cents.slice() };
+  const cur = st_own(E.edit, key) ? E.edit[key] : null, before = cur ? { title: cur.title, ccar: cur.ccar, pmo: cur.pmo, cents: cur.cents } : trk;
+  const now = { title: r.line.title, ccar: r.line.ccar, pmo: r.line.pmo, cents: r.line.cents };
+  const said = st_ufrSaid(before, now);
+  if (!said) return { ok: true, same: true };
+  if (!st_ufrSaid(trk, now)) { delete E.edit[key]; st_ufrLog(E, at, 'back', g[0], g[1], now.title, said + ' (the tracker’s again)'); }
+  else { E.edit[key] = Object.assign({}, now, { was: cur && cur.was ? cur.was : trk, at }); st_ufrLog(E, at, 'edit', g[0], g[1], now.title, said); }
+  st_ufrPut(E);
+  return { ok: true };
+};
+// back to the tracker's own line: the edit is taken off
+SP.ufrRevertLine = function ufrRevertLine(key, nowIso) {
+  if (SP.isViewOnly()) return false;
+  const E = st_ufrE();
+  if (!st_own(E.edit, key)) return false;
+  const e = E.edit[key], g = key.slice(0, key.indexOf('\u0002')).split('|'), at = nowIso || new Date().toISOString();
+  delete E.edit[key];
+  st_ufrLog(E, at, 'back', g[0], g[1], e.was && e.was.title ? e.was.title : e.title, 'your edit taken off: the tracker’s line again' + (e.was ? ' (' + st_ufrSaid(e, e.was) + ')' : ''));
+  st_ufrPut(E);
+  return true;
+};
+// a line deleted: kept in the deleted lines with what it was, so it can be restored. An edit on it stays, and comes back with it.
+SP.ufrDeleteLine = function ufrDeleteLine(key, line, nowIso) {
+  if (SP.isViewOnly() || typeof key !== 'string' || key.indexOf('\u0002') < 0) return false;
+  const E = st_ufrE();
+  if (st_own(E.del, key)) return false;
+  const g = key.slice(0, key.indexOf('\u0002')).split('|'), at = nowIso || new Date().toISOString(), l = st_isObj(line) ? line : {};
+  const snap = { ap: g[0], fy: Number(g[1]), title: String(l.title || ''), ccar: String(l.ccar || ''), pmo: String(l.pmo || ''), cents: Array.isArray(l.cents) ? l.cents.slice() : [], total: Number.isSafeInteger(l.total) ? l.total : (Array.isArray(l.cents) ? l.cents.reduce((a, c) => a + (Number.isSafeInteger(c) ? c : 0), 0) : 0) };
+  if (l.added) snap.added = true;
+  E.del[key] = { line: snap, at };
+  st_ufrLog(E, at, 'delete', g[0], g[1], snap.title, 'deleted (' + ST_K(snap.total) + ')');
+  st_ufrPut(E);
+  return true;
+};
+SP.ufrRestoreLine = function ufrRestoreLine(key, nowIso) {
+  if (SP.isViewOnly()) return false;
+  const E = st_ufrE();
+  if (!st_own(E.del, key)) return false;
+  const d = E.del[key], g = key.slice(0, key.indexOf('\u0002')).split('|'), at = nowIso || new Date().toISOString();
+  delete E.del[key];
+  st_ufrLog(E, at, 'restore', g[0], g[1], d.line && d.line.title, 'restored');
+  st_ufrPut(E);
+  return true;
+};
+// an edit or a deletion of a line the tracker no longer has, dropped
+SP.ufrDropOrphan = function ufrDropOrphan(key, nowIso) {
+  if (SP.isViewOnly()) return false;
+  const E = st_ufrE(), g = String(key).slice(0, String(key).indexOf('\u0002')).split('|'), at = nowIso || new Date().toISOString();
+  let t = '';
+  if (st_own(E.edit, key)) { t = (E.edit[key].was || E.edit[key]).title; delete E.edit[key]; }
+  else if (st_own(E.del, key)) { t = (E.del[key].line || {}).title; delete E.del[key]; }
+  else return false;
+  st_ufrLog(E, at, 'drop', g[0], g[1], t, 'your change to a line the tracker no longer has was dropped');
+  st_ufrPut(E);
+  return true;
+};
 SP.removeUfr = function removeUfr(fy) {
   const st = SP.state;
   if (SP.isViewOnly() || !st_isObj(st.ufr) || !st_own(st.ufr, String(fy))) return false;
@@ -1176,6 +1349,8 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
+  // §69 the keeper's own lines travel (they are the list it shows); the log of how they were made does not
+  if (st_isObj(c.ufrEdits)) c.ufrEdits.log = [];
   return st_htmlFor(c);
 };
 SP.isDirty = function isDirty() { return st_dirty; };
