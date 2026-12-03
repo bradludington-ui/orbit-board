@@ -327,6 +327,13 @@ for the switches.
   by dragging it by its name; the line just moved is lit and says where it came from. It is the same ranking as the full
   list and the PDFs. Nothing wraps: a name too long for its column ends in "…" and is whole when you hover over it. Press a
   name to open it on the full list; **Back to the full list** returns you there.
+  **Add, edit and delete lines.** In your working copy, ＋ Add a line (on the Unfunded page and in Rack & Stack) adds a
+  requirement: appropriation, fiscal year, title, CCaR record, PMO and the amounts by service in $K. ✎ in Rack &
+  Stack, or Edit or delete this line in an open line, changes a line's title, CCaR record, PMO and amounts, or deletes
+  it. Your changes sit on top of the UFR tracker: importing the tracker again does not undo them, and an edited line
+  keeps its rank. A line you add goes to the bottom of its list. Deleted lines are listed below the list with Restore,
+  and every change is in the Change log. Mandatory plan events are CCaR's and are not edited here. The PDFs and a
+  view-only copy show the list as you have edited it.
 - **Unobligated.** Every item not yet obligated, in one table. You can filter it by appropriation, FY and PMO. Filtered by a PMO, it shows
   that PMO's own items, the ones its PMO tab lists: where other PMOs share a plan event, only that PMO's rows count. A
   filter stays chosen when the switches leave it nothing to show (it says so, and its list comes back when they show it);

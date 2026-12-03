@@ -1136,6 +1136,7 @@ SP.ufrWithMandatory = function ufrWithMandatory(ufr, Mfull, set, pairs) {
   // each Mandatory plan event not taken in: a line of its own after the tracker's lines of its appropriation and year
   const last = new Map();
   for (const k of Object.keys(src)) for (const l of (src[k] && Array.isArray(src[k].lines) ? src[k].lines : [])) {
+    if (l.added) continue;   // §69 a line the keeper added comes after these, and takes no tracker number
     const gk = l.ap + '|' + l.fy, n = Number(l.rank);
     last.set(gk, Math.max((last.get(gk) || 0) + 1, isFinite(n) && l.rank !== '' ? n : 0));
   }
@@ -1149,6 +1150,97 @@ SP.ufrWithMandatory = function ufrWithMandatory(ufr, Mfull, set, pairs) {
     out[k] = Object.assign({}, f, { lines: f.lines.concat([l]) });
   }
   return { ufr: out, n: lines.length, cents: lines.reduce((a, l) => a + l.total, 0), combined: [...combined.values()], pairs: pend, apart, overlap: [] };
+};
+
+// §69 THE KEEPER'S OWN LINES: ADD, EDIT AND DELETE ON THE UNFUNDED LIST. Brad, 2 Dec 2026: "I need the ability to have an edit
+// button that allows me to change the requirement title, record number, PMO, and dollar amounts", "I will need an add and
+// delete button", and "I eventually want to use this tool exclusively." Only the keeper edits (the working copy); programme
+// offices bring new requirements to the SFWG. The edits sit on top of the imported tracker, so importing it again does not
+// undo them: an edit is kept by the line it was made to (its CCaR record and title AS THE TRACKER HAS THEM, the key a ranking
+// keeps a line by, §43), and the line keeps that key whatever the edit renames, so it keeps its rank too.
+//   E   { add: [{id, ap, fy, title, ccar, pmo, cents[7], exec, sfcb, at}],          lines the keeper added
+//         edit: {key: {title, ccar, pmo, cents[7], was: {title, ccar, pmo, cents}, at}},   a tracker line as the keeper has it;
+//               was is the tracker's line when it was edited, to say when the tracker has changed it since
+//         del: {key: {line: {ap, fy, title, ccar, pmo, cents, total, added}, at}},  lines taken off (a tracker's or an added one)
+//         log: [{at, act, where, title, said}] }                                    every change, newest last
+//   key   'ap|fy' + U+0002 + the line's rank key: a tracker line's CCaR record and title as imported, an added line's 'add' + id
+//   SP.ufrEdited(ufr, E) -> { ufr, deleted: [{key, at, line}], orphan: [{key, kind, title, ccar, where, at}], flags: [text] }
+//     ufr      the lists as given with the edits in: every line carries rkKeep (its rank key); an edited line its edit (edited:
+//              the fields it changed, trk: the tracker's own); an added line added: true, sheet 'Added in APEX'. A deleted
+//              line is not in them. An added line of a year no tracker is loaded for is a list of its own.
+//     orphan   an edit or a deletion of a line the tracker no longer has (kept, and said, until the keeper drops it)
+//     flags    a line the tracker has changed since the keeper edited it: the keeper's edit is used, and this says so
+const PB_ADDED_SHEET = 'Added in APEX';
+SP.ufrEditKey = function ufrEditKey(ap, fy, rk) { return ap + '|' + fy + '\u0002' + rk; };
+function pb_ufrSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+SP.ufrEdited = function ufrEdited(ufr, E) {
+  const src = ufr && typeof ufr === 'object' ? ufr : {}, X = E && typeof E === 'object' ? E : {};
+  const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
+  const ED = X.edit && typeof X.edit === 'object' ? X.edit : {}, DL = X.del && typeof X.del === 'object' ? X.del : {}, AD = Array.isArray(X.add) ? X.add : [];
+  const out = {}, used = new Set(), deleted = [], flags = [], num = r => { const n = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(n) ? n : 1e9; };
+  const where = (ap, fy) => pb_apLabel(ap) + ' FY' + fy;
+  const byGroup = new Map();
+  for (const fk of Object.keys(src)) {
+    const f = src[fk];
+    if (!f || !Array.isArray(f.lines)) { out[fk] = f; continue; }
+    const lines = f.lines.map(l => Object.assign({}, l));
+    out[fk] = Object.assign({}, f, { lines });
+    for (const l of lines) { const gk = l.ap + '|' + l.fy; if (!byGroup.has(gk)) byGroup.set(gk, []); byGroup.get(gk).push(l); }
+  }
+  // each tracker line's rank key, worked out as SP.ufrRanked does on the tracker as imported
+  for (const [, all] of byGroup) {
+    const seen = new Map();
+    for (const l of all.slice().sort((a, b) => num(a.rank) - num(b.rank) || a.row - b.row)) {
+      const base = SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title), n = (seen.get(base) || 0) + 1;
+      seen.set(base, n); l.rkKeep = n === 1 ? base : base + '\u0001' + n;
+    }
+  }
+  for (const fk of Object.keys(out)) {
+    const f = out[fk];
+    if (!f || !Array.isArray(f.lines)) continue;
+    const keep = [];
+    for (const l of f.lines) {
+      const key = SP.ufrEditKey(l.ap, l.fy, l.rkKeep);
+      if (own(DL, key)) { used.add(key); f.delRk = (f.delRk || []).concat([l.rkKeep]); deleted.push({ key, at: DL[key].at || '', line: DL[key].line || { ap: l.ap, fy: l.fy, title: l.title, ccar: l.ccar, pmo: l.pmo, cents: l.cents, total: l.total } }); continue; }
+      if (own(ED, key)) {
+        used.add(key);
+        const e = ED[key], trk = { title: l.title, ccar: l.ccar, pmo: l.pmo, cents: l.cents.slice() }, changed = [];
+        for (const k of ['title', 'ccar', 'pmo']) if (typeof e[k] === 'string' && e[k] !== l[k]) { changed.push(k); l[k] = e[k]; }
+        if (Array.isArray(e.cents) && e.cents.length === PB_NSVC + 1 && !pb_ufrSame(e.cents, l.cents)) { changed.push('cents'); l.cents = e.cents.slice(); l.total = l.cents.reduce((a, c) => a + c, 0); }
+        l.trk0 = trk; l.edited = changed; l.editAt = e.at || '';
+        if (e.was && typeof e.was === 'object') {
+          const moved = ['title', 'ccar', 'pmo'].filter(k => typeof e.was[k] === 'string' && e.was[k] !== trk[k]).concat(Array.isArray(e.was.cents) && !pb_ufrSame(e.was.cents, trk.cents) ? ['cents'] : []);
+          if (moved.length) flags.push(where(l.ap, l.fy) + ': “' + (l.title || '(no title)') + '” — the tracker has changed its ' + moved.map(k => ({ title: 'title', ccar: 'CCaR record', pmo: 'PMO', cents: 'amounts' })[k]).join(', ')
+            + ' since you edited it; your edit is used. “Back to the tracker’s” on the line takes the tracker’s.');
+        }
+      }
+      keep.push(l);
+    }
+    f.lines = keep;
+  }
+  // the lines the keeper added, after the tracker's (rank '' puts them at the bottom of their group until the keeper moves them)
+  AD.forEach((a, i) => {
+    if (!a || typeof a !== 'object' || typeof a.id !== 'string') return;
+    const rk = 'add\u0001' + a.id, key = SP.ufrEditKey(a.ap, a.fy, rk);
+    const cents = Array.isArray(a.cents) && a.cents.length === PB_NSVC + 1 ? a.cents.slice() : pb_zeros();
+    const l = { ap: a.ap, fy: a.fy, sheet: PB_ADDED_SHEET, row: 900000 + i, rank: '', title: String(a.title || ''), pmo: String(a.pmo || ''), ccar: String(a.ccar || ''),
+      cents, total: cents.reduce((s, c) => s + c, 0), status: 'Unfunded', exec: String(a.exec || ''), sfcb: String(a.sfcb || ''), rkKeep: rk, added: true, addId: a.id, editAt: a.at || '' };
+    // the ranking reads every list's delRk, so the key goes on the year's list, or any list when that year has none
+    if (own(DL, key)) { used.add(key); const k0 = String(a.fy) in out && out[String(a.fy)] && Array.isArray(out[String(a.fy)].lines) ? String(a.fy) : Object.keys(out).find(k => out[k] && Array.isArray(out[k].lines)); if (k0) out[k0] = Object.assign({}, out[k0], { delRk: (out[k0].delRk || []).concat([rk]) }); deleted.push({ key, at: DL[key].at || '', line: Object.assign({ added: true }, DL[key].line || l) }); return; }
+    const k = String(a.fy);
+    const f = out[k] && Array.isArray(out[k].lines) ? out[k] : { fy: a.fy, name: '', importedAt: '', lines: [], notes: [], addedOnly: true };
+    out[k] = Object.assign({}, f, { lines: f.lines.concat([l]) });
+  });
+  // an edit or deletion whose line the tracker no longer has: kept, and said
+  const orphan = [];
+  const split = key => { const i = key.indexOf('\u0002'), g = key.slice(0, i).split('|'); return { ap: g[0], fy: g[1] }; };
+  for (const [kind, M] of [['edit', ED], ['delete', DL]]) for (const key of Object.keys(M)) {
+    if (used.has(key) || /\u0002add\u0001/.test(key)) continue;
+    const e = M[key] || {}, w = e.was || e.line || {}, g = split(key);
+    orphan.push({ key, kind, title: String(w.title || e.title || ''), ccar: String(w.ccar || e.ccar || ''), where: where(g.ap, g.fy), at: e.at || '' });
+  }
+  deleted.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return { ufr: out, deleted, orphan, flags };
 };
 
 // §43 MY RANKING OF THE UNFUNDED LIST. Brad, 20 Nov 2026: "I want the unfunded section to allow me to be able to adjust the
@@ -1178,19 +1270,23 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     out[fk] = Object.assign({}, f, { lines });
     for (const l of lines) { const gk = l.ap + '|' + l.fy; if (!byGroup.has(gk)) byGroup.set(gk, []); byGroup.get(gk).push(l); }
   }
+  // §69 a line the keeper deleted is not "no longer on the tracker": its place in the ranking is kept for a Restore
+  const delRk = Object.keys(ufr && typeof ufr === 'object' ? ufr : {}).flatMap(k => ufr[k] && Array.isArray(ufr[k].delRk) ? ufr[k].delRk : []);
   const num = r => { const n = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(n) ? n : 1e9; };
   const name = (t, c) => '“' + (t || '(no title)') + '”' + (c ? ' (CCaR ' + c + ')' : '');
   for (const [gk, all] of byGroup) {
     // the tracker's order, and each line's key in it
     const ls = all.slice().sort((a, b) => num(a.rankFile) - num(b.rankFile) || a.row - b.row);
     const seen = new Map();
-    for (const l of ls) { const base = SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title), n = (seen.get(base) || 0) + 1; seen.set(base, n); l.rk = n === 1 ? base : base + '\u0001' + n; }
+    // §69 a line the keeper edited keeps the key it had on the tracker (SP.ufrEdited), so its rank stays with it
+    for (const l of ls) { const base = SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title), n = (seen.get(base) || 0) + 1; seen.set(base, n); l.rk = typeof l.rkKeep === 'string' && l.rkKeep ? l.rkKeep : n === 1 ? base : base + '\u0001' + n; }
     const mine = Array.isArray(R[gk]) ? R[gk].filter(e => e && typeof e.k === 'string') : null;
     const g = groups[gk] = { n: ls.length, mine: !!mine, order: ls.map(l => l.rk), gone: 0 };
-    if (!mine) continue;
+    // §69 in a group never ranked, a line the keeper added has no tracker number: it is numbered on from the last
+    if (!mine) { let top = ls.reduce((m, l) => (num(l.rankFile) !== 1e9 ? Math.max(m, num(l.rankFile)) : m), 0); for (const l of ls) if (l.added && num(l.rankFile) === 1e9) l.rank = String(++top); continue; }
     const have = new Map(ls.map(l => [l.rk, l])), at = new Set(mine.map(e => e.k));
     // §67 a Mandatory plan event ranked before it was combined into a tracker line is in that line now, not gone
-    const absorbed = new Set(ls.flatMap(l => Array.isArray(l.absorbed) ? l.absorbed : []));
+    const absorbed = new Set(ls.flatMap(l => Array.isArray(l.absorbed) ? l.absorbed : []).concat(delRk));
     const order = mine.filter(e => have.has(e.k)).map(e => have.get(e.k)).concat(ls.filter(l => !at.has(l.rk)));
     const where = pb_apLabel(ls[0].ap) + ' FY' + ls[0].fy;
     g.order = order.map(l => l.rk);

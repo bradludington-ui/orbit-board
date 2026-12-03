@@ -66,6 +66,10 @@ try {
     // a move, so the lit line and its "was" badge are measured too
     await p.evaluate(() => document.querySelectorAll('#uiRsT tr.rsrow')[0].querySelector('[data-to=down]').click());
     await p.waitForTimeout(150);
+    // §69 a line added and a line edited, so the New and Edited marks and the ✎ buttons are measured too
+    await p.evaluate(() => { SP.ufrAddLine({ ap: 'om', fy: 2027, title: 'Test Rig Spares and Support Equipment', ccar: 'K7', pmo: 'Propulsion (PP)', cents: [30000000, 0, 0, 20000000, 0, 0, 0] });
+      const e = ui.reg.ufrEd.find(x => x.now.title === 'Simulator Upgrade'); SP.ufrEditLine(e.key, Object.assign({}, e.now, { cents: [95000000, 5000000, 0, 0, 0, 0, 0] }), e.was); ui_render(); });
+    await p.waitForTimeout(150);
     const m = await p.evaluate(() => {
       const out = { wrapped: [], cutFig: [], cutNoTitle: [], cutNames: 0 };
       const root = document.querySelectorAll('#uiRsT th, #uiRsT td, #uiRsStrip .rsc, .rshead button, .rsbar button, .rsfy');
@@ -91,10 +95,17 @@ try {
       C.eq('at ' + width + ' px: the table fits the page without its own scroll bar, the menu is folded away, and the head (strip and headings) is pinned', J([m.inBox <= 0, m.nav, m.pos]), J([true, 'none', 'sticky']));
       if (width === 1920) C.eq('at 1920 px: every name is whole', m.cutNames, 0);
       // scrolled: the strip and the headings stay at the top
-      await p.setViewportSize({ width, height: 420 }); await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(100);
+      await p.setViewportSize({ width, height: 420 }); await p.evaluate(() => { const t = document.getElementById('uiRsT').getBoundingClientRect(); window.scrollTo(0, window.scrollY + t.bottom - window.innerHeight); });   // the table's last line at the foot of the window (cards below it make the page longer) await p.waitForTimeout(100);
       const s = await p.evaluate(() => { const h = document.querySelector('#uiRsT thead tr.hd').getBoundingClientRect(), st = document.getElementById('uiRsStrip').getBoundingClientRect(), r = document.querySelector('#uiRsT tbody tr').getBoundingClientRect(); return { stTop: Math.round(st.top), gap: Math.round(h.top - st.bottom), topH: parseFloat(document.documentElement.style.getPropertyValue('--topH')) || 0, tableTop: Math.round(document.getElementById('uiRsT').getBoundingClientRect().top), firstRow: Math.round(r.top) }; });
       C.chk('at ' + width + ' px, scrolled: the table has scrolled under the top bar, and the strip sits there with the headings directly under it', s.tableTop < s.topH && Math.abs(s.stTop - s.topH) <= 2 && Math.abs(s.gap) <= 2 && s.firstRow < s.stTop, J(s));
     } else C.chk('at 390 px: the table scrolls in its own box', m.inBox > 0, m.inBox);
+    // §69 the Edit form: nothing in it wraps, and the page still does not scroll sideways
+    await p.setViewportSize({ width, height: mobile ? 800 : 900 });
+    await p.evaluate(() => document.querySelector('#uiRsT .rsed').click()); await p.waitForTimeout(150);
+    const f = await p.evaluate(() => { const F = document.getElementById('uiUfrEd'), de = document.documentElement;
+      return { open: !!F, sideways: de.scrollWidth - de.clientWidth, wrapped: [...F.querySelectorAll('.ufld > span, .acts button')].filter(el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1; }).map(el => el.textContent),
+        out: [...F.querySelectorAll('input, select, button')].filter(el => el.getBoundingClientRect().right > de.clientWidth + 1).map(el => el.getAttribute('data-f') || el.textContent) }; });
+    C.eq('at ' + width + ' px: the Edit form opens; no label or button in it wraps, nothing runs past the page, and the page does not scroll sideways', J(f), J({ open: true, sideways: 0, wrapped: [], out: [] }));
     C.eq('at ' + width + ' px: no script error', J(errs), '[]');
     await cx.close();
   }

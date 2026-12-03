@@ -2853,3 +2853,30 @@ numbers are not wrapping"* and *"Can I click and drag a requirement up or down i
   both PDFs (Discretionary: every line, ranked 1 to N, each service and total as Rack & Stack shows them; Discretionary and
   Mandatory: the tracker's lines alone, in the same order). The spend plan pages, the Summary, the Overview and the PDFs'
   spend plan pages are the same before and after any move. `rack-stack.test.mjs` holds both, and the figures by hand.
+
+## 69. Add, edit and delete lines on the unfunded list (Brad, 2 Dec 2026)
+
+Brad: "I need the ability to have an edit button that allows me to change the requirement title, record number, PMO, and dollar
+amounts", "I will need an add and delete button", and "I eventually want to use this tool exclusively". Only the keeper edits:
+programme offices bring new requirements to the SFWG, and there is no submit button.
+
+- **Where:** the working copy only, on the full list (＋ Add a line; "Edit or delete this line" in an open line) and in Rack &
+  Stack (＋ Add a line; ✎ on each line). A view-only copy shows the list as edited, with no button, no Deleted lines and no log.
+- **What:** a line added names its appropriation, fiscal year, title, CCaR record (optional), PMO, the amounts by service in $K,
+  and Exec ready? and SFCB action. An edit changes a line's title, CCaR record, PMO and amounts. A Mandatory plan event is CCaR's
+  and is not edited or deleted here; on a line combined with one (§67) the edit and the delete are of the tracker's part alone,
+  and a deleted line's Mandatory plan event stays on the list as a Mandatory line.
+- **On top of the tracker:** `state.ufrEdits` ({add, edit, del, log}) is applied to the imported lists by `SP.ufrEdited` before
+  §67's combining and §43's ranking. An edit or deletion is kept by the line's key as the tracker has it (its CCaR record and
+  title, §43), so importing the tracker again does not undo it, and an edited line keeps its rank whatever the edit renames. When
+  the tracker has since changed a line the keeper edited, the edit is used and "Your edits: to check" says so; Back to the
+  tracker's takes the edit off. An edit that puts back every field the tracker has is no edit. An edit or deletion of a line the
+  tracker no longer has is kept and said, with Drop it.
+- **Added lines** go to the bottom of their appropriation and year (numbered on from the last in a list never ranked) and move
+  with the rank like any other; they are marked New, an edited line Edited.
+- **Deleted lines** are listed under the list with Restore, which puts a line back in its place in the ranking; a deleted line is
+  never called "no longer on the tracker" by the ranking check.
+- **The log:** every add, edit, back-to-tracker, delete, restore and drop, with when and what changed. It travels in Save and
+  Import from last version, not in a view-only copy.
+- **Everywhere:** the edits are the list the screens, the PDFs, the strip and a view-only copy read. A saved plan whose edits are
+  not in the shape this page reads is refused, saying why. `ufr-edit.test.mjs` holds all of it.
