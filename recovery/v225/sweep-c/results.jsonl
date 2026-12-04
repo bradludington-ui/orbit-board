@@ -94,3 +94,17 @@
 {"id":"v218-149-jrnl-not-narrowed","status":"caught","by":"board","ms":2054114,"tried":1}
 {"id":"v218-149-att-at-top","status":"caught","by":"board","ms":771732,"tried":1}
 {"id":"v218-149-no-way-back","status":"caught","by":"import[50,51,52,53,54,55,56]","ms":1548521,"tried":35}
+{"id":"v218-149-jrnl-name-this-year","status":"caught","by":"board","ms":2881609,"tried":26}
+{"id":"v218-149-bud-every-line","status":"caught","by":"board","ms":5531425,"tried":48}
+{"id":"v219-150-store-keeps-retired","status":"caught","by":"import[213,214,215,216,217,218]","ms":95088,"tried":3}
+{"id":"v219-150-store-keeps-acemap","status":"caught","by":"import[213,214,215,216,217,218]","ms":68063,"tried":2}
+{"id":"v219-150-save-silent-on-ace","status":"caught","by":"import[213,214,215,216,217,218]","ms":34617,"tried":1}
+{"id":"v219-150-over-rows-dropped","status":"caught","by":"board","ms":1675416,"tried":12}
+{"id":"v220-151-source-moved","status":"caught","by":"board","ms":1008730,"tried":1}
+{"id":"v220-151-window-only","status":"caught","by":"board","ms":1515998,"tried":1}
+{"id":"v219-150-un-not-listed","status":"caught","by":"board","ms":3872875,"tried":17}
+{"id":"v220-151-kx-copied","status":"caught","by":"board","ms":1946078,"tried":1}
+{"id":"v220-151-split-kept","status":"caught","by":"board","ms":2052336,"tried":1}
+{"id":"v220-151-undo-unguarded","status":"caught","by":"board","ms":2061890,"tried":1}
+{"id":"v220-151-retag-unasked","status":"caught","by":"board","ms":2054297,"tried":1}
+{"id":"v219-150-src-unsaid","status":"caught","by":"board","ms":6153656,"tried":53}
