@@ -1049,3 +1049,12 @@ table.ufrt .usplit{display:block;font-size:11px;font-weight:400;color:var(--smut
 .upairs .upt{flex:1 1 320px}
 .ubdet{margin:0 0 6px}
 
+/* §77 the held pulls: one line an appropriation, its words and its buttons */
+.holdbar{margin:6px 0 12px;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:6px;background:var(--cell)}
+.holdbar .cardnote{margin:0 0 6px}
+.holdbar ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.holdbar li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.holdbar .hlab{font-weight:700;min-width:110px}
+.holdbar .hwhat{flex:1 1 260px}
+.holdbar li.held .hwhat strong{color:var(--acc)}
+.holdbar button{min-height:28px;padding:3px 12px}

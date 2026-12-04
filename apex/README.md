@@ -62,6 +62,12 @@ Press **Import CCaR pull…** and pick one or more files.
   is kept, so **What changed** can compare the two. Appropriations not in the import keep their data, and the top bar says
   when each was imported (the day it came into the page, which is not always the day CCaR made the pull; to the minute when
   two came in on one day, so you can tell the older from the newer).
+- **Hold a pull as the baseline.** Uploading several times a day while the data is cleaned up? On **What changed** (and on
+  the **What moved since the last pull** card under Charts), each appropriation has **Hold that pull** (the earlier pull it is
+  compared with now) and **Hold the pull loaded now**. Held, that pull stays the one compared with: every import after it is
+  measured against it, the card reads *What moved since the held pull*, and the import's message says so. **Release** goes
+  back to comparing with the last pull from the next import on. A hold is kept in the file (Save keeps it); a view-only copy
+  carries no earlier pull, so it has none.
 - **A pull kept from before Data through ended.** Data through is one month for every appropriation. An appropriation whose
   pull was imported before that month ended (one kept from an earlier import) cannot hold all of it: its Obligation % lines
   say *actual through the 2026-10-05 import* instead of *actual through Oct*, on the screen, in the workbook and on the

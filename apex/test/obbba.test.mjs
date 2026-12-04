@@ -689,6 +689,8 @@ try {
       for (const li of [...m.querySelectorAll('li, p')].filter(x => x.textContent.startsWith('The PMO tabs share'))) li.remove();
       // the strip over each block prints the PMO row's figures (§8.6 item 3), which §16 moves; the tree and band below it stay
       for (const x of m.querySelectorAll('section.blk-sec tr.strip')) x.remove();
+      // §77 the held pulls' bar is newer than the build compared with: set aside, as it holds no figure
+      for (const x of m.querySelectorAll('#uiHold, #uiHoldC')) x.remove();
       if (v === 'pmos') return [...m.querySelectorAll('section.blk-sec')].map(x => x.outerHTML).join('');
       return m.innerHTML;
     };

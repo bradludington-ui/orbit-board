@@ -829,7 +829,7 @@ try {
         if (v === 'om') {
           for (const T of [A, B]) { const s = T.main().querySelector('select[data-act=lvl]'); T.change(s, '4'); await settle(); }
         }
-        same('the ' + v + ' view', T => T.main().innerHTML);
+        same('the ' + v + ' view', T => { const m = T.main().cloneNode(true); for (const x of m.querySelectorAll('#uiHold, #uiHoldC')) x.remove(); return m.innerHTML; }   /* §77 the held pulls' bar is newer than the build compared with: set aside */);
       }
       await A.view('pmos'); await B.view('pmos');
       const n = A.main().querySelector('select[data-act=pmo]').options.length;

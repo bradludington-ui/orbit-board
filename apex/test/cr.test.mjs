@@ -138,7 +138,7 @@ try {
   C.eq('Lark Repair’s line on the O&M sheet', J(lark), J(['Lark Repair (K1)', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 1.5]));
   C.chk('every sheet carries the CUI marking at its top and foot, and says what is not counted', wb.sheets.every(s => { const r = cells(s); return r[0][0] === S.CUI && r[r.length - 1][0] === S.CUI && r.some(x => x[0] === 'Not counted') && r.some(x => /dated before the CR starts/.test(String(x[0]))); }));
   const ffs = cells(wb.sheets[2]);
-  C.chk('a Not Allocated line says so on its sheet', ffs.some(r => r[0] === 'Hawk Engines (K7) [Not Allocated]'));
+  C.chk('a Not Allocated line is not marked so on its sheet (Brad, 4 Dec 2026: "we don\u2019t need to list Not Allocated")', ffs.some(r => r[0] === 'Hawk Engines (K7)') && !ffs.some(r => /Not Allocated\]/.test(String(r[0]))));
 
   const spec = S.crSpec(V, {});
   C.chk('each sheet prints landscape, one page wide, with no gridlines and a coloured tab', spec.sheets.every(sh => sh.page.orientation === 'landscape' && sh.page.fitWidth === 1 && sh.grid === false && !!sh.tabColor));

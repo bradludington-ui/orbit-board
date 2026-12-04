@@ -3003,7 +3003,9 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
     plan events named together, its total the sum of its service lines' totals on its sheet (Brad, 4 Dec 2026: "consolidate
     all services by record"; it took each service's line on its own); then *How to read this* and *Not counted*.
   - **A sheet per appropriation**: its total on gold, naming its services; a bar per service naming how many requirements,
-    the requirements banded (title and CCaR, PMO, plan events and award dates, the periods, the total), its subtotal; the total
+    the requirements banded (title and CCaR, PMO, plan events and award dates, the periods, the total; a line marks an
+    Unprogrammed or other Alloc text, never Not Allocated: Brad, 4 Dec 2026, "we don't need to list Not Allocated after each
+    requirement"; the page still marks it), its subtotal; the total
     and the cumulative; the notes. The heading row and the requirement column stay in view as it scrolls; the service bars do
     not (freezing one held the first service's bar over every other service's requirements: Brad, 4 Dec 2026).
   - **Live math** (Brad, 4 Dec 2026: "I need the Excel to run active math so that I can pull and make adjustments should I need
@@ -3038,3 +3040,23 @@ Cash Needs, and SRRB in this section."
 - **Tests**: `test/srrb.test.mjs` (the menu's three groups; Unobligated only by hand, a line partly and one wholly obligated,
   the download's column; the buttons on the page, Clear, and the view-only copy); the menu counts in `find`, `view-only` and
   `ufr-view`.
+
+## §77 Hold a pull as the baseline (Brad, 4 Dec 2026)
+
+"For the what moved since the last pull section, how do I lock in a specific prior pull? I find myself uploading new data
+multiple times a day as we work through data integrity. I want it to pick up a specific prior pull somehow."
+
+- **State**: `hold: {ap: {setAt}}`, optional, one an appropriation (st_checkHold refuses any other shape, naming it). The
+  earlier pull is still `pulls.previous[ap]`; there is only ever one an appropriation, so a hold adds nothing to a file's size.
+- **SP.holdPull(ap, 'previous' | 'current')**: 'previous' holds the earlier pull there now; 'current' makes the pull on screen
+  the earlier pull (a new `previous` table, so a view that keeps its comparison while the table is the same sees it change)
+  and holds it. **SP.releasePull(ap)**: the earlier pull stays as it is until the next import replaces it. Both mark the file
+  unsaved. **SP.holdOf(ap)** -> `{setAt}` or null. Refused in a view-only copy and for an appropriation with no pull.
+- **applyImport**: a held appropriation's earlier pull is not replaced; the message says What changed still compares it with
+  the held pull, and does not say the pull it replaces is kept (it is not). An identical pull behaves as before.
+- **Screens**: a bar (`#uiHold` on What changed, `#uiHoldC` on the What moved card) names, per appropriation with a pull, what is
+  compared with and offers Hold that pull, Hold the pull loaded now or Release. The card reads *What moved since the held pull*
+  when every appropriation it compares is held, and names the held ones otherwise; What changed's section reads *held pull of …*.
+- **View-only copy**: no earlier pull, so `hold` is dropped and there is no bar.
+- **Tests**: `test/hold.test.mjs` (four pulls in one day; a hold through two imports, the message, both views, save and reopen,
+  the view-only copy, a refused shape, Hold the pull loaded now, Release).

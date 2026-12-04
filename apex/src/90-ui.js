@@ -1045,20 +1045,44 @@ function ui_chDiff() {
   }
   return ui.chD.D;
 }
+// §77 THE HELD PULLS: per appropriation, which earlier pull What changed and What moved compare with, and the buttons to hold
+// one or release it (Brad, 4 Dec 2026: "I want it to pick up a specific prior pull"). '' in a view-only copy (it keeps no
+// earlier pull) or before any pull.
+function ui_holdBar(compact) {
+  const st = ui_state(), cur = ui_pulls(), prev = (st && st.pulls && st.pulls.previous) || {};
+  if (ui_vo() || !ui_fn('holdPull')) return '';
+  const aps = SP.APS.filter(a => cur[a.id]);
+  if (!aps.length) return '';
+  const b = (act, ap, w, label) => '<button type="button" data-act="' + act + '" data-ap="' + ap + '"' + (w ? ' data-w="' + w + '"' : '') + ' data-fkey="' + act + ':' + ap + (w ? ':' + w : '') + '">' + label + '</button>';
+  const rows = aps.map(a => {
+    const h = SP.holdOf(a.id), p = prev[a.id];
+    const lead = '<span class="hlab">' + ui_e(a.label) + '</span>';
+    if (h) return '<li class="held" data-hold="' + a.id + '">' + lead + '<span class="hwhat"><strong>Held:</strong> comparing with the pull of ' + ui_e(ui_when(p && p.importedAt) || 'an earlier date')
+      + (compact ? '' : ', held ' + ui_e(ui_when(h.setAt))) + '</span>' + b('release', a.id, '', 'Release') + '</li>';
+    return '<li data-hold="' + a.id + '">' + lead + '<span class="hwhat">' + (p ? 'Comparing with the last pull, of ' + ui_e(ui_when(p.importedAt)) : 'No earlier pull yet') + '</span>'
+      + (p ? b('hold', a.id, 'previous', 'Hold that pull') : '') + b('hold', a.id, 'current', 'Hold the pull loaded now') + '</li>';
+  }).join('');
+  return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>';
+}
 // a pull line's requirement key, as SP.requirementsOf writes it: its block (appropriation|FY), then PMO, title and CCaR
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
 function ui_chMoved(M, F, list, all) {
   const m = c => ui_e(SP.fmtMText(c)), D = ui_chDiff(), keys = new Set(list.map(r => r.key));
-  const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the last pull ($M)</h3>';
-  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. After the next import of an appropriation, this shows what moved in it.</p></section>';
+  const heldAps = SP.APS.filter(a => ui_fn('holdOf') && SP.holdOf(a.id) && D[a.id]), allHeld = heldAps.length && Object.keys(D).every(k => heldAps.some(a => a.id === k));
+  const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the ' + (allHeld ? 'held' : 'last') + ' pull ($M)</h3>';
+  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. After the next import of an appropriation, this shows what moved in it.</p>' + ui_holdBar(true) + '</section>';
   const keep = l => (F.ap === null || l.ap === F.ap) && (F.fy === null || String(l.fy) === F.fy) && (F.pmo === null || l.parts[2] === F.pmo)
     && (F.ipt === null || keys.has(ui_lineReq(l)));
   const X = SP.movedOf(D, keep, UI_MOVED_MAX);
   const day = t => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t) ? Number(t.slice(8, 10)) + ' ' + SP.CAL_MONTHS[Number(t.slice(5, 7)) - 1] + ' ' + t.slice(0, 4) : 'an earlier date');
-  const when = X.aps.length === 1 ? ' (' + ui_e(X.aps[0].label) + ': imported ' + day(X.aps[0].importedAt[1]) + ', against ' + day(X.aps[0].importedAt[0]) + ')'
+  // two pulls of one day are told apart by their time (§77: several uploads a day read "imported 4 Dec 2026, against 4 Dec 2026")
+  const pair = X.aps.length === 1 ? ui_pullPair(X.aps[0].importedAt[0], X.aps[0].importedAt[1]) : null;
+  const sameDay = pair && ui_day(X.aps[0].importedAt[0]) === ui_day(X.aps[0].importedAt[1]);
+  const when = X.aps.length === 1 ? ' (' + ui_e(X.aps[0].label) + ': imported ' + (sameDay ? ui_e(pair[1]) : day(X.aps[0].importedAt[1])) + ', against ' + (sameDay ? ui_e(pair[0]) : day(X.aps[0].importedAt[0])) + ')'
     : ' (' + X.aps.map(a => ui_e(a.label)).join(', ') + ')';
   const tile = (id, w, v, cls, sign) => '<div class="chmv' + (cls ? ' ' + cls : '') + '" id="' + id + '" data-c="' + v + '"><span>' + w + '</span><b>' + (sign && v > 0 ? '+' : '') + m(v) + '</b></div>';
-  const h = head + '<p class="cardnote">This pull against the one it replaced' + when + ', for the requirements shown. Money “moved later” when its plan events’ dates moved to later months; a line that moved both ways counts by where its money ended up.</p>'
+  const against = !heldAps.length ? 'the one it replaced' : allHeld ? 'the held pull' : 'the one it replaced (the held pull for ' + heldAps.map(a => ui_e(a.label)).join(', ') + ')';
+  const h = head + ui_holdBar(true) + '<p class="cardnote">This pull against ' + against + when + ', for the requirements shown. Money “moved later” when its plan events’ dates moved to later months; a line that moved both ways counts by where its money ended up.</p>'
     + '<div class="chmvs">' + tile('uiMvLater', 'Moved later', X.later, X.later > 0 ? 'bad' : '') + tile('uiMvEarlier', 'Moved earlier', X.earlier) + tile('uiMvNew', 'New plan events', X.added)
     + tile('uiMvGone', 'Dropped', X.dropped) + tile('uiMvPlace', 'Amounts changed in place', X.inPlace, '', true) + '</div>';
   if (!X.byPmo.length) return h + '<p class="cardnote" id="uiMvNoMove">No plan event moved between months.</p></section>';
@@ -2883,7 +2907,7 @@ function ui_vChanges(M) {
     + (ob ? ', FY' + ui_e(SP.OBBBA_FY) + ' O&amp;M OBBBA funding (left out of every other figure) included' : '') + ', because the question is what the new pull holds.'
     + ' A row that could not be read (FY or Amount) counts in no figure, here as everywhere, but it is still in its pull: its CCaR and its line are not'
     + ' called new or gone because of it.</p>';
-  const out = ['<h2 class="title">What changed between the last two different pulls</h2>', head(false), ui_shown(M, '', 'it compares every row of the two pulls')];
+  const out = ['<h2 class="title">What changed between the last two different pulls</h2>', head(false), ui_shown(M, '', 'it compares every row of the two pulls'), ui_holdBar(false)];
   const hist = st && Array.isArray(st.history) ? st.history : [];
   if (hist.length) {
     // an import that placed no row in an appropriation (only rows no appropriation claims) read "2026-11-04: " with
@@ -2926,7 +2950,7 @@ function ui_vChanges(M) {
     const cur = ui_pulls()[ap] || {};
     const since = typeof cur.sameSince === 'string' && cur.sameSince ? cur.sameSince : null;
     const [w0, w1] = ui_pullPair(d.importedAt[0], since || d.importedAt[1]);
-    out.push('<section class="chg" data-ap="' + ui_e(ap) + '"><h3 class="bar">' + ui_e(d.label) + ': pull of ' + ui_e(w0 || 'unknown') + ' → pull of '
+    out.push('<section class="chg" data-ap="' + ui_e(ap) + '"><h3 class="bar">' + ui_e(d.label) + ': ' + (ui_fn('holdOf') && SP.holdOf(ap) ? 'held ' : '') + 'pull of ' + ui_e(w0 || 'unknown') + ' → pull of '
       + ui_e(w1 || 'unknown') + '</h3>');
     if (since) {
       const [s1, s2] = ui_pullPair(since, d.importedAt[1]);
@@ -3284,6 +3308,7 @@ function ui_vHelpAll() {
       + 'only Full Fund row, say), or when the new pull would keep fewer than half the readable rows of the one on screen (a misfiled row, a file cut '
       + 'short, a filtered pull). Cancel changes nothing. A misfiled row is put right by correcting its Budget, or by taking it out of the file: '
       + 'its own appropriation’s pull is imported whole.',
+      '<strong>Hold a pull</strong> on What changed (or on the What moved card in Charts) when you upload several times a day: the pull held stays the one every later import is compared with, until you press Release. Hold that pull keeps the earlier pull compared with now; Hold the pull loaded now makes the pull on screen the baseline. Save keeps the hold in the file.',
       'The same pull imported again keeps what <strong>What changed</strong> compares, and What changed says the newest import changed nothing. '
       + 'Rows whose appropriation is not identified stay while a pull from the same import is on screen.',
       'To move a plan into a new copy of this tool, import the saved plan’s .html file on its own: the page takes its pulls, earlier pulls, history and settings, '
@@ -4278,6 +4303,10 @@ function ui_onClick(ev) {
     case 'ufrclear': ui.ufr = { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' }; ui_render(); break;
     case 'ufrkind': { const v = t.getAttribute('data-v') || ''; ui.ufr.kind = v === '' ? null : v; ui_render(); break; }
     case 'srrbclear': ui.srrb = { pmo: null, ap: null, fy: null, q: '', ob: null }; ui_render(); break;
+    case 'hold': case 'release': {
+      const ap = t.getAttribute('data-ap'), r = act === 'hold' ? SP.holdPull(ap, t.getAttribute('data-w')) : SP.releasePull(ap);
+      ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
+    }
     case 'srrbob': { const v = t.getAttribute('data-v') || ''; ui.srrb.ob = v === '' ? null : v; ui_render(); break; }
     case 'ufrap': { const v = t.getAttribute('data-v') || ''; ui.ufr.ap = v === '' ? null : v; ui_render(); break; }
     case 'ufrreset': {

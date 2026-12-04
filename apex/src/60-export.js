@@ -1387,7 +1387,10 @@ SP.crSpec = function crSpec(V, meta) {
       ex_span(K, x.label + '  —  ' + x.lines.length + (x.lines.length === 1 ? ' requirement' : ' requirements'), EXC.bar, 0, K.W - 1, { ht: 18 });
       let first = 0, last = 0;
       x.lines.forEach((l, k) => {
-        const z = k % 2, ev = SP.crEventsText(l), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
+        // the workbook names no Not Allocated (Brad, 4 Dec 2026: "we don't need to list Not Allocated after each requirement");
+        // a mark that says something out of the ordinary (Unprogrammed, an Alloc nobody expects) stays
+        const tg = l.tags.filter(x => x !== CR_TAG.na);
+        const z = k % 2, ev = SP.crEventsText(l), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (tg.length ? ' [' + tg.join(', ') + ']' : '');
         // the periods are the figures; the total adds them up
         const r = K.sh.rows.length + 1;
         ex_push(K, [{ v: t, s: EXC.line[z].s }, { v: l.pmo, s: EXC.small[z] }, { v: ev, s: EXC.small[z] }].concat(l.amt.map(c => ex_mc(c, EXC.line[z].m)), [ex_fm('SUM(' + L(0) + r + ':' + L(P - 1) + r + ')', l.sum, EXC.line[z].m)]),

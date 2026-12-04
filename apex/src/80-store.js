@@ -249,7 +249,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -292,6 +292,12 @@ function st_checkSfwg(F) {
   if (F.note !== undefined && !(st_isObj(F.note) && Object.keys(F.note).every(k => st_isObj(F.note[k]) && typeof F.note[k].t === 'string' && F.note[k].t.length <= ST_SFWG_NOTE_MAX && (F.note[k].at === undefined || typeof F.note[k].at === 'string'))))
     return no + 'a note is not text of up to ' + ST_SFWG_NOTE_MAX + ' characters)';
   return '';
+}
+// §77 the pulls held as the baseline: {ap: {setAt}}, one an appropriation
+function st_checkHold(H) {
+  if (H === undefined || H === null) return '';
+  const ok = st_isObj(H) && Object.keys(H).every(k => SP.APS.some(a => a.id === k) && st_isObj(H[k]) && typeof H[k].setAt === 'string');
+  return ok ? '' : 'its held pulls are not in the shape this page reads';
 }
 // §69 the keeper's own lines on the unfunded list: {add: [line], edit: {key: line}, del: {key: {line, at}}, log: [entry]}
 function st_checkUfrEdits(E) {
@@ -780,7 +786,7 @@ SP.applyImport = function applyImport(parsed) {
       same.push(k);
       const since = typeof cur.sameSince === 'string' && cur.sameSince ? cur.sameSince : cur.importedAt;
       if (typeof since === 'string' && since) nw.sameSince = since;
-    } else if (cur) st.pulls.previous[k] = cur;
+    } else if (cur && !SP.holdOf(k)) st.pulls.previous[k] = cur;     // §77 a held pull stays the one compared with
     st.pulls.current[k] = nw;
   }
   // THE ROWS WHOSE APPROPRIATION IS NOT IDENTIFIED stay as long as a pull the same import brought is on screen. They
@@ -903,7 +909,11 @@ SP.applyImport = function applyImport(parsed) {
     warn = true;
     said.push('Check: the BAE report’s own total row (row ' + baeRep.total.rowNo + ') does not agree with the sum of its readable rows (see the Import report).');
   }
-  const replaced = aps.filter(ap => before[ap] && !same.includes(ap));
+  // §77 a held appropriation keeps its held pull: the one replaced now is not kept, and the message says so
+  const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
+  if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
+    + ' (release it on What Changed to compare with the last pull again).');
+  const replaced = aps.filter(ap => before[ap] && !same.includes(ap) && !SP.holdOf(ap));
   if (replaced.length) said.push('The ' + st_list(replaced.map(st_apLabel)) + ' pull' + (replaced.length === 1 ? ' it replaces is' : 's it replaces are')
     + ' kept for What changed.');
   // "the earlier pull What changed compares with is kept" was said of a pull imported twice into a page that held no
@@ -1423,6 +1433,7 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   c.viewOnly = true;
   c.savedAt = nowIso || new Date().toISOString();
   if (st_isObj(c.pulls)) c.pulls.previous = {};
+  delete c.hold;   // §77 with no earlier pull, nothing is held
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
@@ -1431,6 +1442,38 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   // §70 a view-only copy has no SFWG mode, so it carries none of the SFWG's ticks and notes
   delete c.sfwg;
   return st_htmlFor(c);
+};
+// §77 HOLD A PULL AS THE BASELINE (Brad, 4 Dec 2026: "how do I lock in a specific prior pull? I find myself uploading new data
+// multiple times a day as we work through data integrity. I want it to pick up a specific prior pull"). An appropriation's
+// earlier pull is the one its next import replaced; held, it is not replaced: every import after keeps comparing with it,
+// until it is released. One a time per appropriation; nothing else in the plan changes.
+//   SP.holdOf(ap)              -> {setAt} or null
+//   SP.holdPull(ap, which, now) which 'current': the pull on screen becomes the earlier pull and is held; 'previous': the
+//                              earlier pull there now is held. -> {ok, message}
+//   SP.releasePull(ap)         -> {ok, message}   the earlier pull stays as it is until the next import replaces it
+SP.holdOf = function holdOf(ap) { const H = SP.state && st_isObj(SP.state.hold) ? SP.state.hold : null; return H && st_own(H, ap) && st_isObj(H[ap]) ? H[ap] : null; };
+SP.holdPull = function holdPull(ap, which, nowIso) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy holds no earlier pull.' };
+  const cur = st.pulls.current[ap], prev = st.pulls.previous[ap];
+  if (which === 'current') {
+    if (!cur) return { ok: false, message: 'There is no ' + a.label + ' pull to hold.' };
+    // a new table, not the old one changed in place: a view that keeps its comparison while the table is the same must see it change
+    st.pulls.previous = Object.assign({}, st.pulls.previous, { [ap]: st_clone(cur) });
+  } else if (which !== 'previous' || !prev) return { ok: false, message: 'There is no earlier ' + a.label + ' pull to hold.' };
+  if (!st_isObj(st.hold)) st.hold = {};
+  st.hold[ap] = { setAt: nowIso || new Date().toISOString() };
+  st_changed(false);
+  return { ok: true, message: a.label + ': the pull of ' + (st.pulls.previous[ap].importedAt || 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
+};
+SP.releasePull = function releasePull(ap) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + (a ? a.label : ap) + '.' };
+  delete st.hold[ap];
+  if (!Object.keys(st.hold).length) delete st.hold;
+  st_changed(false);
+  return { ok: true, message: a.label + ': released. The next import is compared with the pull it replaces, as before.' };
 };
 SP.isDirty = function isDirty() { return st_dirty; };
 SP.onStateChange = function onStateChange(fn) {
