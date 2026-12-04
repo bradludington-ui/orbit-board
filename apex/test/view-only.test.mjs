@@ -66,7 +66,8 @@ try {
   C.eq('no script error opening the copy', J(errs(V.t)), '[]');
   C.chk('it is view-only', V.SP.isViewOnly() === true && V.SP.state.viewOnly === true);
   C.eq('it holds the plan on screen: the pulls, the settings, the publishing settings', J([J(V.SP.state.pulls.current) === J(A.SP.state.pulls.current), J(V.SP.state.settings) === J(A.SP.state.settings), J(V.SP.state.publish) === J(A.SP.state.publish)]), J([true, true, true]));
-  C.eq('and not what a reader has no view of: the pull it replaced, the history, the last import report', J([V.SP.state.pulls.previous, V.SP.state.history, V.SP.state.lastImport]), J([{}, [], null]));
+  C.eq('and not what a reader has no view of: the history, the last import report', J([V.SP.state.history, V.SP.state.lastImport]), J([[], null]));
+  C.eq('but the pull each appropriation is compared with travels, for What moved (§77)', J(V.SP.state.pulls.previous), J(A.SP.state.pulls.previous));
   C.chk('the copy is smaller than the keeper’s own saved file', copy.length < A.SP.savedHtml().length);
   C.eq('the menu has no Data checks and no Set up', J([...V.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length])), J([['', 4], ['Browse', 5], ['Tools', 3], ['Briefing', 4]])   /* §76 Tools */);
   C.chk('no Not Allocated, Import report, What changed or Settings anywhere on the page', !['na', 'report', 'changes', 'settings'].some(v => V.doc.querySelector('[data-act=view][data-v="' + v + '"]')));

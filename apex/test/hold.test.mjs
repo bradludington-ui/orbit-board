@@ -69,10 +69,13 @@ try {
   const html = S.savedHtml(), re = loadTool({ html }); await wait(re);
   C.chk('saved and opened again, the pull is still held', !!re.SP.holdOf('om') && re.SP.state.pulls.previous.om.importedAt === T[0]);
   re.close();
-  // a view-only copy holds no earlier pull, so nothing is held and there is no bar
+  // a view-only copy (Brad, 4 Dec 2026): What moved is there, against the held pull, but nothing can be held or released
   const vo = loadTool({ html: S.viewOnlyHtml('2026-12-04T20:00:00.000Z') }); await wait(vo);
   vo.window.document.querySelector('#uiNav [data-v="charts"]').dispatchEvent(new vo.window.MouseEvent('click', { bubbles: true })); await settle(60);
-  C.chk('a view-only copy: nothing held, no bar, and holding is refused', vo.SP.state.hold === undefined && !vo.window.document.querySelector('#uiHoldC, #uiHold') && !vo.SP.holdPull('om', 'current').ok);
+  const vc = vo.window.document.querySelector('[data-ch=moved]');
+  C.eq('a view-only copy: What moved is there, as the keeper’s reads it', J(vc && [vc.querySelector('h3').textContent, Number(vc.querySelector('#uiMvLater').getAttribute('data-c')), Number(vc.querySelector('#uiMvNew').getAttribute('data-c'))]),
+    J(['What moved since the held pull ($M)', 10000000, 5000000]));
+  C.chk('… with no hold bar and no hold button, and holding or releasing is refused', !vo.window.document.querySelector('#uiHoldC, #uiHold, [data-act=hold], [data-act=release]') && !vo.SP.holdPull('om', 'current').ok && !vo.SP.releasePull('om').ok && !!vo.SP.holdOf('om'));
   C.eq('no script error in the view-only copy', J(errs(vo)), '[]');
   vo.close();
   // a plan whose holds are not in the shape this page reads is refused

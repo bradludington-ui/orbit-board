@@ -2117,6 +2117,8 @@ plan as it is on screen, marked `viewOnly: true`. The keeper's page and its own 
 
 A page that opens such a plan:
 
+- **carries the pull each appropriation is compared with** (§77), for Charts' *What moved*, but not the import history or
+  the last import report;
 - **has no Data checks and no Set up** in its menu (Not Allocated, Import report, What changed and Settings are not
   reachable; a view asked for anyhow is the Summary);
 - **has no Manage data**: no Import CCaR pull, Import from last version, Save, Save a copy or Publish view-only copy, and
@@ -3057,6 +3059,10 @@ multiple times a day as we work through data integrity. I want it to pick up a s
 - **Screens**: a bar (`#uiHold` on What changed, `#uiHoldC` on the What moved card) names, per appropriation with a pull, what is
   compared with and offers Hold that pull, Hold the pull loaded now or Release. The card reads *What moved since the held pull*
   when every appropriation it compares is held, and names the held ones otherwise; What changed's section reads *held pull of …*.
-- **View-only copy**: no earlier pull, so `hold` is dropped and there is no bar.
+- **View-only copy** (Brad, 4 Dec 2026: "I want the what moved chart graph area to still be on the published version, I just
+  don't want the ability to hold a previous version available on the published copy"): the pull each appropriation is
+  compared with travels (`pulls.previous`, and `hold` with it), so its Charts show *What moved* exactly as the keeper's do;
+  there is no bar, no Hold or Release, and `holdPull` / `releasePull` refuse. It adds one earlier pull per appropriation to
+  the copy's size.
 - **Tests**: `test/hold.test.mjs` (four pulls in one day; a hold through two imports, the message, both views, save and reopen,
   the view-only copy, a refused shape, Hold the pull loaded now, Release).
