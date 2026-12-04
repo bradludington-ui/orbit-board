@@ -1426,14 +1426,16 @@ SP.sfwgClearDiscussed = function sfwgClearDiscussed(ap, fy) {
   return ks.length;
 };
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and without what a
-// reader has no view of (the pulls it replaced, the report it replaced, the import history and the last import report:
-// the Data checks views are not in a view-only copy, and those are most of a file's size). This page is not changed.
+// reader has no view of (the report it replaced, the import history and the last import report: the Data checks views are
+// not in a view-only copy). The pull each appropriation is compared with (§77: the held one, where one is held) travels, so
+// the copy's Charts show What moved as the keeper's do (Brad, 4 Dec 2026: "I want the what moved chart graph area to still
+// be on the published version, I just don't want the ability to hold a previous version available on the published copy");
+// the copy holds nothing itself and draws no hold buttons. This page is not changed.
 SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   const c = st_clone(SP.state);
   c.viewOnly = true;
   c.savedAt = nowIso || new Date().toISOString();
-  if (st_isObj(c.pulls)) c.pulls.previous = {};
-  delete c.hold;   // §77 with no earlier pull, nothing is held
+  // §77 the hold record travels with its pull, so the card says "since the held pull"; holdPull and releasePull refuse there
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
@@ -1470,6 +1472,7 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + (a ? a.label : ap) + '.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot release a held pull.' };
   delete st.hold[ap];
   if (!Object.keys(st.hold).length) delete st.hold;
   st_changed(false);

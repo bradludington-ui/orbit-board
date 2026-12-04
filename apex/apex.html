@@ -8909,8 +8909,6 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   const c = st_clone(SP.state);
   c.viewOnly = true;
   c.savedAt = nowIso || new Date().toISOString();
-  if (st_isObj(c.pulls)) c.pulls.previous = {};
-  delete c.hold;
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
@@ -8936,6 +8934,7 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + (a ? a.label : ap) + '.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot release a held pull.' };
   delete st.hold[ap];
   if (!Object.keys(st.hold).length) delete st.hold;
   st_changed(false);
