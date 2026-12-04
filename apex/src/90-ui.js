@@ -1970,10 +1970,7 @@ function ui_crDates() {
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) { /* kept for this page only */ } }
 function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
 function ui_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
-function ui_crEvents(l) {
-  const w = l.events.map(e => e.pe + ' (' + ui_crDay(e.date) + ')');
-  return w.slice(0, 3).join('; ') + (w.length > 3 ? '; +' + (w.length - 3) + ' more' : '');
-}
+function ui_crEvents(l) { return SP.crEventsText(l); }   // the workbook's words too
 function ui_crOutWords(V) {
   const o = V.out, out = [], f = c => '$' + SP.fmtM(c) + 'M';
   if (o.before) out.push(f(o.before) + ' dated before the CR starts and still not obligated (late)');
