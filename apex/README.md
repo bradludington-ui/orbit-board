@@ -388,6 +388,25 @@ Every block has the same columns:
 
 Months up to **Data through** are actual. They have a light grey fill. Later months are the plan.
 
+## Continuing Resolution (CR) cash needs (Dec 2026)
+
+**CR Cash Needs**, under Unfunded in the menu, shows the cash a CR period needs, to brief senior leaders.
+
+- **Type the CR's dates**: when it starts and when it ends. This browser remembers them; they are never saved in the file.
+- **What it counts**: Discretionary money of the fiscal year the CR funds that is not yet obligated (anything not Actual
+  Execution), in the column its plan event's award date falls in. Mandatory, money already obligated, other fiscal years and
+  plan events with no date or dated outside the CR are not counted; the note under the table says how much of each there is.
+- **The columns**: the month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its
+  end, through the month it ends in. A CR from 12 Dec to 30 Apr: Dec, 1–15 Jan, 16–31 Jan, … 16–30 Apr, then the total.
+- **The tabs**: Summary (each appropriation by service, and the total), then one per appropriation, each service with its
+  requirements listed under it (CCaR record, PMO, its plan events and their award dates), its subtotal and the total.
+- **Download CR cash needs (Excel)**: a workbook laid out to hand to leadership, in $M. The **Summary** opens with the total
+  CR cash need and each appropriation's, then the cash need by period (each appropriation with its services beneath it, the
+  total, and the cumulative need through each period), the largest requirements to speak to, and a short note on what is and
+  is not counted. Then **one sheet per appropriation**: each service on its own bar with its requirements listed, its
+  subtotal, the total and the cumulative. Each sheet of this workbook prints landscape, fitted to one page wide, with the CUI marking.
+- The Filter's switches narrow it as they do every figure.
+
 ## Your own order, and full screen
 
 On an appropriation page or PMO spend plan, drag a PMO, or a record title under a PMO, by its name (look for the ⠇ grip) and

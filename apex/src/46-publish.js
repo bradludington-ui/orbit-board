@@ -1414,3 +1414,120 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
     skipped: D.ufrSkipped.reduce((n, x) => n + x.n, 0) };
 };
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// §75 CONTINUING RESOLUTION (CR) CASH NEEDS (Brad, 4 Dec 2026: "input a time frame and then pull award data for that time
+// frame blocked together by month and by service", to brief senior leaders on the cash a CR period needs). His answers:
+// the money is UNOBLIGATED DISCRETIONARY funding (every counted row not Actual Execution, lane Discretionary), placed by
+// its award date (the pull's Date); only the fiscal year the CR funds; the month the CR starts in is one column, every
+// later month two, 1-15 and 16 to its end, through the month it ends in.
+//
+//   SP.crCols(start, end) -> {ok, why, fy, cols:[{from, to, label, sub}]}   dates 'YYYY-MM-DD'
+//   SP.crView(M, {start, end}) -> {ok, why, fy, cols, aps:[{ap, apLabel, svcs:[{i, label, lines, amt, sum}], amt, sum, n}],
+//        total:{amt, sum}, n, out:{before, nodate, after, prior, mand, obligated}}
+//     a line: {key, title, ccar, pmo, pmoKey, events:[{pe, date}], tags:[text], amt:[cents by column], sum}
+//     out: the money left out, each said beside the figures so the total is never mistaken for the whole plan:
+//       before   this FY's unobligated discretionary dated before the CR starts (late, still to award)
+//       nodate   the same with no award date
+//       after    the same dated after the CR ends
+//       prior    unobligated discretionary of an earlier FY dated inside the CR (a CR does not limit it)
+//       mand     this FY's unobligated Mandatory dated inside the CR (Brad: Discretionary only)
+//       obligated  this FY's Discretionary already Actual Execution dated inside the CR
+// Nothing here works a figure out a second way: each cell is the counted rows' own cents (the Filter's switches and the
+// model's rules apply, as they do to every figure), added by the column their date falls in.
+// ---------------------------------------------------------------------------------------------------------------
+function cr_ok(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > cr_dim(y, mo)) return null;
+  return { y, mo, d };
+}
+function cr_dim(y, mo) { return new Date(Date.UTC(y, mo, 0)).getUTCDate(); }
+function cr_iso(y, mo, d) { return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+SP.crFyOf = function crFyOf(iso) { const a = cr_ok(iso); return a ? (a.mo >= 10 ? a.y + 1 : a.y) : null; };
+SP.crCols = function crCols(start, end) {
+  const a = cr_ok(start), b = cr_ok(end);
+  if (!a || !b) return { ok: false, why: 'Enter the date the CR starts and the date it ends.' };
+  if (end < start) return { ok: false, why: 'The CR ends before it starts.' };
+  const fy = SP.crFyOf(start);
+  if (SP.crFyOf(end) !== fy) return { ok: false, why: 'A CR funds one fiscal year: it must end by 30 Sep ' + fy + ' (FY' + fy + ').' };
+  const M3 = SP.CAL_MONTHS, cols = [];
+  const push = (y, mo, d1, d2, whole) => {
+    const from = cr_iso(y, mo, d1), to = cr_iso(y, mo, d2), dim = cr_dim(y, mo);
+    cols.push({ from, to, label: whole ? M3[mo - 1] + ' ' + y : d1 + '–' + d2 + ' ' + M3[mo - 1],
+      sub: whole ? (d1 === 1 && d2 === dim ? 'the month' : d1 + '–' + d2 + ' ' + M3[mo - 1]) : M3[mo - 1] + ' ' + y });
+  };
+  // the month the CR starts in: one column, from its start (Brad: "it should just show December")
+  push(a.y, a.mo, a.d, a.y === b.y && a.mo === b.mo ? b.d : cr_dim(a.y, a.mo), true);
+  let y = a.y, mo = a.mo;
+  for (;;) {
+    mo++; if (mo > 12) { mo = 1; y++; }
+    if (y > b.y || (y === b.y && mo > b.mo)) break;
+    const last = y === b.y && mo === b.mo ? b.d : cr_dim(y, mo), dim = cr_dim(y, mo);
+    push(y, mo, 1, Math.min(15, last), false);
+    if (last > 15) push(y, mo, 16, last, false);
+  }
+  return { ok: true, why: '', fy, cols, dim: cr_dim };
+};
+const CR_TAG = { unprog: 'Unprogrammed', na: 'Not Allocated' };
+SP.crView = function crView(M, opt) {
+  const o = opt || {}, C = SP.crCols(o.start, o.end);
+  const out = { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
+  if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out };
+  const nc = C.cols.length, colOf = iso => { for (let i = 0; i < nc; i++) if (iso >= C.cols[i].from && iso <= C.cols[i].to) return i; return -1; };
+  const pmoLabel = new Map(); (M.pmos || []).forEach(p => pmoLabel.set(p.key, p.label));
+  const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
+  const apMap = new Map();
+  for (const b of M.blocks || []) {
+    for (const r of b.rows || []) {
+      const d = r.d, dated = typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date), iso = dated ? d.date.slice(0, 10) : '';
+      const inWin = dated && iso >= o.start && iso <= o.end, exec = d.status === 'exec', disc = d.lane !== 'mand';
+      if (b.fy !== C.fy) { if (b.fy < C.fy && inWin && disc && !exec) out.prior += r.cents; continue; }
+      if (!inWin) { if (disc && !exec) { if (!dated) out.nodate += r.cents; else if (iso < o.start) out.before += r.cents; else out.after += r.cents; } continue; }
+      if (exec) { if (disc) out.obligated += r.cents; continue; }
+      if (!disc) { out.mand += r.cents; continue; }
+      const ci = colOf(iso);
+      let A = apMap.get(b.ap);
+      if (!A) apMap.set(b.ap, (A = { ap: b.ap, apLabel: b.apLabel, svc: new Map() }));
+      const si = svcAt(d.svc);
+      let S = A.svc.get(si);
+      if (!S) A.svc.set(si, (S = new Map()));
+      const k = d.k.pmo + '\u0000' + d.k.title + '\u0000' + d.k.ccar;
+      let q = S.get(k);
+      if (!q) S.set(k, (q = { pmoKey: d.k.pmo, sp: [new Map(), new Map(), new Map()], ev: new Map(), tags: new Set(), amt: new Array(nc).fill(0) }));
+      pb_tally(q.sp[0], String(d.pmo === null || d.pmo === undefined ? '' : d.pmo).trim());
+      pb_tally(q.sp[1], String(d.title === null || d.title === undefined ? '' : d.title).trim());
+      pb_tally(q.sp[2], String(d.ccar === null || d.ccar === undefined ? '' : d.ccar).trim());
+      const pe = String(d.pe === null || d.pe === undefined ? '' : d.pe).trim() || '(no plan event)';
+      q.ev.set(SP.normKey(pe) + '\u0000' + iso, { pe, date: iso });
+      if (CR_TAG[d.status]) q.tags.add(CR_TAG[d.status]);
+      else if (d.status === 'other') q.tags.add(String(d.alloc || '').trim() || '(blank Alloc)');
+      q.amt[ci] += r.cents;
+    }
+  }
+  const zero = () => new Array(nc).fill(0), add = (x, y) => { for (let i = 0; i < nc; i++) x[i] += y[i]; return x; }, sum = a => a.reduce((n, c) => n + c, 0);
+  const aps = [], total = zero();
+  let n = 0;
+  for (const A0 of SP.APS) {
+    const A = apMap.get(A0.id);
+    if (!A) continue;
+    const svcs = [], apAmt = zero();
+    for (const si of [...A.svc.keys()].sort((x, y) => x - y)) {
+      const lines = [...A.svc.get(si).values()].map(q => {
+        const title = pb_major(q.sp[1], '(no title)'), ccar = pb_major(q.sp[2], ''), pmo = pmoLabel.get(q.pmoKey) || pb_major(q.sp[0], '') || '(no PMO)';
+        return { key: q.pmoKey + '|' + SP.normKey(title) + '|' + SP.normKey(ccar), title, ccar, pmo, pmoKey: q.pmoKey,
+          events: [...q.ev.values()].sort((x, y) => pb_cmp(x.date, y.date) || pb_cmp(x.pe, y.pe)), tags: [...q.tags].sort(), amt: q.amt, sum: sum(q.amt) };
+      }).filter(l => l.sum !== 0 || l.amt.some(c => c !== 0))
+        .sort((x, y) => y.sum - x.sum || pb_cmp(SP.normKey(x.title), SP.normKey(y.title)) || pb_cmp(x.ccar, y.ccar));
+      if (!lines.length) continue;
+      const amt = lines.reduce((t, l) => add(t, l.amt), zero());
+      svcs.push({ i: si, label: PB_UFR_SVC[si], lines, amt, sum: sum(amt) });
+      add(apAmt, amt); n += lines.length;
+    }
+    if (!svcs.length) continue;
+    aps.push({ ap: A.ap, apLabel: A.apLabel, svcs, amt: apAmt, sum: sum(apAmt), n: svcs.reduce((t, s) => t + s.lines.length, 0) });
+    add(total, apAmt);
+  }
+  return { ok: true, why: '', fy: C.fy, start: o.start, end: o.end, cols: C.cols, aps, total: { amt: total, sum: sum(total) }, n, out };
+};
