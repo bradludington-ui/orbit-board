@@ -150,5 +150,30 @@ try {
   await click(doc.querySelector('#uiNav [data-v="ufr"]')); await click(doc.querySelector('#uiNav [data-v="cr"]'));
   C.eq('leaving the page and coming back keeps the dates', J([main().querySelector('input[data-f=start]').value, main().querySelector('input[data-f=end]').value]), J(['2027-06-01', '2027-06-30']));
   C.chk('no error on the page', !A.errors.filter(e => !/^Not implemented/.test(String(e))).length, J(A.errors));
+  // MANY PLAN EVENTS (Brad, 4 Dec 2026: "I have a ton of plan events in some records. Let's clean that up"): over three, they
+  // are counted and their award dates listed with how many fall on each, never named one by one
+  const ev = (n, d) => ({ pe: 'Event ' + n, date: d });
+  C.eq('three plan events are named, each with its date', S.crEventsText({ events: [ev(1, '2026-12-15'), ev(2, '2026-12-15'), ev(3, '2027-02-12')] }),
+    'Event 1 (15 Dec 2026); Event 2 (15 Dec 2026); Event 3 (12 Feb 2027)');
+  C.eq('six are counted, with their dates and how many on each', S.crEventsText({ events: [ev(1, '2026-12-15'), ev(2, '2026-12-15'), ev(3, '2026-12-15'), ev(4, '2026-12-15'), ev(5, '2027-02-12'), ev(6, '2027-04-09')] }),
+    '6 plan events: 15 Dec 2026 (4); 12 Feb 2027 (1); 9 Apr 2027 (1)');
+  C.eq('past four dates, how many more', S.crEventsText({ events: ['2026-12-15', '2027-01-04', '2027-01-20', '2027-02-02', '2027-03-03', '2027-04-01'].map((d, i) => ev(i, d)) }),
+    '6 plan events: 15 Dec 2026 (1); 4 Jan 2027 (1); 20 Jan 2027 (1); 2 Feb 2027 (1); +2 more dates');
+  {
+    const T = loadTool({ html: pageHtml({}) }), W2 = T.window, S2 = T.SP;
+    for (let i = 0; i < 200 && !W2.document.getElementById('uiMain'); i++) await settle(5);
+    const many = [1, 2, 3, 4, 5].map(n => row(2027, 'K8', 'Tern Sustainment', B.disc, 'Task ' + n, n < 5 ? '2026-12-15' : '2027-02-12', 100, F, AV));
+    S2.applyImport(await S2.parseFiles([{ name: 'om.csv', data: csv(many) }], { now: NOW }));
+    S2.setSettings({ asOf: '2026-11' }); await settle(60);
+    const V2 = S2.crView(W2.eval('ui_model()'), { start: '2026-12-12', end: '2027-04-30' });
+    const want = '5 plan events: 15 Dec 2026 (4); 12 Feb 2027 (1)';
+    W2.eval("ui.cr.start = '2026-12-12'; ui.cr.end = '2027-04-30'; ui.cr.tab = 'om';");
+    W2.document.querySelector('#uiNav [data-v="cr"]').dispatchEvent(new W2.MouseEvent('click', { bubbles: true })); await settle();
+    C.eq('a requirement with five plan events: the page counts them, with their dates', W2.document.querySelector('#uiCrT .crev').textContent, want);
+    const wb2 = await S2.readXlsx((await S2.crBytes(V2, {})).buffer);
+    const rowsOfWb = i => wb2.sheets[i].rows.map(r => (r || []).map(v => (v === undefined || v === null ? '' : v)));
+    C.chk('… and so does the workbook, on the Summary and on the O&M sheet', rowsOfWb(0).some(r => r[0] === '1. Tern Sustainment (K8)' && r.includes(want))
+      && rowsOfWb(1).some(r => r[0] === 'Tern Sustainment (K8)' && r[2] === want));
+  }
 } catch (e) { C.chk('the test ran to its end', false, e && e.stack); }
 C.done();

@@ -1386,7 +1386,7 @@ SP.crSpec = function crSpec(V, meta) {
   const hr = ex_push(S, hc, { ht: 20 });
   mrg(hr, 1, mid); if (split) mrg(hr, mid + 1, lastLab);
   top.forEach(({ A, x, l }, k) => {
-    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; ');
+    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = SP.crEventsText(l);
     const cells = [{ v: (k + 1) + '. ' + l.title + (l.ccar ? ' (' + l.ccar + ')' : ''), s: EXC.line[z].s }];
     for (let i = 1; i <= lastLab; i++) cells.push(i === 1 ? { v: split ? who : who + '\n' + ev, s: EXC.small[z] } : split && i === mid + 1 ? { v: ev, s: EXC.small[z] } : { s: EXC.small[z] });
     cells.push(ex_mc(l.sum, EXC.line[z].m));
@@ -1407,7 +1407,7 @@ SP.crSpec = function crSpec(V, meta) {
     for (const x of A.svcs) {
       ex_span(K, x.label + '  —  ' + x.lines.length + (x.lines.length === 1 ? ' requirement' : ' requirements') + ', $' + SP.fmtM(x.sum) + 'M', EXC.bar, 0, K.W - 1, { ht: 18 });
       x.lines.forEach((l, k) => {
-        const z = k % 2, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; '), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
+        const z = k % 2, ev = SP.crEventsText(l), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
         ex_crRow(K, [{ v: t, s: EXC.line[z].s }, { v: l.pmo, s: EXC.small[z] }, { v: ev, s: EXC.small[z] }], EXC.line[z], l.amt, l.sum,
           { ht: ex_ht(Math.max(ex_lines(ev, 28, 9), ex_lines(t, 38, 10), ex_lines(l.pmo, 18, 9)), 10) });
       });

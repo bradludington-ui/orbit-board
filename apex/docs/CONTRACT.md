@@ -2984,6 +2984,9 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
   CR's FY, lane Discretionary, status not Actual Execution, dated in the CR, each in the column its Date falls in. Grouped by
   appropriation (SP.APS order), service (SP.SERVICES order, then No service), and requirement (PMO, Title and CCaR, as §20.1),
   largest first; each line names its plan events and award dates and marks Not Allocated, Unprogrammed and other Alloc texts.
+  Its plan events in words are `SP.crEventsText`, on the page and in the workbook alike (Brad, 4 Dec 2026: "I have a ton of plan
+  events in some records. Let's clean that up"): up to three are named with their award dates; more are counted, with their award
+  dates and how many fall on each, the first four dates and then how many more ('48 plan events: 15 Dec 2026 (46); 12 Feb 2027 (2)').
   What is not counted is added up by reason (`out`): dated before the start, no date, dated after the end, an earlier FY dated in
   the CR, Mandatory dated in the CR, already obligated in the CR.
 - **The page** (Browse › CR Cash Needs, under Unfunded: 'Continuing Resolution' wraps in the menu of a 1366 px window, review UX-1): the two dates (remembered in this browser as `sfcbsp.cr`, never

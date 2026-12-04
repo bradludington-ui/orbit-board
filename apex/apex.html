@@ -5288,6 +5288,15 @@ SP.crCols = function crCols(start, end) {
   return { ok: true, why: '', fy, cols, dim: cr_dim };
 };
 const CR_TAG = { unprog: 'Unprogrammed', na: 'Not Allocated' };
+const CR_EV_NAMES = 3, CR_EV_DATES = 4;
+SP.crEventsText = function crEventsText(l) {
+  const ev = (l && l.events) || [], day = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; };
+  if (ev.length <= CR_EV_NAMES) return ev.map(e => e.pe + ' (' + day(e.date) + ')').join('; ');
+  const by = new Map();
+  for (const e of ev) by.set(e.date, (by.get(e.date) || 0) + 1);
+  const dates = [...by.keys()].sort(), shown = dates.slice(0, CR_EV_DATES).map(d => day(d) + ' (' + by.get(d) + ')');
+  return ev.length + ' plan events: ' + shown.join('; ') + (dates.length > CR_EV_DATES ? '; +' + (dates.length - CR_EV_DATES) + ' more dates' : '');
+};
 SP.crView = function crView(M, opt) {
   const o = opt || {}, C = SP.crCols(o.start, o.end);
   const out = { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
@@ -7282,7 +7291,7 @@ SP.crSpec = function crSpec(V, meta) {
   const hr = ex_push(S, hc, { ht: 20 });
   mrg(hr, 1, mid); if (split) mrg(hr, mid + 1, lastLab);
   top.forEach(({ A, x, l }, k) => {
-    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; ');
+    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = SP.crEventsText(l);
     const cells = [{ v: (k + 1) + '. ' + l.title + (l.ccar ? ' (' + l.ccar + ')' : ''), s: EXC.line[z].s }];
     for (let i = 1; i <= lastLab; i++) cells.push(i === 1 ? { v: split ? who : who + '\n' + ev, s: EXC.small[z] } : split && i === mid + 1 ? { v: ev, s: EXC.small[z] } : { s: EXC.small[z] });
     cells.push(ex_mc(l.sum, EXC.line[z].m));
@@ -7302,7 +7311,7 @@ SP.crSpec = function crSpec(V, meta) {
     for (const x of A.svcs) {
       ex_span(K, x.label + '  —  ' + x.lines.length + (x.lines.length === 1 ? ' requirement' : ' requirements') + ', $' + SP.fmtM(x.sum) + 'M', EXC.bar, 0, K.W - 1, { ht: 18 });
       x.lines.forEach((l, k) => {
-        const z = k % 2, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; '), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
+        const z = k % 2, ev = SP.crEventsText(l), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
         ex_crRow(K, [{ v: t, s: EXC.line[z].s }, { v: l.pmo, s: EXC.small[z] }, { v: ev, s: EXC.small[z] }], EXC.line[z], l.amt, l.sum,
           { ht: ex_ht(Math.max(ex_lines(ev, 28, 9), ex_lines(t, 38, 10), ex_lines(l.pmo, 18, 9)), 10) });
       });
@@ -10752,10 +10761,7 @@ function ui_crDates() {
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) {   } }
 function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
 function ui_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
-function ui_crEvents(l) {
-  const w = l.events.map(e => e.pe + ' (' + ui_crDay(e.date) + ')');
-  return w.slice(0, 3).join('; ') + (w.length > 3 ? '; +' + (w.length - 3) + ' more' : '');
-}
+function ui_crEvents(l) { return SP.crEventsText(l); }
 function ui_crOutWords(V) {
   const o = V.out, out = [], f = c => '$' + SP.fmtM(c) + 'M';
   if (o.before) out.push(f(o.before) + ' dated before the CR starts and still not obligated (late)');

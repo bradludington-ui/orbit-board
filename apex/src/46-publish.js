@@ -1471,6 +1471,20 @@ SP.crCols = function crCols(start, end) {
   return { ok: true, why: '', fy, cols, dim: cr_dim };
 };
 const CR_TAG = { unprog: 'Unprogrammed', na: 'Not Allocated' };
+// §75 a requirement's plan events in words, for the page and the workbook alike (Brad, 4 Dec 2026, of a record with dozens:
+// "I have a ton of plan events in some records. Let's clean that up"). Up to CR_EV_NAMES are named, each with its award date;
+// more are counted, and their award dates listed with how many fall on each (the first CR_EV_DATES dates, then how many more):
+//   'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)'
+//   '48 plan events: 15 Dec 2026 (46); 12 Feb 2027 (2)'
+const CR_EV_NAMES = 3, CR_EV_DATES = 4;
+SP.crEventsText = function crEventsText(l) {
+  const ev = (l && l.events) || [], day = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; };
+  if (ev.length <= CR_EV_NAMES) return ev.map(e => e.pe + ' (' + day(e.date) + ')').join('; ');
+  const by = new Map();
+  for (const e of ev) by.set(e.date, (by.get(e.date) || 0) + 1);
+  const dates = [...by.keys()].sort(), shown = dates.slice(0, CR_EV_DATES).map(d => day(d) + ' (' + by.get(d) + ')');
+  return ev.length + ' plan events: ' + shown.join('; ') + (dates.length > CR_EV_DATES ? '; +' + (dates.length - CR_EV_DATES) + ' more dates' : '');
+};
 SP.crView = function crView(M, opt) {
   const o = opt || {}, C = SP.crCols(o.start, o.end);
   const out = { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
