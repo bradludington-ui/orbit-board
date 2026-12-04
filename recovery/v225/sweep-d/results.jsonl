@@ -35,3 +35,13 @@
 {"id":"v215-w4-apfold-lax","status":"caught","by":"other","ms":130660,"tried":1}
 {"id":"v215-w4-apfold-wait-ignored","status":"caught","by":"other","ms":93104,"tried":1}
 {"id":"v215-w4-locks-unread-counted","status":"caught","by":"other","ms":86872,"tried":1}
+{"id":"v215-w3-menugrp-direct","status":"caught","by":"import[210,211,212,213,214,215]","ms":2606170,"tried":3}
+{"id":"v215-w3-version-numbers","status":"caught","by":"import[210,211,212,213,214,215]","ms":2798973,"tried":12}
+{"id":"v215-w3-rec-blocked-own-copy","status":"caught","by":"import[199,200,201,202,203,204]","ms":4463088,"tried":39}
+{"id":"v215-w4-house-subtitle-flush","status":"caught","by":"other","ms":3879145,"tried":2}
+{"id":"v215-w4-clin-ask-text","status":"caught","by":"board","ms":3037175,"tried":2}
+{"id":"v215-w4-clinask-edited-missed","status":"caught","by":"board","ms":1496961,"tried":1}
+{"id":"v215-w4-clinask-list-counted","status":"caught","by":"board","ms":1748635,"tried":2}
+{"id":"v215-w4-jrnl-twice-said-gone","status":"caught","by":"board","ms":1856390,"tried":2}
+{"id":"v215-w4-drill-cols-narrow","status":"caught","by":"other","ms":91232,"tried":1}
+{"id":"v215-w4-fydp-panel-allocated","status":"caught","by":"other","ms":105387,"tried":1}
