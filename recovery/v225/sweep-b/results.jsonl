@@ -161,3 +161,17 @@
 {"id":"v212-w3-bm-take-offered","status":"caught","by":"board","ms":1190079,"tried":1}
 {"id":"v212-w3-upl-fs-missing","status":"caught","by":"board","ms":1186534,"tried":4}
 {"id":"v212-w3-upl-fydp-missing","status":"caught","by":"board","ms":1231430,"tried":6}
+{"id":"v212-rv3-bad-read-anyway","status":"caught","by":"board","ms":1042772,"tried":1}
+{"id":"v212-rv3-lines-not-a-list","status":"caught","by":"board","ms":1883074,"tried":25}
+{"id":"v212-rv3-cell-text-zero","status":"caught","by":"board","ms":1182003,"tried":9}
+{"id":"v212-rv3-figs-text-unnamed","status":"caught","by":"board","ms":938614,"tried":4}
+{"id":"v212-rv3-door-pos-unchecked","status":"caught","by":"board","ms":2559725,"tried":26}
+{"id":"v212-rv3-ba-fractions-rounded","status":"caught","by":"board","ms":966037,"tried":3}
+{"id":"v212-rv3-new-year-not-live","status":"caught","by":"board","ms":1016469,"tried":2}
+{"id":"v212-rv3-door-line-null","status":"caught","by":"board","ms":3258079,"tried":25}
+{"id":"v212-rv3-lock-drops-tag","status":"caught","by":"board","ms":889235,"tried":3}
+{"id":"v212-rv3-lock-says-unchanged","status":"caught","by":"board","ms":1036093,"tried":9}
+{"id":"v212-rv3-moves-screen-year","status":"caught","by":"board","ms":574555,"tried":1}
+{"id":"v212-rv3-held-unclamped","status":"caught","by":"board","ms":4169205,"tried":46}
+{"id":"v212-rv3-att-names-tag","status":"caught","by":"board","ms":4109259,"tried":44}
+{"id":"v212-rv3-view-null-pos-old","status":"caught","by":"board","ms":3697862,"tried":39}
