@@ -956,25 +956,28 @@ SP.readDescriptions = function readDescriptions(wb) {
 //          left out here as on every other view
 //   pulls  the pulls the model was built from, to say whether any of them has an SRRB column at all
 //   view   this browser's switches: a service switched off has no column
-//   F      { pmo, ap, fy, q }   each null/'' for all
+//   F      { pmo, ap, fy, q, ob }   each null/'' for all; ob 'unob': Unobligated only (§76: the rows marked Yes and not marked
+//          Actual Execution, as every Unobligated list counts them; a plan event all obligated leaves the list)
 //   -> { has (a pull has the column), all (lines before the pickers), n, svc: [{i, label}], picks: {pmos, aps, fys},
 //        groups: [{ap, apLabel, fy, lines}], lines: [{id, ap, fy, title, ccars: [text], pmos: [{key, label}], months: [ym],
-//        nodate, amt: [cents by service column], sum, other (cents of the plan event's rows not marked Yes), rows}],
+//        nodate, amt: [cents by service column], sum, other (cents of the plan event's rows not marked Yes), obl (cents of its
+//        rows marked Yes and obligated, left out under Unobligated only; 0 otherwise), rows}], unob (Unobligated only is on),
 //        total: {amt, sum}, byPmo: [{key, label, sum, color}], bySvc: [{label, sum}] }
 // A line is one plan event title within an appropriation and fiscal year, over every CCaR record and PMO it is on: its
 // rows marked Yes, added up by service. Rows of the same plan event not marked Yes are not in its amounts.
 SP.srrbView = function srrbView(M, pulls, view, F) {
-  const f = F || {};
+  const f = F || {}, unob = f.ob === 'unob';
   const has = Object.keys(pulls && typeof pulls === 'object' ? pulls : {}).some(k => pulls[k] && Array.isArray(pulls[k].headers) && pulls[k].headers.some(h => SP.normKey(h) === 'srrb'));
   const pmoAt = new Map(), pmoLabel = new Map();
   (M.pmos || []).forEach((p, i) => { pmoAt.set(p.key, i); pmoLabel.set(p.key, p.label); });
   const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
   const all = [];
   for (const b of M.blocks || []) {
-    const by = new Map(), other = new Map();
+    const by = new Map(), other = new Map(), obl = new Map();
     for (const r of b.rows || []) {
       const d = r.d, k = d.k.pe;
       if (!SP.srrbYes(d.srrb)) { other.set(k, (other.get(k) || 0) + r.cents); continue; }
+      if (unob && d.status === 'exec') { obl.set(k, (obl.get(k) || 0) + r.cents); continue; }
       let q = by.get(k);
       if (!q) by.set(k, (q = { sp: new Map(), ccars: new Map(), pmos: new Map(), months: new Set(), nodate: false, cents: pb_zeros(), byPmo: new Map(), rows: 0 }));
       pb_tally(q.sp, String(d.pe === null || d.pe === undefined ? '' : d.pe).trim());
@@ -988,7 +991,7 @@ SP.srrbView = function srrbView(M, pulls, view, F) {
     for (const [k, q] of by) {
       const pmos = [...q.pmos].map(([key, label]) => ({ key, label })).sort((x, y) => (pmoAt.has(x.key) ? pmoAt.get(x.key) : 1e9) - (pmoAt.has(y.key) ? pmoAt.get(y.key) : 1e9) || pb_cmp(x.label, y.label));
       all.push({ id: b.ap + '|' + b.fy + '|' + k, ap: b.ap, apLabel: b.apLabel, fy: b.fy, key: k, title: pb_major(q.sp, '(no plan event title)'), ccars: [...q.ccars.values()], pmos,
-        months: [...q.months].sort(), nodate: q.nodate, cents: q.cents, byPmo: q.byPmo, other: other.get(k) || 0, rows: q.rows });
+        months: [...q.months].sort(), nodate: q.nodate, cents: q.cents, byPmo: q.byPmo, other: other.get(k) || 0, obl: obl.get(k) || 0, rows: q.rows });
     }
   }
   // the service columns: the six, in their order, and "No service" only when a marked row has none
@@ -1013,7 +1016,7 @@ SP.srrbView = function srrbView(M, pulls, view, F) {
   // a plan event on two PMOs is in each one's bar by that PMO's own rows; the list names both on its one line
   const byPmo = picks.pmos.map(([key, label]) => ({ key, label, sum: lines.reduce((n, l) => n + (l.byPmo.get(key) || 0), 0), color: SP.publishColor(key, false) })).filter(x => x.sum !== 0)
     .sort((a, b) => b.sum - a.sum || pb_cmp(a.label, b.label));
-  return { has, all: all.length, n: lines.length, svc: svcIdx.map(i => ({ i, label: PB_UFR_SVC[i] })), picks, groups, lines,
+  return { has, unob, all: all.length, n: lines.length, svc: svcIdx.map(i => ({ i, label: PB_UFR_SVC[i] })), picks, groups, lines,
     total: { amt: svcIdx.map((_, k) => lines.reduce((n, l) => n + l.amt[k], 0)), sum: sumOf(lines) },
     byPmo, bySvc: svcIdx.map((i, k) => ({ label: PB_UFR_SVC[i], sum: lines.reduce((n, l) => n + l.amt[k], 0) })) };
 };

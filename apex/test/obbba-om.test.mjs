@@ -631,7 +631,7 @@ try {
       if (v === 'changes') {
         for (const T of [A, Bp]) for (const b of [...T.main().querySelectorAll('button[data-act=diff]:not([disabled])')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
       }
-      same('the ' + v + ' view', T => T.main().innerHTML);
+      same('the ' + v + ' view', T => { const m = T.main().cloneNode(true); for (const x of m.querySelectorAll('#uiHold, #uiHoldC')) x.remove(); return m.innerHTML; }   /* §77 the held pulls' bar is newer than the build compared with: set aside */);
     }
     await A.view('pmos'); await Bp.view('pmos');
     const n = A.main().querySelector('select[data-act=pmo]').options.length;

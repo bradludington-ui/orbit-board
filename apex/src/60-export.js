@@ -1264,13 +1264,15 @@ SP.listOfUfr = function listOfUfr(V) {
 SP.listOfSrrb = function listOfSrrb(V) {
   const cols = [{ h: 'Requirement (Plan Event Title)', w: 40, t: 's' }, { h: 'CCaR records', w: 16, t: 's' }, { h: 'PMO', w: 24, t: 's' }, { h: 'Award date', w: 18, t: 's' }]
     .concat(V.svc.map(x => ({ h: x.label + ' ($M)', w: 11, t: 'm' })))
-    .concat([{ h: 'Total ($M)', w: 12, t: 'm' }, { h: 'SRRB', w: 7, t: 's' }, { h: 'Not counted: rows not marked Yes ($M)', w: 16, t: 'm' }]);
+    .concat([{ h: 'Total ($M)', w: 12, t: 'm' }, { h: 'SRRB', w: 7, t: 's' }, { h: 'Not counted: rows not marked Yes ($M)', w: 16, t: 'm' }])
+    // §76 Unobligated only: what each line has obligated, left out of its figures, in a column of its own
+    .concat(V.unob ? [{ h: 'Not counted: obligated ($M)', w: 14, t: 'm' }] : []);
   const rows = [];
   for (const g of V.groups) {
     rows.push({ k: 'group', c: [g.apLabel + ' FY' + g.fy] });
-    for (const l of g.lines) rows.push({ k: 'line', c: [l.title, l.ccars.join(', '), l.pmos.map(p => p.label).join(', '), SP.srrbMonthsText(l)].concat(l.amt, [l.sum, 'Yes', l.other || '']) });
+    for (const l of g.lines) rows.push({ k: 'line', c: [l.title, l.ccars.join(', '), l.pmos.map(p => p.label).join(', '), SP.srrbMonthsText(l)].concat(l.amt, [l.sum, 'Yes', l.other || ''], V.unob ? [l.obl || ''] : []) });
   }
-  rows.push({ k: 'total', c: ['Total', '', '', ''].concat(V.total.amt, [V.total.sum, '', '']) });
+  rows.push({ k: 'total', c: ['Total', '', '', ''].concat(V.total.amt, [V.total.sum, '', ''], V.unob ? [''] : []) });
   return { cols, rows };
 };
 
@@ -1385,7 +1387,10 @@ SP.crSpec = function crSpec(V, meta) {
       ex_span(K, x.label + '  —  ' + x.lines.length + (x.lines.length === 1 ? ' requirement' : ' requirements'), EXC.bar, 0, K.W - 1, { ht: 18 });
       let first = 0, last = 0;
       x.lines.forEach((l, k) => {
-        const z = k % 2, ev = SP.crEventsText(l), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
+        // the workbook names no Not Allocated (Brad, 4 Dec 2026: "we don't need to list Not Allocated after each requirement");
+        // a mark that says something out of the ordinary (Unprogrammed, an Alloc nobody expects) stays
+        const tg = l.tags.filter(x => x !== CR_TAG.na);
+        const z = k % 2, ev = SP.crEventsText(l), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (tg.length ? ' [' + tg.join(', ') + ']' : '');
         // the periods are the figures; the total adds them up
         const r = K.sh.rows.length + 1;
         ex_push(K, [{ v: t, s: EXC.line[z].s }, { v: l.pmo, s: EXC.small[z] }, { v: ev, s: EXC.small[z] }].concat(l.amt.map(c => ex_mc(c, EXC.line[z].m)), [ex_fm('SUM(' + L(0) + r + ':' + L(P - 1) + r + ')', l.sum, EXC.line[z].m)]),
@@ -1435,10 +1440,23 @@ SP.crSpec = function crSpec(V, meta) {
   const tr = ex_crLive(S, [{ v: 'Total CR cash need, every appropriation', s: EXC.total.s }], EXC.total, V.total.amt, V.total.sum, i => 'SUM(' + apRows.map(r => sw(i) + r).join(',') + ')', { ht: 20 });
   ex_crCumLive(S, [{ v: 'Cumulative cash need', s: EXC.cum.s }], EXC.cum, V.total.amt, V.total.sum, tr, 1);
   Object.assign(kTot, ex_fm(sw(P) + tr, V.total.sum, EXC.kpiVal));
-  // the largest requirements, to speak to
-  const all = [];
-  for (const A of V.aps) for (const x of A.svcs) for (const l of x.lines) all.push({ A, x, l });
-  all.sort((a, b) => b.l.sum - a.l.sum || (a.l.title < b.l.title ? -1 : a.l.title > b.l.title ? 1 : 0));
+  // the largest requirements, to speak to: ONE A RECORD, every service of it added together (Brad, 4 Dec 2026: "consolidate all
+  // services by record ... if I have a record that has multiple US Services, let's roll those together. Right now it is just
+  // pulling the largest US Service amount"). A record is its appropriation, CCaR number and title; its PMOs, services and plan
+  // events are named together, and its total is the sum of its service lines' totals on its sheet.
+  const recs = new Map();
+  for (const A of V.aps) for (const x of A.svcs) for (const l of x.lines) {
+    const k = A.ap + '\u0000' + SP.normKey(l.ccar) + '\u0000' + SP.normKey(l.title);
+    let r = recs.get(k);
+    if (!r) recs.set(k, (r = { A, title: l.title, ccar: l.ccar, sum: 0, svcs: [], pmos: [], events: new Map(), parts: [] }));
+    r.sum += l.sum;
+    if (!r.svcs.includes(x.label)) r.svcs.push(x.label);
+    if (!r.pmos.includes(l.pmo)) r.pmos.push(l.pmo);
+    for (const e of l.events) { const ek = e.pe + '\u0000' + e.date; if (!r.events.has(ek)) r.events.set(ek, e); }
+    r.parts.push(at.get(l));
+  }
+  const all = [...recs.values()].map(r => Object.assign(r, { events: [...r.events.values()].sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.pe < y.pe ? -1 : x.pe > y.pe ? 1 : 0)) }));
+  all.sort((a, b) => b.sum - a.sum || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
   const top = all.slice(0, 10);
   ex_push(S, [], { ht: 10 });
   ex_span(S, (all.length > top.length ? 'The ' + top.length + ' largest requirements' : 'The requirements') + ' in the CR ($M)', EXC.sect, 0, S.W - 1, { ht: 22 });
@@ -1451,12 +1469,12 @@ SP.crSpec = function crSpec(V, meta) {
   hc.push({ v: 'Total', s: EXC.head });
   const hr = ex_push(S, hc, { ht: 20 });
   mrg(hr, 1, mid); if (split) mrg(hr, mid + 1, lastLab);
-  top.forEach(({ A, x, l }, k) => {
-    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = SP.crEventsText(l), w = at.get(l);
+  top.forEach((l, k) => {
+    const z = k % 2, who = l.A.apLabel + ' · ' + l.svcs.join(', ') + ' · ' + l.pmos.join(', '), ev = SP.crEventsText(l);
     const cells = [{ v: (k + 1) + '. ' + l.title + (l.ccar ? ' (' + l.ccar + ')' : ''), s: EXC.line[z].s }];
     for (let i = 1; i <= lastLab; i++) cells.push(i === 1 ? { v: split ? who : who + '\n' + ev, s: EXC.small[z] } : split && i === mid + 1 ? { v: ev, s: EXC.small[z] } : { s: EXC.small[z] });
-    // its total is the requirement's own total on its appropriation's sheet
-    cells.push(ex_fm(ex_ref(w.sheet, w.col, w.row), l.sum, EXC.line[z].m));
+    // its total is the record's totals on its appropriation's sheet, a service line each, added up
+    cells.push(ex_fm(l.parts.map(w => ex_ref(w.sheet, w.col, w.row)).join('+'), l.sum, EXC.line[z].m));
     const r = ex_push(S, cells, { ht: ex_ht(Math.max((split ? ex_lines(ev, ex_widthOf(S, mid + 1, lastLab), 9) : ex_lines(who + '\n' + ev, ex_widthOf(S, 1, lastLab), 9)), ex_lines(who, ex_widthOf(S, 1, mid), 9), ex_lines(cells[0].v, 36, 10)), 10) });
     mrg(r, 1, mid); if (split) mrg(r, mid + 1, lastLab);
   });

@@ -34,7 +34,7 @@ const OM = [row(2027, 'C1', 'Tessa A', B.usaf, 'Depot Work', '2026-12-01', '1000
   row(2027, 'C3', 'Tessa C', B.usaf, 'Field Reps', '', '500000', NA, PP, 'Y'), row(2027, 'C4', 'Tessa D', B.usaf, 'Not Needed', '2026-11-01', '900000', NA, AV, 'No'),
   row(2027, 'C5', 'Tessa E', B.usaf, 'Blank One', '2026-11-01', '800000', NA, AV, ''), row(2028, 'C1', 'Tessa A', B.usaf, 'Depot Work', '2027-12-01', '600000', NA, AV, 'Yes')];
 const SPR = [row(2027, 'C6', 'Tessa F', B.sp, 'Spares Kit', '2027-03-01', '700000', NA, PP, 'Yes')];
-const MODS = ['util', 'xlsx-read', 'import', 'engine', 'publish', 'pdf', 'xlsx-write', 'store'];
+const MODS = ['util', 'xlsx-read', 'import', 'engine', 'publish', 'pdf', 'xlsx-write', 'export', 'store'];
 const errs = t => t.errors.filter(e => !/^Not implemented: (Window's scrollTo\(\) method|HTMLInputElement\.prototype\.click|HTMLCanvasElement)/.test(String(e)));
 const NOW = '2026-11-09T12:00:00.000Z';
 
@@ -68,6 +68,29 @@ try {
   C.eq('PMO Propulsion: every line that PMO is on, the shared one too', J(titles({ pmo: 'propulsion (pp)' })), J(['O&M FY2027 Depot Work', 'O&M FY2027 Field Reps', 'Initial Spares FY2027 Spares Kit']));
   C.eq('appropriation, fiscal year, and the Find box by plan event or CCaR number', J([titles({ ap: 'sp' }), titles({ fy: '2028' }), titles({ q: 'c2' }), titles({ q: 'FIELD' }), titles({ q: 'zzz' })]),
     J([['Initial Spares FY2027 Spares Kit'], ['O&M FY2028 Depot Work'], ['O&M FY2027 Depot Work'], ['O&M FY2027 Field Reps'], []]));
+  // §76 UNOBLIGATED ONLY (Brad, 4 Dec 2026: "give me and the published version the ability to show only Unobligated (not
+  // allocated) requirements and the ability to show all"): the rows marked Yes and not Actual Execution. Row 2 (ANG, $250,000.50)
+  // is Actual Execution: Depot Work FY2027 keeps USAF and STOVL, and says what it left out.
+  const U = view({ ob: 'unob' });
+  C.eq('Unobligated only: row 2’s obligated ANG money leaves Depot Work FY2027 and is named; every other line is as it was', J(U.lines.map(l => brief(l).concat([l.obl]))), J([
+    ['O&M FY2027', 'Depot Work', ['C1', 'C2'], [AV, PP], ['2026-12', '2027-01'], false, [100000000, 0, 0, 30000000, 0, 0], 130000000, 40000000, 25000050],
+    ['O&M FY2027', 'Field Reps', ['C3'], [PP], [], true, [50000000, 0, 0, 0, 0, 0], 50000000, 0, 0],
+    ['O&M FY2028', 'Depot Work', ['C1'], [AV], ['2027-12'], false, [60000000, 0, 0, 0, 0, 0], 60000000, 0, 0],
+    ['Initial Spares FY2027', 'Spares Kit', ['C6'], [PP], ['2027-03'], false, [70000000, 0, 0, 0, 0, 0], 70000000, 0, 0]]));
+  C.eq('Unobligated only: the total, the PMO bars and the flag', J([U.unob, U.total.sum, U.byPmo.map(x => [x.label, x.sum]), V.unob, V.lines[0].obl]), J([true, 310000000, [[AV, 160000000], [PP, 150000000]], false, 0]));
+  const LU = SP.listOfSrrb(U);
+  C.eq('the list download under Unobligated only: a column for what is obligated and left out', J([LU.cols[LU.cols.length - 1].h, LU.rows.find(r => r.k === 'line').c.slice(-4), LU.rows[LU.rows.length - 1].c.length === LU.cols.length]),
+    J(['Not counted: obligated ($M)', [130000000, 'Yes', 40000000, 25000050], true]));
+  C.eq('the list download with every line has no such column', SP.listOfSrrb(V).cols.some(c => /obligated/.test(c.h)), false);
+  // a plan event whose every marked row is obligated leaves the list under Unobligated only, and is on it with every line
+  const tx = loadTool({ modules: MODS });
+  tx.SP.storeInit();
+  tx.SP.applyImport(await tx.SP.parseFiles([{ name: 'om.csv', data: csv(NEW, OM.map((r, i) => (i === 4 ? Object.assign({}, r, { Alloc: EX }) : r))) }], { now: NOW }));
+  tx.SP.setSettings({ asOf: '2026-10' });
+  const Mx = tx.SP.buildModel(tx.SP.state.pulls.current, tx.SP.state.settings, tx.SP.defaultView(), null), sv = F => tx.SP.srrbView(Mx, tx.SP.state.pulls.current, tx.SP.defaultView(), F);
+  C.eq('Field Reps, all obligated: listed with every line, gone under Unobligated only', J([sv({}).lines.map(l => l.title), sv({ ob: 'unob' }).lines.map(l => l.title), sv({ ob: 'unob' }).all]),
+    J([['Depot Work', 'Field Reps', 'Depot Work'], ['Depot Work', 'Depot Work'], 2]));
+  tx.close();
   // a service switched off: its rows are not in the model, and it has no column
   const off = SP.defaultView(); off.svc.USAF = false;
   const Voff = view({}, model(off), off);
@@ -95,8 +118,11 @@ try {
   S.setSettings({ asOf: '2026-10' });
   await settle(60);
   const nav = () => doc.querySelector('#uiNav [data-act=view][data-v="srrb"]');
-  C.chk('one item in the menu, SRRB, under Briefing, between Slide blocks and Publish PDFs', !!nav() && nav().textContent === 'SRRB' && nav().closest('.navg').getAttribute('aria-label') === 'Briefing'
-    && nav().previousElementSibling.textContent === 'Slide Blocks' && nav().nextElementSibling.textContent === 'Spend Plan PDFs');
+  // §76 (Brad, 4 Dec 2026): "create a section called Tools under Browse and before Briefing. Let's put Unfundeds, CR Cash Needs, and SRRB in this section"
+  const groups = [...doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', [...g.querySelectorAll('button')].map(b => b.textContent)]);
+  C.eq('the menu: Tools between Browse and Briefing, holding Unfunded, CR Cash Needs and SRRB', J(groups.filter(g => ['Browse', 'Tools', 'Briefing'].includes(g[0]))),
+    J([['Browse', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB']], ['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']]]));
+  C.chk('one item in the menu, SRRB, last under Tools', !!nav() && nav().textContent === 'SRRB' && nav().closest('.navg').getAttribute('aria-label') === 'Tools' && !nav().nextElementSibling);
   await click(nav());
   C.chk('with a pull that has no SRRB column the page says so', /The CCaR pull loaded has no column headed SRRB/.test(main().querySelector('#uiSrrbEmpty').textContent) && !main().querySelector('#uiSrrbT'));
   S.applyImport(await S.parseFiles([{ name: 'om.csv', data: csv(NEW, OM.map(r => Object.assign({}, r, { SRRB: r.SRRB === 'No' ? 'No' : '' }))) }], { now: '2026-11-10T12:00:00.000Z' }));
@@ -125,6 +151,22 @@ try {
   C.eq('PMO Propulsion picked: three lines, the count and the total follow', J([rows().map(r => r[0].split(' | ')[0]), main().querySelector('#uiSrrbN').textContent, [...main().querySelectorAll('#uiSrrbT tr.band td.n')].pop().textContent]),
     J([['Depot Work', 'Field Reps', 'Spares Kit'], '3 of 4 requirements', '2.75']));
   await click(main().querySelector('[data-act=srrbclear]'));
+  // §76 Show: All lines / Unobligated only
+  const shows = () => [...main().querySelectorAll('button[data-act=srrbob]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : ''));
+  C.eq('Show offers every line, pressed, and Unobligated only', J(shows()), J(['All lines *', 'Unobligated only']));
+  await click(main().querySelector('button[data-act=srrbob][data-v=unob]'));
+  C.eq('Unobligated only: Depot Work FY2027 loses its obligated ANG money and says so, and the total follows', J([shows(), rows()[0], [...main().querySelectorAll('#uiSrrbT tr.band td.n')].map(x => x.textContent), tile('sum')]),
+    J([['All lines', 'Unobligated only *'], ['Depot Work | C1, C2 | 0.40 ($M) of this plan event is on rows not marked Yes, and is not counted | 0.25 ($M) of it is obligated, and is not counted', AV + ' + ' + PP, 'Dec-2026, Jan-2027', '1.00', '-', '-', '0.30', '-', '-', '1.30', 'Yes'],
+      ['2.80', '-', '-', '0.30', '-', '-', '3.10'], ['3.10', '4 requirements, 3 appropriations and years']]));
+  C.chk('the page and its tile say Unobligated only', /SRRB column, unobligated only ·/.test(main().querySelector('.ovsub').textContent) && /^Unobligated, requiring an SRRB form/.test(main().querySelector('.tile[data-tile=sum] .tl').textContent)
+    && !main().querySelector('[data-act=srrbclear]').disabled, main().querySelector('.ovsub').textContent);
+  const lpUnob = Wd => Wd.eval('ui_listPicks')('srrb', Wd.eval('ui_model()'));
+  C.chk('the list download says Show: Unobligated only', /Show: Unobligated only/.test(lpUnob(W)), lpUnob(W));
+  await click(main().querySelector('button[data-act=srrbob][data-v=""]'));
+  C.eq('All lines puts every line back', J([shows(), [...main().querySelectorAll('#uiSrrbT tr.band td.n')].pop().textContent]), J([['All lines *', 'Unobligated only'], '3.35']));
+  await click(main().querySelector('button[data-act=srrbob][data-v=unob]'));
+  await click(main().querySelector('[data-act=srrbclear]'));
+  C.eq('Clear filters puts it back to every line', J([shows(), [...main().querySelectorAll('#uiSrrbT tr.band td.n')].pop().textContent]), J([['All lines *', 'Unobligated only'], '3.35']));
   const box = doc.getElementById('uiSrrbQ'); box.focus(); box.value = 'field'; box.dispatchEvent(new W.Event('input', { bubbles: true })); await settle();
   C.chk('typing in Find narrows the list and the box keeps the keyboard', J(rows().map(r => r[0].split(' | ')[0])) === J(['Field Reps']) && doc.activeElement === doc.getElementById('uiSrrbQ') && main().querySelector('#uiSrrbN').textContent === '1 of 4 requirements');
   doc.getElementById('uiSrrbQ').value = 'nothing like it'; doc.getElementById('uiSrrbQ').dispatchEvent(new W.Event('input', { bubbles: true })); await settle();
@@ -140,6 +182,9 @@ try {
   for (let i = 0; i < 200 && !vo.window.document.getElementById('uiMain'); i++) await settle(5);
   vo.window.document.querySelector('#uiNav [data-v=srrb]').dispatchEvent(new vo.window.MouseEvent('click', { bubbles: true })); await settle(60);
   C.eq('a view-only copy has the SRRB page, with the same list', J([...vo.window.document.querySelectorAll('#uiSrrbT tbody tr[data-srrb] .tg')].map(x => x.textContent)), J(['Depot Work', 'Field Reps', 'Depot Work', 'Spares Kit']));
+  vo.window.document.querySelector('#uiMain button[data-act=srrbob][data-v=unob]').dispatchEvent(new vo.window.MouseEvent('click', { bubbles: true })); await settle(60);
+  C.eq('the view-only copy has Show too: Unobligated only gives the same total as the page', J([[...vo.window.document.querySelectorAll('#uiSrrbT tr.band td.n')].pop().textContent,
+    vo.window.document.querySelector('#uiMain button[data-act=srrbob][data-v=unob]').getAttribute('aria-pressed')]), J(['3.10', 'true']));
   C.eq('no script error in the view-only copy', J(errs(vo)), '[]');
   vo.close();
   C.eq('no script error on the page', J(errs(A)), '[]');
