@@ -115,9 +115,9 @@ try {
   SP.setUfr(UFR, '2026-11-14T15:00:00.000Z'); await settle(40);
   m = A.main();
   C.eq('the title, and which tracker and how many lines', J([m.querySelector('.ovtitle').textContent, m.querySelector('#uiUfrSub').textContent]), J(['Unfunded requirements (UFR)', 'FY2027 UFR tracker, loaded 2026-11-14 · 5 lines']));
-  C.eq('the pickers, at the top left, in order', J([...m.querySelectorAll('.ufrbar label')].map(l => l.firstChild.textContent.trim())), J(['PMO', 'FY', 'Funding status', 'Find']));
+  C.eq('§78 PMO and FY in the bar at the top; Funding status and Find stay on the page, in order', J([[...m.querySelectorAll('#uiPicks label')].map(l => l.firstChild.textContent.trim()), [...m.querySelectorAll('.ufrbar label')].map(l => l.firstChild.textContent.trim())]), J([['PMO', 'FY'], ['Funding status', 'Find']]));
   C.eq('§49 above them, a button for each appropriation the lists hold, All pressed', J([...m.querySelectorAll('.ufrapbar button[data-act=ufrap]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : ''))), J(['All appropriations *', 'O&M', 'Initial Spares']));
-  C.chk('the picker bar is the first thing on the page', m.firstElementChild.classList.contains('ufrbar'));
+  C.chk('§78 the filter bar is the first thing on the page, and the page’s own picker bar follows it', m.firstElementChild.id === 'uiFilters' && m.children[1].classList.contains('ufrbar'));
   C.chk('there is no Exec ready picker; the Exec ready? column and the Exec ready tile are still there', !m.querySelector('select[data-f=exec]') && !!m.querySelector('.tile[data-tile=exec]')
     && [...m.querySelectorAll('#uiUfrT thead th')].some(th => th.textContent === 'Exec ready?'));
   C.eq('the Funding status picker offers All and the values in the tracker’s column', J([...m.querySelector('select[data-f=status]').options].map(o => o.textContent)), J(['All', 'Pending', 'Unfunded']));
@@ -177,11 +177,11 @@ try {
     && A.main().querySelector('select[data-f=ap]').selectedOptions[0].textContent === 'O&M' && A.main().querySelector('select[data-f=fy]').selectedOptions[0].textContent === 'FY2027');
   // the Filter's services
   await A.view('ufr');
-  const usaf = [...A.doc.querySelectorAll('#uiSwitches input[data-act=svc]')].find(b => b.parentElement.textContent.trim() === 'USAF');
+  const usaf = [...A.doc.querySelectorAll('#uiFilters input[data-act=svc]')].find(b => b.parentElement.textContent.trim() === 'USAF');
   usaf.checked = false; A.change(usaf); await settle(40);
   C.eq('USAF switched off in the Filter: its column goes, and the totals are without it', J([[...A.main().querySelectorAll('#uiUfrT thead th')].map(th => th.textContent).slice(4, 9), A.total(), A.tile('sum')[0], A.main().querySelector('.ovshown').classList.contains('filtered')]),
     J([['ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV'], ['300', '-', '500', '-', '400', '1,200'], '$1,200K', true]));
-  { const again = [...A.doc.querySelectorAll('#uiSwitches input[data-act=svc]')].find(b => b.parentElement.textContent.trim() === 'USAF'); again.checked = true; A.change(again); await settle(40); }
+  { const again = [...A.doc.querySelectorAll('#uiFilters input[data-act=svc]')].find(b => b.parentElement.textContent.trim() === 'USAF'); again.checked = true; A.change(again); await settle(40); }
   C.eq('no script error on the page', J(errs(A.t)), '[]');
 
   // ---------------------------------------------------------------- on a published, view-only copy

@@ -1,5 +1,5 @@
 // A view-only copy (CONTRACT §35): the dashboard as a file for others to look at. No Data checks, no Set up, no Manage data,
-// no importing, no saving; Data through and First FY are said, never set. The Filter and the pickers still work, and the
+// no importing, no saving; Data through and First FY are said, never set. The filter bar still works, and the
 // figures are the page's own. The lock is in the store as well as on the screen. Invented data throughout.
 //
 //   node apex/test/view-only.test.mjs
@@ -56,7 +56,7 @@ try {
   for (let i = 0; i < 200 && !got.length; i++) await settle(10);
   C.chk('it hands the browser one .html file, named for the data', got.length === 1 && /^APEX view only - data through Oct-2026 - \d{4}-\d\d-\d\d\.html$/.test(got[0].name) && got[0].mime === 'text/html', J(got.map(g => g.name)));
   C.chk('the keeper’s page is not changed by it: the same plan, not view-only, still unsaved as it was', J(A.SP.state) === before && A.SP.isViewOnly() === false && A.SP.isDirty() === dirty);
-  C.chk('and says what the copy is', /It is a copy for viewing: no importing, saving, Settings or Data checks; the Filter and the pickers still work/.test(A.doc.querySelector('.msg').textContent), A.doc.querySelector('.msg').textContent);
+  C.chk('and says what the copy is', /It is a copy for viewing: no importing, saving, Settings or Data checks; the filter bar still works/.test(A.doc.querySelector('.msg').textContent), A.doc.querySelector('.msg').textContent);
   const summaryOf = async T => [...(await T.view('summary')).querySelectorAll('table.top tbody tr')].map(tr => [...tr.children].map(td => td.textContent));
   const WANT = await summaryOf(A);
   const copy = String(got[0].data);
@@ -83,13 +83,13 @@ try {
     const m = await V.view(v);
     C.chk('the ' + v + ' view draws', !m.querySelector('p.err') && m.textContent.length > 40, m.textContent.slice(0, 120));
   }
-  // what a reader may still do: the Filter and the pickers
-  const usn = [...V.doc.querySelectorAll('#uiSwitches input[data-act=svc]')].find(b => /USN \(USN CV\)/.test(b.parentElement.textContent));
+  // what a reader may still do: the filter bar
+  const usn = [...V.doc.querySelectorAll('#uiFilters input[data-act=svc]')].find(b => /USN \(USN CV\)/.test(b.parentElement.textContent));
   C.chk('the service switches are there', !!usn);
   usn.checked = false; V.change(usn); await settle(40);
   const filt = await summaryOf(V);
-  C.chk('switching a service off changes the view (USN’s 3.00 is no longer counted) and the Filter says so', J(filt) !== J(WANT) && V.doc.querySelector('.filtbtn').classList.contains('filtered'), J(filt[0]));
-  { const again = [...V.doc.querySelectorAll('#uiSwitches input[data-act=svc]')].find(b => /USN \(USN CV\)/.test(b.parentElement.textContent)); again.checked = true; V.change(again); await settle(40); }
+  C.chk('switching a service off changes the view (USN’s 3.00 is no longer counted) and the Filter says so', J(filt) !== J(WANT) && V.doc.querySelector('[data-fkey="fdd:svc"]').classList.contains('on') && /USN \(USN CV\) left out/.test(V.doc.getElementById('uiChips').textContent), J(filt[0]));
+  { const again = [...V.doc.querySelectorAll('#uiFilters input[data-act=svc]')].find(b => /USN \(USN CV\)/.test(b.parentElement.textContent)); again.checked = true; V.change(again); await settle(40); }
   C.eq('and switching it back on brings the figures back', J(await summaryOf(V)), J(WANT));
   const pm = await V.view('mypmo');
   const sel = pm.querySelector('select[data-f=pmo]') || pm.querySelector('select');

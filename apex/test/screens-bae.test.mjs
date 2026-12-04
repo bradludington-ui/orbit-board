@@ -35,7 +35,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { loadTool, pageHtml, checks, scratchDir, oldUnobligatedHeadings } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, oldUnobligatedHeadings } from './harness.mjs';
 oldUnobligatedHeadings();   // this file compares the screens with builds from before 19 Nov 2026
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -730,7 +730,7 @@ try {
     C.chk('declined: the report on screen is still the one it was', T.SP.state.bae.current.file === 'bae.xlsx' && !T.SP.state.bae.previous);
     const m = await T.view('report');
     const ref = m.querySelector('.refused');
-    C.chk('declined: the Import report shows the refusal first, with the BAE section of what that import held', !!ref && m.firstElementChild.nextElementSibling === ref
+    C.chk('declined: the Import report shows the refusal first, with the BAE section of what that import held', !!ref && [...m.children].filter(e => e.id !== 'uiFilters')[1] === ref /* §78: the filter bar is main's first child */
       && /BAE report of budgets: “small\.xlsx” › “Report”/.test(flat(ref.textContent)), ref && flat(ref.textContent).slice(0, 300));
     const below = ref ? [...m.children].slice([...m.children].indexOf(ref) + 1).map(e => e.textContent).join(' ') : '';
     C.chk('declined: the report taken before it is still described below the refusal', /BAE report of budgets: “bae\.xlsx” › “Sheet1”/.test(flat(below)), flat(below).slice(0, 200));
@@ -820,7 +820,7 @@ try {
       const same = (what, f) => { const a = f(A), b = f(B); C.chk('no report (' + name + '): ' + what + ' is drawn as before §14', a === b, a.length + ' vs ' + b.length + ' characters, first difference at ' + [...a].findIndex((ch, i) => ch !== b[i])); };
       // the top's frame (the name, the menu's place) is APEX's since CONTRACT §18: what the top SAYS is compared
       same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
-      same('the switches', T => T.doc.querySelector('#uiFilters .filters').innerHTML   /* the row of switches; since CONTRACT §20 a button sits above it */);
+      same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);
       for (const v of ['summary', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
         await A.view(v); await B.view(v);
         if (v === 'changes') {
@@ -829,22 +829,22 @@ try {
         if (v === 'om') {
           for (const T of [A, B]) { const s = T.main().querySelector('select[data-act=lvl]'); T.change(s, '4'); await settle(); }
         }
-        same('the ' + v + ' view', T => { const m = T.main().cloneNode(true); for (const x of m.querySelectorAll('#uiHold, #uiHoldC')) x.remove(); return m.innerHTML; }   /* §77 the held pulls' bar is newer than the build compared with: set aside */);
+        same('the ' + v + ' view', T => mainAsBefore(T)   /* §77 the held pulls' bar and §78 the filter bar are newer than the build compared with: set aside */);
       }
       await A.view('pmos'); await B.view('pmos');
       const n = A.main().querySelector('select[data-act=pmo]').options.length;
       for (let i = 0; i < n; i++) {
         for (const T of [A, B]) { T.change(T.main().querySelector('select[data-act=pmo]'), String(i)); await settle(); }
-        same('PMO tab ' + i, T => T.main().innerHTML);
+        same('PMO tab ' + i, T => mainAsBefore(T));
       }
       // a typed Authorized, its message and the redraw; then cleared
       await A.view('settings'); await B.view('settings');
       for (const val of ['12.5', '']) {
         for (const T of [A, B]) { T.change(T.main().querySelector('input[data-act=auth][data-i="1"]'), val); await settle(); }
-        same('Settings after typing “' + val + '”', T => T.main().innerHTML);
+        same('Settings after typing “' + val + '”', T => mainAsBefore(T));
         same('the message after typing “' + val + '”', T => T.msg());
         await A.view('summary'); await B.view('summary');
-        same('the Summary after typing “' + val + '”', T => T.main().innerHTML);
+        same('the Summary after typing “' + val + '”', T => mainAsBefore(T));
         await A.view('settings'); await B.view('settings');
       }
       C.eq('no report (' + name + '): no script error', A.errors().concat(B.errors()), []);

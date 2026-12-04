@@ -50,7 +50,7 @@ const UI_HOME = 'summary';
 const ui = {
   view: UI_HOME, back: UI_HOME,
   manage: false,            // the Manage data bar is open: by itself when the file holds no data, then as the person leaves it
-  filtOpen: null,           // the switches are open: null follows the Manage bar and whether a switch is off
+  fdd: null,               // §78 the bar's drop-down open: 'svc', 'lane' or none
   find: ui_findNew(),       // Find a requirement: the words typed, the pickers, the order, the one opened
   reqs: null, reqFor: null, // the requirement list of the model on screen
   cal: { pmo: null, ap: null, fy: null },              // the Award calendar's three pickers
@@ -1367,7 +1367,7 @@ function ui_vSlides(M) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // UNFUNDED (UFR) (CONTRACT §37): the unfunded list, under Tools (§76). The pickers and the Find box narrow the list, and the
-// tiles, the two charts and the total follow; the Filter's services apply as on every view. Amounts are $K, as the tracker
+// tiles, the two charts and the total follow; the filter bar's services apply as on every view. Amounts are $K, as the tracker
 // is kept. Nothing here changes the plan: the list is imported in Settings (§39).
 function ui_ufrData(M, F) {
   const P = ui_pubState(), U = ui.ufr;
@@ -1396,7 +1396,7 @@ function ui_ufrBody(M, V) {
   const lns = n => SP.fmtInt(n) + (n === 1 ? ' line' : ' lines'), mn = V.lines.filter(l => l.mand).length;   // §67 the Mandatory lines of their own (a combined line is the tracker's)
   const bars = (id, head, items) => ui_bars(id, head, items, SP.fmtK, 'Nothing unfunded.');
   if (!V.n) return '<p class="none" id="uiUfrNone">No unfunded requirement matches. Clear filters shows the whole list.'
-    + (V.tiles.mand.hidden ? ' The Filter’s Mandatory lane switch hides ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' Mandatory line.' : ' Mandatory lines.') : '') + '</p>';
+    + (V.tiles.mand.hidden ? ' The Mandatory switch in Lanes hides ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' Mandatory line.' : ' Mandatory lines.') : '') + '</p>';
   const cols = 10 + V.svc.length;
   let zebra = 0;
   // §43 the keeper ranks the list here, 1 to N within an appropriation and fiscal year; a view-only copy shows the ranks
@@ -1451,7 +1451,7 @@ function ui_ufrBody(M, V) {
       // the words sit in a box held to the list's visible width on a phone (review I31), so the sentence wraps on screen
       + (open ? '<tr class="cur udetail"><td></td><td colspan="' + (cols - 1) + '"><div class="udet">'
         + (l.both ? '<p class="ubdet"><strong>One line for the tracker’s shortfall and Mandatory funding not received:</strong> the tracker’s ' + ui_e(K(l.sum - l.mandSum)) + ' beyond Mandatory, plus '
-          + l.parts.map(p => '“' + ui_e(p.title || '(no title)') + '” ' + ui_e(K(p.total))).join(', ') + ' on Mandatory budgets in the CCaR pull. The Filter’s Mandatory lane switch off leaves the tracker’s part alone.</p>' : '')
+          + l.parts.map(p => '“' + ui_e(p.title || '(no title)') + '” ' + ui_e(K(p.total))).join(', ') + ' on Mandatory budgets in the CCaR pull. The Mandatory switch in Lanes, off, leaves the tracker’s part alone.</p>' : '')
         + (l.mand
         ? '<strong>A Mandatory plan event in the CCaR pull</strong>' + (l.record ? ', of ' + ui_e(l.record) : '') + ': ' + ui_e(K(l.sum)) + ' on Mandatory budgets in ' + ui_e(g.apLabel) + ' FY' + g.fy
           + (l.plan && l.plan.obligated ? ', ' + ui_e(K(l.plan.obligated)) + ' of it marked awarded' : '') + '. It is listed here as unfunded because Mandatory funding has not been received. The spend plan pages and the PDFs still count it as Approved.'
@@ -1481,7 +1481,7 @@ function ui_ufrBody(M, V) {
     + tile('exec', 'Exec ready', ui_e(K(V.tiles.exec.sum)), SP.fmtInt(V.tiles.exec.n) + ' of ' + (mn ? lns(V.tiles.n) : req(V.tiles.n)), V.tiles.exec.sum)
     + tile('sfcb', 'SFCB approved', ui_e(K(V.tiles.sfcb.sum)), req(V.tiles.sfcb.n), V.tiles.sfcb.sum)
     + tile('only', 'Not in the spend plan', SP.fmtInt(V.tiles.only), 'unfunded only: no plan event yet', V.tiles.only)
-    + (V.mand && V.mand.on ? (V.tiles.mand.hidden && !V.tiles.mand.n ? tile('mand', 'Mandatory, not received', 'Hidden', 'by the Filter’s Mandatory lane switch: ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' plan event' : ' plan events'))
+    + (V.mand && V.mand.on ? (V.tiles.mand.hidden && !V.tiles.mand.n ? tile('mand', 'Mandatory, not received', 'Hidden', 'by the Mandatory switch in Lanes: ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' plan event' : ' plan events'))
       : tile('mand', 'Mandatory, not received', ui_e(K(V.tiles.mand.sum)), SP.fmtInt(V.tiles.mand.n) + (V.tiles.mand.n === 1 ? ' plan event' : ' plan events') + ' from the CCaR pull' + (V.tiles.mand.combined ? ', ' + SP.fmtInt(V.tiles.mand.combined) + ' combined with the tracker' : ''), V.tiles.mand.sum)) : '')
     + '</div><div class="pmotwo">' + bars('pmo', 'Unfunded by PMO ($K)', V.byPmo) + bars('svc', 'Unfunded by service ($K)', V.bySvc) + '</div>'
     + chk + ui_listHead('ufr', 'Every unfunded requirement, by rank', V.n)
@@ -1494,7 +1494,7 @@ function ui_ufrBody(M, V) {
     + '<th scope="col" class="n">Approved in plan ($K)</th></tr></thead><tbody>' + rows
     + '<tr class="band utotal"><th colspan="4" scope="row">Total unfunded' + (V.groups.length > 1 ? ', every list shown' : '') + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="4"></td></tr></tbody></table></div>'
 
-    + '<p class="cardnote findnote">Figures are $K, as on the UFR tracker. The Filter above (its services; its lanes for the Mandatory lines only) and the pickers narrow the list and every total. Press a requirement to see it beside its spend plan. '
+    + '<p class="cardnote findnote">Figures are $K, as on the UFR tracker. The filter bar above (its services; its lanes for the Mandatory lines only; its boxes) narrows the list and every total. Press a requirement to see it beside its spend plan. '
     + 'A rank is the line’s place in its whole appropriation and fiscal year, across every PMO, so a PMO picked shows gaps in the numbers. '
     + 'Approved in plan is the CCaR amount in that record’s plan events' + (V.skipped ? '; ' + SP.fmtInt(V.skipped) + ' line' + (V.skipped === 1 ? ' is' : 's are') + ' not shown, of a year APEX shows no figures for' : '') + '.</p>';
 }
@@ -1519,11 +1519,11 @@ function ui_ufrMandCard(V, vo) {
   const m = V.mand || { on: false, avail: 0, availCents: 0, overlap: [], combined: [], pairs: [], apart: [] };
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K', ev = n => SP.fmtInt(n) + (n === 1 ? ' plan event' : ' plan events');
   if (vo) return m.on ? '<section class="card umandcard" id="uiUfrMand"><p class="umandsay"><strong>Mandatory funding not received.</strong> The ' + ev(m.n) + ' on Mandatory budgets in the whole CCaR pull (' + ui_e(K(m.cents))
-    + ') are listed below as unfunded, each marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the Filter and the pickers show. The spend plan pages still count that money as Approved.</p></section>' : '';
+    + ') are listed below as unfunded, each marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the filter bar shows. The spend plan pages still count that money as Approved.</p></section>' : '';
   if (!m.avail && !m.on) return '';
   return '<section class="card umandcard" id="uiUfrMand"><label class="chk umandsw"><input type="checkbox" data-act="ufrmand" data-fkey="ufrmand"' + (m.on ? ' checked' : '') + '> Mandatory funding not received: list Mandatory plan events as unfunded</label>'
     + '<p class="cardnote">' + (m.on ? 'On: the ' : 'Off: the list is the UFR tracker alone. On, the ') + ev(m.avail) + ' on Mandatory budgets in the ' + (m.on ? 'whole ' : '') + 'CCaR pull (' + ui_e(K(m.availCents)) + ') '
-    + (m.on ? 'are' : 'would be') + ' listed below as unfunded, one line a plan event, marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status' + (m.on ? '; the Mandatory, not received tile counts those the Filter and the pickers show' : '') + '. This affects the Unfunded page only: the spend plan pages and the PDFs still count Mandatory as Approved. A view-only copy made with this on shows them too.</p>'
+    + (m.on ? 'are' : 'would be') + ' listed below as unfunded, one line a plan event, marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status' + (m.on ? '; the Mandatory, not received tile counts those the filter bar shows' : '') + '. This affects the Unfunded page only: the spend plan pages and the PDFs still count Mandatory as Approved. A view-only copy made with this on shows them too.</p>'
     + (m.on ? ui_ufrPairsHtml(m, true) : '') + '</section>';
 }
 // §68 RACK & STACK (Brad, 2 Dec 2026, for the SFWG's rack and stack: "a button within the Unfunded area for me to click",
@@ -1625,20 +1625,20 @@ function ui_vRackStack(M, SF) {
   return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB Action</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
+    + '<p class="cardnote findnote">Figures are $K. The filter bar above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
 // ---------------------------------------------------------------------------------------------------------------
 // §70 SFWG MODE (Brad, 3 Dec 2026: "an SFWG mode for the dashboard ... the unfunded portion we just knocked out is part of it"
 // and "a better way to see all funded requirements listed to be reviewed and discussed in this group setting"; from the
 // mock-up: grouped by PMO, a Discussed tick and a note saved in the file, Discretionary only, one appropriation and year at a
 // time, not in a view-only copy). The left menu folds away; one appropriation and year are picked once for two tabs:
-//   Funded requirements: SP.requirementsOf over a model of the Discretionary lane alone (the Filter's services still apply),
+//   Funded requirements: SP.requirementsOf over a model of the Discretionary lane alone (the filter bar's services still apply),
 //     one appropriation and year, grouped by PMO in the spend plan's PMO order, with each PMO's subtotal and the total.
 //   Unfunded · Rack & Stack: §68's Rack & Stack for the same appropriation and year, with §69's add, edit and delete.
 // Nothing on the funded list is a new figure: each is the requirement's, as Find a requirement shows it, Discretionary only.
 // ---------------------------------------------------------------------------------------------------------------
 function ui_sfCan() { return !ui_vo() && ui_fn('sfwgSetDiscussed') && ui_fn('sfwgSetNote'); }
-// the model of the Discretionary lane alone, the Filter's services kept; built once per model on screen
+// the model of the Discretionary lane alone, the filter bar's services kept; built once per model on screen
 function ui_sfModel(M) {
   if (ui.sfM && ui.sfM.of === M) return ui.sfM.M;
   const V = JSON.parse(JSON.stringify(ui_view())); V.lane = { disc: true, mand: false };
@@ -1753,7 +1753,7 @@ function ui_vSfwg(M) {
     + svcIdx.map(i => '<th scope="col" class="n">' + ui_e(SVL[i]) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Awarded</th><th scope="col" class="n">Still to award</th><th scope="col">Next award</th><th scope="col">Status</th><th scope="col">Discussed</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="2" scope="row">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
     + ui_k(F.tot.planned) + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The Filter’s services apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
+    + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The services in the filter bar apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
 }
 function ui_cmpTxt(a, b) { return String(a || '').localeCompare(String(b || ''), 'en', { sensitivity: 'base' }); }
 // ---------------------------------------------------------------------------------------------------------------
@@ -1951,13 +1951,13 @@ function ui_srrbBody(M, V) {
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th><th scope="col">SRRB</th></tr></thead><tbody>' + rows
     + '<tr class="band"><th colspan="3" scope="row">Total</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '<td></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote">Figures are $M: ' + (V.unob ? 'each plan event’s amounts in the CCaR plan on its rows marked Yes and not yet obligated (not Actual Execution); what is obligated is not counted. ' : 'each plan event’s amounts in the CCaR plan, awarded or not, on its rows marked Yes. ') + 'One line is one plan event title within an appropriation and fiscal year, over every CCaR record it is on. '
-    + 'The Filter above (services, lanes) and the pickers narrow the list and every total. Press a requirement to open it in Requirements.</p>';
+    + 'The filter bar above (services, lanes and its boxes) narrows the list and every total. Press a requirement to open it in Requirements.</p>';
 }
 function ui_vSrrb(M) {
   const V = ui_srrbData(M), U = ui.srrb;
   const head = '<div class="ovhead"><h2 class="ovtitle">SRRB requirements</h2>';
   if (!V.has) return head + '</div><p class="none" id="uiSrrbEmpty">The CCaR pull loaded has no column headed SRRB, so there is nothing to list. In the pull, a row that needs an approved Service Requirements Review Board form says Yes in that column.</p>';
-  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the Filter shows') + '.</p>';
+  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.</p>';
   const sel = (f, label, opts, cur) => ui_pickSel('srrbf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '' || !!U.ob;
   // §76 Show: every line, or only what is still to obligate (Brad, 4 Dec 2026). The view-only copy has it too.
@@ -2219,7 +2219,7 @@ const UI_PUB_PROGRAM = 'F-35 Sustainment';
 // allows me to download discretionary and mandatory. In the discretionary it will put just the discretionary requirements in
 // the body of the spend plan and all mandatory requirements at the bottom in the unfundeds. For the mandatory plus
 // discretionary download it includes discretionary and mandatory requirements in the body of the spend plan and only my
-// uploaded unfunded list at the bottom"). Both count every service, whatever the Filter says (§33).
+// uploaded unfunded list at the bottom"). Both count every service, whatever the filter bar shows (§33).
 //   'dm'  Discretionary and Mandatory: the body is both lanes; the list at the end is the tracker's, in the keeper's ranking
 //   'd'   Discretionary: the body is the Discretionary lane alone; the list at the end is the tracker's and every Mandatory
 //         plan event of the pull (§45's lines, whatever the Unfunded page's switch), ranked together in the keeper's ranking
@@ -2277,7 +2277,7 @@ function ui_vPublish(M) {
   const dOf = id => Rd.D.docs.find(x => x.id === id);
   const out = ['<h2 class="title">Publish spend plan</h2>',
     '<p class="l2">A PDF for each appropriation (every PMO, each fiscal year its own section) and one for each PMO (that PMO’s data only). Each opens with its stoplight, '
-    + 'lists Prime Contracts first, and ends with the unfunded list for what it presents. Every service is counted, whatever the Filter above says.</p>'
+    + 'lists Prime Contracts first, and ends with the unfunded list for what it presents. Every service is counted, whatever the filter bar above shows.</p>'
     + '<p class="l2" id="uiPubModes"><strong>Discretionary</strong>: the spend plan is the Discretionary money alone, and the unfunded list at the end is your UFR tracker’s lines and every Mandatory plan event of the CCaR pull, in your ranking. '
     + '<strong>Discretionary and Mandatory</strong>: the spend plan is both, and the unfunded list at the end is your UFR tracker’s lines alone.</p>'];
   const ticked = y => ui.pub.fys === null || ui.pub.fys.includes(y);
@@ -2362,7 +2362,7 @@ async function ui_viewCopy() {
   await ui_busy('the view-only copy', async () => {
     const M = ui_model();
     const name = SP.download('APEX view only' + (M ? ' - data through ' + M.asOfLabel : '') + ' - ' + ui_today() + '.html', SP.viewOnlyHtml(), 'text/html');
-    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + ' It is a copy for viewing: no importing, saving, Settings or Data checks; the Filter and the pickers still work. '
+    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + ' It is a copy for viewing: no importing, saving, Settings or Data checks; the filter bar still works. '
       + 'This page is unchanged' + (SP.isDirty() ? ', and still has unsaved changes of its own.' : '.'), 'ok');
   });
 }
@@ -3290,7 +3290,7 @@ function ui_vHelpAll() {
   const li = a => '<ul>' + a.filter(x => x !== '').map(x => '<li>' + x + '</li>').join('') + '</ul>';
   return '<h2 class="title">Help</h2><div class="help">'
     + (ui_vo() ? '<p class="note" id="uiVoHelp"><strong>This is a view-only copy.</strong> It shows the figures as they were when it was published. Nothing in it can be changed, imported or saved, '
-      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The Filter (services and lanes) and the pickers on each view still work, '
+      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
       + 'and you can still export the workbook, the pictures and the spend plan PDFs.</p>' : '')
     + '<h3 class="sub">What this is</h3><p>APEX (Appropriation Planning &amp; Execution) replaces the Spend Plan Workbook (v12). In November 2026 it was first called the SFCB Spend Plan, then SCOPE. Import the CCaR pull; every product the workbook made is drawn here, '
     + 'and <strong>Export Excel</strong> writes them as a workbook of values. The file is its own database: <strong>Save</strong> writes the data and the settings into this file.</p>'
@@ -3365,13 +3365,13 @@ function ui_vHelpAll() {
       '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
       'On the Unfunded page, <strong>Mandatory funding not received</strong> lists every plan event on a Mandatory budget in the CCaR pull as unfunded, one line a plan event, marked Mandatory. It changes that page only: the spend plan pages and the PDFs still count Mandatory as Approved.',
       '<strong>Unfunded</strong>, under Tools, lists the UFR tracker’s lines once it has been imported (in Settings). In your own file you can type each line’s rank to put a list in your own order, which is then used in place of the tracker’s and kept when the tracker is imported again: by appropriation and fiscal year, in rank order, in $K as the tracker is kept.',
-      'The pickers (PMO, appropriation, fiscal year, Funding status) and the Find box narrow the list; the tiles, the two charts and the total follow. A service switched off in the Filter is left out of every amount.',
+      'The pickers (PMO, appropriation, fiscal year, Funding status) and the Find box narrow the list; the tiles, the two charts and the total follow. A service switched off in the filter bar is left out of every amount.',
       'Press a requirement to see it beside its spend plan: Approved, Obligated, Remaining, and Required (Approved plus the unfunded amount). A line with no plan event in the spend plan says Unfunded only.',
       'Exec ready counts the lines whose Exec Ready? says yes; SFCB approved counts those whose SFCB Action says approved.',
     ])
     + '<h3 class="sub">SFWG mode</h3>' + li([
       '<strong>SFWG</strong>, in the menu, is for the SFWG meeting: the left menu folds away, and one appropriation and fiscal year, picked at the top, serve two tabs. <strong>Exit SFWG mode</strong> goes back to where you were.',
-      '<strong>Funded requirements</strong> lists every requirement with Discretionary money in the spend plan for that appropriation and year, grouped by PMO (each PMO with its subtotal), then the total: each service, Total, Awarded (marked Actual Execution in CCaR), Still to award, its next month to award and its status (On track, Late, Awarded or No date). Mandatory money is not on this list. The Filter’s services apply. Figures are $K.',
+      '<strong>Funded requirements</strong> lists every requirement with Discretionary money in the spend plan for that appropriation and year, grouped by PMO (each PMO with its subtotal), then the total: each service, Total, Awarded (marked Actual Execution in CCaR), Still to award, its next month to award and its status (On track, Late, Awarded or No date). Mandatory money is not on this list. The services in the filter bar apply. Figures are $K.',
       'Press a requirement to see its plan events and to type an <strong>SFWG note</strong>; tick <strong>Discussed</strong> as the group goes through the list. Sort puts each PMO’s requirements largest first, by next award, or late first; Show narrows them to the late ones or the ones not yet discussed. <strong>Clear the ticks</strong> takes every Discussed tick off that appropriation and year, for the next meeting; the notes stay.',
       'The ticks and the notes are saved in this page’s file and come across with Import from last version. A view-only copy has no SFWG mode and carries none of them.',
       '<strong>Unfunded · Rack &amp; Stack</strong> is Rack &amp; Stack for the same appropriation and year: rank, add, edit and delete lines there as on the Unfunded page.',
@@ -3384,12 +3384,12 @@ function ui_vHelpAll() {
       '<strong>Import unfunded list…</strong>, in Settings under Set up, takes the UFR tracker workbook, one per fiscal year. Its O&amp;M, Full Fund, Initial Spares and OPN tabs are read by their column titles; '
       + 'amounts in $K are turned into dollars. A record that is only on the unfunded list still appears, with Approved $0. Loading a year again replaces that year’s list.',
       'A record’s Description is a bulleted list of its plan event titles, in date order (a prime contract’s is its Requirement Title), unless you type a description for its CCaR record on that page. Typed descriptions, the program title, each appropriation’s FM Lead and the emblem are saved in this file.',
-      'Every service and lane is counted in a published plan, whatever the Filter says, and the fiscal years ticked are the ones published.',
+      'Every service and lane is counted in a published plan, whatever the filter bar shows, and the fiscal years ticked are the ones published.',
     ])
     + '<h3 class="sub">Publishing a view-only copy</h3>' + li([
       'To hand the dashboard to people who should only look, open <strong>Manage data</strong> and press <strong>Publish view-only copy…</strong>. It downloads a separate file; this one is not changed.',
       'The copy has no Data checks, no Settings, no Manage data, no importing and no saving. Data through and First FY are shown as text.',
-      'People can still use the Filter (services and lanes) and the pickers on each view, and can export the workbook, the slide pictures and the spend plan PDFs.',
+      'People can still use the filter bar on each view (services, lanes and that view’s boxes), and can export the workbook, the slide pictures and the spend plan PDFs.',
       'It is a lock on the page, not a security control: someone who edits the file by hand could undo it. Publish a new copy whenever the data changes.',
     ])
     + '<h3 class="sub">Moving to a new version of APEX</h3>' + li([
@@ -3402,7 +3402,7 @@ function ui_vHelpAll() {
     + '<h3 class="sub">Manage data</h3>' + li([
       '<strong>Manage data</strong>, at the top right, opens the bar that holds Data through, First FY, Import, Save and Save a copy, and the line that says when each pull came in. '
       + 'It is open by itself when the file holds no data. Someone who only reads the plan never needs it.',
-      'The <strong>Filter</strong> button above each view says which services and lanes are shown; click it for the switches. It stays open while a switch is off.',
+      'The <strong>bar at the top of each view</strong> holds what narrows it: <strong>Services ▾</strong> and <strong>Lanes ▾</strong> (a box of checkboxes each, with All and None; kept in this browser, and every view counts them), then that view’s own PMO, Appropriation and FY boxes (each view keeps its own). A box that narrows is outlined, each narrowing is a chip below the bar (✕ takes it off), and <strong>Clear all</strong> shows everything again. Esc or a click elsewhere closes a box.',
     ])
     + '<h3 class="sub">The Overview</h3>' + li([
       'The <strong>Overview</strong>, under Briefing, works out nothing of its own: its tiles are the Summary’s Approved, Authorized, Obligated and '
@@ -3500,7 +3500,7 @@ function ui_noDataBaeReport(B) {
 // ---------------------------------------------------------------------------------------------------------------
 function ui_skeleton() {
   const app = document.getElementById('app');
-  // SKIP TO THE PAGE (review I64): the first Tab stop, seen only while it has the keyboard. The top bar, the Filter and
+  // SKIP TO THE PAGE (review I64): the first Tab stop, seen only while it has the keyboard. The top bar, the filter bar and
   // fifteen menu items came before the first control of every view (WCAG 2.4.1).
   app.innerHTML = '<a class="skip" href="#uiMain" data-act="skip" data-fkey="skip">Skip to the page</a>'
     + '<header class="top" id="uiTop">'
@@ -3509,7 +3509,7 @@ function ui_skeleton() {
     + '<span class="bs">Appropriation Planning &amp; Execution</span> <span class="ey" id="uiEy"></span></h1>'
     + '<span class="asof" id="uiAsOfText"></span>'
     + '<span class="upd" id="uiUpd"></span>'
-    + '<span class="vobadge" id="uiVo" hidden title="This copy is for viewing. Nothing in it can be changed, imported or saved; the Filter and the pickers still work.">View only</span>'
+    + '<span class="vobadge" id="uiVo" hidden title="This copy is for viewing. Nothing in it can be changed, imported or saved; the filter bar still works.">View only</span>'
     + '<span class="grow"></span>'
     + '<span class="savest" id="uiSave" role="status"></span>'
     // §71 ON A PHONE the four buttons fold behind More (the stylesheet shows it at 640 px and narrower only)
@@ -3529,7 +3529,7 @@ function ui_skeleton() {
     + '<button type="button" data-act="lastpick" data-fkey="lastpick" title="Bring the settings, descriptions, FM Leads and unfunded lists across from the APEX file you used before">Import from last version…</button>'
     + '<button type="button" data-act="save" data-fkey="save">Save</button>'
     + '<button type="button" data-act="savecopy" data-fkey="savecopy">Save a copy…</button>'
-    + '<button type="button" data-act="viewcopy" data-fkey="viewcopy" title="A copy of this dashboard for others to look at: no importing, no saving, no settings, no Data checks. The Filter and the pickers still work.">Publish view-only copy…</button>'
+    + '<button type="button" data-act="viewcopy" data-fkey="viewcopy" title="A copy of this dashboard for others to look at: no importing, no saving, no settings, no Data checks. The filter bar still works.">Publish view-only copy…</button>'
     + '</div>'
     + '<div class="pulls" id="uiPulls"></div></div>'
     + '<div class="msgrow"><div class="msg" id="uiMsg" role="status" aria-live="polite"></div>'
@@ -3758,34 +3758,104 @@ function ui_drawNav(has) {
     + g.items.map(([id, label]) => '<button type="button" data-act="view" data-v="' + id + '" data-fkey="view:' + id + '" aria-pressed="'
       + (ui.view === id ? 'true' : 'false') + '">' + ui_e(label) + '</button>').join('') + '</div>').join('');
 }
+// §78 ONE FILTER BAR (Brad, 4 Dec 2026: "How could we cleanup the drop-down boxes and filtering to include the US service
+// check boxes"; from the mock-up, his answers: each screen keeps its own picks, none is remembered in the published copy,
+// My PMO keeps choosing one PMO). The bar sits at the top of every view: Services ▾ and Lanes ▾ (the switches, a
+// drop-down of checkboxes each, this browser's as before, §11), then the screen's own PMO / Appropriation / FY / IPT boxes
+// (moved in from the screen by ui_placePicks after it is drawn, so each screen keeps its own picks and its own handlers),
+// then a chip for every narrowing, each with ✕, and Clear all. A box that narrows is outlined. The checkboxes keep their
+// data-act and data-fkey, so the keyboard and every handler find them as before.
+const UI_PICK_SEL = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy', 'calf:pmo', 'calf:ap', 'calf:fy', 'chf:pmo', 'chf:ipt', 'chf:ap', 'chf:fy',
+  'ufrf:pmo', 'ufrf:fy', 'srrbf:pmo', 'srrbf:ap', 'srrbf:fy', 'naf:ap', 'naf:fy', 'naf:pmo', 'pmo:', 'ipt:'].map(k => { const [a, f] = k.split(':');
+  return 'select[data-act="' + a + '"]' + (f ? '[data-f="' + f + '"]' : ''); }).join(',');
 function ui_drawFilters(M) {
   const E = ui.els;
+  // the screen's boxes stay in the bar while the bar alone is redrawn (a drop-down opened or closed)
+  const keep = E.filters.querySelector('#uiPicks') ? [...E.filters.querySelector('#uiPicks').childNodes] : [];
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
-  const svc = UI_SVC.map((s, i) => (i < 6 || M.present.services.includes(s))
-    ? '<label class="chk"><input type="checkbox" data-act="svc" data-i="' + i + '" data-fkey="svc:' + i + '"' + (on(v.svc, s) ? ' checked' : '') + '> ' + ui_e(s) + '</label>' : '').join('');
-  const lanes = UI_LANES.map(([l, w]) => '<label class="chk"><input type="checkbox" data-act="lane" data-l="' + l + '" data-fkey="lane:' + l + '"'
+  const svcs = UI_SVC.map((s, i) => [s, i]).filter(([s, i]) => i < 6 || M.present.services.includes(s));
+  const box = (s, i) => '<label class="chk"><input type="checkbox" data-act="svc" data-i="' + i + '" data-fkey="svc:' + i + '"' + (on(v.svc, s) ? ' checked' : '') + '> ' + ui_e(s) + '</label>';
+  const grp = (h, list) => list.length ? '<span class="fgrp" aria-hidden="true">' + h + '</span>' + list.map(([s, i]) => box(s, i)).join('') : '';
+  const svcOn = svcs.filter(([s]) => on(v.svc, s)), lanesOn = UI_LANES.filter(([l]) => on(v.lane, l));
+  const svcWord = svcOn.length === svcs.length ? 'All ' + svcs.length : svcOn.length ? svcOn.length + ' of ' + svcs.length : 'None';
+  const laneWord = lanesOn.length === UI_LANES.length ? 'Both' : lanesOn.length ? lanesOn[0][1] : 'None';
+  const open = ui.fdd;
+  const dd = (w, key, val, narrow, menu, label) => '<div class="fdd"><button type="button" class="fddb' + (narrow ? ' on' : '') + '" data-act="fdd" data-w="' + w + '" data-fkey="fdd:' + w
+    + '" aria-expanded="' + (open === w ? 'true' : 'false') + '" aria-controls="uiFdd-' + w + '"><span class="fk">' + key + '</span> <b>' + ui_e(val) + '</b></button>'
+    + '<div class="fmenu" id="uiFdd-' + w + '" role="group" aria-label="' + label + '"' + (open === w ? '' : ' hidden') + '>' + menu + '</div></div>';
+  const svcMenu = '<div class="fmhd"><span>Services counted</span><span><button type="button" class="lnk" data-act="fsvcall" data-v="1" data-fkey="fsvcall:1">All</button> · '
+    + '<button type="button" class="lnk" data-act="fsvcall" data-v="0" data-fkey="fsvcall:0">None</button></span></div>'
+    + grp('Air Force', svcs.filter(([, i]) => i < 3)) + grp('Marine Corps and Navy', svcs.filter(([, i]) => i >= 3 && i < 6)) + grp('Other', svcs.filter(([, i]) => i >= 6));
+  const laneMenu = '<div class="fmhd"><span>Lanes counted</span></div>' + UI_LANES.map(([l, w]) => '<label class="chk"><input type="checkbox" data-act="lane" data-l="' + l + '" data-fkey="lane:' + l + '"'
     + (on(v.lane, l) ? ' checked' : '') + '> ' + w + '</label>').join('');
-  // the switches sit behind one button that says what is shown (§20); they are open while the Manage bar is, and
-  // whenever a switch is off, so a filtered page never hides what filtered it
-  const open = ui.filtOpen === null ? (ui.manage || !M.shown.all) : (ui.filtOpen || !M.shown.all);
-  E.filters.innerHTML = '<button type="button" class="filtbtn' + (M.shown.all ? '' : ' filtered') + '" data-act="filt" data-fkey="filt" aria-expanded="' + (open ? 'true' : 'false')
-    + '" aria-controls="uiSwitches">Filter: ' + ui_e(M.shown.text) + '</button>'
-    + '<div class="filters" id="uiSwitches" role="group" aria-label="Switches: which services and lanes are counted"' + (open ? '' : ' hidden') + '>'
-    + '<span class="fl" aria-hidden="true">Services</span>' + svc + '<span class="fl" aria-hidden="true">Lanes</span>' + lanes
-    + '<span class="shownline' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</span>'
-    + (M.shown.all ? '' : '<button type="button" class="showall" data-act="showall" data-fkey="showall">Show everything</button>') + '</div>';
+  E.filters.innerHTML = '<div class="filtbar" role="group" aria-label="What is shown"><span class="fshow" aria-hidden="true">Show</span>'
+    + dd('svc', 'Services', svcWord, svcOn.length !== svcs.length, svcMenu, 'Switches: which services are counted')
+    + dd('lane', 'Lanes', laneWord, lanesOn.length !== UI_LANES.length, laneMenu, 'Switches: which lanes are counted')
+    + '<span class="fpicks" id="uiPicks"></span><span class="grow"></span>'
+    + '<button type="button" class="fclear" data-act="fclear" data-fkey="fclear" hidden>Clear all</button></div>'
+    + '<div class="fchips" id="uiChips" hidden></div>';
+  const slot = E.filters.querySelector('#uiPicks');
+  for (const n of keep) slot.appendChild(n);
+  ui_fchips();
+}
+// the screen's own boxes into the bar, once the screen is drawn; a row they leave empty goes with them
+function ui_placePicks() {
+  const E = ui.els, slot = E.filters && E.filters.querySelector('#uiPicks');
+  if (!slot) return;
+  slot.textContent = '';
+  for (const sel of [...E.main.querySelectorAll(UI_PICK_SEL)]) {
+    if (E.filters.contains(sel)) continue;
+    const lab = sel.closest('label') || sel, from = lab.parentNode;
+    slot.appendChild(lab);
+    if (from && from !== E.main && !from.querySelector('input,select,button,a') && !from.textContent.trim()) from.remove();
+  }
+  ui_fchips();
+}
+// a box narrows when it shows less than its "All" (a box with no All, My PMO's PMO, always shows one, and is not a narrowing)
+function ui_pickNarrows(sel) {
+  const first = sel.options[0];
+  return !!first && /^All\b/.test(first.textContent.trim()) && sel.selectedIndex > 0;
+}
+function ui_fchips() {
+  const E = ui.els, M = ui_hasData() ? ui_model() : null, box = E.filters && E.filters.querySelector('#uiChips');
+  if (!box || !M) return;
+  const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
+  const chip = (text, k) => '<span class="fchip">' + ui_e(text) + '<button type="button" data-act="fchip" data-k="' + ui_e(k) + '" data-fkey="fchip:' + ui_e(k) + '" aria-label="' + ui_e('Take off: ' + text) + '">✕</button></span>';
+  const parts = [];
+  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) parts.push(chip(s + ' left out', 'svc:' + i)); });
+  UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) parts.push(chip(w + ' not counted', 'lane:' + l)); });
+  for (const sel of E.filters.querySelectorAll('#uiPicks select')) {
+    const lab = sel.closest('label'), narrow = ui_pickNarrows(sel);
+    if (lab) lab.classList.toggle('on', narrow);
+    if (!narrow) continue;
+    const name = lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
+    parts.push(chip((name ? name + ': ' : '') + sel.options[sel.selectedIndex].textContent.trim(), sel.getAttribute('data-fkey')));
+  }
+  box.innerHTML = parts.length ? '<span class="fct">Showing:</span>' + parts.join('') : '';
+  box.hidden = !parts.length;
+  const clr = E.filters.querySelector('.fclear');
+  if (clr) clr.hidden = !parts.length;
+}
+// a chip's ✕, or Clear all: the box goes back to All (or the switch on) through its own handler, as if it were changed by hand
+function ui_fUndo(keys) {
+  for (const k of keys) {
+    const el = [...ui.els.filters.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k);
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = true; else el.selectedIndex = 0;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 }
 // WHAT A SWITCH LEFT OFF HIDES, in words (review I36). The switches are this browser's (§11), and every APEX file opened in
 // it shares them, so next week's copy opens with last week's switch still off: said once as the page opens, by what is
-// OFF ("Mandatory is not counted"), where the Filter line names what is shown. '' when everything is counted.
+// OFF ("Mandatory is not counted"), where the filter bar's chips name what is left out. '' when everything is counted.
 function ui_offWords(M) {
   if (!M || M.shown.all) return '';
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
   const sv = UI_SVC.filter((x, i) => (i < 6 || M.present.services.includes(x)) && off(v.svc, x)), ln = UI_LANES.filter(([l]) => off(v.lane, l)).map(([, w]) => w);
   const parts = (ln.length ? [st_and(ln) + (ln.length === 1 ? ' is' : ' are') + ' not counted'] : []).concat(sv.length ? [st_and(sv) + (sv.length === 1 ? ' is' : ' are') + ' left out'] : []);
-  return parts.length ? 'This browser keeps the Filter’s switches from an earlier visit: ' + parts.join(', and ') + '. Show everything, in the Filter, counts it all again.' : '';
+  return parts.length ? 'This browser keeps the filter bar’s switches from an earlier visit: ' + parts.join(', and ') + '. Clear all, in the bar at the top of the view, counts it all again.' : '';
   function st_and(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 }
 function ui_drawMain(M) {
@@ -3850,6 +3920,8 @@ function ui_render() {
   // pictures print it (§18)
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
   ui.els.main.innerHTML = html;
+  // §78 the bar is the view's first line, and the view's own boxes join it
+  if (ui.els.filters) { ui.els.main.insertBefore(ui.els.filters, ui.els.main.firstChild); ui_placePicks(); }
   // §68 Rack & Stack folds the left menu away, for the table's room
   if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', (ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead')) || (ui.view === 'sfwg' && !!ui.els.main.querySelector('.sfhead')));
   ui_layout();
@@ -3875,8 +3947,8 @@ function ui_render() {
     else if (inMain) ui.els.main.focus({ preventScroll: true });
   }
 }
-// THE BARS ALONE (review I22): the Menu button, the Filter button and Manage data change only the top bar, the menu and the
-// Filter, which the view under them never reads, so only those are drawn again. Rebuilding the whole view first made the
+// THE BARS ALONE (review I22): the Menu button, a filter bar drop-down (§78) and Manage data change only the top bar, the menu and the
+// filter bar, which the view under them never reads, so only those are drawn again. Rebuilding the whole view first made the
 // phone's Menu open over half a second late. Anything that changes a figure (a switch, a setting, an import) still draws
 // everything with ui_render; so does this, when a full redraw is already waiting.
 function ui_renderBars() {
@@ -4199,18 +4271,36 @@ function ui_onClick(ev) {
       ui.topMore = !ui.topMore;
       ui_renderBars();
       break;
-    case 'filt':
-      ui.filtOpen = t.getAttribute('aria-expanded') !== 'true';
+    case 'fdd':   // §78 Services ▾ or Lanes ▾ opened or closed; one at a time
+      ui.fdd = t.getAttribute('aria-expanded') === 'true' ? null : t.getAttribute('data-w');
       ui_renderBars();
       break;
-    case 'showall':
-      // every switch on again: this browser's view, never the file's, as any switch (§11); the keyboard goes to the Filter
+    case 'fsvcall': {   // §78 every service on, or every one off
+      const v = ui_copy(ui_view()) || {}, all = t.getAttribute('data-v') === '1';
+      v.svc = {};
+      UI_SVC.forEach(s => { v.svc[s] = all; });
+      ui_setView(v);
+      ui_invalidate();
+      ui.focusTo = 'fdd:svc';
+      ui_render();
+      break;
+    }
+    case 'fchip': {   // §78 a narrowing taken off; the keyboard goes to the next chip, else to Clear all's place
+      const k = t.getAttribute('data-k');
+      ui.focusTo = 'fdd:svc';
+      ui_fUndo([k]);
+      break;
+    }
+    case 'fclear': {  // §78 every switch on and every box of this screen back to All; this browser's view, never the file's (§11)
+      const keys = [...ui.els.filters.querySelectorAll('#uiPicks select')].filter(ui_pickNarrows).map(x => x.getAttribute('data-fkey'));
       ui_setView(SP.defaultView());
       ui_invalidate();
-      ui.focusTo = 'filt';
+      ui.focusTo = 'fdd:svc';
       ui_render();
-      ui_say('Every service and both lanes are counted again.', 'ok');
+      ui_fUndo(keys);
+      ui_say('Every service and both lanes are counted again' + (keys.length ? ', and every box on this screen is back at All' : '') + '.', 'ok');
       break;
+    }
     case 'findsel':
       {
         // a requirement's key holds characters an attribute cannot carry, so the row names its place in the list
@@ -4556,6 +4646,16 @@ function ui_fullscreen() {
   } catch (e) { ui_say('This browser did not allow full screen here.', 'err'); }
 }
 function ui_onKey(ev) {
+  // §78 Esc closes the bar's drop-down and hands the keyboard back to its button
+  if (ev.key === 'Escape' && ui.fdd) {
+    const w = ui.fdd;
+    ui.fdd = null;
+    ev.preventDefault();
+    ui_renderBars();
+    const b = ui.els.filters.querySelector('[data-fkey="fdd:' + w + '"]');
+    if (b) b.focus();
+    return;
+  }
   // §46 Alt with the up or down arrow on a PMO's or a title's label moves it one place, as a drag would
   if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
     const r = ui_ordRowOf(ev.target);
@@ -4601,6 +4701,8 @@ function ui_boot() {
     else if (ev.target && ev.target.id === 'uiUfrQ') { ui.ufr.q = ev.target.value; ui_ufrRedraw(); }
     else if (ev.target && ev.target.id === 'uiSrrbQ') { ui.srrb.q = ev.target.value; ui_srrbRedraw(); } });
   app.addEventListener('keydown', ui_onKey);
+  // §78 a click anywhere outside the bar's open drop-down closes it
+  document.addEventListener('click', ev => { if (ui.fdd && !(ev.target && ev.target.closest && ev.target.closest('.fdd'))) { ui.fdd = null; ui_renderBars(); } });
   app.addEventListener('toggle', ui_naToggle, true);   // a folded Unobligated list opened or closed (it does not bubble)
   window.addEventListener('beforeprint', () => ui_naPrint(true));
   window.addEventListener('afterprint', () => ui_naPrint(false));
@@ -4613,7 +4715,7 @@ function ui_boot() {
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(() => ui_layout()).observe(ui.els.top); } catch (e) {} }
   ui_render();
   // in a view-only copy the plain "Opened the plan saved …" notice is not said (review I09): the top already says when the
-  // data was uploaded, and the notice took a phone's first screen. A warning or a refusal is said as ever, and so is a Filter
+  // data was uploaded, and the notice took a phone's first screen. A warning or a refusal is said as ever, and so is a
   // switch left off (review I36).
   const off = ui_hasData() ? ui_offWords(ui_model()) : '';
   const plain = r && r.message && ui_vo() && r.ok !== false;

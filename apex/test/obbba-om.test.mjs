@@ -28,7 +28,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, keepEveryYear } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, keepEveryYear } from './harness.mjs';
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -625,19 +625,19 @@ try {
     const same = (what, f) => { const a = f(A), b = f(Bp); C.chk('no OBBBA word: ' + what + ' is drawn as before §17', a === b, a.length + ' vs ' + b.length + ' characters, first difference at ' + [...a].findIndex((ch, i) => ch !== b[i])); };
     // the top's frame (the name, the menu's place) is APEX's since CONTRACT §18: what the top SAYS is compared
     same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
-    same('the switches', T => T.doc.querySelector('#uiFilters .filters').innerHTML   /* the row of switches; since CONTRACT §20 a button sits above it */);
+    same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);
     for (const v of ['summary', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
       await A.view(v); await Bp.view(v);
       if (v === 'changes') {
         for (const T of [A, Bp]) for (const b of [...T.main().querySelectorAll('button[data-act=diff]:not([disabled])')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
       }
-      same('the ' + v + ' view', T => { const m = T.main().cloneNode(true); for (const x of m.querySelectorAll('#uiHold, #uiHoldC')) x.remove(); return m.innerHTML; }   /* §77 the held pulls' bar is newer than the build compared with: set aside */);
+      same('the ' + v + ' view', T => mainAsBefore(T)   /* §77 the held pulls' bar and §78 the filter bar are newer than the build compared with: set aside */);
     }
     await A.view('pmos'); await Bp.view('pmos');
     const n = A.main().querySelector('select[data-act=pmo]').options.length;
     for (let i = 0; i < n; i++) {
       for (const T of [A, Bp]) { T.change(T.main().querySelector('select[data-act=pmo]'), String(i)); await settle(); }
-      same('PMO tab ' + i, T => T.main().innerHTML);
+      same('PMO tab ' + i, T => mainAsBefore(T));
     }
     C.chk('… the pages compared held the plan (blocks, a report, two pulls)', n > 1 && J(SP.buildModel(pn.state.pulls.current, pn.state.settings, SP.defaultView(), pn.state.bae.current).blocks.map(b => b.key)).length > 20);
     C.eq('no script error on either page', A.errors().concat(Bp.errors()), []);

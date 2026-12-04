@@ -150,7 +150,9 @@ try {
     await T.pick('fy', 'All'); await T.pick('pmo', 'Propulsion (PP)'); C.eq('the PMO picker', T.rows().map(r => r[0]), ['Tessa E']);
     m = await T.pick('pmo', 'All');
     // review I12: a Projected award picker (All first, as the others) and an Order picker, whose first choice is the list's own order
-    C.eq('All is offered first in each picker and shows everything', [T.rows().length, ...[...m.querySelectorAll('.findbar select')].map(s => s.options[0].textContent)], [7, 'All', 'All', 'All', 'All', 'Appropriation, FY, title']);
+    C.eq('All is offered first in each picker and shows everything', [T.rows().length, ...[...m.querySelectorAll('#uiPicks select, .findbar select')].map(s => s.options[0].textContent)], [7, 'All', 'All', 'All', 'All', 'Appropriation, FY, title']);
+    C.eq('§78 the PMO, Appropriation and FY boxes are in the bar at the top; Projected award and Order stay with the search box',
+      [[...m.querySelectorAll('#uiPicks select')].map(s => s.getAttribute('data-f')), [...m.querySelectorAll('.findbar select')].map(s => s.getAttribute('data-f'))], [['pmo', 'ap', 'fy'], ['st', 'ord']]);
     // opening one
     C.chk('before one is picked the side panel says so', /Pick a requirement/.test(T.doc.getElementById('uiFindDet').textContent));
     T.click([...m.querySelectorAll('#uiFindRes .tg')].find(b => b.textContent === 'Tessa F')); await settle();
@@ -177,11 +179,12 @@ try {
     C.eq('with Data through Jul-2026, a plan event in August is projected, not late', T.rows().find(r => r[0] === 'Tessa F')[6], 'Aug 2026');
     T.SP.setSettings({ asOf: '2026-10' }); await settle(40);
     // the switches: every row here is USAF
-    C.chk('the switches are open while the Manage bar is', !T.doc.getElementById('uiSwitches').hidden);
+    C.chk('§78 the switches are in the bar at the top of the view, in Services ▾, closed', !!m.querySelector('#uiFilters #uiFdd-svc input[data-act=svc]') && T.doc.getElementById('uiFdd-svc').hidden);
     T.doc.querySelector('input[data-act=svc][data-i="0"]').click(); await settle(40);
     m = T.main();
     C.chk('with USAF switched off no requirement is counted, and the page says what is shown', /^0 requirements/.test(T.doc.getElementById('uiFindCount').textContent)
-      && !!m.querySelector('.ovshown.filtered') && /Services shown/.test(T.doc.querySelector('.filtbtn').textContent));
+      && !!m.querySelector('.ovshown.filtered') && /^5 of 6$|^\d+ of \d+$/.test(T.doc.querySelector('[data-fkey="fdd:svc"] b').textContent)
+      && T.doc.querySelector('[data-fkey="fdd:svc"]').classList.contains('on') && /USAF left out/.test(T.doc.getElementById('uiChips').textContent));
     T.doc.querySelector('input[data-act=svc][data-i="0"]').click(); await settle(40);
     C.eq('no script error', T.errors(), []);
     saved = JSON.parse(J(T.SP.state));
@@ -200,22 +203,82 @@ try {
     C.eq('… the month the figures run to, as words', T.doc.getElementById('uiAsOfText').textContent, 'Data through Oct-2026');
     C.chk('… "Saved" not shown to a reader, Export and Help in the top bar', T.doc.getElementById('uiSave').hidden && T.doc.getElementById('uiSave').textContent === 'Saved'
       && !T.doc.getElementById('uiManage').contains(T.doc.querySelector('[data-act=export]')) && !T.doc.getElementById('uiManage').contains(T.doc.getElementById('uiHelp')));
-    C.chk('… the switches behind one button that says what is shown', T.doc.getElementById('uiSwitches').hidden
-      && T.doc.querySelector('.filtbtn').textContent === 'Filter: All services, both lanes' && T.doc.querySelector('.filtbtn').getAttribute('aria-expanded') === 'false');
-    T.click(T.doc.querySelector('.filtbtn')); await settle();
-    C.chk('the Filter button opens the switches', !T.doc.getElementById('uiSwitches').hidden && T.doc.querySelector('.filtbtn').getAttribute('aria-expanded') === 'true'
-      && T.doc.querySelectorAll('#uiSwitches input[data-act=svc]').length >= 6);
-    T.click(T.doc.querySelector('.filtbtn')); await settle();
+    const sb = () => T.doc.querySelector('[data-fkey="fdd:svc"]');
+    C.chk('… §78 the switches behind Services ▾ and Lanes ▾, each saying what is shown, closed, and no chips', T.doc.getElementById('uiFdd-svc').hidden && T.doc.getElementById('uiFdd-lane').hidden
+      && /^Services All \d+$/.test(sb().textContent.trim()) && /^Lanes Both$/.test(T.doc.querySelector('[data-fkey="fdd:lane"]').textContent.trim())
+      && sb().getAttribute('aria-expanded') === 'false' && T.doc.getElementById('uiChips').hidden && T.doc.querySelector('.fclear').hidden);
+    T.click(sb()); await settle();
+    C.chk('Services ▾ opens its checkboxes, grouped, with All and None', !T.doc.getElementById('uiFdd-svc').hidden && sb().getAttribute('aria-expanded') === 'true'
+      && T.doc.querySelectorAll('#uiFdd-svc input[data-act=svc]').length >= 6 && /Air Force/.test(T.doc.getElementById('uiFdd-svc').textContent) && !!T.doc.querySelector('[data-act=fsvcall][data-v="0"]'));
+    T.click(sb()); await settle();
+    C.chk('… and closes again', T.doc.getElementById('uiFdd-svc').hidden);
     T.doc.querySelector('input[data-act=lane][data-l="mand"]').click(); await settle(40);
-    C.chk('a switch that is off keeps the switches open, so a filtered page never hides what filtered it', !T.doc.getElementById('uiSwitches').hidden
-      && T.doc.querySelector('.filtbtn').classList.contains('filtered'));
-    T.doc.querySelector('input[data-act=lane][data-l="mand"]').click(); await settle(40);
+    C.chk('a switch that is off: its box is outlined, a chip says so, and Clear all is offered, so a filtered page never hides what filtered it',
+      T.doc.querySelector('[data-fkey="fdd:lane"]').classList.contains('on') && /Mandatory not counted/.test(T.doc.getElementById('uiChips').textContent) && !T.doc.querySelector('.fclear').hidden);
+    T.click(T.doc.querySelector('#uiChips [data-act=fchip]')); await settle(40);
+    C.chk('the chip’s ✕ turns it back on', T.SP.getView().lane.mand !== false && T.doc.getElementById('uiChips').hidden);
     T.click(T.doc.getElementById('uiManageBtn')); await settle();
     C.chk('Manage data opens the bar: the two dates, Import, Save and the pulls line', !T.doc.getElementById('uiManage').hidden
       && T.doc.getElementById('uiManageBtn').getAttribute('aria-expanded') === 'true' && T.doc.getElementById('uiAsOf').value === '2026-10'
       && /O&M imported/.test(T.doc.getElementById('uiPulls').textContent) && !T.doc.getElementById('uiSave').hidden);
     C.eq('the menu’s groups', [...T.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length]),
       [['', 5], ['Browse', 5], ['Tools', 3], ['Briefing', 4], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools */);
+    // §78 every view's own pickers move into the bar; nothing narrowing is left in the view below it
+    const picks = () => [...T.doc.querySelectorAll('#uiPicks select')].map(x => (x.getAttribute('data-act') + ':' + (x.getAttribute('data-f') || '')));
+    const PICKS = { find: ['findf:pmo', 'findf:ap', 'findf:fy'], mypmo: ['pmof:pmo', 'pmof:fy'], cal: ['calf:pmo', 'calf:ap', 'calf:fy'],
+      charts: ['chf:pmo', 'chf:ap', 'chf:fy'], na: ['naf:ap', 'naf:fy', 'naf:pmo'], pmos: ['pmo:'], summary: [] };
+    for (const [v, want] of Object.entries(PICKS)) {
+      await T.view(v);
+      C.eq('§78 ' + v + ': its pickers are in the bar, in its own order', picks(), want);
+      C.chk('§78 ' + v + ': the bar is the first thing in the view, and no picker it moved is left behind',
+        T.main().firstElementChild === T.doc.getElementById('uiFilters') && ![...T.main().querySelectorAll('select[data-f=pmo], select[data-f=ap], select[data-f=fy]')].some(x => !x.closest('#uiPicks')));
+    }
+    // a picker that narrows: outlined, a chip names it, Clear all offered; the chip's ✕ puts it back at All
+    await T.view('find');
+    const chipTxt = () => (T.doc.getElementById('uiChips').hidden ? '' : T.doc.getElementById('uiChips').textContent);
+    await T.pick('fy', 'FY2027');
+    C.chk('§78 a picker set to FY2027: its box is outlined, a chip says "FY: FY2027", Clear all is offered, and the list narrows',
+      T.doc.querySelector('#uiPicks select[data-f=fy]').closest('label').classList.contains('on') && /FY: FY2027/.test(chipTxt())
+      && !T.doc.querySelector('.fclear').hidden && T.rows().length === 5, chipTxt() + ' / ' + T.rows().length);
+    await T.view('cal');
+    C.chk('§78 each screen keeps its own picks: the Calendar’s FY is still All, and no chip shows there', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex === 0 && chipTxt() === '', chipTxt());
+    await T.view('find');
+    C.chk('… and back on Find, FY2027 is still picked', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex > 0 && /FY: FY2027/.test(chipTxt()));
+    T.click([...T.doc.querySelectorAll('#uiChips [data-act=fchip]')].find(b => /FY/.test(b.getAttribute('aria-label')))); await settle(40);
+    C.chk('§78 the chip’s ✕ puts the picker back at All, and the list holds all seven again', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex === 0 && chipTxt() === '' && T.rows().length === 7);
+    // My PMO always shows one PMO: its box has no All, so it never reads as narrowing
+    await T.view('mypmo');
+    C.chk('§78 My PMO: its PMO box has no All, and choosing a PMO is no chip', !/^All/.test(T.doc.querySelector('#uiPicks select[data-f=pmo]').options[0].textContent) && chipTxt() === '');
+    const mp = T.doc.querySelector('#uiPicks select[data-f=pmo]'); mp.selectedIndex = 1; mp.dispatchEvent(new T.W.Event('change', { bubbles: true })); await settle(40);
+    C.chk('… even with the second PMO chosen', T.doc.querySelector('#uiPicks select[data-f=pmo]').selectedIndex === 1 && chipTxt() === '' && T.doc.querySelector('.fclear').hidden);
+    // All and None in Services ▾
+    await T.view('find');
+    T.click(T.doc.querySelector('[data-fkey="fdd:svc"]')); await settle();
+    T.click(T.doc.querySelector('[data-act=fsvcall][data-v="0"]')); await settle(40);
+    const nSvc = T.doc.querySelectorAll('#uiFdd-svc input[data-act=svc]').length;
+    C.chk('§78 None turns every service off: every box unticked, the button says None, a chip for each', [...T.doc.querySelectorAll('#uiFdd-svc input[data-act=svc]')].every(x => !x.checked)
+      && T.doc.querySelector('[data-fkey="fdd:svc"] b').textContent === 'None' && T.doc.querySelectorAll('#uiChips [data-fkey^="fchip:svc:"]').length === nSvc, chipTxt());
+    C.chk('… and the menu stays open to pick from', !T.doc.getElementById('uiFdd-svc').hidden);
+    T.click(T.doc.querySelector('[data-act=fsvcall][data-v="1"]')); await settle(40);
+    C.chk('§78 All turns every service back on', [...T.doc.querySelectorAll('#uiFdd-svc input[data-act=svc]')].every(x => x.checked) && chipTxt() === '' && /^All \d+$/.test(T.doc.querySelector('[data-fkey="fdd:svc"] b').textContent));
+    // Esc and a click elsewhere close a drop-down
+    T.doc.querySelector('#uiFdd-svc input[data-act=svc]').dispatchEvent(new T.W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await settle();
+    C.chk('§78 Esc closes the drop-down and leaves the keyboard on its button', T.doc.getElementById('uiFdd-svc').hidden && T.doc.activeElement === T.doc.querySelector('[data-fkey="fdd:svc"]'));
+    T.click(T.doc.querySelector('[data-fkey="fdd:lane"]')); await settle();
+    C.chk('Lanes ▾ opens', !T.doc.getElementById('uiFdd-lane').hidden);
+    T.click(T.doc.getElementById('uiFindCount')); await settle();
+    C.chk('§78 a click outside closes it', T.doc.getElementById('uiFdd-lane').hidden);
+    // Clear all: every switch back on and every picker on this screen back at All, in one press
+    await T.pick('pmo', 'Propulsion (PP)');
+    T.doc.querySelector('input[data-act=svc][data-i="1"]').click(); await settle(40);     // ANG: no row here is ANG, so the PMO stays pickable
+    T.doc.querySelector('input[data-act=lane][data-l="mand"]').click(); await settle(40);
+    C.chk('three things narrow the page: three chips', T.doc.querySelectorAll('#uiChips [data-act=fchip]').length === 3, chipTxt());
+    T.click(T.doc.querySelector('.fclear')); await settle(60);
+    const V = T.SP.getView();
+    C.chk('§78 Clear all: every service and both lanes counted, the PMO back at All, no chips, Clear all gone, all seven listed',
+      Object.values(V.svc || {}).every(x => x !== false) && Object.values(V.lane || {}).every(x => x !== false) && T.doc.querySelector('#uiPicks select[data-f=pmo]').selectedIndex === 0
+      && chipTxt() === '' && T.doc.querySelector('.fclear').hidden && T.rows().length === 7, chipTxt());
+    C.chk('… and says so', /Every service and both lanes are counted again, and every box on this screen is back at All/.test(T.doc.getElementById('uiMsg').textContent), T.doc.getElementById('uiMsg').textContent);
     C.eq('a reader’s file: no script error', T.errors(), []);
     T.t.close();
   }

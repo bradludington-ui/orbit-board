@@ -243,8 +243,9 @@ try {
   // ======================================================================== S2: the seventh switch, once its rows are gone
   const has7 = async () => (await p.$$('[data-act=svc][data-i="6"]')).length === 1;
   C.chk('S2: the fixture has rows with no service, so a seventh switch', await has7());
-  await p.click('[data-act=svc][data-i="6"]');
-  C.chk('S2: turned off, the page says it is filtered', await until(() => /Services shown/.test(document.querySelector('.shownline').textContent)));
+  const ddSvc = async () => { if (await p.$eval('#uiFdd-svc', e => e.hidden).catch(() => true)) await p.click('[data-fkey="fdd:svc"]'); };   // §78
+  await ddSvc(); await p.click('[data-act=svc][data-i="6"]');
+  C.chk('S2: turned off, the bar says it is left out', await until(() => /Service not identified left out/.test(document.querySelector('#uiChips').textContent)));
   await p.click('[data-act=view][data-v=settings]');
   for (let k = 0; k < 20; k++) {
     const u = await p.$('.budgets tr.unknown select[data-act=bsvc]');
@@ -253,14 +254,14 @@ try {
     await settle();
   }
   C.chk('S2: every name no rule knew is given a service in Settings, and the seventh switch goes', !(await has7()) && !(await p.$('.budgets tr.unknown')));
-  const line = await text('.shownline');
-  C.chk('S2: with its rows gone, the switch left off makes nothing read filtered', line === 'All services, both lanes'
-    && !(await p.$('.shownline.filtered')), line);
+  const line = await p.evaluate(() => { const b = document.querySelector('#uiChips'); return b.hidden ? '' : b.textContent; });
+  C.chk('S2: with its rows gone, the switch left off makes nothing read filtered', line === ''
+    && await p.$eval('#uiFilters .fclear', e => e.hidden), line);
   await p.click('[data-act=view][data-v=summary]');
   C.chk('S2: the Summary says everything is shown, and draws no "Showing only part" notice', (await text('p.l3')) === 'All services, both lanes'
     && !(await p.$('#uiMain .shown')), await text('p.l3'));
-  await p.click('[data-act=svc][data-i="0"]');
-  const l0 = await text('.shownline');
+  await ddSvc(); await p.click('[data-act=svc][data-i="0"]');
+  const l0 = await text('p.l3');
   C.chk('S2: USAF off there: the list names no service without a switch', /^Services shown: USAF ANG, /.test(l0) && !/Service not identified/.test(l0), l0);
   await p.click('[data-act=svc][data-i="0"]');
 

@@ -212,7 +212,7 @@ try {
   { await T.view('find'); T.SP.setSettings({ special: ['TS0002'] }); await settle(40);
     m = await T.view('cal');
     T.click(T.main().querySelector('tr[data-sp] [data-act=reqfind]')); await settle();
-    C.eq('I14: the Calendar’s Special CCaR line still lists its requirement with every picker on All', [T.pressed(), doc.getElementById('uiFindQ').value, [...T.main().querySelectorAll('.findbar select')].slice(0, 3).map(s => s.selectedOptions[0].textContent)],
+    C.eq('I14: the Calendar’s Special CCaR line still lists its requirement with every picker on All', [T.pressed(), doc.getElementById('uiFindQ').value, [...T.main().querySelectorAll('#uiPicks select')].slice(0, 3).map(s => s.selectedOptions[0].textContent)],
       ['find', 'TS0002', ['All', 'All', 'All']]);
     T.SP.setSettings({ special: SP.SPECIAL_CCARS_DEFAULT.slice() }); await settle(40); }
 

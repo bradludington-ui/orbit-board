@@ -89,29 +89,28 @@ try {
   const measure = p => p.evaluate(() => {
     const de = document.documentElement, cs = e => getComputedStyle(e), R = e => e.getBoundingClientRect();
     const btn = document.getElementById('uiNavBtn'), nav = document.getElementById('uiNav'), top = document.getElementById('uiTop') || document.querySelector('header.top');
-    const small = [...document.querySelectorAll('#uiMain button, #uiMain select, .filtbtn, #uiNavBtn')].filter(e => { const r = R(e); return r.width > 0 && r.height > 0 && r.height < 29.5; }).map(e => e.tagName + '.' + e.className + ' ' + Math.round(R(e).height));
+    const small = [...document.querySelectorAll('#uiMain button, #uiMain select, #uiNavBtn')].filter(e => { const r = R(e); return r.width > 0 && r.height > 0 && r.height < 29.5; }).map(e => e.tagName + '.' + e.className + ' ' + Math.round(R(e).height));
     return { sx: de.scrollWidth - de.clientWidth, btn: cs(btn).display !== 'none', btnH: Math.round(R(btn).height), nav: cs(nav).display !== 'none', topPos: cs(top).position,
       mainTop: Math.round(R(document.getElementById('uiMain')).top + scrollY), small: small.slice(0, 5), topH: de.style.getPropertyValue('--topH') };
   });
   // §72 every page's pickers one way: in each group of pickers every box is 40 px high, a box's word is over it, and each row
   // of the group is filled from edge to edge (one left alone on its row takes the whole row). Returns what is not so.
-  const PICKERS = '.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar), .sfctl, .acts.filt, .acts.pubhead, #uiMain p.acts:has(> label > select), #uiSwitches, .manage .bar1m';
+  const PICKERS = '.findbar:not(.rsbar):not(.sfbar):not(.ufrapbar), .sfctl, .acts.filt, .acts.pubhead, #uiMain p.acts:has(> label > select), #uiFilters .filtbar, .manage .bar1m';
   const pickers = (p, where) => p.evaluate(([sel, where]) => {
     const out = [], R = e => e.getBoundingClientRect(), d = e => (e.tagName + '.' + (e.className || '') + ' ' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24)).replace(/\s+/g, ' ');
     for (const g of document.querySelectorAll(sel)) {
       if (!R(g).width || getComputedStyle(g).display === 'none') continue;
       const cs = getComputedStyle(g), gl = R(g).left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), gr = R(g).right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
-      for (const b of g.querySelectorAll(':scope > label > select, :scope > label > input:not([type=checkbox]):not([type=radio]), :scope > select, :scope > input:not([type=checkbox]):not([type=radio])')) {
+      for (const b of g.querySelectorAll(':scope > .fpicks > label > select, :scope > label > select, :scope > label > input:not([type=checkbox]):not([type=radio]), :scope > select, :scope > input:not([type=checkbox]):not([type=radio])')) {
         const h = R(b).height; if (h && (h < 39 || h > 41.5)) out.push(where + ': ' + d(b) + ' is ' + Math.round(h) + ' px high');
         const lab = b.parentElement.tagName === 'LABEL' ? b.parentElement : null;
         if (lab) { const t = [...lab.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) { const rg = document.createRange(); rg.selectNodeContents(t); if (rg.getBoundingClientRect().bottom > R(b).top + 1) out.push(where + ': the word of ' + d(lab) + ' is beside its box, not over it'); } }
       }
-      if (g.id === 'uiSwitches') { const ch = [...g.querySelectorAll(':scope > label.chk')], xs = [...new Set(ch.map(k => Math.round(R(k).left)))], ws = [...new Set(ch.map(k => Math.round(R(k).width)))];
-        if (xs.length !== 2 || ws.length !== 1) out.push(where + ': the switches are not in two even columns (' + xs.length + ' left edges, ' + ws.length + ' widths)'); }
-      const kids = [...g.children].filter(k => R(k).width > 0 && R(k).height > 0 && getComputedStyle(k).position !== 'absolute'), rows = [];
+      // §78 the bar's boxes sit inside .fpicks, which draws no box of its own: its children are the bar's
+      const kids = [...g.children].flatMap(k => getComputedStyle(k).display === 'contents' ? [...k.children] : [k]).filter(k => R(k).width > 0 && R(k).height > 0 && getComputedStyle(k).position !== 'absolute'), rows = [];
       for (const k of kids) { const t = R(k).top, r = rows.find(x => Math.abs(x.t - t) < 6 || (t < x.b - 6 && R(k).bottom > x.t + 6)); if (r) { r.k.push(k); r.b = Math.max(r.b, R(k).bottom); } else rows.push({ t, b: R(k).bottom, k: [k] }); }
       for (const r of rows) { const l = Math.min(...r.k.map(k => R(k).left)), rt = Math.max(...r.k.map(k => R(k).right));
-        if (g.id === 'uiSwitches' || (g.classList.contains('bar1m') && r.k.some(k => k.tagName === 'SPAN'))) continue;
+        if ((g.classList.contains('bar1m') && r.k.some(k => k.tagName === 'SPAN'))) continue;
         if (l - gl > 2 || gr - rt > 2) out.push(where + ': a row of ' + d(g) + ' runs ' + Math.round(l - gl) + ' to ' + Math.round(gr - rt) + ' px short of its edges (' + r.k.map(d).join(' | ') + ')'); }
     }
     return out;
@@ -151,11 +150,19 @@ try {
     C.eq('at ' + width + ' px: nothing pressed in a view is under 30 px high', J(tiny), '[]');
     // §72 (Brad, 3 Dec 2026: "Clean up the drop downs and boxes on the phone UI, they're all over the place")
     await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=find]'); await p.waitForTimeout(200);
-    await p.tap('.filtbtn'); await p.waitForTimeout(150); lined.push(...await pickers(p, 'the Filter')); await p.tap('.filtbtn'); await p.waitForTimeout(100);
+    lined.push(...await pickers(p, 'the filter bar'));
+    // §78 the Services ▾ list opens the row's width, each switch 40 px high, inside the screen
+    await p.tap('[data-fkey="fdd:svc"]'); await p.waitForTimeout(150);
+    lined.push(...await p.evaluate(() => { const out = [], m = document.getElementById('uiFdd-svc'), r = m.getBoundingClientRect();
+      if (m.hidden || !r.width) return ['the Services list does not open'];
+      if (r.left < 0 || r.right > innerWidth) out.push('the Services list runs off the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ' of ' + innerWidth + ')');
+      for (const k of m.querySelectorAll('label.chk')) if (k.getBoundingClientRect().height < 39) out.push('a switch in the Services list is ' + Math.round(k.getBoundingClientRect().height) + ' px high');
+      return out; }));
+    await p.tap('[data-fkey="fdd:svc"]'); await p.waitForTimeout(100);
     await p.evaluate(() => { document.getElementById('uiMore').click(); document.getElementById('uiManageBtn').click(); }); await p.waitForTimeout(200);
     lined.push(...await pickers(p, 'Manage data'));
     await p.evaluate(() => { document.getElementById('uiManageBtn').click(); document.getElementById('uiMore').click(); }); await p.waitForTimeout(150);
-    C.eq('at ' + width + ' px: on every view, the Filter and Manage data, each picker is 40 px high with its word over it, and every row of pickers is filled edge to edge (§72)', J(lined), '[]');
+    C.eq('at ' + width + ' px: on every view, the filter bar, its Services list and Manage data, each picker is 40 px high with its word over it, and every row of pickers is filled edge to edge (§72)', J(lined), '[]');
     // tiles two to a row
     await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=overview]'); await p.waitForTimeout(200);
     C.eq('at ' + width + ' px: the Overview’s tiles are two to a row', await p.evaluate(() => { const t = [...document.querySelectorAll('#uiMain .tiles .tile')].slice(0, 4).map(e => Math.round(e.getBoundingClientRect().top)); return [t[0] === t[1], t[2] === t[3], t[2] > t[0]]; }).then(J), J([true, true, true]));
