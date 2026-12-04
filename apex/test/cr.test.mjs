@@ -223,5 +223,25 @@ try {
     C.chk('… and so does the workbook, on the Summary and on the O&M sheet', rowsOfWb(0).some(r => r[0] === '1. Tern Sustainment (K8)' && r.includes(want))
       && rowsOfWb(1).some(r => r[0] === 'Tern Sustainment (K8)' && r[2] === want));
   }
+  // A RECORD ON SEVERAL SERVICES IS ONE LINE in the Summary's largest (Brad, 4 Dec 2026: "consolidate all services by record ...
+  // Right now it is just pulling the largest US Service amount"). Lark Repair gains an ANG plan event ($0.70M): its record is
+  // $2.20M, the largest, over USAF and ANG; on the O&M sheet it is still a line a service.
+  {
+    const T = loadTool({ html: pageHtml({}) }), W3 = T.window, S3 = T.SP;
+    for (let i = 0; i < 200 && !W3.document.getElementById('uiMain'); i++) await settle(5);
+    S3.applyImport(await S3.parseFiles([{ name: 'om.csv', data: csv(OM.concat([row(2027, 'K1', 'Lark Repair', B.ang, 'Lot 3', '2027-02-05', 700, F, PP)])) }, { name: 'ff.csv', data: csv(FF) }], { now: NOW }));
+    S3.setSettings({ asOf: '2026-11' }); await settle(60);
+    const V3 = S3.crView(W3.eval('ui_model()'), { start: '2026-12-12', end: '2027-04-30' });
+    const sp3 = S3.crSpec(V3, {}), sum3 = sp3.sheets[0], om3 = sp3.sheets[1];
+    const tops = sum3.rows.filter(r => r.cells[0] && /^\d+\. /.test(r.cells[0].v));
+    const larkRows = om3.rows.map((r, i) => (r.cells[0] && r.cells[0].v === 'Lark Repair (K1)' ? i + 1 : 0)).filter(Boolean);
+    C.eq('the largest requirements: Lark Repair once, USAF and ANG together, its plan events all named', J(tops.map(r => [r.cells[0].v, r.cells[1].v, r.cells[r.cells.length - 1].v.v])),
+      J([['1. Lark Repair (K1)', 'O&M · USAF, ANG · Propulsion (PP)', 2.2], ['2. Hawk Engines (K7)', 'Full Fund · STOVL · Propulsion (PP)', 0.4], ['3. Wren Overhaul (K2)', 'O&M · USAF · Air Vehicle (AV)', 0.3], ['4. Kite Spares (K3)', 'O&M · ANG · Air Vehicle (AV)', 0.2]]));
+    const mid = tops[0].cells.findIndex((c, i) => i > 1 && c && typeof c.v === 'string');
+    C.eq('… its plan events', tops[0].cells[mid].v, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027); Lot 3 (5 Feb 2027)');
+    C.eq('… its total adds its service lines’ totals on the O&M sheet, and the O&M sheet keeps a line a service', [tops[0].cells[tops[0].cells.length - 1].v.f, larkRows.length],
+      ["'O&M'!M" + larkRows[0] + "+'O&M'!M" + larkRows[1], 2]);
+    T.close();
+  }
 } catch (e) { C.chk('the test ran to its end', false, e && e.stack); }
 C.done();

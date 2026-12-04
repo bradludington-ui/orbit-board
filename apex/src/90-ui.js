@@ -20,8 +20,12 @@ const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
   { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },   // §70 SFWG mode
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
-  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])).concat([['ufr', 'Unfunded'], ['cr', 'CR Cash Needs']]) },   // §75 Continuing Resolution cash needs, under Unfunded (a short name: the menu of a 1366 px window does not fit 'Continuing Resolution' on one line, review UX-1)
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['srrb', 'SRRB'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
+  // §76 TOOLS, between Browse and Briefing (Brad, 4 Dec 2026: "create a section called Tools under Browse and before Briefing.
+  // Let's put Unfundeds, CR Cash Needs, and SRRB in this section"). CR Cash Needs is a short name: the menu of a 1366 px window
+  // does not fit 'Continuing Resolution' on one line (review UX-1).
+  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
 ];
@@ -60,7 +64,7 @@ const ui = {
   sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
   ufrEd: null,   // §69 the Add or Edit form on the Unfunded page, while it is open   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
   cr: { start: '', end: '', tab: '' },   // §75 the CR's dates (remembered in this browser) and the tab shown
-  srrb: { pmo: null, ap: null, fy: null, q: '' },            // the SRRB view's pickers and its Find box (§44)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
+  srrb: { pmo: null, ap: null, fy: null, q: '', ob: null },   // the SRRB view's pickers, its Find box (§44) and Show: every line, or Unobligated only ('unob', §76)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
   pub: { fys: null, miss: false }, pubM: null,   // Publish spend plan (§33): the years ticked (null: every year), only records with no description, its own model
   open: new Map(),          // scope -> Map(path key -> true/false): a node opened or closed by hand
   level: new Map(),         // scope -> 1..4: the "Expand to" choice; 2 (PMO and Title, as v12 opens) until changed
@@ -1338,7 +1342,7 @@ function ui_vSlides(M) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// UNFUNDED (UFR) (CONTRACT §37): the unfunded list, under Browse. The pickers and the Find box narrow the list, and the
+// UNFUNDED (UFR) (CONTRACT §37): the unfunded list, under Tools (§76). The pickers and the Find box narrow the list, and the
 // tiles, the two charts and the total follow; the Filter's services apply as on every view. Amounts are $K, as the tracker
 // is kept. Nothing here changes the plan: the list is imported in Settings (§39).
 function ui_ufrData(M, F) {
@@ -1880,7 +1884,7 @@ function ui_ufrRedraw() {
 }
 
 // SRRB (CONTRACT §44): every plan event marked Yes in the CCaR pull's SRRB column, one line a plan event title, with its PMO
-// and its plan amounts by service. Under Briefing. Nothing here changes the plan.
+// and its plan amounts by service. Under Tools (§76). Nothing here changes the plan.
 function ui_srrbData(M) {
   const U = ui.srrb;
   const V = SP.srrbView(M, ui_pulls(), ui_view(), U);
@@ -1900,41 +1904,45 @@ function ui_srrbBody(M, V) {
   const tile = ui_tile;
   const req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
   const bars = (id, head, items) => ui_bars(id, head, items, SP.fmtM, 'Nothing to show.');
-  if (!V.n) return '<p class="none" id="uiSrrbNone">No SRRB requirement matches. Clear filters shows the whole list.</p>';
+  if (!V.n) return '<p class="none" id="uiSrrbNone">' + (V.unob && !V.all ? 'Every plan event marked Yes is obligated (Actual Execution): none is still to obligate. All lines shows them.' : 'No SRRB requirement matches. Clear filters shows the whole list.') + '</p>';
   const cols = 5 + V.svc.length;
   let zebra = 0;
   const rows = V.groups.map(g => '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' FY' + g.fy + '</th></tr>' + g.lines.map(l => {
     const alt = (zebra++ % 2) ? 'alt' : '';
     return '<tr class="' + alt + '" data-srrb="' + ui_e(l.id) + '"><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(l.title) + '" data-ap="' + ui_e(l.ap) + '" data-fy="' + ui_e(l.fy) + '" data-fkey="srrbopen:' + ui_e(l.id) + '">' + ui_e(l.title) + '</button>'
       + '<span class="fsub">' + ui_e(l.ccars.length ? l.ccars.join(', ') : 'no CCaR record') + '</span>'
-      + (l.other ? '<span class="fsub srrbother">' + ui_e(SP.fmtM(l.other)) + ' ($M) of this plan event is on rows not marked Yes, and is not counted</span>' : '') + '</th>'
+      + (l.other ? '<span class="fsub srrbother">' + ui_e(SP.fmtM(l.other)) + ' ($M) of this plan event is on rows not marked Yes, and is not counted</span>' : '')
+      + (l.obl ? '<span class="fsub srrbobl">' + ui_e(SP.fmtM(l.obl)) + ' ($M) of it is obligated, and is not counted</span>' : '') + '</th>'
       + '<td class="srrbpmo">' + l.pmos.map(p => '<span class="srrbp"><span class="usw" style="background:' + SP.publishColor(p.key, false) + '" aria-hidden="true"></span>' + ui_e(p.label) + '</span>').join('') + '</td>'
       + '<td class="srrbdt">' + ui_e(ui_srrbMonths(l)) + '</td>' + l.amt.map(m).join('') + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtM(l.sum)) + '</td><td class="uexec">Yes</td></tr>';
   }).join('')).join('');
   const topPmo = V.byPmo[0], topSvc = V.bySvc.slice().sort((a, b) => b.sum - a.sum)[0];
   return '<div class="tiles">'
-    + tile('sum', 'Requiring an SRRB form ($M)', ui_e(SP.fmtM(V.total.sum)), req(V.n) + ', ' + SP.fmtInt(V.groups.length) + (V.groups.length === 1 ? ' appropriation and year' : ' appropriations and years'), V.total.sum)
-    + tile('n', 'Requirements', SP.fmtInt(V.n), 'plan events marked Yes, over ' + SP.fmtInt(V.byPmo.length) + (V.byPmo.length === 1 ? ' PMO' : ' PMOs'), V.n)
+    + tile('sum', V.unob ? 'Unobligated, requiring an SRRB form ($M)' : 'Requiring an SRRB form ($M)', ui_e(SP.fmtM(V.total.sum)), req(V.n) + ', ' + SP.fmtInt(V.groups.length) + (V.groups.length === 1 ? ' appropriation and year' : ' appropriations and years'), V.total.sum)
+    + tile('n', 'Requirements', SP.fmtInt(V.n), (V.unob ? 'plan events marked Yes and still to obligate, over ' : 'plan events marked Yes, over ') + SP.fmtInt(V.byPmo.length) + (V.byPmo.length === 1 ? ' PMO' : ' PMOs'), V.n)
     + tile('pmo', 'Largest PMO', topPmo ? ui_e(topPmo.label) : '-', topPmo ? ui_e(SP.fmtM(topPmo.sum)) + ' ($M)' : '', topPmo ? topPmo.sum : 0)
     + tile('svc', 'Largest service', topSvc && topSvc.sum ? ui_e(topSvc.label) : '-', topSvc && topSvc.sum ? ui_e(SP.fmtM(topSvc.sum)) + ' ($M)' : '', topSvc ? topSvc.sum : 0)
     + '</div><div class="pmotwo">' + bars('pmo', 'SRRB requirements by PMO ($M)', V.byPmo) + bars('svc', 'SRRB requirements by service ($M)', V.bySvc) + '</div>'
-    + ui_listHead('srrb', 'Every requirement that needs an approved SRRB form', V.n) + '<div class="fsheet tw"><table class="grid findt ufrt srrbt" id="uiSrrbT"><thead><tr class="hd"><th scope="col" class="lab">Requirement (Plan Event Title)</th><th scope="col">PMO</th><th scope="col">Award date</th>'
+    + ui_listHead('srrb', V.unob ? 'Every requirement still to obligate that needs an approved SRRB form' : 'Every requirement that needs an approved SRRB form', V.n) + '<div class="fsheet tw"><table class="grid findt ufrt srrbt" id="uiSrrbT"><thead><tr class="hd"><th scope="col" class="lab">Requirement (Plan Event Title)</th><th scope="col">PMO</th><th scope="col">Award date</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th><th scope="col">SRRB</th></tr></thead><tbody>' + rows
     + '<tr class="band"><th colspan="3" scope="row">Total</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '<td></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote">Figures are $M: each plan event’s amounts in the CCaR plan, awarded or not, on its rows marked Yes. One line is one plan event title within an appropriation and fiscal year, over every CCaR record it is on. '
+    + '<p class="cardnote findnote">Figures are $M: ' + (V.unob ? 'each plan event’s amounts in the CCaR plan on its rows marked Yes and not yet obligated (not Actual Execution); what is obligated is not counted. ' : 'each plan event’s amounts in the CCaR plan, awarded or not, on its rows marked Yes. ') + 'One line is one plan event title within an appropriation and fiscal year, over every CCaR record it is on. '
     + 'The Filter above (services, lanes) and the pickers narrow the list and every total. Press a requirement to open it in Requirements.</p>';
 }
 function ui_vSrrb(M) {
   const V = ui_srrbData(M), U = ui.srrb;
   const head = '<div class="ovhead"><h2 class="ovtitle">SRRB requirements</h2>';
   if (!V.has) return head + '</div><p class="none" id="uiSrrbEmpty">The CCaR pull loaded has no column headed SRRB, so there is nothing to list. In the pull, a row that needs an approved Service Requirements Review Board form says Yes in that column.</p>';
-  if (!V.all) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the Filter shows') + '.</p>';
+  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the Filter shows') + '.</p>';
   const sel = (f, label, opts, cur) => ui_pickSel('srrbf', cur, f, label, opts);
-  const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '';
-  return '<div class="findbar pmobar ufrbar">' + sel('pmo', 'Choose your PMO', V.picks.pmos, U.pmo) + sel('ap', 'Appropriation', V.picks.aps, U.ap) + sel('fy', 'FY', V.picks.fys, U.fy)
+  const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '' || !!U.ob;
+  // §76 Show: every line, or only what is still to obligate (Brad, 4 Dec 2026). The view-only copy has it too.
+  const show = '<span class="seg ukind" role="group" aria-label="Show">' + [['', 'All lines'], ['unob', SP.UNOB_WORD + ' only']].map(([v, w]) => '<button type="button" data-act="srrbob" data-v="' + v
+    + '" data-fkey="srrbob:' + (v || '*') + '" aria-pressed="' + ((U.ob || '') === v ? 'true' : 'false') + '">' + w + '</button>').join('') + '</span>';
+  return '<div class="findbar pmobar ufrbar">' + show + sel('pmo', 'Choose your PMO', V.picks.pmos, U.pmo) + sel('ap', 'Appropriation', V.picks.aps, U.ap) + sel('fy', 'FY', V.picks.fys, U.fy)
     + '<label>Find <input type="search" id="uiSrrbQ" data-fkey="srrbq" value="' + ui_e(U.q) + '" placeholder="plan event or CCaR number" size="24"></label>'
     + '<span class="grow"></span><button type="button" data-act="srrbclear" data-fkey="srrbclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
-    + head + '<span class="ovsub">Plan events marked Yes in the CCaR pull’s SRRB column · Data through ' + ui_e(M.asOfLabel) + ' · '
+    + head + '<span class="ovsub">Plan events marked Yes in the CCaR pull’s SRRB column' + (U.ob ? ', ' + SP.UNOB_WORD.toLowerCase() + ' only' : '') + ' · Data through ' + ui_e(M.asOfLabel) + ' · '
     + '<span id="uiSrrbN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements') + '</span></span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><div id="uiSrrbRes">' + ui_srrbBody(M, V) + '</div>';
 }
@@ -1947,7 +1955,7 @@ function ui_srrbRedraw() {
   const n = document.getElementById('uiSrrbN');
   if (n) n.textContent = V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements';
   const c = document.querySelector('[data-act=srrbclear]');
-  if (c) c.disabled = !(ui.srrb.pmo !== null || ui.srrb.ap !== null || ui.srrb.fy !== null || ui.srrb.q !== '');
+  if (c) c.disabled = !(ui.srrb.pmo !== null || ui.srrb.ap !== null || ui.srrb.fy !== null || ui.srrb.q !== '' || !!ui.srrb.ob);
   ui_layout(); ui_printPicks();
 }
 
@@ -2082,6 +2090,7 @@ function ui_listPicks(kind, M) {
     if (U.pmo !== null) out.push('PMO: ' + lab(V.picks.pmos, U.pmo));
     if (U.ap !== null) out.push('Appropriation: ' + lab(V.picks.aps, U.ap));
     if (U.fy !== null) out.push('FY: ' + lab(V.picks.fys, U.fy));
+    if (U.ob) out.push('Show: ' + SP.UNOB_WORD + ' only');
     if (U.q.trim()) out.push(q(U.q.trim()));
   }
   return out.filter(Boolean).join(' · ');
@@ -2108,7 +2117,7 @@ function ui_listOf(kind, M) {
     const V = ui_srrbData(M);
     if (!V.n) return null;
     L = SP.listOfSrrb(V);
-    title = 'SRRB requirements - the list as shown ($M)';
+    title = 'SRRB requirements' + (V.unob ? ', ' + SP.UNOB_WORD.toLowerCase() + ' only' : '') + ' - the list as shown ($M)';
   } else return null;
   return Object.assign(L, { page: UI_LIST_PAGE[kind], title, asOfLabel: M.asOfLabel, picks: ui_listPicks(kind, M), shown: M.shown.text });
 }
@@ -2145,7 +2154,7 @@ function ui_ufrNotes(P, D) {
 function ui_ufrBlock(P, D, o) {
   const fks = Object.keys(P.ufr).sort(), out = [];
   out.push('<h3 class="sub" id="' + (o.edit ? 'ui-setufr' : 'ui-pubufr') + '">Unfunded list</h3><p class="note">The UFR tracker workbook, one per fiscal year: its O&amp;M, Full Fund, Initial Spares and OPN tabs are read, by their column titles. '
-    + 'Required on a spend plan is Approved plus the unfunded amount for that CCaR record.' + (o.edit ? ' The list is shown under Browse, Unfunded, and printed on the published PDFs.' : '') + '</p>');
+    + 'Required on a spend plan is Approved plus the unfunded amount for that CCaR record.' + (o.edit ? ' The list is shown under Tools, Unfunded, and printed on the published PDFs.' : '') + '</p>');
   out.push(fks.length ? '<ul class="speclist" id="' + o.id + '">' + fks.map(k => {
     const f = P.ufr[k], tot = f.lines.reduce((n, l) => n + l.total, 0);
     return '<li>FY' + ui_e(k) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + SP.fmtInt(f.lines.length) + ' line' + (f.lines.length === 1 ? '' : 's') + ' · '
@@ -3329,9 +3338,9 @@ function ui_vHelpAll() {
       'A requirement’s name in either opens it on Find a requirement.',
     ])
     + '<h3 class="sub">The unfunded list</h3>' + li([
-      '<strong>SRRB</strong>, under Briefing, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off.',
+      '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
       'On the Unfunded page, <strong>Mandatory funding not received</strong> lists every plan event on a Mandatory budget in the CCaR pull as unfunded, one line a plan event, marked Mandatory. It changes that page only: the spend plan pages and the PDFs still count Mandatory as Approved.',
-      '<strong>Unfunded</strong>, under Browse, lists the UFR tracker’s lines once it has been imported (in Settings). In your own file you can type each line’s rank to put a list in your own order, which is then used in place of the tracker’s and kept when the tracker is imported again: by appropriation and fiscal year, in rank order, in $K as the tracker is kept.',
+      '<strong>Unfunded</strong>, under Tools, lists the UFR tracker’s lines once it has been imported (in Settings). In your own file you can type each line’s rank to put a list in your own order, which is then used in place of the tracker’s and kept when the tracker is imported again: by appropriation and fiscal year, in rank order, in $K as the tracker is kept.',
       'The pickers (PMO, appropriation, fiscal year, Funding status) and the Find box narrow the list; the tiles, the two charts and the total follow. A service switched off in the Filter is left out of every amount.',
       'Press a requirement to see it beside its spend plan: Approved, Obligated, Remaining, and Required (Approved plus the unfunded amount). A line with no plan event in the spend plan says Unfunded only.',
       'Exec ready counts the lines whose Exec Ready? says yes; SFCB approved counts those whose SFCB Action says approved.',
@@ -4268,7 +4277,8 @@ function ui_onClick(ev) {
     case 'ufropen': { const k = t.getAttribute('data-k'); ui.ufr.open = ui.ufr.open === k ? '' : k; ui_render(); break; }
     case 'ufrclear': ui.ufr = { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' }; ui_render(); break;
     case 'ufrkind': { const v = t.getAttribute('data-v') || ''; ui.ufr.kind = v === '' ? null : v; ui_render(); break; }
-    case 'srrbclear': ui.srrb = { pmo: null, ap: null, fy: null, q: '' }; ui_render(); break;
+    case 'srrbclear': ui.srrb = { pmo: null, ap: null, fy: null, q: '', ob: null }; ui_render(); break;
+    case 'srrbob': { const v = t.getAttribute('data-v') || ''; ui.srrb.ob = v === '' ? null : v; ui_render(); break; }
     case 'ufrap': { const v = t.getAttribute('data-v') || ''; ui.ufr.ap = v === '' ? null : v; ui_render(); break; }
     case 'ufrreset': {
       const gk = t.getAttribute('data-g');

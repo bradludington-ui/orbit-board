@@ -621,6 +621,9 @@ table.ufrt tr.band th{text-align:right}
 .crt .crev{min-width:180px}
 .ufrapbar .seg button{min-height:28px;padding:3px 12px}
 .ufrapbar .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+/* §76 SRRB's Show: All lines / Unobligated only, on a page that is not main.ov: the pressed one must look pressed */
+.ufrbar .seg button{min-height:28px;padding:3px 12px}
+.ufrbar .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
 table.ufrt td.uccar{white-space:nowrap}
 table.ufrt tr.usub th,table.ufrt tr.usub td{background:#dde6f4;font-weight:700}
 table.ufrt tr.utotal th,table.ufrt tr.utotal td{border-top:2px solid var(--sink)}

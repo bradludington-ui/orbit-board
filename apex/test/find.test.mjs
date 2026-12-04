@@ -215,7 +215,7 @@ try {
       && T.doc.getElementById('uiManageBtn').getAttribute('aria-expanded') === 'true' && T.doc.getElementById('uiAsOf').value === '2026-10'
       && /O&M imported/.test(T.doc.getElementById('uiPulls').textContent) && !T.doc.getElementById('uiSave').hidden);
     C.eq('the menu’s groups', [...T.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length]),
-      [['', 5], ['Browse', 7], ['Briefing', 5], ['Data checks', 3], ['Set up', 1]]);
+      [['', 5], ['Browse', 5], ['Tools', 3], ['Briefing', 4], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools */);
     C.eq('a reader’s file: no script error', T.errors(), []);
     T.t.close();
   }

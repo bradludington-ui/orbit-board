@@ -2998,8 +2998,10 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
   Each period's heading is two short lines, its month and its days ('Dec 2026' / '12–31').
   - **Summary**: the headline (the total CR cash need on gold, each appropriation beneath it); *Cash need by period*: each
     appropriation's row with its services indented and banded beneath, the total, and the **cumulative** cash need (the total
-    row added up left to right); *the requirements in the CR*: the ten largest (all, when ten or
-    fewer), with appropriation, service, PMO and plan events; then *How to read this* and *Not counted*.
+    row added up left to right); *the requirements in the CR*: the ten largest **records** (all, when ten or fewer), each
+    record (appropriation, CCaR number and title) ONE line with every service of it added together, its services, PMOs and
+    plan events named together, its total the sum of its service lines' totals on its sheet (Brad, 4 Dec 2026: "consolidate
+    all services by record"; it took each service's line on its own); then *How to read this* and *Not counted*.
   - **A sheet per appropriation**: its total on gold, naming its services; a bar per service naming how many requirements,
     the requirements banded (title and CCaR, PMO, plan events and award dates, the periods, the total), its subtotal; the total
     and the cumulative; the notes. The heading row and the requirement column stay in view as it scrolls; the service bars do
@@ -3017,3 +3019,22 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
 - **Tests**: `test/cr.test.mjs` (the columns, including a one-month CR, a short last month, a leap February and the refusals; every
   figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back; every formula and what it
   reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows).
+
+## §76 Tools in the menu; SRRB Show: All lines / Unobligated only (Brad, 4 Dec 2026)
+
+"On the SRRB screen, give me and the published version the ability to show only Unobligated (not allocated) requirements and
+the ability to show all. Also let's create a section called Tools under Browse and before Briefing. Let's put Unfundeds, CR
+Cash Needs, and SRRB in this section."
+
+- **The menu**: *Browse* (PMO Spend Plan, each appropriation); *Tools* (Unfunded, CR Cash Needs, SRRB); *Briefing* (Overview,
+  Summary, Slide Blocks, Spend Plan PDFs). A view-only copy has Tools too (it hides only Data checks and Set up, §35).
+- **SRRB, Show**: two buttons (`aria-pressed`, not ARIA tabs), *All lines* (the default; §44 as before) and *Unobligated only*.
+  Unobligated is SP.UNOB_WORD's meaning (Brad, 19 Nov 2026): the rows not marked Actual Execution ("Not Allocated" is one CCaR
+  status among them). `SP.srrbView(…, {ob: 'unob'})` counts a plan event's rows marked Yes and not Actual Execution; its rows
+  marked Yes and obligated are left out and named on the line (`obl`, "… of it is obligated, and is not counted"); a plan event
+  all of whose marked rows are obligated is not listed. The tiles, charts, total, count and the list's download (an extra
+  column, *Not counted: obligated ($M)*, and *Show: Unobligated only* among its picks) follow it. Clear filters puts it back to
+  All lines. Kept for the page only, like the pickers; nothing goes in the file. The view-only copy has it.
+- **Tests**: `test/srrb.test.mjs` (the menu's three groups; Unobligated only by hand, a line partly and one wholly obligated,
+  the download's column; the buttons on the page, Clear, and the view-only copy); the menu counts in `find`, `view-only` and
+  `ufr-view`.

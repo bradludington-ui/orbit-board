@@ -107,7 +107,7 @@ try {
 
   // ---------------------------------------------------------------- the page
   const nav = A.doc.querySelector('[data-act=view][data-v="ufr"]');
-  C.chk('one item in the menu, under Browse, with only CR Cash Needs (§75) after it', !!nav && nav.textContent === 'Unfunded' && nav.closest('.navg').getAttribute('aria-label') === 'Browse' && nav.nextElementSibling === nav.closest('.navg').lastElementChild && nav.nextElementSibling.getAttribute('data-v') === 'cr');
+  C.chk('one item in the menu, first under Tools (§76), CR Cash Needs and SRRB after it', !!nav && nav.textContent === 'Unfunded' && nav.closest('.navg').getAttribute('aria-label') === 'Tools' && !nav.previousElementSibling.matches('button') && nav.nextElementSibling.getAttribute('data-v') === 'cr' && nav.nextElementSibling.nextElementSibling.getAttribute('data-v') === 'srrb');
   let m = await A.view('ufr');
   C.chk('before a tracker is loaded the page says so, and where to import it', /No unfunded list is loaded\. Import the UFR tracker in Settings/.test(m.querySelector('#uiUfrEmpty').textContent)
     && !!m.querySelector('#uiUfrEmpty button[data-act=view][data-v=settings]'), m.textContent);
@@ -187,7 +187,7 @@ try {
   // ---------------------------------------------------------------- on a published, view-only copy
   const VO = await boot(A.SP.viewOnlyHtml('2026-11-19T12:00:00.000Z'));
   m = await VO.view('ufr');
-  C.chk('the view-only copy has the view, under Browse', VO.SP.isViewOnly() && m.querySelector('.ovtitle').textContent === 'Unfunded requirements (UFR)');
+  C.chk('the view-only copy has the view, under Tools', VO.SP.isViewOnly() && m.querySelector('.ovtitle').textContent === 'Unfunded requirements (UFR)');
   C.eq('with the same list and figures', J([VO.rows(), VO.total(), VO.tile('sum')]), J([[['1', 'Prime Alpha', 'JSF6654', '2,500'], ['2', 'Tessa B', 'TS0002', '300'], ['3', 'New thing', 'TS0099', '400'], ['4', 'Garnet Rework', 'TS0007', '100'], ['1', 'Tessa E', 'TS0005', '250']],
     ['2,350', '300', '-', '500', '-', '400', '3,550'], ['$3,550K', '5 requirements, 2 appropriations']]));
   m = await VO.pick('pmo', AV);

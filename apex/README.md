@@ -212,7 +212,7 @@ copy whenever the data changes; a copy does not update itself.
 ## Reading the views
 
 The views are in the menu down the left side (a row across the top in a narrow window), grouped: **Requirements**, **My PMO** and **Calendar** (the Award calendar); *Browse*
-(PMO spend plan, each appropriation, and Unfunded); *Briefing* (Overview, Summary, Slide blocks, SRRB, Spend plan PDFs); *Data checks* (Unobligated, Import report,
+(PMO spend plan and each appropriation); *Tools* (Unfunded, CR cash needs, SRRB); *Briefing* (Overview, Summary, Slide blocks, Spend plan PDFs); *Data checks* (Unobligated, Import report,
 What changed); *Set up* (Settings). The **Filter** button above a view says which services and lanes are shown; click it
 for the switches.
 
@@ -260,7 +260,10 @@ for the switches.
   event title within an appropriation and fiscal year, with its CCaR numbers, its PMO, its award months and its plan
   amounts by service, in $M, awarded or not. No and blank are left off. Pick a PMO, appropriation or fiscal year, or type
   in Find, and the count, tiles, charts and total follow. If only some rows of a plan event say Yes, only those rows are
-  added up, and the line says how much was left out.
+  added up, and the line says how much was left out. **Show: All lines / Unobligated only** (in your file and in a
+  view-only copy): Unobligated only counts just the rows not yet obligated (not Actual Execution), as every Unobligated list
+  does; a plan event that is all obligated drops off, and a line partly obligated says how much it left out. The list's
+  download follows it.
 - **Spend plan PDFs.** Spend plans to send out, as PDF files made inside the page (CONTRACT §33). One for each
   appropriation (every PMO, each fiscal year its own section) and one for each PMO (that PMO's data only). Each opens with
   its stoplight, lists Prime Contracts first (the Special CCaRs of Settings), gives each CCaR record its award dates (month and year, as Dec-2025) and a row per service of
@@ -390,7 +393,7 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
 
 ## Continuing Resolution (CR) cash needs (Dec 2026)
 
-**CR Cash Needs**, under Unfunded in the menu, shows the cash a CR period needs, to brief senior leaders.
+**CR Cash Needs**, under Tools in the menu, shows the cash a CR period needs, to brief senior leaders.
 
 - **Type the CR's dates**: when it starts and when it ends. This browser remembers them; they are never saved in the file.
 - **What it counts**: Discretionary money of the fiscal year the CR funds that is not yet obligated (anything not Actual
@@ -402,7 +405,7 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
   requirements listed under it (CCaR record, PMO, its plan events and their award dates), its subtotal and the total.
 - **Download CR cash needs (Excel)**: a workbook laid out to hand to leadership, in $M. The **Summary** opens with the total
   CR cash need and each appropriation's, then the cash need by period (each appropriation with its services beneath it, the
-  total, and the cumulative need through each period), the largest requirements to speak to, and a short note on what is and
+  total, and the cumulative need through each period), the largest requirements to speak to (each record once, all its services added together), and a short note on what is and
   is not counted. Then **one sheet per appropriation**: each service on its own bar with its requirements listed, its
   subtotal, the total and the cumulative. Each sheet of this workbook prints landscape, fitted to one page wide, with the CUI marking.
   **The math is live.** A requirement's periods are figures; everything added up from them is an Excel formula: the
