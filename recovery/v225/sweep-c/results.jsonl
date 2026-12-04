@@ -69,3 +69,16 @@
 {"id":"v215-rv-c-tab-reopened-counts","status":"caught","by":"board","ms":1425779,"tried":3}
 {"id":"v215-rv-c-lock-default-pb","status":"caught","by":"board","ms":1547719,"tried":3}
 {"id":"v215-rv-d-clinfig-text-kept","status":"caught","by":"board","ms":1392680,"tried":1}
+{"id":"v215-rv-c-reopened-row-not-locked","status":"caught","by":"board","ms":4386290,"tried":25}
+{"id":"v215-rv-d-grid-text-kept","status":"caught","by":"board","ms":1891508,"tried":2}
+{"id":"v215-rv-d-name-own","status":"caught","by":"inject","ms":158840,"tried":8}
+{"id":"v216-148-proj-no-link","status":"caught","by":"recon[53,54,55,56,57]","ms":232798,"tried":1}
+{"id":"v215-rv-d-jrnl-title-now","status":"caught","by":"board","ms":1418238,"tried":1}
+{"id":"v215-rv-d-jrnl-rep-unstamped","status":"caught","by":"board","ms":2579546,"tried":26}
+{"id":"v215-rv-c-its-board","status":"caught","by":"board","ms":5159504,"tried":53}
+{"id":"v217-149-date-typed-taken","status":"caught","by":"board","ms":2478982,"tried":1}
+{"id":"v217-149-date-empty-clears","status":"caught","by":"board","ms":2521304,"tried":1}
+{"id":"v217-149-sps-1902","status":"caught","by":"board","ms":2544270,"tried":2}
+{"id":"v217-149-closed-not-inert","status":"caught","by":"board","ms":1803726,"tried":2}
+{"id":"v216-148-shared-line","status":"caught","by":"recon[53,54,55,56,57]","ms":5234953,"tried":41}
+{"id":"v217-149-restore-all-unasked","status":"caught","by":"board","ms":1919693,"tried":2}
