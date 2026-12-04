@@ -6,6 +6,10 @@
 //   node apex/test/cr.test.mjs
 process.env.TZ = 'America/New_York';
 import { loadTool, pageHtml, checks } from './harness.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const C = checks('cr');
 const J = x => JSON.stringify(x);
@@ -129,7 +133,7 @@ try {
   const om = cells(wb.sheets[1]);
   C.chk('the O&M sheet’s heading row names each period in two lines, its month, then its days', om.some(r => r[0] === 'Requirement (CCaR)' && r[3] === 'Dec 2026\n12–31' && r[4] === 'Jan 2027\n1–15' && r[5] === 'Jan 2027\n16–31' && r[12] === 'Total'));
   C.eq('the O&M sheet: a bar per service, its subtotal, the total and the cumulative', J(om.filter(r => /^(USAF|ANG)  —|^Subtotal|^Total, |^Cumulative/.test(String(r[0]))).map(r => /  —  /.test(r[0]) ? [r[0]] : [r[0], r[r.length - 1]])),
-    J([['USAF  —  2 requirements, $1.80M'], ['Subtotal, USAF', 1.8], ['ANG  —  1 requirement, $0.20M'], ['Subtotal, ANG', 0.2], ['Total, O&M FY2027', 2], ['Cumulative cash need', 2]]));
+    J([['USAF  —  2 requirements'], ['Subtotal, USAF', 1.8], ['ANG  —  1 requirement'], ['Subtotal, ANG', 0.2], ['Total, O&M FY2027', 2], ['Cumulative cash need', 2]]));
   const lark = om.find(r => r[0] === 'Lark Repair (K1)');
   C.eq('Lark Repair’s line on the O&M sheet', J(lark), J(['Lark Repair (K1)', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 1.5]));
   C.chk('every sheet carries the CUI marking at its top and foot, and says what is not counted', wb.sheets.every(s => { const r = cells(s); return r[0][0] === S.CUI && r[r.length - 1][0] === S.CUI && r.some(x => x[0] === 'Not counted') && r.some(x => /dated before the CR starts/.test(String(x[0]))); }));
@@ -138,6 +142,50 @@ try {
 
   const spec = S.crSpec(V, {});
   C.chk('each sheet prints landscape, one page wide, with no gridlines and a coloured tab', spec.sheets.every(sh => sh.page.orientation === 'landscape' && sh.page.fitWidth === 1 && sh.grid === false && !!sh.tabColor));
+  // LIVE MATH (Brad, 4 Dec 2026: "I need the Excel to run active math so that I can pull and make adjustments should I need to.
+  // Appropriation math should feed to the summary tab"): a requirement's periods are figures, everything added up is a formula
+  const fOf = c => c && c.v && typeof c.v === 'object' && typeof c.v.f === 'string' ? c.v.f : '';
+  const rowOf = (sh, lab) => sh.rows.findIndex(r => r.cells[0] && r.cells[0].v === lab) + 1;
+  const [sS, sOm, sFf] = spec.sheets;
+  const larkR = rowOf(sOm, 'Lark Repair (K1)'), wrenR = rowOf(sOm, 'Wren Overhaul (K2)'), subU = rowOf(sOm, 'Subtotal, USAF'), subA = rowOf(sOm, 'Subtotal, ANG'), totO = rowOf(sOm, 'Total, O&M FY2027');
+  C.eq('a requirement’s periods are figures and its total adds them up', [fOf(sOm.rows[larkR - 1].cells[3]), fOf(sOm.rows[larkR - 1].cells[12])], ['', 'SUM(D' + larkR + ':L' + larkR + ')']);
+  C.eq('each service’s subtotal adds up its requirements, period by period and in total', [fOf(sOm.rows[subU - 1].cells[3]), fOf(sOm.rows[subU - 1].cells[12])], ['SUM(D' + larkR + ':D' + wrenR + ')', 'SUM(M' + larkR + ':M' + wrenR + ')']);
+  C.eq('the appropriation’s total adds up its subtotals', fOf(sOm.rows[totO - 1].cells[4]), 'SUM(E' + subU + ',E' + subA + ')');
+  C.eq('the cumulative adds each period’s total to the last', [fOf(sOm.rows[totO].cells[3]), fOf(sOm.rows[totO].cells[4]), fOf(sOm.rows[totO].cells[12])], ['D' + totO, 'D' + (totO + 1) + '+E' + totO, 'M' + totO]);
+  C.eq('the appropriation’s headline figure is its total', fOf(sOm.rows.find(r => r.cells[0] && r.cells[0].v === 'O&M total').cells[1]), 'M' + totO);
+  const sU = rowOf(sS, 'USAF'), sOmR = rowOf(sS, 'O&M FY2027'), sFfR = rowOf(sS, 'Full Fund FY2027'), sT = rowOf(sS, 'Total CR cash need, every appropriation');
+  C.eq('on the Summary each service reads its appropriation sheet’s subtotal', [fOf(sS.rows[sU - 1].cells[1]), fOf(sS.rows[sU - 1].cells[10]), fOf(sS.rows[rowOf(sS, 'STOVL') - 1].cells[6])],
+    ["'O&M'!D" + subU, "'O&M'!M" + subU, "'Full Fund'!I" + rowOf(sFf, 'Subtotal, STOVL')]);
+  C.eq('on the Summary each appropriation adds up its services, and the total adds up the appropriations', [fOf(sS.rows[sOmR - 1].cells[1]), fOf(sS.rows[sT - 1].cells[10])],
+    ['SUM(B' + (sOmR + 1) + ':B' + (sOmR + 2) + ')', 'SUM(K' + sOmR + ',K' + sFfR + ')']);
+  C.eq('the Summary’s headline figures read its table', [fOf(sS.rows[rowOf(sS, 'Total CR cash need') - 1].cells[1]), fOf(sS.rows[rowOf(sS, 'O&M') - 1].cells[1])], ['K' + sT, 'K' + sOmR]);
+  C.eq('the largest requirements read their totals on their sheets', fOf(sS.rows[rowOf(sS, '1. Lark Repair (K1)') - 1].cells[10]), "'O&M'!M" + larkR);
+  C.chk('every formula carries its figure now', spec.sheets.every(sh => sh.rows.every(r => r.cells.every(c => !fOf(c) || typeof c.v.v === 'number'))));
+  // the bug Brad saw: the first service's bar stayed on screen over every other service's requirements
+  C.eq('each appropriation sheet keeps its heading row on screen, and no bar under it', [sOm.freeze, sFf.freeze], ['B' + (rowOf(sOm, 'Requirement (CCaR)') + 1), 'B' + (rowOf(sFf, 'Requirement (CCaR)') + 1)]);
+  // the math runs: a figure changed by hand is carried through the subtotal, the total, the cumulative and the Summary. Written
+  // with the old figures beside the formulas, so only a workbook that is worked out again on opening can pass.
+  sOm.rows[larkR - 1].cells[3] = Object.assign({}, sOm.rows[larkR - 1].cells[3], { v: 6 });
+  const loDir = mkdtempSync(join(tmpdir(), 'cr-lo-')), xf = join(loDir, 'cr.xlsx');
+  writeFileSync(xf, await S.writeXlsx(spec));
+  // LibreOffice keeps an Excel file's stored figures unless told to work them out again (Excel works them out, as the file asks)
+  mkdirSync(join(loDir, 'profile', 'user'), { recursive: true });
+  writeFileSync(join(loDir, 'profile', 'user', 'registrymodifications.xcu'), '<?xml version="1.0" encoding="UTF-8"?><oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+    + '<item oor:path="/org.openoffice.Office.Calc/Formula/Load"><prop oor:name="OOXMLRecalcMode" oor:op="fuse"><value>0</value></prop></item></oor:items>');
+  const lo = spawnSync('soffice', ['-env:UserInstallation=file://' + join(loDir, 'profile'), '--headless', '--norestore', '--convert-to',
+    'csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true,false,false,-1', xf, '--outdir', loDir], { encoding: 'utf8', timeout: 240000 });
+  const parseCsv = t => { const rows = [[]]; let cur = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i];
+    if (q) { if (ch === '"' && t[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { rows[rows.length - 1].push(cur); cur = ''; } else if (ch === '\n') { rows[rows.length - 1].push(cur); cur = ''; rows.push([]); } else cur += ch; }
+    rows[rows.length - 1].push(cur); return rows; };
+  const csvOf = nm => { const f = readdirSync(loDir).find(x => x.endsWith('-' + nm + '.csv')); return f ? parseCsv(readFileSync(join(loDir, f), 'utf8')) : []; };
+  const loS = csvOf('Summary'), loO = csvOf('O&M'), at = (t, r, c) => Number(String((t[r - 1] || [])[c]).replace(/[$M,]/g, ''));
+  C.chk('LibreOffice opened the workbook', lo.status === 0 && loS.length > 0 && loO.length > 0, lo.stderr);
+  C.eq('a figure changed by hand is carried through: Lark’s total, USAF’s subtotal, O&M’s total and cumulative',
+    [at(loO, larkR, 12), at(loO, subU, 3), at(loO, subU, 12), at(loO, totO, 12), at(loO, totO + 1, 12)], [6.5, 6, 6.8, 7, 7]);
+  C.eq('… and on to the Summary: USAF, O&M, the total, the cumulative and the headline', [at(loS, sU, 1), at(loS, sOmR, 10), at(loS, sT, 1), at(loS, sT, 10), at(loS, sT + 1, 10), at(loS, rowOf(sS, 'Total CR cash need'), 1)],
+    [6, 7, 6, 7.4, 7.4, 7.4]);
+  rmSync(loDir, { recursive: true, force: true });
   const one = S.crView(Wd.eval('ui_model()'), { start: '2026-12-12', end: '2026-12-31' });
   C.chk('a CR of one period writes too', one.ok && one.cols.length === 1 && (await S.crBytes(one, {})).length > 1000);
   // a bad range on the page
