@@ -78,13 +78,41 @@ nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--o
   .shell{display:block}
   nav.views{position:static;flex-direction:row;flex-wrap:wrap;max-height:none;padding:6px 10px}
 }
-.filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 8px 0 0;padding:6px 12px;background:var(--spanel);color:var(--sink);border:1px solid var(--sline);border-radius:8px}
-.filters .fl{font-weight:700;color:var(--slink)}
+.filtbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;background:var(--spanel);color:var(--sink);border:1px solid var(--sline);border-radius:8px}
+.filtbar .fshow{font-weight:700;color:var(--slink);margin-right:2px}
+.fdd{position:relative}
+.fddb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:inherit;font-size:13px;min-height:30px;padding:4px 10px;border:1px solid var(--sedge);border-radius:6px;background:#fff;color:var(--sink);cursor:pointer}
+.fddb:after{content:'\25BE';color:var(--smut)}
+.fddb .fk{color:var(--smut)}
+.fddb.on,.fpicks label.on select{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}
+.fddb.on b{color:var(--ochre)}
+.fmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:250px;display:flex;flex-direction:column;padding:6px 0;background:#fff;border:1px solid var(--sedge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.fmenu[hidden]{display:none}
+.fmenu .fmhd{display:flex;justify-content:space-between;gap:12px;padding:2px 14px 6px;margin-bottom:4px;border-bottom:1px solid var(--sline);font-size:12px;color:var(--smut)}
+.fmenu .lnk{font:inherit;font-size:12px;border:0;background:none;padding:0 2px;color:var(--slink);text-decoration:underline;cursor:pointer}
+.fmenu .fgrp{padding:6px 14px 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--smut)}
+.fmenu .chk{padding:5px 14px;min-height:30px}
+.fmenu .chk:hover{background:var(--ssel)}
+.fpicks{display:contents}
+.fpicks label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--smut)}
+.fpicks select{font:inherit;padding:4px 6px;min-height:30px;border:1px solid var(--sedge);border-radius:6px;background:#fff;color:#111;max-width:16em}
+.filtbar .grow{flex:1}
+.fclear{font:inherit;font-size:12px;border:0;background:none;color:var(--slink);text-decoration:underline;cursor:pointer;min-height:24px}
+.fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 10px;font-size:12px}
+.fchips[hidden]{display:none}
+.fchips .fct{color:var(--smut)}
+.fchip{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 10px;border-radius:999px;background:#f3e6cf;border:1px solid var(--ochre);color:#4d2f05;font-weight:700}
+.fchip button{font:inherit;border:0;background:none;color:#4d2f05;cursor:pointer;min-width:24px;min-height:24px;padding:0 6px}
+main #uiFilters .fchip button,main #uiFilters .fclear,main #uiFilters .fmenu .lnk{border:0;background:none;box-shadow:none;border-radius:0;min-height:24px}
+main #uiFilters .fclear,main #uiFilters .fmenu .lnk{color:var(--slink);text-decoration:underline;padding:0 2px}
+main #uiFilters .fchip button{color:#4d2f05;padding:0 6px}
+main #uiFilters .fddb{background:#fff;color:var(--sink);border:1px solid var(--sedge);border-radius:6px;padding:4px 10px}
+main #uiFilters .fddb.on{border-color:var(--ochre)}
+@media screen{main.ov p.ovshown{display:none}}
 .chk{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
 .chk input{width:16px;height:16px;margin:0}
-.shownline{flex-basis:100%;font-size:12px;color:var(--smut)}
 .l3.filtered{color:#8a3a00;font-weight:700}
-.shownline.filtered,.ovshown.filtered{color:var(--ochre);font-weight:700}
+.ovshown.filtered{color:var(--ochre);font-weight:700}
 main{display:block;padding:6px 16px 28px;max-width:100%}
 main.sheet{margin:8px 8px 12px 0;padding:6px 10px 28px;background:var(--spanel);color:#111;border-radius:8px;border:1px solid var(--sline)}
 main:focus{outline:none}
@@ -281,7 +309,7 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 @media (max-width:900px){
   nav.views{flex-basis:auto;padding:6px 10px}
   nav.views button{padding:6px 10px}
-  .filters,main.sheet{margin-left:8px;margin-right:8px}
+  main.sheet{margin-left:8px;margin-right:8px}
   main.ov{padding-left:8px}
 }
 .asof{color:var(--smut);font-size:13px;white-space:nowrap}
@@ -293,11 +321,6 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 .navg{display:flex;flex-direction:column;gap:2px}
 .navh{margin:12px 4px 3px;padding:9px 6px 0;border-top:1px solid #4d6781;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:800}
 @media (max-width:900px){.navg{flex-direction:row;flex-wrap:wrap;align-items:center}.navh{margin:0 4px 0 8px;padding:0;border-top:0}}
-.filtbtn{margin:8px 8px 0 0;font:inherit;font-size:12px;padding:3px 10px;min-height:24px;border:1px solid var(--sedge);border-radius:6px;background:var(--sbtn);color:var(--smut);cursor:pointer;text-align:left}
-.filtbtn:hover{background:var(--gold);color:#000}
-.filtbtn.filtered{color:var(--ochre);font-weight:700}
-.filtbtn[aria-expanded=true]{color:var(--sink)}
-.filters[hidden]{display:none}
 .findbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 6px}
 main.ov .findbar input[type=search]{flex:1 1 320px;min-width:0;font:inherit;font-size:15px;padding:7px 12px;border:1px solid var(--sedge);border-radius:8px;background:#fff;color:#111}
 main.ov .findbar label{color:var(--smut);gap:6px;white-space:nowrap}
@@ -437,7 +460,7 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
   @bottom-center{content:"CUI//REL TO US DoW";font:700 10pt Calibri,Carlito,Arial,sans-serif;color:#000}}
 .printhead{display:none}
 @media print{
-  header.top,.filters,.filtbtn,.findbar,.slidebtns,.acts,nav.views,main.ov button:not(.ovopen):not(.tg){display:none}
+  header.top,#uiFilters,.findbar,.slidebtns,.acts,nav.views,main.ov button:not(.ovopen):not(.tg){display:none}
   main.ov .findt .tg{color:#000}
   main.ov .ovopen,main.ov .ovopen:hover{color:#000;text-decoration:none}
   body{background:#fff}
@@ -448,7 +471,7 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
   .ovsvg .gline{stroke:#000}.ovsvg .gdot{fill:#000}.kg{background:#000}
   main.ov .dag,main.ov .ddag,main.ov .sect{color:#7a5a00}
   .ts{color:#333}
-  .shownline.filtered,.ovshown.filtered{color:#8a3a00}
+  .ovshown.filtered{color:#8a3a00}
   .ovsvg .ba{fill:#0b6f67}.ka{background:#0b6f67}
   .ovsvg .bp{fill:rgba(31,58,104,.14);stroke:#1F3A68}.kp{background:rgba(31,58,104,.14);border-color:#1F3A68}
   main.ov .k,main.ov .stc,.ovsvg,.donut{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -638,7 +661,6 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   header.top .asof,header.top .upd{order:10;font-size:12px}
   header.top .upd{padding:1px 8px}
   header.top.moreopen > .bar1 > button:not(.morebtn){order:20;min-height:36px;padding:4px 12px}
-  button.filtbtn{display:inline-block;width:auto;max-width:calc(100% - 16px);min-height:32px;margin:6px 8px 0}
   table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:calc(100vw - 48px);box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr))}
   .rsc{padding:6px 9px}.rsv{font-size:18px}.rsl{white-space:normal;overflow:visible;font-size:11px}.rsstrip .rss{display:none}
   .sfhead{flex-wrap:nowrap;padding:6px 10px;gap:8px}.sftitle{font-size:16px}.sfhead .sfsub{display:none}
@@ -654,9 +676,14 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > button,.sfctl > button,.acts.filt > button,.acts.pubhead > button,#uiMain p.acts:has(> label > select) > button{flex:1 1 calc(50% - 4px);min-height:40px;margin:0;font-size:14px}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > .grow,.sfctl > .grow,.acts.filt > .grow,.acts.pubhead > .grow,#uiMain p.acts:has(> label > select) > .grow{display:none}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > span:not(.grow),.sfctl > span:not(.grow),.acts.filt > span:not(.grow),.acts.pubhead > span:not(.grow),#uiMain p.acts:has(> label > select) > span:not(.grow){flex:1 1 calc(50% - 4px);align-self:center}
-  #uiSwitches:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 8px 0;padding:8px 12px}
-  #uiSwitches > .fl,#uiSwitches > .shownline,#uiSwitches > .showall{grid-column:1 / -1}
-  #uiSwitches > label.chk{display:flex;align-items:center;gap:6px;min-height:32px;margin:0}
+  .filtbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+  .filtbar .fshow,.filtbar .grow{display:none}
+  .filtbar .fddb{width:100%;justify-content:space-between;height:40px;font-size:16px}
+  .filtbar .fpicks label{flex-direction:column;align-items:stretch;gap:2px;white-space:normal;font-size:12.5px}
+  .filtbar .fpicks select{width:100%;max-width:100%;box-sizing:border-box;height:40px;font-size:16px}
+  .filtbar .fpicks label:last-child:nth-child(odd){grid-column:1 / -1}
+  .filtbar .fclear{grid-column:1 / -1;justify-self:start}
+  .fmenu{position:fixed;left:8px;right:8px;top:auto;min-width:0}
   .manage .bar1m{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:8px 10px}
   .manage .bar1m > label.fld{flex:1 1 calc(50% - 4px);min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;font-size:12.5px}
   .manage .bar1m > label.fld > input{width:100%;box-sizing:border-box;height:40px;font-size:16px;margin:0}
@@ -684,10 +711,9 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   .shell.navopen .navh{grid-column:1 / -1;margin:8px 4px 2px;padding:6px 0 0;border-top:1px solid #4d6781}
   .shell.navopen .navg:first-child .navh{border-top:0}
   .shell.navopen nav.views button{min-height:42px;padding:8px 10px}
-  #uiMain button,#uiMain select,#uiMain input[type=text],#uiMain input[type=search],.filtbtn,.bar1 button,.msgx{min-height:36px}
+  #uiMain button,#uiMain select,#uiMain input[type=text],#uiMain input[type=search],.bar1 button,.msgx{min-height:36px}
   #uiMain select,#uiMain input[type=text],#uiMain input[type=search]{font-size:16px;max-width:100%}
-  .filtbtn{display:block;width:calc(100% - 16px)}
-  .filters .chk{min-height:36px}.filters .chk input{width:20px;height:20px}
+  .fmenu .chk{min-height:40px}.fmenu .chk input{width:20px;height:20px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
   .tile{padding:9px 10px}
   .tv{font-size:20px}
@@ -9240,7 +9266,7 @@ const UI_HOME = 'summary';
 const ui = {
   view: UI_HOME, back: UI_HOME,
   manage: false,
-  filtOpen: null,
+  fdd: null,
   find: ui_findNew(),
   reqs: null, reqFor: null,
   cal: { pmo: null, ap: null, fy: null },
@@ -10344,7 +10370,7 @@ function ui_ufrBody(M, V) {
   const lns = n => SP.fmtInt(n) + (n === 1 ? ' line' : ' lines'), mn = V.lines.filter(l => l.mand).length;
   const bars = (id, head, items) => ui_bars(id, head, items, SP.fmtK, 'Nothing unfunded.');
   if (!V.n) return '<p class="none" id="uiUfrNone">No unfunded requirement matches. Clear filters shows the whole list.'
-    + (V.tiles.mand.hidden ? ' The Filter’s Mandatory lane switch hides ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' Mandatory line.' : ' Mandatory lines.') : '') + '</p>';
+    + (V.tiles.mand.hidden ? ' The Mandatory switch in Lanes hides ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' Mandatory line.' : ' Mandatory lines.') : '') + '</p>';
   const cols = 10 + V.svc.length;
   let zebra = 0;
   const edit = !ui_vo() && ui_fn('setUfrRank') && ui_fn('ufrMove'), RK = V.rank || { groups: {}, flags: [] };
@@ -10389,7 +10415,7 @@ function ui_ufrBody(M, V) {
       + (l.plan ? ui_k(l.plan.approved) : '<td class="n uonly">Unfunded only</td>') + '</tr>'
       + (open ? '<tr class="cur udetail"><td></td><td colspan="' + (cols - 1) + '"><div class="udet">'
         + (l.both ? '<p class="ubdet"><strong>One line for the tracker’s shortfall and Mandatory funding not received:</strong> the tracker’s ' + ui_e(K(l.sum - l.mandSum)) + ' beyond Mandatory, plus '
-          + l.parts.map(p => '“' + ui_e(p.title || '(no title)') + '” ' + ui_e(K(p.total))).join(', ') + ' on Mandatory budgets in the CCaR pull. The Filter’s Mandatory lane switch off leaves the tracker’s part alone.</p>' : '')
+          + l.parts.map(p => '“' + ui_e(p.title || '(no title)') + '” ' + ui_e(K(p.total))).join(', ') + ' on Mandatory budgets in the CCaR pull. The Mandatory switch in Lanes, off, leaves the tracker’s part alone.</p>' : '')
         + (l.mand
         ? '<strong>A Mandatory plan event in the CCaR pull</strong>' + (l.record ? ', of ' + ui_e(l.record) : '') + ': ' + ui_e(K(l.sum)) + ' on Mandatory budgets in ' + ui_e(g.apLabel) + ' FY' + g.fy
           + (l.plan && l.plan.obligated ? ', ' + ui_e(K(l.plan.obligated)) + ' of it marked awarded' : '') + '. It is listed here as unfunded because Mandatory funding has not been received. The spend plan pages and the PDFs still count it as Approved.'
@@ -10413,7 +10439,7 @@ function ui_ufrBody(M, V) {
     + tile('exec', 'Exec ready', ui_e(K(V.tiles.exec.sum)), SP.fmtInt(V.tiles.exec.n) + ' of ' + (mn ? lns(V.tiles.n) : req(V.tiles.n)), V.tiles.exec.sum)
     + tile('sfcb', 'SFCB approved', ui_e(K(V.tiles.sfcb.sum)), req(V.tiles.sfcb.n), V.tiles.sfcb.sum)
     + tile('only', 'Not in the spend plan', SP.fmtInt(V.tiles.only), 'unfunded only: no plan event yet', V.tiles.only)
-    + (V.mand && V.mand.on ? (V.tiles.mand.hidden && !V.tiles.mand.n ? tile('mand', 'Mandatory, not received', 'Hidden', 'by the Filter’s Mandatory lane switch: ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' plan event' : ' plan events'))
+    + (V.mand && V.mand.on ? (V.tiles.mand.hidden && !V.tiles.mand.n ? tile('mand', 'Mandatory, not received', 'Hidden', 'by the Mandatory switch in Lanes: ' + SP.fmtInt(V.tiles.mand.hidden) + (V.tiles.mand.hidden === 1 ? ' plan event' : ' plan events'))
       : tile('mand', 'Mandatory, not received', ui_e(K(V.tiles.mand.sum)), SP.fmtInt(V.tiles.mand.n) + (V.tiles.mand.n === 1 ? ' plan event' : ' plan events') + ' from the CCaR pull' + (V.tiles.mand.combined ? ', ' + SP.fmtInt(V.tiles.mand.combined) + ' combined with the tracker' : ''), V.tiles.mand.sum)) : '')
     + '</div><div class="pmotwo">' + bars('pmo', 'Unfunded by PMO ($K)', V.byPmo) + bars('svc', 'Unfunded by service ($K)', V.bySvc) + '</div>'
     + chk + ui_listHead('ufr', 'Every unfunded requirement, by rank', V.n)
@@ -10426,7 +10452,7 @@ function ui_ufrBody(M, V) {
     + '<th scope="col" class="n">Approved in plan ($K)</th></tr></thead><tbody>' + rows
     + '<tr class="band utotal"><th colspan="4" scope="row">Total unfunded' + (V.groups.length > 1 ? ', every list shown' : '') + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="4"></td></tr></tbody></table></div>'
 
-    + '<p class="cardnote findnote">Figures are $K, as on the UFR tracker. The Filter above (its services; its lanes for the Mandatory lines only) and the pickers narrow the list and every total. Press a requirement to see it beside its spend plan. '
+    + '<p class="cardnote findnote">Figures are $K, as on the UFR tracker. The filter bar above (its services; its lanes for the Mandatory lines only; its boxes) narrows the list and every total. Press a requirement to see it beside its spend plan. '
     + 'A rank is the line’s place in its whole appropriation and fiscal year, across every PMO, so a PMO picked shows gaps in the numbers. '
     + 'Approved in plan is the CCaR amount in that record’s plan events' + (V.skipped ? '; ' + SP.fmtInt(V.skipped) + ' line' + (V.skipped === 1 ? ' is' : 's are') + ' not shown, of a year APEX shows no figures for' : '') + '.</p>';
 }
@@ -10448,11 +10474,11 @@ function ui_ufrMandCard(V, vo) {
   const m = V.mand || { on: false, avail: 0, availCents: 0, overlap: [], combined: [], pairs: [], apart: [] };
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K', ev = n => SP.fmtInt(n) + (n === 1 ? ' plan event' : ' plan events');
   if (vo) return m.on ? '<section class="card umandcard" id="uiUfrMand"><p class="umandsay"><strong>Mandatory funding not received.</strong> The ' + ev(m.n) + ' on Mandatory budgets in the whole CCaR pull (' + ui_e(K(m.cents))
-    + ') are listed below as unfunded, each marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the Filter and the pickers show. The spend plan pages still count that money as Approved.</p></section>' : '';
+    + ') are listed below as unfunded, each marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the filter bar shows. The spend plan pages still count that money as Approved.</p></section>' : '';
   if (!m.avail && !m.on) return '';
   return '<section class="card umandcard" id="uiUfrMand"><label class="chk umandsw"><input type="checkbox" data-act="ufrmand" data-fkey="ufrmand"' + (m.on ? ' checked' : '') + '> Mandatory funding not received: list Mandatory plan events as unfunded</label>'
     + '<p class="cardnote">' + (m.on ? 'On: the ' : 'Off: the list is the UFR tracker alone. On, the ') + ev(m.avail) + ' on Mandatory budgets in the ' + (m.on ? 'whole ' : '') + 'CCaR pull (' + ui_e(K(m.availCents)) + ') '
-    + (m.on ? 'are' : 'would be') + ' listed below as unfunded, one line a plan event, marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status' + (m.on ? '; the Mandatory, not received tile counts those the Filter and the pickers show' : '') + '. This affects the Unfunded page only: the spend plan pages and the PDFs still count Mandatory as Approved. A view-only copy made with this on shows them too.</p>'
+    + (m.on ? 'are' : 'would be') + ' listed below as unfunded, one line a plan event, marked <span class="ukeybar" aria-hidden="true"></span> by a bar at its left edge and Mandatory in its Funding status' + (m.on ? '; the Mandatory, not received tile counts those the filter bar shows' : '') + '. This affects the Unfunded page only: the spend plan pages and the PDFs still count Mandatory as Approved. A view-only copy made with this on shows them too.</p>'
     + (m.on ? ui_ufrPairsHtml(m, true) : '') + '</section>';
 }
 function ui_rsCan() { return !ui_vo() && ui_fn('setUfrRank') && ui_fn('ufrMove'); }
@@ -10540,7 +10566,7 @@ function ui_vRackStack(M, SF) {
   return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB Action</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote">Figures are $K. The Filter above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
+    + '<p class="cardnote findnote">Figures are $K. The filter bar above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
 function ui_sfCan() { return !ui_vo() && ui_fn('sfwgSetDiscussed') && ui_fn('sfwgSetNote'); }
 function ui_sfModel(M) {
@@ -10652,7 +10678,7 @@ function ui_vSfwg(M) {
     + svcIdx.map(i => '<th scope="col" class="n">' + ui_e(SVL[i]) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Awarded</th><th scope="col" class="n">Still to award</th><th scope="col">Next award</th><th scope="col">Status</th><th scope="col">Discussed</th></tr></thead><tbody>'
     + body + '<tr class="band utotal"><th colspan="2" scope="row">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
     + ui_k(F.tot.planned) + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
-    + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The Filter’s services apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
+    + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The services in the filter bar apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
 }
 function ui_cmpTxt(a, b) { return String(a || '').localeCompare(String(b || ''), 'en', { sensitivity: 'base' }); }
 const UI_UFR_SVC = Object.freeze(['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'No service']);
@@ -10833,13 +10859,13 @@ function ui_srrbBody(M, V) {
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th><th scope="col">SRRB</th></tr></thead><tbody>' + rows
     + '<tr class="band"><th colspan="3" scope="row">Total</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '<td></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote">Figures are $M: ' + (V.unob ? 'each plan event’s amounts in the CCaR plan on its rows marked Yes and not yet obligated (not Actual Execution); what is obligated is not counted. ' : 'each plan event’s amounts in the CCaR plan, awarded or not, on its rows marked Yes. ') + 'One line is one plan event title within an appropriation and fiscal year, over every CCaR record it is on. '
-    + 'The Filter above (services, lanes) and the pickers narrow the list and every total. Press a requirement to open it in Requirements.</p>';
+    + 'The filter bar above (services, lanes and its boxes) narrows the list and every total. Press a requirement to open it in Requirements.</p>';
 }
 function ui_vSrrb(M) {
   const V = ui_srrbData(M), U = ui.srrb;
   const head = '<div class="ovhead"><h2 class="ovtitle">SRRB requirements</h2>';
   if (!V.has) return head + '</div><p class="none" id="uiSrrbEmpty">The CCaR pull loaded has no column headed SRRB, so there is nothing to list. In the pull, a row that needs an approved Service Requirements Review Board form says Yes in that column.</p>';
-  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the Filter shows') + '.</p>';
+  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.</p>';
   const sel = (f, label, opts, cur) => ui_pickSel('srrbf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '' || !!U.ob;
   const show = '<span class="seg ukind" role="group" aria-label="Show">' + [['', 'All lines'], ['unob', SP.UNOB_WORD + ' only']].map(([v, w]) => '<button type="button" data-act="srrbob" data-v="' + v
@@ -11122,7 +11148,7 @@ function ui_vPublish(M) {
   const dOf = id => Rd.D.docs.find(x => x.id === id);
   const out = ['<h2 class="title">Publish spend plan</h2>',
     '<p class="l2">A PDF for each appropriation (every PMO, each fiscal year its own section) and one for each PMO (that PMO’s data only). Each opens with its stoplight, '
-    + 'lists Prime Contracts first, and ends with the unfunded list for what it presents. Every service is counted, whatever the Filter above says.</p>'
+    + 'lists Prime Contracts first, and ends with the unfunded list for what it presents. Every service is counted, whatever the filter bar above shows.</p>'
     + '<p class="l2" id="uiPubModes"><strong>Discretionary</strong>: the spend plan is the Discretionary money alone, and the unfunded list at the end is your UFR tracker’s lines and every Mandatory plan event of the CCaR pull, in your ranking. '
     + '<strong>Discretionary and Mandatory</strong>: the spend plan is both, and the unfunded list at the end is your UFR tracker’s lines alone.</p>'];
   const ticked = y => ui.pub.fys === null || ui.pub.fys.includes(y);
@@ -11200,7 +11226,7 @@ async function ui_viewCopy() {
   await ui_busy('the view-only copy', async () => {
     const M = ui_model();
     const name = SP.download('APEX view only' + (M ? ' - data through ' + M.asOfLabel : '') + ' - ' + ui_today() + '.html', SP.viewOnlyHtml(), 'text/html');
-    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + ' It is a copy for viewing: no importing, saving, Settings or Data checks; the Filter and the pickers still work. '
+    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + ' It is a copy for viewing: no importing, saving, Settings or Data checks; the filter bar still works. '
       + 'This page is unchanged' + (SP.isDirty() ? ', and still has unsaved changes of its own.' : '.'), 'ok');
   });
 }
@@ -11972,7 +11998,7 @@ function ui_vHelpAll() {
   const li = a => '<ul>' + a.filter(x => x !== '').map(x => '<li>' + x + '</li>').join('') + '</ul>';
   return '<h2 class="title">Help</h2><div class="help">'
     + (ui_vo() ? '<p class="note" id="uiVoHelp"><strong>This is a view-only copy.</strong> It shows the figures as they were when it was published. Nothing in it can be changed, imported or saved, '
-      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The Filter (services and lanes) and the pickers on each view still work, '
+      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
       + 'and you can still export the workbook, the pictures and the spend plan PDFs.</p>' : '')
     + '<h3 class="sub">What this is</h3><p>APEX (Appropriation Planning &amp; Execution) replaces the Spend Plan Workbook (v12). In November 2026 it was first called the SFCB Spend Plan, then SCOPE. Import the CCaR pull; every product the workbook made is drawn here, '
     + 'and <strong>Export Excel</strong> writes them as a workbook of values. The file is its own database: <strong>Save</strong> writes the data and the settings into this file.</p>'
@@ -12043,13 +12069,13 @@ function ui_vHelpAll() {
       '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
       'On the Unfunded page, <strong>Mandatory funding not received</strong> lists every plan event on a Mandatory budget in the CCaR pull as unfunded, one line a plan event, marked Mandatory. It changes that page only: the spend plan pages and the PDFs still count Mandatory as Approved.',
       '<strong>Unfunded</strong>, under Tools, lists the UFR tracker’s lines once it has been imported (in Settings). In your own file you can type each line’s rank to put a list in your own order, which is then used in place of the tracker’s and kept when the tracker is imported again: by appropriation and fiscal year, in rank order, in $K as the tracker is kept.',
-      'The pickers (PMO, appropriation, fiscal year, Funding status) and the Find box narrow the list; the tiles, the two charts and the total follow. A service switched off in the Filter is left out of every amount.',
+      'The pickers (PMO, appropriation, fiscal year, Funding status) and the Find box narrow the list; the tiles, the two charts and the total follow. A service switched off in the filter bar is left out of every amount.',
       'Press a requirement to see it beside its spend plan: Approved, Obligated, Remaining, and Required (Approved plus the unfunded amount). A line with no plan event in the spend plan says Unfunded only.',
       'Exec ready counts the lines whose Exec Ready? says yes; SFCB approved counts those whose SFCB Action says approved.',
     ])
     + '<h3 class="sub">SFWG mode</h3>' + li([
       '<strong>SFWG</strong>, in the menu, is for the SFWG meeting: the left menu folds away, and one appropriation and fiscal year, picked at the top, serve two tabs. <strong>Exit SFWG mode</strong> goes back to where you were.',
-      '<strong>Funded requirements</strong> lists every requirement with Discretionary money in the spend plan for that appropriation and year, grouped by PMO (each PMO with its subtotal), then the total: each service, Total, Awarded (marked Actual Execution in CCaR), Still to award, its next month to award and its status (On track, Late, Awarded or No date). Mandatory money is not on this list. The Filter’s services apply. Figures are $K.',
+      '<strong>Funded requirements</strong> lists every requirement with Discretionary money in the spend plan for that appropriation and year, grouped by PMO (each PMO with its subtotal), then the total: each service, Total, Awarded (marked Actual Execution in CCaR), Still to award, its next month to award and its status (On track, Late, Awarded or No date). Mandatory money is not on this list. The services in the filter bar apply. Figures are $K.',
       'Press a requirement to see its plan events and to type an <strong>SFWG note</strong>; tick <strong>Discussed</strong> as the group goes through the list. Sort puts each PMO’s requirements largest first, by next award, or late first; Show narrows them to the late ones or the ones not yet discussed. <strong>Clear the ticks</strong> takes every Discussed tick off that appropriation and year, for the next meeting; the notes stay.',
       'The ticks and the notes are saved in this page’s file and come across with Import from last version. A view-only copy has no SFWG mode and carries none of them.',
       '<strong>Unfunded · Rack &amp; Stack</strong> is Rack &amp; Stack for the same appropriation and year: rank, add, edit and delete lines there as on the Unfunded page.',
@@ -12062,12 +12088,12 @@ function ui_vHelpAll() {
       '<strong>Import unfunded list…</strong>, in Settings under Set up, takes the UFR tracker workbook, one per fiscal year. Its O&amp;M, Full Fund, Initial Spares and OPN tabs are read by their column titles; '
       + 'amounts in $K are turned into dollars. A record that is only on the unfunded list still appears, with Approved $0. Loading a year again replaces that year’s list.',
       'A record’s Description is a bulleted list of its plan event titles, in date order (a prime contract’s is its Requirement Title), unless you type a description for its CCaR record on that page. Typed descriptions, the program title, each appropriation’s FM Lead and the emblem are saved in this file.',
-      'Every service and lane is counted in a published plan, whatever the Filter says, and the fiscal years ticked are the ones published.',
+      'Every service and lane is counted in a published plan, whatever the filter bar shows, and the fiscal years ticked are the ones published.',
     ])
     + '<h3 class="sub">Publishing a view-only copy</h3>' + li([
       'To hand the dashboard to people who should only look, open <strong>Manage data</strong> and press <strong>Publish view-only copy…</strong>. It downloads a separate file; this one is not changed.',
       'The copy has no Data checks, no Settings, no Manage data, no importing and no saving. Data through and First FY are shown as text.',
-      'People can still use the Filter (services and lanes) and the pickers on each view, and can export the workbook, the slide pictures and the spend plan PDFs.',
+      'People can still use the filter bar on each view (services, lanes and that view’s boxes), and can export the workbook, the slide pictures and the spend plan PDFs.',
       'It is a lock on the page, not a security control: someone who edits the file by hand could undo it. Publish a new copy whenever the data changes.',
     ])
     + '<h3 class="sub">Moving to a new version of APEX</h3>' + li([
@@ -12080,7 +12106,7 @@ function ui_vHelpAll() {
     + '<h3 class="sub">Manage data</h3>' + li([
       '<strong>Manage data</strong>, at the top right, opens the bar that holds Data through, First FY, Import, Save and Save a copy, and the line that says when each pull came in. '
       + 'It is open by itself when the file holds no data. Someone who only reads the plan never needs it.',
-      'The <strong>Filter</strong> button above each view says which services and lanes are shown; click it for the switches. It stays open while a switch is off.',
+      'The <strong>bar at the top of each view</strong> holds what narrows it: <strong>Services ▾</strong> and <strong>Lanes ▾</strong> (a box of checkboxes each, with All and None; kept in this browser, and every view counts them), then that view’s own PMO, Appropriation and FY boxes (each view keeps its own). A box that narrows is outlined, each narrowing is a chip below the bar (✕ takes it off), and <strong>Clear all</strong> shows everything again. Esc or a click elsewhere closes a box.',
     ])
     + '<h3 class="sub">The Overview</h3>' + li([
       'The <strong>Overview</strong>, under Briefing, works out nothing of its own: its tiles are the Summary’s Approved, Authorized, Obligated and '
@@ -12174,7 +12200,7 @@ function ui_skeleton() {
     + '<span class="bs">Appropriation Planning &amp; Execution</span> <span class="ey" id="uiEy"></span></h1>'
     + '<span class="asof" id="uiAsOfText"></span>'
     + '<span class="upd" id="uiUpd"></span>'
-    + '<span class="vobadge" id="uiVo" hidden title="This copy is for viewing. Nothing in it can be changed, imported or saved; the Filter and the pickers still work.">View only</span>'
+    + '<span class="vobadge" id="uiVo" hidden title="This copy is for viewing. Nothing in it can be changed, imported or saved; the filter bar still works.">View only</span>'
     + '<span class="grow"></span>'
     + '<span class="savest" id="uiSave" role="status"></span>'
     + '<button type="button" class="morebtn" data-act="topmore" data-fkey="topmore" id="uiMore" aria-expanded="false" aria-controls="uiTop">More</button>'
@@ -12191,7 +12217,7 @@ function ui_skeleton() {
     + '<button type="button" data-act="lastpick" data-fkey="lastpick" title="Bring the settings, descriptions, FM Leads and unfunded lists across from the APEX file you used before">Import from last version…</button>'
     + '<button type="button" data-act="save" data-fkey="save">Save</button>'
     + '<button type="button" data-act="savecopy" data-fkey="savecopy">Save a copy…</button>'
-    + '<button type="button" data-act="viewcopy" data-fkey="viewcopy" title="A copy of this dashboard for others to look at: no importing, no saving, no settings, no Data checks. The Filter and the pickers still work.">Publish view-only copy…</button>'
+    + '<button type="button" data-act="viewcopy" data-fkey="viewcopy" title="A copy of this dashboard for others to look at: no importing, no saving, no settings, no Data checks. The filter bar still works.">Publish view-only copy…</button>'
     + '</div>'
     + '<div class="pulls" id="uiPulls"></div></div>'
     + '<div class="msgrow"><div class="msg" id="uiMsg" role="status" aria-live="polite"></div>'
@@ -12371,29 +12397,90 @@ function ui_drawNav(has) {
     + g.items.map(([id, label]) => '<button type="button" data-act="view" data-v="' + id + '" data-fkey="view:' + id + '" aria-pressed="'
       + (ui.view === id ? 'true' : 'false') + '">' + ui_e(label) + '</button>').join('') + '</div>').join('');
 }
+const UI_PICK_SEL = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy', 'calf:pmo', 'calf:ap', 'calf:fy', 'chf:pmo', 'chf:ipt', 'chf:ap', 'chf:fy',
+  'ufrf:pmo', 'ufrf:fy', 'srrbf:pmo', 'srrbf:ap', 'srrbf:fy', 'naf:ap', 'naf:fy', 'naf:pmo', 'pmo:', 'ipt:'].map(k => { const [a, f] = k.split(':');
+  return 'select[data-act="' + a + '"]' + (f ? '[data-f="' + f + '"]' : ''); }).join(',');
 function ui_drawFilters(M) {
   const E = ui.els;
+  const keep = E.filters.querySelector('#uiPicks') ? [...E.filters.querySelector('#uiPicks').childNodes] : [];
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
-  const svc = UI_SVC.map((s, i) => (i < 6 || M.present.services.includes(s))
-    ? '<label class="chk"><input type="checkbox" data-act="svc" data-i="' + i + '" data-fkey="svc:' + i + '"' + (on(v.svc, s) ? ' checked' : '') + '> ' + ui_e(s) + '</label>' : '').join('');
-  const lanes = UI_LANES.map(([l, w]) => '<label class="chk"><input type="checkbox" data-act="lane" data-l="' + l + '" data-fkey="lane:' + l + '"'
+  const svcs = UI_SVC.map((s, i) => [s, i]).filter(([s, i]) => i < 6 || M.present.services.includes(s));
+  const box = (s, i) => '<label class="chk"><input type="checkbox" data-act="svc" data-i="' + i + '" data-fkey="svc:' + i + '"' + (on(v.svc, s) ? ' checked' : '') + '> ' + ui_e(s) + '</label>';
+  const grp = (h, list) => list.length ? '<span class="fgrp" aria-hidden="true">' + h + '</span>' + list.map(([s, i]) => box(s, i)).join('') : '';
+  const svcOn = svcs.filter(([s]) => on(v.svc, s)), lanesOn = UI_LANES.filter(([l]) => on(v.lane, l));
+  const svcWord = svcOn.length === svcs.length ? 'All ' + svcs.length : svcOn.length ? svcOn.length + ' of ' + svcs.length : 'None';
+  const laneWord = lanesOn.length === UI_LANES.length ? 'Both' : lanesOn.length ? lanesOn[0][1] : 'None';
+  const open = ui.fdd;
+  const dd = (w, key, val, narrow, menu, label) => '<div class="fdd"><button type="button" class="fddb' + (narrow ? ' on' : '') + '" data-act="fdd" data-w="' + w + '" data-fkey="fdd:' + w
+    + '" aria-expanded="' + (open === w ? 'true' : 'false') + '" aria-controls="uiFdd-' + w + '"><span class="fk">' + key + '</span> <b>' + ui_e(val) + '</b></button>'
+    + '<div class="fmenu" id="uiFdd-' + w + '" role="group" aria-label="' + label + '"' + (open === w ? '' : ' hidden') + '>' + menu + '</div></div>';
+  const svcMenu = '<div class="fmhd"><span>Services counted</span><span><button type="button" class="lnk" data-act="fsvcall" data-v="1" data-fkey="fsvcall:1">All</button> · '
+    + '<button type="button" class="lnk" data-act="fsvcall" data-v="0" data-fkey="fsvcall:0">None</button></span></div>'
+    + grp('Air Force', svcs.filter(([, i]) => i < 3)) + grp('Marine Corps and Navy', svcs.filter(([, i]) => i >= 3 && i < 6)) + grp('Other', svcs.filter(([, i]) => i >= 6));
+  const laneMenu = '<div class="fmhd"><span>Lanes counted</span></div>' + UI_LANES.map(([l, w]) => '<label class="chk"><input type="checkbox" data-act="lane" data-l="' + l + '" data-fkey="lane:' + l + '"'
     + (on(v.lane, l) ? ' checked' : '') + '> ' + w + '</label>').join('');
-  const open = ui.filtOpen === null ? (ui.manage || !M.shown.all) : (ui.filtOpen || !M.shown.all);
-  E.filters.innerHTML = '<button type="button" class="filtbtn' + (M.shown.all ? '' : ' filtered') + '" data-act="filt" data-fkey="filt" aria-expanded="' + (open ? 'true' : 'false')
-    + '" aria-controls="uiSwitches">Filter: ' + ui_e(M.shown.text) + '</button>'
-    + '<div class="filters" id="uiSwitches" role="group" aria-label="Switches: which services and lanes are counted"' + (open ? '' : ' hidden') + '>'
-    + '<span class="fl" aria-hidden="true">Services</span>' + svc + '<span class="fl" aria-hidden="true">Lanes</span>' + lanes
-    + '<span class="shownline' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</span>'
-    + (M.shown.all ? '' : '<button type="button" class="showall" data-act="showall" data-fkey="showall">Show everything</button>') + '</div>';
+  E.filters.innerHTML = '<div class="filtbar" role="group" aria-label="What is shown"><span class="fshow" aria-hidden="true">Show</span>'
+    + dd('svc', 'Services', svcWord, svcOn.length !== svcs.length, svcMenu, 'Switches: which services are counted')
+    + dd('lane', 'Lanes', laneWord, lanesOn.length !== UI_LANES.length, laneMenu, 'Switches: which lanes are counted')
+    + '<span class="fpicks" id="uiPicks"></span><span class="grow"></span>'
+    + '<button type="button" class="fclear" data-act="fclear" data-fkey="fclear" hidden>Clear all</button></div>'
+    + '<div class="fchips" id="uiChips" hidden></div>';
+  const slot = E.filters.querySelector('#uiPicks');
+  for (const n of keep) slot.appendChild(n);
+  ui_fchips();
+}
+function ui_placePicks() {
+  const E = ui.els, slot = E.filters && E.filters.querySelector('#uiPicks');
+  if (!slot) return;
+  slot.textContent = '';
+  for (const sel of [...E.main.querySelectorAll(UI_PICK_SEL)]) {
+    if (E.filters.contains(sel)) continue;
+    const lab = sel.closest('label') || sel, from = lab.parentNode;
+    slot.appendChild(lab);
+    if (from && from !== E.main && !from.querySelector('input,select,button,a') && !from.textContent.trim()) from.remove();
+  }
+  ui_fchips();
+}
+function ui_pickNarrows(sel) {
+  const first = sel.options[0];
+  return !!first && /^All\b/.test(first.textContent.trim()) && sel.selectedIndex > 0;
+}
+function ui_fchips() {
+  const E = ui.els, M = ui_hasData() ? ui_model() : null, box = E.filters && E.filters.querySelector('#uiChips');
+  if (!box || !M) return;
+  const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
+  const chip = (text, k) => '<span class="fchip">' + ui_e(text) + '<button type="button" data-act="fchip" data-k="' + ui_e(k) + '" data-fkey="fchip:' + ui_e(k) + '" aria-label="' + ui_e('Take off: ' + text) + '">✕</button></span>';
+  const parts = [];
+  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) parts.push(chip(s + ' left out', 'svc:' + i)); });
+  UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) parts.push(chip(w + ' not counted', 'lane:' + l)); });
+  for (const sel of E.filters.querySelectorAll('#uiPicks select')) {
+    const lab = sel.closest('label'), narrow = ui_pickNarrows(sel);
+    if (lab) lab.classList.toggle('on', narrow);
+    if (!narrow) continue;
+    const name = lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
+    parts.push(chip((name ? name + ': ' : '') + sel.options[sel.selectedIndex].textContent.trim(), sel.getAttribute('data-fkey')));
+  }
+  box.innerHTML = parts.length ? '<span class="fct">Showing:</span>' + parts.join('') : '';
+  box.hidden = !parts.length;
+  const clr = E.filters.querySelector('.fclear');
+  if (clr) clr.hidden = !parts.length;
+}
+function ui_fUndo(keys) {
+  for (const k of keys) {
+    const el = [...ui.els.filters.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k);
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = true; else el.selectedIndex = 0;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 }
 function ui_offWords(M) {
   if (!M || M.shown.all) return '';
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
   const sv = UI_SVC.filter((x, i) => (i < 6 || M.present.services.includes(x)) && off(v.svc, x)), ln = UI_LANES.filter(([l]) => off(v.lane, l)).map(([, w]) => w);
   const parts = (ln.length ? [st_and(ln) + (ln.length === 1 ? ' is' : ' are') + ' not counted'] : []).concat(sv.length ? [st_and(sv) + (sv.length === 1 ? ' is' : ' are') + ' left out'] : []);
-  return parts.length ? 'This browser keeps the Filter’s switches from an earlier visit: ' + parts.join(', and ') + '. Show everything, in the Filter, counts it all again.' : '';
+  return parts.length ? 'This browser keeps the filter bar’s switches from an earlier visit: ' + parts.join(', and ') + '. Clear all, in the bar at the top of the view, counts it all again.' : '';
   function st_and(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 }
 function ui_drawMain(M) {
@@ -12449,6 +12536,7 @@ function ui_render() {
   catch (e) { html = '<p class="err">This view could not be drawn: ' + ui_e((e && e.message) || e) + '</p>'; }
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
   ui.els.main.innerHTML = html;
+  if (ui.els.filters) { ui.els.main.insertBefore(ui.els.filters, ui.els.main.firstChild); ui_placePicks(); }
   if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', (ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead')) || (ui.view === 'sfwg' && !!ui.els.main.querySelector('.sfhead')));
   ui_layout();
   ui_printPicks();
@@ -12754,17 +12842,36 @@ function ui_onClick(ev) {
       ui.topMore = !ui.topMore;
       ui_renderBars();
       break;
-    case 'filt':
-      ui.filtOpen = t.getAttribute('aria-expanded') !== 'true';
+    case 'fdd':
+      ui.fdd = t.getAttribute('aria-expanded') === 'true' ? null : t.getAttribute('data-w');
       ui_renderBars();
       break;
-    case 'showall':
+    case 'fsvcall': {
+      const v = ui_copy(ui_view()) || {}, all = t.getAttribute('data-v') === '1';
+      v.svc = {};
+      UI_SVC.forEach(s => { v.svc[s] = all; });
+      ui_setView(v);
+      ui_invalidate();
+      ui.focusTo = 'fdd:svc';
+      ui_render();
+      break;
+    }
+    case 'fchip': {
+      const k = t.getAttribute('data-k');
+      ui.focusTo = 'fdd:svc';
+      ui_fUndo([k]);
+      break;
+    }
+    case 'fclear': {
+      const keys = [...ui.els.filters.querySelectorAll('#uiPicks select')].filter(ui_pickNarrows).map(x => x.getAttribute('data-fkey'));
       ui_setView(SP.defaultView());
       ui_invalidate();
-      ui.focusTo = 'filt';
+      ui.focusTo = 'fdd:svc';
       ui_render();
-      ui_say('Every service and both lanes are counted again.', 'ok');
+      ui_fUndo(keys);
+      ui_say('Every service and both lanes are counted again' + (keys.length ? ', and every box on this screen is back at All' : '') + '.', 'ok');
       break;
+    }
     case 'findsel':
       {
         const r = (ui.reqs || [])[Number(t.getAttribute('data-i'))];
@@ -13094,6 +13201,15 @@ function ui_fullscreen() {
   } catch (e) { ui_say('This browser did not allow full screen here.', 'err'); }
 }
 function ui_onKey(ev) {
+  if (ev.key === 'Escape' && ui.fdd) {
+    const w = ui.fdd;
+    ui.fdd = null;
+    ev.preventDefault();
+    ui_renderBars();
+    const b = ui.els.filters.querySelector('[data-fkey="fdd:' + w + '"]');
+    if (b) b.focus();
+    return;
+  }
   if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
     const r = ui_ordRowOf(ev.target);
     if (r && r.e && r.e.kind === 'ufr') {
@@ -13130,6 +13246,7 @@ function ui_boot() {
     else if (ev.target && ev.target.id === 'uiUfrQ') { ui.ufr.q = ev.target.value; ui_ufrRedraw(); }
     else if (ev.target && ev.target.id === 'uiSrrbQ') { ui.srrb.q = ev.target.value; ui_srrbRedraw(); } });
   app.addEventListener('keydown', ui_onKey);
+  document.addEventListener('click', ev => { if (ui.fdd && !(ev.target && ev.target.closest && ev.target.closest('.fdd'))) { ui.fdd = null; ui_renderBars(); } });
   app.addEventListener('toggle', ui_naToggle, true);
   window.addEventListener('beforeprint', () => ui_naPrint(true));
   window.addEventListener('afterprint', () => ui_naPrint(false));

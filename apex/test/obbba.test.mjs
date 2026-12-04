@@ -29,7 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, keepEveryYear } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, keepEveryYear } from './harness.mjs';
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -692,12 +692,12 @@ try {
       // §77 the held pulls' bar is newer than the build compared with: set aside, as it holds no figure
       for (const x of m.querySelectorAll('#uiHold, #uiHoldC')) x.remove();
       if (v === 'pmos') return [...m.querySelectorAll('section.blk-sec')].map(x => x.outerHTML).join('');
-      return m.innerHTML;
+      return mainAsBefore(T, m);   // §78 the filter bar set aside
     };
     const same16 = (what, v) => same(what, T => html16(T, v));
     // the top's frame (the name, the menu's place) is APEX's since CONTRACT §18: what the top SAYS is compared
     same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
-    same('the switches', T => T.doc.querySelector('#uiFilters .filters').innerHTML   /* the row of switches; since CONTRACT §20 a button sits above it */);
+    same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);
     // the pages compared hold the plan: its blocks on the Summary, both reports and both pulls on What changed
     await A.view('summary');
     C.eq('no FY2025 OBBBA row: the page compared holds the plan’s blocks', [...A.main().querySelectorAll('table.top tr[data-bk]')].map(r => r.getAttribute('data-bk')),

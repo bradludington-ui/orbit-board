@@ -129,20 +129,20 @@ try {
     C.eq('I83 and Exec ready counts of the same lines', J(tile('exec')), J(['$1,400K', '2 of 6 lines']));
     // I79 the card
     C.chk('I79 the switch’s card says its figure is the whole pull’s, and that the tile counts what the filters show',
-      /On: the 4 plan events on Mandatory budgets in the whole CCaR pull \(\$6,700K\) are listed below as unfunded, one line a plan event, marked +by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the Filter and the pickers show\./
+      /On: the 4 plan events on Mandatory budgets in the whole CCaR pull \(\$6,700K\) are listed below as unfunded, one line a plan event, marked +by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the filter bar shows\./
         .test(m.querySelector('#uiUfrMand').textContent), m.querySelector('#uiUfrMand').textContent);
     // I81 on the page
-    C.chk('I81 the note says the lanes apply to the Mandatory lines only', /The Filter above \(its services; its lanes for the Mandatory lines only\)/.test(m.querySelector('.findnote').textContent));
+    C.chk('I81 the note says the lanes apply to the Mandatory lines only', /The filter bar above \(its services; its lanes for the Mandatory lines only; its boxes\)/.test(m.querySelector('.findnote').textContent));
     await T.change(T.doc.querySelector('input[data-act=lane][data-l=mand]'), false);
     m = T.main();
     C.eq('I81 Mandatory switched off in the Filter: two lines, no Mandatory tag, and the fifth tile says they are hidden by the switch',
       J([[...m.querySelectorAll('#uiUfrT tbody tr[data-ufr]')].map(tr => tr.querySelector('.tg').textContent), m.querySelectorAll('#uiUfrT .mtag').length, tile('mand'), tile('sum')]),
-      J([['Depot tooling', 'Tessa A'], 0, ['Hidden', 'by the Filter’s Mandatory lane switch: 4 plan events'], ['$1,400K', '2 requirements, 1 appropriation']]));
+      J([['Depot tooling', 'Tessa A'], 0, ['Hidden', 'by the Mandatory switch in Lanes: 4 plan events'], ['$1,400K', '2 requirements, 1 appropriation']]));
     await T.change(T.doc.querySelector('input[data-act=lane][data-l=mand]'), true);
     // I79 in a view-only copy
     const vo = await page(SP.viewOnlyHtml('2026-11-21T13:00:00.000Z'));
     const vm = await vo.go('ufr');
-    C.chk('I79 a view-only copy’s card says the same', /The 4 plan events on Mandatory budgets in the whole CCaR pull \(\$6,700K\) are listed below as unfunded, each marked +by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the Filter and the pickers show\./
+    C.chk('I79 a view-only copy’s card says the same', /The 4 plan events on Mandatory budgets in the whole CCaR pull \(\$6,700K\) are listed below as unfunded, each marked +by a bar at its left edge and Mandatory in its Funding status; the Mandatory, not received tile counts those the filter bar shows\./
       .test(vm.querySelector('#uiUfrMand').textContent), vm.querySelector('#uiUfrMand').textContent);
     // I10 the copy's publish day, its tab title and the tooltip for a reader
     C.chk('I10 a view-only copy says when it was published, beside the Data through month', /^Data through Oct-2026 · Published 21 Nov 2026$/.test(vo.doc.getElementById('uiAsOfText').textContent), vo.doc.getElementById('uiAsOfText').textContent);
@@ -193,31 +193,33 @@ try {
     C.eq('I02 opened, it stays open while the page is open; the other stays closed', J([...m.querySelectorAll('details.nafold')].map(d => d.open)), J([true, false]));
     C.chk('I02 and its bar says it folds', /Press to fold the list\.$/.test(m.querySelector('details.nafold').querySelector('.nacount').textContent));
     // I22 Menu, Filter and Manage data: only the bars are drawn (the view keeps the very elements it had)
-    const before = T.main().firstElementChild, sw = () => !T.doc.getElementById('uiSwitches').hidden;
-    const f0 = sw(), fb = T.doc.querySelector('[data-act=filt]');
+    // §78 the bar is the view's first line (#uiFilters, the same element whatever is drawn): the view proper is what follows it
+    const viewTop = () => [...T.main().children].find(e => e.id !== 'uiFilters');
+    const before = viewTop(), sw = () => !T.doc.getElementById('uiFdd-svc').hidden;
+    const f0 = sw(), fb = T.doc.querySelector('[data-fkey="fdd:svc"]');
     fb.focus();
     await T.click(fb);
-    C.chk('I22 the Filter button opens or folds the switches, keeps the keyboard, and leaves the view as it was drawn', sw() === !f0
-      && T.main().firstElementChild === before && T.doc.activeElement && T.doc.activeElement.getAttribute('data-fkey') === 'filt');
-    await T.click(T.doc.querySelector('[data-act=filt]'));
+    C.chk('I22 Services ▾ opens or folds the switches, keeps the keyboard, and leaves the view as it was drawn', sw() === !f0
+      && viewTop() === before && T.doc.activeElement && T.doc.activeElement.getAttribute('data-fkey') === 'fdd:svc');
+    await T.click(T.doc.querySelector('[data-fkey="fdd:svc"]'));
     await T.click(T.doc.querySelector('[data-act=navtoggle]'));
-    C.chk('I22 the Menu button: the menu is open and the view is as it was drawn', T.doc.getElementById('uiShell').classList.contains('navopen') && T.main().firstElementChild === before);
+    C.chk('I22 the Menu button: the menu is open and the view is as it was drawn', T.doc.getElementById('uiShell').classList.contains('navopen') && viewTop() === before);
     await T.click(T.doc.querySelector('[data-act=navtoggle]'));
     const m0 = T.doc.getElementById('uiManage').hidden;
     await T.click(T.doc.querySelector('[data-act=manage]'));
-    C.chk('I22 Manage data: the bar opens or folds, and the view is as it was drawn', T.doc.getElementById('uiManage').hidden === !m0 && T.main().firstElementChild === before);
+    C.chk('I22 Manage data: the bar opens or folds, and the view is as it was drawn', T.doc.getElementById('uiManage').hidden === !m0 && viewTop() === before);
     await T.click(T.doc.querySelector('[data-act=manage]'));
-    C.chk('I22 a switch still draws the whole view', await (async () => { await T.change(T.doc.querySelector('input[data-act=svc][data-i="1"]'), false); const x = T.main().firstElementChild !== before;
+    C.chk('I22 a switch still draws the whole view', await (async () => { await T.change(T.doc.querySelector('input[data-act=svc][data-i="1"]'), false); const x = viewTop() !== before;
       await T.change(T.doc.querySelector('input[data-act=svc][data-i="1"]'), true); return x; })());
     // I36 Show everything
-    C.chk('I36 every switch on: no Show everything', !T.doc.querySelector('[data-act=showall]'));
+    C.chk('I36 §78 every switch on: no Clear all', T.doc.querySelector('[data-act=fclear]').hidden);
     await T.change(T.doc.querySelector('input[data-act=lane][data-l=mand]'), false);
-    const sa = T.doc.querySelector('#uiSwitches [data-act=showall]');
-    C.chk('I36 a switch off: Show everything is beside the switches', sa && sa.textContent === 'Show everything');
+    const sa = T.doc.querySelector('#uiFilters [data-act=fclear]');
+    C.chk('I36 a switch off: Clear all is in the bar', sa && !sa.hidden && sa.textContent === 'Clear all');
     sa.focus();
     await T.click(sa);
-    C.chk('I36 pressed, every switch is on again and the keyboard is on the Filter', SP.getView().lane.mand === true && T.doc.querySelector('[data-act=filt]').textContent === 'Filter: All services, both lanes'
-      && !T.doc.querySelector('[data-act=showall]') && T.doc.activeElement.getAttribute('data-fkey') === 'filt' && /counted again/.test(T.doc.getElementById('uiMsg').textContent));
+    C.chk('I36 pressed, every switch is on again and the keyboard is on Services ▾', SP.getView().lane.mand === true && /^Lanes Both$/.test(T.doc.querySelector('[data-fkey="fdd:lane"]').textContent.trim())
+      && T.doc.querySelector('[data-act=fclear]').hidden && T.doc.activeElement.getAttribute('data-fkey') === 'fdd:svc' && /counted again/.test(T.doc.getElementById('uiMsg').textContent));
     // I36 opened again with a switch left off: said once, by what is off
     const saved = SP.savedHtml();
     T.t.close();
@@ -225,7 +227,7 @@ try {
     const withView = v => saved.replace('<script id="spState"', () => '<script>localStorage.setItem("sfcbsp.view", ' + J(J(v)) + ');</script><script id="spState"');
     const T2 = await page(withView({ svc: { 'USAF ANG': false }, lane: { mand: false } }), { url: 'http://apex.test/apex.html' });   // file:// has no storage in jsdom
     C.chk('I36 opened with switches left off from an earlier visit, the message line says what is not counted',
-      /This browser keeps the Filter’s switches from an earlier visit: Mandatory is not counted, and USAF ANG is left out\. Show everything, in the Filter, counts it all again\./.test(T2.doc.getElementById('uiMsg').textContent)
+      /This browser keeps the filter bar’s switches from an earlier visit: Mandatory is not counted, and USAF ANG is left out\. Clear all, in the bar at the top of the view, counts it all again\./.test(T2.doc.getElementById('uiMsg').textContent)
       && /^Opened the (saved plan|plan saved)/.test(T2.doc.getElementById('uiMsg').textContent), T2.doc.getElementById('uiMsg').textContent);
     T2.t.close();
     const T3 = await page(withView({ svc: {}, lane: { disc: true, mand: true } }), { url: 'http://apex.test/apex.html' });

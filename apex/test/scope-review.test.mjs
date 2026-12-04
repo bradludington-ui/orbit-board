@@ -93,12 +93,12 @@ try {
     const p = await open(w, 800);
     const g = sel => p.evaluate(s => { const cw = document.documentElement.clientWidth;
       return s.map(x => { const e = document.querySelector(x); if (!e) return null; if (getComputedStyle(e).display === 'none') return 'hidden'; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(cw - r.right)]; }); }, sel);
-    const ov = await g(['#uiMain .ovtitle', '#uiMain .ovshown', '#uiMain .tiles', '.filters']);
+    const ov = await g(['#uiMain .ovtitle', '#uiMain .ovshown', '#uiMain .tiles', '#uiFilters .filtbar']);
     // §65 the "shown" line shows only when something is filtered (the Filter button says it otherwise): hidden here, as nothing is
     C.chk('RF-2: at ' + w + ' px the Overview’s heading, its tiles and the switches keep 8 px off the left edge, as off the right; its “shown” line is hidden, nothing being filtered',
       ov[1] === 'hidden' && [ov[0], ov[2], ov[3]].every(x => x && x[0] >= 8 && x[1] >= 8), J(ov));
     await view(p, 'summary');
-    const su = await g(['main.sheet', '.filters']);
+    const su = await g(['main.sheet', '#uiFilters .filtbar']);
     C.chk('UX-4: at ' + w + ' px the sheet and the switches keep 8 px off both edges', su.every(x => x && x[0] >= 8 && x[1] >= 8), J(su));
     C.eq('at ' + w + ' px nothing scrolls sideways', await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
     await p.context().close();
@@ -121,7 +121,7 @@ try {
       && ![...f.querySelectorAll('rect.b')].some(r => Number(r.getAttribute('height')) > 0) && !f.querySelector('polyline.gline')).map(f => f.getAttribute('data-bk')));
     C.eq('RF-1: no chart is an empty plot with no word on it', bare, []);
 
-    await p.click('#uiFilters input[data-act=svc] >> nth=1'); await p.waitForTimeout(400);     // one switch off: the amber line
+    await p.click('[data-fkey="fdd:svc"]'); await p.click('#uiFilters input[data-act=svc] >> nth=1'); await p.keyboard.press('Escape'); await p.waitForTimeout(400);     // one switch off: the amber line
     const names = await p.evaluate(() => [...document.querySelectorAll('figure.ovc')].map(f => f.getAttribute('data-bk')));
     await p.emulateMedia({ media: 'print' });
     const pr = await p.evaluate(`(() => { const contrast = ${CONTRAST};

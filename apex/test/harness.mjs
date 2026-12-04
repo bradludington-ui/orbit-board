@@ -100,3 +100,25 @@ export function checks(title) {
     },
   };
 }
+
+// §78 the filter bar moves each view's pickers into #uiFilters, the first child of main. A page compared with a build from
+// before §78 is read the way both draw it: the bar set aside, the moved pickers set aside wherever they sit, a box their move
+// emptied set aside too (as the page does), the held pulls' bar (§77) set aside.
+const PICKS_78 = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy', 'calf:pmo', 'calf:ap', 'calf:fy', 'chf:pmo', 'chf:ipt', 'chf:ap', 'chf:fy',
+  'ufrf:pmo', 'ufrf:fy', 'srrbf:pmo', 'srrbf:ap', 'srrbf:fy', 'naf:ap', 'naf:fy', 'naf:pmo', 'pmo:', 'ipt:'].map(k => { const [a, f] = k.split(':');
+  return 'select[data-act="' + a + '"]' + (f ? '[data-f="' + f + '"]' : ''); }).join(',');
+export function mainAsBefore(T, clone) {
+  const m = clone || T.main().cloneNode(true);
+  for (const x of m.querySelectorAll('#uiFilters, #uiHold, #uiHoldC')) x.remove();
+  for (const s of [...m.querySelectorAll(PICKS_78)]) {
+    const l = s.closest('label') || s, from = l.parentNode;
+    l.remove();
+    if (from && from !== m && !from.querySelector('input,select,button,a') && !from.textContent.trim()) from.remove();
+  }
+  return m.innerHTML;
+}
+// the service and lane switches as both builds draw them: which, its word, on or off
+export function switchesOf(T) {
+  return [...T.doc.querySelectorAll('#uiFilters input[data-act=svc], #uiFilters input[data-act=lane]')]
+    .map(i => [i.getAttribute('data-act'), i.getAttribute('data-i') || i.getAttribute('data-l'), i.checked, (i.closest('label') || i).textContent.trim()].join(':')).join('|');
+}

@@ -175,7 +175,7 @@ try {
   // nothing on the page changes the plan; a line opens the requirement
   const before = J(S.state);
   await click(main().querySelector('#uiSrrbT tbody tr[data-srrb] .tg'));
-  C.chk('pressing a line opens Requirements searched for that plan event, and changes nothing in the plan', /Find a requirement|Requirements/.test(main().textContent.slice(0, 200)) && doc.getElementById('uiFindQ') && doc.getElementById('uiFindQ').value === 'Depot Work' && J(S.state) === before,
+  C.chk('pressing a line opens Requirements searched for that plan event, and changes nothing in the plan', /Find a requirement|Requirements/.test([...main().children].filter(e => e.id !== 'uiFilters').map(e => e.textContent).join(' ').slice(0, 200)) /* §78: past the filter bar */ && doc.getElementById('uiFindQ') && doc.getElementById('uiFindQ').value === 'Depot Work' && J(S.state) === before,
     main().textContent.slice(0, 120));
   // a view-only copy has the page
   const vo = loadTool({ html: S.viewOnlyHtml('2026-11-12T13:00:00.000Z') });

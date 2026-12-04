@@ -209,7 +209,7 @@ To hand the dashboard to people who should only look: open **Manage data** and p
 downloads a separate file; your own file is not changed.
 
 In that copy there is no Data checks, no Settings, no Manage data, no importing and no saving. Data through and First FY
-are shown as text. People can still use the Filter (services and lanes), the PMO, appropriation and fiscal-year pickers,
+are shown as text. People can still use the filter bar (services, lanes, and the PMO, appropriation and fiscal-year boxes),
 Export Excel, the slide pictures and the spend plan PDFs.
 
 It is a lock on the page, not a security control: someone who edits the file's text by hand could undo it. Publish a new
@@ -219,8 +219,17 @@ copy whenever the data changes; a copy does not update itself.
 
 The views are in the menu down the left side (a row across the top in a narrow window), grouped: **Requirements**, **My PMO** and **Calendar** (the Award calendar); *Browse*
 (PMO spend plan and each appropriation); *Tools* (Unfunded, CR cash needs, SRRB); *Briefing* (Overview, Summary, Slide blocks, Spend plan PDFs); *Data checks* (Unobligated, Import report,
-What changed); *Set up* (Settings). The **Filter** button above a view says which services and lanes are shown; click it
-for the switches.
+What changed); *Set up* (Settings). The **filter bar** at the top of each view holds what narrows it, in one row:
+
+- **Services ▾** and **Lanes ▾** each open a list of checkboxes (services grouped Air Force, then Marine Corps and Navy, with
+  *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
+- The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
+  on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
+- Anything that narrows the page is outlined and gets a **chip** under the bar (*USAF left out*, *Mandatory not counted*,
+  *FY: FY2027*); its **✕** puts that one back. **Clear all** counts every service and lane again and puts every box on that
+  screen back at *All*.
+- Esc, or a click anywhere else, closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
+  width.
 
 - **Find a requirement** (Requirements) is first in the menu; the page opens on the Summary. Type part of a title, a CCaR number or a plan event, or
   pick a PMO, an appropriation or an FY. Each requirement shows Planned (its CCaR plan), Awarded (what CCaR marks Actual
@@ -279,7 +288,7 @@ for the switches.
     tracker's lines and every Mandatory plan event of the CCaR pull, in your ranking (whether or not *Mandatory funding not
     received* is ticked on the Unfunded page).
   - **Discretionary and Mandatory**: the spend plan is both, and the unfunded list at the end is your UFR tracker's lines alone.
-  The file name ends with which one it is. Every service is counted, whatever the Filter says. The PDFs are **tagged for Section 508**: a
+  The file name ends with which one it is. Every service is counted, whatever the filter bar shows. The PDFs are **tagged for Section 508**: a
   screen reader reads them in order, as headings, paragraphs and tables with their column and row headings; the CUI
   marking is read once, and page numbers and repeated headings are skipped. They look exactly as before. On the page, and in Settings:
   - **Import unfunded list…**, in **Settings** under Set up, takes the UFR tracker workbook, one per fiscal year (its O&M, Full Fund, Initial Spares and
@@ -293,14 +302,14 @@ for the switches.
   - **On every document**: the program title, the FM Lead of each appropriation (four names; each is printed on its
     own appropriation's pages), and the emblem (the built-in one, softened and set
     into the header band; load another or tick Print no emblem).
-  - The fiscal years ticked are the ones published. Every service and lane is counted, whatever the Filter says.
+  - The fiscal years ticked are the ones published. Every service and lane is counted, whatever the filter bar shows.
 - **O&M, Full Fund, Initial Spares, OPN.** The FY table, then each FY's tree: PMO, Title, Plan Event and CCaR. Press a row
   to open or close it. **Expand to** opens a whole block to one level. The CCaR row shows its number.
 - **PMOs.** Pick a PMO. It shows that PMO in every appropriation and FY, with its own Unobligated Requirements list.
 - **Unfunded.** The UFR tracker's lines, once it has been imported in Settings: by appropriation and fiscal year, in
   rank order, in $K. Press an appropriation's button at the top (or All appropriations), pick a PMO, fiscal year or
   Funding status, or type part of a title or CCaR number in Find; the tiles, the two charts and the totals follow, and so
-  does the Filter's choice of services. The CCaR record has a column of its own. Each list ends with a subtotal row (by
+  does the filter bar's choice of services. The CCaR record has a column of its own. Each list ends with a subtotal row (by
   service and in all), and the last row is the total of every list shown. Press a
   requirement to see it beside its spend plan (Approved, Obligated, Remaining, Required). A line with no plan event says
   Unfunded only. The same view is in a view-only copy.
@@ -324,7 +333,7 @@ for the switches.
   aside) is combined; any other plan event on a record you have on the tracker is listed under **Pairs to confirm**, with
   **Combine** and **Keep separate**, and both lines stay as they are until you answer. Your answer is kept in the plan,
   so a new tracker or pull keeps it; **Kept separate by you** lists the ones you kept apart, each with **Combine
-  instead**. With the Filter's Mandatory lane off, a combined line is the tracker's figure alone. The Discretionary PDF
+  instead**. With the filter bar's Mandatory lane off, a combined line is the tracker's figure alone. The Discretionary PDF
   shows the same combined line.
   **Your own ranking:** in your own file (not a view-only copy) each line's rank is a box. Drag a line by its title, or type
   a rank, to put a list in your order, 1 to N within its appropriation and fiscal year. Your order is used in
@@ -351,7 +360,7 @@ for the switches.
   appropriation and fiscal year at the top, and it serves two tabs. **Exit SFWG mode** goes back to where you were.
   **Funded requirements** lists every requirement with Discretionary money in the spend plan for that appropriation and
   year, grouped by PMO with each PMO's subtotal, then the total: each service, Total, Awarded, Still to award, the next
-  month to award and a status (On track, Late, Awarded or No date). Mandatory money is not on it, and the Filter's services
+  month to award and a status (On track, Late, Awarded or No date). Mandatory money is not on it, and the filter bar's services
   apply. Across the top: in the spend plan, Awarded, Still to award, how many are late, and the unfunded total. Press a
   requirement to see its plan events and type an **SFWG note**; tick **Discussed** as the group goes through it. Sort
   (largest first, next award, late first) and Show (all, late only, not yet discussed) help you work through it; **Clear
@@ -419,7 +428,7 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
   row reads its appropriation sheet's subtotal, with the appropriations, the total, the cumulative and the headline figures
   added up from there. Change a figure on an appropriation sheet and it carries through to the Summary. The heading row stays
   in view as you scroll; the service bars scroll with their requirements.
-- The Filter's switches narrow it as they do every figure.
+- The filter bar's switches narrow it as they do every figure.
 
 ## Your own order, and full screen
 
@@ -440,7 +449,7 @@ itself: the browser needs that click. An iPhone has no full screen for pages, so
   budgets, and its Sub-PMO, PID and plan event descriptions.
 - **My PMO** has a *Coming up* picker with a total for what is due in the next months.
 - **Unobligated lists** on the appropriation pages are folded under their heading; press it to open.
-- **A Filter switch left off** is said when the page opens, and *Show everything* puts every service and lane back.
+- **A switch left off** is said when the page opens; **Clear all** in the filter bar puts every service and lane back.
 - **Printing** (Ctrl+P) is landscape, in colour, and names what was picked on the page.
 - **On a phone** no page scrolls sideways, and the requirement's name stays put when a list is scrolled.
 - **A view-only copy** says when it was published, its Help starts with what a reader needs, and two buttons above the
@@ -529,7 +538,7 @@ row a figure belongs to. The top bar keeps the brand, the date of the data and t
 and **Manage data** fold behind a **More** button (press it again, **Less**, to fold them). A view's figures across the top
 stay on the screen two to a row while the table under them scrolls sideways, and every view's drop-downs and boxes sit the
 same way: two to a row, each the same height with its name above it, and one left alone on its row takes the whole row (the
-Filter's switches and Manage data too). Nothing about the figures changes, and on a computer the page looks as it always has.
+filter bar and Manage data too). Nothing about the figures changes, and on a computer the page looks as it always has.
 
 ## Export Excel
 
@@ -551,9 +560,9 @@ example. Your browser puts it in its downloads folder, or asks where to save it,
 
 **Requirements**, **My PMO**, **Unfunded** and **SRRB** each have a **Download this list (Excel)** button beside their list
 (on Requirements, under the count line; on the others, beside the list's heading). It saves exactly the lines on screen,
-after the page's pickers, its Find box and the Filter's switches, in the order shown, with the same columns and figures
+after the page's pickers, its Find box and the filter bar's switches, in the order shown, with the same columns and figures
 (numbers, not text: $M on Requirements, My PMO and SRRB, $K on Unfunded). The sheet is marked CUI at the top and the bottom
-and in its printed header and footer, and says which pickers were set, what the Filter shows and the Data through month.
+and in its printed header and footer, and says which pickers were set, what the filter bar shows and the Data through month.
 The file is named like the workbook, with the page: `APEX FY2027 - Unfunded list - data through Oct-2026 - 2026-11-22.xlsx`.
 It works in a view-only copy too, changes nothing in the plan, and is not there when nothing is listed. It is not printed.
 

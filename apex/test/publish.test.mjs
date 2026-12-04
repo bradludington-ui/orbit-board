@@ -507,10 +507,10 @@ try {
   const got = [];
   S2.download = (name, data, mime) => { got.push({ name, data, mime }); return name; };
   // a switch turned off on screen must not shrink a published plan
-  const usnBox = [...doc2.querySelectorAll('#uiSwitches input[data-act=svc]')].find(b => /USN \(USN CV\)/.test(b.parentElement.textContent));
+  const usnBox = [...doc2.querySelectorAll('#uiFilters input[data-act=svc]')].find(b => /USN \(USN CV\)/.test(b.parentElement.textContent));
   usnBox.checked = false; change(usnBox); await settle(40);
-  C.chk('USN is switched off on screen', !/USN \(USN CV\)/.test(doc2.querySelector('.filtbtn').textContent) && doc2.querySelector('.filtbtn').classList.contains('filtered'), doc2.querySelector('.filtbtn').textContent);
-  C.chk('the page says every service is counted, and what each of the two downloads holds', /Every service is counted, whatever the Filter above says/.test(main().textContent)
+  C.chk('USN is switched off on screen', /USN \(USN CV\) left out/.test(doc2.getElementById('uiChips').textContent) && doc2.querySelector('[data-fkey="fdd:svc"]').classList.contains('on'), doc2.getElementById('uiChips').textContent);
+  C.chk('the page says every service is counted, and what each of the two downloads holds', /Every service is counted, whatever the filter bar above shows/.test(main().textContent)
     && /Discretionary: the spend plan is the Discretionary money alone/.test(main().querySelector('#uiPubModes').textContent) && main().querySelectorAll('button[data-act=pubdoc]').length === 10);
   click(main().querySelector('button[data-act=pubdoc][data-m="dm"][data-k="ap:om"]'));
   for (let i = 0; i < 200 && !got.length; i++) await settle(10);

@@ -3066,3 +3066,38 @@ multiple times a day as we work through data integrity. I want it to pick up a s
   the copy's size.
 - **Tests**: `test/hold.test.mjs` (four pulls in one day; a hold through two imports, the message, both views, save and reopen,
   the view-only copy, a refused shape, Hold the pull loaded now, Release).
+
+## §78 One filter bar: Services ▾, Lanes ▾ and each view's boxes (Brad, 4 Dec 2026)
+
+"How could we cleanup the drop-down boxes and filtering to include the US service check boxes". Shown a mock-up, Brad
+answered: picks do not follow between views (each screen keeps its own PMO, appropriation and FY); picks are not
+remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its own choose-one PMO.
+
+- **The bar** (`#uiFilters`, drawn by `ui_drawFilters`) is the first child of `#uiMain` on every view that has data. It holds,
+  in one row (`.filtbar`, role=group "What is shown"): **Services ▾** and **Lanes ▾** (`.fddb`, `data-act=fdd`,
+  `aria-expanded`, `aria-controls=uiFdd-svc|uiFdd-lane`), then `#uiPicks`, then **Clear all** (`.fclear`, hidden unless
+  something narrows). Under it, `#uiChips` (hidden when nothing narrows). The Filter button, `#uiSwitches` and the
+  switch-line (`.shownline`) are gone; `ovshown` stays for print.
+- **Services ▾** lists the service checkboxes (unchanged: `data-act=svc`, `data-i`, `data-fkey=svc:i`), grouped Air Force
+  (USAF, USAF ANG, USAF AFRC), Marine Corps and Navy, and Other (Service not identified, only when such rows exist), with
+  **All** and **None** (`data-act=fsvcall`, `data-v` 1 / 0). Its button reads *All n*, *k of n* or *None*. **Lanes ▾** holds
+  the two lane checkboxes (`data-act=lane`) and reads *Both*, the one counted, or *None*. A button is outlined (`.on`) while
+  its list leaves anything out. One list is open at a time (`ui.fdd`); it stays open across the redraw a switch causes, and
+  closes on its button, on Esc (the keyboard back on the button) or on a click outside `.fdd`.
+- **Each view's boxes move into the bar** (`ui_placePicks`, after the view is drawn): the `<label>` of every select matching
+  `UI_PICK_SEL` (Requirements, My PMO, Calendar, Charts, Unfunded, SRRB and Unobligated: PMO, appropriation, FY, IPT; the PMO
+  tabs' PMO) is moved, unchanged, into `#uiPicks`, so its handler, `data-fkey` and value are the view's as before. A box
+  left empty by the move goes. Other controls (Find's search box, Projected award, Order; SRRB's Show; My PMO's window) stay
+  in the view. Each screen keeps its own picks.
+- **Chips** (`ui_fchips`): *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box that
+  narrows (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never
+  narrows). A narrowing box's label is outlined. A chip's **✕** (`data-act=fchip`) puts that control back through its own
+  change handler (`ui_fUndo`); **Clear all** sets the default view (every service and lane) and puts every narrowing box on
+  this screen back at *All*, and says so.
+- **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
+- **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
+  the row; an open list is fixed to the screen's width with 40 px rows.
+- **Tests**: `test/find.test.mjs` (§78 block: which boxes move on each view, the bar first in the view, a chip and its ✕, each
+  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all), `test/phone.test.mjs` (the bar's boxes and the
+  Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾ before pressing a switch, and the comparisons with
+  earlier builds read the page with the bar set aside (`mainAsBefore`, `switchesOf` in `test/harness.mjs`).

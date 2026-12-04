@@ -254,7 +254,7 @@ try {
       for (const i of sc.svcOff || []) { T.change(T.doc.querySelector('#uiFilters input[data-act=svc][data-i="' + i + '"]'), false); await settle(); }
       for (const l of sc.laneOff || []) { T.change(T.doc.querySelector('#uiFilters input[data-act=lane][data-l="' + l + '"]'), false); await settle(); }
       C.chk(sc.name + ': the page shows what the oracle was asked', J(T.SP.getView ? [T.SP.state.settings.asOf, T.SP.state.settings.firstFY] : null) === J([X.asOf, X.firstFY])
-        && flat(T.doc.querySelector('#uiFilters .shownline').textContent).length > 0);
+        && !!T.doc.querySelector('#uiFilters .filtbar') && T.doc.querySelector('#uiChips').hidden === !((sc.svcOff || []).length + (sc.laneOff || []).length));
       const keys = Object.keys(X.blocks);
       const wantNotes = [obNote(X), unNote(X)].concat(obNoBlocks(X).map(noBlockNote)).filter(Boolean);
       const obReport = obReports[sc.part || 'obbba'];

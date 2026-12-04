@@ -356,6 +356,7 @@ try {
       await p.fill('input[data-act=auth][data-i="0"]', '100');
       await p.press('input[data-act=auth][data-i="0"]', 'Tab');
       await p.waitForTimeout(100);
+      if (await p.$eval('#uiFdd-svc', e => e.hidden)) await p.click('[data-fkey="fdd:svc"]');   // §78: the switches are in Services ▾
       await p.click('[data-act=svc][data-i="0"]');                // USAF off: the entered Authorized is marked ‡
       await p.click('[data-act=view][data-v=summary]');
       const marks = await p.evaluate(() => {
@@ -368,6 +369,7 @@ try {
       });
       C.chk('SCR2-3: the TOTAL row carries its † and ‡', marks.some(m => m.mark === '†') && marks.some(m => m.mark === '‡'), J(marks));
       C.chk('SCR2-3: each reads at 4.5:1 or more on the navy', marks.length > 0 && marks.every(m => m.ratio >= 4.5), J(marks));
+      if (await p.$eval('#uiFdd-svc', e => e.hidden)) await p.click('[data-fkey="fdd:svc"]');
       await p.click('[data-act=svc][data-i="0"]');
 
       // ---- SCR2-1: the keyboard's place is not left under the top its own change grows

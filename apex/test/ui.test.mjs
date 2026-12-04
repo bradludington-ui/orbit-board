@@ -124,6 +124,10 @@ async function open(url) {
 const text = (p, sel) => p.$eval(sel, e => e.textContent).catch(() => null);
 // a redraw after a typed box is left waits a task (90-ui.js ui_schedule); a check waits for it rather than racing it
 const until = (p, fn, arg) => p.waitForFunction(fn, arg, { timeout: 5000 }).then(() => true, () => false);
+// §78: the service and lane switches sit in the Services ▾ and Lanes ▾ drop-downs of the filter bar; open the one first
+const ddOpen = async (p, k) => { if (await p.$eval('#uiFdd-' + k, e => e.hidden).catch(() => true)) await p.click('[data-fkey="fdd:' + k + '"]'); };
+const sw = async (p, sel) => { await ddOpen(p, /lane/.test(sel) ? 'lane' : 'svc'); await p.click(sel); };
+const chips = p => p.evaluate(() => { const b = document.querySelector('#uiChips'); return b && !b.hidden ? b.textContent : ''; });
 const cents = (p, sel) => p.$eval(sel, e => Number(e.getAttribute('data-c'))).catch(() => NaN);
 const view = async (p, v) => { await p.click('[data-act=view][data-v="' + v + '"]'); };
 const noImg = async (w, where) => C.chk('no img element (' + where + ')', (await w.p.$$eval('img', l => l.length)) === 0);
@@ -235,8 +239,8 @@ await clean(A, 'window sizes');
 // --------------------------------------------------------------------------------------------- the switches
 await view(P, 'summary');
 const before = await cents(P, 'tr[data-bk=total] td.n');
-await P.click('[data-act=svc][data-i="0"]');      // USAF
-C.chk('USAF off: the switch line says what is shown', await until(P, () => /Services shown/.test(document.querySelector('.shownline').textContent)));
+await sw(P, '[data-act=svc][data-i="0"]');      // USAF
+C.chk('USAF off: the bar says what is left out', await until(P, () => /USAF left out/.test(document.querySelector('#uiChips').textContent) && !document.querySelector('#uiChips').hidden));
 const after = await cents(P, 'tr[data-bk=total] td.n');
 C.chk('USAF off: Summary Approved falls by exactly what the oracle says', before - after === O.all.summary.approved - O.usafOff.summary.approved,
   'fell ' + (before - after) + ', oracle ' + (O.all.summary.approved - O.usafOff.summary.approved));
@@ -247,12 +251,12 @@ for (const v of VIEWS) {
   C.chk('USAF off: view ' + v + ' says what it shows', /Services shown:/.test(await text(P, '#uiMain')));
 }
 await view(P, 'summary');
-await P.click('[data-act=svc][data-i="0"]');
-C.chk('USAF back on: the switch line says all', await until(P, () => /All services, both lanes/.test(document.querySelector('.shownline').textContent)));
+await sw(P, '[data-act=svc][data-i="0"]');
+C.chk('USAF back on: the bar shows no chip', await until(P, () => document.querySelector('#uiChips').hidden));
 C.chk('USAF back on: Approved is back', (await cents(P, 'tr[data-bk=total] td.n')) === O.all.summary.approved);
-await P.click('[data-act=lane][data-l=disc]');
+await sw(P, '[data-act=lane][data-l=disc]');
 C.chk('Discretionary off: Approved changes', (await cents(P, 'tr[data-bk=total] td.n')) !== O.all.summary.approved);
-await P.click('[data-act=lane][data-l=disc]');
+await sw(P, '[data-act=lane][data-l=disc]');
 C.chk('Discretionary back on', (await cents(P, 'tr[data-bk=total] td.n')) === O.all.summary.approved);
 const unkRows = Object.values(O.all.crossChecks.bySvc).some(m => Object.prototype.hasOwnProperty.call(m, 'Service not identified'));
 C.chk('a seventh switch, Service not identified, exactly when such rows exist', (await P.$$('[data-act=svc]')).length === (unkRows ? 7 : 6),
@@ -291,7 +295,8 @@ for (let i = 0; i < omKeys.length; i++) await P.selectOption('#uiMain section.bl
 const omText = await text(P, '#uiMain');
 C.chk('hostile: the title holding <b>&"\' reads as text', omText.includes(HOSTILE[0]));
 C.chk('hostile: the plan event holding a closing script tag reads as text', omText.includes(HOSTILE[1]));
-C.chk('hostile: no b element was made from a title', (await P.$$('#uiMain b')).length === 0);
+// §78: the filter bar's own drop-down values are b elements; none other may exist
+C.chk('hostile: no b element was made from a title', (await P.$$eval('#uiMain b', es => es.filter(e => !e.closest('.fddb')).length)) === 0);
 await noImg(A, 'O&M opened to Plan Event');
 await view(P, 'na');
 C.chk('hostile: the image-tag plan event reads as text in Not Allocated', (await text(P, '#uiMain')).includes(HOSTILE[2]));
@@ -416,7 +421,7 @@ C.chk('keyboard: Enter on a view button opens it', (await P.$eval('[data-act=vie
 await P.focus('[data-act=view][data-v=summary]'); await P.keyboard.press('Space');
 C.chk('keyboard: Space on a view button opens it, and keeps the keyboard there', (await P.$eval('[data-act=view][data-v=summary]', e => e.getAttribute('aria-pressed'))) === 'true'
   && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'view:summary'));
-await P.focus('[data-act=svc][data-i="0"]'); await P.keyboard.press('Space');
+await ddOpen(P, 'svc'); await P.focus('[data-act=svc][data-i="0"]'); await P.keyboard.press('Space');
 C.chk('keyboard: Space on the USAF switch turns it off', (await cents(P, 'tr[data-bk=total] td.n')) === O.usafOff.summary.approved
   && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'svc:0'));
 await P.keyboard.press('Space');
@@ -509,9 +514,9 @@ await Q.click('[data-act=view][data-v=summary]');
 await Q.waitForSelector('tr[data-bk=total]');
 C.chk('saved file: opens Saved', (await text(Q, '#uiSave')) === 'Saved', await text(Q, '#uiSave'));
 C.chk('saved file: the Summary is the oracle\'s', (await cents(Q, 'tr[data-bk=total] td.n')) === O.all.summary.approved);
-await Q.click('[data-act=svc][data-i="0"]');
+await sw(Q, '[data-act=svc][data-i="0"]');
 C.chk('saved file: a switch does not make the file unsaved', (await text(Q, '#uiSave')) === 'Saved' && (await cents(Q, 'tr[data-bk=total] td.n')) === O.usafOff.summary.approved);
-await Q.click('[data-act=svc][data-i="0"]');
+await sw(Q, '[data-act=svc][data-i="0"]');
 await Q.click('[data-act=view][data-v=settings]');
 await Q.fill('input[data-act=auth][data-i="0"]', '1,234.567891');
 await Q.press('input[data-act=auth][data-i="0"]', 'Tab');
