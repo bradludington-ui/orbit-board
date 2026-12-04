@@ -373,6 +373,23 @@ function xw_sheetXml(sh, name, idx, S, SST, N) {
         else note(N.nonFinite, name + '!' + xw_col(ci) + rs);   // Excel has no NaN or infinity: left empty, and said
       } else if (typeof v === 'boolean') {
         t = '" t="b'; body = v ? '1' : '0';
+      } else if (v && typeof v === 'object' && !isArr(v) && 'f' in v) {
+        // §75 A FORMULA: {f: 'SUM(B5:B9)', v: its value now}. The value is written beside it so the figure shows before Excel
+        // works it out again (Protected View never does) and a reader that reads values reads the right one; the workbook then
+        // asks to be worked out in full on opening. Only the CR cash needs workbook writes one (Brad, 4 Dec 2026: "I need the
+        // Excel to run active math"); every other export stays values only.
+        for (const k in v) if (k !== 'f' && k !== 'v') throw new Error('writeXlsx: ' + where + ' cell ' + xw_col(ci) + rs + ' formula has no "' + k + '" (it takes f, v)');
+        if (typeof v.f !== 'string' || !v.f || v.f[0] === '=') throw new Error('writeXlsx: ' + where + ' cell ' + xw_col(ci) + rs + ' formula must be text, without a leading =');
+        if (v.v !== undefined && !(typeof v.v === 'number' && fin(v.v))) throw new Error('writeXlsx: ' + where + ' cell ' + xw_col(ci) + rs + ' formula value must be a finite number');
+        let cached = v.v === undefined ? '' : str(v.v);
+        if (cached.length > 15 && !isInt(v.v)) cached = str(+v.v.toPrecision(15));
+        body = xw_escT(v.f); N.formulas = (N.formulas || 0) + 1;
+        const st0 = xfId(S, c.s, false);
+        out.push((cpre[ci] || cp(ci)) + rs + (st0 ? S.sAttr[st0] || (S.sAttr[st0] = '" s="' + st0) : '') + '"><f>' + body + '</f>' + (cached === '' ? '' : '<v>' + cached + '</v>') + '</c>');
+        N.cells++;
+        if (ci > maxC) maxC = ci;
+        if (ri > maxR) maxR = ri;
+        continue;
       } else if (v && typeof v === 'object' && !isArr(v) && 'date' in v && keysOf(v).length === 1) {
         const d = v.date;
         if (d != null && d !== '') {
@@ -581,7 +598,7 @@ SP.writeXlsx = async function writeXlsx(spec) {
   add('xl/workbook.xml', XH + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + REL + '">'
     + '<workbookPr/><bookViews><workbookView activeTab="0"/></bookViews><sheets>'
     + names.map((nm, i) => '<sheet name="' + xw_escA(xw_unx(nm)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('')
-    + '</sheets></workbook>');
+    + '</sheets>' + (N.formulas ? '<calcPr fullCalcOnLoad="1"/>' : '') + '</workbook>');
   add('xl/_rels/workbook.xml.rels', XH + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     + sheetXml.map((x, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + REL + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('')
     + '<Relationship Id="rId' + (n + 1) + '" Type="' + REL + '/styles" Target="styles.xml"/>'

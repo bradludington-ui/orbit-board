@@ -405,6 +405,11 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
   total, and the cumulative need through each period), the largest requirements to speak to, and a short note on what is and
   is not counted. Then **one sheet per appropriation**: each service on its own bar with its requirements listed, its
   subtotal, the total and the cumulative. Each sheet of this workbook prints landscape, fitted to one page wide, with the CUI marking.
+  **The math is live.** A requirement's periods are figures; everything added up from them is an Excel formula: the
+  requirement's total, each service's subtotal, the appropriation's total and cumulative, and on the Summary each service's
+  row reads its appropriation sheet's subtotal, with the appropriations, the total, the cumulative and the headline figures
+  added up from there. Change a figure on an appropriation sheet and it carries through to the Summary. The heading row stays
+  in view as you scroll; the service bars scroll with their requirements.
 - The Filter's switches narrow it as they do every figure.
 
 ## Your own order, and full screen

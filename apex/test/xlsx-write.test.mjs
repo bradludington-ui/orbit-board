@@ -567,6 +567,19 @@ try {
     await SP.writeXlsx({ sheets: [{ name: 'Clean', rows: [{ cells: [{ v: 'fine' }] }] }] });
     C.eq('a clean write leaves clean notes', [SP.lastXlsxNotes.replaced, SP.lastXlsxNotes.renamed.length, SP.lastXlsxNotes.messages.length, SP.lastXlsxNotes.cells], [0, 0, 0, 1]);
   }
+
+  // ---- a formula (§75: only the CR workbook writes one) ------------------------------------------------------------------
+  {
+    const fb = await SP.writeXlsx({ sheets: [{ name: 'F', rows: [{ cells: [{ v: 1 }, { v: 2 }, { v: { f: 'SUM(A1:B1)', v: 3 } }, { v: { f: 'A1&"<x>"' } }] }] }] });
+    const fp = save('formula.xlsx', fb);
+    const part = n => { const r = spawnSync('python3', ['-I', '-c', 'import sys,zipfile;sys.stdout.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]).decode())', fp, n], { encoding: 'utf8' }); return r.stdout; };
+    const sx = part('xl/worksheets/sheet1.xml'), wx = part('xl/workbook.xml');
+    C.chk('a formula is written with the figure it gives now beside it', /<c r="C1"><f>SUM\(A1:B1\)<\/f><v>3<\/v><\/c>/.test(sx), sx.slice(0, 600));
+    C.chk('a formula with no figure is written without one, its text escaped', /<c r="D1"><f>A1&amp;"&lt;x&gt;"<\/f><\/c>/.test(sx), sx.slice(0, 600));
+    C.chk('a workbook with a formula asks to be worked out in full on opening, after its sheets', /<\/sheets><calcPr fullCalcOnLoad="1"\/><\/workbook>/.test(wx), wx.slice(-200));
+    for (const [why, v] of [['a leading =', { f: '=A1' }], ['an empty formula', { f: '' }], ['a key it does not take', { f: 'A1', x: 1 }], ['a figure that is not a number', { f: 'A1', v: '3' }]])
+      C.chk('a formula with ' + why + ' is refused', !!(await refusal(() => SP.writeXlsx({ sheets: [{ name: 'F', rows: [{ cells: [{ v }] }] }] }))));
+  }
 } catch (e) {
   C.chk('the test ran to the end', false, e && e.stack || String(e));
 } finally {

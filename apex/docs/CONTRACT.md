@@ -2998,10 +2998,22 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
   Each period's heading is two short lines, its month and its days ('Dec 2026' / '12–31').
   - **Summary**: the headline (the total CR cash need on gold, each appropriation beneath it); *Cash need by period*: each
     appropriation's row with its services indented and banded beneath, the total, and the **cumulative** cash need (the total
-    row added up left to right, the only figure the workbook adds); *the requirements in the CR*: the ten largest (all, when ten or
+    row added up left to right); *the requirements in the CR*: the ten largest (all, when ten or
     fewer), with appropriation, service, PMO and plan events; then *How to read this* and *Not counted*.
-  - **A sheet per appropriation**: its total on gold with each service's; a bar per service naming its requirements and money,
+  - **A sheet per appropriation**: its total on gold, naming its services; a bar per service naming how many requirements,
     the requirements banded (title and CCaR, PMO, plan events and award dates, the periods, the total), its subtotal; the total
-    and the cumulative; the notes. The heading row and the requirement column stay in view as it scrolls.
+    and the cumulative; the notes. The heading row and the requirement column stay in view as it scrolls; the service bars do
+    not (freezing one held the first service's bar over every other service's requirements: Brad, 4 Dec 2026).
+  - **Live math** (Brad, 4 Dec 2026: "I need the Excel to run active math so that I can pull and make adjustments should I need
+    to. Appropriation math should feed to the summary tab"). The only formulas any APEX export writes. A requirement's periods
+    are figures; its total is `SUM` across them; a service's subtotal `SUM`s its requirements column by column; the
+    appropriation's total `SUM`s its subtotals; the cumulative is the last period's cumulative plus this period's total; the
+    headline reads the total. On the Summary each service's cell reads its appropriation sheet's subtotal (`'O&M'!D14`), each
+    appropriation `SUM`s its services, the total `SUM`s the appropriations, the cumulative and headline as above, and each of
+    the largest requirements reads its total on its sheet. Every formula carries the figure it gives now (SP.crView's), so the
+    file read without working it out shows the page's dollars, and the workbook asks to be worked out in full on opening
+    (`<calcPr fullCalcOnLoad="1"/>`, written only when a formula is). The writer takes a formula as `{v: {f, v}}`. No figure
+    words carry money (a bar or note that printed a figure would go stale once a cell is changed).
 - **Tests**: `test/cr.test.mjs` (the columns, including a one-month CR, a short last month, a leap February and the refusals; every
-  figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back).
+  figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back; every formula and what it
+  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows).
