@@ -1318,8 +1318,6 @@ const EXC = (() => {
   };
 })();
 const EX_CR_PAGE = Object.freeze({ orientation: 'landscape', paper: 'letter', fitWidth: 1, fitHeight: 0 });
-function ex_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
-function ex_crDays(c) { return ex_crDay(c.from).replace(/ \d{4}$/, '') + ' – ' + ex_crDay(c.to).replace(/ \d{4}$/, ''); }
 // a period's heading in two short lines: its month and year, then its days ('Dec 2026' / '12–31')
 function ex_crHeadOf(c) {
   const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.from), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.to);
@@ -1330,7 +1328,7 @@ function ex_crCum(a) { let t = 0; return a.map(c => (t += c)); }
 function ex_crTop(K, V, meta, title) {
   ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
   ex_span(K, title, EXC.title, 0, K.W - 1, { ht: 30 });
-  ex_span(K, 'CR ' + ex_crDay(V.start) + ' to ' + ex_crDay(V.end) + '  ·  FY' + V.fy + ' Discretionary funding not yet obligated, by award date  ·  $M', EXC.sub, 0, K.W - 1, { ht: 20 });
+  ex_span(K, 'CR ' + SP.dayWords(V.start) + ' to ' + SP.dayWords(V.end) + '  ·  FY' + V.fy + ' Discretionary funding not yet obligated, by award date  ·  $M', EXC.sub, 0, K.W - 1, { ht: 20 });
   ex_span(K, 'Data through ' + (meta.asOfLabel || '') + '  ·  Downloaded ' + (meta.today || ex_today()) + '  ·  Filter: ' + (meta.shown || ''), EXC.meta, 0, K.W - 1);
   ex_push(K, [], { ht: 8 });
 }

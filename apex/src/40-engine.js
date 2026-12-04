@@ -565,7 +565,6 @@ const ENG_BAE_WHY = Object.freeze({ bad: 'Could not be read', flyaway: 'Flyaway 
 SP.BAE_COUNTED_WHY = ENG_BAE_WHY;
 // §16.2 the BAE Report sheet's PMO column for a counting row whose budget no PMO takes a share of
 const ENG_NO_PLAN_EVENT = 'No plan event uses it';
-SP.NO_PLAN_EVENT = ENG_NO_PLAN_EVENT;
 // the word Flyaway, in any case, as every name rule of §3 is read: aircraft production, never sustainment (rule 1)
 const ENG_FLYAWAY = /\bflyaway\b/i;
 // A budget's service and lane are the pull's own (§14.2): read through SP.deriveRow on a row holding only that Budget,
@@ -2160,7 +2159,7 @@ SP.uploadAge = function uploadAge(days, today) {
   const ok = (Array.isArray(days) ? days : []).filter(d => dn(d) !== null).sort(), t = dn(today);
   if (!ok.length || t === null) return null;
   const newest = ok[ok.length - 1], oldest = ok[0], age = Math.max(0, t - dn(newest)), ageOldest = Math.max(0, t - dn(oldest));
-  const words = d => Number(d.slice(8, 10)) + ' ' + SP.CAL_MONTHS[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4);
+  const words = SP.dayWords;
   const ago = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : SP.fmtInt(n) + ' days ago');
   return { newest, oldest, age, ageOldest, level: ageOldest <= 7 ? 'fresh' : ageOldest <= 30 ? 'aging' : 'old',
     text: 'Data uploaded ' + words(newest) + ' · ' + ago(age), more: oldest === newest ? '' : 'oldest pull ' + words(oldest) + ', ' + ago(ageOldest) };

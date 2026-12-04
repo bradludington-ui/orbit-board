@@ -116,7 +116,6 @@ function imp_apsNamedBy(name) {
   if (/(^|[^a-z])opn([^a-z]|$)/i.test(s)) out.push('opn');
   return out;
 }
-SP.apsNamedBy = imp_apsNamedBy;
 // "O&M", or "Full Fund and OPN": what a stray's sheet is named for, in words (a report saved before sheetAps has sheetAp)
 SP.sheetNamedFor = function sheetNamedFor(x) {
   const ids = x && Array.isArray(x.sheetAps) && x.sheetAps.length ? x.sheetAps : [x && x.sheetAp];

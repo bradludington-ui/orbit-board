@@ -573,7 +573,7 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
      browser's default of no backgrounds the Summary's title bar and TOTAL row printed pale grey on white and its status
      fills were gone, so On track, Within 10 and Behind were words alone */
   h2.title,.bar,.nabar,.grid tr.hd th,.grid thead tr.hd th,.grid tr.total th,.grid tr.total td,.grid td.cl,.grid td.st,.st,.stc,.when,.cchip,
-  .blk tr.strip td,table.ufrt tr.ugrp th,table.ufrt tr.umand th,table.ufrt tr.umand td,.mtag,.usw,.ubar,.ubar > span,.calt thead th,.calt tr.calg th,
+  .blk tr.strip td,table.ufrt tr.ugrp th,table.ufrt tr.umand th,table.ufrt tr.umand td,.usw,.ubar,.ubar > span,.calt thead th,.calt tr.calg th,
   .chsvg,.chtrack,.chfill,.chlbar,.chheat td,.chmonths tr.cl th,.chmonths tr.cl td,.k{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .fsheet.tw.fit table.findt thead th{position:static}
 }
@@ -588,8 +588,6 @@ button.primary:disabled{opacity:.5}
 table.pubdocs th[scope=row]{text-align:left;font-weight:700}
 table.pubdocs td,table.pubdocs th,table.pubdesc td,table.pubdesc th{padding:4px 8px}
 table.pubdocs td.n{text-align:right}
-.pubwarn{color:#7a4a08;font-weight:700}
-.pubok{color:#0c4f24;font-weight:700}
 table.pubdesc{width:100%}
 table.pubdesc th[scope=row]{text-align:left;white-space:nowrap}
 table.pubdesc input.pubd{width:100%;min-width:18em;box-sizing:border-box}
@@ -902,8 +900,6 @@ tr.dropa > *{box-shadow:inset 0 -3px 0 var(--gold)}
 .ordmine{font-size:12px;color:var(--sink);align-self:center;font-style:italic}
 .urkw{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .urk{width:3.4em;font:inherit;padding:1px 3px;border:1px solid var(--sedge);border-radius:4px;text-align:right;background:#fff;color:#111}
-.urkb{font:inherit;font-size:10px;line-height:1;padding:3px 4px;border:1px solid var(--sedge);border-radius:4px;background:var(--sbtn);color:var(--sink);cursor:pointer}
-.urkb:hover{background:var(--gold);color:#000}
 .urkf{display:block;color:var(--ochre);font-weight:700}
 .urkm{font-weight:400;font-style:italic;margin-left:8px}
 .urkreset{font:inherit;font-size:12px;font-weight:400;margin-left:6px;padding:1px 8px;border:1px solid var(--sedge);border-radius:6px;background:var(--sbtn);color:var(--sink);cursor:pointer}
@@ -918,7 +914,6 @@ table.srrbt .srrbother{color:var(--ochre)}
 .umandcard{margin:10px 0;border-left:4px solid var(--ochre)}
 .umandsw{font-weight:700;font-size:15px;white-space:normal}
 .umandsay{margin:0}
-.mtag{display:inline-block;padding:0 7px;border-radius:999px;background:var(--ochre);color:#fff;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px;white-space:nowrap}
 /* §57 a Mandatory line: a soft tint and a bar at its left edge, explained by the key above the table (no tag in the title) */
 table.ufrt tr.umand th,table.ufrt tr.umand td{background:#f8f2e6}
 table.ufrt tr.umand > :first-child{box-shadow:inset 5px 0 0 var(--ochre)}
