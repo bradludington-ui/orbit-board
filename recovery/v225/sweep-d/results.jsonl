@@ -67,3 +67,14 @@
 {"id":"v215-rv-c-why-unsaid","status":"caught","by":"board","ms":5847360,"tried":47}
 {"id":"v216-148-joined-by-number","status":"caught","by":"recon[53,54,55,56,57]","ms":58320,"tried":1}
 {"id":"v215-rv-d-jrnl-rep-dropped","status":"caught","by":"board","ms":1490125,"tried":7}
+{"id":"v216-148-old-lock-board-ids","status":"caught","by":"recon[53,54,55,56,57]","ms":132143,"tried":6}
+{"id":"v215-rv-d-guide-deck","status":"caught","by":"board","ms":1479392,"tried":2}
+{"id":"v216-148-rolled-no-title","status":"caught","by":"recon[53,54,55,56,57]","ms":2148352,"tried":3}
+{"id":"v217-149-date-out-of-year","status":"caught","by":"board","ms":2236167,"tried":1}
+{"id":"v217-149-awyear-unlisted","status":"caught","by":"board","ms":2350518,"tried":1}
+{"id":"v215-rv-d-null-said","status":"caught","by":"board","ms":5875671,"tried":41}
+{"id":"v217-149-esc-applies","status":"caught","by":"board","ms":2754327,"tried":11}
+{"id":"v217-149-esc-keeps-keyboard","status":"caught","by":"board","ms":2629770,"tried":1}
+{"id":"v217-149-removed-put-back","status":"caught","by":"board","ms":2633481,"tried":2}
+{"id":"v217-149-reset-in-review","status":"caught","by":"board","ms":2590344,"tried":1}
+{"id":"v217-149-order-one-office","status":"caught","by":"board","ms":2591708,"tried":1}
