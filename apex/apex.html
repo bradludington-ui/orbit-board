@@ -493,6 +493,10 @@ table.ufrt td.uonly{color:var(--wine);font-weight:700;white-space:nowrap}
 table.ufrt tr.udetail td{padding:8px 10px}
 table.ufrt tr.band th{text-align:right}
 .ufrapbar .seg{flex-wrap:wrap}
+.crtabs{flex-wrap:wrap;margin:4px 0 8px}
+.crtabs button{min-height:32px;padding:4px 16px;font-size:15px;white-space:nowrap}
+.crtabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+.crt .crev{min-width:180px}
 .ufrapbar .seg button{min-height:28px;padding:3px 12px}
 .ufrapbar .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
 table.ufrt td.uccar{white-space:nowrap}
@@ -5249,6 +5253,102 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
     skipped: D.ufrSkipped.reduce((n, x) => n + x.n, 0) };
 };
 
+
+function cr_ok(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > cr_dim(y, mo)) return null;
+  return { y, mo, d };
+}
+function cr_dim(y, mo) { return new Date(Date.UTC(y, mo, 0)).getUTCDate(); }
+function cr_iso(y, mo, d) { return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+SP.crFyOf = function crFyOf(iso) { const a = cr_ok(iso); return a ? (a.mo >= 10 ? a.y + 1 : a.y) : null; };
+SP.crCols = function crCols(start, end) {
+  const a = cr_ok(start), b = cr_ok(end);
+  if (!a || !b) return { ok: false, why: 'Enter the date the CR starts and the date it ends.' };
+  if (end < start) return { ok: false, why: 'The CR ends before it starts.' };
+  const fy = SP.crFyOf(start);
+  if (SP.crFyOf(end) !== fy) return { ok: false, why: 'A CR funds one fiscal year: it must end by 30 Sep ' + fy + ' (FY' + fy + ').' };
+  const M3 = SP.CAL_MONTHS, cols = [];
+  const push = (y, mo, d1, d2, whole) => {
+    const from = cr_iso(y, mo, d1), to = cr_iso(y, mo, d2), dim = cr_dim(y, mo);
+    cols.push({ from, to, label: whole ? M3[mo - 1] + ' ' + y : d1 + '–' + d2 + ' ' + M3[mo - 1],
+      sub: whole ? (d1 === 1 && d2 === dim ? 'the month' : d1 + '–' + d2 + ' ' + M3[mo - 1]) : M3[mo - 1] + ' ' + y });
+  };
+  push(a.y, a.mo, a.d, a.y === b.y && a.mo === b.mo ? b.d : cr_dim(a.y, a.mo), true);
+  let y = a.y, mo = a.mo;
+  for (;;) {
+    mo++; if (mo > 12) { mo = 1; y++; }
+    if (y > b.y || (y === b.y && mo > b.mo)) break;
+    const last = y === b.y && mo === b.mo ? b.d : cr_dim(y, mo), dim = cr_dim(y, mo);
+    push(y, mo, 1, Math.min(15, last), false);
+    if (last > 15) push(y, mo, 16, last, false);
+  }
+  return { ok: true, why: '', fy, cols, dim: cr_dim };
+};
+const CR_TAG = { unprog: 'Unprogrammed', na: 'Not Allocated' };
+SP.crView = function crView(M, opt) {
+  const o = opt || {}, C = SP.crCols(o.start, o.end);
+  const out = { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
+  if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out };
+  const nc = C.cols.length, colOf = iso => { for (let i = 0; i < nc; i++) if (iso >= C.cols[i].from && iso <= C.cols[i].to) return i; return -1; };
+  const pmoLabel = new Map(); (M.pmos || []).forEach(p => pmoLabel.set(p.key, p.label));
+  const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
+  const apMap = new Map();
+  for (const b of M.blocks || []) {
+    for (const r of b.rows || []) {
+      const d = r.d, dated = typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date), iso = dated ? d.date.slice(0, 10) : '';
+      const inWin = dated && iso >= o.start && iso <= o.end, exec = d.status === 'exec', disc = d.lane !== 'mand';
+      if (b.fy !== C.fy) { if (b.fy < C.fy && inWin && disc && !exec) out.prior += r.cents; continue; }
+      if (!inWin) { if (disc && !exec) { if (!dated) out.nodate += r.cents; else if (iso < o.start) out.before += r.cents; else out.after += r.cents; } continue; }
+      if (exec) { if (disc) out.obligated += r.cents; continue; }
+      if (!disc) { out.mand += r.cents; continue; }
+      const ci = colOf(iso);
+      let A = apMap.get(b.ap);
+      if (!A) apMap.set(b.ap, (A = { ap: b.ap, apLabel: b.apLabel, svc: new Map() }));
+      const si = svcAt(d.svc);
+      let S = A.svc.get(si);
+      if (!S) A.svc.set(si, (S = new Map()));
+      const k = d.k.pmo + '\u0000' + d.k.title + '\u0000' + d.k.ccar;
+      let q = S.get(k);
+      if (!q) S.set(k, (q = { pmoKey: d.k.pmo, sp: [new Map(), new Map(), new Map()], ev: new Map(), tags: new Set(), amt: new Array(nc).fill(0) }));
+      pb_tally(q.sp[0], String(d.pmo === null || d.pmo === undefined ? '' : d.pmo).trim());
+      pb_tally(q.sp[1], String(d.title === null || d.title === undefined ? '' : d.title).trim());
+      pb_tally(q.sp[2], String(d.ccar === null || d.ccar === undefined ? '' : d.ccar).trim());
+      const pe = String(d.pe === null || d.pe === undefined ? '' : d.pe).trim() || '(no plan event)';
+      q.ev.set(SP.normKey(pe) + '\u0000' + iso, { pe, date: iso });
+      if (CR_TAG[d.status]) q.tags.add(CR_TAG[d.status]);
+      else if (d.status === 'other') q.tags.add(String(d.alloc || '').trim() || '(blank Alloc)');
+      q.amt[ci] += r.cents;
+    }
+  }
+  const zero = () => new Array(nc).fill(0), add = (x, y) => { for (let i = 0; i < nc; i++) x[i] += y[i]; return x; }, sum = a => a.reduce((n, c) => n + c, 0);
+  const aps = [], total = zero();
+  let n = 0;
+  for (const A0 of SP.APS) {
+    const A = apMap.get(A0.id);
+    if (!A) continue;
+    const svcs = [], apAmt = zero();
+    for (const si of [...A.svc.keys()].sort((x, y) => x - y)) {
+      const lines = [...A.svc.get(si).values()].map(q => {
+        const title = pb_major(q.sp[1], '(no title)'), ccar = pb_major(q.sp[2], ''), pmo = pmoLabel.get(q.pmoKey) || pb_major(q.sp[0], '') || '(no PMO)';
+        return { key: q.pmoKey + '|' + SP.normKey(title) + '|' + SP.normKey(ccar), title, ccar, pmo, pmoKey: q.pmoKey,
+          events: [...q.ev.values()].sort((x, y) => pb_cmp(x.date, y.date) || pb_cmp(x.pe, y.pe)), tags: [...q.tags].sort(), amt: q.amt, sum: sum(q.amt) };
+      }).filter(l => l.sum !== 0 || l.amt.some(c => c !== 0))
+        .sort((x, y) => y.sum - x.sum || pb_cmp(SP.normKey(x.title), SP.normKey(y.title)) || pb_cmp(x.ccar, y.ccar));
+      if (!lines.length) continue;
+      const amt = lines.reduce((t, l) => add(t, l.amt), zero());
+      svcs.push({ i: si, label: PB_UFR_SVC[si], lines, amt, sum: sum(amt) });
+      add(apAmt, amt); n += lines.length;
+    }
+    if (!svcs.length) continue;
+    aps.push({ ap: A.ap, apLabel: A.apLabel, svcs, amt: apAmt, sum: sum(apAmt), n: svcs.reduce((t, s) => t + s.lines.length, 0) });
+    add(total, apAmt);
+  }
+  return { ok: true, why: '', fy: C.fy, start: o.start, end: o.end, cols: C.cols, aps, total: { amt: total, sum: sum(total) }, n, out };
+};
+
 // ===== 47-pdf.js =====
 
 const PDF_W = Object.freeze({
@@ -7091,6 +7191,138 @@ SP.listOfSrrb = function listOfSrrb(V) {
   return { cols, rows };
 };
 
+const EXC = (() => {
+  const f = o => Object.freeze(o), thin = EX_THIN, BAND = 'F2F6FC', KPI = 'FFF2CC';
+  const L = (o) => f(Object.assign({ h: 'left', v: 'center', wrap: true }, o || {})), R = f({ h: 'right', v: 'center' }), Cn = f({ h: 'center', v: 'center', wrap: true });
+  const ink = f({ sz: 10, color: EX_INK }), inkB = f({ b: true, sz: 10, color: EX_INK }), navyB = f({ b: true, sz: 11, color: EX_NAVY }), white = f({ b: true, sz: 11, color: EX_WHITE });
+  const row = (font, fill, ind) => ({ s: ex_s(font, fill, null, L(ind ? { indent: ind } : null), thin), m: ex_s(font, fill, EX_FM, R, thin) });
+  return {
+    title: ex_s(f({ b: true, sz: 18, color: EX_NAVY }), null, null, f({ h: 'left', v: 'center' })),
+    sub: ex_s(f({ sz: 12, color: EX_MID }), null, null, f({ h: 'left', v: 'center', wrap: true })),
+    meta: ex_s(f({ i: true, sz: 9, color: EX_SUB }), null, null, f({ h: 'left', v: 'center', wrap: true })),
+    sect: ex_s(f({ b: true, sz: 13, color: EX_NAVY }), null, null, f({ h: 'left', v: 'bottom' }), f({ b: ['medium', EX_NAVY] })),
+    head: ex_s(f({ b: true, sz: 10, color: EX_WHITE }), EX_NAVY, null, Cn, thin),
+    headL: ex_s(f({ b: true, sz: 10, color: EX_WHITE }), EX_NAVY, null, L({ indent: 1 }), thin),
+    kpiLab: ex_s(white, EX_NAVY, null, L({ indent: 1 }), EX_BOX),
+    kpiVal: ex_s(f({ b: true, sz: 16, color: EX_NAVY }), KPI, '"$"#,##0.00"M";("$"#,##0.00"M");"-"', f({ h: 'center', v: 'center' }), EX_BOX),
+    kpiLab2: ex_s(navyB, EX_STRIP, null, L({ indent: 1 }), thin),
+    kpiVal2: ex_s(f({ b: true, sz: 12, color: EX_INK }), null, '"$"#,##0.00"M";("$"#,##0.00"M");"-"', f({ h: 'center', v: 'center' }), thin),
+    kpiNote: ex_s(f({ i: true, sz: 9, color: EX_SUB }), null, null, L({ indent: 1 })),
+    ap: row(navyB, EX_STRIP, 1),
+    svc: [row(ink, null, 3), row(ink, BAND, 3)],
+    line: [row(ink, null, 1), row(ink, BAND, 1)],
+    small: [ex_s(f({ sz: 9, color: EX_SUB }), null, null, L(), thin), ex_s(f({ sz: 9, color: EX_SUB }), BAND, null, L(), thin)],
+    bar: ex_s(white, EX_MID, null, L({ indent: 1 }), thin),
+    subt: row(inkB, EX_STRIP, 1),
+    total: row(f({ b: true, sz: 11, color: EX_WHITE }), EX_NAVY, 1),
+    cum: row(f({ i: true, b: true, sz: 10, color: EX_NAVY }), KPI, 1),
+    note: ex_s(f({ sz: 9, color: EX_SUB }), null, null, L()),
+    noteB: ex_s(f({ b: true, sz: 9, color: EX_INK }), null, null, L()),
+  };
+})();
+const EX_CR_PAGE = Object.freeze({ orientation: 'landscape', paper: 'letter', fitWidth: 1, fitHeight: 0 });
+function ex_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
+function ex_crDays(c) { return ex_crDay(c.from).replace(/ \d{4}$/, '') + ' – ' + ex_crDay(c.to).replace(/ \d{4}$/, ''); }
+function ex_crHeadOf(c) {
+  const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.from), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.to);
+  return SP.CAL_MONTHS[Number(a[2]) - 1] + ' ' + a[1] + '\n' + Number(a[3]) + '–' + Number(b[3]);
+}
+function ex_crCum(a) { let t = 0; return a.map(c => (t += c)); }
+function ex_crTop(K, V, meta, title) {
+  ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
+  ex_span(K, title, EXC.title, 0, K.W - 1, { ht: 30 });
+  ex_span(K, 'CR ' + ex_crDay(V.start) + ' to ' + ex_crDay(V.end) + '  ·  FY' + V.fy + ' Discretionary funding not yet obligated, by award date  ·  $M', EXC.sub, 0, K.W - 1, { ht: 20 });
+  ex_span(K, 'Data through ' + (meta.asOfLabel || '') + '  ·  Downloaded ' + (meta.today || ex_today()) + '  ·  Filter: ' + (meta.shown || ''), EXC.meta, 0, K.W - 1);
+  ex_push(K, [], { ht: 8 });
+}
+function ex_crFoot(K, meta) {
+  ex_push(K, [], { ht: 8 });
+  const lines = [['How to read this', 'Each figure is the FY Discretionary money of a plan event that is not yet obligated (not Actual Execution), in the period its award date falls in. The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. Cumulative is the total cash needed from the start of the CR through the end of each period.']];
+  if (meta.notOut && meta.notOut.length) lines.push(['Not counted', meta.notOut.join('; ') + '.']);
+  for (const [h, t] of lines) {
+    ex_span(K, h, EXC.noteB, 0, K.W - 1);
+    ex_span(K, t, EXC.note, 0, K.W - 1, { ht: ex_ht(ex_lines(t, ex_widthOf(K, 0, K.W - 1), 9), 9) });
+  }
+  ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
+}
+function ex_crRow(K, labels, set, amt, sum, opts) { return ex_push(K, labels.concat(amt.map(c => ex_mc(c, set.m)), [ex_mc(sum, set.m)]), opts); }
+SP.crSpec = function crSpec(V, meta) {
+  const mt = meta || {};
+  if (!V || !V.ok || !V.aps.length) throw new Error('There is nothing in this CR to write.');
+  const P = V.cols.length, colW = V.cols.map(() => 10), heads = V.cols.map(ex_crHeadOf);
+  const S = ex_sheet('Summary', [36].concat(colW, [13]), { tabColor: EX_NAVY, page: EX_CR_PAGE });
+  ex_crTop(S, V, mt, 'FY' + V.fy + ' Continuing Resolution (CR) Cash Needs');
+  const kv = (lab, sLab, val, sVal, note, ht) => {
+    const wide = S.W > 4, r = ex_push(S, [{ v: lab, s: sLab }, ex_mc(val, sVal), { s: sVal }].concat(wide ? [{ v: note, s: EXC.kpiNote }] : []), { ht });
+    S.sh.merges.push(ex_rng(r, 1, r, 2));
+    if (wide) { S.sh.merges.push(ex_rng(r, 3, r, S.W - 1)); for (let i = 4; i < S.W; i++) S.sh.rows[r - 1].cells.push({ s: EXC.kpiNote }); }
+  };
+  kv('Total CR cash need', EXC.kpiLab, V.total.sum, EXC.kpiVal, SP.fmtInt(V.n) + (V.n === 1 ? ' requirement line' : ' requirement lines') + ' in ' + V.aps.length + (V.aps.length === 1 ? ' appropriation' : ' appropriations'), 30);
+  for (const A of V.aps) kv(A.apLabel, EXC.kpiLab2, A.sum, EXC.kpiVal2, SP.fmtInt(A.n) + (A.n === 1 ? ' line' : ' lines') + ': ' + A.svcs.map(x => x.label).join(', '), 20);
+  ex_push(S, [], { ht: 10 });
+  ex_span(S, 'Cash need by period ($M)', EXC.sect, 0, S.W - 1, { ht: 22 });
+  ex_push(S, [{ v: 'Appropriation and service', s: EXC.headL }].concat(heads.map(h => ({ v: h, s: EXC.head })), [{ v: 'Total', s: EXC.head }]), { ht: 30 });
+  for (const A of V.aps) {
+    ex_crRow(S, [{ v: A.apLabel + ' FY' + V.fy, s: EXC.ap.s }], EXC.ap, A.amt, A.sum);
+    A.svcs.forEach((x, k) => ex_crRow(S, [{ v: x.label, s: EXC.svc[k % 2].s }], EXC.svc[k % 2], x.amt, x.sum));
+  }
+  ex_crRow(S, [{ v: 'Total CR cash need, every appropriation', s: EXC.total.s }], EXC.total, V.total.amt, V.total.sum, { ht: 20 });
+  ex_crRow(S, [{ v: 'Cumulative cash need', s: EXC.cum.s }], EXC.cum, ex_crCum(V.total.amt), V.total.sum);
+  const all = [];
+  for (const A of V.aps) for (const x of A.svcs) for (const l of x.lines) all.push({ A, x, l });
+  all.sort((a, b) => b.l.sum - a.l.sum || (a.l.title < b.l.title ? -1 : a.l.title > b.l.title ? 1 : 0));
+  const top = all.slice(0, 10);
+  ex_push(S, [], { ht: 10 });
+  ex_span(S, (all.length > top.length ? 'The ' + top.length + ' largest requirements' : 'The requirements') + ' in the CR ($M)', EXC.sect, 0, S.W - 1, { ht: 22 });
+  const lastLab = S.W - 2, split = lastLab >= 2, mid = split ? Math.max(1, Math.floor(lastLab / 2)) : lastLab;
+  const mrg = (r, a, b) => { if (b > a) S.sh.merges.push(ex_rng(r, a, r, b)); };
+  const hc = [{ v: 'Requirement', s: EXC.headL }];
+  for (let i = 1; i <= lastLab; i++) hc.push(i === 1 ? { v: split ? 'Appropriation · service · PMO' : 'Appropriation · service · PMO · plan events', s: EXC.head } : split && i === mid + 1 ? { v: 'Plan events (award date)', s: EXC.head } : { s: EXC.head });
+  hc.push({ v: 'Total', s: EXC.head });
+  const hr = ex_push(S, hc, { ht: 20 });
+  mrg(hr, 1, mid); if (split) mrg(hr, mid + 1, lastLab);
+  top.forEach(({ A, x, l }, k) => {
+    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; ');
+    const cells = [{ v: (k + 1) + '. ' + l.title + (l.ccar ? ' (' + l.ccar + ')' : ''), s: EXC.line[z].s }];
+    for (let i = 1; i <= lastLab; i++) cells.push(i === 1 ? { v: split ? who : who + '\n' + ev, s: EXC.small[z] } : split && i === mid + 1 ? { v: ev, s: EXC.small[z] } : { s: EXC.small[z] });
+    cells.push(ex_mc(l.sum, EXC.line[z].m));
+    const r = ex_push(S, cells, { ht: ex_ht(Math.max((split ? ex_lines(ev, ex_widthOf(S, mid + 1, lastLab), 9) : ex_lines(who + '\n' + ev, ex_widthOf(S, 1, lastLab), 9)), ex_lines(who, ex_widthOf(S, 1, mid), 9), ex_lines(cells[0].v, 36, 10)), 10) });
+    mrg(r, 1, mid); if (split) mrg(r, mid + 1, lastLab);
+  });
+  ex_crFoot(S, mt);
+  const sheets = [S.sh];
+  for (const A of V.aps) {
+    const K = ex_sheet(String(A.apLabel).replace(/[\\/?*[\]:]/g, '-').slice(0, 31), [38, 18, 28].concat(colW, [12]), { tabColor: EX_MID, page: EX_CR_PAGE });
+    ex_crTop(K, V, mt, A.apLabel + ' FY' + V.fy + ' — CR Cash Needs');
+    const r0 = ex_push(K, [{ v: A.apLabel + ' total', s: EXC.kpiLab }, ex_mc(A.sum, EXC.kpiVal), { v: A.svcs.map(x => x.label + ' $' + SP.fmtM(x.sum) + 'M').join('   ·   ') + '   (' + SP.fmtInt(A.n) + (A.n === 1 ? ' requirement line)' : ' requirement lines)'), s: EXC.kpiNote }], { ht: 30 });
+    for (let i = 3; i < K.W; i++) K.sh.rows[r0 - 1].cells.push({ s: EXC.kpiNote });
+    K.sh.merges.push(ex_rng(r0, 2, r0, K.W - 1));
+    ex_push(K, [], { ht: 10 });
+    const h = ex_push(K, ['Requirement (CCaR)', 'PMO', 'Plan events (award date)'].map((t, i) => ({ v: t, s: i ? EXC.head : EXC.headL })).concat(heads.map(t => ({ v: t, s: EXC.head })), [{ v: 'Total', s: EXC.head }]), { ht: 30 });
+    for (const x of A.svcs) {
+      ex_span(K, x.label + '  —  ' + x.lines.length + (x.lines.length === 1 ? ' requirement' : ' requirements') + ', $' + SP.fmtM(x.sum) + 'M', EXC.bar, 0, K.W - 1, { ht: 18 });
+      x.lines.forEach((l, k) => {
+        const z = k % 2, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; '), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
+        ex_crRow(K, [{ v: t, s: EXC.line[z].s }, { v: l.pmo, s: EXC.small[z] }, { v: ev, s: EXC.small[z] }], EXC.line[z], l.amt, l.sum,
+          { ht: ex_ht(Math.max(ex_lines(ev, 28, 9), ex_lines(t, 38, 10), ex_lines(l.pmo, 18, 9)), 10) });
+      });
+      ex_crRow(K, [{ v: 'Subtotal, ' + x.label, s: EXC.subt.s }, { s: EXC.subt.s }, { s: EXC.subt.s }], EXC.subt, x.amt, x.sum);
+    }
+    ex_crRow(K, [{ v: 'Total, ' + A.apLabel + ' FY' + V.fy, s: EXC.total.s }, { s: EXC.total.s }, { s: EXC.total.s }], EXC.total, A.amt, A.sum, { ht: 20 });
+    ex_crRow(K, [{ v: 'Cumulative cash need', s: EXC.cum.s }, { s: EXC.cum.s }, { s: EXC.cum.s }], EXC.cum, ex_crCum(A.amt), A.sum);
+    ex_crFoot(K, mt);
+    K.sh.freeze = 'B' + (h + 2);
+    sheets.push(K.sh);
+  }
+  return { creator: 'APEX', sheets };
+};
+SP.crBytes = async function crBytes(V, meta) { return SP.writeXlsx(SP.crSpec(V, meta)); };
+SP.crFileName = function crFileName(V, model, today) {
+  const day = typeof today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : ex_today();
+  return 'APEX FY' + V.fy + ' - CR cash needs ' + V.start + ' to ' + V.end + ' - data through ' + model.asOfLabel + ' - ' + day
+    + (model.shown && model.shown.all ? '' : ' [filtered]') + '.xlsx';
+};
+
 // ===== 70-pictures.js =====
 
 const PIC_W = 2000, PIC_H = 675;
@@ -8885,7 +9117,7 @@ const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
   { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
-  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])).concat([['ufr', 'Unfunded']]) },
+  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])).concat([['ufr', 'Unfunded'], ['cr', 'CR Cash Needs']]) },
   { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['srrb', 'SRRB'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
@@ -8918,6 +9150,7 @@ const ui = {
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME },
   sfM: null,
   ufrEd: null,
+  cr: { start: '', end: '', tab: '' },
   srrb: { pmo: null, ap: null, fy: null, q: '' },
   pub: { fys: null, miss: false }, pubM: null,
   open: new Map(),
@@ -10504,6 +10737,94 @@ function ui_srrbRedraw() {
   ui_layout(); ui_printPicks();
 }
 
+const UI_CR_KEY = 'sfcbsp.cr';
+function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
+function ui_crDates() {
+  const C = ui.cr;
+  if (!C.start || !C.end) {
+    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o.start === 'string' && typeof o.end === 'string') { C.start = C.start || o.start; C.end = C.end || o.end; } } catch (e) {   }
+  }
+  if (!C.start) C.start = ui_crToday();
+  if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
+    C.end = yy + '-' + ui_pad(mm) + '-' + ui_pad(new Date(Date.UTC(yy, mm, 0)).getUTCDate()); }
+  return C;
+}
+function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) {   } }
+function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
+function ui_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
+function ui_crEvents(l) {
+  const w = l.events.map(e => e.pe + ' (' + ui_crDay(e.date) + ')');
+  return w.slice(0, 3).join('; ') + (w.length > 3 ? '; +' + (w.length - 3) + ' more' : '');
+}
+function ui_crOutWords(V) {
+  const o = V.out, out = [], f = c => '$' + SP.fmtM(c) + 'M';
+  if (o.before) out.push(f(o.before) + ' dated before the CR starts and still not obligated (late)');
+  if (o.nodate) out.push(f(o.nodate) + ' with no award date');
+  if (o.after) out.push(f(o.after) + ' dated after the CR ends');
+  if (o.prior) out.push(f(o.prior) + ' of earlier fiscal years dated inside the CR (a CR does not limit it)');
+  if (o.mand) out.push(f(o.mand) + ' of Mandatory dated inside the CR');
+  if (o.obligated) out.push(f(o.obligated) + ' of FY' + V.fy + ' Discretionary dated inside the CR and already obligated (Actual Execution)');
+  return out;
+}
+function ui_crTable(V, A) {
+  const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
+  const nc = V.cols.length, cols = 3 + nc;
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th><th scope="col">Plan events (award date)</th>'
+    + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(ui_crDay(c.from) + ' to ' + ui_crDay(c.to)) + '">' + ui_e(c.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+  let zebra = 0;
+  const body = A.svcs.map(S => '<tr class="ugrp"><th colspan="' + (cols + 1) + '" scope="colgroup">' + ui_e(S.label) + '</th></tr>' + S.lines.map(l =>
+    '<tr class="' + ((zebra++ % 2) ? 'alt' : '') + '" data-cr="' + ui_e(l.key) + '"><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(l.ccar || l.title) + '" data-ap="' + ui_e(A.ap) + '" data-fy="' + V.fy + '" data-fkey="cropen:' + ui_e(A.ap + '|' + S.i + '|' + l.key) + '">' + ui_e(l.title) + '</button>'
+    + '<span class="fsub">' + ui_e(l.ccar || 'no CCaR record') + (l.tags.length ? ' · ' + ui_e(l.tags.join(', ')) : '') + '</span></th>'
+    + '<td>' + ui_e(l.pmo) + '</td><td class="crev">' + ui_e(ui_crEvents(l)) + '</td>' + l.amt.map(m).join('') + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtM(l.sum)) + '</td></tr>').join('')
+    + '<tr class="usub"><th colspan="3" scope="row">Subtotal, ' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('');
+  return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrT">' + head + '<tbody>' + body
+    + '<tr class="utotal band"><th colspan="3" scope="row">Total, ' + ui_e(A.apLabel) + ' FY' + V.fy + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr></tbody></table></div>';
+}
+function ui_crSummary(V) {
+  const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">Appropriation and service</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(ui_crDay(c.from) + ' to ' + ui_crDay(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
+    + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+  const body = V.aps.map(A => '<tr class="ugrp"><th colspan="' + (V.cols.length + 2) + '" scope="colgroup">' + ui_e(A.apLabel) + ' FY' + V.fy + '</th></tr>'
+    + A.svcs.map(S => '<tr><th scope="row" class="lab">' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('')
+    + '<tr class="usub"><th scope="row">Subtotal, ' + ui_e(A.apLabel) + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr>').join('');
+  return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrS">' + head + '<tbody>' + body
+    + '<tr class="utotal band"><th scope="row">Total CR cash need, every appropriation</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '</tr></tbody></table></div>';
+}
+function ui_vCr(M) {
+  const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
+  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" value="' + ui_e(C[f]) + '"></label>';
+  let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
+    + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
+    + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
+  if (!V.ok) return html + '</div><p class="none" id="uiCrBad">' + ui_e(V.why) + '</p>';
+  html += '<span class="ovsub">FY' + V.fy + ' Discretionary not yet obligated, by award date · ' + ui_e(ui_crDay(V.start)) + ' to ' + ui_e(ui_crDay(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
+  const outs = ui_crOutWords(V);
+  const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s FY' + V.fy + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
+    + 'The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. '
+    + (outs.length ? 'Not counted: ' + ui_e(outs.join('; ')) + '.' : 'Nothing else of FY' + V.fy + ' Discretionary is left out.') + ' Press a requirement to open it in Requirements.</p>';
+  if (!V.n) return html + '<p class="none" id="uiCrNone">No FY' + V.fy + ' Discretionary money still to obligate has an award date in this CR.</p>' + note;
+  const tabs = [['', 'Summary']].concat(V.aps.map(A => [A.ap, A.apLabel]));
+  if (!tabs.some(x => x[0] === ui.cr.tab)) ui.cr.tab = '';
+  const A = V.aps.find(x => x.ap === ui.cr.tab);
+  html += '<div class="tiles">' + ui_tile('sum', 'CR cash need ($M)', ui_e(SP.fmtM(V.total.sum)), SP.fmtInt(V.n) + (V.n === 1 ? ' requirement line' : ' requirement lines') + ', ' + SP.fmtInt(V.aps.length) + (V.aps.length === 1 ? ' appropriation' : ' appropriations'), V.total.sum)
+    + V.aps.map(x => ui_tile('ap-' + x.ap, ui_e(x.apLabel) + ' ($M)', ui_e(SP.fmtM(x.sum)), SP.fmtInt(x.n) + (x.n === 1 ? ' line' : ' lines'), x.sum)).join('') + '</div>'
+    + '<span class="seg crtabs" role="group" aria-label="Appropriation">' + tabs.map(([v, w]) => '<button type="button" data-act="crtab" data-v="' + ui_e(v) + '" data-fkey="crtab:' + ui_e(v) + '" aria-pressed="' + (v === ui.cr.tab ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
+    + (A ? ui_crTable(V, A) : ui_crSummary(V)) + note;
+  return html;
+}
+function ui_crDownload() {
+  const M = ui_hasData() ? ui_model() : null;
+  if (!M) return;
+  ui_busy('the CR cash needs', async () => {
+    const V = ui_crData(M);
+    if (!V.ok || !V.n) { ui_say(V.ok ? 'There is nothing in this CR to download.' : V.why, 'warn'); return; }
+    const today = ui_crToday(), bytes = await SP.crBytes(V, { asOfLabel: M.asOfLabel, shown: M.shown.text, notOut: ui_crOutWords(V), today }), name = SP.crFileName(V, M, today);
+    SP.download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    ui_say('Wrote “' + name + '” (a Summary and ' + V.aps.length + (V.aps.length === 1 ? ' appropriation tab' : ' appropriation tabs') + ') as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+  });
+}
+
 const UI_LIST_PAGE = { find: 'Requirements', pmo: 'My PMO', ufr: 'Unfunded', srrb: 'SRRB' };
 function ui_listBtn(kind, what) {
   if (!SP.LIST_DL || !ui_fn('listSpec')) return '';
@@ -11968,6 +12289,7 @@ function ui_drawMain(M) {
   if (v === 'ufr') return ui_vUfr(M);
   if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vSummary(M);
   if (v === 'srrb') return ui_vSrrb(M);
+  if (v === 'cr') return ui_vCr(M);
   if (UI_AP_LABEL[v]) return ui_vAp(M, v);
   if (v === 'pmos') return ui_vPmos(M);
   if (v === 'na') return ui_vNa(M);
@@ -12345,6 +12667,8 @@ function ui_onClick(ev) {
       ui_findJump();
       break;
     }
+    case 'crtab': ui.cr.tab = t.getAttribute('data-v') || ''; ui_render(); break;
+    case 'crdl': ui_crDownload(); break;
     case 'listdl':
       ui_listDownload(t.getAttribute('data-l'));
       break;
@@ -12538,6 +12862,11 @@ function ui_onChange(ev) {
       if (ui_fn('setUfrMandatory') && SP.setUfrMandatory(t.checked === true))
         ui_say(t.checked ? 'Mandatory plan events are listed as unfunded on this page. The spend plan pages and the PDFs are not changed.' : 'Mandatory plan events are no longer listed as unfunded: the list is the UFR tracker alone.', 'ok');
       ui_render();
+      return;
+    }
+    case 'crd': {
+      const f = t.getAttribute('data-f');
+      if ((f === 'start' || f === 'end') && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { ui_crDates(); ui.cr[f] = t.value; ui_crKeep(); ui_render(); }
       return;
     }
     case 'srrbf': {

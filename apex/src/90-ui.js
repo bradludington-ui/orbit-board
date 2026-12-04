@@ -20,7 +20,7 @@ const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
   { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },   // §70 SFWG mode
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
-  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])).concat([['ufr', 'Unfunded']]) },
+  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])).concat([['ufr', 'Unfunded'], ['cr', 'CR Cash Needs']]) },   // §75 Continuing Resolution cash needs, under Unfunded (a short name: the menu of a 1366 px window does not fit 'Continuing Resolution' on one line, review UX-1)
   { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['srrb', 'SRRB'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
@@ -59,6 +59,7 @@ const ui = {
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME },   // §70 SFWG mode: its tab, appropriation and year, order, Show, what is open, and the view it came from
   sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
   ufrEd: null,   // §69 the Add or Edit form on the Unfunded page, while it is open   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
+  cr: { start: '', end: '', tab: '' },   // §75 the CR's dates (remembered in this browser) and the tab shown
   srrb: { pmo: null, ap: null, fy: null, q: '' },            // the SRRB view's pickers and its Find box (§44)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
   pub: { fys: null, miss: false }, pubM: null,   // Publish spend plan (§33): the years ticked (null: every year), only records with no description, its own model
   open: new Map(),          // scope -> Map(path key -> true/false): a node opened or closed by hand
@@ -1950,6 +1951,98 @@ function ui_srrbRedraw() {
   ui_layout(); ui_printPicks();
 }
 
+// §75 CONTINUING RESOLUTION (CR) CASH NEEDS: the CR's dates, a Summary tab and a tab per appropriation, each service's
+// requirements under it, by the CR's columns (SP.crCols: the start month whole, every later month in halves). The figures are
+// SP.crView's; nothing here adds them up again. The dates are this browser's to remember (sfcbsp.cr), never the file's.
+const UI_CR_KEY = 'sfcbsp.cr';
+function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
+// the dates shown: those remembered, else today through the end of the fourth month after (Brad's example: 12 Dec to April)
+function ui_crDates() {
+  const C = ui.cr;
+  if (!C.start || !C.end) {
+    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o.start === 'string' && typeof o.end === 'string') { C.start = C.start || o.start; C.end = C.end || o.end; } } catch (e) { /* none kept */ }
+  }
+  if (!C.start) C.start = ui_crToday();
+  if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
+    C.end = yy + '-' + ui_pad(mm) + '-' + ui_pad(new Date(Date.UTC(yy, mm, 0)).getUTCDate()); }
+  return C;
+}
+function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) { /* kept for this page only */ } }
+function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
+function ui_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
+function ui_crEvents(l) {
+  const w = l.events.map(e => e.pe + ' (' + ui_crDay(e.date) + ')');
+  return w.slice(0, 3).join('; ') + (w.length > 3 ? '; +' + (w.length - 3) + ' more' : '');
+}
+function ui_crOutWords(V) {
+  const o = V.out, out = [], f = c => '$' + SP.fmtM(c) + 'M';
+  if (o.before) out.push(f(o.before) + ' dated before the CR starts and still not obligated (late)');
+  if (o.nodate) out.push(f(o.nodate) + ' with no award date');
+  if (o.after) out.push(f(o.after) + ' dated after the CR ends');
+  if (o.prior) out.push(f(o.prior) + ' of earlier fiscal years dated inside the CR (a CR does not limit it)');
+  if (o.mand) out.push(f(o.mand) + ' of Mandatory dated inside the CR');
+  if (o.obligated) out.push(f(o.obligated) + ' of FY' + V.fy + ' Discretionary dated inside the CR and already obligated (Actual Execution)');
+  return out;
+}
+function ui_crTable(V, A) {
+  const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
+  const nc = V.cols.length, cols = 3 + nc;
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th><th scope="col">Plan events (award date)</th>'
+    + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(ui_crDay(c.from) + ' to ' + ui_crDay(c.to)) + '">' + ui_e(c.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+  let zebra = 0;
+  const body = A.svcs.map(S => '<tr class="ugrp"><th colspan="' + (cols + 1) + '" scope="colgroup">' + ui_e(S.label) + '</th></tr>' + S.lines.map(l =>
+    '<tr class="' + ((zebra++ % 2) ? 'alt' : '') + '" data-cr="' + ui_e(l.key) + '"><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(l.ccar || l.title) + '" data-ap="' + ui_e(A.ap) + '" data-fy="' + V.fy + '" data-fkey="cropen:' + ui_e(A.ap + '|' + S.i + '|' + l.key) + '">' + ui_e(l.title) + '</button>'
+    + '<span class="fsub">' + ui_e(l.ccar || 'no CCaR record') + (l.tags.length ? ' · ' + ui_e(l.tags.join(', ')) : '') + '</span></th>'
+    + '<td>' + ui_e(l.pmo) + '</td><td class="crev">' + ui_e(ui_crEvents(l)) + '</td>' + l.amt.map(m).join('') + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtM(l.sum)) + '</td></tr>').join('')
+    + '<tr class="usub"><th colspan="3" scope="row">Subtotal, ' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('');
+  return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrT">' + head + '<tbody>' + body
+    + '<tr class="utotal band"><th colspan="3" scope="row">Total, ' + ui_e(A.apLabel) + ' FY' + V.fy + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr></tbody></table></div>';
+}
+function ui_crSummary(V) {
+  const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">Appropriation and service</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(ui_crDay(c.from) + ' to ' + ui_crDay(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
+    + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+  const body = V.aps.map(A => '<tr class="ugrp"><th colspan="' + (V.cols.length + 2) + '" scope="colgroup">' + ui_e(A.apLabel) + ' FY' + V.fy + '</th></tr>'
+    + A.svcs.map(S => '<tr><th scope="row" class="lab">' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('')
+    + '<tr class="usub"><th scope="row">Subtotal, ' + ui_e(A.apLabel) + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr>').join('');
+  return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrS">' + head + '<tbody>' + body
+    + '<tr class="utotal band"><th scope="row">Total CR cash need, every appropriation</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '</tr></tbody></table></div>';
+}
+function ui_vCr(M) {
+  const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
+  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" value="' + ui_e(C[f]) + '"></label>';
+  let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
+    + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
+    + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
+  if (!V.ok) return html + '</div><p class="none" id="uiCrBad">' + ui_e(V.why) + '</p>';
+  html += '<span class="ovsub">FY' + V.fy + ' Discretionary not yet obligated, by award date · ' + ui_e(ui_crDay(V.start)) + ' to ' + ui_e(ui_crDay(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
+  const outs = ui_crOutWords(V);
+  const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s FY' + V.fy + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
+    + 'The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. '
+    + (outs.length ? 'Not counted: ' + ui_e(outs.join('; ')) + '.' : 'Nothing else of FY' + V.fy + ' Discretionary is left out.') + ' Press a requirement to open it in Requirements.</p>';
+  if (!V.n) return html + '<p class="none" id="uiCrNone">No FY' + V.fy + ' Discretionary money still to obligate has an award date in this CR.</p>' + note;
+  const tabs = [['', 'Summary']].concat(V.aps.map(A => [A.ap, A.apLabel]));
+  if (!tabs.some(x => x[0] === ui.cr.tab)) ui.cr.tab = '';
+  const A = V.aps.find(x => x.ap === ui.cr.tab);
+  html += '<div class="tiles">' + ui_tile('sum', 'CR cash need ($M)', ui_e(SP.fmtM(V.total.sum)), SP.fmtInt(V.n) + (V.n === 1 ? ' requirement line' : ' requirement lines') + ', ' + SP.fmtInt(V.aps.length) + (V.aps.length === 1 ? ' appropriation' : ' appropriations'), V.total.sum)
+    + V.aps.map(x => ui_tile('ap-' + x.ap, ui_e(x.apLabel) + ' ($M)', ui_e(SP.fmtM(x.sum)), SP.fmtInt(x.n) + (x.n === 1 ? ' line' : ' lines'), x.sum)).join('') + '</div>'
+    + '<span class="seg crtabs" role="group" aria-label="Appropriation">' + tabs.map(([v, w]) => '<button type="button" data-act="crtab" data-v="' + ui_e(v) + '" data-fkey="crtab:' + ui_e(v) + '" aria-pressed="' + (v === ui.cr.tab ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
+    + (A ? ui_crTable(V, A) : ui_crSummary(V)) + note;
+  return html;
+}
+function ui_crDownload() {
+  const M = ui_hasData() ? ui_model() : null;
+  if (!M) return;
+  ui_busy('the CR cash needs', async () => {
+    const V = ui_crData(M);
+    if (!V.ok || !V.n) { ui_say(V.ok ? 'There is nothing in this CR to download.' : V.why, 'warn'); return; }
+    const today = ui_crToday(), bytes = await SP.crBytes(V, { asOfLabel: M.asOfLabel, shown: M.shown.text, notOut: ui_crOutWords(V), today }), name = SP.crFileName(V, M, today);
+    SP.download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    ui_say('Wrote “' + name + '” (a Summary and ' + V.aps.length + (V.aps.length === 1 ? ' appropriation tab' : ' appropriation tabs') + ') as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+  });
+}
+
 // §50 DOWNLOAD THIS LIST: a button beside each narrowable list (Requirements, My PMO, Unfunded, SRRB) that saves exactly the
 // lines on screen as one Excel sheet, in the keeper's file and in a view-only copy alike: it only reads. The lines are the
 // ones the page has just drawn, read through the same functions (ui_findList, ui_myPmoSel, ui_ufrData, ui_srrbData); none
@@ -3682,6 +3775,7 @@ function ui_drawMain(M) {
   if (v === 'ufr') return ui_vUfr(M);
   if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vSummary(M);
   if (v === 'srrb') return ui_vSrrb(M);
+  if (v === 'cr') return ui_vCr(M);
   if (UI_AP_LABEL[v]) return ui_vAp(M, v);
   if (v === 'pmos') return ui_vPmos(M);
   if (v === 'na') return ui_vNa(M);
@@ -4119,6 +4213,8 @@ function ui_onClick(ev) {
       ui_findJump();
       break;
     }
+    case 'crtab': ui.cr.tab = t.getAttribute('data-v') || ''; ui_render(); break;
+    case 'crdl': ui_crDownload(); break;
     case 'listdl':
       ui_listDownload(t.getAttribute('data-l'));
       break;
@@ -4317,6 +4413,11 @@ function ui_onChange(ev) {
       if (ui_fn('setUfrMandatory') && SP.setUfrMandatory(t.checked === true))
         ui_say(t.checked ? 'Mandatory plan events are listed as unfunded on this page. The spend plan pages and the PDFs are not changed.' : 'Mandatory plan events are no longer listed as unfunded: the list is the UFR tracker alone.', 'ok');
       ui_render();
+      return;
+    }
+    case 'crd': {   // §75 a CR date, taken when it is a whole date
+      const f = t.getAttribute('data-f');
+      if ((f === 'start' || f === 'end') && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { ui_crDates(); ui.cr[f] = t.value; ui_crKeep(); ui_render(); }
       return;
     }
     case 'srrbf': {

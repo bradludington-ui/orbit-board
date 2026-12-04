@@ -1,0 +1,154 @@
+// Continuing Resolution (CR) cash needs (CONTRACT §75). Brad, 4 Dec 2026: a time frame typed in; the award data in it by month
+// and by service; a tab per appropriation, each broken out by service, the requirements listed; the month the CR starts in one
+// column, every later month in halves (1-15, 16-end). His answers: unobligated funding, Discretionary only, by award date; only
+// the fiscal year the CR funds. Invented data; every expectation is written out by hand below.
+//
+//   node apex/test/cr.test.mjs
+process.env.TZ = 'America/New_York';
+import { loadTool, pageHtml, checks } from './harness.mjs';
+
+const C = checks('cr');
+const J = x => JSON.stringify(x);
+const settle = (ms = 40) => new Promise(res => setTimeout(res, ms));
+const HEADERS = ['FY', 'Month', 'CCaR No', 'Title', 'Budget', 'C/L', 'SB', 'Plan Event', 'Date', 'Amount', 'Alloc', 'Event Description', 'OPR', 'PMT PID#', 'Contracting POC', 'Material Lead', 'PM/TPOC',
+  'Obligation Category', 'PMO', 'Sub-PMO', 'Category', 'Navy SI Code', 'IPT', 'Spares WBS', 'Quantity', 'CLINs', 'AF EEIC', 'RCN', 'PSR', 'CSR', 'Contract Mod', 'Cost Element'];
+const q = v => { const s = v === undefined || v === null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = rows => [HEADERS.join(',')].concat(rows.map(o => HEADERS.map(h => q(o[h])).join(','))).join('\n');
+const AV = 'Air Vehicle (AV)', PP = 'Propulsion (PP)';
+const B = { disc: 'USAF O&M- Tessa Base Discretionary', ang: 'USAF ANG O&M Tessa Discretionary', mand: 'USAF O&M- Tessa Base Mandatory', ff: 'STOVL Full Fund Tessa Discretionary' };
+const row = (FY, ccar, Title, Budget, pe, Date, k, Alloc, PMO) => ({ FY, 'CCaR No': ccar, Title, Budget, 'Plan Event': pe, Date, Amount: String(k * 1000), Alloc, PMO });
+const F = 'Forecast', X = 'Actual Execution', NA = 'Not Allocated';
+// THE PULL ($K). The CR: 12 Dec 2026 to 30 Apr 2027, so FY2027.
+//   O&M FY2027
+//     K1 Lark Repair     USAF disc  Lot 1         20 Dec 2026  1,000  Forecast        -> Dec 2026
+//     K1 Lark Repair     USAF disc  Lot 2         10 Jan 2027    500  Forecast        -> 1-15 Jan
+//     K2 Wren Overhaul   USAF disc  Phase I       16 Jan 2027    300  Forecast        -> 16-31 Jan
+//     K3 Kite Spares     ANG disc   Kit           30 Apr 2027    200  Forecast        -> 16-30 Apr
+//     K2 Wren Overhaul   USAF disc  Phase 0       15 Dec 2026    400  Actual Execution -> obligated, not counted
+//     K4 Moth Tooling    USAF mand  Tools          1 Feb 2027    600  Forecast        -> Mandatory, not counted
+//     K5 Gull Support    USAF disc  Early         11 Dec 2026     50  Forecast        -> before the CR, not counted
+//     K5 Gull Support    USAF disc  Late           1 May 2027     70  Forecast        -> after the CR, not counted
+//     K5 Gull Support    USAF disc  Undated       (none)          80  Forecast        -> no date, not counted
+//   O&M FY2026
+//     K6 Owl Legacy      USAF disc  Carry          5 Jan 2027     90  Forecast        -> an earlier FY, not counted
+//   Full Fund FY2027
+//     K7 Hawk Engines    STOVL disc Buy           15 Mar 2027    250  Not Allocated   -> 1-15 Mar
+//     K7 Hawk Engines    STOVL disc Buy 2         16 Mar 2027    150  Forecast        -> 16-31 Mar
+// Columns: Dec 2026 | 1-15 Jan | 16-31 Jan | 1-15 Feb | 16-28 Feb | 1-15 Mar | 16-31 Mar | 1-15 Apr | 16-30 Apr
+// O&M:   USAF  Lark 1,000 . 500 ; Wren . . 300            USAF subtotal 1,000 500 300 0 0 0 0 0 0 = 1,800
+//        ANG   Kite 0 ... 200                            ANG subtotal  200 (last column)
+//        O&M total 2,000
+// FF:    STOVL Hawk 250 (1-15 Mar), 150 (16-31 Mar) = 400
+// Every appropriation: 2,400.
+const OM = [row(2027, 'K1', 'Lark Repair', B.disc, 'Lot 1', '2026-12-20', 1000, F, PP), row(2027, 'K1', 'Lark Repair', B.disc, 'Lot 2', '2027-01-10', 500, F, PP),
+  row(2027, 'K2', 'Wren Overhaul', B.disc, 'Phase I', '2027-01-16', 300, F, AV), row(2027, 'K3', 'Kite Spares', B.ang, 'Kit', '2027-04-30', 200, F, AV),
+  row(2027, 'K2', 'Wren Overhaul', B.disc, 'Phase 0', '2026-12-15', 400, X, AV), row(2027, 'K4', 'Moth Tooling', B.mand, 'Tools', '2027-02-01', 600, F, AV),
+  row(2027, 'K5', 'Gull Support', B.disc, 'Early', '2026-12-11', 50, F, AV), row(2027, 'K5', 'Gull Support', B.disc, 'Late', '2027-05-01', 70, F, AV),
+  row(2027, 'K5', 'Gull Support', B.disc, 'Undated', '', 80, F, AV), row(2026, 'K6', 'Owl Legacy', B.disc, 'Carry', '2027-01-05', 90, F, AV)];
+const FF = [row(2027, 'K7', 'Hawk Engines', B.ff, 'Buy', '2027-03-15', 250, NA, PP), row(2027, 'K7', 'Hawk Engines', B.ff, 'Buy 2', '2027-03-16', 150, F, PP)];
+const K = k => k * 100000;
+const NOW = '2026-12-04T12:00:00.000Z';
+
+try {
+  // the columns, by themselves
+  const t0 = loadTool({ html: pageHtml({}) }), S0 = t0.SP;
+  const cc = S0.crCols('2026-12-12', '2027-04-30');
+  C.eq('Brad’s example, 12 Dec to the end of April: December whole, then each month in halves', J(cc.cols.map(c => [c.label, c.from, c.to])),
+    J([['Dec 2026', '2026-12-12', '2026-12-31'], ['1–15 Jan', '2027-01-01', '2027-01-15'], ['16–31 Jan', '2027-01-16', '2027-01-31'], ['1–15 Feb', '2027-02-01', '2027-02-15'],
+      ['16–28 Feb', '2027-02-16', '2027-02-28'], ['1–15 Mar', '2027-03-01', '2027-03-15'], ['16–31 Mar', '2027-03-16', '2027-03-31'], ['1–15 Apr', '2027-04-01', '2027-04-15'], ['16–30 Apr', '2027-04-16', '2027-04-30']]));
+  C.eq('the FY is the one the CR starts in', cc.fy, 2027);
+  C.eq('a CR inside one month is one column', J(S0.crCols('2026-12-11', '2026-12-31').cols.map(c => [c.label, c.from, c.to])), J([['Dec 2026', '2026-12-11', '2026-12-31']]));
+  C.eq('a CR ending on the 10th ends its last month at the 10th', J(S0.crCols('2026-12-12', '2027-01-10').cols.map(c => [c.label, c.to])), J([['Dec 2026', '2026-12-31'], ['1–10 Jan', '2027-01-10']]));
+  C.eq('a leap February ends on the 29th', S0.crCols('2027-12-01', '2028-02-29').cols.pop().label, '16–29 Feb');
+  C.chk('an end before the start, a CR past 30 Sep, and a date that is not one are each refused, saying why',
+    /ends before it starts/.test(S0.crCols('2027-01-01', '2026-12-31').why) && /30 Sep 2027/.test(S0.crCols('2027-01-01', '2027-10-15').why) && !S0.crCols('2027-02-30', '2027-03-01').ok);
+
+  const A = loadTool({ html: pageHtml({}) }), Wd = A.window, doc = Wd.document, S = A.SP;
+  for (let i = 0; i < 200 && !doc.getElementById('uiMain'); i++) await settle(5);
+  const main = () => doc.getElementById('uiMain');
+  const got = [];
+  S.download = (name, bytes, mime) => { got.push({ name, bytes, mime }); return name; };
+  const click = async el => { if (!el) throw new Error('nothing to press'); el.dispatchEvent(new Wd.MouseEvent('click', { bubbles: true })); await settle(); };
+  const setDate = async (f, v) => { const el = main().querySelector('input[data-act=crd][data-f=' + f + ']'); el.value = v; el.dispatchEvent(new Wd.Event('change', { bubbles: true })); await settle(); };
+  S.applyImport(await S.parseFiles([{ name: 'om.csv', data: csv(OM) }, { name: 'ff.csv', data: csv(FF) }], { now: NOW }));
+  S.setSettings({ asOf: '2026-11' });
+  await settle(60);
+  const nav = doc.querySelector('#uiNav [data-v="cr"]');
+  C.chk('the menu has CR Cash Needs, right under Unfunded', !!nav && nav.textContent === 'CR Cash Needs' && nav.previousElementSibling && nav.previousElementSibling.getAttribute('data-v') === 'ufr');
+  await click(nav);
+  C.chk('the page opens with a start and an end date', !!main().querySelector('input[type=date][data-f=start]') && !!main().querySelector('input[type=date][data-f=end]'));
+  await setDate('start', '2026-12-12'); await setDate('end', '2027-04-30');
+
+  // the model, by hand
+  const V = S.crView(Wd.eval('ui_model()'), { start: '2026-12-12', end: '2027-04-30' });
+  C.eq('two appropriations, O&M then Full Fund', J(V.aps.map(a => a.apLabel)), J(['O&M', 'Full Fund']));
+  C.eq('O&M: USAF then ANG, each with its requirements and figures', J(V.aps[0].svcs.map(s => [s.label, s.lines.map(l => [l.title, l.ccar, l.amt]), s.amt])),
+    J([['USAF', [['Lark Repair', 'K1', [K(1000), K(500), 0, 0, 0, 0, 0, 0, 0]], ['Wren Overhaul', 'K2', [0, 0, K(300), 0, 0, 0, 0, 0, 0]]], [K(1000), K(500), K(300), 0, 0, 0, 0, 0, 0]],
+       ['ANG', [['Kite Spares', 'K3', [0, 0, 0, 0, 0, 0, 0, 0, K(200)]]], [0, 0, 0, 0, 0, 0, 0, 0, K(200)]]]));
+  C.eq('Full Fund: STOVL, Hawk Engines 250 then 150, marked Not Allocated for one of its rows', J(V.aps[1].svcs.map(s => [s.label, s.lines.map(l => [l.title, l.amt, l.tags])])),
+    J([['STOVL', [['Hawk Engines', [0, 0, 0, 0, 0, K(250), K(150), 0, 0], ['Not Allocated']]]]]));
+  C.eq('the totals: O&M 2,000, Full Fund 400, every appropriation 2,400', J([V.aps[0].sum, V.aps[1].sum, V.total.sum]), J([K(2000), K(400), K(2400)]));
+  C.eq('what is not counted, each by its reason', J(V.out), J({ before: K(50), nodate: K(80), after: K(70), prior: K(90), mand: K(600), obligated: K(400) }));
+  C.eq('a requirement’s plan events, with their award dates', J(V.aps[0].svcs[0].lines[0].events), J([{ pe: 'Lot 1', date: '2026-12-20' }, { pe: 'Lot 2', date: '2027-01-10' }]));
+
+  // the page
+  const tabs = () => [...main().querySelectorAll('button[data-act=crtab]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : ''));
+  C.eq('a Summary tab, then one per appropriation', J(tabs()), J(['Summary *', 'O&M', 'Full Fund']));
+  const heads = id => [...main().querySelectorAll('#' + id + ' thead th')].map(th => th.textContent);
+  C.eq('the Summary’s columns', J(heads('uiCrS')), J(['Appropriation and service', 'Dec 2026', '1–15 Jan', '16–31 Jan', '1–15 Feb', '16–28 Feb', '1–15 Mar', '16–31 Mar', '1–15 Apr', '16–30 Apr', 'Total ($M)']));
+  const rowsOf = id => [...main().querySelectorAll('#' + id + ' tbody tr')].map(tr => [...tr.children].map(c => c.querySelector('.tg') ? c.querySelector('.tg').textContent : c.textContent));
+  C.eq('the Summary, row by row ($M)', J(rowsOf('uiCrS')), J([['O&M FY2027'], ['USAF', '1.00', '0.50', '0.30', '-', '-', '-', '-', '-', '-', '1.80'], ['ANG', '-', '-', '-', '-', '-', '-', '-', '-', '0.20', '0.20'],
+    ['Subtotal, O&M', '1.00', '0.50', '0.30', '-', '-', '-', '-', '-', '0.20', '2.00'], ['Full Fund FY2027'], ['STOVL', '-', '-', '-', '-', '-', '0.25', '0.15', '-', '-', '0.40'],
+    ['Subtotal, Full Fund', '-', '-', '-', '-', '-', '0.25', '0.15', '-', '-', '0.40'], ['Total CR cash need, every appropriation', '1.00', '0.50', '0.30', '-', '-', '0.25', '0.15', '-', '0.20', '2.40']]));
+  C.chk('the note names everything not counted', /\$0\.05M dated before the CR starts/.test(main().textContent) && /\$0\.08M with no award date/.test(main().textContent) && /\$0\.07M dated after the CR ends/.test(main().textContent)
+    && /\$0\.09M of earlier fiscal years/.test(main().textContent) && /\$0\.60M of Mandatory/.test(main().textContent) && /\$0\.40M of FY2027 Discretionary .*already obligated/.test(main().textContent));
+  await click(main().querySelector('button[data-act=crtab][data-v=om]'));
+  C.eq('the O&M tab: each service, its requirements, its subtotal, the total', J(rowsOf('uiCrT').map(r => r.length > 1 ? r.slice(0, 3).concat(r.slice(-1)) : r)),
+    J([['USAF'], ['Lark Repair', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', '1.50'], ['Wren Overhaul', AV, 'Phase I (16 Jan 2027)', '0.30'], ['Subtotal, USAF', '1.00', '0.50', '1.80'],
+      ['ANG'], ['Kite Spares', AV, 'Kit (30 Apr 2027)', '0.20'], ['Subtotal, ANG', '-', '-', '0.20'], ['Total, O&M FY2027', '1.00', '0.50', '2.00']]));
+  C.chk('a requirement’s name opens it in Requirements', !!main().querySelector('#uiCrT .tg[data-act=reqfind]'));
+
+  // the download
+  await click(main().querySelector('button[data-act=crdl]'));
+  for (let i = 0; i < 300 && !got.length; i++) await settle(10);
+  const d = got[0];
+  C.chk('the file is named for the FY, the CR and the data', !!d && /^APEX FY2027 - CR cash needs 2026-12-12 to 2027-04-30 - data through Nov-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(d.name), d && d.name);
+  const wb = await S.readXlsx(d.bytes.buffer.slice(d.bytes.byteOffset, d.bytes.byteOffset + d.bytes.byteLength));
+  C.eq('a Summary sheet and one per appropriation', J(wb.sheets.map(s => s.name)), J(['Summary', 'O&M', 'Full Fund']));
+  const cells = s => s.rows.map(r => (r || []).map(v => (v === undefined || v === null ? '' : v)));
+  const sum = cells(wb.sheets[0]), tot = sum.find(r => r[0] === 'Total CR cash need, every appropriation');
+  C.eq('the Summary’s total row, in $M', J(tot), J(['Total CR cash need, every appropriation', 1, 0.5, 0.3, 0, 0, 0.25, 0.15, 0, 0.2, 2.4]));
+  C.eq('the Summary’s title', sum[1][0], 'FY2027 Continuing Resolution (CR) Cash Needs');
+  C.eq('the headline: the total and each appropriation, in $M', J(sum.filter(r => ['Total CR cash need', 'O&M', 'Full Fund'].includes(r[0])).map(r => r.slice(0, 2).concat([r[3]]))),
+    J([['Total CR cash need', 2.4, '4 requirement lines in 2 appropriations'], ['O&M', 2, '3 lines: USAF, ANG'], ['Full Fund', 0.4, '1 line: STOVL']]));
+  C.eq('the cumulative row adds the total up, period by period', J(sum.find(r => r[0] === 'Cumulative cash need')), J(['Cumulative cash need', 1, 1.5, 1.8, 1.8, 1.8, 2.05, 2.2, 2.2, 2.4, 2.4]));
+  C.eq('the cash need by period: each appropriation, its services beneath', J(sum.filter(r => /FY2027$|^(USAF|ANG|STOVL)$/.test(r[0])).map(r => [r[0], r[r.length - 1]])),
+    J([['O&M FY2027', 2], ['USAF', 1.8], ['ANG', 0.2], ['Full Fund FY2027', 0.4], ['STOVL', 0.4]]));
+  C.eq('the largest requirements, to speak to', J(sum.filter(r => /^\d+\. /.test(r[0])).map(r => [r[0], r[1], r[r.length - 1]])),
+    J([['1. Lark Repair (K1)', 'O&M · USAF · Propulsion (PP)', 1.5], ['2. Hawk Engines (K7)', 'Full Fund · STOVL · Propulsion (PP)', 0.4], ['3. Wren Overhaul (K2)', 'O&M · USAF · Air Vehicle (AV)', 0.3], ['4. Kite Spares (K3)', 'O&M · ANG · Air Vehicle (AV)', 0.2]]));
+  const om = cells(wb.sheets[1]);
+  C.chk('the O&M sheet’s heading row names each period in two lines, its month, then its days', om.some(r => r[0] === 'Requirement (CCaR)' && r[3] === 'Dec 2026\n12–31' && r[4] === 'Jan 2027\n1–15' && r[5] === 'Jan 2027\n16–31' && r[12] === 'Total'));
+  C.eq('the O&M sheet: a bar per service, its subtotal, the total and the cumulative', J(om.filter(r => /^(USAF|ANG)  —|^Subtotal|^Total, |^Cumulative/.test(String(r[0]))).map(r => /  —  /.test(r[0]) ? [r[0]] : [r[0], r[r.length - 1]])),
+    J([['USAF  —  2 requirements, $1.80M'], ['Subtotal, USAF', 1.8], ['ANG  —  1 requirement, $0.20M'], ['Subtotal, ANG', 0.2], ['Total, O&M FY2027', 2], ['Cumulative cash need', 2]]));
+  const lark = om.find(r => r[0] === 'Lark Repair (K1)');
+  C.eq('Lark Repair’s line on the O&M sheet', J(lark), J(['Lark Repair (K1)', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 1.5]));
+  C.chk('every sheet carries the CUI marking at its top and foot, and says what is not counted', wb.sheets.every(s => { const r = cells(s); return r[0][0] === S.CUI && r[r.length - 1][0] === S.CUI && r.some(x => x[0] === 'Not counted') && r.some(x => /dated before the CR starts/.test(String(x[0]))); }));
+  const ffs = cells(wb.sheets[2]);
+  C.chk('a Not Allocated line says so on its sheet', ffs.some(r => r[0] === 'Hawk Engines (K7) [Not Allocated]'));
+
+  const spec = S.crSpec(V, {});
+  C.chk('each sheet prints landscape, one page wide, with no gridlines and a coloured tab', spec.sheets.every(sh => sh.page.orientation === 'landscape' && sh.page.fitWidth === 1 && sh.grid === false && !!sh.tabColor));
+  const one = S.crView(Wd.eval('ui_model()'), { start: '2026-12-12', end: '2026-12-31' });
+  C.chk('a CR of one period writes too', one.ok && one.cols.length === 1 && (await S.crBytes(one, {})).length > 1000);
+  // a bad range on the page
+  await setDate('end', '2026-12-01');
+  C.chk('an end before the start: the page says so and offers no download', /ends before it starts/.test(main().querySelector('#uiCrBad').textContent) && !main().querySelector('button[data-act=crdl]'));
+  // a CR with nothing in it
+  await setDate('start', '2027-06-01'); await setDate('end', '2027-06-30');
+  C.chk('a CR with no Discretionary still to obligate says so', !!main().querySelector('#uiCrNone'));
+  C.chk('the dates are not kept in the file', !JSON.stringify(S.state).includes('2027-06-30') && !String(S.savedHtml()).includes('2027-06-30'));
+  await click(doc.querySelector('#uiNav [data-v="ufr"]')); await click(doc.querySelector('#uiNav [data-v="cr"]'));
+  C.eq('leaving the page and coming back keeps the dates', J([main().querySelector('input[data-f=start]').value, main().querySelector('input[data-f=end]').value]), J(['2027-06-01', '2027-06-30']));
+  C.chk('no error on the page', !A.errors.filter(e => !/^Not implemented/.test(String(e))).length, J(A.errors));
+} catch (e) { C.chk('the test ran to its end', false, e && e.stack); }
+C.done();

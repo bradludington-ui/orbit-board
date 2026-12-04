@@ -2967,3 +2967,38 @@ tracker's ranks* and the ranking saved in the file are as they were. `ufr-rank.t
   Download this list.
 - A Mandatory plan event is unchanged (§49): its values are kept by `SP.setUfrMandStatus`, not as an edit.
 - `ufr-status.test.mjs` holds it.
+
+## §75 Continuing Resolution (CR) cash needs (Brad, 4 Dec 2026: "Under the Unfunded section I need a Continuing Resolution (CR) section")
+
+Brad: input a time frame, then pull the award data in it by month and by service, broken out in tabs by appropriation and, in each,
+by service, with the requirements listed, to brief senior leaders on the cash need. The start month is one column; every later
+month is two, 1–15 and 16 to the end ("12 December through 31 April ... a column that shows total need for December then another
+column for 1 to 15 Jan then 16 Jan through 31 Jan and so on"). His answers: **unobligated funding, Discretionary only, based on
+award dates**; **only the fiscal year the CR funds**; **the start month is always one column**.
+
+- **The columns** (`SP.crCols(start, end)`): the FY is the one the start date falls in (October begins the next); the end must be
+  in the same FY and not before the start, else it is refused saying why. The start month is one column from the start date (to
+  the end date when the CR ends that month); every later month is 1–15 and 16 to its last day, the last month stopping at the end
+  date.
+- **The figures** (`SP.crView(M, {start, end})`): the model's counted rows (the Filter's switches and every rule apply) of the
+  CR's FY, lane Discretionary, status not Actual Execution, dated in the CR, each in the column its Date falls in. Grouped by
+  appropriation (SP.APS order), service (SP.SERVICES order, then No service), and requirement (PMO, Title and CCaR, as §20.1),
+  largest first; each line names its plan events and award dates and marks Not Allocated, Unprogrammed and other Alloc texts.
+  What is not counted is added up by reason (`out`): dated before the start, no date, dated after the end, an earlier FY dated in
+  the CR, Mandatory dated in the CR, already obligated in the CR.
+- **The page** (Browse › CR Cash Needs, under Unfunded: 'Continuing Resolution' wraps in the menu of a 1366 px window, review UX-1): the two dates (remembered in this browser as `sfcbsp.cr`, never
+  in the file; until set, today through the end of the fourth month after), tiles, a Summary tab and a tab per appropriation, a
+  note naming what is not counted. A requirement's name opens it in Requirements.
+- **The workbook, made for leadership** (`SP.crSpec`, `SP.crBytes`, `SP.crFileName`; Brad, 4 Dec 2026: "export into an Excel file
+  format that is visually friendly and usable by leadership"). Every sheet prints landscape, one page wide, with no gridlines, a
+  coloured tab, the CUI marking top and foot, the title, the CR's dates, what is counted, the Data through month and the Filter.
+  Each period's heading is two short lines, its month and its days ('Dec 2026' / '12–31').
+  - **Summary**: the headline (the total CR cash need on gold, each appropriation beneath it); *Cash need by period*: each
+    appropriation's row with its services indented and banded beneath, the total, and the **cumulative** cash need (the total
+    row added up left to right, the only figure the workbook adds); *the requirements in the CR*: the ten largest (all, when ten or
+    fewer), with appropriation, service, PMO and plan events; then *How to read this* and *Not counted*.
+  - **A sheet per appropriation**: its total on gold with each service's; a bar per service naming its requirements and money,
+    the requirements banded (title and CCaR, PMO, plan events and award dates, the periods, the total), its subtotal; the total
+    and the cumulative; the notes. The heading row and the requirement column stay in view as it scrolls.
+- **Tests**: `test/cr.test.mjs` (the columns, including a one-month CR, a short last month, a leap February and the refusals; every
+  figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back).

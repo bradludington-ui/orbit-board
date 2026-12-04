@@ -614,6 +614,11 @@ table.ufrt tr.udetail td{padding:8px 10px}
 table.ufrt tr.band th{text-align:right}
 /* §49 the appropriation buttons, the CCaR Record column, a list's subtotal, the drag grip and the Mandatory line's own settings */
 .ufrapbar .seg{flex-wrap:wrap}
+/* §75 the CR page's tabs: Summary and one per appropriation, the one shown pressed */
+.crtabs{flex-wrap:wrap;margin:4px 0 8px}
+.crtabs button{min-height:32px;padding:4px 16px;font-size:15px;white-space:nowrap}
+.crtabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+.crt .crev{min-width:180px}
 .ufrapbar .seg button{min-height:28px;padding:3px 12px}
 .ufrapbar .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
 table.ufrt td.uccar{white-space:nowrap}

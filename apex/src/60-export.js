@@ -1273,3 +1273,157 @@ SP.listOfSrrb = function listOfSrrb(V) {
   rows.push({ k: 'total', c: ['Total', '', '', ''].concat(V.total.amt, [V.total.sum, '', '']) });
   return { cols, rows };
 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// §75 CONTINUING RESOLUTION (CR) CASH NEEDS, as a workbook made to be read by leadership (Brad, 4 Dec 2026: "export into an
+// Excel file format that is visually friendly and usable by leadership"). A one-page Summary: the headline figure and each
+// appropriation's, the cash need by period (each appropriation's total with its services beneath, the total and the running
+// cumulative), the largest requirements, and the notes at the foot; then a sheet per appropriation: each service on a bar,
+// its requirements banded, its subtotal, the total and the cumulative. Landscape, one page wide, no gridlines, the CUI
+// marking top and foot, the period headings in two lines (the period, then its days). Every figure is SP.crView's (V),
+// written as a number in $M; the cumulative is the total row added up left to right, nothing else is added up again.
+//   meta = {asOfLabel, shown (the Filter's words), notOut: [what is not counted, in words], today}
+// ---------------------------------------------------------------------------------------------------------------
+const EXC = (() => {
+  const f = o => Object.freeze(o), thin = EX_THIN, BAND = 'F2F6FC', KPI = 'FFF2CC';
+  const L = (o) => f(Object.assign({ h: 'left', v: 'center', wrap: true }, o || {})), R = f({ h: 'right', v: 'center' }), Cn = f({ h: 'center', v: 'center', wrap: true });
+  const ink = f({ sz: 10, color: EX_INK }), inkB = f({ b: true, sz: 10, color: EX_INK }), navyB = f({ b: true, sz: 11, color: EX_NAVY }), white = f({ b: true, sz: 11, color: EX_WHITE });
+  const row = (font, fill, ind) => ({ s: ex_s(font, fill, null, L(ind ? { indent: ind } : null), thin), m: ex_s(font, fill, EX_FM, R, thin) });
+  return {
+    title: ex_s(f({ b: true, sz: 18, color: EX_NAVY }), null, null, f({ h: 'left', v: 'center' })),
+    sub: ex_s(f({ sz: 12, color: EX_MID }), null, null, f({ h: 'left', v: 'center', wrap: true })),
+    meta: ex_s(f({ i: true, sz: 9, color: EX_SUB }), null, null, f({ h: 'left', v: 'center', wrap: true })),
+    sect: ex_s(f({ b: true, sz: 13, color: EX_NAVY }), null, null, f({ h: 'left', v: 'bottom' }), f({ b: ['medium', EX_NAVY] })),
+    head: ex_s(f({ b: true, sz: 10, color: EX_WHITE }), EX_NAVY, null, Cn, thin),
+    headL: ex_s(f({ b: true, sz: 10, color: EX_WHITE }), EX_NAVY, null, L({ indent: 1 }), thin),
+    kpiLab: ex_s(white, EX_NAVY, null, L({ indent: 1 }), EX_BOX),
+    kpiVal: ex_s(f({ b: true, sz: 16, color: EX_NAVY }), KPI, '"$"#,##0.00"M";("$"#,##0.00"M");"-"', f({ h: 'center', v: 'center' }), EX_BOX),
+    kpiLab2: ex_s(navyB, EX_STRIP, null, L({ indent: 1 }), thin),
+    kpiVal2: ex_s(f({ b: true, sz: 12, color: EX_INK }), null, '"$"#,##0.00"M";("$"#,##0.00"M");"-"', f({ h: 'center', v: 'center' }), thin),
+    kpiNote: ex_s(f({ i: true, sz: 9, color: EX_SUB }), null, null, L({ indent: 1 })),
+    ap: row(navyB, EX_STRIP, 1),
+    svc: [row(ink, null, 3), row(ink, BAND, 3)],
+    line: [row(ink, null, 1), row(ink, BAND, 1)],
+    small: [ex_s(f({ sz: 9, color: EX_SUB }), null, null, L(), thin), ex_s(f({ sz: 9, color: EX_SUB }), BAND, null, L(), thin)],
+    bar: ex_s(white, EX_MID, null, L({ indent: 1 }), thin),
+    subt: row(inkB, EX_STRIP, 1),
+    total: row(f({ b: true, sz: 11, color: EX_WHITE }), EX_NAVY, 1),
+    cum: row(f({ i: true, b: true, sz: 10, color: EX_NAVY }), KPI, 1),
+    note: ex_s(f({ sz: 9, color: EX_SUB }), null, null, L()),
+    noteB: ex_s(f({ b: true, sz: 9, color: EX_INK }), null, null, L()),
+  };
+})();
+const EX_CR_PAGE = Object.freeze({ orientation: 'landscape', paper: 'letter', fitWidth: 1, fitHeight: 0 });
+function ex_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
+function ex_crDays(c) { return ex_crDay(c.from).replace(/ \d{4}$/, '') + ' – ' + ex_crDay(c.to).replace(/ \d{4}$/, ''); }
+// a period's heading in two short lines: its month and year, then its days ('Dec 2026' / '12–31')
+function ex_crHeadOf(c) {
+  const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.from), b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.to);
+  return SP.CAL_MONTHS[Number(a[2]) - 1] + ' ' + a[1] + '\n' + Number(a[3]) + '–' + Number(b[3]);
+}
+function ex_crCum(a) { let t = 0; return a.map(c => (t += c)); }
+// the top of every sheet: the CUI marking, the title, what it counts, when and what the Filter showed
+function ex_crTop(K, V, meta, title) {
+  ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
+  ex_span(K, title, EXC.title, 0, K.W - 1, { ht: 30 });
+  ex_span(K, 'CR ' + ex_crDay(V.start) + ' to ' + ex_crDay(V.end) + '  ·  FY' + V.fy + ' Discretionary funding not yet obligated, by award date  ·  $M', EXC.sub, 0, K.W - 1, { ht: 20 });
+  ex_span(K, 'Data through ' + (meta.asOfLabel || '') + '  ·  Downloaded ' + (meta.today || ex_today()) + '  ·  Filter: ' + (meta.shown || ''), EXC.meta, 0, K.W - 1);
+  ex_push(K, [], { ht: 8 });
+}
+// the foot of every sheet: what is counted, what is not, the CUI marking
+function ex_crFoot(K, meta) {
+  ex_push(K, [], { ht: 8 });
+  const lines = [['How to read this', 'Each figure is the FY Discretionary money of a plan event that is not yet obligated (not Actual Execution), in the period its award date falls in. The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. Cumulative is the total cash needed from the start of the CR through the end of each period.']];
+  if (meta.notOut && meta.notOut.length) lines.push(['Not counted', meta.notOut.join('; ') + '.']);
+  for (const [h, t] of lines) {
+    ex_span(K, h, EXC.noteB, 0, K.W - 1);
+    ex_span(K, t, EXC.note, 0, K.W - 1, { ht: ex_ht(ex_lines(t, ex_widthOf(K, 0, K.W - 1), 9), 9) });
+  }
+  ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
+}
+// a row of figures: its label cells, then each period, then the total
+function ex_crRow(K, labels, set, amt, sum, opts) { return ex_push(K, labels.concat(amt.map(c => ex_mc(c, set.m)), [ex_mc(sum, set.m)]), opts); }
+SP.crSpec = function crSpec(V, meta) {
+  const mt = meta || {};
+  if (!V || !V.ok || !V.aps.length) throw new Error('There is nothing in this CR to write.');
+  const P = V.cols.length, colW = V.cols.map(() => 10), heads = V.cols.map(ex_crHeadOf);
+  // THE SUMMARY
+  const S = ex_sheet('Summary', [36].concat(colW, [13]), { tabColor: EX_NAVY, page: EX_CR_PAGE });
+  ex_crTop(S, V, mt, 'FY' + V.fy + ' Continuing Resolution (CR) Cash Needs');
+  // the headline: the total, then each appropriation
+  const kv = (lab, sLab, val, sVal, note, ht) => {
+    // the figure over two columns, the words after it (on a CR of one period there is no room for them: the sheet is three wide)
+    const wide = S.W > 4, r = ex_push(S, [{ v: lab, s: sLab }, ex_mc(val, sVal), { s: sVal }].concat(wide ? [{ v: note, s: EXC.kpiNote }] : []), { ht });
+    S.sh.merges.push(ex_rng(r, 1, r, 2));
+    if (wide) { S.sh.merges.push(ex_rng(r, 3, r, S.W - 1)); for (let i = 4; i < S.W; i++) S.sh.rows[r - 1].cells.push({ s: EXC.kpiNote }); }
+  };
+  kv('Total CR cash need', EXC.kpiLab, V.total.sum, EXC.kpiVal, SP.fmtInt(V.n) + (V.n === 1 ? ' requirement line' : ' requirement lines') + ' in ' + V.aps.length + (V.aps.length === 1 ? ' appropriation' : ' appropriations'), 30);
+  for (const A of V.aps) kv(A.apLabel, EXC.kpiLab2, A.sum, EXC.kpiVal2, SP.fmtInt(A.n) + (A.n === 1 ? ' line' : ' lines') + ': ' + A.svcs.map(x => x.label).join(', '), 20);
+  ex_push(S, [], { ht: 10 });
+  // the cash need by period
+  ex_span(S, 'Cash need by period ($M)', EXC.sect, 0, S.W - 1, { ht: 22 });
+  ex_push(S, [{ v: 'Appropriation and service', s: EXC.headL }].concat(heads.map(h => ({ v: h, s: EXC.head })), [{ v: 'Total', s: EXC.head }]), { ht: 30 });
+  for (const A of V.aps) {
+    ex_crRow(S, [{ v: A.apLabel + ' FY' + V.fy, s: EXC.ap.s }], EXC.ap, A.amt, A.sum);
+    A.svcs.forEach((x, k) => ex_crRow(S, [{ v: x.label, s: EXC.svc[k % 2].s }], EXC.svc[k % 2], x.amt, x.sum));
+  }
+  ex_crRow(S, [{ v: 'Total CR cash need, every appropriation', s: EXC.total.s }], EXC.total, V.total.amt, V.total.sum, { ht: 20 });
+  ex_crRow(S, [{ v: 'Cumulative cash need', s: EXC.cum.s }], EXC.cum, ex_crCum(V.total.amt), V.total.sum);
+  // the largest requirements, to speak to
+  const all = [];
+  for (const A of V.aps) for (const x of A.svcs) for (const l of x.lines) all.push({ A, x, l });
+  all.sort((a, b) => b.l.sum - a.l.sum || (a.l.title < b.l.title ? -1 : a.l.title > b.l.title ? 1 : 0));
+  const top = all.slice(0, 10);
+  ex_push(S, [], { ht: 10 });
+  ex_span(S, (all.length > top.length ? 'The ' + top.length + ' largest requirements' : 'The requirements') + ' in the CR ($M)', EXC.sect, 0, S.W - 1, { ht: 22 });
+  // the label columns between the requirement and the total: who on the first half, the plan events on the second (one
+  // column, a CR of one period, holds both)
+  const lastLab = S.W - 2, split = lastLab >= 2, mid = split ? Math.max(1, Math.floor(lastLab / 2)) : lastLab;
+  const mrg = (r, a, b) => { if (b > a) S.sh.merges.push(ex_rng(r, a, r, b)); };
+  const hc = [{ v: 'Requirement', s: EXC.headL }];
+  for (let i = 1; i <= lastLab; i++) hc.push(i === 1 ? { v: split ? 'Appropriation · service · PMO' : 'Appropriation · service · PMO · plan events', s: EXC.head } : split && i === mid + 1 ? { v: 'Plan events (award date)', s: EXC.head } : { s: EXC.head });
+  hc.push({ v: 'Total', s: EXC.head });
+  const hr = ex_push(S, hc, { ht: 20 });
+  mrg(hr, 1, mid); if (split) mrg(hr, mid + 1, lastLab);
+  top.forEach(({ A, x, l }, k) => {
+    const z = k % 2, who = A.apLabel + ' · ' + x.label + ' · ' + l.pmo, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; ');
+    const cells = [{ v: (k + 1) + '. ' + l.title + (l.ccar ? ' (' + l.ccar + ')' : ''), s: EXC.line[z].s }];
+    for (let i = 1; i <= lastLab; i++) cells.push(i === 1 ? { v: split ? who : who + '\n' + ev, s: EXC.small[z] } : split && i === mid + 1 ? { v: ev, s: EXC.small[z] } : { s: EXC.small[z] });
+    cells.push(ex_mc(l.sum, EXC.line[z].m));
+    const r = ex_push(S, cells, { ht: ex_ht(Math.max((split ? ex_lines(ev, ex_widthOf(S, mid + 1, lastLab), 9) : ex_lines(who + '\n' + ev, ex_widthOf(S, 1, lastLab), 9)), ex_lines(who, ex_widthOf(S, 1, mid), 9), ex_lines(cells[0].v, 36, 10)), 10) });
+    mrg(r, 1, mid); if (split) mrg(r, mid + 1, lastLab);
+  });
+  ex_crFoot(S, mt);
+  const sheets = [S.sh];
+  // A SHEET PER APPROPRIATION
+  for (const A of V.aps) {
+    const K = ex_sheet(String(A.apLabel).replace(/[\\/?*[\]:]/g, '-').slice(0, 31), [38, 18, 28].concat(colW, [12]), { tabColor: EX_MID, page: EX_CR_PAGE });
+    ex_crTop(K, V, mt, A.apLabel + ' FY' + V.fy + ' — CR Cash Needs');
+    const r0 = ex_push(K, [{ v: A.apLabel + ' total', s: EXC.kpiLab }, ex_mc(A.sum, EXC.kpiVal), { v: A.svcs.map(x => x.label + ' $' + SP.fmtM(x.sum) + 'M').join('   ·   ') + '   (' + SP.fmtInt(A.n) + (A.n === 1 ? ' requirement line)' : ' requirement lines)'), s: EXC.kpiNote }], { ht: 30 });
+    for (let i = 3; i < K.W; i++) K.sh.rows[r0 - 1].cells.push({ s: EXC.kpiNote });
+    K.sh.merges.push(ex_rng(r0, 2, r0, K.W - 1));
+    ex_push(K, [], { ht: 10 });
+    const h = ex_push(K, ['Requirement (CCaR)', 'PMO', 'Plan events (award date)'].map((t, i) => ({ v: t, s: i ? EXC.head : EXC.headL })).concat(heads.map(t => ({ v: t, s: EXC.head })), [{ v: 'Total', s: EXC.head }]), { ht: 30 });
+    for (const x of A.svcs) {
+      ex_span(K, x.label + '  —  ' + x.lines.length + (x.lines.length === 1 ? ' requirement' : ' requirements') + ', $' + SP.fmtM(x.sum) + 'M', EXC.bar, 0, K.W - 1, { ht: 18 });
+      x.lines.forEach((l, k) => {
+        const z = k % 2, ev = l.events.map(e => e.pe + ' (' + ex_crDay(e.date) + ')').join('; '), t = l.title + (l.ccar ? ' (' + l.ccar + ')' : '') + (l.tags.length ? ' [' + l.tags.join(', ') + ']' : '');
+        ex_crRow(K, [{ v: t, s: EXC.line[z].s }, { v: l.pmo, s: EXC.small[z] }, { v: ev, s: EXC.small[z] }], EXC.line[z], l.amt, l.sum,
+          { ht: ex_ht(Math.max(ex_lines(ev, 28, 9), ex_lines(t, 38, 10), ex_lines(l.pmo, 18, 9)), 10) });
+      });
+      ex_crRow(K, [{ v: 'Subtotal, ' + x.label, s: EXC.subt.s }, { s: EXC.subt.s }, { s: EXC.subt.s }], EXC.subt, x.amt, x.sum);
+    }
+    ex_crRow(K, [{ v: 'Total, ' + A.apLabel + ' FY' + V.fy, s: EXC.total.s }, { s: EXC.total.s }, { s: EXC.total.s }], EXC.total, A.amt, A.sum, { ht: 20 });
+    ex_crRow(K, [{ v: 'Cumulative cash need', s: EXC.cum.s }, { s: EXC.cum.s }, { s: EXC.cum.s }], EXC.cum, ex_crCum(A.amt), A.sum);
+    ex_crFoot(K, mt);
+    K.sh.freeze = 'B' + (h + 2);
+    sheets.push(K.sh);
+  }
+  return { creator: 'APEX', sheets };
+};
+SP.crBytes = async function crBytes(V, meta) { return SP.writeXlsx(SP.crSpec(V, meta)); };
+SP.crFileName = function crFileName(V, model, today) {
+  const day = typeof today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : ex_today();
+  return 'APEX FY' + V.fy + ' - CR cash needs ' + V.start + ' to ' + V.end + ' - data through ' + model.asOfLabel + ' - ' + day
+    + (model.shown && model.shown.all ? '' : ' [filtered]') + '.xlsx';
+};

@@ -107,7 +107,7 @@ try {
 
   // ---------------------------------------------------------------- the page
   const nav = A.doc.querySelector('[data-act=view][data-v="ufr"]');
-  C.chk('one item in the menu, the last under Browse', !!nav && nav.textContent === 'Unfunded' && nav.closest('.navg').getAttribute('aria-label') === 'Browse' && nav === nav.closest('.navg').lastElementChild);
+  C.chk('one item in the menu, under Browse, with only CR Cash Needs (§75) after it', !!nav && nav.textContent === 'Unfunded' && nav.closest('.navg').getAttribute('aria-label') === 'Browse' && nav.nextElementSibling === nav.closest('.navg').lastElementChild && nav.nextElementSibling.getAttribute('data-v') === 'cr');
   let m = await A.view('ufr');
   C.chk('before a tracker is loaded the page says so, and where to import it', /No unfunded list is loaded\. Import the UFR tracker in Settings/.test(m.querySelector('#uiUfrEmpty').textContent)
     && !!m.querySelector('#uiUfrEmpty button[data-act=view][data-v=settings]'), m.textContent);
