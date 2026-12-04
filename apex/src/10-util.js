@@ -58,6 +58,12 @@ SP.GOALS_DEFAULT = ut_freeze({   // [Prior, Oct..Sep]: 13 values each, exactly a
 SP.goalsDefault = () => JSON.parse(JSON.stringify(SP.GOALS_DEFAULT));
 // Month abbreviations by calendar month (index 0 = January), for "Nov-2025"-style labels
 SP.CAL_MONTHS = ut_freeze(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']);
+// a day as words: '2026-12-04' (or a time that starts with one, '2026-12-04T13:00Z') -> '4 Dec 2026'; anything else ''.
+// The one reading: it was written out six times, in the engine, Publish PDFs, the CR workbook and the screens.
+SP.dayWords = function dayWords(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof iso === 'string' ? iso : '');
+  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : '';
+};
 
 // §15, §17 FY2025 O&M OBBBA FUNDING IS LEFT OUT (Brad, 11 Nov 2026: "Just leave FY25 OBBBA funding out. Although it's
 // active technically, it's not a reporting year.", then, shown that the BAE report marks most of it in its Budget Flex 02
@@ -143,8 +149,18 @@ SP.esc = function esc(s) {
 };
 // The grouping key for names (§4.4). \s in a JavaScript pattern covers the non-breaking space CCaR exports carry, so
 // "Air Vehicle\u00a0(AV)" and "Air Vehicle (AV)" are one node, not two that each look complete.
+// Called on the same few names (PMOs, titles, budgets) thousands of times a render, so a string's key is remembered; the
+// cache is emptied when it grows past UT_NK_MAX, so it never holds more than one large pull's names.
+const UT_NK = new Map(), UT_NK_MAX = 50000;
 SP.normKey = function normKey(s) {
-  return String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (typeof s !== 'string') return String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  let k = UT_NK.get(s);
+  if (k === undefined) {
+    if (UT_NK.size >= UT_NK_MAX) UT_NK.clear();
+    k = s.replace(/\s+/g, ' ').trim().toLowerCase();
+    UT_NK.set(s, k);
+  }
+  return k;
 };
 // 1875 -> '1,875' (counts in messages and the import report)
 SP.fmtInt = function fmtInt(n) {

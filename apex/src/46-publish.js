@@ -32,7 +32,6 @@ function pb_major(map, blank) {
 function pb_txt(v) { return v === null || v === undefined ? '' : String(v).replace(/\s+/g, ' ').trim(); }
 function pb_apLabel(ap) { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); }
 const PB_AP_LONG = Object.freeze({ om: 'Operations & Maintenance', ff: 'Full Fund', sp: 'Initial Spares', opn: 'Other Procurement, Navy (OPN)' });
-SP.PUBLISH_SVC_LABELS = PB_SVC_LABEL;
 // §33.9 THE COLOUR DOWN THE LEFT SIDE (Brad, 17 Nov 2026: "Let's vary the Prime Contract and PMO colors on the left side.
 // Let's keep them uniform or standardized across all versions"). Prime Contracts has its own colour and each PMO has its
 // own, the same in every document and every time: a PMO's is fixed by its place in the tool's own list of PMOs, never by
@@ -202,11 +201,7 @@ SP.readUfr = function readUfr(wb, fileName) {
 // document it is the CCaR number over every PMO, as the Award calendar's one line is (§22).
 // ---------------------------------------------------------------------------------------------------------------
 function pb_fig(app, obl, ufr) { return { required: app + ufr, approved: app, obligated: obl, remaining: app - obl, delta: -ufr }; }
-function pb_dateWords(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
-  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : '';
-}
-SP.publishDateWords = pb_dateWords;
+function pb_dateWords(iso) { return SP.dayWords(String(iso || '')); }
 // AN AWARD DATE IS ITS MONTH (Brad, 17 Nov 2026: "let's just do the format of mmm-yyyy. I'd like to leave out the actual day
 // … this will help negate any issues with having multiple days within the month"). 'YYYY-MM' -> 'Dec-2025'; a record's plan
 // events of one month are one entry.
@@ -1481,7 +1476,7 @@ const CR_TAG = { unprog: 'Unprogrammed', na: 'Not Allocated' };
 //   '48 plan events: 15 Dec 2026 (46); 12 Feb 2027 (2)'
 const CR_EV_NAMES = 3, CR_EV_DATES = 4;
 SP.crEventsText = function crEventsText(l) {
-  const ev = (l && l.events) || [], day = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; };
+  const ev = (l && l.events) || [], day = SP.dayWords;
   if (ev.length <= CR_EV_NAMES) return ev.map(e => e.pe + ' (' + day(e.date) + ')').join('; ');
   const by = new Map();
   for (const e of ev) by.set(e.date, (by.get(e.date) || 0) + 1);

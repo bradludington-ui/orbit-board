@@ -99,7 +99,7 @@ function ui_day(iso) {
 }
 function ui_today() { return ui_day(new Date().toISOString()); }
 // 'YYYY-MM-DD' -> '21 Nov 2026', as §30's pill says a day; '' for anything else
-function ui_dayWords(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
+function ui_dayWords(d) { return SP.dayWords(String(d || '')); }
 // this computer's 'YYYY-MM-DD HH:MM', with the seconds when asked
 function ui_when(iso, sec) {
   const d = new Date(iso);
@@ -1074,7 +1074,7 @@ function ui_chMoved(M, F, list, all) {
   const keep = l => (F.ap === null || l.ap === F.ap) && (F.fy === null || String(l.fy) === F.fy) && (F.pmo === null || l.parts[2] === F.pmo)
     && (F.ipt === null || keys.has(ui_lineReq(l)));
   const X = SP.movedOf(D, keep, UI_MOVED_MAX);
-  const day = t => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t) ? Number(t.slice(8, 10)) + ' ' + SP.CAL_MONTHS[Number(t.slice(5, 7)) - 1] + ' ' + t.slice(0, 4) : 'an earlier date');
+  const day = t => SP.dayWords(t) || 'an earlier date';
   // two pulls of one day are told apart by their time (§77: several uploads a day read "imported 4 Dec 2026, against 4 Dec 2026")
   const pair = X.aps.length === 1 ? ui_pullPair(X.aps[0].importedAt[0], X.aps[0].importedAt[1]) : null;
   const sameDay = pair && ui_day(X.aps[0].importedAt[0]) === ui_day(X.aps[0].importedAt[1]);
@@ -2001,7 +2001,6 @@ function ui_crDates() {
 }
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) { /* kept for this page only */ } }
 function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
-function ui_crDay(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : ''; }
 function ui_crEvents(l) { return SP.crEventsText(l); }   // the workbook's words too
 function ui_crOutWords(V) {
   const o = V.out, out = [], f = c => '$' + SP.fmtM(c) + 'M';
@@ -2017,7 +2016,7 @@ function ui_crTable(V, A) {
   const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
   const nc = V.cols.length, cols = 3 + nc;
   const head = '<thead><tr class="hd"><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th><th scope="col">Plan events (award date)</th>'
-    + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(ui_crDay(c.from) + ' to ' + ui_crDay(c.to)) + '">' + ui_e(c.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+    + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(SP.dayWords(c.from) + ' to ' + SP.dayWords(c.to)) + '">' + ui_e(c.label) + '</th>').join('') + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
   let zebra = 0;
   const body = A.svcs.map(S => '<tr class="ugrp"><th colspan="' + (cols + 1) + '" scope="colgroup">' + ui_e(S.label) + '</th></tr>' + S.lines.map(l =>
     '<tr class="' + ((zebra++ % 2) ? 'alt' : '') + '" data-cr="' + ui_e(l.key) + '"><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(l.ccar || l.title) + '" data-ap="' + ui_e(A.ap) + '" data-fy="' + V.fy + '" data-fkey="cropen:' + ui_e(A.ap + '|' + S.i + '|' + l.key) + '">' + ui_e(l.title) + '</button>'
@@ -2029,7 +2028,7 @@ function ui_crTable(V, A) {
 }
 function ui_crSummary(V) {
   const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
-  const head = '<thead><tr class="hd"><th scope="col" class="lab">Appropriation and service</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(ui_crDay(c.from) + ' to ' + ui_crDay(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">Appropriation and service</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(SP.dayWords(c.from) + ' to ' + SP.dayWords(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
     + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
   const body = V.aps.map(A => '<tr class="ugrp"><th colspan="' + (V.cols.length + 2) + '" scope="colgroup">' + ui_e(A.apLabel) + ' FY' + V.fy + '</th></tr>'
     + A.svcs.map(S => '<tr><th scope="row" class="lab">' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('')
@@ -2044,7 +2043,7 @@ function ui_vCr(M) {
     + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
   if (!V.ok) return html + '</div><p class="none" id="uiCrBad">' + ui_e(V.why) + '</p>';
-  html += '<span class="ovsub">FY' + V.fy + ' Discretionary not yet obligated, by award date · ' + ui_e(ui_crDay(V.start)) + ' to ' + ui_e(ui_crDay(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+  html += '<span class="ovsub">FY' + V.fy + ' Discretionary not yet obligated, by award date · ' + ui_e(SP.dayWords(V.start)) + ' to ' + ui_e(SP.dayWords(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
   const outs = ui_crOutWords(V);
   const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s FY' + V.fy + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
