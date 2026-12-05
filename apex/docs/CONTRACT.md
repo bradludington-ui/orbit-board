@@ -736,7 +736,9 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
   the second if need be, so the older can be told from the newer (review SCR2-11);
 - buttons **Import CCaR pull…** (a file input, multiple, `.xlsx,.csv`), **Save**, **Save a copy…**, **Export Excel**,
   **Help**;
-- the save state (*Saved* / *Unsaved changes*).
+- the save state (*Saved* / *Unsaved changes* / *Downloaded, not in the file yet*). When the store cannot say (`saveStatus`
+  and `isDirty` both throw or are missing, `ui_saveText`), it reads *Cannot tell if saved*, shown and not marked clean: it is
+  never read as *Saved* (review B, code quality).
 
 **Filter bar:**
 
@@ -1779,6 +1781,10 @@ on Find a requirement with nothing narrowing the list.
 
 - One office, never all. It opens on the office remembered in this browser (`localStorage` `sfcbsp.pmo`, never the file), else
   the first office that has a name; (no PMO) can be picked. An FY picker, All first.
+- An office shown on the page or picked (`ui.pmo.seen`), and its FY, stay chosen while a switch leaves them nothing (review
+  B6, §78): the box offers *Office (no items shown)*, the heading is still the office, and the page says so (`ui_myPmoLost`);
+  picking another office moves off it. An office remembered in this browser that the data has not shown still falls back to
+  the first office. Another office without the FY picked takes the FY off, as before.
 - **Tiles**: Planned, Awarded (and its share of Planned), Still to award (and how many are not fully awarded), and how many
   requirements are past their projected date with the money of the plan events that are.
 - **Projected to award in the next three months**: plan events not awarded whose month is one of the three after the Data
@@ -2199,6 +2205,12 @@ It asks first when it would replace something typed on this page, naming what th
 nothing new changes nothing and says so. A file that is not an APEX plan, or whose plan cannot be read, is refused with the
 reason, as on opening. `test/last-version.test.mjs`.
 
+Its file box (`#uiLastFile`, drawn once with the page) is emptied as soon as its file is taken (review B8), as every file
+box is (the change handler, before the import reads the file; the import box empties itself after its import), so the same
+file can be chosen again: left holding it, choosing it again changed nothing in the box, the browser fired no change, and
+nothing happened or was said. Publish's Import descriptions and Load another emblem boxes did the same after a refusal,
+which does not draw the view again. `test/last-file.test.mjs` (Chromium, the page's own buttons and file chooser).
+
 ## 35. A view-only copy (Brad, 18 Nov 2026)
 
 Brad: *"I need a button that allows me to essentially clone the entire dashboard and remove a few buttons. When I push it
@@ -2361,6 +2373,12 @@ Brad, 19 Nov 2026: *"Let's move it to the Setup section."* This replaces §33.3'
 
 - **Settings** (under Set up) has the section **Unfunded list**: the lists loaded (year, file, day loaded, lines, total),
   **Remove** beside each, **Import unfunded list…**, and **To check on the unfunded list**. It sits after Special CCaRs.
+- **Remove asks first** (review B10): *Remove the FY2027 unfunded list, “UFR Tracker FY27.xlsx”: its 3 lines,
+  $1,700,000.00, as the tracker has them? Only importing the tracker again brings them back. Lines added by hand, ranks and
+  changes made to its lines are kept.* The lines and total are the tracker's as imported (`SP.state.ufr`), not the row's
+  count, which adds the lines typed in. Cancel changes nothing. A year left with only lines added by hand (its tracker
+  removed) reads *FY2027: no tracker loaded · 1 line added by hand · $100,000.00*, with no Remove: it was listed as
+  “unnamed file”, loaded on no day, with a Remove that did nothing. `test/ufr-remove.test.mjs`.
 - **Publish PDFs** shows which lists are loaded, a button that opens Settings, and how many things there are to check.
   It no longer imports or removes a list.
 - **Unfunded**, with no list loaded, points to Settings.
@@ -3243,7 +3261,11 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   **All** and **None** (`data-act=fsvcall`, `data-v` 1 / 0). Its button reads *All n*, *k of n* or *None*. **Lanes ▾** holds
   the two lane checkboxes (`data-act=lane`) and reads *Both*, the one counted, or *None*. A button is outlined (`.on`) while
   its list leaves anything out. One list is open at a time (`ui.fdd`); it stays open across the redraw a switch causes, and
-  closes on its button, on Esc (the keyboard back on the button) or on a click outside `.fdd`.
+  closes on its button, on Esc (the keyboard back on the button), on a click outside `.fdd`, or when the keyboard leaves it
+  (`ui_fddLeft`, review B7): Tab from its last box or Shift+Tab from its button closes it and the keyboard stays where it
+  went. Left open, it lay over the Find box, typed text ran under it, and Esc there pulled the keyboard back to Services ▾.
+  Focus moved by a pointer (`ui.ptr`, set on pointerdown, cleared on keydown) is left to the click: a redraw between a press
+  on another control of the bar and its release lost the click. `test/fdd-leave.test.mjs` (Chromium, the real keyboard).
 - **Each view's boxes move into the bar** (`ui_placePicks`, after the view is drawn): the `<label>` of every select matching
   `UI_PICK_SEL` (Requirements, My PMO, Calendar, Charts, Unfunded, SRRB and Unobligated: PMO, appropriation, FY, IPT; the PMO
   tabs' PMO) is moved, unchanged, into `#uiPicks`, so its handler, `data-fkey` and value are the view's as before. A box
@@ -3268,6 +3290,18 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   drawn once per box, and the keyboard it had put on Services ▾ was lost to the second draw: reviews A5, B3). The message
   says exactly what it put back (`ui_clearedWords`), e.g. *Clear all: Mandatory is counted again; PMO and Projected award are
   back at All; the Find box is emptied.* The keyboard is left on Services ▾.
+- **A pick nothing shown is kept** (`ui_keepPicks`, review B6), the rule Unobligated has kept since SEAM-10. On Requirements,
+  the Award calendar, Charts and SRRB, a PMO, appropriation or FY that a switch (or a new pull) leaves with nothing stays
+  chosen: its box offers it as *Name (no items shown)*, so its chip reads that too, and the view says so (`ui_lostNote`,
+  `p.note.lost`, `data-lost` the names): *The filter chosen, Propulsion (PP), has no requirement that counts with these
+  switches. It stays chosen, so the list comes back when the switches show it; its chip's ✕ or Clear all takes it off.* (SRRB
+  names its own Clear filters too.) The list comes back narrowed when the switch shows it again. My PMO keeps its office and
+  FY the same way (§21.1); the office, having no *All* and no chip, is moved off by picking another. A box was set back to *All*
+  without a word: Services *None*, then USAF ticked, showed every PMO where the person had been reading one. A PMO's name is
+  noted while its list holds it, since once nothing of it is shown its name is in no list. On SRRB, with nothing marked Yes
+  among what the bar shows, the boxes are drawn when one keeps a pick, so it can be seen and taken off. Charts' IPT is still
+  taken off when the PMO is set to one without it (§62): it belongs to the PMO picked, not to what the switches show.
+  `test/keep-pick.test.mjs`.
 - **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
 - **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
   the row; an open list is fixed to the screen's width with 40 px rows. **An open list is placed from its button**

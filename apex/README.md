@@ -228,7 +228,8 @@ the APEX file you used before.
   Authorized amounts; descriptions, FM Leads, program title and emblem; the unfunded lists). The pulls on screen and
   Data through are left as they are.
 
-The old file is only read. Press **Save** afterwards.
+The old file is only read. Press **Save** afterwards. You can pick the same file again (one refused, then fixed), and it is
+read again; the same goes for Import descriptions and Load another emblem.
 
 ### Which version this is
 
@@ -275,13 +276,17 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
 - The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
   on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
+- On Requirements, the Calendar, Charts, SRRB and My PMO, a pick stays picked when the switches leave it nothing to show,
+  as it always has on Unobligated. Pick Propulsion, then turn every service off: the box says *Propulsion (PP) (no items shown)*,
+  the page says the filter stays chosen, and when you tick USAF the list comes back as Propulsion's USAF requirements, not
+  every PMO's. Its chip's ✕, or Clear all, takes it off. My PMO's office has no chip: pick another office to move off it.
 - Anything that narrows the page gets a **chip** under the bar, whether it sits in the bar or on the page itself: *USAF left
   out*, *Mandatory not counted*, *FY: FY2027*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
   only*. A box that narrows is outlined. A chip's **✕** puts that one back, and the keyboard moves to the next chip (or
   to Services ▾ once none is left). **Clear all** puts back everything on that screen at once: every service and lane
   counted, every box and button back at *All*, every Find box emptied. The message line says exactly what it put back, and
   the keyboard goes to Services ▾.
-- Esc, or a click anywhere else, closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
+- Esc, a click anywhere else, or Tab past its last box closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
   width, right under or over its button. It never hides behind the CUI lines: on a small phone a long list scrolls inside
   itself, so every service can be tapped.
 
@@ -350,7 +355,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   - **Import unfunded list…**, in **Settings** under Set up, takes the UFR tracker workbook, one per fiscal year (its O&M, Full Fund, Initial Spares and
     OPN tabs, read by their column titles; amounts in $K). Required is Approved plus the unfunded amount for that CCaR
     record. A record that is only on the unfunded list still appears, with Approved $0. Anything to check is listed
-    there too. Spend plan PDFs shows which list is loaded.
+    there too. Spend plan PDFs shows which list is loaded. **Remove** beside a year's list asks first, naming the file, its
+    lines and their total; only importing the tracker again brings them back. Lines you added by hand, ranks and your
+    changes to its lines are kept.
   - **Descriptions**: a record's Description column is a bulleted list of its plan event titles, in date order; a
     prime contract's is its Requirement Title. To print your own
     wording instead, type one for the CCaR record in the list, or import a sheet with a CCaR number column and a
@@ -664,6 +671,7 @@ way is wider for its height than the slide region; size it by its width.
   - Save reads the file again just before it writes, after any question and after the browser's own *Save changes?*
     prompt. If someone saved it meanwhile, Save asks again, saying so.
   - The top bar says **Saved** or **Unsaved changes**. The browser asks before you close a page with unsaved changes.
+    If the page ever cannot tell, it says **Cannot tell if saved**, never Saved: save again to be sure.
 - **Save a copy…** writes a new file under a name you choose. This page keeps saving to its own file. A copy you give this
   page's own file name, before the first Save, may or may not be that file: the page cannot tell, so it still counts the
   work as unsaved until you Save.
