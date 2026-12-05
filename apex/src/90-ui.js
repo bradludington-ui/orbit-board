@@ -708,7 +708,11 @@ function ui_findRes(M) {
     + (list.length ? ' · Planned ' + ui_e(SP.fmtMText(sum('planned'))) + ' · Awarded ' + ui_e(SP.fmtMText(sum('awarded'))) + ' · Still to award ' + ui_e(SP.fmtMText(sum('remaining'))) + ' ($M)' : '')
     + (ordW && list.length > 1 ? ' · in order of ' + ui_e(ordW.toLowerCase()) + ', on this screen only' : '')
     + (list.length > UI_FIND_MAX ? '. The first ' + UI_FIND_MAX + ' are listed: type more, or pick a PMO, an appropriation or an FY.' : '') + '</p>';
-  if (!list.length) return count + '<p class="none">No requirement matches. <button type="button" data-act="findclear" data-fkey="findclear">Clear the search</button></p>';
+  // §81 nothing listed: "Clear the search" while the Find box has words, "Clear all" while anything else narrows the list
+  // (a pick, a kept pick, a switch, Projected award); ui_fchips shows each from the one list of what narrows. It said "Clear
+  // the search" with the box empty when a kept pick or a switch had emptied the list (Brad, 5 Dec 2026: "Go").
+  if (!list.length) return count + '<p class="none" id="uiFindNone">No requirement matches. <button type="button" data-act="findclear" data-fkey="findclear"'
+    + (ui.find.q.trim() ? '' : ' hidden') + '>Clear the search</button> <button type="button" data-act="fclear" data-fkey="findclearall">Clear all</button></p>';
   const all = ui_reqs(M), shown = list.slice(0, UI_FIND_MAX);
   // the requirements matched by title or CCaR number come first; a quiet heading parts them from the rest (review I33)
   const also = list.lead > 0 && list.lead < shown.length ? list.lead : -1;
@@ -3347,7 +3351,7 @@ function ui_vSettings(M) {
 // a requirement, My PMO, the unfunded list); and a list of the sections, each a link, sits under the opening note. A
 // section this list does not name is kept, last, in its own place: nothing written later is lost from the copy.
 const UI_HELP_READER_FIRST = ['The figures', 'Finding a requirement', 'My PMO and the Award calendar', 'The unfunded list', 'The Overview', 'Which rows count'];
-const UI_HELP_KEEPER_ONLY = ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
+const UI_HELP_KEEPER_ONLY = ['Updating the plan, step by step', 'Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
 // HELP'S LIST OF SECTIONS (Brad, 5 Dec 2026: "Add the section list to my Help"). The keeper's Help opens with the same list
 // a copy's has, drawn by the one function below: there it names every section, in the guide's own order, so the guide (some
 // 3,600 words) is no longer read only by scrolling; in a copy it names the reader's sections, in the reader's order.
@@ -3388,6 +3392,24 @@ function ui_vHelpAll() {
       + 'and you can still export the workbook, the pictures and the spend plan PDFs.</p>' : '')
     + '<h3 class="sub">What this is</h3><p>APEX (Appropriation Planning &amp; Execution) replaces the Spend Plan Workbook (v12). In November 2026 it was first called the SFCB Spend Plan, then SCOPE. Import the CCaR pull; every product the workbook made is drawn here, '
     + 'and <strong>Export Excel</strong> writes them as a workbook of values. The file is its own database: <strong>Save</strong> writes the data and the settings into this file.</p>'
+    // §81 THE STEPS, IN ORDER, for whoever keeps the plan (Brad, 5 Dec 2026: "it can be updated without me"). Each step is told
+    // in full in its own section below; this is the order to do them in. The keeper's only: a copy cannot be updated.
+    + '<h3 class="sub">Updating the plan, step by step</h3>'
+    + '<p>Anyone who keeps the plan can update it, in Edge or Chrome. Before the first time, find out three things: where the plan’s APEX file is kept '
+    + '(there is one, and everyone saves to it), how to export the CCaR pulls, and where readers get the view-only copy.</p><ol>'
+    + ['Export the CCaR pulls: one file per appropriation (O&amp;M, Full Fund, Initial Spares, OPN) laid out like v12’s Raw Data tabs, or one file holding all four. '
+      + 'Add the BAE report when there is a new one.',
+      'Open the plan’s APEX file: the one with <strong>Manage data</strong> at the top right. A view-only copy cannot be updated.',
+      'Open <strong>Manage data</strong>, press <strong>Import CCaR pull…</strong> and pick the files. If the page asks a question first, read it: Cancel changes nothing.',
+      'Read the message line. A warning says what to look at (rows or Dates it could not read, repeated rows, rows hidden in Excel); the Import Report, under '
+      + 'Data checks, lists each one.',
+      'Check <strong>Data through</strong> in Manage data: the import sets it to the last full month, so change it if the pulls are for another month. '
+      + 'What Changed, under Data checks, shows what moved since the last pull.',
+      'Press <strong>Save</strong>. The first Save asks you to pick the file: pick the one you opened. Nothing is written until you Save, so to undo an import, '
+      + 'close the page without saving (the browser asks first) and open the file again.',
+      'Press <strong>Publish view-only copy…</strong> in Manage data and put the new copy where readers get it, in place of the old one. Copies already sent out do not change.',
+      'When a new version of APEX comes, open the new file, press <strong>Import from last version…</strong> in Manage data, pick the APEX file you used before, and Save.',
+    ].map(x => '<li>' + x + '</li>').join('') + '</ol>'
     + '<h3 class="sub">Importing</h3>' + li([
       'Each file is a CCaR export laid out like v12’s Raw Data tabs (.xlsx or .csv). Import one file per appropriation, or one file holding all four.',
       'A .csv may be UTF-8, Windows-1252 or UTF-16 (“Unicode”), and must be separated by commas: one separated by tabs or semicolons is refused, saying so. '
@@ -4019,6 +4041,15 @@ function ui_fchips() {
   box.hidden = !N.length;
   const clr = E.filters.querySelector('.fclear');
   if (clr) clr.hidden = !N.length;
+  // §81 the empty Requirements list offers what puts it back: the search, while the Find box has words; Clear all, while
+  // anything else narrows (both, when both do)
+  const none = E.main.querySelector('#uiFindNone');
+  if (none) {
+    const isQ = n => n.find && n.k === 'findq';
+    const cs = none.querySelector('[data-act=findclear]'), ca = none.querySelector('[data-act=fclear]');
+    if (cs) cs.hidden = !N.some(isQ);
+    if (ca) ca.hidden = !N.some(n => !isQ(n));
+  }
 }
 // A CHIP'S ✕, OR CLEAR ALL: each control goes back through its own handler, as if it were changed by hand: a box to its first
 // choice (All), a switch or a lane on, a row of buttons to its first (All), a Find box emptied, a "show only" tick off. Each is
@@ -4123,7 +4154,8 @@ function ui_render() {
   if (has && ui.modelErr && ui.view !== 'help') ui_say('The figures could not be worked out: ' + ui.modelErr, 'err');
   ui_drawTop(M);
   ui_drawNav(has);
-  ui_drawFilters(M);
+  // §81 Help has no filter bar: nothing on it is narrowed by one (Brad, 5 Dec 2026: "Go")
+  ui_drawFilters(ui.view === 'help' ? null : M);
   let html;
   try { html = ui_drawMain(M); }
   catch (e) { html = '<p class="err">This view could not be drawn: ' + ui_e((e && e.message) || e) + '</p>'; }
@@ -4176,7 +4208,7 @@ function ui_renderBars() {
   const has = ui_hasData(), M = has ? ui_model() : null;
   ui_drawTop(M);
   ui_drawNav(has);
-  ui_drawFilters(M);
+  ui_drawFilters(ui.view === 'help' ? null : M);   // §81 none on Help
   ui_layout();
   if (fk) {
     const el = [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === fk && !x.disabled && !x.hidden);
@@ -4606,7 +4638,8 @@ function ui_onClick(ev) {
       ui_listDownload(t.getAttribute('data-l'));
       break;
     case 'findclear':
-      ui.find = ui_findNew();
+      // §81 the Find box emptied; the picks stay (they have their own chips, and Clear all)
+      ui.find.q = '';
       ui.focusTo = 'findq';
       ui_render();
       break;

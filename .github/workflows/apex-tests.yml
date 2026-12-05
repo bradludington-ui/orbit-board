@@ -1,0 +1,76 @@
+# APEX's tests on every pull request that touches APEX (Brad, 5 Dec 2026: "Sure", to running them automatically).
+# The same commands as on a maintainer's machine: the built page is what the sources build, the repository's invariants,
+# then every apex/test/*.test.mjs, one process each. Nothing here deploys, publishes or changes anything.
+name: APEX tests
+
+on:
+  pull_request:
+    paths:
+      - 'apex/**'
+      - 'tools/chrome.mjs'
+      - 'tools/check.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/apex-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apex-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apex:
+    name: APEX tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      # the whole history: several tests build an earlier version of APEX from git to compare with
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # the tests write and read workbooks with openpyxl, and read them back with LibreOffice and poppler; Calibri's
+      # stand-in (Carlito) and Liberation give the page and its pictures the widths they have on a maintainer's machine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tools the tests use
+        run: |
+          python -m pip install --disable-pip-version-check --quiet openpyxl==3.1.5
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libreoffice-calc poppler-utils \
+            fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fonts-dejavu-core
+          soffice --version
+          pdftotext -v 2>&1 | head -1
+
+      # the runner's own Chrome: tools/chrome.mjs reads CHROME_BIN, and this repository never downloads a browser
+      - name: Chrome
+        run: |
+          for c in google-chrome google-chrome-stable chromium chromium-browser; do
+            p=$(command -v "$c" || true)
+            if [ -n "$p" ]; then echo "CHROME_BIN=$(readlink -f "$p")" >> "$GITHUB_ENV"; "$p" --version; exit 0; fi
+          done
+          echo "::error title=No Chrome on the runner::none of google-chrome, chromium found"; exit 1
+
+      - run: npm ci
+
+      - name: The built page is what the sources build
+        run: |
+          node apex/build.mjs --check || { echo "::error title=apex.html is out of date::apex/apex.html is not what apex/src builds. Run node apex/build.mjs and commit it."; exit 1; }
+
+      - name: The repository's invariants (npm run check)
+        run: |
+          set -o pipefail
+          npm run check 2>&1 | tee "$RUNNER_TEMP/check.log" || { echo "::error title=npm run check failed::$(tail -n 12 "$RUNNER_TEMP/check.log" | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+
+      - name: Every APEX test file
+        run: node apex/test/run-all.mjs

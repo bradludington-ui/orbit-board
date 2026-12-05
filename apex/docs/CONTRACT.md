@@ -2254,16 +2254,16 @@ who may see or alter the data.
 
 **What the copy carries: only what its screens show** (Brad, 5 Dec 2026, on the readiness review: *"no deleted Unfunded
 lines, no tracker originals, no people's names, no Settings or Import Report sheets in the copy's Excel. The copy's Raw Data
-sheets stay, but only with columns some screen or export of the copy uses"*). A copy is a file anyone can open in a blank
-APEX with Import from last version, so what it leaves out is left out of the file, not only off its screens
-(`SP.viewOnlyHtml`):
+sheets stay, but only with columns some screen or export of the copy uses"*; the people's names were put back the same day,
+§81: *"Names need to stay. This isn't PII."*). A copy is a file anyone can open in a blank APEX with Import from last
+version, so what it leaves out is left out of the file, not only off its screens (`SP.viewOnlyHtml`):
 
 - **Every row of every pull, with the columns the copy's screens read** (`SP.COPY_COLS`, in `30-import.js`, each with what
   reads it: FY, CCaR No, Title, Budget, Plan Event, Date, Amount, Alloc, Event Description, PMT PID#, PMO and Sub-PMO, and of
-  the extra columns SRRB). Every other column is blank: the people's names (Contracting POC, Material Lead, PM/TPOC) and the
-  17 more no screen reads, Month among them (a row's money is placed by its Date). A row keeps its 32 places, its reasons and
-  the text it could not read of a kept column, and loses the file, sheet and row it was read from (only the Import report
-  names those).
+  the extra columns SRRB), and the people's names (Contracting POC, Material Lead, PM/TPOC), which no screen reads and the
+  copy's Raw Data sheets print (§81). Every other column is blank: the 17 no screen reads, Month among them (a row's money is
+  placed by its Date). A row keeps its 32 places, its reasons and the text it could not read of a kept column, and loses the
+  file, sheet and row it was read from (only the Import report names those).
 - **The pull each appropriation is compared with** (§77), for Charts' *What moved*, its one reader in a copy: every row, with
   the columns What moved reads (`SP.COPY_PREV_COLS`: FY, CCaR No, Title, Plan Event, Date, Amount, Alloc and PMO) and no extra
   column.
@@ -3333,7 +3333,7 @@ rule for each is written in the section it belongs to; this section is the index
 - **Brad's three answers.**
   1. A view-only copy carries only what its screens show (§35): no deleted Unfunded lines, no tracker originals and no change
      log, no people's names, and no Settings or Import Report sheet in its workbook. Its Raw Data sheets stay, with only the
-     columns some screen or export of the copy reads.
+     columns some screen or export of the copy reads. (The people's names were put back the same day: §81.)
   2. Rows of a pull that are the same in every column are kept and counted, and said (§3).
   3. A two-digit year is 20YY (§3).
 - **The screens** (review B1–B10, A5):
@@ -3404,3 +3404,39 @@ rule for each is written in the section it belongs to; this section is the index
 - Version `2026-12-05.2`. `test/review-b.test.mjs` (I08): the list names every heading in order and each link reaches its
   heading; the last one pressed gives it the keyboard; and the keeper's Help still holds every section of the guide, in its
   order. The first two fail on e12c649; the last fails when the cut drops a section.
+
+## §81 After the screenshots of 5 Dec 2026: three small fixes, the names back in the copy, the steps, the tests on GitHub
+
+Brad, 5 Dec 2026, on what to look at next: *"1. Names need to stay. This isn't PII. 3. Sure 4. Go. 5. I'll test later. 6. Yes,
+it can be updated without me."* Asked whether the three name columns should go back into the view-only copy: *"Yes, put
+them back."*
+
+- **The people's names are carried by a view-only copy again** (§35). Contracting POC, Material Lead and PM/TPOC are in
+  `SP.COPY_COLS`: no screen reads them, and the copy's Export Excel prints them on its Raw Data sheets, as the keeper's does.
+  §79 had left them out on the readiness review; §47 (21 Nov) had kept them. An earlier pull's are not carried: What moved,
+  its one reader, reads none of them. Names written into a description or plan event were always carried. The message a
+  plan taken out of a copy gives says which columns it holds (`ST_COPY_LACKS`).
+- **Help has no filter bar.** Nothing on Help is narrowed by one; it sat over the guide. Leaving Help draws the bar again,
+  with every switch as it was.
+- **The empty Requirements list offers what puts it back.** *Clear the search* while the Find box has words, and it empties
+  the box alone (it reset every pick, while saying it cleared the search); *Clear all* while anything else narrows the list (a
+  pick, a kept pick, a switch, Projected award), and it is the filter bar's own Clear all, with its message. Each is shown
+  from the one list of what narrows (`ui_narrowings`, in `ui_fchips`). With the box empty and a kept pick emptying the list,
+  the list offered *Clear the search*.
+- **The message line's note on unread Dates** says *the Import report lists each one*; it said *see the Import report for the
+  dates it reads*, which read as if the report listed the forms of date it reads.
+- **The keeper's Help opens with "Updating the plan, step by step"**, second after *What this is*: export the pulls, open the
+  plan's file, Import CCaR pull…, read the message line, check Data through and What Changed, Save (and how to undo an
+  import), Publish view-only copy…, and Import from last version… for a new version. Each step is told in full in its own
+  section; this is the order. A copy's Help leaves it out (a copy cannot be updated). The README's *Handing it on* names the
+  three things a new keeper needs that the file cannot hold.
+- **The tests run on GitHub** (`.github/workflows/apex-tests.yml`) on every pull request that touches `apex/`, the shared
+  `tools/chrome.mjs` and `tools/check.mjs`, or the npm files, and by hand: `node apex/build.mjs --check`, `npm run check`, then
+  `node apex/test/run-all.mjs`, on the runner's own Chrome (`CHROME_BIN`; no browser is downloaded), Python 3.12 with
+  openpyxl, LibreOffice Calc, poppler, Carlito and Liberation, and the whole git history (several tests build an earlier
+  version from it). On GitHub `run-all.mjs` also writes each failing file's failing checks as an annotation.
+- Version `2026-12-05.3`. `test/polish-81.test.mjs` (Help's bar, the empty list's buttons both ways, the Dates note, the
+  steps: second, in order, each button a real one, not in a copy's Help); 17 of its 22 checks of the first three fail on
+  ebd987b, and each of five planted mistakes fails its own. `test/view-only-carry.test.mjs`: the copy keeps the three
+  columns, the pull on screen's names are in the copy and its Raw Data, an earlier pull's are not; four checks fail on ebd987b.
+  `test/review-b.test.mjs` I08 states the keeper-only sections of Help once, the steps among them.

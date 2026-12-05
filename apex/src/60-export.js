@@ -660,8 +660,8 @@ function ex_counted(d, M, svcOn, laneOn, ap, marks) {
 function ex_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
 // every row of one appropriation's pull, in pull order: the 32, the extra columns, then what the tool made of it. §35 in a
 // view-only copy, only the columns a copy holds (SP.COPY_COLS, and SRRB of the extra columns): the sheet prints what the copy
-// holds, so no column the copy leaves out (the people's names among them) is in its workbook, and a copy written from a page
-// holding every column would print this same sheet
+// holds, so no column the copy leaves out (the OPR among them; the people's names it holds, §81) is in its workbook, and a
+// copy written from a page holding every column would print this same sheet
 function ex_rawSheet(M, a, p, settings) {
   const vo = ex_vo() && Array.isArray(SP.COPY_IDX) && typeof SP.copyKeepsExtra === 'function';
   const ks = vo ? SP.COPY_IDX.slice().sort((x, y) => x - y) : SP.RAW_HEADERS.map((h, k) => k);
