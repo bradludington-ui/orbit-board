@@ -221,3 +221,13 @@
 {"id":"v223-w2-add-other-office","status":"caught","by":"import[213,214,215,216,217,218]","ms":28499,"tried":1}
 {"id":"v223-w2-add-awards","status":"caught","by":"board","ms":2257621,"tried":1}
 {"id":"v223-w2-mand-line-kept","status":"caught","by":"board","ms":3723777,"tried":20}
+{"id":"v223-w2-add-grow-lost","status":"caught","by":"board","ms":3113582,"tried":1}
+{"id":"v223-w2-fill-writes-split","status":"caught","by":"board","ms":3166825,"tried":1}
+{"id":"v223-w2-fill-saves-each","status":"caught","by":"board","ms":3242757,"tried":1}
+{"id":"v223-w2-strip-no-lane","status":"caught","by":"board","ms":3200602,"tried":5}
+{"id":"v223-w3-rule-ignores-year","status":"caught","by":"board","ms":3146683,"tried":4}
+{"id":"v223-w3-mandon-always","status":"caught","by":"board","ms":3037207,"tried":1}
+{"id":"v223-w3-door-takes-any","status":"caught","by":"board","ms":3013949,"tried":10}
+{"id":"v223-w3-quiet-saves","status":"caught","by":"board","ms":2981263,"tried":2}
+{"id":"v223-w3-room-whole-ba","status":"caught","by":"board","ms":2958154,"tried":5}
+{"id":"v223-w3-unfunded-after-wrong","status":"caught","by":"board","ms":2982066,"tried":5}
