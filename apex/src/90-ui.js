@@ -3644,6 +3644,7 @@ function ui_layout() {
     const root = document.documentElement.style;
     root.setProperty('--topH', topH + 'px');
     root.setProperty('--theadH', headH + 'px');
+    ui_fddPlace();
     // THE TOP GREW OVER THE KEYBOARD'S PLACE. Scroll padding only steers scrolls still to come: a picker reached with the
     // keyboard sits just under the top, and the message its own change writes makes the top a line taller, over the very
     // picker being changed, with nothing to scroll it back (review SCR2-1). The control the top has just covered is
@@ -3656,6 +3657,28 @@ function ui_layout() {
       later(() => ui_unhide(prev));
     }
   } catch (e) { /* a page that cannot be measured keeps the stylesheet's defaults */ }
+}
+// §78 THE BAR'S OPEN LIST, placed from its button (review B5). On a phone the list is fixed to the screen's width: it was
+// left where the bar sits with the page at its top, so on a scrolled page it opened away from its button, and with no
+// height limit its last services ran under the bottom CUI line, where a tap reached the line, not the box. It is now
+// placed under its button wherever the page is scrolled (over it, when there is more room there), never under either CUI
+// line, and what does not fit scrolls inside the list. On a computer the list hangs under its button, kept off the bottom
+// CUI line the same way. Run after every draw (ui_layout) and as the page scrolls; a list drawn again (a switch ticked)
+// keeps how far it had been scrolled (ui.fddScroll, noted by ui_drawFilters).
+function ui_fddPlace() {
+  const E = ui.els, m = ui.fdd && E && E.filters ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null;
+  const b = m && !m.hidden ? E.filters.querySelector('[data-fkey="fdd:' + ui.fdd + '"]') : null;
+  if (!b) return;
+  const h = sel => { const x = document.querySelector(sel); return x ? x.getBoundingClientRect().height : 0; };
+  const vh = window.innerHeight || document.documentElement.clientHeight, r = b.getBoundingClientRect(), gap = 4, room = 6;
+  const lo = h('.cui-top') + room, hi = vh - h('.cui-bottom') - room, need = m.scrollHeight + 2;   // 2: its border
+  if (getComputedStyle(m).position === 'fixed') {
+    const below = hi - (r.bottom + gap), above = r.top - gap - lo, up = need > below && above > below;
+    const space = Math.max(0, up ? above : below);
+    m.style.maxHeight = space + 'px';
+    m.style.top = Math.max(lo, up ? r.top - gap - Math.min(need, space) : r.bottom + gap) + 'px';
+  } else m.style.maxHeight = Math.max(160, hi - (r.bottom + gap)) + 'px';
+  if (!m.__placed) { m.__placed = true; m.scrollTop = ui.fddScroll || 0; }
 }
 // the focused control, if the top (now ui.topH tall, before `prev`) covers part of it that was below the top: scrolled
 // into view, which the page's scroll padding puts just under the top. A control scrolled away before the top grew is left
@@ -3825,6 +3848,9 @@ function ui_drawFilters(M) {
   const E = ui.els;
   // the screen's boxes stay in the bar while the bar alone is redrawn (a drop-down opened or closed)
   const keep = E.filters.querySelector('#uiPicks') ? [...E.filters.querySelector('#uiPicks').childNodes] : [];
+  // an open list drawn again (a switch ticked) keeps how far it was scrolled; one opened anew starts at its top (ui_fddPlace)
+  const was = ui.fdd ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null;
+  ui.fddScroll = was && !was.hidden ? was.scrollTop : 0;
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
@@ -4878,6 +4904,7 @@ function ui_boot() {
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   // the top's height moves with the window's width (its bars wrap) and with the message line: measured again each time
   window.addEventListener('resize', ui_layout);
+  window.addEventListener('scroll', ui_fddPlace, { passive: true });   // §78 an open list follows its button (review B5)
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(() => ui_layout()).observe(ui.els.top); } catch (e) {} }
   ui_render();
   // in a view-only copy the plain "Opened the plan saved …" notice is not said (review I09): the top already says when the

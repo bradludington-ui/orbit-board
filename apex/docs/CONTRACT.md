@@ -3139,7 +3139,13 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   back at All; the Find box is emptied.* The keyboard is left on Services ▾.
 - **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
 - **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
-  the row; an open list is fixed to the screen's width with 40 px rows.
+  the row; an open list is fixed to the screen's width with 40 px rows. **An open list is placed from its button**
+  (`ui_fddPlace`, after every draw and as the page scrolls; review B5): under it, or over it when there is more room above,
+  never under either CUI line; what does not fit scrolls inside the list, and a list drawn again (a switch ticked) keeps how
+  far it was scrolled (`ui.fddScroll`). On a computer the list hangs under its button and is kept off the bottom CUI line the
+  same way. It was left where the bar sits with the page at its top, with no height limit: at 360 × 640 its last service,
+  and at 360 × 568 USN as well, sat under the bottom CUI line, where a tap reached the line. `test/fmenu-phone.test.mjs`
+  (Chromium, touch, 360 × 640, 360 × 568, 320 × 568) taps every service at its centre.
 - **Tests**: `test/find.test.mjs` (§78 block: which boxes move on each view, the bar first in the view, a chip and its ✕, each
   screen's own picks, My PMO, All / None, Esc and a click outside, Clear all and its message), `test/clear-all.test.mjs`
   (Chromium, the real keyboard: every view's own narrowing controls and their chips, Clear all on Requirements, Unfunded and

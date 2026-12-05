@@ -89,6 +89,8 @@ nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--o
 .fddb.on b{color:var(--ochre)}
 .fmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:250px;display:flex;flex-direction:column;padding:6px 0;background:#fff;border:1px solid var(--sedge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .fmenu[hidden]{display:none}
+.fmenu{overflow-y:auto;overscroll-behavior:contain}
+.fmenu > *{flex-shrink:0}
 .fmenu .fmhd{display:flex;justify-content:space-between;gap:12px;padding:2px 14px 6px;margin-bottom:4px;border-bottom:1px solid var(--sline);font-size:12px;color:var(--smut)}
 .fmenu .lnk{font:inherit;font-size:12px;border:0;background:none;padding:0 2px;color:var(--slink);text-decoration:underline;cursor:pointer}
 .fmenu .fgrp{padding:6px 14px 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--smut)}
@@ -12314,6 +12316,7 @@ function ui_layout() {
     const root = document.documentElement.style;
     root.setProperty('--topH', topH + 'px');
     root.setProperty('--theadH', headH + 'px');
+    ui_fddPlace();
     const prev = ui.topH;
     ui.topH = topH;
     if (prev && topH > prev) {
@@ -12322,6 +12325,21 @@ function ui_layout() {
       later(() => ui_unhide(prev));
     }
   } catch (e) {   }
+}
+function ui_fddPlace() {
+  const E = ui.els, m = ui.fdd && E && E.filters ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null;
+  const b = m && !m.hidden ? E.filters.querySelector('[data-fkey="fdd:' + ui.fdd + '"]') : null;
+  if (!b) return;
+  const h = sel => { const x = document.querySelector(sel); return x ? x.getBoundingClientRect().height : 0; };
+  const vh = window.innerHeight || document.documentElement.clientHeight, r = b.getBoundingClientRect(), gap = 4, room = 6;
+  const lo = h('.cui-top') + room, hi = vh - h('.cui-bottom') - room, need = m.scrollHeight + 2;
+  if (getComputedStyle(m).position === 'fixed') {
+    const below = hi - (r.bottom + gap), above = r.top - gap - lo, up = need > below && above > below;
+    const space = Math.max(0, up ? above : below);
+    m.style.maxHeight = space + 'px';
+    m.style.top = Math.max(lo, up ? r.top - gap - Math.min(need, space) : r.bottom + gap) + 'px';
+  } else m.style.maxHeight = Math.max(160, hi - (r.bottom + gap)) + 'px';
+  if (!m.__placed) { m.__placed = true; m.scrollTop = ui.fddScroll || 0; }
 }
 function ui_unhide(prev) {
   try {
@@ -12451,6 +12469,8 @@ const UI_PICK_SEL = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy',
 function ui_drawFilters(M) {
   const E = ui.els;
   const keep = E.filters.querySelector('#uiPicks') ? [...E.filters.querySelector('#uiPicks').childNodes] : [];
+  const was = ui.fdd ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null;
+  ui.fddScroll = was && !was.hidden ? was.scrollTop : 0;
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
@@ -13376,6 +13396,7 @@ function ui_boot() {
   });
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   window.addEventListener('resize', ui_layout);
+  window.addEventListener('scroll', ui_fddPlace, { passive: true });
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(() => ui_layout()).observe(ui.els.top); } catch (e) {} }
   ui_render();
   const off = ui_hasData() ? ui_offWords(ui_model()) : '';

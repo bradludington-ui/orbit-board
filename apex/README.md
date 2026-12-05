@@ -232,7 +232,8 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   counted, every box and button back at *All*, every Find box emptied. The message line says exactly what it put back, and
   the keyboard goes to Services ▾.
 - Esc, or a click anywhere else, closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
-  width.
+  width, right under or over its button. It never hides behind the CUI lines: on a small phone a long list scrolls inside
+  itself, so every service can be tapped.
 
 - **Find a requirement** (Requirements) is first in the menu; the page opens on the Summary. Type part of a title, a CCaR number or a plan event, or
   pick a PMO, an appropriation or an FY. Each requirement shows Planned (its CCaR plan), Awarded (what CCaR marks Actual

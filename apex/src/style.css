@@ -107,6 +107,9 @@ nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--o
 .fddb.on b{color:var(--ochre)}
 .fmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:250px;display:flex;flex-direction:column;padding:6px 0;background:#fff;border:1px solid var(--sedge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .fmenu[hidden]{display:none}
+/* §78 a list taller than the room it is given (ui_fddPlace sets max-height) scrolls inside itself; its rows keep their height (review B5) */
+.fmenu{overflow-y:auto;overscroll-behavior:contain}
+.fmenu > *{flex-shrink:0}
 .fmenu .fmhd{display:flex;justify-content:space-between;gap:12px;padding:2px 14px 6px;margin-bottom:4px;border-bottom:1px solid var(--sline);font-size:12px;color:var(--smut)}
 .fmenu .lnk{font:inherit;font-size:12px;border:0;background:none;padding:0 2px;color:var(--slink);text-decoration:underline;cursor:pointer}
 .fmenu .fgrp{padding:6px 14px 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--smut)}
