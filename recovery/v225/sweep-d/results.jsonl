@@ -216,3 +216,12 @@
 {"id":"v223-w2-add-unlinked","status":"caught","by":"board","ms":1963055,"tried":1}
 {"id":"v223-w2-mand-ignored","status":"caught","by":"board","ms":3980031,"tried":23}
 {"id":"v223-w2-add-title-raw","status":"caught","by":"board","ms":2682062,"tried":21}
+{"id":"v223-w2-fill-flat","status":"caught","by":"board","ms":2774741,"tried":3}
+{"id":"v223-w2-strip-no-tab","status":"caught","by":"board","ms":2959576,"tried":5}
+{"id":"v223-w2-strip-two-years","status":"caught","by":"board","ms":3086016,"tried":5}
+{"id":"v223-w3-rule-leaks-years","status":"caught","by":"board","ms":3230260,"tried":2}
+{"id":"v223-w3-normalise-keeps","status":"caught","by":"board","ms":3300898,"tried":1}
+{"id":"v223-w3-setter-takes-mand-off","status":"caught","by":"board","ms":3243617,"tried":1}
+{"id":"v223-w3-plan-by-size","status":"caught","by":"board","ms":3181316,"tried":8}
+{"id":"v223-w3-plan-splits-only","status":"caught","by":"board","ms":3141769,"tried":1}
+{"id":"v223-w3-off-this-year-only","status":"caught","by":"board","ms":3119241,"tried":14}
