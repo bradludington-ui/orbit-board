@@ -189,3 +189,12 @@
 {"id":"v223-w1-months-wrong-award","status":"caught","by":"board","ms":2807130,"tried":2}
 {"id":"v223-w1-fig-unf-beyond","status":"caught","by":"board","ms":2817776,"tried":4}
 {"id":"v223-w1-svc-unf-beyond","status":"caught","by":"board","ms":2781558,"tried":4}
+{"id":"v223-w1-svc-directed-as-drawn","status":"caught","by":"board","ms":2749300,"tried":2}
+{"id":"v223-w1-jrnl-every-line","status":"caught","by":"board","ms":2739434,"tried":7}
+{"id":"v223-w1-jrnl-narrowing-left","status":"caught","by":"board","ms":2758009,"tried":1}
+{"id":"v223-w1-rank-off-by-one","status":"caught","by":"board","ms":2803393,"tried":6}
+{"id":"v223-w1-step-not-selected","status":"caught","by":"board","ms":2865824,"tried":2}
+{"id":"v223-w1-esc-over-menu","status":"caught","by":"board","ms":2847205,"tried":7}
+{"id":"v223-w1-mode-keeps-page","status":"caught","by":"board","ms":2828201,"tried":9}
+{"id":"v223-w1-tabs-unordered","status":"caught","by":"board","ms":2205979,"tried":1}
+{"id":"v223-w1-pill-not-lane","status":"caught","by":"board","ms":2214504,"tried":6}
