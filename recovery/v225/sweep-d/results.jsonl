@@ -234,3 +234,11 @@
 {"id":"v223-w3-year-no-ask","status":"caught","by":"board","ms":3364688,"tried":7}
 {"id":"v223-w3-full-ignores-other","status":"caught","by":"board","ms":3241979,"tried":13}
 {"id":"v223-w3-view-copy-editable","status":"caught","by":"board","ms":3105148,"tried":2}
+{"id":"v223-w3-record-mand-shown","status":"caught","by":"board","ms":2949356,"tried":1}
+{"id":"v223-w3-posture-mand-shown","status":"caught","by":"board","ms":2866569,"tried":2}
+{"id":"v223-rva-a1-esc-no-revert","status":"caught","by":"board","ms":2414968,"tried":1}
+{"id":"v223-rva-a2-page-note-gone","status":"caught","by":"board","ms":2521622,"tried":9}
+{"id":"v223-rva-a3-disabled-first","status":"caught","by":"board","ms":2606513,"tried":1}
+{"id":"v223-rva-a1-redraw-unheld","status":"caught","by":"board","ms":5604180,"tried":3}
+{"id":"v223-rva-a4-lock-names-id","status":"caught","by":"board","ms":3330108,"tried":7}
+{"id":"v223-rvb-link-source-line-only","status":"caught","by":"board","ms":3391830,"tried":1}
