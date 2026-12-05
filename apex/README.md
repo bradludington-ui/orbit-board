@@ -275,11 +275,15 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
 - The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
   on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
-- Anything that narrows the page is outlined and gets a **chip** under the bar (*USAF left out*, *Mandatory not counted*,
-  *FY: FY2027*); its **✕** puts that one back. **Clear all** counts every service and lane again and puts every box on that
-  screen back at *All*.
+- Anything that narrows the page gets a **chip** under the bar, whether it sits in the bar or on the page itself: *USAF left
+  out*, *Mandatory not counted*, *FY: FY2027*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
+  only*. A box that narrows is outlined. A chip's **✕** puts that one back, and the keyboard moves to the next chip (or
+  to Services ▾ once none is left). **Clear all** puts back everything on that screen at once: every service and lane
+  counted, every box and button back at *All*, every Find box emptied. The message line says exactly what it put back, and
+  the keyboard goes to Services ▾.
 - Esc, or a click anywhere else, closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
-  width.
+  width, right under or over its button. It never hides behind the CUI lines: on a small phone a long list scrolls inside
+  itself, so every service can be tapped.
 
 - **Find a requirement** (Requirements) is first in the menu; the page opens on the Summary. Type part of a title, a CCaR number or a plan event, or
   pick a PMO, an appropriation or an FY. Each requirement shows Planned (its CCaR plan), Awarded (what CCaR marks Actual
@@ -401,6 +405,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   by dragging it by its name; the line just moved is lit and says where it came from. It is the same ranking as the full
   list and the PDFs. Nothing wraps: a name too long for its column ends in "…" and is whole when you hover over it. Press a
   name to open it on the full list; **Back to the full list** returns you there.
+  **On a narrower screen** (a laptop at 125% or 150%), the requirement's name always keeps room to be read. When the window
+  is too narrow for every column and the name, the table scrolls sideways inside its own box, not the whole page; the
+  figures across the top, the headings, and the Rank, Requirement and PMO columns stay in view while you scroll it.
   **Add, edit and delete lines.** In your working copy, ＋ Add a line (on the Unfunded page and in Rack & Stack) adds a
   requirement: appropriation, fiscal year, title, CCaR record, PMO and the amounts by service in $K. ✎ in Rack &
   Stack, or Edit or delete this line in an open line, changes a line's title, CCaR record, PMO and amounts, or deletes
@@ -418,6 +425,8 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   (largest first, next award, late first) and Show (all, late only, not yet discussed) help you work through it; **Clear
   the ticks** readies the list for the next meeting and keeps the notes. The ticks and notes are saved in your file and
   come across with Import from last version; a view-only copy has no SFWG mode and none of them.
+  On a narrower screen the list scrolls sideways in its own box, as Rack & Stack does, with # and the requirement's name
+  kept on the left, so Discussed is always beside the name it is for.
   **Unfunded · Rack & Stack** is Rack & Stack for the same appropriation and year, with add, edit and delete.
 - **Unobligated.** Every item not yet obligated, in one table. You can filter it by appropriation, FY and PMO. Filtered by a PMO, it shows
   that PMO's own items, the ones its PMO tab lists: where other PMOs share a plan event, only that PMO's rows count. A
@@ -462,7 +471,10 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
 
 **CR Cash Needs**, under Tools in the menu, shows the cash a CR period needs, to brief senior leaders.
 
-- **Type the CR's dates**: when it starts and when it ends. This browser remembers them; they are never saved in the file.
+- **Type the CR's dates**: when it starts and when it ends. A date you type is used when you leave the box or press Enter;
+  one picked from the calendar is used at once. Leave a box with a date half typed, or empty, and it goes back to the date in
+  use and the message line says so. This browser remembers the dates; they are never saved in the file. A remembered date
+  that is not a real day (an older APEX kept the year 0002 from a year half typed) is passed over.
 - **What it counts**: Discretionary money of the fiscal year the CR funds that is not yet obligated (anything not Actual
   Execution), in the column its plan event's award date falls in. Mandatory, money already obligated, other fiscal years and
   plan events with no date or dated outside the CR are not counted; the note under the table says how much of each there is.

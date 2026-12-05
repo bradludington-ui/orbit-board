@@ -12,7 +12,7 @@
 // What jsdom lacks and the tool needs (streams, Blob.stream, Response) is taken from Node, the SAME realm for all of them:
 // a jsdom Blob piped into a Node stream does not interop, and that failure looks like a damaged workbook.
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assemble } from '../build.mjs';
@@ -103,10 +103,15 @@ export function checks(title) {
 
 // §78 the filter bar moves each view's pickers into #uiFilters, the first child of main. A page compared with a build from
 // before §78 is read the way both draw it: the bar set aside, the moved pickers set aside wherever they sit, a box their move
-// emptied set aside too (as the page does), the held pulls' bar (§77) set aside.
-const PICKS_78 = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy', 'calf:pmo', 'calf:ap', 'calf:fy', 'chf:pmo', 'chf:ipt', 'chf:ap', 'chf:fy',
-  'ufrf:pmo', 'ufrf:fy', 'srrbf:pmo', 'srrbf:ap', 'srrbf:fy', 'naf:ap', 'naf:fy', 'naf:pmo', 'pmo:', 'ipt:'].map(k => { const [a, f] = k.split(':');
-  return 'select[data-act="' + a + '"]' + (f ? '[data-f="' + f + '"]' : ''); }).join(',');
+// emptied set aside too (as the page does), the held pulls' bar (§77) set aside. Which pickers move is the page's own list,
+// UI_PICK_SEL, read out of src/90-ui.js (review B3): a copy kept here could not notice a box the page moves and it leaves out.
+const PICKS_78 = (() => {
+  const src = readFileSync(new URL('../src/90-ui.js', import.meta.url), 'utf8');
+  const m = /^const UI_PICK_SEL = ([\s\S]*?\.join\(','\));$/m.exec(src);
+  const sel = m ? new Function('return (' + m[1] + ');')() : '';
+  if (typeof sel !== 'string' || !/^select\[data-act="/.test(sel)) throw new Error('harness: UI_PICK_SEL in src/90-ui.js is not a selector of the pickers §78 moves');
+  return sel;
+})();
 export function mainAsBefore(T, clone) {
   const m = clone || T.main().cloneNode(true);
   for (const x of m.querySelectorAll('#uiFilters, #uiHold, #uiHoldC')) x.remove();

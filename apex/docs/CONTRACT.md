@@ -782,6 +782,13 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
 - A picker's accessible name starts with the words beside it: *Expand to (O&M FY2025)* (WCAG 2.5.3, review SCR2-10).
 - A change that makes the sticky top taller (its message line, say) never leaves the control the keyboard is on under it:
   the control is scrolled back into view (WCAG 2.4.11, review SCR2-1).
+- A box typed in and left with Tab keeps the keyboard's place (WCAG 2.4.3, review B4). Its change comes as the box is
+  left, so the page is drawn again only once the keyboard has reached the next control (`ui_schedule`): Settings' boxes, the
+  Unfunded and Rack & Stack rank boxes (`ui_ufrRank(e, to, typed)`; a drag or ▲ ▼ Top still draws at once), the Spend Plan
+  PDFs' Program title, FM Lead and Description boxes, and SFWG mode's note. Drawn at once, inside the change, the keyboard
+  went to the page and the next Tab started at the top. A control the keyboard is on that is drawn again but cannot take it
+  (Rack & Stack's ▲ on a line a typed rank has just moved to the top) hands it to the next control after it that can, as
+  Tab would. `test/tab-place.test.mjs` (Chromium, the real keyboard) types into each and presses Tab.
 - **Printed** (Ctrl+P), every page carries `SP.CUI` at its top and bottom (the page's own margin boxes; the page's two CUI
   lines are printed too, for a browser without them), and a line on paper only says the execution year, Data through, the
   import dates and what is shown, which the top bar, not printed, says on screen (review SCR2-2).
@@ -2976,6 +2983,15 @@ numbers are not wrapping"* and *"Can I click and drag a requirement up or down i
   appropriation or year changes. The full list keeps §49: no up or down buttons there.
 - **Nothing wraps:** every cell is one line; a figure, a heading and the strip are never cut; a name or its second line too
   long for its column ends in an ellipsis and is whole on hover. On a phone the table scrolls in its own box.
+- **The name keeps its room** (review B2, 5 Dec 2026). Every column but the requirement's name has a fixed width, and the
+  table gave the name what was left: between 1024 and 1280 px (a 1366 px laptop at 125%, a 1920 px screen at 150%) that was
+  nothing, a line showed its rank, PMO and figures but not which requirement it was, and the page scrolled sideways. Now
+  `ui_layout` sets the table's least width to its fixed columns and **180 px** for the name (`UI_RS_NAME_MIN`), at every
+  width; a window too narrow for that scrolls the table inside its box (`.rstw.box`, as a wide tree does, review S6), never the
+  page: the box is no taller than the window under the sticky top, its head (strip and headings) is pinned at the box's top,
+  and as it scrolls sideways the strip and the columns that say which line it is (Rank, Requirement and PMO; `.fz`, filled)
+  stay on the left. The strip takes fewer tiles a row where a tile would cut its label or figure (a phone keeps its two a
+  row). On paper the table is as wide as before. `rack-stack-layout.test.mjs` holds it at 1280, 1200, 1100 and 1024 px.
 - **Saved:** only the ranking, as before. Whether Rack & Stack is on is not saved.
 - **The PDFs follow it; the spend plan does not move:** a move in Rack & Stack is the order of the unfunded list at the end of
   both PDFs (Discretionary: every line, ranked 1 to N, each service and total as Rack & Stack shows them; Discretionary and
@@ -3039,7 +3055,11 @@ at a time; not in a view-only copy; no minutes tab.
 - **Unfunded · Rack & Stack:** §68's Rack & Stack for the same appropriation and year, with §69's add, edit and delete, its own
   appropriation and year pickers and Back left out, and its names not leading out of the mode. Its moves are the ranking.
 - **The spend plan is not changed** by anything here. `sfwg.test.mjs` holds the figures by hand, the marks, the tab, Exit, save,
-  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366 and 390 px.
+  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366, 1280, 1200,
+  1100, 1024 and 390 px.
+- **The funded list keeps the name's room as §68 does** (review B2): 180 px at every width, the table scrolling inside its box
+  where the window is too narrow, with # and Requirement (and each PMO's line) kept on the left, so the Discussed tick at the
+  far right is always beside the name it is for, and an opened line's plan events and note kept in view.
 
 ## §71 A cleaner phone layout (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered")
 
@@ -3120,7 +3140,8 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
   What is not counted is added up by reason (`out`): dated before the start, no date, dated after the end, an earlier FY dated in
   the CR, Mandatory dated in the CR, already obligated in the CR.
 - **The page** (Browse › CR Cash Needs, under Unfunded: 'Continuing Resolution' wraps in the menu of a 1366 px window, review UX-1): the two dates (remembered in this browser as `sfcbsp.cr`, never
-  in the file; until set, today through the end of the fourth month after), tiles, a Summary tab and a tab per appropriation, a
+  in the file; until set, today through the end of the fourth month after; a remembered date that is not a real day from
+  1 Jan 1990 to 31 Dec 2100 is passed over, since every APEX file opened in the browser shares it), tiles, a Summary tab and a tab per appropriation, a
   note naming what is not counted. A requirement's name opens it in Requirements.
 - **The workbook, made for leadership** (`SP.crSpec`, `SP.crBytes`, `SP.crFileName`; Brad, 4 Dec 2026: "export into an Excel file
   format that is visually friendly and usable by leadership"). Every sheet prints landscape, one page wide, with no gridlines, a
@@ -3150,7 +3171,15 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
     words carry money (a bar or note that printed a figure would go stale once a cell is changed).
 - **Tests**: `test/cr.test.mjs` (the columns, including a one-month CR, a short last month, a leap February and the refusals; every
   figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back; every formula and what it
-  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows).
+  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows);
+  `test/cr-typing.test.mjs` (the dates typed with Chromium's own keyboard, below).
+- **A date typed is taken when its box is left or Enter is pressed** (review B1, 5 Dec 2026). Chromium fires a change each time
+  the parts typed make a whole date, so '01 15 2027' arrived as 4 Jan 2026 first, the page took it and drew itself again, and
+  the keyboard and the rest of the typing went nowhere; a year typed into CR ends was taken at 0002. Now a key that types in a
+  date box marks it (`__typed`), its change is only noted on the message line, and the box left (`focusout`) or Enter takes
+  it; a date picked from the calendar (a change with no key typed) is taken at once; one left half typed is put back to the
+  date in use, saying why. One rule with Data through (`ui_dateChanged`, `ui_dateLeft`, `ui_dateRefuse`); Data through is
+  taken as soon as it is a whole month, since the top bar is never drawn again.
 
 ## §76 Tools in the menu; SRRB Show: All lines / Unobligated only (Brad, 4 Dec 2026)
 
@@ -3220,15 +3249,40 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   tabs' PMO) is moved, unchanged, into `#uiPicks`, so its handler, `data-fkey` and value are the view's as before. A box
   left empty by the move goes. Other controls (Find's search box, Projected award, Order; SRRB's Show; My PMO's window) stay
   in the view. Each screen keeps its own picks.
-- **Chips** (`ui_fchips`): *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box that
-  narrows (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never
-  narrows). A narrowing box's label is outlined. A chip's **✕** (`data-act=fchip`) puts that control back through its own
-  change handler (`ui_fUndo`); **Clear all** sets the default view (every service and lane) and puts every narrowing box on
-  this screen back at *All*, and says so.
+- **Chips** (`ui_narrowings`, drawn by `ui_fchips`): one list of everything that narrows the screen, in the order the page
+  shows it: *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box in the bar that narrows
+  (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never narrows),
+  then each of the view's own controls marked `data-narrow` (review B3): a box with an *All* (Requirements' Projected award,
+  Unfunded's Funding status, SFWG mode's Show), a row of buttons whose first is *All* and is not the one pressed (Unfunded's
+  appropriation buttons and its Show, SRRB's Show), a Find box with words in it (*Find: “…”*, the first 40 characters, on
+  Requirements, Unfunded and SRRB; its chip follows the typing, and the box keeps the keyboard), and Publish's *Show only the
+  … with none typed* (*Descriptions: none typed only*). A narrowing box is outlined: in the bar its label, in the view the box
+  itself (`.fon`). Not narrowings, and given no chip: a choose-one control with no *All* (My PMO's PMO and *Coming up*, the
+  Overview's fiscal year, Rack & Stack's and SFWG mode's appropriation and year, the CR's tabs, SFWG's tabs), an order (Order,
+  Sort), *Expand to*, and Publish's fiscal-year ticks (what is published, not what is shown).
+- A chip's **✕** (`data-act=fchip`) puts that control back through its own handler (`ui_fUndo`: a box to its first choice,
+  *All*; a switch or lane on; a row of buttons to its first; a Find box emptied; a tick off). The page is drawn once, and the
+  keyboard goes to the chip that took its place, else to the one before it, else (no chip left) to Services ▾.
+- **Clear all** puts back everything on that list: the switches by the default view (every service and lane), every other
+  control through its own handler. The handlers' draws are held (`ui_held`) and the page is drawn once after the last (it was
+  drawn once per box, and the keyboard it had put on Services ▾ was lost to the second draw: reviews A5, B3). The message
+  says exactly what it put back (`ui_clearedWords`), e.g. *Clear all: Mandatory is counted again; PMO and Projected award are
+  back at All; the Find box is emptied.* The keyboard is left on Services ▾.
 - **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
 - **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
-  the row; an open list is fixed to the screen's width with 40 px rows.
+  the row; an open list is fixed to the screen's width with 40 px rows. **An open list is placed from its button**
+  (`ui_fddPlace`, after every draw and as the page scrolls; review B5): under it, or over it when there is more room above,
+  never under either CUI line; what does not fit scrolls inside the list, and a list drawn again (a switch ticked) keeps how
+  far it was scrolled (`ui.fddScroll`). On a computer the list hangs under its button and is kept off the bottom CUI line the
+  same way. It was left where the bar sits with the page at its top, with no height limit: at 360 × 640 its last service,
+  and at 360 × 568 USN as well, sat under the bottom CUI line, where a tap reached the line. `test/fmenu-phone.test.mjs`
+  (Chromium, touch, 360 × 640, 360 × 568, 320 × 568) taps every service at its centre.
 - **Tests**: `test/find.test.mjs` (§78 block: which boxes move on each view, the bar first in the view, a chip and its ✕, each
-  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all), `test/phone.test.mjs` (the bar's boxes and the
-  Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾ before pressing a switch, and the comparisons with
-  earlier builds read the page with the bar set aside (`mainAsBefore`, `switchesOf` in `test/harness.mjs`).
+  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all and its message), `test/clear-all.test.mjs`
+  (Chromium, the real keyboard: every view's own narrowing controls and their chips, Clear all on Requirements, Unfunded and
+  SFWG mode drawn once with its exact message and the keyboard on Services ▾, a chip's ✕ and where the keyboard goes, and a
+  sweep of every view that fails on any control that can narrow and is neither in the bar nor marked `data-narrow`),
+  `test/phone.test.mjs` (the bar's boxes and the Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾
+  before pressing a switch, and the comparisons with earlier builds read the page with the bar set aside (`mainAsBefore`,
+  `switchesOf` in `test/harness.mjs`; the pickers it sets aside are the page's own `UI_PICK_SEL`, read out of
+  `src/90-ui.js`, never a copy).

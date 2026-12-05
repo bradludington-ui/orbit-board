@@ -278,7 +278,8 @@ try {
     C.chk('§78 Clear all: every service and both lanes counted, the PMO back at All, no chips, Clear all gone, all seven listed',
       Object.values(V.svc || {}).every(x => x !== false) && Object.values(V.lane || {}).every(x => x !== false) && T.doc.querySelector('#uiPicks select[data-f=pmo]').selectedIndex === 0
       && chipTxt() === '' && T.doc.querySelector('.fclear').hidden && T.rows().length === 7, chipTxt());
-    C.chk('… and says so', /Every service and both lanes are counted again, and every box on this screen is back at All/.test(T.doc.getElementById('uiMsg').textContent), T.doc.getElementById('uiMsg').textContent);
+    C.chk('… and says exactly what it put back (review B3: it said every box was back at All, whatever it had left)',
+      T.doc.getElementById('uiMsg').textContent.trim() === 'Clear all: USAF ANG and Mandatory are counted again; PMO is back at All.', T.doc.getElementById('uiMsg').textContent);
     C.eq('a reader’s file: no script error', T.errors(), []);
     T.t.close();
   }
