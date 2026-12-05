@@ -1111,7 +1111,7 @@ SP.takePlan = function takePlan(text, name) {
   const fname = String(name || 'that file');
   const f = st_readFile(text);
   if (f.why) return { ok: false, message: 'Nothing was taken: “' + fname + '” ' + f.why + '.' };
-  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is a APEX file with no plan saved in it.' };
+  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is an APEX file with no plan saved in it.' };
   const why = st_check(f.state);
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state;
@@ -1187,7 +1187,7 @@ SP.takeSettings = function takeSettings(text, name) {
   const fname = String(name || 'that file');
   const f = st_readFile(text);
   if (f.why) return { ok: false, message: 'Nothing was taken: “' + fname + '” ' + f.why + '.' };
-  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is a APEX file with no plan saved in it.' };
+  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is an APEX file with no plan saved in it.' };
   const why = st_check(f.state);
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state, st = SP.state;
@@ -1794,9 +1794,9 @@ const ST_TYPES = name => [{ description: 'APEX — pick this file: ' + name, acc
 // the file's text -> {state} (null when it holds none) or {why}: why it must not be written over. raw is the saved-data
 // text as written, when there is a place for it: what tells the very data this page could not read from any other.
 function st_readFile(txt) {
-  if (typeof txt !== 'string' || !/<meta\s+name=["']?sfcb-spend-plan["'\s>]/i.test(txt)) return { why: 'is not a APEX file' };
+  if (typeof txt !== 'string' || !/<meta\s+name=["']?sfcb-spend-plan["'\s>]/i.test(txt)) return { why: 'is not an APEX file' };
   const m = /<script\b[^>]*\bid=["']?spState["']?[^>]*>([\s\S]*?)<\/script\s*>/i.exec(txt);
-  if (!m) return { why: 'is a APEX page with no place for its data' };
+  if (!m) return { why: 'is an APEX page with no place for its data' };
   const raw = m[1].trim();
   let st;
   try { st = JSON.parse(raw || 'null'); } catch (e) { return { why: 'holds saved data that cannot be read', raw, unreadable: true }; }

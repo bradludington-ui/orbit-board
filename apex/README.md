@@ -698,7 +698,7 @@ way is wider for its height than the slide region; size it by its width.
   open. Read the new question: it is about their latest save.
 - **"You picked …, not …, the file this page was opened from."**: you picked another file. **Cancel**, then Save again and
   pick this page's own file. **OK** writes there instead, and this page goes on saving there until it is closed.
-- **"Not saved: … is not a APEX file"** (or *holds data saved by another tool*, or *could not be read*): you
+- **"Not saved: … is not an APEX file"** (or *holds data saved by another tool*, or *could not be read*): you
   picked the wrong file. Nothing was written. Save again and pick this page's own file.
 - **"Not saved: no file was picked."** The file window was closed. Save again.
 - **A file whose saved data cannot be read opens empty** and says why. Saving over it asks first, and OK replaces the data it

@@ -78,7 +78,7 @@ try {
   C.chk('an empty page takes it without a question', r.ok === true && n === 0, r.message);
   C.eq('with no pull of its own, Data through is the file’s', J([J(e.SP.state.settings) === OLD_SET, J(e.SP.state.publish) === OLD_PUB, J(e.SP.state.ufr) === OLD_UFR, J(e.SP.state.pulls)]), J([true, true, true, J({ current: {}, previous: {} })]));
   // refusals
-  for (const [what, text, re] of [['a file that is not APEX', '<html><body>hello</body></html>', /is not a APEX file/], ['an APEX file with no plan saved', pageHtml({ modules: MODS }), /no plan saved in it/],
+  for (const [what, text, re] of [['a file that is not APEX', '<html><body>hello</body></html>', /is not an APEX file/], ['an APEX file with no plan saved', pageHtml({ modules: MODS }), /no plan saved in it/],
     ['a plan that cannot be read', file.replace('"tool":"sfcb-spend-plan"', '"tool":"other"'), /another tool/]]) {
     const before = J(e.SP.state), x = e.SP.takeSettings(text, 'x.html');
     C.chk('refused: ' + what, x.ok === false && re.test(x.message) && J(e.SP.state) === before, x.message);
