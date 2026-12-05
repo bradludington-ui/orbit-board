@@ -3320,3 +3320,72 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   before pressing a switch, and the comparisons with earlier builds read the page with the bar set aside (`mainAsBefore`,
   `switchesOf` in `test/harness.mjs`; the pickers it sets aside are the page's own `UI_PICK_SEL`, read out of
   `src/90-ui.js`, never a copy).
+
+## §79 The readiness review's fixes (Brad, 5 Dec 2026: "1. concur 2. Concur 3. Concur. Fix it all")
+
+A readiness review of the keeper's file and the published copy (4–5 Dec 2026: three reviewers in Chromium on made-up data,
+every finding reproduced by a script, performance measured to 50,000 rows) found no blocker, two high findings, six medium
+and a list of low ones. Brad answered its three questions and asked for all of it to be fixed. Each finding is fixed at its
+cause, with a check that fails on the code before (the proofs, run against 503647b, are kept outside the repository). The
+rule for each is written in the section it belongs to; this section is the index.
+
+- **Brad's three answers.**
+  1. A view-only copy carries only what its screens show (§35): no deleted Unfunded lines, no tracker originals and no change
+     log, no people's names, and no Settings or Import Report sheet in its workbook. Its Raw Data sheets stay, with only the
+     columns some screen or export of the copy reads.
+  2. Rows of a pull that are the same in every column are kept and counted, and said (§3).
+  3. A two-digit year is 20YY (§3).
+- **The screens** (review B1–B10, A5):
+  - B1: a date typed into a CR box is taken when the box is left or on Enter; a calendar pick at once; a remembered date that
+    is not a real day is passed over (§75; `test/cr-typing.test.mjs`, Chromium's own keyboard).
+  - B2: SFWG and Rack & Stack keep at least 180 px for the requirement's name at every width; a table too wide scrolls in
+    its own box with its head and the columns that name the line pinned (§68, §70; `rack-stack-layout`, `sfwg-layout`, now
+    at 1024, 1100, 1200 and 1280 px too).
+  - B3, A5: every control that narrows a screen has a chip; Clear all puts every one back, draws the page once, says exactly
+    what it put back, and leaves the keyboard on Services ▾ (§78; `test/clear-all.test.mjs`, which sweeps every view for a
+    narrowing control with no chip).
+  - B4: a box typed in and left with Tab keeps the keyboard's place (§9; `test/tab-place.test.mjs`).
+  - B5: the bar's open list is placed from its button, between the two CUI lines, and scrolls inside itself (§78;
+    `test/fmenu-phone.test.mjs`, at 360×640, 360×568 and 320×568).
+  - B6: a pick a switch leaves with nothing shown is kept and said, on Requirements, the Award calendar, Charts, SRRB and My
+    PMO (§21, §78; `test/keep-pick.test.mjs`).
+  - B7: an open list closes when the keyboard leaves it (§78; `test/fdd-leave.test.mjs`).
+  - B8: every file box is emptied once its files are taken, so the same file can be chosen twice (§34;
+    `test/last-file.test.mjs`).
+  - B10: Settings › Remove asks first, naming the year, the file and what goes (§39; `test/ufr-remove.test.mjs`).
+  - The save state reads *Cannot tell if saved* when the store cannot say, never *Saved* (§9; `test/save-text.test.mjs`).
+  - The late-award bar classes `.chlbar.a0`–`.a4` are live, not dead CSS: they are written out whole (`UI_CH_AGE`), so the
+    dead-code tool sees them (`test/chart-age.test.mjs`).
+- **The published copy** (review A1–A4, A6, A7, B9, C12), held by `test/view-only-carry.test.mjs`, which walks more than
+  200 states of a page holding the keeper's whole plan and of the copy, and compares every export and picture:
+  - A1: the Unfunded lists as the keeper's screens show them, with no `ufrEdits` (§35, §69).
+  - A2: only the columns the copy's screens and exports read, in one list beside `SP.deriveRow` (`SP.COPY_COLS`,
+    `SP.COPY_PREV_COLS`, `SP.copyBaeCols`; §35, §77).
+  - A3: no Settings or Import Report sheet in the copy's workbook (§35).
+  - A4: the copy's words name nothing it lacks (§35).
+  - A6: taking a copy back says it was one and what it lacks (§35).
+  - A7, B9: the Hold message names the pull's time in this computer's time; the copy's refusal says what is true (§77).
+  - C12, measured on made-up plans with every column filled: the copy went from 4.04 to 2.74 MB at 4,000 rows and from 40.5
+    to 24.1 MB at 50,000 (§35).
+  - The version: `SP.VERSION`, one stamp, shown in Help and written into the head of every file the page writes (§11; README
+    "Which version this is").
+- **Import** (review C1–C11), held by `test/import-review3.test.mjs` (one block a finding), the fixture and the oracle:
+  - C1: repeated rows are kept, counted, warned about and listed (§3).
+  - C2: M/D/YY, D-Mon-YY, "Mon D, YYYY", YYYY/M/D and M-D-YYYY are read; a form of two meanings is never guessed; a Date that
+    cannot be read makes the import a warning that names the money it puts in No date (§3).
+  - C3: rows hidden or filtered out in Excel are imported and said (§3).
+  - C4: merged cells are filled down from their first cell, and said (§3).
+  - C5: a workbook's parts are found through its relationships, in any letter case (§3).
+  - C6: a refusal names what is wrong with the sheet that came closest (§3).
+  - C7: a CSV whose UTF-8 sequences and stray bytes tie is read as UTF-8 (§3).
+  - C8: Excel's accounting dash is $0 (§2).
+  - C9: a BAE report's amount is read to the cent as a pull's (§14.1).
+  - C10: the spend plan PDFs write what their font lacks in a form that reads the same, and say what they could not print
+    (§33).
+  - C11: a saved plan whose rows hold an FY or Amount that cannot be read says so when opened or taken, and older plans open
+    as they did (§11).
+- **Where two fixes met.** A plan taken out of a view-only copy is not searched for repeated rows: its rows keep only the
+  copy's columns, so "the same in every column" cannot be known of them (`import-review3` C1copy).
+- **Not built, on purpose.** The reviewer's optional questions on import (a pull that grows a lot, much money in No date):
+  Brad chose to warn and keep. A copy's rows still hold the blank places of the columns left out (about a quarter of its
+  size); writing them sparsely would change the saved row's shape.
