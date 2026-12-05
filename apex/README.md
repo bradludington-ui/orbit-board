@@ -460,7 +460,7 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
     CCaR. A CCaR with rows under more than one PMO is said to have moved when a row added or taken away changes which
     PMO carries most of them.
 - **Settings.** See below.
-- **Help.** A short guide inside the page.
+- **Help.** A guide inside the page. It opens with a list of its sections: press one to go to it.
 
 ### The columns
 

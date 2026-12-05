@@ -3348,18 +3348,26 @@ function ui_vSettings(M) {
 // section this list does not name is kept, last, in its own place: nothing written later is lost from the copy.
 const UI_HELP_READER_FIRST = ['The figures', 'Finding a requirement', 'My PMO and the Award calendar', 'The unfunded list', 'The Overview', 'Which rows count'];
 const UI_HELP_KEEPER_ONLY = ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
+// HELP'S LIST OF SECTIONS (Brad, 5 Dec 2026: "Add the section list to my Help"). The keeper's Help opens with the same list
+// a copy's has, drawn by the one function below: there it names every section, in the guide's own order, so the guide (some
+// 3,600 words) is no longer read only by scrolling; in a copy it names the reader's sections, in the reader's order.
 function ui_vHelp() {
-  const html = ui_vHelpAll();
-  return ui_vo() ? ui_helpReader(html) : html;
+  return ui_helpSections(ui_vHelpAll(), ui_vo() ? ui_helpReader : null);
 }
-function ui_helpReader(html) {
-  const H3 = '<h3 class="sub">', at = html.indexOf(H3), end = html.lastIndexOf('</div>');
-  if (at < 0 || end < at) return html;
-  const secs = html.slice(at, end).split(H3).slice(1).map(p => ({ t: p.slice(0, p.indexOf('</h3>')), rest: p.slice(p.indexOf('</h3>')) }));
+// a copy's sections: what only the keeper can use left out, what a reader came for first, the rest in the guide's order
+function ui_helpReader(secs) {
   const plain = t => t.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
   const keep = secs.filter(x => !UI_HELP_KEEPER_ONLY.includes(plain(x.t)));
   const rank = x => { const i = UI_HELP_READER_FIRST.indexOf(plain(x.t)); return i < 0 ? UI_HELP_READER_FIRST.length : i; };
-  const order = keep.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  return keep.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+}
+// the guide cut at its headings, given (pick, for a copy) the sections it shows, the list of them first, each a link that
+// gives its heading the keyboard (helpgo); a guide with no heading is drawn as it is
+function ui_helpSections(html, pick) {
+  const H3 = '<h3 class="sub">', at = html.indexOf(H3), end = html.lastIndexOf('</div>');
+  if (at < 0 || end < at) return html;
+  const secs = html.slice(at, end).split(H3).slice(1).map(p => ({ t: p.slice(0, p.indexOf('</h3>')), rest: p.slice(p.indexOf('</h3>')) }));
+  const order = pick ? pick(secs) : secs;
   const id = i => 'uiHelpS' + i;
   const toc = '<nav class="helptoc" id="uiHelpToc" aria-label="Sections of this Help"><p class="note"><strong>In this Help:</strong></p><ol>'
     + order.map((x, i) => '<li><a href="#' + id(i) + '" data-act="helpgo" data-s="' + i + '" data-fkey="helpgo:' + i + '">' + x.t + '</a></li>').join('') + '</ol></nav>';
@@ -3369,7 +3377,7 @@ function ui_vHelpAll() {
   const li = a => '<ul>' + a.filter(x => x !== '').map(x => '<li>' + x + '</li>').join('') + '</ul>';
   // the version of APEX this page is (SP.VERSION, review: "neither your file nor a copy says which build made it"): the
   // line under Help's title, in the keeper's page and in a view-only copy, so a question about the tool can name it. It
-  // sits above the guide (.help), which in a copy opens with the copy's note and then its list of sections (review I08)
+  // sits above the guide (.help), which opens with its list of sections (in a copy, after the copy's note: review I08)
   return '<h2 class="title">Help</h2>'
     + (typeof SP.VERSION === 'string' && SP.VERSION ? '<p class="note" id="uiHelpVer">This is APEX version <strong>' + ui_e(SP.VERSION) + '</strong>.</p>' : '')
     + '<div class="help">'
@@ -4506,7 +4514,8 @@ function ui_onClick(ev) {
       ui_renderBars();
       break;
     case 'helpgo': {
-      // a section of the view-only copy's Help (review I08): its heading takes the keyboard, under the sticky top
+      // a section of Help, from its list (review I08; the keeper's Help too since 5 Dec 2026): its heading takes the keyboard,
+      // under the sticky top
       ev.preventDefault();
       const h = document.getElementById('uiHelpS' + Number(t.getAttribute('data-s')));
       if (h) { try { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); } catch (e) { /* nothing to move to */ } }

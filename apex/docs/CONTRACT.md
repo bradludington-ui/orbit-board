@@ -807,7 +807,8 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
 - A change says what changed: a goal names its curve, its column, the new goal and the old (`OSD goal for O&M, first year,
   Mar, set to 55% (was 50%).`), as an Authorized names its block. A download (the workbook, a picture, the pictures' zip)
   says it was downloaded and ends with `SP.DOWNLOAD_WHERE`.
-- **Help** is a short in-page guide: the rules of §4–§5 in plain words, and the differences from v12 (§6).
+- **Help** is a short in-page guide: the rules of §4–§5 in plain words, and the differences from v12 (§6). It opens with a
+  list of its sections, each a link (§80).
 
 ## 10. Slide pictures (`70-pictures.js`)
 
@@ -3389,3 +3390,15 @@ rule for each is written in the section it belongs to; this section is the index
 - **Not built, on purpose.** The reviewer's optional questions on import (a pull that grows a lot, much money in No date):
   Brad chose to warn and keep. A copy's rows still hold the blank places of the columns left out (about a quarter of its
   size); writing them sparsely would change the saved row's shape.
+
+## §80 Help's list of sections (Brad, 5 Dec 2026: "Add the section list to my Help")
+
+- **The keeper's Help opens with a list of its sections**, under the version line (§11): every section, in the guide's own
+  order, each a link that gives its heading the keyboard and brings it into view under the top bar. Until now only a
+  view-only copy's Help had one (review I08); the keeper's guide, some 3,600 words in 17 sections, was read by scrolling.
+- **One list, drawn once.** `ui_helpSections` cuts the guide at its headings and draws the list, for the keeper's Help and a
+  copy's alike; in a copy, `ui_helpReader` picks the reader's sections and their order (review I08, unchanged). A section
+  added to the guide is in the list the moment it is written.
+- Version `2026-12-05.2`. `test/review-b.test.mjs` (I08): the list names every heading in order and each link reaches its
+  heading; the last one pressed gives it the keyboard; and the keeper's Help still holds every section of the guide, in its
+  order. The first two fail on e12c649; the last fails when the cut drops a section.

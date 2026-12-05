@@ -13,6 +13,7 @@
 //   I26  under Awards by month, the same figures as a table; a late part is hatched
 //   I62  a published PDF says its language and asks a viewer to show its title (and claims no tags)
 //   I08  a view-only copy's Help: the reader's sections first, the keeper's left out, a list of sections, every rule kept
+//        (and the keeper's Help opens with its own list of every section: Brad, 5 Dec 2026)
 // Invented data throughout. REVIEW_B_HTML=<a built apex.html> runs the same checks on that page instead of the sources
 // (how each check was shown to fail with its fix undone).
 //
@@ -101,7 +102,20 @@ try {
     const kHeads = [...kh.querySelectorAll('h3.sub')].map(h => h.textContent);
     V.click(V.doc.getElementById('uiHelp')); await settle();
     const vh = V.main(), vHeads = [...vh.querySelectorAll('h3.sub')].map(h => h.textContent);
-    C.chk('I08: the keeper’s Help is the whole guide, with no list of sections', kHeads.includes('Importing') && kHeads.includes('Manage data') && !kh.querySelector('#uiHelpToc'), J(kHeads));
+    // the guide's own headings, read from the text the page draws Help from (ui_vHelpAll) before it is cut into sections: the
+    // keeper's Help is now drawn through that cut, which must lose no section and move none
+    const guide = typeof K.W.ui_vHelpAll === 'function' ? [...K.W.ui_vHelpAll().matchAll(/<h3 class="sub">([\s\S]*?)<\/h3>/g)].map(m => { const d = K.doc.createElement('div'); d.innerHTML = m[1]; return d.textContent; }) : [];
+    C.chk('I08: the keeper’s Help is the whole guide', kHeads.includes('Importing') && kHeads.includes('Manage data') && kHeads.includes('The figures') && guide.length > 12, J([kHeads.length, guide.length]));
+    C.eq('… every section the guide holds, once, in its own order', kHeads, guide);
+    // the keeper's Help opens with the same list of sections (Brad, 5 Dec 2026: "Add the section list to my Help"): every
+    // section, in the guide's own order, under the version line; it had none, and its 3,600 words were read by scrolling
+    const ktoc = [...kh.querySelectorAll('#uiHelpToc a')];
+    C.eq('the keeper’s Help opens with its list of sections, naming every section in the guide’s order, each link reaching its heading',
+      [kh.querySelector('.help') && kh.querySelector('.help').firstElementChild && kh.querySelector('.help').firstElementChild.id, ktoc.map(a => a.textContent),
+        ktoc.length > 0 && ktoc.every(a => { const h = K.doc.getElementById(a.getAttribute('href').slice(1)); return !!h && h.textContent === a.textContent; })],
+      ['uiHelpToc', kHeads, true]);
+    if (ktoc.length) { K.click(ktoc[ktoc.length - 1]); await settle(); }
+    C.eq('… a link pressed gives its section’s heading the keyboard (the last, so a list cut short cannot pass)', K.doc.activeElement && K.doc.activeElement.textContent, kHeads[kHeads.length - 1]);
     C.eq('I08: the copy’s Help opens with its note, then the list of sections', [vh.querySelector('.help').firstElementChild.id, vh.querySelector('.help').children[1].id], ['uiVoHelp', 'uiHelpToc']);
     C.eq('I08: the reader’s sections come first: the figures, finding a requirement, My PMO, the unfunded list', vHeads.slice(0, 4), ['The figures', 'Finding a requirement', 'My PMO and the Award calendar', 'The unfunded list']);
     C.eq('I08: what only the keeper can use is not drawn', ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'].filter(h => vHeads.includes(h)), []);

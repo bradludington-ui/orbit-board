@@ -7988,7 +7988,7 @@ SP.allPicturesZip = async function allPicturesZip(model) {
 
 const ST_TOOL = 'sfcb-spend-plan';
 const ST_V = 1;
-SP.VERSION = '2026-12-05';
+SP.VERSION = '2026-12-05.2';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -12488,17 +12488,19 @@ function ui_vSettings(M) {
 const UI_HELP_READER_FIRST = ['The figures', 'Finding a requirement', 'My PMO and the Award calendar', 'The unfunded list', 'The Overview', 'Which rows count'];
 const UI_HELP_KEEPER_ONLY = ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
 function ui_vHelp() {
-  const html = ui_vHelpAll();
-  return ui_vo() ? ui_helpReader(html) : html;
+  return ui_helpSections(ui_vHelpAll(), ui_vo() ? ui_helpReader : null);
 }
-function ui_helpReader(html) {
-  const H3 = '<h3 class="sub">', at = html.indexOf(H3), end = html.lastIndexOf('</div>');
-  if (at < 0 || end < at) return html;
-  const secs = html.slice(at, end).split(H3).slice(1).map(p => ({ t: p.slice(0, p.indexOf('</h3>')), rest: p.slice(p.indexOf('</h3>')) }));
+function ui_helpReader(secs) {
   const plain = t => t.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
   const keep = secs.filter(x => !UI_HELP_KEEPER_ONLY.includes(plain(x.t)));
   const rank = x => { const i = UI_HELP_READER_FIRST.indexOf(plain(x.t)); return i < 0 ? UI_HELP_READER_FIRST.length : i; };
-  const order = keep.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  return keep.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+}
+function ui_helpSections(html, pick) {
+  const H3 = '<h3 class="sub">', at = html.indexOf(H3), end = html.lastIndexOf('</div>');
+  if (at < 0 || end < at) return html;
+  const secs = html.slice(at, end).split(H3).slice(1).map(p => ({ t: p.slice(0, p.indexOf('</h3>')), rest: p.slice(p.indexOf('</h3>')) }));
+  const order = pick ? pick(secs) : secs;
   const id = i => 'uiHelpS' + i;
   const toc = '<nav class="helptoc" id="uiHelpToc" aria-label="Sections of this Help"><p class="note"><strong>In this Help:</strong></p><ol>'
     + order.map((x, i) => '<li><a href="#' + id(i) + '" data-act="helpgo" data-s="' + i + '" data-fkey="helpgo:' + i + '">' + x.t + '</a></li>').join('') + '</ol></nav>';
