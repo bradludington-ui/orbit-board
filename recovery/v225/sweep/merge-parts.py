@@ -11,7 +11,7 @@ import json, os, subprocess, sys, time
 OUT = '/home/user/sweep-out'
 REPO = '/home/user/orbit-board'
 RES = OUT + '/run/results.jsonl'
-PARTS = [('B', 'ids-b-own.txt'), ('C', 'ids-c-own.txt'), ('D', 'ids-d.txt')]
+PARTS = [('B', 'ids-b-own.txt'), ('C', 'ids-c-own.txt'), ('D', 'ids-d-own.txt')]
 
 def ids(name):
     return [l.strip() for l in open(os.path.join(OUT, name)) if l.strip()]

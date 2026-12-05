@@ -421,6 +421,9 @@ v215-w1-in-takes-package-ref
 v215-w1-in-takes-no-position
 v215-w1-in-bar-mixed
 v215-w1-in-never-whole
+v224-163-walk-save-ignored
+v224-163-az-shared
+v224-163-az-always-cached
 v223-rvc-paste-rounding-silent
 v223-rvd-cutline-no-why
 v223-rvd-mandlive-ignores-view
