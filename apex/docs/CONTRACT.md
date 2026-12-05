@@ -732,6 +732,13 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
 - A picker's accessible name starts with the words beside it: *Expand to (O&M FY2025)* (WCAG 2.5.3, review SCR2-10).
 - A change that makes the sticky top taller (its message line, say) never leaves the control the keyboard is on under it:
   the control is scrolled back into view (WCAG 2.4.11, review SCR2-1).
+- A box typed in and left with Tab keeps the keyboard's place (WCAG 2.4.3, review B4). Its change comes as the box is
+  left, so the page is drawn again only once the keyboard has reached the next control (`ui_schedule`): Settings' boxes, the
+  Unfunded and Rack & Stack rank boxes (`ui_ufrRank(e, to, typed)`; a drag or ▲ ▼ Top still draws at once), the Spend Plan
+  PDFs' Program title, FM Lead and Description boxes, and SFWG mode's note. Drawn at once, inside the change, the keyboard
+  went to the page and the next Tab started at the top. A control the keyboard is on that is drawn again but cannot take it
+  (Rack & Stack's ▲ on a line a typed rank has just moved to the top) hands it to the next control after it that can, as
+  Tab would. `test/tab-place.test.mjs` (Chromium, the real keyboard) types into each and presses Tab.
 - **Printed** (Ctrl+P), every page carries `SP.CUI` at its top and bottom (the page's own margin boxes; the page's two CUI
   lines are printed too, for a browser without them), and a line on paper only says the execution year, Data through, the
   import dates and what is shown, which the top bar, not printed, says on screen (review SCR2-2).

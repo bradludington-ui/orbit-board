@@ -1887,16 +1887,18 @@ function ui_vUfr(M) {
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml(M) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
 }
 // the Find box narrows as it is typed in: only what is below the bar is drawn again, so the box keeps the keyboard
-// §43 one line moved to a rank: the group's whole order is kept as the keeper's from then on
-function ui_ufrRank(e, to) {
-  const st = ui_state() || {}, n = Math.round(Number(to));
-  if (!isFinite(n) || String(to).trim() === '') { ui_say('A rank is a whole number from 1 to ' + e.n + '; “' + e.title + '” stays at ' + (e.rank || 'its place') + '.', 'warn'); ui_render(); return; }
+// §43 one line moved to a rank: the group's whole order is kept as the keeper's from then on. typed: from the rank box, whose
+// change comes as the box is left with Tab, so the redraw waits until the keyboard has reached the next control (ui_schedule;
+// drawn at once it handed the keyboard to the page, review B4); a drag or ▲ ▼ Top draws at once.
+function ui_ufrRank(e, to, typed) {
+  const st = ui_state() || {}, n = Math.round(Number(to)), draw = typed ? ui_schedule : ui_render;
+  if (!isFinite(n) || String(to).trim() === '') { ui_say('A rank is a whole number from 1 to ' + e.n + '; “' + e.title + '” stays at ' + (e.rank || 'its place') + '.', 'warn'); draw(); return; }
   const list = SP.ufrMove(ui_pubState().lists, st.ufrRank, e.gk, e.rk, n);
-  if (!list) { ui_render(); return; }
+  if (!list) { draw(); return; }
   const at = list.findIndex(x => x.k === e.rk) + 1;
   if (e.pos && ui_rsLive() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };   // §68 the line just moved, lit until another is
   if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking.', 'ok');
-  ui_render();
+  draw();
 }
 function ui_ufrRedraw() {
   if (ui.hold) { ui.held = true; return; }
@@ -4049,8 +4051,14 @@ function ui_render() {
   const to = ui.focusTo;
   ui.focusTo = null;
   const byKey = k => [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k && !x.disabled && !x.hidden);
+  // the control is drawn again but cannot take the keyboard now (Rack & Stack's ▲ on a line a typed rank has just moved to
+  // the top, review B4): the keyboard goes on to the next control after it that can, as Tab would have
+  const after = k => {
+    const all = [...ui.els.app.querySelectorAll('button, input, select, textarea, a[href]')], i = all.findIndex(x => x.getAttribute('data-fkey') === k);
+    return i < 0 ? null : all.slice(i + 1).find(x => !x.disabled && !x.hidden && x.tabIndex >= 0 && x.getClientRects().length > 0) || null;
+  };
   if (fk) {
-    const el = byKey(fk) || (Array.isArray(to) ? to.map(byKey).find(Boolean) : to ? byKey(to) : null);
+    const el = byKey(fk) || (Array.isArray(to) ? to.map(byKey).find(Boolean) : to ? byKey(to) : null) || after(fk);
     if (el) ui_refocus(el);
     else if (inMain) ui.els.main.focus({ preventScroll: true });
   }
@@ -4653,15 +4661,17 @@ function ui_onChange(ev) {
     }
     case 'pubmiss': ui.pub.miss = !!t.checked; ui_render(); return;
     case 'pubnoemb': if (ui_need('setPublish', 'Emblem')) { SP.setPublish({ noEmblem: !!t.checked }); ui_render(); } return;
-    case 'pubdesc': if (ui_need('setPublish', 'Descriptions')) { SP.setPublish({ desc: { [t.getAttribute('data-k')]: t.value } }); ui_render(); } return;
-    case 'pubfm': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ fm: { [t.getAttribute('data-ap')]: t.value } }); ui_render(); } return;
-    case 'pubhead': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ [t.getAttribute('data-f')]: t.value }); ui_render(); } return;
+    // a text box's change comes as it is left with Tab: the redraw waits until the keyboard has reached the next control
+    // (ui_schedule), as Settings' boxes do; drawn at once it handed the keyboard to the page (review B4)
+    case 'pubdesc': if (ui_need('setPublish', 'Descriptions')) { SP.setPublish({ desc: { [t.getAttribute('data-k')]: t.value } }); ui_schedule(); } return;
+    case 'pubfm': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ fm: { [t.getAttribute('data-ap')]: t.value } }); ui_schedule(); } return;
+    case 'pubhead': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ [t.getAttribute('data-f')]: t.value }); ui_schedule(); } return;
     case 'calf': case 'chf': {
       const f = t.getAttribute('data-f');
       if (f === 'pmo' || f === 'ap' || f === 'fy' || (f === 'ipt' && act === 'chf')) { ui[act === 'chf' ? 'ch' : 'cal'][f] = t.value === UI_FIND_ALL ? null : t.value.slice(1); ui_render(); }
       return;
     }
-    case 'ufrrank': { const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))]; if (e) ui_ufrRank(e, t.value); return; }
+    case 'ufrrank': { const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))]; if (e) ui_ufrRank(e, t.value, true); return; }
     case 'ufrmx': case 'ufrms': {
       const e = ui.reg.ufrMand && ui.reg.ufrMand[Number(t.getAttribute('data-i'))], f = act === 'ufrmx' ? 'exec' : 'sfcb';
       if (e && ui_fn('setUfrMandStatus') && SP.setUfrMandStatus(e.key, f, t.value)) ui_say((f === 'exec' ? 'Exec ready?' : 'SFCB Action') + ' for “' + e.title + '” is ' + (String(t.value).trim() ? '“' + String(t.value).trim() + '”' : 'blank') + '. Save to keep it in this page’s file.', 'ok');
@@ -4708,7 +4718,7 @@ function ui_onChange(ev) {
       const r = SP.sfwgSetNote(e.key, t.value);
       if (!r.ok) ui_say('The note on “' + e.title + '” was not kept: ' + r.why + '.', 'err');
       else if (r.changed) ui_say((String(t.value).trim() ? 'Note on “' + e.title + '” kept.' : 'Note on “' + e.title + '” taken off.') + ' Save to keep it in this page’s file.', 'ok');
-      ui_render(); return;
+      ui_schedule(); return;   // a text box left with Tab: the redraw waits for the keyboard (review B4)
     }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'ufrf': {
