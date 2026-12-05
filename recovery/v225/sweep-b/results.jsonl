@@ -413,3 +413,17 @@
 {"id":"v214-rv2-d-rcn-left-words","status":"caught","by":"board","ms":2549439,"tried":3}
 {"id":"v215-w1-retag-moves-all-on","status":"caught","by":"board","ms":1679453,"tried":3}
 {"id":"v215-w1-retag-own-only","status":"caught","by":"board","ms":2103503,"tried":3}
+{"id":"v215-w1-in-keeps-package-tag","status":"caught","by":"import[199,200,201,202,203,204]","ms":462420,"tried":10}
+{"id":"v215-w1-in-takes-every-position","status":"caught","by":"import[199,200,201,202,203,204]","ms":95621,"tried":2}
+{"id":"v215-w1-retag-left-unnamed","status":"caught","by":"board","ms":2124192,"tried":1}
+{"id":"v215-w1-in-left-counts-same","status":"caught","by":"import[199,200,201,202,203,204]","ms":353860,"tried":7}
+{"id":"v215-w1-retag-label-count","status":"caught","by":"board","ms":2176460,"tried":3}
+{"id":"v215-w1-in-always-whole","status":"caught","by":"import[199,200,201,202,203,204]","ms":446105,"tried":8}
+{"id":"v215-w1-in-no-bar","status":"caught","by":"import[199,200,201,202,203,204]","ms":727023,"tried":15}
+{"id":"v215-w1-in-pkg-preview-unsaid","status":"caught","by":"import[199,200,201,202,203,204]","ms":71270,"tried":1}
+{"id":"v215-w1-in-cons-result-unsaid","status":"caught","by":"import[199,200,201,202,203,204]","ms":69141,"tried":1}
+{"id":"v215-w1-in-batch-result-unsaid","status":"caught","by":"import[199,200,201,202,203,204]","ms":66810,"tried":1}
+{"id":"v215-w1-in-made-unsaid","status":"caught","by":"import[199,200,201,202,203,204]","ms":438690,"tried":9}
+{"id":"v215-w1-lock-refusal-gone","status":"caught","by":"board","ms":2671449,"tried":4}
+{"id":"v215-w1-in-cons-skipped","status":"caught","by":"import[199,200,201,202,203,204]","ms":1661241,"tried":4}
+{"id":"v215-w1-fit-no-short","status":"caught","by":"board","ms":1972054,"tried":1}
