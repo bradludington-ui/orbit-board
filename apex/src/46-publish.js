@@ -1186,12 +1186,14 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
     out[fk] = Object.assign({}, f, { lines });
     for (const l of lines) { const gk = l.ap + '|' + l.fy; if (!byGroup.has(gk)) byGroup.set(gk, []); byGroup.get(gk).push(l); }
   }
-  // each tracker line's rank key, worked out as SP.ufrRanked does on the tracker as imported
+  // each tracker line's rank key, worked out as SP.ufrRanked does on the tracker as imported. §35 a line a view-only copy wrote
+  // keeps the key it was written with: the copy's lists are as the keeper's page showed them (edits in, deleted lines out),
+  // and the copy's ranking is kept by those keys, which name no tracker title the copy does not show
   for (const [, all] of byGroup) {
     const seen = new Map();
     for (const l of all.slice().sort((a, b) => num(a.rank) - num(b.rank) || a.row - b.row)) {
       const base = SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title), n = (seen.get(base) || 0) + 1;
-      seen.set(base, n); l.rkKeep = n === 1 ? base : base + '\u0001' + n;
+      seen.set(base, n); l.rkKeep = typeof l.rkKeep === 'string' && l.rkKeep !== '' ? l.rkKeep : n === 1 ? base : base + '\u0001' + n;
     }
   }
   for (const fk of Object.keys(out)) {

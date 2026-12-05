@@ -7,12 +7,15 @@
 //   - A width is measured from the font's own table (PDF_W below), never guessed: a right-aligned dollar figure that is
 //     two points off sits over the rule beside it. The table is Helvetica's advance widths in thousandths of the type
 //     size, for the WinAnsi codes 32 to 255 (measured from Liberation Sans, which is metric-compatible by design).
-//   - A character the font's encoding cannot hold is written as '?', never dropped: a title that lost a character in
-//     silence would read as a different title.
+//   - A character the font's encoding cannot hold is written in a readable form it can (PDF_SUB: >= for ≥, -> for →), and
+//     what has none is written as '?', never dropped: a title that lost a character in silence would read as a different
+//     title. The '?' are counted, and the message that hands the PDFs over says so (SP.pdfUnprintedSay).
 //
 //   SP.pdfTextWidth(text, size, bold) -> points
 //   SP.pdfWrap(text, size, bold, maxWidth, maxLines) -> [lines]   (the last line ends '...' when the text did not fit)
-//   SP.pdfBytes({title, pages: [{w, h, ops}], images: {name: Uint8Array of a JPEG}}) -> Uint8Array
+//   SP.pdfBytes({title, pages: [{w, h, ops}], images: {name: Uint8Array of a JPEG}}) -> Uint8Array, carrying .unprinted:
+//     {n, chars} (how many characters were written as '?', and which, in the order met)
+//   SP.pdfUnprintedSay([bytes]) -> '' or a sentence naming what could not be printed, for the message
 //     ops, with x and y in points from the page's TOP LEFT (the writer turns y over, as PDF counts from the bottom):
 //       {t: 'rect', x, y, w, h, fill, stroke, lw}          fill and stroke are '#RRGGBB' or absent
 //       {t: 'line', x1, y1, x2, y2, stroke, lw}
@@ -35,22 +38,68 @@ const PDF_W = Object.freeze({
 const PDF_HIGH = Object.freeze({ 0x20AC: 128, 0x201A: 130, 0x0192: 131, 0x201E: 132, 0x2026: 133, 0x2020: 134, 0x2021: 135, 0x02C6: 136,
   0x2030: 137, 0x0160: 138, 0x2039: 139, 0x0152: 140, 0x017D: 142, 0x2018: 145, 0x2019: 146, 0x201C: 147, 0x201D: 148, 0x2022: 149,
   0x2013: 150, 0x2014: 151, 0x02DC: 152, 0x2122: 153, 0x0161: 154, 0x203A: 155, 0x0153: 156, 0x017E: 158, 0x0178: 159 });
-// text -> its WinAnsi codes. A tab, a line break and a no-break space are a space; anything the encoding lacks is '?'
-function pdf_codes(text) {
+// CHARACTERS WINANSI LACKS, WRITTEN AS WHAT THEY MEAN. "Sensor ≥ 5 → upgrade ✓" printed "Sensor ? 5 ? upgrade ?", with no
+// notice (review C10). Each is written in characters the font holds, in the sense a reader takes from it. Spaces of every
+// width are a space, and the invisible ones (a zero-width space, a joiner, a byte-order mark, the variation selector an
+// emoji check mark carries) are nothing. A check mark is the word it stands for in a column of them.
+const PDF_SUB = Object.freeze(Object.assign({
+  0x2265: '>=', 0x2264: '<=', 0x2260: '<>', 0x2248: '~', 0x2212: '-', 0x2010: '-', 0x2011: '-', 0x2012: '-', 0x2015: '\u2014',
+  0x2192: '->', 0x2190: '<-', 0x2194: '<->', 0x21D2: '=>', 0x21D0: '<=', 0x21D4: '<=>',
+  0x2713: 'Yes', 0x2714: 'Yes', 0x2717: 'No', 0x2718: 'No', 0x2610: '[ ]', 0x2611: '[x]', 0x2612: '[x]',
+  0x2605: '*', 0x2606: '*', 0x25E6: '-', 0x25AA: '-', 0x2023: '-', 0x2043: '-',
+  0x2032: "'", 0x2033: '"', 0x201B: "'", 0x201F: '"', 0x2044: '/',
+  0x2000: ' ', 0x2001: ' ', 0x2002: ' ', 0x2003: ' ', 0x2004: ' ', 0x2005: ' ', 0x2006: ' ', 0x2007: ' ', 0x2008: ' ', 0x2009: ' ',
+  0x200A: ' ', 0x202F: ' ', 0x205F: ' ', 0x3000: ' ',
+  0x200B: '', 0x200C: '', 0x200D: '', 0x2060: '', 0xFEFF: '' }, Object.fromEntries(Array.from({ length: 16 }, (_, i) => [0xFE00 + i, '']))));
+// one character's WinAnsi code, or null when the encoding lacks it
+function pdf_code(cp) {
+  if (cp === 9 || cp === 10 || cp === 13 || cp === 0xA0) return 32;   // a tab, a line break and a no-break space are a space
+  if (cp >= 32 && cp <= 126) return cp;
+  if (cp >= 161 && cp <= 255) return cp;
+  if (Object.prototype.hasOwnProperty.call(PDF_HIGH, cp)) return PDF_HIGH[cp];
+  return null;
+}
+// text -> its WinAnsi codes. The text is composed first (an e followed by a combining accent is é, which the font has). A
+// control character draws nothing; a character the encoding lacks is written as PDF_SUB has it, else as its compatibility
+// form without its accents (ﬁ is fi, ā is a, a full-width Ａ is A) when every part of that is printable, else as '?'.
+// lost, when given, counts the '?': {n, chars: Map(character -> times)}.
+function pdf_codes(text, lost) {
   const out = [];
-  for (const ch of String(text === null || text === undefined ? '' : text)) {
+  for (const ch of String(text === null || text === undefined ? '' : text).normalize('NFC')) {
     const cp = ch.codePointAt(0);
-    let b;
-    if (cp === 9 || cp === 10 || cp === 13 || cp === 0xA0) b = 32;
-    else if (cp >= 32 && cp <= 126) b = cp;
-    else if (cp >= 161 && cp <= 255) b = cp;
-    else if (Object.prototype.hasOwnProperty.call(PDF_HIGH, cp)) b = PDF_HIGH[cp];
-    else if (cp < 32 || cp === 127) continue;            // a control character draws nothing
-    else b = 63;
-    out.push(b);
+    const b = pdf_code(cp);
+    if (b !== null) { out.push(b); continue; }
+    if (cp < 32 || cp === 127) continue;                  // a control character draws nothing
+    if (Object.prototype.hasOwnProperty.call(PDF_SUB, cp)) {
+      for (const c of PDF_SUB[cp]) { const s = pdf_code(c.codePointAt(0)); if (s !== null) out.push(s); }
+      continue;
+    }
+    const k = [...ch.normalize('NFKD')].filter(c => !/[\u0300-\u036f]/.test(c)).map(c => pdf_code(c.codePointAt(0)));
+    if (k.length && k.every(x => x !== null)) { out.push(...k); continue; }
+    out.push(63);
+    if (lost) { lost.n++; lost.chars.set(ch, (lost.chars.get(ch) || 0) + 1); }
   }
   return out;
 }
+// THE MESSAGE'S WORDS for the characters a set of PDFs could not print: '' when every one printed, else a sentence (with a
+// leading space, to follow the message it joins) saying how many, and which, so a "?" in a briefed PDF is never news.
+//   pdfs  what SP.pdfBytes returned, one or a list (one per PDF of a zip)
+SP.pdfUnprintedSay = function pdfUnprintedSay(pdfs) {
+  const list = Array.isArray(pdfs) ? pdfs : [pdfs];
+  let n = 0;
+  const chars = [];
+  for (const p of list) {
+    const u = p && p.unprinted;
+    if (!u || !(u.n > 0)) continue;
+    n += u.n;
+    for (const c of u.chars || []) if (!chars.includes(c)) chars.push(c);
+  }
+  if (!n) return '';
+  const shown = chars.slice(0, 10).map(c => '“' + c + '”');
+  return ' ' + (list.length > 1 ? 'The PDFs' : 'The PDF') + ' could not print ' + SP.fmtInt(n) + (n === 1 ? ' character, which shows' : ' characters, which show')
+    + ' as “?”: ' + (shown.length > 1 ? shown.slice(0, -1).join(', ') + ' and ' + shown[shown.length - 1] : shown[0])
+    + (chars.length > 10 ? ', and ' + (chars.length - 10) + ' more' : '') + '.';
+};
 function pdf_w(codes, size, bold) {
   const T = bold ? PDF_W.bold : PDF_W.reg;
   let w = 0;
@@ -162,6 +211,7 @@ SP.pdfBytes = function pdfBytes(doc) {
   const xo = imgNames.length ? ' /XObject << ' + imgNames.map(k => '/' + imgInfo[k].id + ' ' + imgObj[k] + ' 0 R').join(' ') + ' >>' : '';
   const kids = [];
   const tagged = !!(doc.struct && typeof doc.struct === 'object'), mcPages = [];   // per page: [node] by MCID
+  const lost = { n: 0, chars: new Map() };   // what the pages draw as '?' (review C10); the title in /Info is drawn on a page too
   for (const pg of doc.pages) {
     const H = pg.h, W = pg.w;
     if (!(W > 0 && H > 0) || !Array.isArray(pg.ops)) throw new Error('pdfBytes: a page needs a width, a height and a list of ops');
@@ -189,7 +239,7 @@ SP.pdfBytes = function pdfBytes(doc) {
         setStroke(o.stroke || '#000000', o.lw);
         c.push(pdf_n(o.x1) + ' ' + pdf_n(H - o.y1) + ' m ' + pdf_n(o.x2) + ' ' + pdf_n(H - o.y2) + ' l S');
       } else if (o.t === 'text') {
-        const codes = pdf_codes(o.s);
+        const codes = pdf_codes(o.s, lost);
         if (!codes.length) continue;
         const size = o.size || 8, bold = !!o.bold, w = pdf_w(codes, size, bold);
         const x = o.align === 'r' ? o.x - w : o.align === 'c' ? o.x - w / 2 : o.x;
@@ -270,5 +320,7 @@ SP.pdfBytes = function pdfBytes(doc) {
   const out = new Uint8Array(at);
   let p = 0;
   for (const u of parts) { out.set(u, p); p += u.length; }
+  // what could not be printed rides on the bytes, never in them: the same input still gives the same file
+  Object.defineProperty(out, 'unprinted', { value: Object.freeze({ n: lost.n, chars: [...lost.chars.keys()] }), enumerable: false });
   return out;
 };

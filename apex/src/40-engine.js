@@ -1342,6 +1342,12 @@ function eng_baeBadFields(x) {
 // fails, and the switches come last). "Every figure counts only these" stood beside both, and with USAF off the
 // before-FY2025 note on the real pull still counted every dollar of USAF's FY2024 money (review R3). So the claim names its exceptions, and
 // each of those notes says it covers every service and lane.
+// §35 A VIEW-ONLY COPY'S WORDS (review: a copy's notes sent its reader to an Import report, Settings and an import it does not
+// have). The mark is the store's (SP.isViewOnly); a test that loads the engine without the store reads the keeper's words.
+// A copy says who has what it does not: whoever keeps the plan, as its top bar says when its data is old.
+function eng_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
+// where the rows or budgets a note counts are listed one by one: the keeper's Import report
+function eng_seeList() { return eng_vo() ? ' Whoever keeps this plan has the detail.' : ' See the Import report.'; }
 function eng_notes(M) {
   const notes = [];
   const filtered = !M.shown.all;
@@ -1370,7 +1376,7 @@ function eng_notes(M) {
       + (one ? '' : ' (' + stl.map(s => s.label + ' ' + s.day).join('; ') + ')') + ': ' + (one ? 'its actual obligations stop at that import' : 'their actual obligations stop at those imports') + ', while '
       + (one ? 'its' : 'their') + ' goals and statuses are read at ' + M.asOfLabel + '. '
       + (one ? 'Its Obligation % lines say “actual through the ' + s0.day + ' import”' : 'Their Obligation % lines name the import their actuals stop at')
-      + '. Import a newer pull to bring ' + (one ? 'it' : 'them') + ' up to date.');
+      + (eng_vo() ? '. Ask whoever keeps this plan for a copy with a newer pull.' : '. Import a newer pull to bring ' + (one ? 'it' : 'them') + ' up to date.'));
   }
   if (X) eng_baeNotes(M, X, notes, every);
   // Unprogrammed money sits in the CCaR plan; with no report, or on a block the report does not cover, that plan IS
@@ -1400,13 +1406,13 @@ function eng_notes(M) {
     const nb = ob.budgets.length;
     notes.push(ENG_OBBBA + ' funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + eng_rowsWord(ob.rows) + ' of it on '
       + SP.fmtInt(nb) + (nb === 1 ? ' budget' : ' budgets') + ' (' + ob.blocks.map(eng_fyName).join(', ') + '), ' + eng_dollarsT(ob.cents) + ' planned, '
-      + eng_dollarsT(ob.obligated) + ' of it obligated. See the Import report.' + every);
+      + eng_dollarsT(ob.obligated) + ' of it obligated.' + eng_seeList() + every);
   }
   // one row carries, several carry (review P5-9: "1 row ($0.28M) carry a Budget name"), as the rest of the sentence agrees
   if (ui.rows) notes.push(eng_rowsWord(ui.rows) + ' (' + eng_dollars(ui.cents) + ') ' + (ui.rows === 1 ? 'carries' : 'carry')
     + ' a Budget name that names no appropriation, on a sheet whose name does not name one either; '
-    + (ui.rows === 1 ? 'it is' : 'they are') + ' counted nowhere. See the Import report.' + every);
-  if (ur) notes.push(eng_rowsWord(ur) + ' could not be read (FY or Amount) and ' + (ur === 1 ? 'is' : 'are') + ' counted nowhere. See the Import report.' + every);
+    + (ui.rows === 1 ? 'it is' : 'they are') + ' counted nowhere.' + eng_seeList() + every);
+  if (ur) notes.push(eng_rowsWord(ur) + ' could not be read (FY or Amount) and ' + (ur === 1 ? 'is' : 'are') + ' counted nowhere.' + eng_seeList() + every);
   const ea = M.execAfterAsOf;
   if (ea.rows) notes.push(eng_rowsWord(ea.rows) + ' marked Actual Execution (' + eng_dollars(ea.cents) + ') ' + (ea.rows === 1 ? 'is' : 'are')
     + ' dated after ' + M.asOfLabel + ', the data-through month; ' + (ea.rows === 1 ? 'it is' : 'they are') + ' counted as obligated.');
@@ -1446,7 +1452,7 @@ function eng_baeNotes(M, X, notes, every) {
   if (X.total) {
     check = X.total.ok ? 'Its total row agrees with the rows read.'
       : 'Its total row differs from the rows read by ' + SP.fmtUsd(X.total.diff.approved) + ' Approved and ' + SP.fmtUsd(X.total.diff.authorized)
-        + ' Authorized; see the Import report.';
+        + ' Authorized;' + (eng_vo() ? ' whoever keeps this plan has the detail.' : ' see the Import report.');
   } else check = X.totalRow ? 'Its total row could not be read, so it was not checked.' : 'It has no total row to check against.';
   notes.push('Approved and Authorized come from the BAE report ' + X.of + (X.file ? ' (' + X.file + ')' : '') + ' wherever it has figures for a block: it holds '
     + eng_rowsWord(r.in) + ' of sustainment budgets (' + SP.fmtInt(X.budgetsIn) + (X.budgetsIn === 1 ? ' budget' : ' budgets') + '), '
@@ -1463,7 +1469,7 @@ function eng_baeNotes(M, X, notes, every) {
     const b = { ap: o.ap, fy: o.fy };
     notes.push(eng_fyName(b) + ': the CCaR plan counts ' + eng_dollarsT(o.planned) + ' on ' + eng_offWords(o.budgets) + ', which the BAE report’s Approved leaves out'
       + (o.obligated !== 0 ? '; ' + eng_dollarsT(o.obligated) + ' of it is obligated, so Obligated and Obl % count money that Approved does not.'
-        : ', so the plan counts money that Approved does not.') + ' See the Import report.');
+        : ', so the plan counts money that Approved does not.') + eng_seeList());
   }
   // §16.2 report money on a covered block that no plan event takes is in the Summary and on no PMO tab: said, so the PMO
   // tabs are not read as adding up to the Summary. Its Approved AND its Authorized: named by its Approved alone, the PMO tabs'
@@ -1476,7 +1482,7 @@ function eng_baeNotes(M, X, notes, every) {
     notes.push('The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. '
       + una.map(u => eng_fyName(u) + ' ' + eng_dollarsT(u.approved) + ' Approved and ' + eng_dollarsT(u.authorized) + ' Authorized').join('; ')
       + ' of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up to the Summary less it.'
-      + (typed.length ? ' An Authorized typed in Settings (marked ‡: ' + eng_and(typed.map(eng_fyName)) + ') is for its block as a whole and is never shared '
+      + (typed.length ? (eng_vo() ? ' An entered Authorized' : ' An Authorized typed in Settings') + ' (marked ‡: ' + eng_and(typed.map(eng_fyName)) + ') is for its block as a whole and is never shared '
         + 'among the PMOs, so there the PMO tabs’ Authorized need not add up to the Summary’s.' : ''));
   }
   // §15.4: an (ap, fy) whose only pull rows are FY2025 OBBBA funding is said in its own words, in place of these
@@ -1594,7 +1600,8 @@ SP.pmoTabNotes = function pmoTabNotes(pmo, model) {
   const out = [SP.PMO_TAB_PLAN_EVENTS];
   const un = eng_unassignedOf(model, pe.map(r => r.key));
   if (un.length) {
-    out.push(eng_unassignedList(un) + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).');
+    out.push(eng_unassignedList(un) + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab ('
+      + (eng_vo() ? 'whoever keeps this plan has the detail' : 'see the Import report') + ').');
   }
   // a PMO row's Obligated counts every executed row of its plan events, Flyaway and budgets that name no appropriation
   // included, while its Approved is the report's sustainment budgets alone; where that leaves money on one side only, the

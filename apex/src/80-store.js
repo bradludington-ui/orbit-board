@@ -21,6 +21,12 @@
 // ---------------------------------------------------------------------------------------------------------------
 const ST_TOOL = 'sfcb-spend-plan';   // the page's marker keeps the tool's first name on purpose: every file saved before the rename to APEX carries it
 const ST_V = 1;
+// THE VERSION OF APEX, one stamp, here and nowhere else (review: "neither your file nor a copy says which build made it").
+// Raised on every change Brad gets: the day it is built, YYYY-MM-DD, with .2, .3 for a second or third the same day (README,
+// "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
+// its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
+// APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
+SP.VERSION = '2026-12-05';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -123,6 +129,24 @@ function st_list(words) {
   return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
 }
 function st_rows(n) { return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + (n === 1 ? ' row' : ' rows'); }
+// "3 O&M rows ($6,000.00)": a count of one appropriation's rows and their money, for the import's message
+function st_apRows(ap, n, cents) {
+  const w = ap === 'unidentified' ? (n === 1 ? ' row whose appropriation was not identified' : ' rows whose appropriation was not identified')
+    : ' ' + st_apLabel(ap) + (n === 1 ? ' row' : ' rows');
+  return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + w + ' (' + st_usd(cents) + ')';
+}
+// the stored row's FY and Amount, by their place in the 32 (CONTRACT §2), and whether the figures can count the row: an
+// FY that is a whole year and an Amount in whole cents, with no reason given why not (as SP.deriveRow and the engine read it)
+const ST_FY = SP.RAW_HEADERS.indexOf('FY'), ST_AMT = SP.RAW_HEADERS.indexOf('Amount');
+function st_rowCounts(r) {
+  return !(Array.isArray(r.bad) && r.bad.length) && Array.isArray(r.c) && Number.isInteger(r.c[ST_FY]) && Number.isSafeInteger(r.c[ST_AMT]);
+}
+// a pull's money, as its rows that can count it hold it
+function st_pullCents(p) {
+  let c = 0;
+  for (const r of p && Array.isArray(p.rows) ? p.rows : []) if (st_isObj(r) && st_rowCounts(r)) c += r.c[ST_AMT];
+  return c;
+}
 // the name of the file this page was opened from: what Save asks the person to pick, and what a download is called
 function st_pageName() {
   let n = '';
@@ -212,7 +236,7 @@ function st_checkSettings(s) {
 // iterable"), on the screen and in every export (review IMP-14). Its lists and tables are checked, then the report is
 // read once the way those two read it, so whatever it holds that they cannot read is found here, on opening.
 const ST_REP_LISTS = ['files', 'subcent', 'unreadable', 'dateUnreadable', 'disagreements', 'alloc', 'notes', 'refusedFiles',
-  'ignoredSheets', 'extraOnly', 'strays'];
+  'ignoredSheets', 'extraOnly', 'strays', 'hidden', 'dups'];
 function st_checkReport(rep) {
   if (rep === null || rep === undefined) return '';
   const no = 'its last import report is not in the shape this page reads (';
@@ -402,10 +426,24 @@ function st_baeFill(st) {
 // thousands of rows into #app, and a file saved with them would open showing a frozen screen under the live one. The
 // state tag and #app are found by their own serialised text in the capture, so each is replaced exactly where it is.
 // ---------------------------------------------------------------------------------------------------------------
+// the version stamp in a page's head: the one there is written again as this page's, or one is put after the program's
+// own marker. Only the head is read, so a plan event that holds the same words is never touched. The stamp's name is put
+// together from two pieces so the program's own text never holds it: a search of any APEX file for it finds the stamp, once.
+const ST_VER_NAME = 'apex-' + 'version';
+const ST_VER_META = new RegExp('<meta\\s+name=["\']?' + ST_VER_NAME + '["\']?[^>]*>', 'i');
+function st_stamp(html) {
+  const end = html.search(/<\/head>/i);
+  if (end < 0) return html;
+  const head = html.slice(0, end), vm = '<meta name="' + ST_VER_NAME + '" content="' + SP.VERSION + '">';
+  const marker = /<meta\s+name=["']?sfcb-spend-plan["']?[^>]*>/i;
+  const next = ST_VER_META.test(head) ? head.replace(ST_VER_META, () => vm) : marker.test(head) ? head.replace(marker, m => m + '\n' + vm) : head;
+  return next + html.slice(end);
+}
 function st_capture() {
   if (st_cap) return st_cap;
   const root = document.documentElement;
-  const html = '<!DOCTYPE html>\n' + (root ? root.outerHTML : '');
+  // stamped here, before the state tag and #app are found in it, so every file written from the capture carries the version
+  const html = st_stamp('<!DOCTYPE html>\n' + (root ? root.outerHTML : ''));
   const cap = { html, stateAt: -1, stateOpen: '', stateLen: 0, appAt: -1, appOpen: '', appLen: 0, boot: ST_BOOT_NOTE };
   const app = document.getElementById('app');
   if (app) {
@@ -496,10 +534,36 @@ SP.storeInit = function storeInit() {
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
   const aps = SP.APS.filter(a => st.pulls.current[a.id]).map(a => a.label);
-  return { ok: true, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
+  const damaged = st_damagedSay(st);
+  return { ok: true, warn: !!damaged, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
     + (aps.length ? ' (' + st_list(aps) + ').' : '; it holds no pull yet.')
-    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') };
+    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') + damaged };
 };
+// ROWS THE SAVED FILE HOLDS THAT COUNT NOWHERE, WITH NO REASON GIVEN (review C11). An import stores every row it reads
+// either readable (an FY that is a whole year, an Amount in whole cents) or marked with why it is not, and has since the
+// first build, so a row that is neither was changed after it was imported: by hand, or by a tool that rewrote the file.
+// The opening check takes it (a number is a number, text is text), and every figure then leaves it out with nothing said:
+// a saved O&M pull of $6,000 read $4,000, under "Opened the saved plan". It is not refused (the rest of the plan is good,
+// and a file this page opened before opens as it did), and it is not mended (a guess at an FY or an Amount would be a
+// figure nobody imported): it is said, by pull, with what to do. The earlier pulls kept for What changed are named apart.
+//   -> '' when there is none, else the sentence (with a leading space, to follow the opening message)
+function st_damagedSay(st) {
+  const parts = [];
+  let n = 0;
+  for (const [side, what] of [['current', ap => 'the ' + ap + ' pull'], ['previous', ap => 'the earlier ' + ap + ' pull (kept for What changed)']]) {
+    const pulls = st_isObj(st.pulls) && st_isObj(st.pulls[side]) ? st.pulls[side] : {};
+    for (const a of SP.APS) {
+      const p = pulls[a.id];
+      if (!st_isObj(p) || !Array.isArray(p.rows)) continue;
+      const k = p.rows.filter(r => st_isObj(r) && !(Array.isArray(r.bad) && r.bad.length) && !st_rowCounts(r)).length;
+      if (k) { n += k; parts.push(st_rows(k) + ' of ' + what(a.label)); }
+    }
+  }
+  if (!n) return '';
+  return ' Check: ' + st_list(parts) + (n === 1 ? ' has' : ' have') + ' an FY or Amount that cannot be read (an FY must be a whole year and an '
+    + 'Amount whole cents), so ' + (n === 1 ? 'it is' : 'they are') + ' counted in no figure. The file was changed after '
+    + (n === 1 ? 'it was' : 'they were') + ' imported: import the pull again to read ' + (n === 1 ? 'it' : 'them') + ' from its CCaR file.';
+}
 function st_beforeUnload(ev) {
   if (!st_dirty) return undefined;
   // both, because browsers differ in which one they read; the text itself is never shown by a modern browser
@@ -909,6 +973,44 @@ SP.applyImport = function applyImport(parsed) {
     warn = true;
     said.push('Check: the BAE report’s own total row (row ' + baeRep.total.rowNo + ') does not agree with the sum of its readable rows (see the Import report).');
   }
+  // ROWS THE SAME IN EVERY COLUMN (review C1). A pull pasted onto itself imported cleanly with every dollar counted twice and
+  // a green message. They are kept and counted (Brad, 5 Dec 2026: two real rows can be alike), and said with the money the
+  // copies add, by appropriation, so a pasting mistake is seen before its figures are briefed. parseFiles finds them.
+  const dupBy = new Map();
+  for (const d of (Array.isArray(report.dups) ? report.dups : []).filter(st_isObj)) {
+    const k = Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1);
+    if (!k || !aps.includes(d.ap)) continue;
+    const t = dupBy.get(d.ap) || { rows: 0, cents: 0 };
+    t.rows += k;
+    if (Number.isSafeInteger(d.cents)) t.cents += d.cents * k;
+    dupBy.set(d.ap, t);
+  }
+  if (dupBy.size) {
+    warn = true;
+    const k = [...dupBy.values()].reduce((a, t) => a + t.rows, 0);
+    said.push('Check: ' + st_list([...dupBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents))) + (k === 1 ? ' repeats an earlier row of its pull' : ' repeat an earlier row of their pull')
+      + ' in every column: ' + (k === 1 ? 'it is' : 'they are') + ' kept and counted, as two real rows can be alike. If rows were pasted in twice, take out the copies '
+      + 'and import again (see the Import report).');
+  }
+  // ROWS HIDDEN OR FILTERED OUT IN EXCEL (review C3). A file is imported whole, whatever Excel shows, so a pull filtered down
+  // to a few rows brought every row with nothing said. Still imported whole (a pull is what CCaR exported, not what a
+  // filter left showing), and said, with their money, so nobody takes the figures for the filtered few.
+  const hidBy = new Map();
+  for (const h of (Array.isArray(report.hidden) ? report.hidden : []).filter(st_isObj)) {
+    const t = hidBy.get(h.ap) || { rows: 0, cents: 0 };
+    t.rows++;
+    if (Number.isSafeInteger(h.cents)) t.cents += h.cents;
+    hidBy.set(h.ap, t);
+  }
+  const repSheets = (Array.isArray(report.files) ? report.files : []).filter(st_isObj).flatMap(fr => (Array.isArray(fr.sheets) ? fr.sheets : []).filter(st_isObj));
+  const baeHid = repSheets.filter(s => s.bae && s.used && Number.isInteger(s.hidden) && s.hidden > 0).reduce((a, s) => a + s.hidden, 0);
+  if (hidBy.size || baeHid) {
+    warn = true;
+    const k = [...hidBy.values()].reduce((a, t) => a + t.rows, 0) + baeHid;
+    said.push('Check: ' + st_list([...hidBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents)).concat(baeHid ? [st_rows(baeHid) + ' of the BAE report'] : []))
+      + (k === 1 ? ' was' : ' were') + ' hidden or filtered out in Excel: ' + (k === 1 ? 'it is' : 'they are') + ' imported like every other row, as a file is '
+      + 'imported whole, whatever Excel shows (see the Import report).');
+  }
   // §77 a held appropriation keeps its held pull: the one replaced now is not kept, and the message says so
   const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
   if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
@@ -959,9 +1061,26 @@ SP.applyImport = function applyImport(parsed) {
   }
   const db = (Array.isArray(report.dateUnreadable) ? report.dateUnreadable : []).filter(st_isObj);
   const dDate = db.filter(d => d.column === 'Date').length, dMonth = db.filter(d => d.column === 'Month').length;
-  if (dDate) said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
-    + ' in the No date column (see the Import report for the dates it reads).');
+  // A Date that could not be read is a warning, with the share of each pull's money it puts in No date (review C2): a pull
+  // whose every Date was unread counts its money in the headline and in no month, so the monthly spend plan, the
+  // cumulative and the monthly Obligation % read $0 beside a headline that reads the whole pull, under a green message.
+  if (dDate) {
+    warn = true;
+    const inNo = new Map();
+    for (const d of db) if (d.column === 'Date' && aps.includes(d.ap) && Number.isSafeInteger(d.cents)) inNo.set(d.ap, (inNo.get(d.ap) || 0) + d.cents);
+    const share = [...inNo].map(([ap, c]) => {
+      const tot = st_pullCents(st.pulls.current[ap]);
+      return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
+    });
+    said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
+      + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (see the Import report for the dates it reads).');
+  }
   if (dMonth) said.push(SP.fmtInt(dMonth) + ' Month value' + (dMonth === 1 ? '' : 's') + ' could not be read (see the Import report).');
+  // MERGED CELLS FILLED (review C4): a value the file holds once and this page reads on every row its merge covers, said as
+  // a conversion is, so it is never a surprise (the Import report names each range)
+  const merged = repSheets.filter(s => s.used && st_isObj(s.merged) && Number.isInteger(s.merged.cells) && s.merged.cells > 0).reduce((a, s) => a + s.merged.cells, 0);
+  if (merged) said.push(SP.fmtInt(merged) + ' merged cell' + (merged === 1 ? ' was' : 's were') + ' read as the value Excel shows in ' + (merged === 1 ? 'it' : 'them')
+    + ', the first cell of ' + (merged === 1 ? 'its range' : 'their range') + ' (see the Import report).');
   const un = keys.includes('unidentified') ? parsed.pulls.unidentified.rows.length : 0;
   if (un) {
     warn = true;
@@ -992,7 +1111,7 @@ SP.takePlan = function takePlan(text, name) {
   const fname = String(name || 'that file');
   const f = st_readFile(text);
   if (f.why) return { ok: false, message: 'Nothing was taken: “' + fname + '” ' + f.why + '.' };
-  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is a APEX file with no plan saved in it.' };
+  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is an APEX file with no plan saved in it.' };
   const why = st_check(f.state);
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state;
@@ -1008,10 +1127,17 @@ SP.takePlan = function takePlan(text, name) {
   const holds = (l, b) => st_list(l.concat(b ? ['the BAE report'] : []));
   const saved = inc.savedAt ? ', saved ' + st_when(inc.savedAt) : '';
   const andBae = incBae || mineBae ? ', BAE reports' : '';
+  // §35 a view-only copy carries only what its screens show (review A6: taken, it was said to bring an import history and a
+  // last import report it does not have): what it brings is said as what it is, and what it lacks is named
+  const copy = inc.viewOnly === true;
+  const what = copy ? 'its pulls, earlier pulls' + (incBae ? ', BAE report' : '') + ', settings and unfunded lists'
+    : 'its pulls, earlier pulls' + (incBae ? ', BAE reports' : '') + ', import history, settings and last import report';
   if (mine.length || st_dirty || mineBae) {
     const q = 'This page holds ' + (mine.length || mineBae ? 'a plan (' + holds(mine, mineBae) + ')' : 'work') + (st_dirty ? ' with unsaved changes' : '') + '.\n\n'
-      + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: its pulls, earlier pulls' + andBae + ', import '
-      + 'history, settings and last import report. This page’s own file is not changed until you Save.\n\nTake it?';
+      + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: '
+      + (copy ? what + '. It is a view-only copy: ' + ST_COPY_LACKS + '. '
+        : 'its pulls, earlier pulls' + andBae + ', import history, settings and last import report. ')
+      + 'This page’s own file is not changed until you Save.\n\nTake it?';
     let yes = false;
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s plan, and “' + fname + '” was not read into it.' };
@@ -1020,6 +1146,7 @@ SP.takePlan = function takePlan(text, name) {
   if (!Array.isArray(next.history)) next.history = [];
   if (next.lastImport === undefined) next.lastImport = null;
   delete next.viewOnly;   // a plan taken out of a view-only copy (§35) is this page's plan, to keep working on
+  if (copy) st_unmarkCopy(next.ufr);
   st_baeFill(next);   // a plan saved before CONTRACT §14 is taken with no report, as it opens with none
   // the save time stays this page's: it is what this page's own file holds, and what Save checks that file against
   next.savedAt = st.savedAt === undefined ? null : st.savedAt;
@@ -1028,9 +1155,22 @@ SP.takePlan = function takePlan(text, name) {
   // on screen", or was saved "by someone else", and "is lost" (review SEAM-4). Remembered until this page saves.
   st_taken = { at: typeof inc.savedAt === 'string' && inc.savedAt ? inc.savedAt : null, name: fname };
   st_changed();
-  return { ok: true, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
-    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' };
+  const damaged = st_damagedSay(next);   // rows that count nowhere with no reason given, said as an opening says them (review C11)
+  return { ok: true, warn: !!damaged, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): ' + what + '.'
+    + (copy ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + ' Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' + damaged };
 };
+// what a view-only copy does not carry (SP.viewOnlyHtml), said when a plan or lists are taken out of one
+const ST_COPY_LACKS = 'it carries only what its screens show, so it has no import history, no last import report, no earlier BAE report, '
+  + 'no SFWG ticks or notes, no deleted unfunded lines or log of the edits to them (the edits are in the lines), and only the pull columns '
+  + 'its screens read (no people’s names)';
+// a plan or lists taken out of a view-only copy: a line's Edited mark goes. It told the copy's reader the keeper had edited the line;
+// on this page the line is as the copy had it, with no tracker's line behind it to go back to. Its New mark and its rank key stay:
+// the ranking the copy carries finds its lines by them.
+function st_unmarkCopy(ufr) {
+  if (!st_isObj(ufr)) return;
+  for (const k of Object.keys(ufr)) for (const l of (st_isObj(ufr[k]) && Array.isArray(ufr[k].lines) ? ufr[k].lines : [])) if (st_isObj(l)) delete l.edited;
+}
 
 // §34 WHAT WAS TYPED INTO THE LAST VERSION, TAKEN INTO THIS ONE. Brad, 18 Nov 2026: "As we make new versions, I want to just
 // import all the data from the last version so I don't have to type in authorized amounts in settings." SP.takePlan takes
@@ -1047,7 +1187,7 @@ SP.takeSettings = function takeSettings(text, name) {
   const fname = String(name || 'that file');
   const f = st_readFile(text);
   if (f.why) return { ok: false, message: 'Nothing was taken: “' + fname + '” ' + f.why + '.' };
-  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is a APEX file with no plan saved in it.' };
+  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is an APEX file with no plan saved in it.' };
   const why = st_check(f.state);
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state, st = SP.state;
@@ -1081,7 +1221,8 @@ SP.takeSettings = function takeSettings(text, name) {
   const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]);
   if (next) st.settings = next;
   if (hasPub) st.publish = st_clone(inc.publish);
-  if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}; for (const k of Object.keys(inc.ufr)) u[k] = st_clone(inc.ufr[k]); st.ufr = u; }
+  // §35 lists out of a view-only copy come without its Edited marks (st_unmarkCopy)
+  if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}, got = st_clone(inc.ufr); if (inc.viewOnly === true) st_unmarkCopy(got); for (const k of Object.keys(got)) u[k] = got[k]; st.ufr = u; }
   // §43 and the ranking of those lists, group by group
   if (st_isObj(inc.ufrRank) && !st_checkUfrRank(inc.ufrRank)) { const u = st_isObj(st.ufrRank) ? st.ufrRank : {}; for (const k of Object.keys(inc.ufrRank)) u[k] = st_clone(inc.ufrRank[k]); if (Object.keys(u).length) st.ufrRank = u; }
   if (inc.ufrMand === true) st.ufrMand = true;   // §45 the Mandatory switch comes across when it was on
@@ -1108,7 +1249,9 @@ SP.takeSettings = function takeSettings(text, name) {
   }
   if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
   st_changed(false);
-  return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '. This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
+  // §35 a view-only copy says so, and what it lacks, as when a whole plan is taken out of one (review A6)
+  return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '.' + (inc.viewOnly === true ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + ' This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1425,12 +1568,18 @@ SP.sfwgClearDiscussed = function sfwgClearDiscussed(ap, fy) {
   st_sfwgPut(F);
   return ks.length;
 };
-// §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and without what a
-// reader has no view of (the report it replaced, the import history and the last import report: the Data checks views are
-// not in a view-only copy). The pull each appropriation is compared with (§77: the held one, where one is held) travels, so
-// the copy's Charts show What moved as the keeper's do (Brad, 4 Dec 2026: "I want the what moved chart graph area to still
-// be on the published version, I just don't want the ability to hold a previous version available on the published copy");
-// the copy holds nothing itself and draws no hold buttons. This page is not changed.
+// §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and CARRYING ONLY
+// WHAT ITS SCREENS SHOW (Brad, 5 Dec 2026, on the readiness review: the copy carries no deleted Unfunded lines, no tracker
+// originals, no people's names, no Settings or Import Report sheet). A copy is a file anyone can open in a blank APEX with
+// Import from last version, so whatever it holds can be put on a screen: what is left out is left out of the FILE, not only
+// off its screens. Left out: the report the BAE report replaced, the import history and the last import report (the Data
+// checks views are not in a copy), the SFWG's ticks and notes (no SFWG mode), the keeper's own lines as edits (st_voUfr), and
+// every column of a pull or BAE report no screen of the copy reads (st_voPulls, st_voBae). The pull each appropriation is
+// compared with (§77: the held one, where one is held) travels, so the copy's Charts show What moved as the keeper's do (Brad,
+// 4 Dec 2026: "I want the what moved chart graph area to still be on the published version, I just don't want the ability to
+// hold a previous version available on the published copy"); the copy holds nothing itself and draws no hold buttons. Every
+// figure, list, picture and PDF of the copy is the keeper's page's (view-only.test.mjs holds it view by view, and
+// view-only-carry.test.mjs against a page holding everything left out). This page is not changed.
 SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   const c = st_clone(SP.state);
   c.viewOnly = true;
@@ -1439,12 +1588,158 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
-  // §69 the keeper's own lines travel (they are the list it shows); the log of how they were made does not
-  if (st_isObj(c.ufrEdits)) c.ufrEdits.log = [];
   // §70 a view-only copy has no SFWG mode, so it carries none of the SFWG's ticks and notes
   delete c.sfwg;
+  // the unfunded lists first: Mandatory lines and their ranks are read from the pulls, which are then cut to what is read
+  st_voUfr(c);
+  if (st_isObj(c.pulls)) { c.pulls.current = st_voPulls(c.pulls.current, false); c.pulls.previous = st_voPulls(c.pulls.previous, true); }
+  if (st_isObj(c.bae)) c.bae.current = st_voBae(c.bae.current);
   return st_htmlFor(c);
 };
+// §35 THE UNFUNDED LISTS AS THE COPY SHOWS THEM. The keeper's lists are the tracker's as imported with the keeper's own lines on
+// top (§69, ufrEdits): an edit keeps the tracker's line as it was ("was"), a deleted line is kept whole so it can be restored,
+// and a log says what was done when. A reader sees none of that, and it travelled in every copy. Now the copy holds the lists
+// as SP.ufrEdited gives them to the keeper's screens: edits and added lines in, as plain values, deleted lines gone, and no
+// ufrEdits at all. A line keeps its place, its rank and its New or Edited mark, and takes a new rank key that names nothing
+// (ST_VO_KEY: SP.ufrEdited keeps a line's own key), since the keeper's key for a tracker line is its title AS THE TRACKER HAD
+// IT. The keeper's ranking is written again in the copy's keys, in the keeper's order, without the lines the copy does not
+// hold or the titles a ranked line once had, so every line is ranked in the copy as on the keeper's page. The keeper's Exec
+// ready? and SFCB action on Mandatory lines (§49) and answers on combining them (§67) are kept for the lines the copy has; one
+// about a line it does not have is left out, as it names that line.
+const ST_VO_KEY = 'V\u0001';   // upper case, which SP.normKey never gives: a copy's key can be no tracker line's or added line's
+function st_voModel(c) {
+  if (typeof SP.buildModel !== 'function' || typeof SP.defaultView !== 'function') return null;
+  const P = st_isObj(c.pulls) && st_isObj(c.pulls.current) ? c.pulls.current : {};
+  const has = SP.APS.some(a => st_isObj(P[a.id]) && Array.isArray(P[a.id].rows)) || !!(st_isObj(P.unidentified) && Array.isArray(P.unidentified.rows) && P.unidentified.rows.length);
+  if (!has) return null;   // as the screens: no data, no model, no Mandatory line
+  const set = st_isObj(c.settings) ? c.settings : (typeof SP.defaultSettings === 'function' ? SP.defaultSettings(new Date().toISOString()) : null);
+  const B = st_isObj(c.bae) && st_isObj(c.bae.current) && Array.isArray(c.bae.current.rows) ? c.bae.current : null;
+  try { return SP.buildModel(P, set, SP.defaultView(), B); } catch (e) { return null; }
+}
+function st_voUfr(c) {
+  const raw0 = st_isObj(c.ufr) ? c.ufr : {};
+  const fn = ['ufrEdited', 'ufrRanked', 'ufrMandatory', 'ufrWithMandatory', 'ufrPairKey', 'ufrMandKey'].every(f => typeof SP[f] === 'function');
+  if (!fn) {
+    // only a page loaded without its unfunded lists' code (a test's) gets here; a copy of edited lists cannot be written then
+    if (st_isObj(c.ufrEdits) && (Object.keys(raw0).length || (Array.isArray(c.ufrEdits.add) && c.ufrEdits.add.length))) {
+      throw new Error('The view-only copy was not written: the code that applies your own unfunded lines is not loaded in this page.');
+    }
+    delete c.ufrEdits;
+    return;
+  }
+  // as the keeper's screens read them (ui_pubState): the lists with the keeper's lines in, then every Mandatory plan event
+  // (the Discretionary PDFs rank them all, whatever the Unfunded page's switch), then the keeper's ranking
+  const ed = SP.ufrEdited(raw0, c.ufrEdits).ufr;
+  const Mf = st_voModel(c), mand = Mf ? SP.ufrMandatory(Mf) : [];
+  const X = SP.ufrRanked(Mf ? SP.ufrWithMandatory(ed, Mf, c.ufrMandSet, c.ufrPairs).ufr : ed, c.ufrRank);
+  const id = l => l.ap + '|' + l.fy + '|' + l.sheet + '|' + l.row;   // a line's place, as SP.ufrView names it
+  const out = {}, key = new Map();
+  let n = 0;
+  for (const fk of Object.keys(ed)) {
+    const f = ed[fk];
+    if (!st_isObj(f) || !Array.isArray(f.lines)) continue;
+    const lines = f.lines.map(l => {
+      const k = ST_VO_KEY + (++n);
+      key.set(id(l), k);
+      const o = { ap: l.ap, fy: l.fy, sheet: l.sheet, row: l.row, rank: l.rank, title: l.title, pmo: l.pmo, ccar: l.ccar, cents: l.cents.slice(), total: l.total,
+        status: l.status, exec: l.exec, sfcb: l.sfcb, rkKeep: k };
+      if (l.added) o.added = true;                                              // New on the copy's list
+      if (Array.isArray(l.edited) && l.edited.length) o.edited = l.edited.slice();   // Edited on it: which fields, never their old values
+      return o;
+    });
+    // a fiscal year's list: its year, its file's name and when it was loaded (the PDFs say so); its To check notes, tabs and
+    // the tabs it ignored are the keeper's (§48), and a year holding only added lines is one of those (§69)
+    out[fk] = Object.assign({ fy: f.fy, name: String(f.name || ''), importedAt: String(f.importedAt || ''), lines }, f.addedOnly ? { addedOnly: true } : {});
+  }
+  // the keeper's ranking, by the line each entry finds on the keeper's page (SP.ufrRanked: the tracker's order, a later line
+  // taking a key an earlier one shares): a line the copy holds by its new key, a Mandatory plan event by its own (worked out
+  // from its record and title, the copy's as the keeper's), anything else left out
+  const R = st_isObj(c.ufrRank) ? c.ufrRank : {}, rank = {};
+  const num = r => { const v = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(v) ? v : 1e9; };
+  const byGroup = new Map();
+  for (const fk of Object.keys(X.ufr)) for (const l of (X.ufr[fk] && Array.isArray(X.ufr[fk].lines) ? X.ufr[fk].lines : [])) {
+    const g = l.ap + '|' + l.fy;
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(l);
+  }
+  for (const gk of Object.keys(R)) {
+    if (!Array.isArray(R[gk]) || !byGroup.has(gk)) continue;   // a ranking of a year no list is loaded for shows nothing
+    const have = new Map(byGroup.get(gk).slice().sort((a, b) => num(a.rankFile) - num(b.rankFile) || a.row - b.row).map(l => [l.rk, l]));
+    rank[gk] = R[gk].filter(e => st_isObj(e) && typeof e.k === 'string' && have.has(e.k)).flatMap(e => {
+      const l = have.get(e.k);
+      if (l.mand) return [Object.assign({ k: l.rk }, e.m === 1 ? { m: 1 } : {})];
+      return key.has(id(l)) ? [{ k: key.get(id(l)) }] : [];
+    });
+  }
+  // §49 and §67: the keeper's answers about the Mandatory plan events the pull has, and the lines the copy has
+  const S0 = st_isObj(c.ufrMandSet) ? c.ufrMandSet : {}, P0 = st_isObj(c.ufrPairs) ? c.ufrPairs : {}, set = {}, pairs = {};
+  const trk = new Map();
+  for (const fk of Object.keys(out)) for (const l of out[fk].lines) {
+    const ck = SP.normKey(l.ccar);
+    if (ck === '') continue;
+    const g = l.ap + '|' + l.fy + '|' + ck;
+    if (!trk.has(g)) trk.set(g, []);
+    trk.get(g).push(l.title);
+  }
+  for (const m of mand) {
+    const k = SP.ufrMandKey(m);
+    if (st_own(S0, k)) set[k] = st_clone(S0[k]);
+    const ck = SP.normKey(m.ccar);
+    if (ck === '') continue;
+    for (const t of trk.get(m.ap + '|' + m.fy + '|' + ck) || []) { const pk = SP.ufrPairKey(m.ap, m.fy, m.ccar, m.title, t); if (st_own(P0, pk)) pairs[pk] = P0[pk]; }
+  }
+  const put = (name, o) => { if (Object.keys(o).length) c[name] = o; else delete c[name]; };
+  put('ufr', out); put('ufrRank', rank); put('ufrMandSet', set); put('ufrPairs', pairs);
+  delete c.ufrEdits;
+}
+// §35 A PULL AS THE COPY HOLDS IT: every row with the columns SP.COPY_COLS names and the others blank (the row keeps its 32
+// places, the shape every reader of a stored row checks), its SRRB cell (SP.copyKeepsExtra) and no other extra column, what it
+// could not read of those (its reasons, and a kept column's text as written), and not the file, sheet and row it was read from:
+// only the Import report names those, and a copy has none. The pull's own file names and import times stay: the top bar says
+// them. An EARLIER pull keeps only what What moved reads of it (SP.COPY_PREV_COLS) and no extra column.
+function st_voRow(r, keepAt, keepHead, extra) {
+  if (!st_isObj(r) || !Array.isArray(r.c)) return r;
+  const o = { c: r.c.map((v, k) => (keepAt.has(k) ? v : '')) };
+  const pick = (src, ok) => { const x = {}; if (st_isObj(src)) for (const h of Object.keys(src)) if (ok(h)) x[h] = src[h]; return Object.keys(x).length ? x : null; };
+  const x = pick(r.x, extra), raw = pick(r.raw, h => keepHead.has(h));
+  if (x) o.x = x;
+  if (Array.isArray(r.bad) && r.bad.length) o.bad = r.bad.slice();
+  if (raw) o.raw = raw;
+  return o;
+}
+function st_voPulls(P, earlier) {
+  const idx = earlier ? SP.COPY_PREV_IDX : SP.COPY_IDX, cols = earlier ? SP.COPY_PREV_COLS : SP.COPY_COLS;
+  if (!st_isObj(P) || !Array.isArray(idx) || !Array.isArray(cols)) return P;
+  const keepAt = new Set(idx), keepHead = new Set(cols), extra = earlier ? () => false : SP.copyKeepsExtra, out = {};
+  for (const k of Object.keys(P)) {
+    const p = P[k];
+    if (!st_isObj(p) || !Array.isArray(p.rows)) { out[k] = p; continue; }
+    const q = Object.assign({}, p, { rows: p.rows.map(r => st_voRow(r, keepAt, keepHead, extra)) });
+    if (Array.isArray(p.headers)) q.headers = p.headers.filter((h, i) => i < SP.RAW_HEADERS.length || extra(h));
+    out[k] = q;
+  }
+  return out;
+}
+// §35 THE BAE REPORT AS THE COPY HOLDS IT: the columns SP.copyBaeCols names, by the report's own headers, in its order. A row
+// keeps its place in the file (src): the BAE Report sheet writes the report's own total row where the file has it.
+function st_voBae(b) {
+  if (!st_isObj(b) || !Array.isArray(b.rows) || typeof SP.copyBaeCols !== 'function') return b;
+  const keep = new Set(SP.copyBaeCols(b));
+  const cut = r => {
+    if (!st_isObj(r)) return r;
+    const o = Object.assign({}, r);
+    for (const f of ['x', 'raw']) {
+      if (!st_isObj(r[f])) continue;
+      const x = {};
+      for (const h of Object.keys(r[f])) if (keep.has(h)) x[h] = r[f][h];
+      if (Object.keys(x).length) o[f] = x; else delete o[f];
+    }
+    return o;
+  };
+  const q = Object.assign({}, b, { headers: Array.isArray(b.headers) ? b.headers.filter(h => keep.has(h)) : b.headers, rows: b.rows.map(cut) });
+  if (st_isObj(b.total)) q.total = cut(b.total);
+  return q;
+}
 // §77 HOLD A PULL AS THE BASELINE (Brad, 4 Dec 2026: "how do I lock in a specific prior pull? I find myself uploading new data
 // multiple times a day as we work through data integrity. I want it to pick up a specific prior pull"). An appropriation's
 // earlier pull is the one its next import replaced; held, it is not replaced: every import after keeps comparing with it,
@@ -1457,7 +1752,8 @@ SP.holdOf = function holdOf(ap) { const H = SP.state && st_isObj(SP.state.hold) 
 SP.holdPull = function holdPull(ap, which, nowIso) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
-  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy holds no earlier pull.' };
+  // a copy carries the earlier pull its keeper's page compared with when it was published (What moved reads it), and holds none itself
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot hold a pull: What moved compares with the earlier pull the copy was published with.' };
   const cur = st.pulls.current[ap], prev = st.pulls.previous[ap];
   if (which === 'current') {
     if (!cur) return { ok: false, message: 'There is no ' + a.label + ' pull to hold.' };
@@ -1467,7 +1763,9 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
   if (!st_isObj(st.hold)) st.hold = {};
   st.hold[ap] = { setAt: nowIso || new Date().toISOString() };
   st_changed(false);
-  return { ok: true, message: a.label + ': the pull of ' + (st.pulls.previous[ap].importedAt || 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
+  // its time as the card beside it says it, in this computer's time (review A7: the raw UTC time read five hours off in Eastern)
+  const at = st.pulls.previous[ap].importedAt;
+  return { ok: true, message: a.label + ': the pull of ' + (typeof at === 'string' && at ? st_when(at) : 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
 };
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
@@ -1496,9 +1794,9 @@ const ST_TYPES = name => [{ description: 'APEX — pick this file: ' + name, acc
 // the file's text -> {state} (null when it holds none) or {why}: why it must not be written over. raw is the saved-data
 // text as written, when there is a place for it: what tells the very data this page could not read from any other.
 function st_readFile(txt) {
-  if (typeof txt !== 'string' || !/<meta\s+name=["']?sfcb-spend-plan["'\s>]/i.test(txt)) return { why: 'is not a APEX file' };
+  if (typeof txt !== 'string' || !/<meta\s+name=["']?sfcb-spend-plan["'\s>]/i.test(txt)) return { why: 'is not an APEX file' };
   const m = /<script\b[^>]*\bid=["']?spState["']?[^>]*>([\s\S]*?)<\/script\s*>/i.exec(txt);
-  if (!m) return { why: 'is a APEX page with no place for its data' };
+  if (!m) return { why: 'is an APEX page with no place for its data' };
   const raw = m[1].trim();
   let st;
   try { st = JSON.parse(raw || 'null'); } catch (e) { return { why: 'holds saved data that cannot be read', raw, unreadable: true }; }

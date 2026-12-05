@@ -23,6 +23,9 @@ is also its own database: **Save** writes your data and settings into the file i
 3. The first time, it says *No data yet*, and the **Manage data** bar is open. Import a pull.
 4. A file that already holds a plan opens on the **Summary**, with Manage data closed. Click **Manage data**, top
    right, for Data through, First FY, Import and Save.
+5. If the saved plan holds rows whose FY or Amount cannot be read (the file was changed after the pull was imported, by
+   hand or by another program), it still opens, and the message line warns how many there are in each pull: they count in
+   no figure. Import that pull again from its CCaR file.
 
 Save it under any name you like. Keep one copy per team or per purpose. Each copy holds its own data.
 
@@ -34,13 +37,24 @@ Press **Import CCaR pull…** and pick one or more files.
   - A `.csv` may be UTF-8, Windows-1252 (Excel's plain CSV) or UTF-16 (Excel's *Unicode Text*, a reporting server's
     *CSV (Unicode)*), and must be separated by commas. One separated by tabs or semicolons is refused, saying so: save it
     from Excel as *CSV (Comma delimited)* or as an Excel Workbook (`.xlsx`). The tool does not guess a separator, because a
-    file separated by semicolons may write `1.234,56` for `1,234.56`.
+    file separated by semicolons may write `1.234,56` for `1,234.56`. A UTF-8 file with the odd stray byte in it is still
+    read as UTF-8: each stray byte shows as �, and the Import report says how many there were.
+  - An `.xlsx` saved by another program reads too, even when that program names the parts inside the file differently from
+    Excel.
   - A file that is not a workbook or a CSV is named for what it is, with what to do: an old `.xls`, an **encrypted** workbook
     (a password, or a sensitivity label that encrypts: saving it again keeps the encryption, so import a copy that is not
     encrypted), a web page or web archive saved as `.xls`, a ZIP file holding a CSV, a workbook named `.csv`.
   - Import one file per appropriation, or one file holding all four. The old v12 workbook itself also imports: its four
     Raw Data tabs are read and its report tabs are skipped.
   - Columns are found by their header names, in any order. The header row may be anywhere in the first 15 rows.
+  - **Dates** may be written as Excel dates or as text: `2026-12-20`, `2026/12/20`, `12/20/2026`, `12/20/26`, `12-20-2026`,
+    `20 Dec 2026`, `20-Dec-26`, `Dec 20, 2026`, or `Dec-2026` for the first of the month. A two-digit year is 20YY, so
+    `12/20/26` is 20 December 2026. A date that could mean two things is not guessed at: `Dec-26` (December 2026, or the
+    26th?), `12-20-26`, and a day written first with slashes (`20/12/2026`). The Import report lists every Date it could not
+    read.
+  - **Merged cells.** A value merged down a column (a PMO merged over three rows, say) is read on every row it covers, not
+    just the first. A title merged across the top of the sheet is not data. The message line counts the merged cells it
+    filled, and the Import report names each range.
   - Columns the tool does not know are kept, and appear in the raw data sheets of the export.
   - The export's raw data sheets import again. Their last *Service*, *Lane*, *Status* and *Counted* columns are the tool's
     own and are worked out again; a pull's own column of one of those names (CCaR's own *Status*, say) comes back with its
@@ -77,25 +91,37 @@ Press **Import CCaR pull…** and pick one or more files.
 - **Rows whose appropriation is not identified** stay on screen while any pull from the same import is on screen. Once
   every pull that import brought has been replaced, they go. The message line says which.
 - **The message line** says what was imported, and also any file that was refused, rows that could not be read, and rows
-  whose Date could not be read (they sit in the **No date** column). A Month that cannot be read moves nothing: a row is
-  placed by its Date, and the Import report lists the two apart. It shows as a warning when a file was refused, when
-  the page asked before importing, or when rows count nowhere (rows that could not be read, or rows whose appropriation
-  is not identified).
+  whose Date could not be read (they sit in the **No date** column, in no month, and the message says how much of each
+  appropriation's money that is). A Month that cannot be read moves nothing: a row is placed by its Date, and the Import
+  report lists the two apart. It shows as a warning when a file was refused, when the page asked before importing, when
+  rows count nowhere (rows that could not be read, or rows whose appropriation is not identified), when a Date could not be
+  read, and in the two cases below.
+- **Rows that are the same in every column** are kept and counted: two real rows can be alike. But a pull pasted in twice
+  looks just like that, so the message line warns, naming how many extra rows each appropriation holds and the money they
+  add, and the Import report lists each one with the row it repeats. If they were pasted in twice, take out the copies and
+  import again.
+- **Rows hidden or filtered out in Excel** are imported like every other row: a pull is imported whole, whatever a filter
+  in Excel was showing. The message line warns, with how many and their money, and the Import report lists each one. To
+  import only some rows, take the others out of the file.
 - **Data through** is reset to the last full month before the import, and the message line says so. Change it if you
   need to. An import that places no row in any appropriation leaves it alone.
 - **Nothing is dropped quietly.** A row whose FY or Amount cannot be read is kept, counted in no figure, and listed in the
-  **Import report**. So are text amounts (`$0.00`), amounts in parentheses, blank amounts, and trimmed spaces. An Amount
+  **Import report**. So are text amounts (`$0.00`), amounts in parentheses, blank amounts, and trimmed spaces. A dash
+  (`-`, `$ -`), which is how Excel's Accounting format shows zero, is read as $0 and counted the same way. An Amount
   that is a formula saved without its result (a workbook some program wrote and never calculated) cannot be read: open the
   file in Excel, save it, and import it again.
 - **Moving a plan into a new copy of the tool.** Import the saved plan's `.html` file on its own. The page takes its pulls,
   the earlier pulls, the import history and the settings (Authorized, special CCaRs, goals, budget overrides), and works
-  every figure out again by its own rules. **Save** to keep it.
+  every figure out again by its own rules. **Save** to keep it. If the saved plan holds rows whose FY or Amount cannot be
+  read, the message says so, as it does when such a file is opened (see Opening it).
 - **When an import is refused, nothing changes.** For example, one appropriation's rows in two different sheets, or the
   same file given twice. The message names each sheet and how many rows it holds, so a misfiled row is easy to find, and
   names a hidden sheet as hidden (Excel does not show it: right-click a sheet tab and choose Unhide). Where one sheet holds
   only a few of an appropriation's rows, they are most likely misfiled: move them, or correct their Budget. Where two each
   hold a whole pull (last month's and this month's export, an old copy kept on a hidden sheet, one pull as `.xlsx` and as
-  `.csv`), leave all but the newest out of the import: moving rows across would count them twice.
+  `.csv`), leave all but the newest out of the import: moving rows across would count them twice. When no sheet in a file
+  could be read, the message also says what was wrong with the sheet that came closest: two columns headed *Amount*, say,
+  or a header renamed (*Amount ($)*).
 
 ## The BAE report of budgets
 
@@ -105,7 +131,8 @@ FY. Import it beside the CCaR pull to fill the stoplight tables with the budgets
 - **Importing it.** Press **Import CCaR pull…** and pick the report, on its own or together with pull files. It is known by
   its column headings (*Budget Name*, *Budget FY Numeric*, *Budget Approved Amount*, *Budget Authorized Amount*), never by
   its name.
-  - Its amounts are dollars (the report only shows them as $M).
+  - Its amounts are dollars (the report only shows them as $M). Each is read to the cent exactly as a pull's Amount is, so
+    the same figure never reads a cent apart in the two. A dash (`$ -`) is $0.
   - A new report replaces the one on screen whole. The one it replaces is kept for **What changed**.
   - Importing a report never touches a pull, and a report imported on its own leaves **Data through** where it was.
   - The top bar names the report and its date (from the end of its file name, `…_2026-01-31_120000.xlsx`). A report whose
@@ -201,19 +228,43 @@ the APEX file you used before.
   Authorized amounts; descriptions, FM Leads, program title and emblem; the unfunded lists). The pulls on screen and
   Data through are left as they are.
 
-The old file is only read. Press **Save** afterwards.
+The old file is only read. Press **Save** afterwards. You can pick the same file again (one refused, then fixed), and it is
+read again; the same goes for Import descriptions and Load another emblem.
+
+### Which version this is
+
+The first line of **Help** says it: *This is APEX version 2026-12-05*, for example. Every file APEX writes (your file when you
+Save, Save a copy, a view-only copy) says the version that wrote it too: open the file in Notepad and search for
+`apex-version`. Name the version when you ask about the tool.
+
+The version is the day it was built. Whoever builds a new version raises it, on every change you get: in `src/80-store.js`,
+set `SP.VERSION` to that day as `YYYY-MM-DD` (a second version the same day is `2026-12-05.2`, a third `.3`), then run
+`node apex/build.mjs`. It is the only place the version is written.
 
 ## Publishing a view-only copy
 
 To hand the dashboard to people who should only look: open **Manage data** and press **Publish view-only copy…**. It
 downloads a separate file; your own file is not changed.
 
-In that copy there is no Data checks, no Settings, no Manage data, no importing and no saving. Data through and First FY
-are shown as text. People can still use the filter bar (services, lanes, and the PMO, appropriation and fiscal-year boxes),
-Export Excel, the slide pictures and the spend plan PDFs.
+In that copy there is no Data checks, no Settings, no Manage data, no importing and no saving. Data through and the day it
+was published are shown as text. People can still use the filter bar (services, lanes, and the PMO, appropriation and
+fiscal-year boxes), Export Excel, the slide pictures and the spend plan PDFs, and they show exactly what yours do.
 
-It is a lock on the page, not a security control: someone who edits the file's text by hand could undo it. Publish a new
-copy whenever the data changes; a copy does not update itself.
+**The copy carries only what its screens show.** Anyone can open it in another APEX with Import from last version, so what a
+reader should not have is left out of the file itself, not only off the screens:
+
+- of each pull, only the columns some screen or export of the copy reads (FY, CCaR No, Title, Budget, Plan Event, Date,
+  Amount, Alloc, Event Description, PMT PID#, PMO, Sub-PMO and SRRB). No people's names (Contracting POC, Material Lead,
+  PM/TPOC), and none of the other columns. Of the earlier pull What moved compares with, only what What moved reads;
+- of the BAE report, the four columns read and Budget Flex 02;
+- the unfunded lists as they look on your screen: your added lines and edits in, deleted lines gone, and none of the
+  tracker's original figures for a line you edited, so nothing to restore and no log of your edits;
+- no import history, no last import report, no SFWG ticks or notes;
+- its Export Excel has no Settings and no Import Report sheet, and its raw data sheets only the columns the copy holds.
+
+It is a lock on the page, not a security control: someone who edits the file's text by hand could undo the lock (though not
+bring back what the copy left out). Taken back into APEX with Import from last version, a copy says it was a view-only copy
+and what it lacks. Publish a new copy whenever the data changes; a copy does not update itself.
 
 ## Reading the views
 
@@ -225,11 +276,19 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
 - The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
   on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
-- Anything that narrows the page is outlined and gets a **chip** under the bar (*USAF left out*, *Mandatory not counted*,
-  *FY: FY2027*); its **✕** puts that one back. **Clear all** counts every service and lane again and puts every box on that
-  screen back at *All*.
-- Esc, or a click anywhere else, closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
-  width.
+- On Requirements, the Calendar, Charts, SRRB and My PMO, a pick stays picked when the switches leave it nothing to show,
+  as it always has on Unobligated. Pick Propulsion, then turn every service off: the box says *Propulsion (PP) (no items shown)*,
+  the page says the filter stays chosen, and when you tick USAF the list comes back as Propulsion's USAF requirements, not
+  every PMO's. Its chip's ✕, or Clear all, takes it off. My PMO's office has no chip: pick another office to move off it.
+- Anything that narrows the page gets a **chip** under the bar, whether it sits in the bar or on the page itself: *USAF left
+  out*, *Mandatory not counted*, *FY: FY2027*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
+  only*. A box that narrows is outlined. A chip's **✕** puts that one back, and the keyboard moves to the next chip (or
+  to Services ▾ once none is left). **Clear all** puts back everything on that screen at once: every service and lane
+  counted, every box and button back at *All*, every Find box emptied. The message line says exactly what it put back, and
+  the keyboard goes to Services ▾.
+- Esc, a click anywhere else, or Tab past its last box closes an open list. On a phone the boxes sit two to a row and a
+  list opens the screen's width, right under or over its button. It never hides behind the CUI lines: on a small phone a long list scrolls inside
+  itself, so every service can be tapped.
 
 - **Find a requirement** (Requirements) is first in the menu; the page opens on the Summary. Type part of a title, a CCaR number or a plan event, or
   pick a PMO, an appropriation or an FY. Each requirement shows Planned (its CCaR plan), Awarded (what CCaR marks Actual
@@ -288,13 +347,17 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
     tracker's lines and every Mandatory plan event of the CCaR pull, in your ranking (whether or not *Mandatory funding not
     received* is ticked on the Unfunded page).
   - **Discretionary and Mandatory**: the spend plan is both, and the unfunded list at the end is your UFR tracker's lines alone.
-  The file name ends with which one it is. Every service is counted, whatever the filter bar shows. The PDFs are **tagged for Section 508**: a
+  The file name ends with which one it is. Every service is counted, whatever the filter bar shows. A character the PDFs'
+  font does not have is written as what it means (≥ as >=, → as ->, ✓ as Yes); one with no such form (a Chinese character,
+  say) prints as "?", and the message line says how many and which. The PDFs are **tagged for Section 508**: a
   screen reader reads them in order, as headings, paragraphs and tables with their column and row headings; the CUI
   marking is read once, and page numbers and repeated headings are skipped. They look exactly as before. On the page, and in Settings:
   - **Import unfunded list…**, in **Settings** under Set up, takes the UFR tracker workbook, one per fiscal year (its O&M, Full Fund, Initial Spares and
     OPN tabs, read by their column titles; amounts in $K). Required is Approved plus the unfunded amount for that CCaR
     record. A record that is only on the unfunded list still appears, with Approved $0. Anything to check is listed
-    there too. Spend plan PDFs shows which list is loaded.
+    there too. Spend plan PDFs shows which list is loaded. **Remove** beside a year's list asks first, naming the file, its
+    lines and their total; only importing the tracker again brings them back. Lines you added by hand, ranks and your
+    changes to its lines are kept.
   - **Descriptions**: a record's Description column is a bulleted list of its plan event titles, in date order; a
     prime contract's is its Requirement Title. To print your own
     wording instead, type one for the CCaR record in the list, or import a sheet with a CCaR number column and a
@@ -349,6 +412,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   by dragging it by its name; the line just moved is lit and says where it came from. It is the same ranking as the full
   list and the PDFs. Nothing wraps: a name too long for its column ends in "…" and is whole when you hover over it. Press a
   name to open it on the full list; **Back to the full list** returns you there.
+  **On a narrower screen** (a laptop at 125% or 150%), the requirement's name always keeps room to be read. When the window
+  is too narrow for every column and the name, the table scrolls sideways inside its own box, not the whole page; the
+  figures across the top, the headings, and the Rank, Requirement and PMO columns stay in view while you scroll it.
   **Add, edit and delete lines.** In your working copy, ＋ Add a line (on the Unfunded page and in Rack & Stack) adds a
   requirement: appropriation, fiscal year, title, CCaR record, PMO and the amounts by service in $K. ✎ in Rack &
   Stack, or Edit or delete this line in an open line, changes a line's title, CCaR record, PMO and amounts, or deletes
@@ -366,6 +432,8 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   (largest first, next award, late first) and Show (all, late only, not yet discussed) help you work through it; **Clear
   the ticks** readies the list for the next meeting and keeps the notes. The ticks and notes are saved in your file and
   come across with Import from last version; a view-only copy has no SFWG mode and none of them.
+  On a narrower screen the list scrolls sideways in its own box, as Rack & Stack does, with # and the requirement's name
+  kept on the left, so Discussed is always beside the name it is for.
   **Unfunded · Rack & Stack** is Rack & Stack for the same appropriation and year, with add, edit and delete.
 - **Unobligated.** Every item not yet obligated, in one table. You can filter it by appropriation, FY and PMO. Filtered by a PMO, it shows
   that PMO's own items, the ones its PMO tab lists: where other PMOs share a plan event, only that PMO's rows count. A
@@ -410,7 +478,10 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
 
 **CR Cash Needs**, under Tools in the menu, shows the cash a CR period needs, to brief senior leaders.
 
-- **Type the CR's dates**: when it starts and when it ends. This browser remembers them; they are never saved in the file.
+- **Type the CR's dates**: when it starts and when it ends. A date you type is used when you leave the box or press Enter;
+  one picked from the calendar is used at once. Leave a box with a date half typed, or empty, and it goes back to the date in
+  use and the message line says so. This browser remembers the dates; they are never saved in the file. A remembered date
+  that is not a real day (an older APEX kept the year 0002 from a year half typed) is passed over.
 - **What it counts**: Discretionary money of the fiscal year the CR funds that is not yet obligated (anything not Actual
   Execution), in the column its plan event's award date falls in. Mandatory, money already obligated, other fiscal years and
   plan events with no date or dated outside the CR are not counted; the note under the table says how much of each there is.
@@ -546,7 +617,8 @@ filter bar and Manage data too). Nothing about the figures changes, and on a com
 example. Your browser puts it in its downloads folder, or asks where to save it, as it does the pictures.
 
 - It holds the Summary, Slide Snapshots, a sheet per appropriation, a tab per PMO, Unobligated, the raw data sheets,
-  the Import Report and Settings.
+  the Import Report and Settings. A view-only copy's has no Import Report or Settings sheet, and its raw data sheets have
+  only the columns the copy holds.
 - It holds values only, no formulas. Money is in $M.
 - It uses v12's look. Every sheet is marked CUI at the top and the bottom, and prints on letter, landscape. The report
   sheets print one page wide. The raw data sheets print at full size across pages, as v12's did (fitted to one page
@@ -599,6 +671,7 @@ way is wider for its height than the slide region; size it by its width.
   - Save reads the file again just before it writes, after any question and after the browser's own *Save changes?*
     prompt. If someone saved it meanwhile, Save asks again, saying so.
   - The top bar says **Saved** or **Unsaved changes**. The browser asks before you close a page with unsaved changes.
+    If the page ever cannot tell, it says **Cannot tell if saved**, never Saved: save again to be sure.
 - **Save a copy…** writes a new file under a name you choose. This page keeps saving to its own file. A copy you give this
   page's own file name, before the first Save, may or may not be that file: the page cannot tell, so it still counts the
   work as unsaved until you Save.
@@ -625,7 +698,7 @@ way is wider for its height than the slide region; size it by its width.
   open. Read the new question: it is about their latest save.
 - **"You picked …, not …, the file this page was opened from."**: you picked another file. **Cancel**, then Save again and
   pick this page's own file. **OK** writes there instead, and this page goes on saving there until it is closed.
-- **"Not saved: … is not a APEX file"** (or *holds data saved by another tool*, or *could not be read*): you
+- **"Not saved: … is not an APEX file"** (or *holds data saved by another tool*, or *could not be read*): you
   picked the wrong file. Nothing was written. Save again and pick this page's own file.
 - **"Not saved: no file was picked."** The file window was closed. Save again.
 - **A file whose saved data cannot be read opens empty** and says why. Saving over it asks first, and OK replaces the data it

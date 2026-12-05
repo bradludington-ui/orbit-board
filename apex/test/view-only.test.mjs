@@ -65,9 +65,16 @@ try {
   const V = await boot(copy);
   C.eq('no script error opening the copy', J(errs(V.t)), '[]');
   C.chk('it is view-only', V.SP.isViewOnly() === true && V.SP.state.viewOnly === true);
-  C.eq('it holds the plan on screen: the pulls, the settings, the publishing settings', J([J(V.SP.state.pulls.current) === J(A.SP.state.pulls.current), J(V.SP.state.settings) === J(A.SP.state.settings), J(V.SP.state.publish) === J(A.SP.state.publish)]), J([true, true, true]));
+  // §35 (5 Dec 2026) a copy carries only what its screens show: every row of every pull, with the columns its screens read
+  // (SP.COPY_COLS and, of an earlier pull, SP.COPY_PREV_COLS, read from the page) as the keeper holds them;
+  // view-only-carry.test.mjs holds that every screen agrees
+  const rowsOf = (P, idx) => Object.keys(P).sort().map(k => [k, P[k].rows.map(r => r.c.map((v, i) => (idx.includes(i) ? v : '')))]);
+  C.eq('it holds the plan on screen: every row of every pull with the columns its screens read, the settings, the publishing settings',
+    J([J(rowsOf(V.SP.state.pulls.current, A.SP.COPY_IDX)) === J(rowsOf(A.SP.state.pulls.current, A.SP.COPY_IDX)), J(V.SP.state.settings) === J(A.SP.state.settings), J(V.SP.state.publish) === J(A.SP.state.publish)]), J([true, true, true]));
+  C.chk('… and no other column: each one the copy leaves out is blank, and no row says which file it was read from',
+    [['current', A.SP.COPY_IDX], ['previous', A.SP.COPY_PREV_IDX]].every(([w, idx]) => Object.values(V.SP.state.pulls[w]).every(p => p.rows.every(r => r.c.every((v, i) => idx.includes(i) || v === '') && !('src' in r)))));
   C.eq('and not what a reader has no view of: the history, the last import report', J([V.SP.state.history, V.SP.state.lastImport]), J([[], null]));
-  C.eq('but the pull each appropriation is compared with travels, for What moved (§77)', J(V.SP.state.pulls.previous), J(A.SP.state.pulls.previous));
+  C.eq('but the pull each appropriation is compared with travels, with what What moved reads of it (§77)', J(rowsOf(V.SP.state.pulls.previous, A.SP.COPY_PREV_IDX)), J(rowsOf(A.SP.state.pulls.previous, A.SP.COPY_PREV_IDX)));
   C.chk('the copy is smaller than the keeper’s own saved file', copy.length < A.SP.savedHtml().length);
   C.eq('the menu has no Data checks and no Set up', J([...V.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length])), J([['', 4], ['Browse', 5], ['Tools', 3], ['Briefing', 4]])   /* §76 Tools */);
   C.chk('no Not Allocated, Import report, What changed or Settings anywhere on the page', !['na', 'report', 'changes', 'settings'].some(v => V.doc.querySelector('[data-act=view][data-v="' + v + '"]')));

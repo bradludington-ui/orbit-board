@@ -85,9 +85,12 @@ nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--o
 .fddb:after{content:'\25BE';color:var(--smut)}
 .fddb .fk{color:var(--smut)}
 .fddb.on,.fpicks label.on select{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}
+#uiMain select.fon,#uiMain input.fon{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}
 .fddb.on b{color:var(--ochre)}
 .fmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:250px;display:flex;flex-direction:column;padding:6px 0;background:#fff;border:1px solid var(--sedge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .fmenu[hidden]{display:none}
+.fmenu{overflow-y:auto;overscroll-behavior:contain}
+.fmenu > *{flex-shrink:0}
 .fmenu .fmhd{display:flex;justify-content:space-between;gap:12px;padding:2px 14px 6px;margin-bottom:4px;border-bottom:1px solid var(--sline);font-size:12px;color:var(--smut)}
 .fmenu .lnk{font:inherit;font-size:12px;border:0;background:none;padding:0 2px;color:var(--slink);text-decoration:underline;cursor:pointer}
 .fmenu .fgrp{padding:6px 14px 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--smut)}
@@ -590,7 +593,20 @@ table.rst tr.utotal th{text-align:right}
 table.rst tr.utotal th,table.rst tr.utotal td{border-top:2px solid var(--sink);background:#dde6f4;font-weight:700}
 @media (max-width:1500px){table.rst{font-size:13px}.rsn1 .tg{font-size:14px}table.rst td.utot{font-size:14px}table.rst col.rscsv{width:66px}table.rst col.rsctot{width:116px}table.rst col.rscrun{width:96px}table.rst col.rscex{width:92px}table.rst col.rscsf{width:128px}table.rst col.rscrk{width:124px}table.rst td.utot .usplit{font-size:11px}.rsv{font-size:21px}}
 @media (min-width:641px){.shell.rsfold > nav.views{display:none !important}}
-@media (max-width:640px){.rstw{overflow-x:auto}.rshead{flex-wrap:wrap}.rsbtn{margin-left:0}.rsstrip{grid-template-columns:repeat(2,minmax(0,1fr))}table.rst{min-width:1150px}}
+@media (max-width:640px){.rstw{overflow-x:auto}.rshead{flex-wrap:wrap}.rsbtn{margin-left:0}.rsstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (min-width:641px){
+  .rstw.box{max-height:calc(100vh - var(--topH, 96px) - var(--cuiH) - 12px);overflow:auto;scroll-padding:var(--rsHeadH, 0px) 0 0 var(--rsFzW, 0px)}
+  .rstw.box table.grid.rst thead{top:0}
+  .rstw.box table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:var(--rsBoxW, 100%);box-sizing:border-box}
+  .rstw.box .sfdetw{position:sticky;left:4px;max-width:min(760px, calc(var(--rsBoxW, 100%) - 8px));box-sizing:border-box}
+  .rstw.box table.grid.rst .fz{position:sticky;z-index:3}
+  .rstw.box table.grid.rst .fz1{left:0}
+  .rstw.box table.grid.rst .fz2{left:var(--rsL1, 0px)}
+  .rstw.box table.grid.rst .fz3{left:var(--rsL2, 0px)}
+  .rstw.box table.grid.rst tr.rsrow > .fz,.rstw.box table.grid.rst tr.sfreq > .fz{background-color:var(--cell)}
+  .rstw.box table.grid.rst tr.rsrow:nth-child(even) > .fz,.rstw.box table.grid.rst tr.sfreq:nth-child(even) > .fz{background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55))}
+}
+@media print{table.grid.rst{min-width:0 !important}}
 .uaddbtn{min-height:32px;padding:4px 14px;font-weight:700;white-space:nowrap;border:2px solid #2b7a3d;border-radius:7px;background:#fff;color:#1f5c2d;margin-left:8px}
 .ufred{border:2px solid var(--acc);margin:10px 0}
 .ufred h3{margin:0 0 6px}
@@ -649,7 +665,7 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
 .sfnote{display:block;font-weight:700}.sfnh{font-weight:400;color:var(--smut);font-size:12.5px}
 .sfnote textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-weight:400;padding:5px 7px;border:1px solid var(--sedge);border-radius:5px;background:#fff;color:#111;resize:vertical}
 .rsnmt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfhead{flex-wrap:wrap}table.sft{min-width:1340px}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
+@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfhead{flex-wrap:wrap}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
 .morebtn{display:none}
 @media (max-width:640px){
   header.top .bar1{align-items:center;gap:4px 8px;padding:6px 10px 5px}
@@ -1022,6 +1038,7 @@ function ut_numDecimal(n) {
   return { ip, fp };
 }
 const UT_NUM_TEXT = /^(?:(\d{1,3}(?:,\d{3})+)|(\d+))?(?:\.(\d*))?$/;
+const UT_DASH_ZERO = /^\$?\s*[-−]$|^[-−]\s*\$$/;
 SP.parseAmount = function parseAmount(v) {
   if (v === null || v === undefined) return { cents: 0, how: 'blank' };
   if (typeof v === 'number') {
@@ -1034,6 +1051,7 @@ SP.parseAmount = function parseAmount(v) {
   if (typeof v !== 'string') return { cents: null, how: 'bad' };
   let t = v.trim();
   if (t === '') return { cents: 0, how: 'blank' };
+  if (UT_DASH_ZERO.test(t)) return { cents: 0, how: 'dash' };
   t = t.replace(/^\u2212/, '-');
   let neg = false, sign = false, paren = false, dollar = false;
   for (;;) {
@@ -1175,6 +1193,21 @@ function xr_colIndex(letters) {
   return ci - 1;
 }
 const XR_MAXCOL = 16384;
+function xr_rels(xml) {
+  const out = [];
+  for (const m of String(xml || '').matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)) {
+    const at = m[1], get = n => (at.match(new RegExp('(?:^|\\s)' + n + '="([^"]*)"')) || [])[1];
+    if (/^external$/i.test(get('TargetMode') || '')) continue;
+    const tg = get('Target');
+    if (tg !== undefined) out.push({ id: get('Id'), type: get('Type') || '', target: xr_unesc(tg) });
+  }
+  return out;
+}
+function xr_norm(path) {
+  const parts = [];
+  String(path).split('/').forEach(seg => { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); });
+  return parts.join('/');
+}
 
 const XR_OLE2 = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
 function xr_isOle2(u) { return u.length >= 8 && XR_OLE2.every((b, i) => u[i] === b); }
@@ -1294,8 +1327,11 @@ async function readXlsx(buf) {
       { comp: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) });
     p += 46 + nlen + elen + clen;
   }
+  const lower = new Map();
+  for (const k of entries.keys()) { const l = k.toLowerCase(); if (!lower.has(l)) lower.set(l, k); }
+  const nameOf = name => (entries.has(name) ? name : lower.get(String(name).toLowerCase()) || null);
   async function get(name) {
-    const en = entries.get(name); if (!en) return null;
+    const nm = nameOf(name), en = nm ? entries.get(nm) : null; if (!en) return null;
     need(en.off, 30, 'the entry for ' + name + ' points past the end of the file');
     if (dv.getUint32(en.off, true) !== 0x04034b50) throw BAD('the entry for ' + name + ' does not start where its directory says');
     const nlen = dv.getUint16(en.off + 26, true), elen = dv.getUint16(en.off + 28, true);
@@ -1312,34 +1348,38 @@ async function readXlsx(buf) {
     return new TextDecoder().decode(out).replace(/\r\n?/g, '\n');
   }
   const esc = { dec: 0, kept: 0 }, txt = x => xr_decode(xr_unesc(x), esc);
+  let wbPart = null, wbx = null;
+  for (const r of xr_rels(await get('_rels/.rels'))) {
+    if (!/\/officeDocument$/i.test(r.type)) continue;
+    const p = xr_norm(r.target.replace(/^\//, '')), x = nameOf(p) ? await get(p) : null;
+    if (x && /<(?:\w+:)?workbook\b/.test(x)) { wbPart = nameOf(p); wbx = x; break; }
+  }
+  if (!wbx) { wbPart = nameOf('xl/workbook.xml') || 'xl/workbook.xml'; wbx = await get(wbPart); }
+  const wbDir = wbPart.lastIndexOf('/') >= 0 ? wbPart.slice(0, wbPart.lastIndexOf('/') + 1) : '';
+  const rels = await get(wbDir + '_rels/' + wbPart.slice(wbDir.length) + '.rels');
+  const relPath = t => {
+    const v = String(t), a = xr_norm(v.startsWith('/') ? v.slice(1) : wbDir + v);
+    if (nameOf(a)) return a;
+    const o = xr_norm(/^\/?xl\//i.test(v) ? v.replace(/^\//, '') : 'xl/' + v.replace(/^\//, ''));
+    return nameOf(o) ? o : a;
+  };
+  const wrels = xr_rels(rels);
+  const sstRel = wrels.find(r => /\/sharedStrings$/i.test(r.type));
+  const sstPart = sstRel && nameOf(relPath(sstRel.target)) ? relPath(sstRel.target) : 'xl/sharedStrings.xml';
   const sst = [];
-  const sx = await get('xl/sharedStrings.xml');
+  const sx = await get(sstPart);
   if (sx) {
     for (const m of sx.matchAll(/<(?:\w+:)?si\b[^>]*?\/>|<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g)) sst.push(m[1] === undefined ? '' : xr_runs(m[1], txt));
   }
-  const wbx = await get('xl/workbook.xml');
-  const rels = await get('xl/_rels/workbook.xml.rels');
   if (!wbx && entries.has('xl/workbook.bin'))
     throw new Error('That file is an Excel Binary Workbook (.xlsb), which this tool does not read — open it in Excel and save it as an Excel Workbook (.xlsx), then import that.');
   if (!wbx && ![...entries.keys()].some(k => /^xl\//i.test(k))) throw new Error(await xr_zipWhat(entries, get));
   if (!wbx) throw BAD('it contains no workbook part (xl/workbook.xml)');
-  if (!rels) throw BAD('its workbook has no relationships part (xl/_rels/workbook.xml.rels)');
+  if (!rels) throw BAD('its workbook has no relationships part (' + wbDir + '_rels/' + wbPart.slice(wbDir.length) + '.rels)');
   const wbPr = /<(?:\w+:)?workbookPr\b([^>]*)>/.exec(wbx);
   const date1904 = !!(wbPr && /(?:^|\s)date1904="(?:1|true)"/i.test(wbPr[1]));
-  const relPath = t => {
-    let v = xr_unesc(t).replace(/^\//, '');
-    if (!/^xl\//.test(v)) v = 'xl/' + v;
-    const parts = [];
-    v.split('/').forEach(seg => { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); });
-    return parts.join('/');
-  };
   const rmap = new Map();
-  for (const m of rels.matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)) {
-    const at = m[1];
-    const id = (at.match(/(?:^|\s)Id="([^"]*)"/) || [])[1];
-    const tg = (at.match(/(?:^|\s)Target="([^"]*)"/) || [])[1];
-    if (id && tg) rmap.set(id, relPath(tg));
-  }
+  for (const r of wrels) if (r.id && r.target) rmap.set(r.id, relPath(r.target));
   const sheets = [];
   for (const m of wbx.matchAll(/<(?:\w+:)?sheet\b([^>]*?)\/?>/g)) {
     const at = m[1];
@@ -1352,7 +1392,7 @@ async function readXlsx(buf) {
     if (!part) { sheets.push({ name, state, rows: [], rowNo: [], problem: 'the workbook names this sheet but does not say where its data is' }); continue; }
     const xml = await get(part);
     if (!xml) { sheets.push({ name, state, rows: [], rowNo: [], problem: 'its data (' + part + ') is missing from the file' }); continue; }
-    const rows = [], rowNo = [], noResult = [];
+    const rows = [], rowNo = [], noResult = [], hidden = [];
     for (const rm of xml.matchAll(/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
       const cells = [];
       let maxc = 0, lastCi = -1;
@@ -1400,8 +1440,20 @@ async function readXlsx(buf) {
       if (!rno) rno = rowNo.length ? rowNo[rowNo.length - 1] + 1 : 1;
       rows.push(arr);
       rowNo.push(rno);
+      if (/(?:^|\s)hidden="(?:1|true)"/i.test(rm[1])) hidden.push(rno);
     }
-    sheets.push({ name, state, rows, rowNo, noResult });
+    const merges = [];
+    const mi = xml.search(/<(?:\w+:)?mergeCells\b/);
+    if (mi >= 0) {
+      for (const mm of xml.slice(mi).matchAll(/<(?:\w+:)?mergeCell\b([^>]*)>/g)) {
+        const rf = /(?:^|\s)ref="([A-Za-z]{1,3})(\d+)(?::([A-Za-z]{1,3})(\d+))?"/.exec(mm[1]);
+        if (!rf) continue;
+        const c1 = xr_colIndex(rf[1]), r1 = Number(rf[2]), c2 = rf[3] ? xr_colIndex(rf[3]) : c1, r2 = rf[4] ? Number(rf[4]) : r1;
+        if (!(c1 >= 0 && c2 >= 0 && c1 < XR_MAXCOL && c2 < XR_MAXCOL && r1 >= 1 && r2 >= 1)) continue;
+        merges.push({ r1: Math.min(r1, r2), c1: Math.min(c1, c2), r2: Math.max(r1, r2), c2: Math.max(c1, c2) });
+      }
+    }
+    sheets.push({ name, state, rows, rowNo, noResult, hidden, merges });
   }
   return { sheets, date1904, esc };
 }
@@ -1482,10 +1534,13 @@ const IMP_MON = (() => {
   return m;
 })();
 const IMP_TIME = '(?:(?:T|\\s+)\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s*[AP]M)?(?:Z|[+-]\\d{2}:?\\d{2})?)?';
-const IMP_D_ISO = new RegExp('^(\\d{4})-(\\d{2})-(\\d{2})' + IMP_TIME + '$', 'i');
-const IMP_D_US = new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4})' + IMP_TIME + '$', 'i');
-const IMP_D_DMY = /^(\d{1,2})[ -]([A-Za-z]+)\.?[ -](\d{4})$/;
+const IMP_D_YMD = new RegExp('^(\\d{4})([-/])(\\d{1,2})\\2(\\d{1,2})' + IMP_TIME + '$', 'i');
+const IMP_D_US = new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4}|\\d{2})' + IMP_TIME + '$', 'i');
+const IMP_D_USDASH = new RegExp('^(\\d{1,2})-(\\d{1,2})-(\\d{4})' + IMP_TIME + '$', 'i');
+const IMP_D_DMY = new RegExp('^(\\d{1,2})[ -]([A-Za-z]+)\\.?[ -](\\d{4}|\\d{2})' + IMP_TIME + '$', 'i');
+const IMP_D_MDY = new RegExp('^([A-Za-z]+)\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})' + IMP_TIME + '$', 'i');
 const IMP_D_MY = /^([A-Za-z]+)\.?[ -](\d{4})$/;
+function imp_year(y) { return y.length === 2 ? 2000 + Number(y) : Number(y); }
 SP.readDate = function readDate(v, date1904) {
   if (v === null || v === undefined) return '';
   if (typeof v === 'number') return SP.excelSerialToIso(v, !!date1904) || null;
@@ -1493,10 +1548,12 @@ SP.readDate = function readDate(v, date1904) {
   const t = v.trim();
   if (!t) return '';
   let m;
-  if ((m = IMP_D_ISO.exec(t))) return SP.isoDate(m[1], m[2], m[3]) || null;
-  if ((m = IMP_D_US.exec(t))) return SP.isoDate(m[3], m[1], m[2]) || null;
-  if ((m = IMP_D_DMY.exec(t))) { const mo = IMP_MON[m[2].toLowerCase()]; return mo ? SP.isoDate(m[3], mo, m[1]) || null : null; }
-  if ((m = IMP_D_MY.exec(t))) { const mo = IMP_MON[m[1].toLowerCase()]; return mo ? SP.isoDate(m[2], mo, 1) || null : null; }
+  const mon = s => IMP_MON[s.toLowerCase()];
+  if ((m = IMP_D_YMD.exec(t))) return SP.isoDate(m[1], m[3], m[4]) || null;
+  if ((m = IMP_D_US.exec(t)) || (m = IMP_D_USDASH.exec(t))) return SP.isoDate(imp_year(m[3]), m[1], m[2]) || null;
+  if ((m = IMP_D_DMY.exec(t))) return mon(m[2]) ? SP.isoDate(imp_year(m[3]), mon(m[2]), m[1]) || null : null;
+  if ((m = IMP_D_MDY.exec(t))) return mon(m[1]) ? SP.isoDate(m[3], mon(m[1]), m[2]) || null : null;
+  if ((m = IMP_D_MY.exec(t))) return mon(m[1]) ? SP.isoDate(m[2], mon(m[1]), 1) || null : null;
   return null;
 };
 
@@ -1605,6 +1662,25 @@ function imp_withSrrb(row, d) {
   Object.defineProperty(d, 'srrb', { value: SP.srrbOfRow(row), enumerable: false });
   return d;
 }
+const IMP_COPY = [
+  ['FY', true],
+  ['CCaR No', true],
+  ['Title', true],
+  ['Budget', false],
+  ['Plan Event', true],
+  ['Date', true],
+  ['Amount', true],
+  ['Alloc', true],
+  ['Event Description', false],
+  ['PMT PID#', false],
+  ['PMO', true],
+  ['Sub-PMO', false],
+];
+SP.COPY_COLS = ut_freeze(IMP_COPY.map(x => x[0]));
+SP.COPY_PREV_COLS = ut_freeze(IMP_COPY.filter(x => x[1]).map(x => x[0]));
+SP.COPY_IDX = ut_freeze(SP.COPY_COLS.map(h => IMP_COL.get(SP.normKey(h))));
+SP.COPY_PREV_IDX = ut_freeze(SP.COPY_PREV_COLS.map(h => IMP_COL.get(SP.normKey(h))));
+SP.copyKeepsExtra = function copyKeepsExtra(heading) { return SP.normKey(heading) === 'srrb'; };
 
 SP.budgetTable = function budgetTable(pulls, settings) {
   const by = new Map();
@@ -1662,12 +1738,37 @@ function imp_sepHeader(rows, rowNo) {
   return null;
 }
 
+function imp_fillMerges(sh, hi) {
+  const ms = Array.isArray(sh.merges) ? sh.merges : [];
+  if (!ms.length) return null;
+  const rows = sh.rows, rowNo = sh.rowNo, at = new Map();
+  for (let i = hi + 1; i < rows.length; i++) at.set(rowNo[i], i);
+  const hasData = new Set();
+  for (const [, i] of at) if ((rows[i] || []).some(v => !imp_isBlank(v))) hasData.add(i);
+  let cells = 0;
+  const ranges = [];
+  for (const m of ms) {
+    if (!(m.r1 > rowNo[hi]) || !(m.r2 > m.r1)) continue;
+    const i0 = at.get(m.r1), v = i0 === undefined ? undefined : rows[i0][m.c1];
+    if (imp_isBlank(v)) continue;
+    let n = 0;
+    for (let r = m.r1 + 1; r <= m.r2; r++) {
+      const i = at.get(r);
+      if (i === undefined || !hasData.has(i) || !imp_isBlank(rows[i][m.c1])) continue;
+      rows[i][m.c1] = v;
+      n++;
+    }
+    if (n) { cells += n; ranges.push(SP.colLetter(m.c1) + m.r1 + ':' + SP.colLetter(m.c2) + m.r2); }
+  }
+  return cells ? { cells, ranges } : null;
+}
+
 function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   const info = { name: sh.name, state: sh.state || 'visible', used: false, why: null, headerRow: null, rows: 0, blank: 0,
     byAp: {}, extras: [], ignoredCols: [], ownCols: [], missingCols: [], disagree: null, extraOnly: [],
     noResult: Array.isArray(sh.noResult) ? sh.noResult.slice() : [] };
   const out = [];
-  if (sh.problem) { info.why = sh.problem; return { info, out }; }
+  if (sh.problem) { info.why = sh.problem; return { info, out, near: { rank: 9, why: sh.problem } }; }
   const rows = sh.rows, rowNo = sh.rowNo;
   const hdr = imp_findHeader(rows, rowNo);
   if (hdr.i < 0) {
@@ -1681,9 +1782,13 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     info.why = 'no row in the first ' + IMP_HDR_ROWS + ' holds all ' + SP.REQUIRED.length + ' required column headers ('
       + SP.REQUIRED.join(', ') + ')';
-    if (hdr.best && hdr.best.missing.length <= 4)
-      info.why += '; row ' + hdr.best.rowNo + ' comes closest but has no ' + hdr.best.missing.map(imp_q).join(' or ');
-    return { info, out };
+    let near;
+    if (hdr.best && hdr.best.missing.length <= 4) {
+      const close = 'row ' + hdr.best.rowNo + ' comes closest but has no ' + hdr.best.missing.map(imp_q).join(' or ');
+      info.why += '; ' + close;
+      near = { rank: hdr.best.missing.length, why: close };
+    }
+    return { info, out, near };
   }
   info.headerRow = rowNo[hdr.i];
   const head = rows[hdr.i];
@@ -1714,8 +1819,10 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   if (dup.length) {
     info.why = dup.map(d => 'two columns are headed ' + imp_q(d.name) + ' (' + SP.colLetter(d.a) + ' and ' + SP.colLetter(d.b) + ')')
       .join('; ') + ', so the tool cannot tell which to read';
-    return { info, out };
+    return { info, out, near: { rank: 0, why: info.why } };
   }
+  const merged = imp_fillMerges(sh, hdr.i);
+  if (merged) info.merged = merged;
   info.missingCols = SP.RAW_HEADERS.filter((h, k) => col[k] < 0);
   const isBlankRow = r => { for (let k = 0; k < IMP_N; k++) if (col[k] >= 0 && !imp_isBlank(r[col[k]])) return false; return true; };
   const known = new Set(col.filter(j => j >= 0));
@@ -1740,6 +1847,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   };
   const sheetAp = imp_apOfSheet(sh.name);
   const csv = kind === 'csv';
+  const hidden = sh.hidden instanceof Set ? sh.hidden : new Set(Array.isArray(sh.hidden) ? sh.hidden : []);
   let disN = 0, disC = 0;
   const disBy = {};
   for (let i = hdr.i + 1; i < rows.length; i++) {
@@ -1752,7 +1860,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     const rn = rowNo[i];
     const c = new Array(IMP_N);
-    const bad = [], raw = {};
+    const bad = [], raw = {}, dates = [];
     for (let k = 0; k < IMP_N; k++) {
       const j = col[k];
       const v = j >= 0 && r[j] !== undefined ? r[j] : '';
@@ -1765,7 +1873,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
         const d = SP.readDate(v, date1904);
         if (d === null) {
           raw[SP.RAW_HEADERS[k]] = imp_raw(v);
-          acc.dateBad.push({ file: fileName, sheet: sh.name, row: rn, column: SP.RAW_HEADERS[k], raw: imp_raw(v) });
+          dates.push({ file: fileName, sheet: sh.name, row: rn, column: SP.RAW_HEADERS[k], raw: imp_raw(v) });
         }
         c[k] = d || '';
       } else if (k === IMP_AMT) {
@@ -1798,6 +1906,11 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     if (bad.length) acc.unreadable.push({ file: fileName, sheet: sh.name, row: rn, ap, reasons: bad.slice(), raw,
       cents: typeof c[IMP_AMT] === 'number' ? c[IMP_AMT] : null });
+    for (const d of dates) acc.dateBad.push(Object.assign(d, { ap, cents: bad.length ? null : c[IMP_AMT] }));
+    if (hidden.has(rn)) {
+      info.hidden = (info.hidden || 0) + 1;
+      acc.hidden.push({ file: fileName, sheet: sh.name, row: rn, ap, cents: bad.length ? null : c[IMP_AMT] });
+    }
     const at = acc.alloc.get(c[IMP_ALLOC]) || { text: c[IMP_ALLOC], rows: 0, cents: 0 };
     at.rows++;
     if (!bad.length) at.cents += c[IMP_AMT];
@@ -1807,7 +1920,10 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     out.push({ ap, row: stored });
   }
   if (disN) info.disagree = { rows: disN, cents: disC, sheetAp, byBudget: disBy };
-  if (!info.rows) { info.why = 'it has the column headers (row ' + info.headerRow + ') but no data rows below them'; return { info, out: [] }; }
+  if (!info.rows) {
+    info.why = 'it has the column headers (row ' + info.headerRow + ') but no data rows below them';
+    return { info, out: [], near: { rank: 0, why: info.why } };
+  }
   info.used = true;
   return { info, out };
 }
@@ -1835,14 +1951,10 @@ function imp_baeHeader(rows, rowNo) {
 }
 function imp_baeAmt(v, csv) {
   if (imp_isBlank(v)) return { cents: 0, how: 'blank' };
-  let n = null;
-  if (typeof v === 'number') n = v;
-  else if (typeof v === 'string' && csv && /^\s*-?\d+(\.\d+)?\s*$/.test(v)) n = Number(v);
-  if (n !== null) {
-    if (!isFinite(n)) return { cents: null, how: 'bad' };
-    const c = Math.round(n * 100);
-    if (!Number.isSafeInteger(c)) return { cents: null, how: 'bad' };
-    return { cents: c === 0 ? 0 : c, how: SP.parseAmount(n).how === 'subcent' ? 'subcent' : 'number' };
+  if (typeof v === 'number' || (typeof v === 'string' && csv && /^\s*-?\d+(\.\d+)?\s*$/.test(v))) {
+    const a = SP.parseAmount(v);
+    if (a.cents === null) return { cents: null, how: 'bad' };
+    return { cents: a.cents, how: a.how === 'subcent' ? 'subcent' : 'number' };
   }
   if (typeof v !== 'string') return { cents: null, how: 'bad' };
   const a = SP.parseAmount(v);
@@ -1866,6 +1978,10 @@ SP.baeCols = function baeCols(bae) {
     for (const k of d.keys) { const j = keyed.indexOf(k); if (j >= 0) return heads[j]; }
     return dflt[n];
   });
+};
+SP.copyBaeCols = function copyBaeCols(bae) {
+  const flex = SP.baeFlex02Col(bae);
+  return SP.baeCols(bae).concat(typeof flex === 'string' ? [flex] : []);
 };
 
 function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
@@ -1897,6 +2013,9 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
     }).join('; ') + ', so the tool cannot tell which to read';
     return { info, bae: null, part: null };
   }
+  const merged = imp_fillMerges(sh, hi);
+  if (merged) info.merged = merged;
+  const hidden = sh.hidden instanceof Set ? sh.hidden : new Set(Array.isArray(sh.hidden) ? sh.hidden : []);
   const isFour = r => col.every(j => imp_isBlank(r[j]));
   let width = head.length;
   for (let i = hi + 1; i < rows.length; i++) width = Math.max(width, (rows[i] || []).length);
@@ -1984,6 +2103,7 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
     out.push(stored);
     part.rowsRead++;
     info.rows++;
+    if (hidden.has(rn)) info.hidden = (info.hidden || 0) + 1;
     if (bad.length) {
       part.unreadable.push({ row: rn, reasons: bad.slice(), name: c[IMP_BAE_NAME], fy, approved: c[IMP_BAE_APP], authorized: c[IMP_BAE_AUTH], raw });
     } else {
@@ -2004,6 +2124,35 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
   info.used = true;
   const bae = { headers, cols, rows: out, file: fileName, sheet: sh.name, stamp: part.stamp, total };
   return { info, bae, part };
+}
+
+function imp_dupsOf(rows) {
+  const seen = new Map();
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || !Array.isArray(r.c) || (Array.isArray(r.bad) && r.bad.length)) continue;
+    if (!Number.isInteger(r.c[IMP_FY]) || !Number.isSafeInteger(r.c[IMP_AMT]) || r.c[IMP_AMT] === 0) continue;
+    const pairs = o => (o && typeof o === 'object' ? Object.keys(o).sort().map(k => [k, o[k]]) : []);
+    const key = JSON.stringify([r.c, pairs(r.x), pairs(r.raw)]);
+    const g = seen.get(key);
+    if (g) g.push(r); else seen.set(key, [r]);
+  }
+  return [...seen.values()].filter(g => g.length > 1);
+}
+function imp_rowNoOf(r) { return Array.isArray(r.src) && r.src[2] !== undefined ? r.src[2] : '?'; }
+function imp_dupRec(g) {
+  const r = g[0], c = r.c;
+  return { rows: g.map(imp_rowNoOf), ccar: c[IMP_CCAR], title: c[IMP_TITLE], pe: c[IMP_PE], date: c[IMP_DATE], cents: c[IMP_AMT] };
+}
+function imp_dupLine(where, label, d) {
+  const t = v => imp_q(v === null || v === undefined ? '' : String(v));
+  const rn = (Array.isArray(d.rows) ? d.rows : []).map(String);
+  return where + ' row' + (rn.length > 2 ? 's ' : ' ') + imp_list(rn.slice(1)) + ' repeat' + (rn.length > 2 ? '' : 's') + ' row ' + (rn[0] || '?')
+    + ' (' + label + '): CCaR ' + t(d.ccar) + ', Title ' + t(d.title) + ', Plan Event ' + t(d.pe)
+    + ', ' + (d.date ? 'Date ' + d.date : 'no Date') + ', ' + (typeof d.cents === 'number' ? SP.fmtUsd(d.cents) : 'amount not read') + ' each.';
+}
+function imp_dupHead(n) {
+  return 'Rows that repeat an earlier row of their pull in every column (kept and counted, as two real rows can be alike; if '
+    + 'rows were pasted in twice, take out the copies and import again): ' + SP.fmtInt(n) + '.';
 }
 
 function imp_bytes(data) {
@@ -2051,11 +2200,11 @@ SP.parseFiles = async function parseFiles(files, opts) {
     throw imp_refuse((na === nb ? imp_q(na) + ' was given twice' : imp_q(nb) + ' is the same file as ' + imp_q(na) + ' (identical bytes)')
       + ', so nothing was imported: its rows would have counted twice. Give each file once.');
   }
-  const acc = { conv: { number: 0, blank: 0, text: 0, dollar: 0, paren: 0, subcent: 0, trimmed: 0 }, trimmedBy: Object.create(null),
-    subcent: [], unreadable: [], dateBad: [], alloc: new Map(), extraOnly: [] };
+  const acc = { conv: { number: 0, blank: 0, text: 0, dollar: 0, paren: 0, dash: 0, subcent: 0, trimmed: 0 }, trimmedBy: Object.create(null),
+    subcent: [], unreadable: [], dateBad: [], alloc: new Map(), extraOnly: [], hidden: [] };
   const report = { importedAt, files: [], rowsRead: 0, rowsBlank: 0, byAp: {}, conversions: acc.conv, trimmedBy: acc.trimmedBy,
     subcent: acc.subcent, unreadable: acc.unreadable, dateUnreadable: acc.dateBad, disagreements: [], alloc: [], notes: [],
-    extraOnly: acc.extraOnly, strays: [] };
+    extraOnly: acc.extraOnly, strays: [], hidden: acc.hidden, dups: [] };
   const got = [];
   const baeGot = [];
   for (let fi = 0; fi < files.length; fi++) {
@@ -2088,7 +2237,7 @@ SP.parseFiles = async function parseFiles(files, opts) {
           catch (e) {
             const u = bytes[fi], cnt = imp_utf8Count(u);
             const bom = u.length >= 3 && u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF;
-            if (bom || cnt.valid > cnt.invalid) { text = new TextDecoder('utf-8').decode(u); stray = cnt.invalid; }
+            if (bom || cnt.valid >= cnt.invalid) { text = new TextDecoder('utf-8').decode(u); stray = cnt.invalid; }
             else {
               try { text = new TextDecoder('windows-1252').decode(u); fr.notes.push('It is not UTF-8 text; it was read as Windows-1252, the encoding Excel uses for CSV.'); }
               catch (e2) { text = new TextDecoder('utf-8').decode(u); fr.notes.push('It is not UTF-8 text; characters that could not be read show as \uFFFD.'); }
@@ -2113,6 +2262,8 @@ SP.parseFiles = async function parseFiles(files, opts) {
       }
     } catch (e) { fr.refused = e && e.message ? e.message : String(e); continue; }
     fr.date1904 = date1904;
+    let near = null;
+    const nearer = (n, sheet) => { if (n && (!near || n.rank < near.rank)) near = { rank: n.rank, why: n.why, sheet }; };
     for (const sh of sheets) {
       const bh = sh.problem ? { i: -1 } : imp_baeHeader(sh.rows, sh.rowNo);
       if (bh.i >= 0) {
@@ -2121,9 +2272,12 @@ SP.parseFiles = async function parseFiles(files, opts) {
         baeGot.push({ fileIdx: fi, file: name, sheet: sh.name, state: b.info.state, why: b.info.why, bae: b.bae, part: b.part });
         continue;
       }
-      const { info, out } = imp_sheet(fi, name, kind, sh, date1904, acc);
+      const { info, out, near: nr } = imp_sheet(fi, name, kind, sh, date1904, acc);
+      nearer(nr, sh.name);
       if (!info.used && !info.headerRow && !info.sep && bh.best) {
-        info.why += '; row ' + bh.best.rowNo + ' looks like a BAE report’s header but has no ' + bh.best.missing.map(imp_q).join(' or ');
+        const close = 'row ' + bh.best.rowNo + ' looks like a BAE report’s header but has no ' + bh.best.missing.map(imp_q).join(' or ');
+        info.why += '; ' + close;
+        nearer({ rank: 4 + bh.best.missing.length, why: close }, sh.name);
       }
       fr.sheets.push(info);
       if (!info.used) continue;
@@ -2133,8 +2287,10 @@ SP.parseFiles = async function parseFiles(files, opts) {
       for (const o of out) got.push({ ap: o.ap, row: o.row, file: name, sheet: sh.name, fileIdx: fi, state: info.state });
     }
     const sepd = fr.sheets.find(s => s.sep);
+    const closest = !near ? '' : '. ' + (kind === 'csv' ? near.why.charAt(0).toUpperCase() + near.why.slice(1)
+      : 'The closest is the sheet ' + imp_q(near.sheet) + ': ' + near.why);
     if (!fr.sheets.some(s => s.used)) fr.refused = sepd ? sepd.why : fr.sheets.length
-      ? 'no sheet in it holds CCaR rows under the column headers ' + SP.REQUIRED.join(', ') + IMP_BAE_NONE
+      ? 'no sheet in it holds CCaR rows under the column headers ' + SP.REQUIRED.join(', ') + IMP_BAE_NONE + closest
       : 'it holds no sheets';
   }
   report.alloc = [...acc.alloc.values()].sort((a, b) => b.rows - a.rows || (a.text < b.text ? -1 : a.text > b.text ? 1 : 0));
@@ -2242,6 +2398,13 @@ SP.parseFiles = async function parseFiles(files, opts) {
   const byAp = {};
   for (const ap of Object.keys(ordered)) byAp[ap] = report.byAp[ap];
   report.byAp = byAp;
+  for (const ap of Object.keys(ordered)) {
+    if (ap === 'unidentified') continue;
+    for (const g of imp_dupsOf(ordered[ap].rows)) {
+      const fr = report.files[g[0].src[0]];
+      report.dups.push(Object.assign({ ap, file: fr ? fr.name : '', sheet: String(g[0].src[1]) }, imp_dupRec(g)));
+    }
+  }
   report.ignoredSheets = [];
   for (const fr of report.files) for (const s of fr.sheets) if (!s.used) report.ignoredSheets.push({ file: fr.name, sheet: s.name, why: s.why });
   report.refusedFiles = report.files.filter(fr => fr.refused).map(fr => ({ file: fr.name, why: fr.refused }));
@@ -2276,6 +2439,7 @@ SP.importReportLines = function importReportLines(report, bae) {
       + nr.slice(0, 10).join(', ') + (nr.length > 10 ? ', …' : '') + '): each is read as its formula’s text, so an Amount or FY '
       + 'written that way makes its row unreadable; open the file in Excel and save it, so the results are saved, and import it again');
     if (s.extraOnly && s.extraOnly.length) bits.push(imp_plural(s.extraOnly.length, 'row') + ' skipped with values only outside the CCaR columns');
+    imp_sheetMore(bits, s);
     if (s.extras.length) bits.push('extra column' + (s.extras.length === 1 ? '' : 's') + ' kept: ' + s.extras.map(imp_q).join(', '));
     if (s.missingCols.length) bits.push('not in this sheet, read as blank: ' + s.missingCols.join(', '));
     return bits.join('; ');
@@ -2306,7 +2470,17 @@ function imp_baeNote(s) {
     + nr.slice(0, 10).join(', ') + (nr.length > 10 ? ', …' : '') + '): each is read as its formula’s text, so an amount written that way '
     + 'makes its row unreadable; open the file in Excel and save it, so the results are saved, and import it again');
   if (s.extraOnly && s.extraOnly.length) bits.push(imp_plural(s.extraOnly.length, 'row') + ' skipped with values only outside the four columns read');
+  imp_sheetMore(bits, s);
   return bits.join('; ') + ' (see the BAE report section)';
+}
+function imp_sheetMore(bits, s) {
+  if (typeof s.hidden === 'number' && s.hidden > 0) bits.push(imp_plural(s.hidden, 'row') + ' hidden or filtered out in Excel, imported like every other');
+  const m = s.merged && typeof s.merged === 'object' ? s.merged : null;
+  if (m && typeof m.cells === 'number' && m.cells > 0) {
+    const rg = Array.isArray(m.ranges) ? m.ranges.map(String) : [];
+    bits.push(imp_plural(m.cells, 'merged cell') + ' filled from the first cell of ' + (rg.length === 1 ? 'its range' : 'their ranges')
+      + (rg.length ? ' (' + rg.slice(0, 10).join(', ') + (rg.length > 10 ? ', …' : '') + ')' : ''));
+  }
 }
 function imp_pullLines(L, report) {
   L.push('Rows read: ' + SP.fmtInt(report.rowsRead) + '. Blank rows skipped: ' + SP.fmtInt(report.rowsBlank) + '.');
@@ -2327,6 +2501,7 @@ function imp_pullLines(L, report) {
   if (cv.text) conv.push(imp_plural(cv.text, 'amount') + ' written as text and read as numbers');
   if (cv.dollar) conv.push(imp_plural(cv.dollar, 'amount') + ' written with $ (such as "$0.00")');
   if (cv.paren) conv.push(imp_plural(cv.paren, 'amount') + ' in parentheses, read as negative');
+  if (cv.dash) conv.push(imp_plural(cv.dash, 'amount') + ' written as a dash (Excel’s accounting zero, such as "$ -"), read as $0');
   if (cv.subcent) conv.push(imp_plural(cv.subcent, 'amount') + ' with fractions of a cent, rounded to the cent (half away from zero)');
   if (cv.blank) conv.push(imp_plural(cv.blank, 'blank amount') + ' read as $0');
   if (cv.trimmed) conv.push(imp_plural(cv.trimmed, 'value') + ' with spaces trimmed from the ends');
@@ -2338,6 +2513,18 @@ function imp_pullLines(L, report) {
   L.push('Unreadable rows (kept, counted in no figure): ' + (un.length ? SP.fmtInt(un.length) + '.' : 'none.'));
   for (const u of un) L.push('  ' + imp_where(u) + ' row ' + u.row + ' (' + imp_apLabel(u.ap) + '): ' + u.reasons.join('; ')
     + (u.cents !== null ? '; amount ' + SP.fmtUsd(u.cents) : '') + '.');
+  const dups = (Array.isArray(report.dups) ? report.dups : []).filter(d => d && typeof d === 'object');
+  if (dups.length) {
+    L.push(imp_dupHead(dups.reduce((a, d) => a + Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1), 0)));
+    for (const d of dups) L.push('  ' + imp_dupLine(imp_where(d), imp_apLabel(d.ap), d));
+  }
+  const hid = (Array.isArray(report.hidden) ? report.hidden : []).filter(h => h && typeof h === 'object');
+  if (hid.length) {
+    L.push('Rows hidden or filtered out in Excel (imported like every other row: a pull is imported whole, whatever Excel shows): '
+      + SP.fmtInt(hid.length) + '.');
+    for (const h of hid) L.push('  ' + imp_where(h) + ' row ' + h.row + ' (' + imp_apLabel(h.ap) + '): '
+      + (typeof h.cents === 'number' ? SP.fmtUsd(h.cents) : 'could not be read, counted in no figure') + '.');
+  }
   const db = Array.isArray(report.dateUnreadable) ? report.dateUnreadable : [];
   imp_dateLines(L, '', db.filter(d => d && d.column !== 'Month').map(d => imp_where(d) + ' row ' + d.row + ': ' + (d.column || 'Date') + ' ' + imp_q(d.raw) + '.'),
     db.filter(d => d && d.column === 'Month').map(d => imp_where(d) + ' row ' + d.row + ': Month ' + imp_q(d.raw) + '.'));
@@ -2542,6 +2729,15 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
       for (const r of bad) {
         const amt = r.c[IMP_AMT];
         L.push('    ' + where(r) + ': ' + r.bad.map(String).join('; ') + (typeof amt === 'number' ? '; amount ' + SP.fmtUsd(amt) : '') + '.');
+      }
+    }
+    const whole = p.rows.every(r => !r || !Array.isArray(r.c) || Array.isArray(r.src));
+    const dg = ap === 'unidentified' || !whole ? [] : imp_dupsOf(p.rows);
+    if (dg.length) {
+      L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
+      for (const g of dg) {
+        L.push('    ' + imp_dupLine(imp_where({ file: fileOf(g[0]), sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
+          imp_apLabel(ap), imp_dupRec(g)));
       }
     }
     imp_dateLines(L, '  ', dates.filter(([, h]) => h === 'Date').map(([r, h, v]) => where(r) + ': ' + h + ' ' + imp_q(String(v)) + '.'),
@@ -3559,6 +3755,8 @@ function eng_baeBadFields(x) {
   return f;
 }
 
+function eng_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
+function eng_seeList() { return eng_vo() ? ' Whoever keeps this plan has the detail.' : ' See the Import report.'; }
 function eng_notes(M) {
   const notes = [];
   const filtered = !M.shown.all;
@@ -3582,7 +3780,7 @@ function eng_notes(M) {
       + (one ? '' : ' (' + stl.map(s => s.label + ' ' + s.day).join('; ') + ')') + ': ' + (one ? 'its actual obligations stop at that import' : 'their actual obligations stop at those imports') + ', while '
       + (one ? 'its' : 'their') + ' goals and statuses are read at ' + M.asOfLabel + '. '
       + (one ? 'Its Obligation % lines say “actual through the ' + s0.day + ' import”' : 'Their Obligation % lines name the import their actuals stop at')
-      + '. Import a newer pull to bring ' + (one ? 'it' : 'them') + ' up to date.');
+      + (eng_vo() ? '. Ask whoever keeps this plan for a copy with a newer pull.' : '. Import a newer pull to bring ' + (one ? 'it' : 'them') + ' up to date.'));
   }
   if (X) eng_baeNotes(M, X, notes, every);
   const up = M.blocks.filter(b => b.unprog !== 0 && !b.covered), upC = M.blocks.filter(b => b.unprog !== 0 && b.covered);
@@ -3607,12 +3805,12 @@ function eng_notes(M) {
     const nb = ob.budgets.length;
     notes.push(ENG_OBBBA + ' funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + eng_rowsWord(ob.rows) + ' of it on '
       + SP.fmtInt(nb) + (nb === 1 ? ' budget' : ' budgets') + ' (' + ob.blocks.map(eng_fyName).join(', ') + '), ' + eng_dollarsT(ob.cents) + ' planned, '
-      + eng_dollarsT(ob.obligated) + ' of it obligated. See the Import report.' + every);
+      + eng_dollarsT(ob.obligated) + ' of it obligated.' + eng_seeList() + every);
   }
   if (ui.rows) notes.push(eng_rowsWord(ui.rows) + ' (' + eng_dollars(ui.cents) + ') ' + (ui.rows === 1 ? 'carries' : 'carry')
     + ' a Budget name that names no appropriation, on a sheet whose name does not name one either; '
-    + (ui.rows === 1 ? 'it is' : 'they are') + ' counted nowhere. See the Import report.' + every);
-  if (ur) notes.push(eng_rowsWord(ur) + ' could not be read (FY or Amount) and ' + (ur === 1 ? 'is' : 'are') + ' counted nowhere. See the Import report.' + every);
+    + (ui.rows === 1 ? 'it is' : 'they are') + ' counted nowhere.' + eng_seeList() + every);
+  if (ur) notes.push(eng_rowsWord(ur) + ' could not be read (FY or Amount) and ' + (ur === 1 ? 'is' : 'are') + ' counted nowhere.' + eng_seeList() + every);
   const ea = M.execAfterAsOf;
   if (ea.rows) notes.push(eng_rowsWord(ea.rows) + ' marked Actual Execution (' + eng_dollars(ea.cents) + ') ' + (ea.rows === 1 ? 'is' : 'are')
     + ' dated after ' + M.asOfLabel + ', the data-through month; ' + (ea.rows === 1 ? 'it is' : 'they are') + ' counted as obligated.');
@@ -3640,7 +3838,7 @@ function eng_baeNotes(M, X, notes, every) {
   if (X.total) {
     check = X.total.ok ? 'Its total row agrees with the rows read.'
       : 'Its total row differs from the rows read by ' + SP.fmtUsd(X.total.diff.approved) + ' Approved and ' + SP.fmtUsd(X.total.diff.authorized)
-        + ' Authorized; see the Import report.';
+        + ' Authorized;' + (eng_vo() ? ' whoever keeps this plan has the detail.' : ' see the Import report.');
   } else check = X.totalRow ? 'Its total row could not be read, so it was not checked.' : 'It has no total row to check against.';
   notes.push('Approved and Authorized come from the BAE report ' + X.of + (X.file ? ' (' + X.file + ')' : '') + ' wherever it has figures for a block: it holds '
     + eng_rowsWord(r.in) + ' of sustainment budgets (' + SP.fmtInt(X.budgetsIn) + (X.budgetsIn === 1 ? ' budget' : ' budgets') + '), '
@@ -3656,7 +3854,7 @@ function eng_baeNotes(M, X, notes, every) {
     const b = { ap: o.ap, fy: o.fy };
     notes.push(eng_fyName(b) + ': the CCaR plan counts ' + eng_dollarsT(o.planned) + ' on ' + eng_offWords(o.budgets) + ', which the BAE report’s Approved leaves out'
       + (o.obligated !== 0 ? '; ' + eng_dollarsT(o.obligated) + ' of it is obligated, so Obligated and Obl % count money that Approved does not.'
-        : ', so the plan counts money that Approved does not.') + ' See the Import report.');
+        : ', so the plan counts money that Approved does not.') + eng_seeList());
   }
   const una = eng_unassignedOf(M, null);
   if (una.length) {
@@ -3664,7 +3862,7 @@ function eng_baeNotes(M, X, notes, every) {
     notes.push('The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. '
       + una.map(u => eng_fyName(u) + ' ' + eng_dollarsT(u.approved) + ' Approved and ' + eng_dollarsT(u.authorized) + ' Authorized').join('; ')
       + ' of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up to the Summary less it.'
-      + (typed.length ? ' An Authorized typed in Settings (marked ‡: ' + eng_and(typed.map(eng_fyName)) + ') is for its block as a whole and is never shared '
+      + (typed.length ? (eng_vo() ? ' An entered Authorized' : ' An Authorized typed in Settings') + ' (marked ‡: ' + eng_and(typed.map(eng_fyName)) + ') is for its block as a whole and is never shared '
         + 'among the PMOs, so there the PMO tabs’ Authorized need not add up to the Summary’s.' : ''));
   }
   const nbo = X.noBlock.filter(t => !t.obbba);
@@ -3754,7 +3952,8 @@ SP.pmoTabNotes = function pmoTabNotes(pmo, model) {
   const out = [SP.PMO_TAB_PLAN_EVENTS];
   const un = eng_unassignedOf(model, pe.map(r => r.key));
   if (un.length) {
-    out.push(eng_unassignedList(un) + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).');
+    out.push(eng_unassignedList(un) + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab ('
+      + (eng_vo() ? 'whoever keeps this plan has the detail' : 'see the Import report') + ').');
   }
   const off = pe.filter(r => Number.isSafeInteger(r.offObligated) && r.offObligated !== 0);
   if (off.length) {
@@ -5122,7 +5321,7 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
     const seen = new Map();
     for (const l of all.slice().sort((a, b) => num(a.rank) - num(b.rank) || a.row - b.row)) {
       const base = SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title), n = (seen.get(base) || 0) + 1;
-      seen.set(base, n); l.rkKeep = n === 1 ? base : base + '\u0001' + n;
+      seen.set(base, n); l.rkKeep = typeof l.rkKeep === 'string' && l.rkKeep !== '' ? l.rkKeep : n === 1 ? base : base + '\u0001' + n;
     }
   }
   for (const fk of Object.keys(out)) {
@@ -5404,21 +5603,56 @@ const PDF_W = Object.freeze({
 const PDF_HIGH = Object.freeze({ 0x20AC: 128, 0x201A: 130, 0x0192: 131, 0x201E: 132, 0x2026: 133, 0x2020: 134, 0x2021: 135, 0x02C6: 136,
   0x2030: 137, 0x0160: 138, 0x2039: 139, 0x0152: 140, 0x017D: 142, 0x2018: 145, 0x2019: 146, 0x201C: 147, 0x201D: 148, 0x2022: 149,
   0x2013: 150, 0x2014: 151, 0x02DC: 152, 0x2122: 153, 0x0161: 154, 0x203A: 155, 0x0153: 156, 0x017E: 158, 0x0178: 159 });
-function pdf_codes(text) {
+const PDF_SUB = Object.freeze(Object.assign({
+  0x2265: '>=', 0x2264: '<=', 0x2260: '<>', 0x2248: '~', 0x2212: '-', 0x2010: '-', 0x2011: '-', 0x2012: '-', 0x2015: '\u2014',
+  0x2192: '->', 0x2190: '<-', 0x2194: '<->', 0x21D2: '=>', 0x21D0: '<=', 0x21D4: '<=>',
+  0x2713: 'Yes', 0x2714: 'Yes', 0x2717: 'No', 0x2718: 'No', 0x2610: '[ ]', 0x2611: '[x]', 0x2612: '[x]',
+  0x2605: '*', 0x2606: '*', 0x25E6: '-', 0x25AA: '-', 0x2023: '-', 0x2043: '-',
+  0x2032: "'", 0x2033: '"', 0x201B: "'", 0x201F: '"', 0x2044: '/',
+  0x2000: ' ', 0x2001: ' ', 0x2002: ' ', 0x2003: ' ', 0x2004: ' ', 0x2005: ' ', 0x2006: ' ', 0x2007: ' ', 0x2008: ' ', 0x2009: ' ',
+  0x200A: ' ', 0x202F: ' ', 0x205F: ' ', 0x3000: ' ',
+  0x200B: '', 0x200C: '', 0x200D: '', 0x2060: '', 0xFEFF: '' }, Object.fromEntries(Array.from({ length: 16 }, (_, i) => [0xFE00 + i, '']))));
+function pdf_code(cp) {
+  if (cp === 9 || cp === 10 || cp === 13 || cp === 0xA0) return 32;
+  if (cp >= 32 && cp <= 126) return cp;
+  if (cp >= 161 && cp <= 255) return cp;
+  if (Object.prototype.hasOwnProperty.call(PDF_HIGH, cp)) return PDF_HIGH[cp];
+  return null;
+}
+function pdf_codes(text, lost) {
   const out = [];
-  for (const ch of String(text === null || text === undefined ? '' : text)) {
+  for (const ch of String(text === null || text === undefined ? '' : text).normalize('NFC')) {
     const cp = ch.codePointAt(0);
-    let b;
-    if (cp === 9 || cp === 10 || cp === 13 || cp === 0xA0) b = 32;
-    else if (cp >= 32 && cp <= 126) b = cp;
-    else if (cp >= 161 && cp <= 255) b = cp;
-    else if (Object.prototype.hasOwnProperty.call(PDF_HIGH, cp)) b = PDF_HIGH[cp];
-    else if (cp < 32 || cp === 127) continue;
-    else b = 63;
-    out.push(b);
+    const b = pdf_code(cp);
+    if (b !== null) { out.push(b); continue; }
+    if (cp < 32 || cp === 127) continue;
+    if (Object.prototype.hasOwnProperty.call(PDF_SUB, cp)) {
+      for (const c of PDF_SUB[cp]) { const s = pdf_code(c.codePointAt(0)); if (s !== null) out.push(s); }
+      continue;
+    }
+    const k = [...ch.normalize('NFKD')].filter(c => !/[\u0300-\u036f]/.test(c)).map(c => pdf_code(c.codePointAt(0)));
+    if (k.length && k.every(x => x !== null)) { out.push(...k); continue; }
+    out.push(63);
+    if (lost) { lost.n++; lost.chars.set(ch, (lost.chars.get(ch) || 0) + 1); }
   }
   return out;
 }
+SP.pdfUnprintedSay = function pdfUnprintedSay(pdfs) {
+  const list = Array.isArray(pdfs) ? pdfs : [pdfs];
+  let n = 0;
+  const chars = [];
+  for (const p of list) {
+    const u = p && p.unprinted;
+    if (!u || !(u.n > 0)) continue;
+    n += u.n;
+    for (const c of u.chars || []) if (!chars.includes(c)) chars.push(c);
+  }
+  if (!n) return '';
+  const shown = chars.slice(0, 10).map(c => '“' + c + '”');
+  return ' ' + (list.length > 1 ? 'The PDFs' : 'The PDF') + ' could not print ' + SP.fmtInt(n) + (n === 1 ? ' character, which shows' : ' characters, which show')
+    + ' as “?”: ' + (shown.length > 1 ? shown.slice(0, -1).join(', ') + ' and ' + shown[shown.length - 1] : shown[0])
+    + (chars.length > 10 ? ', and ' + (chars.length - 10) + ' more' : '') + '.';
+};
 function pdf_w(codes, size, bold) {
   const T = bold ? PDF_W.bold : PDF_W.reg;
   let w = 0;
@@ -5522,6 +5756,7 @@ SP.pdfBytes = function pdfBytes(doc) {
   const xo = imgNames.length ? ' /XObject << ' + imgNames.map(k => '/' + imgInfo[k].id + ' ' + imgObj[k] + ' 0 R').join(' ') + ' >>' : '';
   const kids = [];
   const tagged = !!(doc.struct && typeof doc.struct === 'object'), mcPages = [];
+  const lost = { n: 0, chars: new Map() };
   for (const pg of doc.pages) {
     const H = pg.h, W = pg.w;
     if (!(W > 0 && H > 0) || !Array.isArray(pg.ops)) throw new Error('pdfBytes: a page needs a width, a height and a list of ops');
@@ -5546,7 +5781,7 @@ SP.pdfBytes = function pdfBytes(doc) {
         setStroke(o.stroke || '#000000', o.lw);
         c.push(pdf_n(o.x1) + ' ' + pdf_n(H - o.y1) + ' m ' + pdf_n(o.x2) + ' ' + pdf_n(H - o.y2) + ' l S');
       } else if (o.t === 'text') {
-        const codes = pdf_codes(o.s);
+        const codes = pdf_codes(o.s, lost);
         if (!codes.length) continue;
         const size = o.size || 8, bold = !!o.bold, w = pdf_w(codes, size, bold);
         const x = o.align === 'r' ? o.x - w : o.align === 'c' ? o.x - w / 2 : o.x;
@@ -5620,6 +5855,7 @@ SP.pdfBytes = function pdfBytes(doc) {
   const out = new Uint8Array(at);
   let p = 0;
   for (const u of parts) { out.set(u, p); p += u.length; }
+  Object.defineProperty(out, 'unprinted', { value: Object.freeze({ n: lost.n, chars: [...lost.chars.keys()] }), enumerable: false });
   return out;
 };
 
@@ -6740,43 +6976,47 @@ function ex_counted(d, M, svcOn, laneOn, ap, marks) {
   if (!laneOn.has(d.lane)) return 'No: lane switched off (' + (SP.LANE_WORDS[d.lane] || d.lane) + ')';
   return 'Yes';
 }
+function ex_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
 function ex_rawSheet(M, a, p, settings) {
-  const extras = Array.isArray(p.headers) ? p.headers.slice(SP.RAW_HEADERS.length) : [];
+  const vo = ex_vo() && Array.isArray(SP.COPY_IDX) && typeof SP.copyKeepsExtra === 'function';
+  const ks = vo ? SP.COPY_IDX.slice().sort((x, y) => x - y) : SP.RAW_HEADERS.map((h, k) => k);
+  const all = Array.isArray(p.headers) ? p.headers.slice(SP.RAW_HEADERS.length) : [];
   if (!Array.isArray(p.headers)) {
     const seen = new Set();
-    for (const row of p.rows) if (row && row.x) for (const k of Object.keys(row.x)) if (!seen.has(k)) { seen.add(k); extras.push(k); }
+    for (const row of p.rows) if (row && row.x) for (const k of Object.keys(row.x)) if (!seen.has(k)) { seen.add(k); all.push(k); }
   }
-  const heads = SP.RAW_HEADERS.concat(extras, ['Service', 'Lane', 'Status', 'Counted']);
-  const widths = EX_RAW_W.concat(extras.map(() => 16), [18, 13.99, 24, 40]);
+  const extras = vo ? all.filter(h => SP.copyKeepsExtra(h)) : all;
+  const heads = ks.map(k => SP.RAW_HEADERS[k]).concat(extras, ['Service', 'Lane', 'Status', 'Counted']);
+  const widths = ks.map(k => EX_RAW_W[k]).concat(extras.map(() => 16), [18, 13.99, 24, 40]);
   const K = ex_sheet(a.rawSheet, widths, { freeze: 'A2', page: EX_PAGE_DATA });
   delete K.sh.grid;
   ex_push(K, heads.map(t => ({ v: t, s: EXS.rHead })), { ht: 21.75 });
   const svcOn = new Set(M.shown.services), laneOn = new Set(M.shown.lanes), marks = ex_obMarks(M);
-  const nx = extras.length;
+  const nk = ks.length, nx = extras.length;
   for (const row of p.rows) {
     if (!row || !Array.isArray(row.c)) continue;
     const c = row.c, raw = row.raw || {}, cells = new Array(heads.length);
-    for (let k = 0; k < 32; k++) {
+    ks.forEach((k, at) => {
       const v = c[k];
-      if (k === 0) cells[k] = typeof v === 'number' ? { v, s: EXS.rNum } : ex_own(raw, 'FY') ? { v: String(raw.FY), s: EXS.rBad } : { s: EXS.rText };
+      if (k === 0) cells[at] = typeof v === 'number' ? { v, s: EXS.rNum } : ex_own(raw, 'FY') ? { v: String(raw.FY), s: EXS.rBad } : { s: EXS.rText };
       else if (k === 1 || k === 8) {
         const h = SP.RAW_HEADERS[k];
-        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cells[k] = { v: { date: v }, s: k === 1 ? EXS.rMonth : EXS.rDate };
-        else if (ex_own(raw, h)) cells[k] = { v: String(raw[h]), s: EXS.rBad };
-        else cells[k] = { s: EXS.rText };
+        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cells[at] = { v: { date: v }, s: k === 1 ? EXS.rMonth : EXS.rDate };
+        else if (ex_own(raw, h)) cells[at] = { v: String(raw[h]), s: EXS.rBad };
+        else cells[at] = { s: EXS.rText };
       } else if (k === 9) {
-        cells[k] = typeof v === 'number' ? { v: v / 100, s: EXS.rAmt } : ex_own(raw, 'Amount') ? { v: String(raw.Amount), s: EXS.rBad } : { s: EXS.rText };
-      } else cells[k] = v === null || v === undefined || v === '' ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
-    }
+        cells[at] = typeof v === 'number' ? { v: v / 100, s: EXS.rAmt } : ex_own(raw, 'Amount') ? { v: String(raw.Amount), s: EXS.rBad } : { s: EXS.rText };
+      } else cells[at] = v === null || v === undefined || v === '' ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
+    });
     for (let j = 0; j < nx; j++) {
       const v = row.x && ex_own(row.x, extras[j]) ? row.x[extras[j]] : '';
-      cells[32 + j] = v === '' || v === null || v === undefined ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
+      cells[nk + j] = v === '' || v === null || v === undefined ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
     }
     const d = SP.deriveRow(row, settings);
-    cells[32 + nx] = { v: d.svc, s: EXS.rText };
-    cells[33 + nx] = { v: SP.LANE_WORDS[d.lane] || d.lane, s: EXS.rText };
-    cells[34 + nx] = { v: d.statusLabel || d.status, s: EXS.rText };
-    cells[35 + nx] = { v: ex_counted(d, M, svcOn, laneOn, a.id, marks), s: EXS.rText };
+    cells[nk + nx] = { v: d.svc, s: EXS.rText };
+    cells[nk + 1 + nx] = { v: SP.LANE_WORDS[d.lane] || d.lane, s: EXS.rText };
+    cells[nk + 2 + nx] = { v: d.statusLabel || d.status, s: EXS.rText };
+    cells[nk + 3 + nx] = { v: ex_counted(d, M, svcOn, laneOn, a.id, marks), s: EXS.rText };
     ex_push(K, cells);
   }
   return K.sh;
@@ -6784,6 +7024,7 @@ function ex_rawSheet(M, a, p, settings) {
 
 const EX_BAE_TAIL = ['Appropriation', 'Service', 'Lane', 'PMO', 'Counted'];
 const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the Import Report checks it against the rows)';
+const EX_BAE_TOTAL_WHY_COPY = 'No: the report’s own total row, never counted (APEX checks it against the rows when the report is imported)';
 function ex_baeSheet(M, bae) {
   if (!bae || !Array.isArray(bae.rows)) {
     throw new Error('its figures were worked out from a BAE report, but the report itself was not given to the workbook, so its sheet cannot be written.');
@@ -6795,12 +7036,13 @@ function ex_baeSheet(M, bae) {
       + SP.fmtInt(der.length) + ' rows).');
   }
   const cols = (typeof SP.baeCols === 'function' ? SP.baeCols(bae) : Array.isArray(bae.cols) ? bae.cols : []).map(h => String(h ?? ''));
-  const heads = Array.isArray(bae.headers) ? bae.headers.map(h => String(h ?? '')) : [];
+  const vo = ex_vo() && typeof SP.copyBaeCols === 'function', keep = vo ? new Set(SP.copyBaeCols(bae).map(h => String(h ?? ''))) : null;
+  const heads = Array.isArray(bae.headers) ? bae.headers.map(h => String(h ?? '')).filter(h => !keep || keep.has(h)) : [];
   const seen = new Set(heads);
   const add = h => { if (!seen.has(h)) { seen.add(h); heads.push(h); } };
   for (const h of cols) add(h);
   const tr = bae.total && typeof bae.total === 'object' ? bae.total : null;
-  for (const r of rows.concat(tr ? [tr] : [])) if (r && r.x && typeof r.x === 'object') for (const h of Object.keys(r.x)) add(h);
+  for (const r of rows.concat(tr ? [tr] : [])) if (r && r.x && typeof r.x === 'object') for (const h of Object.keys(r.x)) if (!keep || keep.has(h)) add(h);
   const nh = heads.length;
   const widths = heads.map(h => { const k = cols.indexOf(h); return k === 0 ? 48 : k === 1 ? 9.95 : k >= 2 ? 18.02 : 14.93; })
     .concat([16.01, 18.02, 13.99, 32, 30]);
@@ -6820,7 +7062,7 @@ function ex_baeSheet(M, bae) {
   const tot = () => {
     const c = ['', null, Number.isSafeInteger(tr.approved) ? tr.approved : null, Number.isSafeInteger(tr.authorized) ? tr.authorized : null];
     const cells = fileCells(c, tr.raw, tr.x);
-    cells.push(txt(''), txt(''), txt(''), txt(''), txt(EX_BAE_TOTAL_WHY));
+    cells.push(txt(''), txt(''), txt(''), txt(''), txt(vo ? EX_BAE_TOTAL_WHY_COPY : EX_BAE_TOTAL_WHY));
     ex_push(K, cells);
   };
   let totDone = !tr;
@@ -7099,8 +7341,10 @@ SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
     if (p && Array.isArray(p.rows)) sheets.push(ex_rawSheet(M, a, p, settings));
   }
   if (ex_hasBae(M)) sheets.push(ex_baeSheet(M, meta && meta.bae));
-  sheets.push(ex_reportSheet(M, pulls, meta || {}));
-  sheets.push(ex_settingsSheet(M, pulls, settings));
+  if (!ex_vo()) {
+    sheets.push(ex_reportSheet(M, pulls, meta || {}));
+    sheets.push(ex_settingsSheet(M, pulls, settings));
+  }
   return { creator: 'APEX', sheets };
 };
 SP.excelBytes = async function excelBytes(model, pulls, settings, meta) {
@@ -7744,6 +7988,7 @@ SP.allPicturesZip = async function allPicturesZip(model) {
 
 const ST_TOOL = 'sfcb-spend-plan';
 const ST_V = 1;
+SP.VERSION = '2026-12-05';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -7816,6 +8061,20 @@ function st_list(words) {
   return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
 }
 function st_rows(n) { return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + (n === 1 ? ' row' : ' rows'); }
+function st_apRows(ap, n, cents) {
+  const w = ap === 'unidentified' ? (n === 1 ? ' row whose appropriation was not identified' : ' rows whose appropriation was not identified')
+    : ' ' + st_apLabel(ap) + (n === 1 ? ' row' : ' rows');
+  return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + w + ' (' + st_usd(cents) + ')';
+}
+const ST_FY = SP.RAW_HEADERS.indexOf('FY'), ST_AMT = SP.RAW_HEADERS.indexOf('Amount');
+function st_rowCounts(r) {
+  return !(Array.isArray(r.bad) && r.bad.length) && Array.isArray(r.c) && Number.isInteger(r.c[ST_FY]) && Number.isSafeInteger(r.c[ST_AMT]);
+}
+function st_pullCents(p) {
+  let c = 0;
+  for (const r of p && Array.isArray(p.rows) ? p.rows : []) if (st_isObj(r) && st_rowCounts(r)) c += r.c[ST_AMT];
+  return c;
+}
 function st_pageName() {
   let n = '';
   try { n = decodeURIComponent(String(location.pathname || '').split('/').pop() || ''); } catch (e) { n = ''; }
@@ -7888,7 +8147,7 @@ function st_checkSettings(s) {
   return '';
 }
 const ST_REP_LISTS = ['files', 'subcent', 'unreadable', 'dateUnreadable', 'disagreements', 'alloc', 'notes', 'refusedFiles',
-  'ignoredSheets', 'extraOnly', 'strays'];
+  'ignoredSheets', 'extraOnly', 'strays', 'hidden', 'dups'];
 function st_checkReport(rep) {
   if (rep === null || rep === undefined) return '';
   const no = 'its last import report is not in the shape this page reads (';
@@ -8057,10 +8316,20 @@ function st_baeFill(st) {
   return st;
 }
 
+const ST_VER_NAME = 'apex-' + 'version';
+const ST_VER_META = new RegExp('<meta\\s+name=["\']?' + ST_VER_NAME + '["\']?[^>]*>', 'i');
+function st_stamp(html) {
+  const end = html.search(/<\/head>/i);
+  if (end < 0) return html;
+  const head = html.slice(0, end), vm = '<meta name="' + ST_VER_NAME + '" content="' + SP.VERSION + '">';
+  const marker = /<meta\s+name=["']?sfcb-spend-plan["']?[^>]*>/i;
+  const next = ST_VER_META.test(head) ? head.replace(ST_VER_META, () => vm) : marker.test(head) ? head.replace(marker, m => m + '\n' + vm) : head;
+  return next + html.slice(end);
+}
 function st_capture() {
   if (st_cap) return st_cap;
   const root = document.documentElement;
-  const html = '<!DOCTYPE html>\n' + (root ? root.outerHTML : '');
+  const html = st_stamp('<!DOCTYPE html>\n' + (root ? root.outerHTML : ''));
   const cap = { html, stateAt: -1, stateOpen: '', stateLen: 0, appAt: -1, appOpen: '', appLen: 0, boot: ST_BOOT_NOTE };
   const app = document.getElementById('app');
   if (app) {
@@ -8141,10 +8410,28 @@ SP.storeInit = function storeInit() {
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
   const aps = SP.APS.filter(a => st.pulls.current[a.id]).map(a => a.label);
-  return { ok: true, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
+  const damaged = st_damagedSay(st);
+  return { ok: true, warn: !!damaged, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
     + (aps.length ? ' (' + st_list(aps) + ').' : '; it holds no pull yet.')
-    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') };
+    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') + damaged };
 };
+function st_damagedSay(st) {
+  const parts = [];
+  let n = 0;
+  for (const [side, what] of [['current', ap => 'the ' + ap + ' pull'], ['previous', ap => 'the earlier ' + ap + ' pull (kept for What changed)']]) {
+    const pulls = st_isObj(st.pulls) && st_isObj(st.pulls[side]) ? st.pulls[side] : {};
+    for (const a of SP.APS) {
+      const p = pulls[a.id];
+      if (!st_isObj(p) || !Array.isArray(p.rows)) continue;
+      const k = p.rows.filter(r => st_isObj(r) && !(Array.isArray(r.bad) && r.bad.length) && !st_rowCounts(r)).length;
+      if (k) { n += k; parts.push(st_rows(k) + ' of ' + what(a.label)); }
+    }
+  }
+  if (!n) return '';
+  return ' Check: ' + st_list(parts) + (n === 1 ? ' has' : ' have') + ' an FY or Amount that cannot be read (an FY must be a whole year and an '
+    + 'Amount whole cents), so ' + (n === 1 ? 'it is' : 'they are') + ' counted in no figure. The file was changed after '
+    + (n === 1 ? 'it was' : 'they were') + ' imported: import the pull again to read ' + (n === 1 ? 'it' : 'them') + ' from its CCaR file.';
+}
 function st_beforeUnload(ev) {
   if (!st_dirty) return undefined;
   ev.preventDefault();
@@ -8480,6 +8767,38 @@ SP.applyImport = function applyImport(parsed) {
     warn = true;
     said.push('Check: the BAE report’s own total row (row ' + baeRep.total.rowNo + ') does not agree with the sum of its readable rows (see the Import report).');
   }
+  const dupBy = new Map();
+  for (const d of (Array.isArray(report.dups) ? report.dups : []).filter(st_isObj)) {
+    const k = Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1);
+    if (!k || !aps.includes(d.ap)) continue;
+    const t = dupBy.get(d.ap) || { rows: 0, cents: 0 };
+    t.rows += k;
+    if (Number.isSafeInteger(d.cents)) t.cents += d.cents * k;
+    dupBy.set(d.ap, t);
+  }
+  if (dupBy.size) {
+    warn = true;
+    const k = [...dupBy.values()].reduce((a, t) => a + t.rows, 0);
+    said.push('Check: ' + st_list([...dupBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents))) + (k === 1 ? ' repeats an earlier row of its pull' : ' repeat an earlier row of their pull')
+      + ' in every column: ' + (k === 1 ? 'it is' : 'they are') + ' kept and counted, as two real rows can be alike. If rows were pasted in twice, take out the copies '
+      + 'and import again (see the Import report).');
+  }
+  const hidBy = new Map();
+  for (const h of (Array.isArray(report.hidden) ? report.hidden : []).filter(st_isObj)) {
+    const t = hidBy.get(h.ap) || { rows: 0, cents: 0 };
+    t.rows++;
+    if (Number.isSafeInteger(h.cents)) t.cents += h.cents;
+    hidBy.set(h.ap, t);
+  }
+  const repSheets = (Array.isArray(report.files) ? report.files : []).filter(st_isObj).flatMap(fr => (Array.isArray(fr.sheets) ? fr.sheets : []).filter(st_isObj));
+  const baeHid = repSheets.filter(s => s.bae && s.used && Number.isInteger(s.hidden) && s.hidden > 0).reduce((a, s) => a + s.hidden, 0);
+  if (hidBy.size || baeHid) {
+    warn = true;
+    const k = [...hidBy.values()].reduce((a, t) => a + t.rows, 0) + baeHid;
+    said.push('Check: ' + st_list([...hidBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents)).concat(baeHid ? [st_rows(baeHid) + ' of the BAE report'] : []))
+      + (k === 1 ? ' was' : ' were') + ' hidden or filtered out in Excel: ' + (k === 1 ? 'it is' : 'they are') + ' imported like every other row, as a file is '
+      + 'imported whole, whatever Excel shows (see the Import report).');
+  }
   const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
   if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
     + ' (release it on What Changed to compare with the last pull again).');
@@ -8525,9 +8844,21 @@ SP.applyImport = function applyImport(parsed) {
   }
   const db = (Array.isArray(report.dateUnreadable) ? report.dateUnreadable : []).filter(st_isObj);
   const dDate = db.filter(d => d.column === 'Date').length, dMonth = db.filter(d => d.column === 'Month').length;
-  if (dDate) said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
-    + ' in the No date column (see the Import report for the dates it reads).');
+  if (dDate) {
+    warn = true;
+    const inNo = new Map();
+    for (const d of db) if (d.column === 'Date' && aps.includes(d.ap) && Number.isSafeInteger(d.cents)) inNo.set(d.ap, (inNo.get(d.ap) || 0) + d.cents);
+    const share = [...inNo].map(([ap, c]) => {
+      const tot = st_pullCents(st.pulls.current[ap]);
+      return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
+    });
+    said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
+      + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (see the Import report for the dates it reads).');
+  }
   if (dMonth) said.push(SP.fmtInt(dMonth) + ' Month value' + (dMonth === 1 ? '' : 's') + ' could not be read (see the Import report).');
+  const merged = repSheets.filter(s => s.used && st_isObj(s.merged) && Number.isInteger(s.merged.cells) && s.merged.cells > 0).reduce((a, s) => a + s.merged.cells, 0);
+  if (merged) said.push(SP.fmtInt(merged) + ' merged cell' + (merged === 1 ? ' was' : 's were') + ' read as the value Excel shows in ' + (merged === 1 ? 'it' : 'them')
+    + ', the first cell of ' + (merged === 1 ? 'its range' : 'their range') + ' (see the Import report).');
   const un = keys.includes('unidentified') ? parsed.pulls.unidentified.rows.length : 0;
   if (un) {
     warn = true;
@@ -8551,7 +8882,7 @@ SP.takePlan = function takePlan(text, name) {
   const fname = String(name || 'that file');
   const f = st_readFile(text);
   if (f.why) return { ok: false, message: 'Nothing was taken: “' + fname + '” ' + f.why + '.' };
-  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is a APEX file with no plan saved in it.' };
+  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is an APEX file with no plan saved in it.' };
   const why = st_check(f.state);
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state;
@@ -8564,10 +8895,15 @@ SP.takePlan = function takePlan(text, name) {
   const holds = (l, b) => st_list(l.concat(b ? ['the BAE report'] : []));
   const saved = inc.savedAt ? ', saved ' + st_when(inc.savedAt) : '';
   const andBae = incBae || mineBae ? ', BAE reports' : '';
+  const copy = inc.viewOnly === true;
+  const what = copy ? 'its pulls, earlier pulls' + (incBae ? ', BAE report' : '') + ', settings and unfunded lists'
+    : 'its pulls, earlier pulls' + (incBae ? ', BAE reports' : '') + ', import history, settings and last import report';
   if (mine.length || st_dirty || mineBae) {
     const q = 'This page holds ' + (mine.length || mineBae ? 'a plan (' + holds(mine, mineBae) + ')' : 'work') + (st_dirty ? ' with unsaved changes' : '') + '.\n\n'
-      + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: its pulls, earlier pulls' + andBae + ', import '
-      + 'history, settings and last import report. This page’s own file is not changed until you Save.\n\nTake it?';
+      + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: '
+      + (copy ? what + '. It is a view-only copy: ' + ST_COPY_LACKS + '. '
+        : 'its pulls, earlier pulls' + andBae + ', import history, settings and last import report. ')
+      + 'This page’s own file is not changed until you Save.\n\nTake it?';
     let yes = false;
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s plan, and “' + fname + '” was not read into it.' };
@@ -8576,21 +8912,31 @@ SP.takePlan = function takePlan(text, name) {
   if (!Array.isArray(next.history)) next.history = [];
   if (next.lastImport === undefined) next.lastImport = null;
   delete next.viewOnly;
+  if (copy) st_unmarkCopy(next.ufr);
   st_baeFill(next);
   next.savedAt = st.savedAt === undefined ? null : st.savedAt;
   SP.state = next;
   st_taken = { at: typeof inc.savedAt === 'string' && inc.savedAt ? inc.savedAt : null, name: fname };
   st_changed();
-  return { ok: true, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
-    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' };
+  const damaged = st_damagedSay(next);
+  return { ok: true, warn: !!damaged, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): ' + what + '.'
+    + (copy ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + ' Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' + damaged };
 };
+const ST_COPY_LACKS = 'it carries only what its screens show, so it has no import history, no last import report, no earlier BAE report, '
+  + 'no SFWG ticks or notes, no deleted unfunded lines or log of the edits to them (the edits are in the lines), and only the pull columns '
+  + 'its screens read (no people’s names)';
+function st_unmarkCopy(ufr) {
+  if (!st_isObj(ufr)) return;
+  for (const k of Object.keys(ufr)) for (const l of (st_isObj(ufr[k]) && Array.isArray(ufr[k].lines) ? ufr[k].lines : [])) if (st_isObj(l)) delete l.edited;
+}
 
 SP.takeSettings = function takeSettings(text, name) {
   if (SP.isViewOnly()) return { ok: false, message: ST_VIEW_ONLY };
   const fname = String(name || 'that file');
   const f = st_readFile(text);
   if (f.why) return { ok: false, message: 'Nothing was taken: “' + fname + '” ' + f.why + '.' };
-  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is a APEX file with no plan saved in it.' };
+  if (!f.state) return { ok: false, message: 'Nothing was taken: “' + fname + '” is an APEX file with no plan saved in it.' };
   const why = st_check(f.state);
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state, st = SP.state;
@@ -8624,7 +8970,7 @@ SP.takeSettings = function takeSettings(text, name) {
   const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]);
   if (next) st.settings = next;
   if (hasPub) st.publish = st_clone(inc.publish);
-  if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}; for (const k of Object.keys(inc.ufr)) u[k] = st_clone(inc.ufr[k]); st.ufr = u; }
+  if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}, got = st_clone(inc.ufr); if (inc.viewOnly === true) st_unmarkCopy(got); for (const k of Object.keys(got)) u[k] = got[k]; st.ufr = u; }
   if (st_isObj(inc.ufrRank) && !st_checkUfrRank(inc.ufrRank)) { const u = st_isObj(st.ufrRank) ? st.ufrRank : {}; for (const k of Object.keys(inc.ufrRank)) u[k] = st_clone(inc.ufrRank[k]); if (Object.keys(u).length) st.ufrRank = u; }
   if (inc.ufrMand === true) st.ufrMand = true;
   if (st_isObj(inc.ufrMandSet) && !st_checkUfrMandSet(inc.ufrMandSet)) { const u = st_isObj(st.ufrMandSet) ? st.ufrMandSet : {}; for (const k of Object.keys(inc.ufrMandSet)) u[k] = st_clone(inc.ufrMandSet[k]); if (Object.keys(u).length) st.ufrMandSet = u; }
@@ -8648,7 +8994,8 @@ SP.takeSettings = function takeSettings(text, name) {
   }
   if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
   st_changed(false);
-  return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '. This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
+  return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '.' + (inc.viewOnly === true ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + ' This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
 };
 
 SP.setSettings = function setSettings(patch) {
@@ -8936,15 +9283,135 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
-  if (st_isObj(c.ufrEdits)) c.ufrEdits.log = [];
   delete c.sfwg;
+  st_voUfr(c);
+  if (st_isObj(c.pulls)) { c.pulls.current = st_voPulls(c.pulls.current, false); c.pulls.previous = st_voPulls(c.pulls.previous, true); }
+  if (st_isObj(c.bae)) c.bae.current = st_voBae(c.bae.current);
   return st_htmlFor(c);
 };
+const ST_VO_KEY = 'V\u0001';
+function st_voModel(c) {
+  if (typeof SP.buildModel !== 'function' || typeof SP.defaultView !== 'function') return null;
+  const P = st_isObj(c.pulls) && st_isObj(c.pulls.current) ? c.pulls.current : {};
+  const has = SP.APS.some(a => st_isObj(P[a.id]) && Array.isArray(P[a.id].rows)) || !!(st_isObj(P.unidentified) && Array.isArray(P.unidentified.rows) && P.unidentified.rows.length);
+  if (!has) return null;
+  const set = st_isObj(c.settings) ? c.settings : (typeof SP.defaultSettings === 'function' ? SP.defaultSettings(new Date().toISOString()) : null);
+  const B = st_isObj(c.bae) && st_isObj(c.bae.current) && Array.isArray(c.bae.current.rows) ? c.bae.current : null;
+  try { return SP.buildModel(P, set, SP.defaultView(), B); } catch (e) { return null; }
+}
+function st_voUfr(c) {
+  const raw0 = st_isObj(c.ufr) ? c.ufr : {};
+  const fn = ['ufrEdited', 'ufrRanked', 'ufrMandatory', 'ufrWithMandatory', 'ufrPairKey', 'ufrMandKey'].every(f => typeof SP[f] === 'function');
+  if (!fn) {
+    if (st_isObj(c.ufrEdits) && (Object.keys(raw0).length || (Array.isArray(c.ufrEdits.add) && c.ufrEdits.add.length))) {
+      throw new Error('The view-only copy was not written: the code that applies your own unfunded lines is not loaded in this page.');
+    }
+    delete c.ufrEdits;
+    return;
+  }
+  const ed = SP.ufrEdited(raw0, c.ufrEdits).ufr;
+  const Mf = st_voModel(c), mand = Mf ? SP.ufrMandatory(Mf) : [];
+  const X = SP.ufrRanked(Mf ? SP.ufrWithMandatory(ed, Mf, c.ufrMandSet, c.ufrPairs).ufr : ed, c.ufrRank);
+  const id = l => l.ap + '|' + l.fy + '|' + l.sheet + '|' + l.row;
+  const out = {}, key = new Map();
+  let n = 0;
+  for (const fk of Object.keys(ed)) {
+    const f = ed[fk];
+    if (!st_isObj(f) || !Array.isArray(f.lines)) continue;
+    const lines = f.lines.map(l => {
+      const k = ST_VO_KEY + (++n);
+      key.set(id(l), k);
+      const o = { ap: l.ap, fy: l.fy, sheet: l.sheet, row: l.row, rank: l.rank, title: l.title, pmo: l.pmo, ccar: l.ccar, cents: l.cents.slice(), total: l.total,
+        status: l.status, exec: l.exec, sfcb: l.sfcb, rkKeep: k };
+      if (l.added) o.added = true;
+      if (Array.isArray(l.edited) && l.edited.length) o.edited = l.edited.slice();
+      return o;
+    });
+    out[fk] = Object.assign({ fy: f.fy, name: String(f.name || ''), importedAt: String(f.importedAt || ''), lines }, f.addedOnly ? { addedOnly: true } : {});
+  }
+  const R = st_isObj(c.ufrRank) ? c.ufrRank : {}, rank = {};
+  const num = r => { const v = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(v) ? v : 1e9; };
+  const byGroup = new Map();
+  for (const fk of Object.keys(X.ufr)) for (const l of (X.ufr[fk] && Array.isArray(X.ufr[fk].lines) ? X.ufr[fk].lines : [])) {
+    const g = l.ap + '|' + l.fy;
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(l);
+  }
+  for (const gk of Object.keys(R)) {
+    if (!Array.isArray(R[gk]) || !byGroup.has(gk)) continue;
+    const have = new Map(byGroup.get(gk).slice().sort((a, b) => num(a.rankFile) - num(b.rankFile) || a.row - b.row).map(l => [l.rk, l]));
+    rank[gk] = R[gk].filter(e => st_isObj(e) && typeof e.k === 'string' && have.has(e.k)).flatMap(e => {
+      const l = have.get(e.k);
+      if (l.mand) return [Object.assign({ k: l.rk }, e.m === 1 ? { m: 1 } : {})];
+      return key.has(id(l)) ? [{ k: key.get(id(l)) }] : [];
+    });
+  }
+  const S0 = st_isObj(c.ufrMandSet) ? c.ufrMandSet : {}, P0 = st_isObj(c.ufrPairs) ? c.ufrPairs : {}, set = {}, pairs = {};
+  const trk = new Map();
+  for (const fk of Object.keys(out)) for (const l of out[fk].lines) {
+    const ck = SP.normKey(l.ccar);
+    if (ck === '') continue;
+    const g = l.ap + '|' + l.fy + '|' + ck;
+    if (!trk.has(g)) trk.set(g, []);
+    trk.get(g).push(l.title);
+  }
+  for (const m of mand) {
+    const k = SP.ufrMandKey(m);
+    if (st_own(S0, k)) set[k] = st_clone(S0[k]);
+    const ck = SP.normKey(m.ccar);
+    if (ck === '') continue;
+    for (const t of trk.get(m.ap + '|' + m.fy + '|' + ck) || []) { const pk = SP.ufrPairKey(m.ap, m.fy, m.ccar, m.title, t); if (st_own(P0, pk)) pairs[pk] = P0[pk]; }
+  }
+  const put = (name, o) => { if (Object.keys(o).length) c[name] = o; else delete c[name]; };
+  put('ufr', out); put('ufrRank', rank); put('ufrMandSet', set); put('ufrPairs', pairs);
+  delete c.ufrEdits;
+}
+function st_voRow(r, keepAt, keepHead, extra) {
+  if (!st_isObj(r) || !Array.isArray(r.c)) return r;
+  const o = { c: r.c.map((v, k) => (keepAt.has(k) ? v : '')) };
+  const pick = (src, ok) => { const x = {}; if (st_isObj(src)) for (const h of Object.keys(src)) if (ok(h)) x[h] = src[h]; return Object.keys(x).length ? x : null; };
+  const x = pick(r.x, extra), raw = pick(r.raw, h => keepHead.has(h));
+  if (x) o.x = x;
+  if (Array.isArray(r.bad) && r.bad.length) o.bad = r.bad.slice();
+  if (raw) o.raw = raw;
+  return o;
+}
+function st_voPulls(P, earlier) {
+  const idx = earlier ? SP.COPY_PREV_IDX : SP.COPY_IDX, cols = earlier ? SP.COPY_PREV_COLS : SP.COPY_COLS;
+  if (!st_isObj(P) || !Array.isArray(idx) || !Array.isArray(cols)) return P;
+  const keepAt = new Set(idx), keepHead = new Set(cols), extra = earlier ? () => false : SP.copyKeepsExtra, out = {};
+  for (const k of Object.keys(P)) {
+    const p = P[k];
+    if (!st_isObj(p) || !Array.isArray(p.rows)) { out[k] = p; continue; }
+    const q = Object.assign({}, p, { rows: p.rows.map(r => st_voRow(r, keepAt, keepHead, extra)) });
+    if (Array.isArray(p.headers)) q.headers = p.headers.filter((h, i) => i < SP.RAW_HEADERS.length || extra(h));
+    out[k] = q;
+  }
+  return out;
+}
+function st_voBae(b) {
+  if (!st_isObj(b) || !Array.isArray(b.rows) || typeof SP.copyBaeCols !== 'function') return b;
+  const keep = new Set(SP.copyBaeCols(b));
+  const cut = r => {
+    if (!st_isObj(r)) return r;
+    const o = Object.assign({}, r);
+    for (const f of ['x', 'raw']) {
+      if (!st_isObj(r[f])) continue;
+      const x = {};
+      for (const h of Object.keys(r[f])) if (keep.has(h)) x[h] = r[f][h];
+      if (Object.keys(x).length) o[f] = x; else delete o[f];
+    }
+    return o;
+  };
+  const q = Object.assign({}, b, { headers: Array.isArray(b.headers) ? b.headers.filter(h => keep.has(h)) : b.headers, rows: b.rows.map(cut) });
+  if (st_isObj(b.total)) q.total = cut(b.total);
+  return q;
+}
 SP.holdOf = function holdOf(ap) { const H = SP.state && st_isObj(SP.state.hold) ? SP.state.hold : null; return H && st_own(H, ap) && st_isObj(H[ap]) ? H[ap] : null; };
 SP.holdPull = function holdPull(ap, which, nowIso) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
-  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy holds no earlier pull.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot hold a pull: What moved compares with the earlier pull the copy was published with.' };
   const cur = st.pulls.current[ap], prev = st.pulls.previous[ap];
   if (which === 'current') {
     if (!cur) return { ok: false, message: 'There is no ' + a.label + ' pull to hold.' };
@@ -8953,7 +9420,8 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
   if (!st_isObj(st.hold)) st.hold = {};
   st.hold[ap] = { setAt: nowIso || new Date().toISOString() };
   st_changed(false);
-  return { ok: true, message: a.label + ': the pull of ' + (st.pulls.previous[ap].importedAt || 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
+  const at = st.pulls.previous[ap].importedAt;
+  return { ok: true, message: a.label + ': the pull of ' + (typeof at === 'string' && at ? st_when(at) : 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
 };
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
@@ -8973,9 +9441,9 @@ SP.onStateChange = function onStateChange(fn) {
 
 const ST_TYPES = name => [{ description: 'APEX — pick this file: ' + name, accept: { 'text/html': ['.html', '.htm'] } }];
 function st_readFile(txt) {
-  if (typeof txt !== 'string' || !/<meta\s+name=["']?sfcb-spend-plan["'\s>]/i.test(txt)) return { why: 'is not a APEX file' };
+  if (typeof txt !== 'string' || !/<meta\s+name=["']?sfcb-spend-plan["'\s>]/i.test(txt)) return { why: 'is not an APEX file' };
   const m = /<script\b[^>]*\bid=["']?spState["']?[^>]*>([\s\S]*?)<\/script\s*>/i.exec(txt);
-  if (!m) return { why: 'is a APEX page with no place for its data' };
+  if (!m) return { why: 'is an APEX page with no place for its data' };
   const raw = m[1].trim();
   let st;
   try { st = JSON.parse(raw || 'null'); } catch (e) { return { why: 'holds saved data that cannot be read', raw, unreadable: true }; }
@@ -9267,6 +9735,7 @@ const ui = {
   view: UI_HOME, back: UI_HOME,
   manage: false,
   fdd: null,
+  ptr: false,
   find: ui_findNew(),
   reqs: null, reqFor: null,
   cal: { pmo: null, ap: null, fy: null },
@@ -9295,7 +9764,8 @@ const ui = {
   reg: null,
   els: null,
   focusTo: null,
-  asOfHint: false,
+  hold: false, held: false,
+  dateHint: '',
   topMore: false,
   navOpen: false,
   topH: 0,
@@ -9798,8 +10268,9 @@ function ui_findRes(M) {
     + rows + '</tbody></table></div>' + ui_findDetail(sel) + '</div>';
 }
 function ui_findRedraw() {
+  if (ui.hold) { ui.held = true; return; }
   const el = document.getElementById('uiFindRes'), M = ui_hasData() ? ui_model() : null;
-  if (el && M) { el.innerHTML = ui_findRes(M); ui_layout(); ui_printPicks(); }
+  if (el && M) { el.innerHTML = ui_findRes(M); ui_fchips(); ui_layout(); ui_printPicks(); }
 }
 function ui_vFind(M) {
   const all = ui_reqs(M), F = ui.find;
@@ -9808,17 +10279,15 @@ function ui_vFind(M) {
   pmos.sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   const aps = SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]);
   const fys = [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
-  if (F.pmo !== null && !pmos.some(p => p[0] === F.pmo)) F.pmo = null;
-  if (F.ap !== null && !aps.some(p => p[0] === F.ap)) F.ap = null;
-  if (F.fy !== null && !fys.some(p => p[0] === F.fy)) F.fy = null;
-  const pick = (f, label, opts) => '<label>' + label + ' <select data-act="findf" data-f="' + f + '" data-fkey="findf:' + f + '"><option value="' + UI_FIND_ALL + '">All</option>'
+  const K = ui_keepPicks(F, { pmos, aps, fys }, ['pmo', 'ap', 'fy']);
+  const pick = (f, label, opts, narrow) => '<label>' + label + ' <select data-act="findf" data-f="' + f + '" data-fkey="findf:' + f + '"' + (narrow ? ' data-narrow' : '') + '><option value="' + UI_FIND_ALL + '">All</option>'
     + opts.map(([v, w]) => '<option value="=' + ui_e(v) + '"' + (F[f] === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
   return '<div class="ovhead"><h2 class="ovtitle">Find a requirement</h2><span class="ovsub">How much money it has, and when it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
-    + '<div class="findbar"><input type="search" id="uiFindQ" data-fkey="findq" value="' + ui_e(F.q) + '" placeholder="Title, CCaR number, plan event, description or PID" aria-label="Find a requirement by title, CCaR number, plan event, description or PID" autocomplete="off">'
-    + pick('pmo', 'PMO', pmos) + pick('ap', 'Appropriation', aps) + pick('fy', 'FY', fys) + pick('st', 'Projected award', UI_FIND_ST)
+    + '<div class="findbar"><input type="search" id="uiFindQ" data-fkey="findq" data-narrow="Find" value="' + ui_e(F.q) + '" placeholder="Title, CCaR number, plan event, description or PID" aria-label="Find a requirement by title, CCaR number, plan event, description or PID" autocomplete="off">'
+    + pick('pmo', 'PMO', K.pmos) + pick('ap', 'Appropriation', K.aps) + pick('fy', 'FY', K.fys) + pick('st', 'Projected award', UI_FIND_ST, true)
     + '<label>Order <select data-act="findf" data-f="ord" data-fkey="findf:ord">' + UI_FIND_ORD.map(([v, w]) => '<option value="=' + v + '"' + ((F.ord || '') === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>'
-    + '</div>'
+    + '</div>' + ui_lostNote(K.lost, 'requirement')
     + '<div id="uiFindRes">' + ui_findRes(M) + '</div>'
     + '<p class="cardnote findnote">Awarded is what CCaR marks Actual Execution. Projected award is the earliest plan event date in the CCaR pull that is not yet awarded; '
     + '“Was” means that month has closed (Data through ' + ui_e(M.asOfLabel) + ') and it is not awarded. Press Enter in the search box to open the first requirement listed.</p>';
@@ -9844,7 +10313,7 @@ function ui_findShow(jump) {
 
 const UI_PMO_KEY = 'sfcbsp.pmo';
 function ui_pmoRemember(key, label) {
-  ui.pmo.key = key; ui.pmoKey = key;
+  ui.pmo.key = key; ui.pmoKey = key; ui.pmo.seen = key;
   if (label !== undefined) ui.pmoLabel = label;
   try { window.localStorage.setItem(UI_PMO_KEY, key); } catch (e) {   }
 }
@@ -9860,8 +10329,30 @@ function ui_reqPicks(all) {
   return { pmos, aps: SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]),
     fys: [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]) };
 }
-function ui_pickSel(act, cur, f, label, opts, noAll) {
-  return '<label>' + label + ' <select data-act="' + act + '" data-f="' + f + '" data-fkey="' + act + ':' + f + '">' + (noAll ? '' : '<option value="' + UI_FIND_ALL + '">All</option>')
+const UI_LOST = ' (no items shown)';
+function ui_keepPicks(F, P, fs) {
+  const out = Object.assign({}, P), lost = [], names = F.names || (F.names = {}), list = { pmo: 'pmos', ap: 'aps', fy: 'fys' };
+  for (const f of fs) {
+    const v = F[f], opts = P[list[f]] || [];
+    if (v === null || v === undefined) continue;
+    const o = opts.find(x => x[0] === v);
+    if (o) { names[f] = [v, o[1]]; continue; }
+    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? UI_AP_LABEL[v] || v : f === 'fy' ? 'FY' + v : '(the PMO chosen)';
+    out[list[f]] = opts.concat([[v, w + UI_LOST]]);
+    lost.push(w);
+  }
+  out.lost = lost;
+  return out;
+}
+function ui_lostNote(lost, what, own) {
+  if (!lost.length) return '';
+  const one = lost.length === 1, names = lost.length < 3 ? lost.join(' and ') : lost.slice(0, -1).join(', ') + ' and ' + lost[lost.length - 1];
+  return '<p class="note lost" data-lost="' + ui_e(lost.join('|')) + '">' + (one ? 'The filter chosen, ' : 'The filters chosen, ') + ui_e(names) + (one ? ', has no ' : ', have no ') + what
+    + ' that counts with these switches. ' + (one ? 'It stays chosen, so the list comes back when the switches show it; its chip’s ✕' : 'They stay chosen, so the list comes back when the switches show them; their chips’ ✕')
+    + (own ? ', Clear all or ' + own : ' or Clear all') + (one ? ' takes it off.' : ' takes them off.') + '</p>';
+}
+function ui_pickSel(act, cur, f, label, opts, noAll, narrow) {
+  return '<label>' + label + ' <select data-act="' + act + '" data-f="' + f + '" data-fkey="' + act + ':' + f + '"' + (narrow ? ' data-narrow' : '') + '>' + (noAll ? '' : '<option value="' + UI_FIND_ALL + '">All</option>')
     + opts.map(([v, w]) => '<option value="=' + ui_e(v) + '"' + (cur === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
 }
 function ui_ymAdd(ym, n) {
@@ -9873,14 +10364,25 @@ function ui_reqBtn(r, all, key) {
 }
 function ui_myPmoSel(M) {
   const all = ui_reqs(M), P = ui_reqPicks(all), S = ui.pmo;
-  if (!all.length) return { all, P, S, mine: [], fys: [] };
+  if (!all.length) return { all, P, S, mine: [], fys: [], pmos: P.pmos, lostKey: false, lost: [] };
   if (S.key === undefined) { try { const k = window.localStorage.getItem(UI_PMO_KEY); if (k !== null) S.key = k; } catch (e) {   } }
-  if (S.key === undefined || !P.pmos.some(p => p[0] === S.key)) S.key = (P.pmos.find(p => p[0] !== '') || P.pmos[0])[0];
-  ui.pmoKey = S.key; ui.pmoLabel = P.pmos.find(p => p[0] === S.key)[1];
+  const has = k => P.pmos.some(p => p[0] === k);
+  if (S.key === undefined || (!has(S.key) && S.seen !== S.key)) S.key = (P.pmos.find(p => p[0] !== '') || P.pmos[0])[0];
+  const lostKey = !has(S.key);
+  if (!lostKey) { S.seen = S.key; ui.pmoLabel = P.pmos.find(p => p[0] === S.key)[1]; }
+  ui.pmoKey = S.key;
+  const label = ui.pmoLabel || '(the PMO chosen)', pmos = lostKey ? P.pmos.concat([[S.key, label + UI_LOST]]) : P.pmos;
   const mine0 = all.filter(r => r.pmoKey === S.key);
-  const fys = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
-  if (S.fy !== null && !fys.some(p => p[0] === S.fy)) S.fy = null;
-  return { all, P, S, fys, label: ui.pmoLabel, mine: mine0.filter(r => S.fy === null || String(r.fy) === S.fy) };
+  const fys0 = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
+  if (S.fy !== null && S.fyFor !== S.key && !fys0.some(p => p[0] === S.fy)) S.fy = null;
+  const K = ui_keepPicks(S, { fys: fys0 }, ['fy']);
+  if (S.fy !== null) S.fyFor = S.key;
+  return { all, P, S, fys: K.fys, pmos, label, lostKey, lost: K.lost, mine: mine0.filter(r => S.fy === null || String(r.fy) === S.fy) };
+}
+function ui_myPmoLost(X) {
+  if (X.lostKey) return '<p class="note lost" data-lost="' + ui_e([X.label].concat(X.lost).join('|')) + '">The PMO chosen, ' + ui_e(X.label) + ', has no requirement that counts with these switches. It stays chosen'
+    + (X.lost.length ? ', and so does ' + ui_e(X.lost.join(' and ')) : '') + ', so its requirements come back when the switches show them; pick another PMO to see that one.</p>';
+  return ui_lostNote(X.lost, 'requirement');
 }
 function ui_tile(id, label, big, sub, c) {
   return '<div class="tile" data-tile="' + id + '"><span class="tl">' + label + '</span><span class="tv"' + (c === undefined ? '' : ' data-c="' + c + '"') + '>' + big + '</span><span class="ts">' + sub + '</span></div>';
@@ -9892,7 +10394,7 @@ function ui_bars(id, head, items, fmt, none) {
     + '<span class="fa" data-c="' + x.sum + '">' + ui_e(fmt(x.sum)) + '</span></li>').join('') + '</ul>' : '<p class="cardnote">' + none + '</p>') + '</section>';
 }
 function ui_vMyPmo(M) {
-  const { all, P, S, fys, mine } = ui_myPmoSel(M);
+  const X = ui_myPmoSel(M), { all, S, fys, mine } = X;
   if (!all.length) return '<div class="ovhead"><h2 class="ovtitle">My PMO</h2></div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none">No requirement is counted.</p>';
   const sum = f => mine.reduce((s, r) => s + r[f], 0), planned = sum('planned'), awarded = sum('awarded');
   const evs = mine.flatMap(r => r.events.filter(e => !e.awarded).map(e => ({ r, e })));
@@ -9925,11 +10427,11 @@ function ui_vMyPmo(M) {
     + '<span class="fa" data-c="' + x.e.cents + '">' + ui_e(SP.fmtMText(x.e.cents)) + '</span></li>').join('') + '</ul>' : '<p class="cardnote">' + none + '</p>') + '</section>'; };
   const rows = mine.map(r => '<tr><th scope="row" class="lab">' + ui_reqBtn(r, all, 'pmoall') + '<span class="fsub">' + ui_e(r.ccar) + '</span></th><td>' + ui_e(r.apLabel) + ' FY' + r.fy + '</td>'
     + ui_m(r.planned) + ui_m(r.awarded) + ui_m(r.remaining) + '<td class="fw">' + ui_reqWhen(r) + '</td></tr>').join('');
-  return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', P.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
+  return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', X.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
     + ui_pickSel('pmof', String(win), 'win', 'Coming up', [['1', 'Next month'], ['2', 'Next 2 months'], ['3', 'Next 3 months'], ['6', 'Next 6 months']], true)
     + '<span class="grow"></span><button type="button" data-act="view" data-v="pmos" data-fkey="pmo:bypmo">See its PMO spend plan</button></div>'
-    + '<div class="ovhead"><h2 class="ovtitle">' + ui_e(P.pmos.find(p => p[0] === S.key)[1]) + '</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel) + '</span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
+    + '<div class="ovhead"><h2 class="ovtitle">' + ui_e(X.label) + '</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_myPmoLost(X)
     + '<div class="tiles">'
     + tile('planned', 'Planned ($M)', ui_e(SP.fmtMText(planned)), SP.fmtInt(mine.length) + (mine.length === 1 ? ' requirement' : ' requirements'), planned)
     + tile('awarded', 'Awarded ($M)', ui_e(SP.fmtMText(awarded)), planned !== 0 ? ui_e(SP.fmtPct(awarded / planned)) + ' of planned' : '', awarded)
@@ -9945,18 +10447,16 @@ function ui_vMyPmo(M) {
     + '<th scope="col" class="n">Planned ($M)</th><th scope="col" class="n">Awarded ($M)</th><th scope="col" class="n">Still to award ($M)</th><th scope="col">Projected award</th></tr></thead><tbody>'
     + rows + '</tbody></table></div>'
     + '<p class="cardnote findnote">The months of the first list are those after the Data through month: Coming up picks how many. Past its projected date: a plan event not awarded whose month has closed. '
-    + 'A Special CCaR (Settings) is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
+    + 'A Special CCaR' + (ui_vo() ? '' : ' (Settings)') + ' is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
 }
 function ui_vCal(M) {
-  const all = ui_reqs(M), P = ui_reqPicks(all), F = ui.cal;
-  if (F.pmo !== null && !P.pmos.some(p => p[0] === F.pmo)) F.pmo = null;
-  if (F.ap !== null && !P.aps.some(p => p[0] === F.ap)) F.ap = null;
-  if (F.fy !== null && !P.fys.some(p => p[0] === F.fy)) F.fy = null;
+  const all = ui_reqs(M), F = ui.cal, P = ui_keepPicks(F, ui_reqPicks(all), ['pmo', 'ap', 'fy']);
   const list = all.filter(r => (F.pmo === null || r.pmoKey === F.pmo) && (F.ap === null || r.ap === F.ap) && (F.fy === null || String(r.fy) === F.fy));
   const cols = M.cols.filter(c => c.id !== 'nodate' || list.some(r => r.events.some(e => e.ym === null)));
   const head = '<div class="ovhead"><h2 class="ovtitle">Award calendar, FY' + M.E + '</h2><span class="ovsub">Each requirement’s money in the month it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
-    + '<div class="findbar">' + ui_pickSel('calf', F.pmo, 'pmo', 'PMO', P.pmos) + ui_pickSel('calf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('calf', F.fy, 'fy', 'FY', P.fys) + '</div>';
+    + '<div class="findbar">' + ui_pickSel('calf', F.pmo, 'pmo', 'PMO', P.pmos) + ui_pickSel('calf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('calf', F.fy, 'fy', 'FY', P.fys) + '</div>'
+    + ui_lostNote(P.lost, 'requirement');
   if (!list.length) return head + '<p class="none">No requirement is counted.</p>';
   const chip = (cls, word, cents) => (cents === null || cents === 0 ? '' : '<span class="cchip ' + cls + '" title="' + word + '" data-k="' + cls + '" data-c="' + cents + '"><span class="vh">' + word + ' </span>' + ui_e(SP.fmtMText(cents)) + '</span>');
   const cell = (r, c) => {
@@ -9978,7 +10478,8 @@ function ui_vCal(M) {
   const shown = rest.slice(0, UI_CAL_MAX);
   let body = '', lastPmo = null, zeb = 0;
   if (rolled.length) {
-    body += '<tr class="calg calsp"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">Special CCaRs, one line each <span class="calspn">(the list is in Settings)</span></span></th></tr>';
+    body += '<tr class="calg calsp"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">Special CCaRs, one line each <span class="calspn">('
+      + (ui_vo() ? 'chosen by whoever keeps this plan' : 'the list is in Settings') + ')</span></span></th></tr>';
     for (const x of rolled) {
       body += '<tr data-sp="' + ui_e(x.key) + '"' + (zeb++ % 2 ? ' class="alt"' : '') + '><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(x.ccar) + '" data-fkey="calsp:' + ui_e(x.key) + '">'
         + ui_e(x.ccar) + '</button><span class="fsub">' + ui_e(x.title) + ' · ' + ui_e(x.where.join(', ')) + (x.pmos.length > 1 ? ' · ' + x.pmos.length + ' PMOs' : ' · ' + ui_e(x.pmos[0])) + '</span></th>'
@@ -10002,6 +10503,7 @@ function ui_vCal(M) {
 }
 
 const UI_CH_LATE_MAX = 12;
+const UI_CH_AGE = ['chlbar a0', 'chlbar a1', 'chlbar a2', 'chlbar a3', 'chlbar a4'];
 function ui_niceStep(max, n) {
   const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
@@ -10092,7 +10594,8 @@ function ui_chMoved(M, F, list, all) {
   const m = c => ui_e(SP.fmtMText(c)), D = ui_chDiff(), keys = new Set(list.map(r => r.key));
   const heldAps = SP.APS.filter(a => ui_fn('holdOf') && SP.holdOf(a.id) && D[a.id]), allHeld = heldAps.length && Object.keys(D).every(k => heldAps.some(a => a.id === k));
   const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the ' + (allHeld ? 'held' : 'last') + ' pull ($M)</h3>';
-  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. After the next import of an appropriation, this shows what moved in it.</p>' + ui_holdBar(true) + '</section>';
+  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. ' + (ui_vo() ? 'A copy published after the next import of an appropriation shows what moved in it.'
+    : 'After the next import of an appropriation, this shows what moved in it.') + '</p>' + ui_holdBar(true) + '</section>';
   const keep = l => (F.ap === null || l.ap === F.ap) && (F.fy === null || String(l.fy) === F.fy) && (F.pmo === null || l.parts[2] === F.pmo)
     && (F.ipt === null || keys.has(ui_lineReq(l)));
   const X = SP.movedOf(D, keep, UI_MOVED_MAX);
@@ -10127,7 +10630,7 @@ function ui_chMoved(M, F, list, all) {
   }).join('');
   const tbl = X.top.length ? '<div class="tw"><table class="cht chmvt" id="uiChMoved"><caption>Biggest moves later ($M)</caption><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col" class="lab">Plan event</th>'
     + '<th scope="col" class="lab">Was</th><th scope="col" class="lab">Now</th><th scope="col" class="n">$M</th></tr></thead><tbody>' + rows + '</tbody>'
-    + (X.restN ? '<tfoot><tr><th scope="row" class="lab" colspan="4">And ' + SP.fmtInt(X.restN) + ' more: What changed lists every one</th><td class="n" data-c="' + X.restC + '">' + m(X.restC) + '</td></tr></tfoot>' : '') + '</table></div>'
+    + (X.restN ? '<tfoot><tr><th scope="row" class="lab" colspan="4">And ' + SP.fmtInt(X.restN) + ' more' + (ui_vo() ? '' : ': What changed lists every one') + '</th><td class="n" data-c="' + X.restC + '">' + m(X.restC) + '</td></tr></tfoot>' : '') + '</table></div>'
     : '<p class="cardnote">Nothing moved later.</p>';
   return h + '<div class="chside"><div class="chpic" style="max-width:' + W + 'px">' + svg + '<p class="chkey"><span class="chk"><i class="mv-e"></i>Moved earlier</span><span class="chk"><i class="mv-l"></i>Moved later</span></p></div>'
     + '<div class="chfigs">' + tbl + '</div></div></section>';
@@ -10168,10 +10671,7 @@ function ui_chGoal(M, O, F) {
   return h + '</section>';
 }
 function ui_vCharts(M) {
-  const all = ui_reqs(M), P = ui_reqPicks(all), F = ui.ch;
-  if (F.pmo !== null && !P.pmos.some(p => p[0] === F.pmo)) F.pmo = null;
-  if (F.ap !== null && !P.aps.some(p => p[0] === F.ap)) F.ap = null;
-  if (F.fy !== null && !P.fys.some(p => p[0] === F.fy)) F.fy = null;
+  const all = ui_reqs(M), F = ui.ch, P = ui_keepPicks(F, ui_reqPicks(all), ['pmo', 'ap', 'fy']);
   const ipts = F.pmo === null ? [] : ui_iptList(F.pmo);
   if (F.ipt !== null && !ipts.some(x => x.key === F.ipt)) F.ipt = null;
   const iptOn = SP.IPT_PICK !== false && (ipts.length > 1 || (ipts.length === 1 && ipts[0].key !== UI_NO_IPT));
@@ -10184,7 +10684,8 @@ function ui_vCharts(M) {
   const iptLabel = F.ipt === null ? '' : (ipts.find(x => x.key === F.ipt) || { label: '' }).label;
   const head = '<div class="ovhead"><h2 class="ovtitle">Charts</h2><span class="ovsub">The Award calendar, My PMO and the Overview, drawn. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
-    + '<div class="findbar">' + ui_pickSel('chf', F.pmo, 'pmo', 'PMO', P.pmos) + (iptOn ? ui_pickSel('chf', F.ipt, 'ipt', 'IPT', ipts.map(x => [x.key, x.label])) : '') + ui_pickSel('chf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('chf', F.fy, 'fy', 'FY', P.fys) + '</div>';
+    + '<div class="findbar">' + ui_pickSel('chf', F.pmo, 'pmo', 'PMO', P.pmos) + (iptOn ? ui_pickSel('chf', F.ipt, 'ipt', 'IPT', ipts.map(x => [x.key, x.label])) : '') + ui_pickSel('chf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('chf', F.fy, 'fy', 'FY', P.fys) + '</div>'
+    + ui_lostNote(P.lost, 'requirement');
   if (!list.length) return head + '<p class="none">No requirement is counted.</p>';
   const C = SP.chartsOf(M, list), m = c => ui_e(SP.fmtMText(c)), num = v => typeof v === 'number' && isFinite(v);
   const count = '<p class="findcount" id="uiChCount" role="status">' + SP.fmtInt(C.n) + (C.n === 1 ? ' requirement' : ' requirements')
@@ -10214,7 +10715,7 @@ function ui_vCharts(M) {
     + (C.late.length ? '<strong id="uiChLate" data-c="' + C.lateCents + '">' + m(C.lateCents) + ' ($M) on ' + SP.fmtInt(C.late.length) + (C.late.length === 1 ? ' requirement' : ' requirements') + '.</strong> Darker is older.' : '') + '</p>'
     + (C.late.length ? '<table class="cht chlate"><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col">Not awarded ($M)</th><th scope="col">Was due</th></tr></thead><tbody>'
       + lateTop.map(l => '<tr data-rk="' + allAt(l.req) + '"><th scope="row" class="lab">' + reqBtn(l.req, 'chlate') + '<span class="fsub">' + ui_e(l.req.ccar) + ' · ' + ui_e(l.req.pmo) + ' · ' + ui_e(l.req.apLabel) + ' FY' + l.req.fy + '</span></th>'
-        + '<td class="chbarc"><span class="chlbar a' + Math.min(4, l.age) + '" style="width:' + (l.cents / lmax * 70).toFixed(1) + '%"></span><span class="chpct" data-c="' + l.cents + '">' + m(l.cents) + '</span></td>'
+        + '<td class="chbarc"><span class="' + (UI_CH_AGE[Math.min(4, l.age)] || 'chlbar') + '" style="width:' + (l.cents / lmax * 70).toFixed(1) + '%"></span><span class="chpct" data-c="' + l.cents + '">' + m(l.cents) + '</span></td>'
         + '<td class="chdue" data-age="' + l.age + '">' + ui_e(SP.ymWords(l.ym)) + '<span class="fsub">' + (l.age === 0 ? 'the month just closed' : l.age === 1 ? '1 month ago' : l.age + ' months ago') + '</span></td></tr>').join('')
       + '</tbody></table>' + (rest.length ? '<p class="cardnote" id="uiChLateMore">And ' + SP.fmtInt(rest.length) + ' more, ' + m(rest.reduce((s, l) => s + l.cents, 0)) + ' ($M): My PMO lists every one.</p>' : '')
       : '<p class="cardnote">Nothing is past its projected date.</p>') + '</section>';
@@ -10549,23 +11050,23 @@ function ui_vRackStack(M, SF) {
     const two = kind + ' <span class="rscc">' + (l.ccar ? ui_e(l.ccar) : 'no CCaR record') + '</span>' + extra;
     const dis = (b, why) => b ? ' disabled title="' + why + '"' : '';
     return '<tr class="rsrow' + (l.mand ? ' umand' : l.both ? ' uboth' : '') + (moved ? ' rsmoved' : '') + (oi >= 0 ? ' mv' : '') + '" data-ufr="' + ui_e(l.id) + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>'
-      + '<td class="rsrk"><span class="rsrkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id) + '" aria-label="Rank of ' + ui_e(nm) + ', 1 to ' + n + '">'
+      + '<td class="rsrk fz fz1"><span class="rsrkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id) + '" aria-label="Rank of ' + ui_e(nm) + ', 1 to ' + n + '">'
       + '<span class="rsud"><button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="up" data-fkey="rsup:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' up one"' + dis(pos <= 1, 'Already first') + '>▲</button>'
       + '<button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="down" data-fkey="rsdn:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' down one"' + dis(pos >= n, 'Already last') + '>▼</button></span>'
       + '<button type="button" class="rsmv rstop" data-act="rsmv" data-i="' + i + '" data-to="top" data-fkey="rstop:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' to rank 1"' + dis(pos <= 1, 'Already first') + '>Top</button></span>'
       + (moved ? '<span class="rswas">was #' + ui_e(U.moved.from) + ' → #' + ui_e(U.moved.to) + '</span>' : '') + '</td>'
-      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + (SF ? '<span class="rsnmt" title="' + ui_e(nm) + '">' + ui_e(nm) + '</span>' : '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button>') + '</div>'
+      + '<th scope="row" class="lab rsnm fz fz2"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + (SF ? '<span class="rsnmt" title="' + ui_e(nm) + '">' + ui_e(nm) + '</span>' : '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button>') + '</div>'
       + '<div class="rsn2" title="' + ui_e((l.mand ? 'Mandatory, not received' : l.added ? 'New, added by you' : l.both ? 'Tracker + Mandatory' : 'Tracker') + (l.edited && l.edited.length ? ' · edited by you' : '') + ' · ' + (l.ccar || 'no CCaR record') + (l.both ? ' · + Mandatory ' + l.parts.map(p => '“' + (p.title || '(no title)') + '”').join(', ') : '')) + '">' + two + '</div></th>'
-      + '<td class="rspmo" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
+      + '<td class="rspmo fz fz3" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
       + l.amt.map(ui_k).join('')
       + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtK(l.sum)) + (l.both ? '<span class="usplit">trk ' + ui_e(SP.fmtK(l.sum - l.mandSum)) + ' · M ' + ui_e(SP.fmtK(l.mandSum)) + '</span>' : '') + '</td>'
       + '<td class="n rsrun" data-c="' + run + '">' + ui_e(SP.fmtK(run)) + '</td>' + mandCell(l, 'exec') + mandCell(l, 'sfcb') + '</tr>';
   }).join('');
   const cols = '<colgroup><col class="rscrk"><col><col class="rscpmo">' + V.svc.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rscrun"><col class="rscex"><col class="rscsf"></colgroup>';
   const ncol = 7 + V.svc.length;
-  return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
+  return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col" class="fz fz1">Rank</th><th scope="col" class="lab fz fz2">Requirement</th><th scope="col" class="fz fz3">PMO</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB Action</th></tr></thead><tbody>'
-    + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
+    + body + '<tr class="band utotal"><th colspan="3" scope="row" class="fz fz1">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote">Figures are $K. The filter bar above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
 function ui_sfCan() { return !ui_vo() && ui_fn('sfwgSetDiscussed') && ui_fn('sfwgSetNote'); }
@@ -10634,7 +11135,7 @@ function ui_vSfwg(M) {
     + tile('sfr', 'Still to award', ui_e(K(F.tot.planned - F.tot.awarded)), 'in the spend plan, not yet awarded')
     + tile('sfl', 'Late', SP.fmtInt(F.tot.late) + (F.tot.late === 1 ? ' requirement' : ' requirements'), asOf ? 'a month to award at ' + ui_e(asOf) + ' or earlier' : 'a month to award already closed')
     + tile('rsu', 'Unfunded · Rack &amp; Stack', ufr === null ? '—' : ui_e(K(ufr)), 'the other tab') + '</div>';
-  const sel = (lab, list, act, cur) => '<label>' + lab + ' <select data-act="' + act + '" data-fkey="' + act + '">' + list.map(([v, w]) => '<option value="' + ui_e(v) + '"' + (v === cur ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
+  const sel = (lab, list, act, cur) => '<label>' + lab + ' <select data-act="' + act + '" data-fkey="' + act + '"' + (act === 'sfshow' ? ' data-narrow' : '') + '>' + list.map(([v, w]) => '<option value="' + ui_e(v) + '"' + (v === cur ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
   const ctl = '<div class="sfctl" id="uiSfCtl">' + sel('Sort', UI_SF_SORT, 'sfsort', U.sort) + sel('Show', UI_SF_SHOW, 'sfshow', U.show) + '<span class="grow"></span>'
     + '<span class="sfcount" id="uiSfCount">' + SP.fmtInt(nDone) + ' of ' + SP.fmtInt(all.length) + ' discussed</span>'
     + (nDone ? '<button type="button" data-act="sfclear" data-fkey="sfclear">Clear the ticks</button>' : '') + '</div>';
@@ -10652,15 +11153,15 @@ function ui_vSfwg(M) {
   for (const p of F.pmos) {
     const rs = p.reqs.filter(shown).sort(cmp);
     const cl = U.closed.has(p.key);
-    body += '<tr class="sfpmo"><th colspan="2" scope="rowgroup" class="lab" title="' + ui_e(p.label + ', ' + p.n + (p.n === 1 ? ' requirement' : ' requirements')) + '"><button type="button" class="tg" data-act="sfpmo" data-k="' + ui_e(p.key) + '" data-fkey="sfpmo:' + ui_e(p.key) + '" aria-expanded="' + (cl ? 'false' : 'true') + '">' + (cl ? '▸ ' : '▾ ') + ui_e(p.label) + '</button> <span class="sfn">' + SP.fmtInt(p.n) + (p.n === 1 ? ' requirement' : ' requirements') + (rs.length !== p.n ? ', ' + SP.fmtInt(rs.length) + ' shown' : '') + '</span></th>'
+    body += '<tr class="sfpmo"><th colspan="2" scope="rowgroup" class="lab fz fz1" title="' + ui_e(p.label + ', ' + p.n + (p.n === 1 ? ' requirement' : ' requirements')) + '"><button type="button" class="tg" data-act="sfpmo" data-k="' + ui_e(p.key) + '" data-fkey="sfpmo:' + ui_e(p.key) + '" aria-expanded="' + (cl ? 'false' : 'true') + '">' + (cl ? '▸ ' : '▾ ') + ui_e(p.label) + '</button> <span class="sfn">' + SP.fmtInt(p.n) + (p.n === 1 ? ' requirement' : ' requirements') + (rs.length !== p.n ? ', ' + SP.fmtInt(rs.length) + ' shown' : '') + '</span></th>'
       + svcIdx.map(i => ui_k(p.svc[i])).join('') + '<td class="n b" data-c="' + p.planned + '">' + ui_e(SP.fmtK(p.planned)) + '</td>' + ui_k(p.awarded) + ui_k(p.planned - p.awarded) + '<td colspan="3"></td></tr>';
     if (cl) { num += rs.length; continue; }
     for (const r of rs) {
       num++;
       const i = ui.reg.sf.push({ key: r.key, title: r.title }) - 1, open = U.open.has(r.key), st = UI_SF_ST[r.state] || ['', ''];
       const nm = r.title, done = own(marks.done, r.key), note = own(marks.note, r.key) ? marks.note[r.key].t : '';
-      body += '<tr class="sfreq' + (open ? ' sfopen' : '') + (done ? ' sfdid' : '') + '" data-sf="' + i + '"><td class="c sfno">' + num + '</td>'
-        + '<th scope="row" class="lab sfnm"><button type="button" class="tg" data-act="sfopen" data-i="' + i + '" data-fkey="sfopen:' + ui_e(r.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + ui_e(nm) + '">' + (open ? '▾ ' : '▸ ') + ui_e(nm) + '</button>'
+      body += '<tr class="sfreq' + (open ? ' sfopen' : '') + (done ? ' sfdid' : '') + '" data-sf="' + i + '"><td class="c sfno fz fz1">' + num + '</td>'
+        + '<th scope="row" class="lab sfnm fz fz2"><button type="button" class="tg" data-act="sfopen" data-i="' + i + '" data-fkey="sfopen:' + ui_e(r.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + ui_e(nm) + '">' + (open ? '▾ ' : '▸ ') + ui_e(nm) + '</button>'
         + '<div class="sfcc">' + ui_e(r.ccar) + (note ? ' · <span class="sfhasnote">note</span>' : '') + '</div></th>'
         + svcIdx.map(j => ui_k(r.svc[j])).join('') + '<td class="n b" data-c="' + r.planned + '">' + ui_e(SP.fmtK(r.planned)) + '</td>' + ui_k(r.awarded) + ui_k(r.remaining)
         + '<td class="c">' + (r.next ? ui_e(SP.ymWords(r.next)) : '—') + '</td><td class="c"><span class="sfst ' + st[1] + '">' + st[0] + '</span></td>'
@@ -10674,9 +11175,9 @@ function ui_vSfwg(M) {
     }
   }
   const cols = '<colgroup><col class="sfcno"><col>' + svcIdx.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rsctot"><col class="rsctot"><col class="sfcnx"><col class="sfcst"><col class="sfcdd"></colgroup>';
-  return head + ctl + '<div class="rstw"><table class="grid rst sft" id="uiSfT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">#</th><th scope="col" class="lab">Requirement · CCaR record</th>'
+  return head + ctl + '<div class="rstw"><table class="grid rst sft" id="uiSfT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col" class="fz fz1">#</th><th scope="col" class="lab fz fz2">Requirement · CCaR record</th>'
     + svcIdx.map(i => '<th scope="col" class="n">' + ui_e(SVL[i]) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Awarded</th><th scope="col" class="n">Still to award</th><th scope="col">Next award</th><th scope="col">Status</th><th scope="col">Discussed</th></tr></thead><tbody>'
-    + body + '<tr class="band utotal"><th colspan="2" scope="row">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
+    + body + '<tr class="band utotal"><th colspan="2" scope="row" class="fz fz1">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
     + ui_k(F.tot.planned) + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The services in the filter bar apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
 }
@@ -10784,29 +11285,30 @@ function ui_vUfr(M) {
     + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here' + (ui_edCan() ? ', or <button type="button" class="tg" data-act="ufradd" data-v="list" data-fkey="ufradd:empty" id="uiUfrAdd">add a line yourself</button>' : '') + '.') + '</p>' + ui_edFormHtml(M) + ui_ufrMandCard(V, vo);
   const sel = (f, label, opts, cur) => ui_pickSel('ufrf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.status !== null || !!U.kind || U.q !== '';
-  const apBtns = '<span class="seg" role="group" aria-label="Appropriation">' + [[null, 'All appropriations']].concat(V.picks.aps).map(([v, w]) => '<button type="button" data-act="ufrap" data-v="' + ui_e(v === null ? '' : v)
+  const apBtns = '<span class="seg" role="group" aria-label="Appropriation" data-narrow>' + [[null, 'All appropriations']].concat(V.picks.aps).map(([v, w]) => '<button type="button" data-act="ufrap" data-v="' + ui_e(v === null ? '' : v)
     + '" data-fkey="ufrap:' + ui_e(v === null ? '*' : v) + '" aria-pressed="' + (U.ap === v ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>';
-  const kinds = V.mand && V.mand.on ? '<span class="seg ukind" role="group" aria-label="Show">' + [['', 'All lines'], ['trk', 'UFR tracker'], ['mand', 'Mandatory']].map(([v, w]) => '<button type="button" data-act="ufrkind" data-v="' + v
+  const kinds = V.mand && V.mand.on ? '<span class="seg ukind" role="group" aria-label="Show" data-narrow>' + [['', 'All lines'], ['trk', 'UFR tracker'], ['mand', 'Mandatory']].map(([v, w]) => '<button type="button" data-act="ufrkind" data-v="' + v
     + '" data-fkey="ufrkind:' + (v || '*') + '" aria-pressed="' + ((U.kind || '') === v ? 'true' : 'false') + '">' + w + '</button>').join('') + '</span>' : '';
   return '<div class="findbar pmobar ufrbar ufrapbar">' + apBtns + (kinds ? '<span class="grow"></span><span class="fl">Show</span>' + kinds : '') + '</div><div class="findbar pmobar ufrbar">' + sel('pmo', 'PMO', V.picks.pmos, U.pmo) + sel('fy', 'FY', V.picks.fys, U.fy)
-    + sel('status', 'Funding status', V.picks.statuses, U.status)
-    + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
+    + ui_pickSel('ufrf', U.status, 'status', 'Funding status', V.picks.statuses, false, true)
+    + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" data-narrow="Find" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml(M) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
 }
-function ui_ufrRank(e, to) {
-  const st = ui_state() || {}, n = Math.round(Number(to));
-  if (!isFinite(n) || String(to).trim() === '') { ui_say('A rank is a whole number from 1 to ' + e.n + '; “' + e.title + '” stays at ' + (e.rank || 'its place') + '.', 'warn'); ui_render(); return; }
+function ui_ufrRank(e, to, typed) {
+  const st = ui_state() || {}, n = Math.round(Number(to)), draw = typed ? ui_schedule : ui_render;
+  if (!isFinite(n) || String(to).trim() === '') { ui_say('A rank is a whole number from 1 to ' + e.n + '; “' + e.title + '” stays at ' + (e.rank || 'its place') + '.', 'warn'); draw(); return; }
   const list = SP.ufrMove(ui_pubState().lists, st.ufrRank, e.gk, e.rk, n);
-  if (!list) { ui_render(); return; }
+  if (!list) { draw(); return; }
   const at = list.findIndex(x => x.k === e.rk) + 1;
   if (e.pos && ui_rsLive() && list.length) ui.rs.moved = { gk: e.gk, rk: e.rk, from: e.rank, to: at };
   if (SP.setUfrRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + '. The list is in your ranking.', 'ok');
-  ui_render();
+  draw();
 }
 function ui_ufrRedraw() {
+  if (ui.hold) { ui.held = true; return; }
   const box = document.getElementById('uiUfrRes'), M = ui_model();
   if (!box || !M) return;
   const V = ui_ufrData(M);
@@ -10815,19 +11317,12 @@ function ui_ufrRedraw() {
   if (n) n.textContent = V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines';
   const c = document.querySelector('[data-act=ufrclear]');
   if (c) c.disabled = !(ui.ufr.pmo !== null || ui.ufr.ap !== null || ui.ufr.fy !== null || ui.ufr.status !== null || !!ui.ufr.kind || ui.ufr.q !== '');
-  ui_layout(); ui_printPicks();
+  ui_fchips(); ui_layout(); ui_printPicks();
 }
 
 function ui_srrbData(M) {
-  const U = ui.srrb;
-  const V = SP.srrbView(M, ui_pulls(), ui_view(), U);
-  const has = (list, v) => v === null || list.some(x => x[0] === v);
-  if (!has(V.picks.pmos, U.pmo) || !has(V.picks.aps, U.ap) || !has(V.picks.fys, U.fy)) {
-    if (!has(V.picks.pmos, U.pmo)) U.pmo = null;
-    if (!has(V.picks.aps, U.ap)) U.ap = null;
-    if (!has(V.picks.fys, U.fy)) U.fy = null;
-    return SP.srrbView(M, ui_pulls(), ui_view(), U);
-  }
+  const U = ui.srrb, V = SP.srrbView(M, ui_pulls(), ui_view(), U);
+  V.picks = ui_keepPicks(U, V.picks, ['pmo', 'ap', 'fy']);
   return V;
 }
 function ui_srrbMonths(l) { return SP.srrbMonthsText(l); }
@@ -10836,7 +11331,8 @@ function ui_srrbBody(M, V) {
   const tile = ui_tile;
   const req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
   const bars = (id, head, items) => ui_bars(id, head, items, SP.fmtM, 'Nothing to show.');
-  if (!V.n) return '<p class="none" id="uiSrrbNone">' + (V.unob && !V.all ? 'Every plan event marked Yes is obligated (Actual Execution): none is still to obligate. All lines shows them.' : 'No SRRB requirement matches. Clear filters shows the whole list.') + '</p>';
+  if (!V.n) return '<p class="none" id="uiSrrbNone">' + (V.unob && !V.all ? 'Every plan event marked Yes is obligated (Actual Execution): none is still to obligate. All lines shows them.'
+    : !V.all ? 'No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.' : 'No SRRB requirement matches. Clear filters shows the whole list.') + '</p>';
   const cols = 5 + V.svc.length;
   let zebra = 0;
   const rows = V.groups.map(g => '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' FY' + g.fy + '</th></tr>' + g.lines.map(l => {
@@ -10865,19 +11361,21 @@ function ui_vSrrb(M) {
   const V = ui_srrbData(M), U = ui.srrb;
   const head = '<div class="ovhead"><h2 class="ovtitle">SRRB requirements</h2>';
   if (!V.has) return head + '</div><p class="none" id="uiSrrbEmpty">The CCaR pull loaded has no column headed SRRB, so there is nothing to list. In the pull, a row that needs an approved Service Requirements Review Board form says Yes in that column.</p>';
-  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.</p>';
+  if (!V.all && !U.ob && !V.picks.lost.length) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.</p>';
   const sel = (f, label, opts, cur) => ui_pickSel('srrbf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '' || !!U.ob;
-  const show = '<span class="seg ukind" role="group" aria-label="Show">' + [['', 'All lines'], ['unob', SP.UNOB_WORD + ' only']].map(([v, w]) => '<button type="button" data-act="srrbob" data-v="' + v
+  const show = '<span class="seg ukind" role="group" aria-label="Show" data-narrow>' + [['', 'All lines'], ['unob', SP.UNOB_WORD + ' only']].map(([v, w]) => '<button type="button" data-act="srrbob" data-v="' + v
     + '" data-fkey="srrbob:' + (v || '*') + '" aria-pressed="' + ((U.ob || '') === v ? 'true' : 'false') + '">' + w + '</button>').join('') + '</span>';
   return '<div class="findbar pmobar ufrbar">' + show + sel('pmo', 'Choose your PMO', V.picks.pmos, U.pmo) + sel('ap', 'Appropriation', V.picks.aps, U.ap) + sel('fy', 'FY', V.picks.fys, U.fy)
-    + '<label>Find <input type="search" id="uiSrrbQ" data-fkey="srrbq" value="' + ui_e(U.q) + '" placeholder="plan event or CCaR number" size="24"></label>'
+    + '<label>Find <input type="search" id="uiSrrbQ" data-fkey="srrbq" data-narrow="Find" value="' + ui_e(U.q) + '" placeholder="plan event or CCaR number" size="24"></label>'
     + '<span class="grow"></span><button type="button" data-act="srrbclear" data-fkey="srrbclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + head + '<span class="ovsub">Plan events marked Yes in the CCaR pull’s SRRB column' + (U.ob ? ', ' + SP.UNOB_WORD.toLowerCase() + ' only' : '') + ' · Data through ' + ui_e(M.asOfLabel) + ' · '
     + '<span id="uiSrrbN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements') + '</span></span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><div id="uiSrrbRes">' + ui_srrbBody(M, V) + '</div>';
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_lostNote(V.picks.lost, 'SRRB requirement', 'Clear filters')
+    + '<div id="uiSrrbRes">' + ui_srrbBody(M, V) + '</div>';
 }
 function ui_srrbRedraw() {
+  if (ui.hold) { ui.held = true; return; }
   const box = document.getElementById('uiSrrbRes'), M = ui_model();
   if (!box || !M) return;
   const V = ui_srrbData(M);
@@ -10886,15 +11384,16 @@ function ui_srrbRedraw() {
   if (n) n.textContent = V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements';
   const c = document.querySelector('[data-act=srrbclear]');
   if (c) c.disabled = !(ui.srrb.pmo !== null || ui.srrb.ap !== null || ui.srrb.fy !== null || ui.srrb.q !== '' || !!ui.srrb.ob);
-  ui_layout(); ui_printPicks();
+  ui_fchips(); ui_layout(); ui_printPicks();
 }
 
 const UI_CR_KEY = 'sfcbsp.cr';
 function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
+function ui_crOk(v) { return typeof v === 'string' && v >= '1990-01-01' && v <= '2100-12-31' && SP.crFyOf(v) !== null; }
 function ui_crDates() {
   const C = ui.cr;
   if (!C.start || !C.end) {
-    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o.start === 'string' && typeof o.end === 'string') { C.start = C.start || o.start; C.end = C.end || o.end; } } catch (e) {   }
+    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o === 'object') { if (!C.start && ui_crOk(o.start)) C.start = o.start; if (!C.end && ui_crOk(o.end)) C.end = o.end; } } catch (e) {   }
   }
   if (!C.start) C.start = ui_crToday();
   if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
@@ -10902,6 +11401,13 @@ function ui_crDates() {
   return C;
 }
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) {   } }
+function ui_crBox(el) {
+  const f = el.getAttribute('data-f'), name = f === 'start' ? 'CR starts' : 'CR ends';
+  return { el, key: 'crd:' + f, ok: ui_crOk, cur: () => ui_crDates()[f], back: cur => cur, hold: true,
+    take: (v, left) => { ui_crDates(); ui.cr[f] = v; ui_crKeep(); ui_say(name + ' set to ' + SP.dayWords(v) + '.', 'ok'); if (left) ui_schedule(); else ui_render(); },
+    name, need: 'a whole date, its day, month and year, from 1990 to 2100', must: name + ' must be a whole date from 1 Jan 1990 to 31 Dec 2100',
+    as: v => SP.dayWords(v), uses: cur => 'the CR ' + (f === 'start' ? 'starts ' : 'ends ') + SP.dayWords(cur) };
+}
 function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
 function ui_crEvents(l) { return SP.crEventsText(l); }
 function ui_crOutWords(V) {
@@ -10940,7 +11446,7 @@ function ui_crSummary(V) {
 }
 function ui_vCr(M) {
   const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
-  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" value="' + ui_e(C[f]) + '"></label>';
+  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" min="1990-01-01" max="2100-12-31" value="' + ui_e(C[f]) + '"></label>';
   let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
     + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
@@ -11068,9 +11574,11 @@ function ui_ufrBlock(P, D, o) {
   const fks = Object.keys(P.ufr).sort(), out = [];
   out.push('<h3 class="sub" id="' + (o.edit ? 'ui-setufr' : 'ui-pubufr') + '">Unfunded list</h3><p class="note">The UFR tracker workbook, one per fiscal year: its O&amp;M, Full Fund, Initial Spares and OPN tabs are read, by their column titles. '
     + 'Required on a spend plan is Approved plus the unfunded amount for that CCaR record.' + (o.edit ? ' The list is shown under Tools, Unfunded, and printed on the published PDFs.' : '') + '</p>');
+  const raw = (ui_state() || {}).ufr || {};
   out.push(fks.length ? '<ul class="speclist" id="' + o.id + '">' + fks.map(k => {
-    const f = P.ufr[k], tot = f.lines.reduce((n, l) => n + l.total, 0);
-    return '<li>FY' + ui_e(k) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + SP.fmtInt(f.lines.length) + ' line' + (f.lines.length === 1 ? '' : 's') + ' · '
+    const f = P.ufr[k], tot = f.lines.reduce((n, l) => n + l.total, 0), lns = SP.fmtInt(f.lines.length) + ' line' + (f.lines.length === 1 ? '' : 's');
+    if (!Object.prototype.hasOwnProperty.call(raw, k)) return '<li>FY' + ui_e(k) + ': no tracker loaded · ' + lns + ' added by hand · ' + ui_e(SP.fmtUsd(tot)) + '</li>';
+    return '<li>FY' + ui_e(k) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + lns + ' · '
       + ui_e(SP.fmtUsd(tot)) + (o.edit ? ' <button type="button" data-act="ufrdel" data-fy="' + ui_e(k) + '" data-fkey="ufrdel:' + ui_e(k) + '">Remove</button>' : '') + '</li>';
   }).join('') + '</ul>' : '<p class="none" id="' + o.id + '">No unfunded list is loaded: Required equals Approved on every line.</p>');
   if (o.edit) out.push('<p class="acts"><button type="button" data-act="ufrpick" data-fkey="ufrpick">Import unfunded list…</button>'
@@ -11191,7 +11699,7 @@ function ui_vPublish(M) {
   out.push('<h3 class="sub" id="ui-pubdesc">Descriptions (saved in this file)</h3><p class="note">A record’s description is its plan event titles, listed (a prime contract’s is its Requirement Title), unless you type one here: a typed description replaces the list on every spend plan. You can also import a list '
     + '(a sheet with a CCaR Record or CCaR No column and a Description column); an import fills only the records with none typed.</p>'
     + '<p class="acts"><span id="uiPubDescN">' + SP.fmtInt(D.records.length - miss) + ' of ' + SP.fmtInt(D.records.length) + ' typed; the rest list their plan events</span>'
-    + '<label class="chk"><input type="checkbox" data-act="pubmiss" data-fkey="pubmiss"' + (ui.pub.miss ? ' checked' : '') + '> Show only the ' + SP.fmtInt(miss) + ' with none typed</label>'
+    + '<label class="chk"><input type="checkbox" data-act="pubmiss" data-fkey="pubmiss" data-narrow="Descriptions: none typed only"' + (ui.pub.miss ? ' checked' : '') + '> Show only the ' + SP.fmtInt(miss) + ' with none typed</label>'
     + '<button type="button" data-act="descpick" data-fkey="descpick">Import descriptions…</button><input type="file" id="uiDescFile" data-act="descfile" accept=".xlsx,.csv" hidden></p>');
   out.push(list.length ? '<div class="tw"><table class="grid pubdesc" id="uiPubDesc" aria-describedby="ui-pubdesc"><thead><tr class="hd"><th scope="col">CCaR record</th><th scope="col">Requirement title</th>'
     + '<th scope="col">Description</th></tr></thead><tbody>' + list.map(r => '<tr><th scope="row">' + ui_e(r.ccar) + '</th><td>' + ui_e(r.title) + '</td><td><input type="text" class="pubd" data-act="pubdesc" data-k="'
@@ -11205,8 +11713,9 @@ async function ui_pubDownload(id, mode) {
   if (!d0) return;
   const d = ui_pubDocAs(d0, m);
   await ui_busy('the PDF', async () => {
-    const name = SP.download(d.file, SP.publishPdf(d, ui_pubCtx(R.Mp, R.P)), 'application/pdf');
-    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    const pdf = SP.publishPdf(d, ui_pubCtx(R.Mp, R.P)), lost = SP.pdfUnprintedSay(pdf);
+    const name = SP.download(d.file, pdf, 'application/pdf');
+    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + lost, lost ? 'warn' : 'ok');
   });
 }
 async function ui_pubZip(mode) {
@@ -11215,9 +11724,10 @@ async function ui_pubZip(mode) {
   await ui_busy('the PDFs', async () => {
     ui_say('Writing ' + R.D.docs.length + ' PDFs…', 'info');
     const ctx = ui_pubCtx(R.Mp, R.P);
-    const bytes = await SP.zipFiles(R.D.docs.map(d0 => { const d = ui_pubDocAs(d0, m); return { name: d.file, data: SP.publishPdf(d, ctx) }; }));
+    const pdfs = R.D.docs.map(d0 => { const d = ui_pubDocAs(d0, m); return { name: d.file, data: SP.publishPdf(d, ctx) }; });
+    const bytes = await SP.zipFiles(pdfs), lost = SP.pdfUnprintedSay(pdfs.map(f => f.data));
     const name = SP.download('APEX spend plans - ' + UI_PUB_MODES[m] + ' - data through ' + R.Mp.asOfLabel + ' - ' + ui_today() + '.zip', bytes, 'application/zip');
-    ui_say('Saved “' + name + '” (' + R.D.docs.length + ' PDFs) as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    ui_say('Saved “' + name + '” (' + R.D.docs.length + ' PDFs) as a download: ' + SP.DOWNLOAD_WHERE + lost, lost ? 'warn' : 'ok');
   });
 }
 async function ui_viewCopy() {
@@ -11239,7 +11749,7 @@ async function ui_lastImport(fileList) {
     if (!ui_need(whole ? 'takePlan' : 'takeSettings', 'Import from last version')) return;
     const r = whole ? SP.takePlan(text, f.name) : SP.takeSettings(text, f.name);
     if (r && r.ok) { ui.refused = null; ui_invalidate(); if (ui.view === 'help' || !UI_VIEWS.some(([id]) => id === ui.view)) ui.view = UI_HOME; }
-    ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? 'ok' : 'err');
+    ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? (r.warn ? 'warn' : 'ok') : 'err');
     ui_render();
   });
 }
@@ -11996,9 +12506,12 @@ function ui_helpReader(html) {
 }
 function ui_vHelpAll() {
   const li = a => '<ul>' + a.filter(x => x !== '').map(x => '<li>' + x + '</li>').join('') + '</ul>';
-  return '<h2 class="title">Help</h2><div class="help">'
+  return '<h2 class="title">Help</h2>'
+    + (typeof SP.VERSION === 'string' && SP.VERSION ? '<p class="note" id="uiHelpVer">This is APEX version <strong>' + ui_e(SP.VERSION) + '</strong>.</p>' : '')
+    + '<div class="help">'
     + (ui_vo() ? '<p class="note" id="uiVoHelp"><strong>This is a view-only copy.</strong> It shows the figures as they were when it was published. Nothing in it can be changed, imported or saved, '
-      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
+      + 'and it has no Settings, no Manage data and no Data checks (the Unobligated lists, the Import report and What changed); the parts of this Help about those, and about importing and saving, '
+      + 'are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
       + 'and you can still export the workbook, the pictures and the spend plan PDFs.</p>' : '')
     + '<h3 class="sub">What this is</h3><p>APEX (Appropriation Planning &amp; Execution) replaces the Spend Plan Workbook (v12). In November 2026 it was first called the SFCB Spend Plan, then SCOPE. Import the CCaR pull; every product the workbook made is drawn here, '
     + 'and <strong>Export Excel</strong> writes them as a workbook of values. The file is its own database: <strong>Save</strong> writes the data and the settings into this file.</p>'
@@ -12240,6 +12753,7 @@ function ui_skeleton() {
   };
 }
 
+const UI_RS_NAME_MIN = 180;
 function ui_layout() {
   const E = ui.els;
   if (!E || !E.top || !E.main) return;
@@ -12263,9 +12777,31 @@ function ui_layout() {
       tw.classList.toggle('fit', fit);
       if (fit && !headH) { const h = t.querySelector('thead'); headH = h ? Math.ceil(h.offsetHeight) : 0; }
     }
+    for (const tw of E.main.querySelectorAll('.rstw')) {
+      const t = tw.querySelector('table.rst'), hd = t && t.querySelector('thead tr.hd'), nm = hd && hd.querySelector('th.lab');
+      if (!t || !nm || !t.offsetWidth) continue;
+      t.style.minWidth = (t.offsetWidth - nm.offsetWidth + UI_RS_NAME_MIN) + 'px';
+      const box = pinned && t.offsetWidth > tw.clientWidth + 1;
+      tw.classList.toggle('box', box);
+      tw.style.setProperty('--rsBoxW', tw.clientWidth + 'px');
+      const st = pinned && t.querySelector('.rsstrip');
+      if (st) {
+        const n = st.children.length, cut = () => [...st.querySelectorAll('.rsl, .rsv')].some(el => el.scrollWidth > el.clientWidth + 1);
+        st.style.gridTemplateColumns = '';
+        for (let k = n - 1; k >= 2 && cut(); k--) st.style.gridTemplateColumns = 'repeat(' + k + ',minmax(0,1fr))';
+      }
+      if (box) {
+        let x = 0;
+        hd.querySelectorAll('th.fz').forEach((th, i) => { if (i) t.style.setProperty('--rsL' + i, x + 'px'); x += th.offsetWidth; });
+        const h = t.querySelector('thead');
+        tw.style.setProperty('--rsFzW', x + 'px');
+        tw.style.setProperty('--rsHeadH', (h ? Math.ceil(h.offsetHeight) : 0) + 'px');
+      }
+    }
     const root = document.documentElement.style;
     root.setProperty('--topH', topH + 'px');
     root.setProperty('--theadH', headH + 'px');
+    ui_fddPlace();
     const prev = ui.topH;
     ui.topH = topH;
     if (prev && topH > prev) {
@@ -12274,6 +12810,21 @@ function ui_layout() {
       later(() => ui_unhide(prev));
     }
   } catch (e) {   }
+}
+function ui_fddPlace() {
+  const E = ui.els, m = ui.fdd && E && E.filters ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null;
+  const b = m && !m.hidden ? E.filters.querySelector('[data-fkey="fdd:' + ui.fdd + '"]') : null;
+  if (!b) return;
+  const h = sel => { const x = document.querySelector(sel); return x ? x.getBoundingClientRect().height : 0; };
+  const vh = window.innerHeight || document.documentElement.clientHeight, r = b.getBoundingClientRect(), gap = 4, room = 6;
+  const lo = h('.cui-top') + room, hi = vh - h('.cui-bottom') - room, need = m.scrollHeight + 2;
+  if (getComputedStyle(m).position === 'fixed') {
+    const below = hi - (r.bottom + gap), above = r.top - gap - lo, up = need > below && above > below;
+    const space = Math.max(0, up ? above : below);
+    m.style.maxHeight = space + 'px';
+    m.style.top = Math.max(lo, up ? r.top - gap - Math.min(need, space) : r.bottom + gap) + 'px';
+  } else m.style.maxHeight = Math.max(160, hi - (r.bottom + gap)) + 'px';
+  if (!m.__placed) { m.__placed = true; m.scrollTop = ui.fddScroll || 0; }
 }
 function ui_unhide(prev) {
   try {
@@ -12304,9 +12855,8 @@ function ui_toTop() {
 
 function ui_saveText() {
   if (ui_fn('saveStatus')) { try { const v = SP.saveStatus(); if (v === 'saved' || v === 'unsaved' || v === 'downloaded') return v; } catch (e) {} }
-  let d = false;
-  if (ui_fn('isDirty')) { try { d = !!SP.isDirty(); } catch (e) { d = false; } }
-  return d ? 'unsaved' : 'saved';
+  if (ui_fn('isDirty')) { try { return SP.isDirty() ? 'unsaved' : 'saved'; } catch (e) {} }
+  return 'unknown';
 }
 function ui_drawTop(M) {
   const E = ui.els, has = ui_hasData(), S = ui_settings();
@@ -12316,7 +12866,7 @@ function ui_drawTop(M) {
   if (document.activeElement !== E.first) E.first.value = has ? String(Number.isInteger(S.firstFY) ? S.firstFY : (M ? M.firstFY : 2025)) : '';
   E.asOf.disabled = !has; E.first.disabled = !has;
   const st = ui_saveText();
-  E.save.textContent = st === 'saved' ? 'Saved' : st === 'downloaded' ? 'Downloaded, not in the file yet' : 'Unsaved changes';
+  E.save.textContent = st === 'saved' ? 'Saved' : st === 'downloaded' ? 'Downloaded, not in the file yet' : st === 'unknown' ? 'Cannot tell if saved' : 'Unsaved changes';
   E.save.className = 'savest ' + (st === 'saved' ? 'clean' : 'dirty');
   const vo = ui_vo();
   const pubDay = vo ? ui_dayWords(ui_day((ui_state() || {}).savedAt)) : '';
@@ -12403,6 +12953,8 @@ const UI_PICK_SEL = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy',
 function ui_drawFilters(M) {
   const E = ui.els;
   const keep = E.filters.querySelector('#uiPicks') ? [...E.filters.querySelector('#uiPicks').childNodes] : [];
+  const was = ui.fdd ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null;
+  ui.fddScroll = was && !was.hidden ? was.scrollTop : 0;
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
@@ -12447,33 +12999,70 @@ function ui_pickNarrows(sel) {
   const first = sel.options[0];
   return !!first && /^All\b/.test(first.textContent.trim()) && sel.selectedIndex > 0;
 }
-function ui_fchips() {
-  const E = ui.els, M = ui_hasData() ? ui_model() : null, box = E.filters && E.filters.querySelector('#uiChips');
-  if (!box || !M) return;
+function ui_narrowings() {
+  const E = ui.els, M = E && E.filters && ui_hasData() ? ui_model() : null, out = [];
+  if (!M) return out;
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
-  const chip = (text, k) => '<span class="fchip">' + ui_e(text) + '<button type="button" data-act="fchip" data-k="' + ui_e(k) + '" data-fkey="fchip:' + ui_e(k) + '" aria-label="' + ui_e('Take off: ' + text) + '">✕</button></span>';
-  const parts = [];
-  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) parts.push(chip(s + ' left out', 'svc:' + i)); });
-  UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) parts.push(chip(w + ' not counted', 'lane:' + l)); });
-  for (const sel of E.filters.querySelectorAll('#uiPicks select')) {
-    const lab = sel.closest('label'), narrow = ui_pickNarrows(sel);
-    if (lab) lab.classList.toggle('on', narrow);
-    if (!narrow) continue;
-    const name = lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
-    parts.push(chip((name ? name + ': ' : '') + sel.options[sel.selectedIndex].textContent.trim(), sel.getAttribute('data-fkey')));
+  const words = lab => (lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '');
+  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) out.push({ k: 'svc:' + i, sw: 'svc', name: s, text: s + ' left out' }); });
+  UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) out.push({ k: 'lane:' + l, sw: 'lane', name: w, text: w + ' not counted' }); });
+  for (const el of E.main.querySelectorAll('#uiPicks select, select[data-narrow], input[data-narrow], [data-narrow][role=group]')) {
+    if (el.tagName === 'SELECT') {
+      if (!ui_pickNarrows(el)) continue;
+      const lab = el.closest('label'), name = words(lab);
+      out.push({ k: el.getAttribute('data-fkey'), el: lab && !el.hasAttribute('data-narrow') ? lab : el, name, to: el.options[0].textContent.trim(),
+        text: (name ? name + ': ' : '') + el.options[el.selectedIndex].textContent.trim() });
+    } else if (el.type === 'checkbox') {
+      if (el.checked) out.push({ k: el.getAttribute('data-fkey'), el, tick: words(el.closest('label')), text: el.getAttribute('data-narrow') });
+    } else if (el.tagName === 'INPUT') {
+      const q = el.value.trim(), name = el.getAttribute('data-narrow');
+      if (q) out.push({ k: el.getAttribute('data-fkey'), el, find: true, name, text: name + ': “' + (q.length > 40 ? q.slice(0, 39) + '…' : q) + '”' });
+    } else {
+      const bs = [...el.querySelectorAll('button[data-fkey]')], on = bs.find(b => b.getAttribute('aria-pressed') === 'true'), name = el.getAttribute('aria-label') || '';
+      if (bs.length && on && on !== bs[0]) out.push({ k: bs[0].getAttribute('data-fkey'), name, to: bs[0].textContent.trim(), text: (name ? name + ': ' : '') + on.textContent.trim() });
+    }
   }
-  box.innerHTML = parts.length ? '<span class="fct">Showing:</span>' + parts.join('') : '';
-  box.hidden = !parts.length;
+  return out;
+}
+function ui_fchips() {
+  const E = ui.els, box = E.filters && E.filters.querySelector('#uiChips');
+  if (!box || !(ui_hasData() && ui_model())) return;
+  const N = ui_narrowings();
+  const chip = n => '<span class="fchip">' + ui_e(n.text) + '<button type="button" data-act="fchip" data-k="' + ui_e(n.k) + '" data-fkey="fchip:' + ui_e(n.k) + '" aria-label="' + ui_e('Take off: ' + n.text) + '">✕</button></span>';
+  for (const lab of E.filters.querySelectorAll('#uiPicks label')) lab.classList.remove('on');
+  for (const x of E.main.querySelectorAll('.fon')) x.classList.remove('fon');
+  for (const n of N) if (n.el) n.el.classList.add(n.el.tagName === 'LABEL' ? 'on' : 'fon');
+  box.innerHTML = N.length ? '<span class="fct">Showing:</span>' + N.map(chip).join('') : '';
+  box.hidden = !N.length;
   const clr = E.filters.querySelector('.fclear');
-  if (clr) clr.hidden = !parts.length;
+  if (clr) clr.hidden = !N.length;
 }
 function ui_fUndo(keys) {
   for (const k of keys) {
-    const el = [...ui.els.filters.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k);
+    const el = [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k);
     if (!el) continue;
-    if (el.type === 'checkbox') el.checked = true; else el.selectedIndex = 0;
+    if (el.tagName === 'BUTTON') { el.click(); continue; }
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else if (el.type === 'checkbox') el.checked = !el.hasAttribute('data-narrow');
+    else { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); continue; }
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
+}
+function ui_held(fn) {
+  ui.hold = true; ui.held = false;
+  try { fn(); } finally { ui.hold = false; }
+  return ui.held;
+}
+function ui_clearedWords(N) {
+  const and = a => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]), is = a => (a.length === 1 ? ' is' : ' are');
+  const sw = N.filter(n => n.sw).map(n => n.name), at = new Map(), parts = [];
+  if (sw.length) parts.push(and(sw) + is(sw) + ' counted again');
+  for (const n of N) if (n.to !== undefined) { if (!at.has(n.to)) at.set(n.to, []); at.get(n.to).push(n.name || 'a box'); }
+  for (const [to, names] of at) parts.push(and(names) + is(names) + ' back at ' + to);
+  const finds = N.filter(n => n.find);
+  if (finds.length) parts.push(finds.length === 1 ? 'the ' + finds[0].name + ' box is emptied' : 'the ' + finds.length + ' Find boxes are emptied');
+  for (const n of N) if (n.tick) parts.push('“' + n.tick + '” is unticked');
+  return parts.length ? 'Clear all: ' + parts.join('; ') + '.' : 'Nothing on this screen was narrowed.';
 }
 function ui_offWords(M) {
   if (!M || M.shown.all) return '';
@@ -12517,6 +13106,7 @@ function ui_refocus(el) {
   el.focus({ preventScroll: true });
 }
 function ui_render() {
+  if (ui.hold) { ui.held = true; return; }
   ui.pending = false;
   if (!ui.els) return;
   try { const cui = document.querySelector('.cui-top'); ui.pastTop = !!(ui.els.navBtn && !ui.els.navBtn.hidden && !ui_topPinned() && ui.els.navBtn.getBoundingClientRect().top <= (cui ? cui.offsetHeight : 0) + 1); } catch (e) { ui.pastTop = false; }
@@ -12549,13 +13139,18 @@ function ui_render() {
   const to = ui.focusTo;
   ui.focusTo = null;
   const byKey = k => [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k && !x.disabled && !x.hidden);
+  const after = k => {
+    const all = [...ui.els.app.querySelectorAll('button, input, select, textarea, a[href]')], i = all.findIndex(x => x.getAttribute('data-fkey') === k);
+    return i < 0 ? null : all.slice(i + 1).find(x => !x.disabled && !x.hidden && x.tabIndex >= 0 && x.getClientRects().length > 0) || null;
+  };
   if (fk) {
-    const el = byKey(fk) || (to ? byKey(to) : null);
+    const el = byKey(fk) || (Array.isArray(to) ? to.map(byKey).find(Boolean) : to ? byKey(to) : null) || after(fk);
     if (el) ui_refocus(el);
     else if (inMain) ui.els.main.focus({ preventScroll: true });
   }
 }
 function ui_renderBars() {
+  if (ui.hold) { ui.held = true; return; }
   if (!ui.els) return;
   if (ui.pending) { ui_render(); return; }
   const ae = document.activeElement, fk = ae && ae.getAttribute ? ae.getAttribute('data-fkey') : null;
@@ -12568,6 +13163,13 @@ function ui_renderBars() {
     const el = [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === fk && !x.disabled && !x.hidden);
     ui_refocus(el);
   }
+}
+function ui_fddLeft() {
+  const E = ui.els, m = ui.fdd && E && E.filters ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null, a = document.activeElement;
+  const box = m && m.closest('.fdd');
+  if (ui.ptr || !box || !a || !a.isConnected || box.contains(a) || a.contains(box)) return;
+  ui.fdd = null;
+  ui_renderBars();
 }
 function ui_schedule() {
   if (ui.pending) return;
@@ -12608,7 +13210,7 @@ async function ui_import(fileList) {
         ui_invalidate();
         if (ui.view === 'help' || !UI_VIEWS.some(([id]) => id === ui.view)) ui.view = UI_HOME;
       }
-      ui_say((r && r.message) || 'The plan was not taken.', r && r.ok ? 'ok' : 'err');
+      ui_say((r && r.message) || 'The plan was not taken.', r && r.ok ? (r.warn ? 'warn' : 'ok') : 'err');
       ui_render();
       return;
     }
@@ -12652,38 +13254,54 @@ function ui_setSettings(patch, said, defer) {
   return true;
 }
 
-const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
-function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
-function ui_asOfChanged() {
-  const v = String(ui.els.asOf.value || '').trim();
-  const cur = ui_settings().asOf;
-  if (!ui_asOfOk(v)) {
-    if (document.activeElement !== ui.els.asOf) { ui_asOfRefuse(v); return; }
-    ui.asOfHint = true;
-    ui_say('Data through needs a month and a year from 1990 to 2100; until it has one, the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') + '.', 'info');
+function ui_dateChanged(o, left) {
+  const v = String(o.el.value || '').trim();
+  const cur = o.cur(), here = !left && (document.activeElement === o.el || (!!o.hold && !!o.el.__typed));
+  if (!o.ok(v)) {
+    if (!here) { ui_dateRefuse(o, v); return; }
+    ui.dateHint = o.key;
+    ui_say(o.name + ' needs ' + o.need + '; until it has one, ' + o.uses(cur) + '.', 'info');
     return;
   }
   if (v === cur) {
-    if (ui.asOfHint) { ui.asOfHint = false; ui_say(''); }
+    o.el.__typed = false;
+    if (ui.dateHint === o.key) { ui.dateHint = ''; ui_say(''); }
     return;
   }
-  ui.asOfHint = false;
-  ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.');
+  if (o.hold && here && o.el.__typed) {
+    ui.dateHint = o.key;
+    ui_say(o.name + ' ' + o.as(v) + ' is used once you leave the box or press Enter.', 'info');
+    return;
+  }
+  o.el.__typed = false;
+  if (ui.dateHint === o.key) ui.dateHint = '';
+  o.take(v, !!left);
 }
-function ui_asOfRefuse(v) {
-  const cur = ui_settings().asOf;
-  ui.asOfHint = false;
-  ui.els.asOf.value = ui_hasData() && cur ? cur : '';
-  ui_say('Data through must be a month and year from January 1990 to December 2100' + (v ? '' : '; the box was left empty')
-    + '. It was not changed: it stays ' + (cur ? SP.asOfLabel(cur) : 'as it was') + '.', 'err');
+function ui_dateRefuse(o, v) {
+  const cur = o.cur();
+  o.el.__typed = false;
+  if (ui.dateHint === o.key) ui.dateHint = '';
+  o.el.value = o.back(cur);
+  ui_say(o.must + (v ? '' : '; the box was left empty') + '. It was not changed: it stays ' + (cur ? o.as(cur) : 'as it was') + '.', 'err');
 }
-function ui_asOfLeft() {
-  const v = String(ui.els.asOf.value || '').trim();
-  if (!ui_hasData()) return;
-  if (v === ui_settings().asOf) { if (ui.asOfHint) { ui.asOfHint = false; ui_say(''); } return; }
-  if (!ui_asOfOk(v)) ui_asOfRefuse(v);
-  else ui_asOfChanged();
+function ui_dateLeft(o, enter) {
+  const v = String(o.el.value || '').trim();
+  o.el.__typed = false;
+  if (v === o.cur()) { if (ui.dateHint === o.key) { ui.dateHint = ''; ui_say(''); } return; }
+  if (!o.ok(v)) ui_dateRefuse(o, v);
+  else ui_dateChanged(o, !enter);
 }
+
+const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
+function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
+function ui_asOfBox() {
+  return { el: ui.els.asOf, key: 'asof', ok: ui_asOfOk, cur: () => ui_settings().asOf, back: cur => (ui_hasData() && cur ? cur : ''),
+    take: v => ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.'),
+    name: 'Data through', need: 'a month and a year from 1990 to 2100', must: 'Data through must be a month and year from January 1990 to December 2100',
+    as: v => SP.asOfLabel(v), uses: cur => 'the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') };
+}
+function ui_asOfChanged() { ui_dateChanged(ui_asOfBox()); }
+function ui_asOfLeft() { if (ui_hasData()) ui_dateLeft(ui_asOfBox()); }
 function ui_firstChanged() {
   const raw = String(ui.els.first.value || '').trim();
   const n = Number(raw);
@@ -12857,19 +13475,23 @@ function ui_onClick(ev) {
       break;
     }
     case 'fchip': {
-      const k = t.getAttribute('data-k');
-      ui.focusTo = 'fdd:svc';
-      ui_fUndo([k]);
+      const N = ui_narrowings(), k = t.getAttribute('data-k'), j = N.findIndex(n => n.k === k);
+      ui.focusTo = (j < 0 ? [] : [N[j + 1], N[j - 1]]).filter(Boolean).map(n => 'fchip:' + n.k).concat('fdd:svc');
+      ui_held(() => ui_fUndo([k]));
+      ui_render();
       break;
     }
     case 'fclear': {
-      const keys = [...ui.els.filters.querySelectorAll('#uiPicks select')].filter(ui_pickNarrows).map(x => x.getAttribute('data-fkey'));
-      ui_setView(SP.defaultView());
-      ui_invalidate();
+      const N = ui_narrowings();
+      ui_held(() => {
+        ui_setView(SP.defaultView());
+        ui_invalidate();
+        ui_fUndo(N.filter(n => !n.sw).map(n => n.k));
+      });
       ui.focusTo = 'fdd:svc';
       ui_render();
-      ui_fUndo(keys);
-      ui_say('Every service and both lanes are counted again' + (keys.length ? ', and every box on this screen is back at All' : '') + '.', 'ok');
+      ui_refocus(ui.els.filters.querySelector('[data-fkey="fdd:svc"]'));
+      ui_say(ui_clearedWords(N), 'ok');
       break;
     }
     case 'findsel':
@@ -13025,8 +13647,15 @@ function ui_onClick(ev) {
     case 'embpick': { const f = document.getElementById('uiEmbFile'); if (f) f.click(); break; }
     case 'embdel': if (ui_need('setPublish', 'Emblem')) { SP.setPublish({ emblem: null }); ui_say('The built-in emblem is printed again.', 'ok'); ui_render(); } break;
     case 'ufrdel': {
-      const fy = t.getAttribute('data-fy');
-      if (ui_need('removeUfr', 'Remove') && SP.removeUfr(fy)) { ui_say('The FY' + fy + ' unfunded list was removed. Required on FY' + fy + ' lines is Approved again.', 'ok'); ui_render(); }
+      const fy = t.getAttribute('data-fy'), st = ui_state() || {}, f = st.ufr && st.ufr[fy];
+      if (!f || !Array.isArray(f.lines) || !ui_need('removeUfr', 'Remove')) break;
+      const n = f.lines.length, tot = f.lines.reduce((s, l) => s + (Number(l.total) || 0), 0);
+      let yes = false;
+      try {
+        yes = !!window.confirm('Remove the FY' + fy + ' unfunded list, “' + (f.name || 'unnamed file') + '”: its ' + SP.fmtInt(n) + ' line' + (n === 1 ? '' : 's') + ', ' + SP.fmtUsd(tot)
+          + ', as the tracker has ' + (n === 1 ? 'it' : 'them') + '? Only importing the tracker again brings ' + (n === 1 ? 'it' : 'them') + ' back. Lines added by hand, ranks and changes made to its lines are kept.');
+      } catch (e) { yes = false; }
+      if (yes && SP.removeUfr(fy)) { ui_say('The FY' + fy + ' unfunded list was removed. Required on FY' + fy + ' lines is Approved again.', 'ok'); ui_render(); }
       break;
     }
     case 'naclear': ui.naF = { ap: '', fy: '', pmo: '', pmoLabel: '' }; ui_render(); break;
@@ -13057,10 +13686,12 @@ function ui_onChange(ev) {
   if (t === ui.els.first) { ui_firstChanged(); return; }
   const act = t.getAttribute && t.getAttribute('data-act');
   switch (act) {
-    case 'lastfile': ui_lastImport(t.files); return;
-    case 'ufrfile': ui_ufrImport(t.files); return;
-    case 'descfile': ui_descImport(t.files); return;
-    case 'embfile': ui_embImport(t.files); return;
+    case 'lastfile': case 'ufrfile': case 'descfile': case 'embfile': {
+      const files = [...(t.files || [])];
+      t.value = '';
+      ({ lastfile: ui_lastImport, ufrfile: ui_ufrImport, descfile: ui_descImport, embfile: ui_embImport })[act](files);
+      return;
+    }
     case 'pubfy': {
       const R = ui_pubReady(), all = R ? R.D.allFys : [], y = Number(t.getAttribute('data-fy'));
       const cur = new Set(ui.pub.fys === null ? all : ui.pub.fys);
@@ -13070,15 +13701,15 @@ function ui_onChange(ev) {
     }
     case 'pubmiss': ui.pub.miss = !!t.checked; ui_render(); return;
     case 'pubnoemb': if (ui_need('setPublish', 'Emblem')) { SP.setPublish({ noEmblem: !!t.checked }); ui_render(); } return;
-    case 'pubdesc': if (ui_need('setPublish', 'Descriptions')) { SP.setPublish({ desc: { [t.getAttribute('data-k')]: t.value } }); ui_render(); } return;
-    case 'pubfm': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ fm: { [t.getAttribute('data-ap')]: t.value } }); ui_render(); } return;
-    case 'pubhead': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ [t.getAttribute('data-f')]: t.value }); ui_render(); } return;
+    case 'pubdesc': if (ui_need('setPublish', 'Descriptions')) { SP.setPublish({ desc: { [t.getAttribute('data-k')]: t.value } }); ui_schedule(); } return;
+    case 'pubfm': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ fm: { [t.getAttribute('data-ap')]: t.value } }); ui_schedule(); } return;
+    case 'pubhead': if (ui_need('setPublish', 'Publish')) { SP.setPublish({ [t.getAttribute('data-f')]: t.value }); ui_schedule(); } return;
     case 'calf': case 'chf': {
       const f = t.getAttribute('data-f');
       if (f === 'pmo' || f === 'ap' || f === 'fy' || (f === 'ipt' && act === 'chf')) { ui[act === 'chf' ? 'ch' : 'cal'][f] = t.value === UI_FIND_ALL ? null : t.value.slice(1); ui_render(); }
       return;
     }
-    case 'ufrrank': { const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))]; if (e) ui_ufrRank(e, t.value); return; }
+    case 'ufrrank': { const e = ui.reg.ufr && ui.reg.ufr[Number(t.getAttribute('data-i'))]; if (e) ui_ufrRank(e, t.value, true); return; }
     case 'ufrmx': case 'ufrms': {
       const e = ui.reg.ufrMand && ui.reg.ufrMand[Number(t.getAttribute('data-i'))], f = act === 'ufrmx' ? 'exec' : 'sfcb';
       if (e && ui_fn('setUfrMandStatus') && SP.setUfrMandStatus(e.key, f, t.value)) ui_say((f === 'exec' ? 'Exec ready?' : 'SFCB Action') + ' for “' + e.title + '” is ' + (String(t.value).trim() ? '“' + String(t.value).trim() + '”' : 'blank') + '. Save to keep it in this page’s file.', 'ok');
@@ -13102,7 +13733,7 @@ function ui_onChange(ev) {
     }
     case 'crd': {
       const f = t.getAttribute('data-f');
-      if ((f === 'start' || f === 'end') && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { ui_crDates(); ui.cr[f] = t.value; ui_crKeep(); ui_render(); }
+      if (f === 'start' || f === 'end') ui_dateChanged(ui_crBox(t));
       return;
     }
     case 'srrbf': {
@@ -13125,7 +13756,7 @@ function ui_onChange(ev) {
       const r = SP.sfwgSetNote(e.key, t.value);
       if (!r.ok) ui_say('The note on “' + e.title + '” was not kept: ' + r.why + '.', 'err');
       else if (r.changed) ui_say((String(t.value).trim() ? 'Note on “' + e.title + '” kept.' : 'Note on “' + e.title + '” taken off.') + ' Save to keep it in this page’s file.', 'ok');
-      ui_render(); return;
+      ui_schedule(); return;
     }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'ufrf': {
@@ -13201,6 +13832,11 @@ function ui_fullscreen() {
   } catch (e) { ui_say('This browser did not allow full screen here.', 'err'); }
 }
 function ui_onKey(ev) {
+  const tg = ev.target;
+  if (tg && tg.getAttribute && tg.getAttribute('data-act') === 'crd') {
+    if (ev.key === 'Enter') { ev.preventDefault(); ui_dateLeft(ui_crBox(tg), true); return; }
+    if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.key.length === 1 || ['Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(ev.key))) tg.__typed = true;
+  }
   if (ev.key === 'Escape' && ui.fdd) {
     const w = ui.fdd;
     ui.fdd = null;
@@ -13247,19 +13883,28 @@ function ui_boot() {
     else if (ev.target && ev.target.id === 'uiSrrbQ') { ui.srrb.q = ev.target.value; ui_srrbRedraw(); } });
   app.addEventListener('keydown', ui_onKey);
   document.addEventListener('click', ev => { if (ui.fdd && !(ev.target && ev.target.closest && ev.target.closest('.fdd'))) { ui.fdd = null; ui_renderBars(); } });
+  document.addEventListener('pointerdown', () => { ui.ptr = true; }, true);
+  document.addEventListener('keydown', () => { ui.ptr = false; }, true);
   app.addEventListener('toggle', ui_naToggle, true);
   window.addEventListener('beforeprint', () => ui_naPrint(true));
   window.addEventListener('afterprint', () => ui_naPrint(false));
   ui_dragWire(app);
   document.addEventListener('fullscreenchange', ui_fsSync);
-  app.addEventListener('focusout', ev => { if (ui.els && ev.target === ui.els.asOf) ui_asOfLeft(); });
+  app.addEventListener('focusout', ev => {
+    const t = ev.target;
+    if (!ui.els || !t) return;
+    if (t === ui.els.asOf) ui_asOfLeft();
+    else if (t.getAttribute && t.getAttribute('data-act') === 'crd' && t.isConnected) ui_dateLeft(ui_crBox(t));
+    if (ui.fdd && t.closest && t.closest('.fdd')) setTimeout(ui_fddLeft, 0);
+  });
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   window.addEventListener('resize', ui_layout);
+  window.addEventListener('scroll', ui_fddPlace, { passive: true });
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(() => ui_layout()).observe(ui.els.top); } catch (e) {} }
   ui_render();
   const off = ui_hasData() ? ui_offWords(ui_model()) : '';
-  const plain = r && r.message && ui_vo() && r.ok !== false;
-  if (r && r.message && !plain) ui_say(r.message + (off ? ' ' + off : ''), r.ok === false ? 'err' : off ? 'warn' : 'info');
+  const plain = r && r.message && ui_vo() && r.ok !== false && !r.warn;
+  if (r && r.message && !plain) ui_say(r.message + (off ? ' ' + off : ''), r.ok === false ? 'err' : off || r.warn ? 'warn' : 'info');
   else if (off) ui_say(off, 'warn');
   window.addEventListener('beforeprint', ui_printPicks);
 }

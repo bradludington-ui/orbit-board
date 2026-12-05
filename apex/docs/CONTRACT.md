@@ -108,11 +108,14 @@ Helpers, each on `SP`:
   lower-cased. It is the grouping key for names (§4.4).
 - **`parseAmount(v)`** returns `{cents, how}`. `cents` is a whole number, or `null` when the value cannot be read. `how` is one of:
   `'number'`, `'blank'`, `'text'` (a number written as text), `'dollar'` (has a `$`), `'paren'` (written `(1,234.56)`, read as
-  negative), `'bad'`, or `'subcent'` (a number with more than two decimals: it is rounded half away from zero, and the rounding
-  is reported).
+  negative), `'dash'` (Excel's accounting zero, below), `'bad'`, or `'subcent'` (a number with more than two decimals: it is
+  rounded half away from zero, and the rounding is reported).
   - It reads `'$0.00'`, `'1,234.50'`, `' -1234 '`, `'(1,234.56)'`, `'-$1,234.56'` and `'$(1,234.56)'`.
   - Commas count only between groups of three digits.
   - A blank value is 0 cents with `how:'blank'`.
+  - **A lone dash is zero** (review C8): `'-'`, `'$ -'`, `' $  -   '`, `'-$'` and a typographic minus `'−'`, as Excel's
+    Accounting format shows zero and a CSV saved from it writes it, are 0 cents with `how:'dash'`. They were unreadable rows. A
+    dash beside anything else (`'--'`, `'- -'`) is not guessed at, and `'$'` alone is still unreadable.
 - **`fmtM(cents)`** shows $M to two decimals with thousands separators: `1234567` becomes `'0.01'`, and a negative is
   `'(1,234.57)'`.
   - Zero is `'-'`.
@@ -131,18 +134,30 @@ Helpers, each on `SP`:
 
 **Readers.**
 
-- **`await SP.readXlsx(arrayBuffer)`** returns `{sheets:[{name, rows: any[][], rowNo:[]}], date1904}`. Port ORBIT's `xlsxRead`
-  (`prioritization-board-grid.html`, function `xlsxRead` and its `_xunesc`, `_xdecode`, `XML_BADCH`):
+- **`await SP.readXlsx(arrayBuffer)`** returns `{sheets:[{name, rows: any[][], rowNo:[], hidden:[rowNo…], merges:[{r1, c1, r2,
+  c2}]}], date1904}`. Port ORBIT's `xlsxRead` (`prioritization-board-grid.html`, function `xlsxRead` and its `_xunesc`,
+  `_xdecode`, `XML_BADCH`):
   - Keep its bounded reads and its plain error messages ("That file is not a readable .xlsx — …").
   - Also report `date1904` from `workbook.xml`.
   - Read `t="b"` as a boolean, `t="e"` as an error string, `t="d"` as an ISO date, and a number as a number.
   - Keep ORBIT's credit in a comment.
+  - **Its parts are found through the package's relationships** (review C5): the workbook is the part `_rels/.rels` calls the
+    officeDocument (when it holds a workbook), its sheets and shared strings the workbook's own relationships, each target
+    read against the workbook's folder, or the package when it starts with `/`. Part names are matched in any letter case
+    (the Open Packaging Conventions make them case-insensitive). The fixed names (`xl/workbook.xml`,
+    `xl/_rels/workbook.xml.rels`, `xl/sharedStrings.xml`) are the fall-back for a file written without the relationships. A
+    workbook whose shared strings were `xl/strings1.xml` or `xl/SharedStrings.xml` was refused as damaged.
+  - **`hidden`** lists the numbers of rows hidden in Excel or filtered out by an AutoFilter (`<row hidden="1">`), and
+    **`merges`** each merged range (`<mergeCell ref>`, row numbers and column indexes). The reader reports them and changes no
+    cell: what they mean is the import's (below).
 - **`SP.readCsv(text)`** reads RFC 4180 text: quoted fields, doubled quotes, and newlines inside quotes (the FF tab has 5 such
   fields). It strips a leading byte-order mark.
 - **A CSV's bytes** are read as UTF-16 (little- or big-endian) when they say so with a byte-order mark, or when, with none,
   every other byte of the text is zero (`SP.utf16Of`): Excel's *Unicode Text* and a reporting server's *CSV (Unicode)* are
-  UTF-16. Otherwise they are UTF-8, or Windows-1252 (Excel's CSV) when they are not UTF-8: a UTF-8 byte-order mark, or more
-  well-formed UTF-8 sequences than stray bytes, says UTF-8. The report says when it read UTF-16 or Windows-1252 (review F2).
+  UTF-16. Otherwise they are UTF-8, or Windows-1252 (Excel's CSV) when they are not UTF-8: a UTF-8 byte-order mark, or at
+  least as many well-formed UTF-8 sequences as stray bytes, says UTF-8. The report says when it read UTF-16 or Windows-1252
+  (review F2). A tie is UTF-8 (review C7): one `é` beside one stray byte read the whole file as Windows-1252, every `é` as
+  `Ã©`; read as UTF-8 only the stray byte is `�`, and the report says how many bytes were not UTF-8.
 - **A file that is not what its name says is refused, named for what it is**, with what to do (review IMP-10, F3):
   - an OLE2 file is an Excel 97–2003 workbook (`.xls`), or, when it holds an `EncryptedPackage` stream, an **encrypted** file
     (a password, or a sensitivity label that encrypts): saving it again keeps the encryption, so the advice is a copy that
@@ -171,17 +186,50 @@ anything else as .xlsx. It returns `{pulls, report}`.
     `1.234,56` for `1,234.56`). The advice is to save it as *CSV (Comma delimited)* or `.xlsx` (review F2).
   - `Svc (auto)` and `Inc (auto)` are v12's formula columns: they are ignored and noted.
   - A file with no usable sheet at all is refused by name. If no file in the import has a usable sheet, nothing changes.
+  - **The refusal names what is wrong with the sheet that came closest** (review C6), after the list of required headers: two
+    columns of one header (`The closest is the sheet “Pull”: two columns are headed “Amount” (J and AG), so the tool cannot
+    tell which to read.`), a sheet with every header and no data rows, then the header row that lacks the fewest headers (`…
+    row 1 comes closest but has no “Amount”.`), then a row that looks like a BAE report's header. A CSV, which has one sheet,
+    says it as a sentence of its own. A file nothing in which comes close names no sheet. The reason was in the Import report
+    alone, under a refusal that listed the nine headers, so a header renamed `Amount ($)` read as a file missing all of them.
 - **Rows.** Every row below the header is a data row unless every one of the 32 known columns is blank. Those are skipped and
   counted; v12 fills formula rows to row 2600. Each data row is typed:
   - **FY**: a whole number 1990–2100, or text (`'2026'`, `'FY26'`, `'FY2026'`) read as the year. Anything else is *unreadable*.
-  - **Month, Date**: an Excel serial (using `date1904`), a date cell, or text (`YYYY-MM-DD`, `M/D/YYYY`, `D Mon YYYY`, `Mon-YYYY`
-    as the first of the month). The result is ISO or `''`. A Date that cannot be read is *unreadable*: the row keeps it as `''`
-    and is placed in the No-date column (§4.2). A Month that cannot be read is kept as `''` too, and moves nothing: a row is
-    placed by its Date, never its Month. The report lists the two under their own headings (review F11).
+  - **Month, Date**: an Excel serial (using `date1904`), a date cell, or text, each form of one meaning only (review C2):
+    - year first: `YYYY-MM-DD`, `YYYY-M-D`, `YYYY/M/D`;
+    - month first, as the United States writes it: `M/D/YYYY`, `M/D/YY`, `M-D-YYYY`;
+    - day, month name, year: `D Mon YYYY`, `D-Mon-YYYY`, `D-Mon-YY`, `D Month YY` (a month's name or its first three letters,
+      `Sept` too, in any case, a full stop after it allowed);
+    - month name, day, year: `Mon D, YYYY`, `Month D YYYY`, `Mon. D, YYYY`;
+    - month name and year, as the first of the month: `Mon-YYYY`, `Mon YYYY`.
+
+    Each may be followed by a time, which is ignored. **A two-digit year is 20YY** (Brad, 5 Dec 2026): `12/20/26` is
+    2026-12-20. A form that could mean two dates is not read: `Dec-26` (December 2026, or the 26th?), `12-20-26`, and a day
+    first with slashes (`20/12/2026`). A day that is not one (`2/30/27`) is not read either. The result is ISO or `''`. A Date
+    that cannot be read is *unreadable*: the row keeps it as `''` and is placed in the No-date column (§4.2). A Month that
+    cannot be read is kept as `''` too, and moves nothing: a row is placed by its Date, never its Month. The report lists the
+    two under their own headings (review F11).
+  - **Merged cells** (review C4): a workbook holds a merged range's value in its first cell only. A range below the header row
+    that runs DOWN a column fills each of its blank cells in that column, on each row with something else in it, from its
+    first cell (a PMO merged over three rows is each row's PMO); the columns a range covers to its right are left as they are,
+    and a range on or above the header row (a title across the top) fills nothing. The sheet's line in the Import report says
+    how many cells were filled from which ranges, and the import's message counts them. A BAE report sheet (§14.1) is filled
+    the same way.
   - **Amount**: through `parseAmount`. An amount that cannot be read makes the row *unreadable*.
   - **Text**: trimmed at both ends and otherwise unchanged. The report counts values that had spaces trimmed.
 - **Unreadable rows** (FY or Amount) are kept in the pull with `bad: [reasons]`. They are counted in no figure and listed in the
   import report with their file, sheet, row number, the raw text and the dollars where readable. Nothing is dropped silently.
+- **Rows hidden or filtered out in Excel** (review C3) are read like every other row: a pull is what CCaR exported, not what a
+  filter left showing. Each is listed in the report (`report.hidden`: file, sheet, row, appropriation, dollars), the sheet's
+  line counts them, and the import's message says how many and their dollars, by appropriation, as a warning (§11). A BAE
+  report's hidden rows are counted on its sheet's line and in the message.
+- **Rows the same in every column** (review C1): rows of one pull that match an earlier row of it in every column (the 32,
+  the extra columns and the text of a Date that could not be read; the row number is where a row is, not what it is) are
+  KEPT and counted, as two real rows can be alike (Brad, 5 Dec 2026). Each group is in `report.dups` (`{ap, file, sheet,
+  rows:[rowNo…], ccar, title, pe, date, cents}`), listed in the report with what identifies it and its dollars, and the
+  import's message says how many extra rows each appropriation holds and the money they add, as a warning (§11). Unreadable
+  rows and rows of $0.00 double nothing and are not counted as repeats. `SP.keptPullLines` finds them again in a pull kept
+  from an earlier import.
 - **Stored row.** `{c: [32 values in SP.RAW_HEADERS order], x: {extraHeader: value}, src: [fileIndex, sheetName, rowNo],
   bad?: [...]}`. FY is a number, Month and Date are ISO, Amount is cents (a number), and the rest are strings.
 - **Appropriation** (`SP.apOfRow(row, sheetName)`), decided by the Budget text, case-insensitively, tested in this order:
@@ -212,8 +260,10 @@ anything else as .xlsx. It returns `{pulls, report}`.
   - each file and each sheet, used or ignored and why;
   - rows read and skipped blank;
   - rows and dollars per appropriation;
-  - every conversion by kind with counts (text amounts, `$` amounts, parentheses, sub-cent rounding, trimmed spaces);
+  - every conversion by kind with counts (text amounts, `$` amounts, parentheses, dashes read as $0, sub-cent rounding,
+    trimmed spaces);
   - unreadable rows in full;
+  - rows that repeat an earlier row of their pull, and rows hidden or filtered out in Excel, each with its dollars;
   - budget/sheet disagreements;
   - the distinct Alloc texts with counts and dollars.
 
@@ -686,7 +736,9 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
   the second if need be, so the older can be told from the newer (review SCR2-11);
 - buttons **Import CCaR pull…** (a file input, multiple, `.xlsx,.csv`), **Save**, **Save a copy…**, **Export Excel**,
   **Help**;
-- the save state (*Saved* / *Unsaved changes*).
+- the save state (*Saved* / *Unsaved changes* / *Downloaded, not in the file yet*). When the store cannot say (`saveStatus`
+  and `isDirty` both throw or are missing, `ui_saveText`), it reads *Cannot tell if saved*, shown and not marked clean: it is
+  never read as *Saved* (review B, code quality).
 
 **Filter bar:**
 
@@ -732,6 +784,13 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
 - A picker's accessible name starts with the words beside it: *Expand to (O&M FY2025)* (WCAG 2.5.3, review SCR2-10).
 - A change that makes the sticky top taller (its message line, say) never leaves the control the keyboard is on under it:
   the control is scrolled back into view (WCAG 2.4.11, review SCR2-1).
+- A box typed in and left with Tab keeps the keyboard's place (WCAG 2.4.3, review B4). Its change comes as the box is
+  left, so the page is drawn again only once the keyboard has reached the next control (`ui_schedule`): Settings' boxes, the
+  Unfunded and Rack & Stack rank boxes (`ui_ufrRank(e, to, typed)`; a drag or ▲ ▼ Top still draws at once), the Spend Plan
+  PDFs' Program title, FM Lead and Description boxes, and SFWG mode's note. Drawn at once, inside the change, the keyboard
+  went to the page and the next Tab started at the top. A control the keyboard is on that is drawn again but cannot take it
+  (Rack & Stack's ▲ on a line a typed rank has just moved to the top) hands it to the next control after it that can, as
+  Tab would. `test/tab-place.test.mjs` (Chromium, the real keyboard) types into each and presses Tab.
 - **Printed** (Ctrl+P), every page carries `SP.CUI` at its top and bottom (the page's own margin boxes; the page's two CUI
   lines are printed too, for a browser without them), and a line on paper only says the execution year, Data through, the
   import dates and what is shown, which the top bar, not printed, says on screen (review SCR2-2).
@@ -800,7 +859,17 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
   Its advice is to correct the Budget, or to take a misfiled row out of the file (its own appropriation's pull is imported
   whole), never to give it a sheet of its own. Cancel changes nothing. OK imports, and the message says what to check.
 - **The message line is a warning** (`warn:true`), never a plain success, when a file was refused, the import asked a
-  question, or rows count nowhere (unreadable rows, rows whose appropriation is not identified).
+  question, or rows count nowhere (unreadable rows, rows whose appropriation is not identified), and when (review C1–C3):
+  - rows repeat an earlier row of their pull in every column (§3): `Check: 3 O&M rows ($4,000.00) and 1 Full Fund row
+    ($500.00) repeat an earlier row of their pull in every column: they are kept and counted, as two real rows can be alike.
+    If rows were pasted in twice, take out the copies and import again (see the Import report).` The dollars are the money
+    the copies add;
+  - rows were hidden or filtered out in Excel (§3), by appropriation with their dollars, and a BAE report's by count;
+  - a Date could not be read: the sentence says how much of each appropriation's pull that puts in No date, and in no month
+    (`holding $1,000.00 of O&M’s $4,000.00 (25.00%)`). A pull whose every Date was unread counted its money in the headline
+    and in no month, under a plain success.
+
+  Merged cells filled (§3) are said, as a conversion is, and are no warning.
 - **The file is the database.** The state lives in `<script id="spState" type="application/json">`, written as `JSON.stringify`
   with **every `<` written as `<`**. Without that, a plan event containing `</script>` truncates the file.
   `SP.savedHtml()` = the page's own HTML with that tag replaced.
@@ -808,6 +877,15 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
   - Take `'<!DOCTYPE html>\n' + document.documentElement.outerHTML` at boot, **before** the UI draws.
   - The state tag must be restored to its loaded text.
   - The `#app` contents must be put back to the shell's boot note, so a saved file opens like a fresh one.
+- **The version** (review, 5 Dec 2026: "neither your file nor a copy says which build made it"). `SP.VERSION` in `80-store.js`
+  is the one stamp: the day the version was built, `YYYY-MM-DD`, with `.2`, `.3` for a second or third the same day, raised on
+  every change Brad gets (the README says how). Help says *This is APEX version …* on the line under its title, above the
+  guide (so a copy's guide still opens with its note and its list of sections, review I08), in the keeper's page and in a
+  view-only copy. The capture carries it in its head, after the program's own marker, as `<meta name="apex-version"
+  content="…">` (a file captured with an older one has it written again), so every file the page writes (Save, Save a copy,
+  a download, a view-only copy) says the version that wrote it, once, and a text search of a file for `apex-version` finds it.
+  The program's text never holds that name whole. It is not the state's format (`v`): every version reads the files of every
+  older one. `test/view-only-carry.test.mjs`.
 - **Save.**
   - Where the browser has `showOpenFilePicker`, the first Save in a page asks the person to pick **this** file (the dialog says
     so, naming the page's file name).
@@ -839,6 +917,13 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
     already holds it (`… (1).html`): the newest download is the one to put in place.
 - **Opening.** The embedded state is loaded and checked: right tool, right `v`, the shapes it reads. A state that fails is not
   used; the page says why and opens empty.
+  - **Rows that count nowhere with no reason given** (review C11). An import stores every row either readable (an FY that is a
+    whole year, an Amount in whole cents) or with `bad` saying why not, and has since the first build. A stored row that is
+    neither was changed after it was imported (by hand, or by a tool that rewrote the file): the check takes it, and every
+    figure leaves it out. The plan still opens (and a file earlier builds opened opens as it did), nothing is mended, and the
+    opening message (`SP.storeInit`, `warn:true`) says, as a warning, how many such rows each current pull and each earlier
+    pull kept for What changed holds, that they count in no figure, and to import that pull again. Taking a plan from an
+    `.html` file (`SP.takePlan`) says the same.
 - **Leaving.** `beforeunload` asks when there are unsaved changes.
 - **Preferences** (`localStorage`, `sfcbsp.view`) hold only the switches. They are wrapped in try/catch, and the page works
   without them.
@@ -888,7 +973,9 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
   Here `c` is integer cents, and `na` lists `[colId, statusGroup, itemKey, cents, label]` in §5 order.
 - **Two generations.**
   - The fixture also writes `gen2/pull-om.xlsx` and `gen2/pull-ff.csv`: a later pull of O&M and Full Fund with changed amounts,
-    a new CCaR, a plan event gone, a CCaR moved to another PMO, and a new budget name.
+    a new CCaR, a plan event gone, a CCaR moved to another PMO, and a new budget name. Its Full Fund pull writes four dates
+    as `3/31/27`, `3-Feb-26`, `May 31, 2027` and `2027/1/31` (review C2), in gen2 alone: gen1 is what the tests comparing
+    this page with an earlier build import, and no earlier build reads those forms.
   - Importing `pull-all.xlsx`, then gen2, leaves O&M and Full Fund from gen2, and Initial Spares and OPN from the first import.
     The first import's O&M and Full Fund become `previous`.
   - Gen1's `pull-om.xlsx` and `pull-ff.csv` hold the **same rows** as `pull-all.xlsx`'s O&M and FF tabs, in other layouts. Imported
@@ -956,8 +1043,12 @@ first: **with no BAE report loaded, nothing in §1–§13 changes**, and every e
   section say so); the five in another order, or one alone, are the report's own and kept. Kept as the report's, they came
   back on the next export beside the fresh five, frozen at the old switches, and the report read as a different one.
 - **Amounts are dollars.** The report's cells hold dollars and show them as $M through a number format (`$#,##0.000,,`), so the
-  header's "($M)" describes the display, not the value. A number cell is read as dollars, to the cent (`Math.round(v*100)`).
-  - A text amount that `parseAmount` reads as zero (`$0.000`, the report's own zero) is 0, and counted as a conversion.
+  header's "($M)" describes the display, not the value. A number cell is read as dollars, to the cent, through `parseAmount`
+  exactly as a pull's Amount is (§2: from the 15 significant digits Excel shows, half away from zero). It was
+  `Math.round(v*100)`, which rounds a half cent toward +infinity on the float's binary: 1.005 read $1.00 here and $1.01 in the
+  pull, −0.005 read $0.00 and −$0.01 (review C9).
+  - A text amount that `parseAmount` reads as zero (`$0.000`, the report's own zero, or Excel's accounting dash `$ -`) is 0,
+    and counted as a conversion.
   - Any other text amount makes the row **unreadable** (its unit cannot be known): kept, named in the report, counted nowhere.
   - **A report whose every non-zero amount is under $100,000** is refused: real budgets of that size would mean the figures were
     exported in $M, and reading them as dollars would understate every figure a millionfold. The message says so.
@@ -1690,6 +1781,10 @@ on Find a requirement with nothing narrowing the list.
 
 - One office, never all. It opens on the office remembered in this browser (`localStorage` `sfcbsp.pmo`, never the file), else
   the first office that has a name; (no PMO) can be picked. An FY picker, All first.
+- An office shown on the page or picked (`ui.pmo.seen`), and its FY, stay chosen while a switch leaves them nothing (review
+  B6, §78): the box offers *Office (no items shown)*, the heading is still the office, and the page says so (`ui_myPmoLost`);
+  picking another office moves off it. An office remembered in this browser that the data has not shown still falls back to
+  the first office. Another office without the FY picked takes the FY off, as before.
 - **Tiles**: Planned, Awarded (and its share of Planned), Still to award (and how many are not fully awarded), and how many
   requirements are past their projected date with the money of the plan events that are.
 - **Projected to award in the next three months**: plan events not awarded whose month is one of the three after the Data
@@ -2014,8 +2109,14 @@ stoplight page says a total can differ by a dollar from the figures above it.
 ### 33.5 The PDF writer (`SP.pdfBytes`)
 
 Written in the page with no library: real text in Helvetica and Helvetica-Bold (searchable, small), rules, filled boxes
-and JPEG pictures. Widths come from the font's own table. A character the encoding lacks is written "?", never dropped.
-The same input gives the same bytes.
+and JPEG pictures. Widths come from the font's own table. A character the encoding lacks is written in a form it holds
+that reads the same (review C10): `≥` `>=`, `≤` `<=`, `≠` `<>`, `→` `->`, `←` `<-`, `✓` `Yes`, `✗` `No`, `☐` `[ ]`, `☑` `[x]`,
+`★` `*`, `′` `'`, `″` `"`, every space of another width a space, and the invisible ones (a zero-width space, a joiner, a
+variation selector) nothing; a character whose compatibility form is printable is written so, without its accents (`ﬁ` `fi`,
+`ā` `a`, a full-width `Ａ` `A`). What has no such form is written "?", never dropped, and counted: the bytes carry
+`.unprinted` (`{n, chars}`, not part of the file), and `SP.pdfUnprintedSay` gives the sentence the message that hands the
+PDF, or the zip of them, over ends with, as a warning (`The PDF could not print 2 characters, which show as “?”: “日” and
+“本”.`). The same input gives the same bytes.
 
 ### 33.6 Saved in the plan
 
@@ -2104,6 +2205,12 @@ It asks first when it would replace something typed on this page, naming what th
 nothing new changes nothing and says so. A file that is not an APEX plan, or whose plan cannot be read, is refused with the
 reason, as on opening. `test/last-version.test.mjs`.
 
+Its file box (`#uiLastFile`, drawn once with the page) is emptied as soon as its file is taken (review B8), as every file
+box is (the change handler, before the import reads the file; the import box empties itself after its import), so the same
+file can be chosen again: left holding it, choosing it again changed nothing in the box, the browser fired no change, and
+nothing happened or was said. Publish's Import descriptions and Load another emblem boxes did the same after a refusal,
+which does not draw the view again. `test/last-file.test.mjs` (Chromium, the page's own buttons and file chooser).
+
 ## 35. A view-only copy (Brad, 18 Nov 2026)
 
 Brad: *"I need a button that allows me to essentially clone the entire dashboard and remove a few buttons. When I push it
@@ -2117,17 +2224,26 @@ plan as it is on screen, marked `viewOnly: true`. The keeper's page and its own 
 
 A page that opens such a plan:
 
-- **carries the pull each appropriation is compared with** (§77), for Charts' *What moved*, but not the import history or
-  the last import report;
+- **carries only what its screens show** (Brad, 5 Dec 2026; below);
 - **has no Data checks and no Set up** in its menu (Not Allocated, Import report, What changed and Settings are not
   reachable; a view asked for anyhow is the Summary);
 - **has no Manage data**: no Import CCaR pull, Import from last version, Save, Save a copy or Publish view-only copy, and
   no "Unsaved changes";
-- **says Data through and First FY as words** beside a "View only" mark; their boxes are not on screen;
+- **says Data through as words** beside a "View only" mark, and the day it was published (§48; First FY was said too until
+  §48); their boxes are not on screen;
 - **keeps what only changes the reader's own view**: the Filter's service and lane switches, and every picker (PMO,
   appropriation, fiscal year) on My PMO, the Award calendar, Charts, Requirements and the rest;
 - **keeps what only reads**: Export Excel, the slide pictures, and Publish PDFs' downloads. On Publish PDFs the boxes that
-  change the plan (descriptions, FM Leads, program title, emblem, the unfunded-list import and Remove) are not drawn.
+  change the plan (descriptions, FM Leads, program title, emblem, the unfunded-list import and Remove) are not drawn. Its
+  workbook has **no Import Report and no Settings sheet** (the copy has neither view; they carried the typed Authorized amounts,
+  goals and overrides, and the rows by file and row), and its Raw Data and BAE Report sheets have only the columns the copy
+  holds;
+- **sends its reader to nothing it lacks.** Where the keeper's words name the Import report, Settings, What changed or an
+  import, the copy's say whoever keeps the plan has the detail, or leave the pointer out: the Summary's and the PMO tabs'
+  notes (`eng_seeList`), the Award calendar's and My PMO's Special CCaRs, What moved's *And N more*, its *Only one pull so
+  far*, and the BAE Report sheet's total row. Help's first note names every view the guide mentions that a copy has not got.
+  The keeper's words are unchanged. `SP.holdPull` in a copy refuses, saying the copy carries the earlier pull What moved
+  compares with and holds none itself.
 
 **The lock is in the store as well as on the screen.** `SP.applyImport`, `takePlan`, `takeSettings`, `setSettings`,
 `setUfr`, `removeUfr`, `setPublish`, `saveFile` and `saveCopy` each refuse on a view-only plan, so a control left on a
@@ -2135,13 +2251,43 @@ view by mistake still cannot move a figure or write a file. It is a lock on the 
 the file's text by hand can undo it, so a view-only copy is for convenience and safety from accidents, not a control on
 who may see or alter the data.
 
-**What the copy leaves out:** the pulls and the BAE report this plan replaced, the import history and the last import
-report. A reader has no view of them, and they are most of a file's size.
+**What the copy carries: only what its screens show** (Brad, 5 Dec 2026, on the readiness review: *"no deleted Unfunded
+lines, no tracker originals, no people's names, no Settings or Import Report sheets in the copy's Excel. The copy's Raw Data
+sheets stay, but only with columns some screen or export of the copy uses"*). A copy is a file anyone can open in a blank
+APEX with Import from last version, so what it leaves out is left out of the file, not only off its screens
+(`SP.viewOnlyHtml`):
+
+- **Every row of every pull, with the columns the copy's screens read** (`SP.COPY_COLS`, in `30-import.js`, each with what
+  reads it: FY, CCaR No, Title, Budget, Plan Event, Date, Amount, Alloc, Event Description, PMT PID#, PMO and Sub-PMO, and of
+  the extra columns SRRB). Every other column is blank: the people's names (Contracting POC, Material Lead, PM/TPOC) and the
+  17 more no screen reads, Month among them (a row's money is placed by its Date). A row keeps its 32 places, its reasons and
+  the text it could not read of a kept column, and loses the file, sheet and row it was read from (only the Import report
+  names those).
+- **The pull each appropriation is compared with** (§77), for Charts' *What moved*, its one reader in a copy: every row, with
+  the columns What moved reads (`SP.COPY_PREV_COLS`: FY, CCaR No, Title, Plan Event, Date, Amount, Alloc and PMO) and no extra
+  column.
+- **The BAE report** with the four columns read and Budget Flex 02 (`SP.copyBaeCols`), and its total row; not the report it
+  replaced.
+- **The unfunded lists as the keeper's screens show them** (`st_voUfr`): the keeper's added lines and edits in, as plain
+  values, deleted lines gone, no `ufrEdits` (no tracker originals, nothing to restore, no log). A line keeps its place, rank,
+  New and Edited marks (which fields, never their old values) and gets a rank key that names nothing; the keeper's ranking is
+  written again in those keys, without the lines and titles the copy does not hold. Exec ready? and SFCB action on Mandatory
+  lines (§49) and the answers on combining (§67) are kept for the lines the copy has.
+- **Not**: the import history, the last import report, the SFWG's ticks and notes (§70).
+
+Every view of the copy (each picker at each choice, each opener pressed, the switches off), its Help, every export, every
+spend plan PDF and every picture is exactly what a page holding the keeper's whole plan makes, to the byte (a workbook's clock
+aside): `test/view-only-carry.test.mjs` holds it on a plan with a word of its own in every column, so a screen or export that
+starts to read a column the copy leaves out fails there, and the column belongs in `SP.COPY_COLS` first. Measured with every column
+filled, two pulls (review C12): 4,000 rows 4.0 → 2.7 MB, 20,000 rows 16.7 → 10.1 MB, 50,000 rows 40.5 → 24.1 MB; the 50,000-row
+copy opens in about 1.6 s (was 2.1 s).
 
 **A copy is not a dead end.** A full APEX takes the plan out of a view-only copy (Import from last version, or Import) and
-stays a full APEX: the mark is not carried.
+stays a full APEX: the mark is not carried. What it says it took is what a copy carries, and it says the file was a view-only
+copy and what one lacks (`ST_COPY_LACKS`). A line's Edited mark is not taken (there is no tracker line behind it to go back
+to); its New mark and rank key are.
 
-`test/view-only.test.mjs`.
+`test/view-only.test.mjs`, `test/view-only-carry.test.mjs`.
 
 ## 36. "Unobligated Requirements" (Brad, 19 Nov 2026)
 
@@ -2227,6 +2373,12 @@ Brad, 19 Nov 2026: *"Let's move it to the Setup section."* This replaces §33.3'
 
 - **Settings** (under Set up) has the section **Unfunded list**: the lists loaded (year, file, day loaded, lines, total),
   **Remove** beside each, **Import unfunded list…**, and **To check on the unfunded list**. It sits after Special CCaRs.
+- **Remove asks first** (review B10): *Remove the FY2027 unfunded list, “UFR Tracker FY27.xlsx”: its 3 lines,
+  $1,700,000.00, as the tracker has them? Only importing the tracker again brings them back. Lines added by hand, ranks and
+  changes made to its lines are kept.* The lines and total are the tracker's as imported (`SP.state.ufr`), not the row's
+  count, which adds the lines typed in. Cancel changes nothing. A year left with only lines added by hand (its tracker
+  removed) reads *FY2027: no tracker loaded · 1 line added by hand · $100,000.00*, with no Remove: it was listed as
+  “unnamed file”, loaded on no day, with a Remove that did nothing. `test/ufr-remove.test.mjs`.
 - **Publish PDFs** shows which lists are loaded, a button that opens Settings, and how many things there are to check.
   It no longer imports or removes a list.
 - **Unfunded**, with no list loaded, points to Settings.
@@ -2849,6 +3001,15 @@ numbers are not wrapping"* and *"Can I click and drag a requirement up or down i
   appropriation or year changes. The full list keeps §49: no up or down buttons there.
 - **Nothing wraps:** every cell is one line; a figure, a heading and the strip are never cut; a name or its second line too
   long for its column ends in an ellipsis and is whole on hover. On a phone the table scrolls in its own box.
+- **The name keeps its room** (review B2, 5 Dec 2026). Every column but the requirement's name has a fixed width, and the
+  table gave the name what was left: between 1024 and 1280 px (a 1366 px laptop at 125%, a 1920 px screen at 150%) that was
+  nothing, a line showed its rank, PMO and figures but not which requirement it was, and the page scrolled sideways. Now
+  `ui_layout` sets the table's least width to its fixed columns and **180 px** for the name (`UI_RS_NAME_MIN`), at every
+  width; a window too narrow for that scrolls the table inside its box (`.rstw.box`, as a wide tree does, review S6), never the
+  page: the box is no taller than the window under the sticky top, its head (strip and headings) is pinned at the box's top,
+  and as it scrolls sideways the strip and the columns that say which line it is (Rank, Requirement and PMO; `.fz`, filled)
+  stay on the left. The strip takes fewer tiles a row where a tile would cut its label or figure (a phone keeps its two a
+  row). On paper the table is as wide as before. `rack-stack-layout.test.mjs` holds it at 1280, 1200, 1100 and 1024 px.
 - **Saved:** only the ranking, as before. Whether Rack & Stack is on is not saved.
 - **The PDFs follow it; the spend plan does not move:** a move in Rack & Stack is the order of the unfunded list at the end of
   both PDFs (Discretionary: every line, ranked 1 to N, each service and total as Rack & Stack shows them; Discretionary and
@@ -2879,8 +3040,9 @@ programme offices bring new requirements to the SFWG, and there is no submit but
   never called "no longer on the tracker" by the ranking check.
 - **The log:** every add, edit, back-to-tracker, delete, restore and drop, with when and what changed. It travels in Save and
   Import from last version, not in a view-only copy.
-- **Everywhere:** the edits are the list the screens, the PDFs, the strip and a view-only copy read. A saved plan whose edits are
-  not in the shape this page reads is refused, saying why. `ufr-edit.test.mjs` holds all of it.
+- **Everywhere:** the edits are the list the screens, the PDFs, the strip and a view-only copy read. A view-only copy holds the
+  lists as edited, not the edits (§35, 5 Dec 2026). A saved plan whose edits are not in the shape this page reads is refused,
+  saying why. `ufr-edit.test.mjs` holds all of it.
 
 ## 70. SFWG mode: the funded requirements and Rack & Stack, for the meeting (Brad, 3 Dec 2026)
 
@@ -2911,7 +3073,11 @@ at a time; not in a view-only copy; no minutes tab.
 - **Unfunded · Rack & Stack:** §68's Rack & Stack for the same appropriation and year, with §69's add, edit and delete, its own
   appropriation and year pickers and Back left out, and its names not leading out of the mode. Its moves are the ranking.
 - **The spend plan is not changed** by anything here. `sfwg.test.mjs` holds the figures by hand, the marks, the tab, Exit, save,
-  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366 and 390 px.
+  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366, 1280, 1200,
+  1100, 1024 and 390 px.
+- **The funded list keeps the name's room as §68 does** (review B2): 180 px at every width, the table scrolling inside its box
+  where the window is too narrow, with # and Requirement (and each PMO's line) kept on the left, so the Discussed tick at the
+  far right is always beside the name it is for, and an opened line's plan events and note kept in view.
 
 ## §71 A cleaner phone layout (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered")
 
@@ -2992,7 +3158,8 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
   What is not counted is added up by reason (`out`): dated before the start, no date, dated after the end, an earlier FY dated in
   the CR, Mandatory dated in the CR, already obligated in the CR.
 - **The page** (Browse › CR Cash Needs, under Unfunded: 'Continuing Resolution' wraps in the menu of a 1366 px window, review UX-1): the two dates (remembered in this browser as `sfcbsp.cr`, never
-  in the file; until set, today through the end of the fourth month after), tiles, a Summary tab and a tab per appropriation, a
+  in the file; until set, today through the end of the fourth month after; a remembered date that is not a real day from
+  1 Jan 1990 to 31 Dec 2100 is passed over, since every APEX file opened in the browser shares it), tiles, a Summary tab and a tab per appropriation, a
   note naming what is not counted. A requirement's name opens it in Requirements.
 - **The workbook, made for leadership** (`SP.crSpec`, `SP.crBytes`, `SP.crFileName`; Brad, 4 Dec 2026: "export into an Excel file
   format that is visually friendly and usable by leadership"). Every sheet prints landscape, one page wide, with no gridlines, a
@@ -3022,7 +3189,15 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
     words carry money (a bar or note that printed a figure would go stale once a cell is changed).
 - **Tests**: `test/cr.test.mjs` (the columns, including a one-month CR, a short last month, a leap February and the refusals; every
   figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back; every formula and what it
-  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows).
+  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows);
+  `test/cr-typing.test.mjs` (the dates typed with Chromium's own keyboard, below).
+- **A date typed is taken when its box is left or Enter is pressed** (review B1, 5 Dec 2026). Chromium fires a change each time
+  the parts typed make a whole date, so '01 15 2027' arrived as 4 Jan 2026 first, the page took it and drew itself again, and
+  the keyboard and the rest of the typing went nowhere; a year typed into CR ends was taken at 0002. Now a key that types in a
+  date box marks it (`__typed`), its change is only noted on the message line, and the box left (`focusout`) or Enter takes
+  it; a date picked from the calendar (a change with no key typed) is taken at once; one left half typed is put back to the
+  date in use, saying why. One rule with Data through (`ui_dateChanged`, `ui_dateLeft`, `ui_dateRefuse`); Data through is
+  taken as soon as it is a whole month, since the top bar is never drawn again.
 
 ## §76 Tools in the menu; SRRB Show: All lines / Unobligated only (Brad, 4 Dec 2026)
 
@@ -3061,9 +3236,12 @@ multiple times a day as we work through data integrity. I want it to pick up a s
   when every appropriation it compares is held, and names the held ones otherwise; What changed's section reads *held pull of …*.
 - **View-only copy** (Brad, 4 Dec 2026: "I want the what moved chart graph area to still be on the published version, I just
   don't want the ability to hold a previous version available on the published copy"): the pull each appropriation is
-  compared with travels (`pulls.previous`, and `hold` with it), so its Charts show *What moved* exactly as the keeper's do;
-  there is no bar, no Hold or Release, and `holdPull` / `releasePull` refuse. It adds one earlier pull per appropriation to
-  the copy's size.
+  compared with travels (`pulls.previous`, and `hold` with it), with the columns What moved reads (§35, `SP.COPY_PREV_COLS`),
+  so its Charts show *What moved* exactly as the keeper's do; there is no bar, no Hold or Release, and `holdPull` /
+  `releasePull` refuse (the refusal says the copy carries the pull What moved compares with). It adds one earlier pull per
+  appropriation, cut to those columns, to the copy's size.
+- **The message** names the held pull's time as the bar beside it does, in this computer's time (`st_when`), never the stored
+  UTC time (review A7).
 - **Tests**: `test/hold.test.mjs` (four pulls in one day; a hold through two imports, the message, both views, save and reopen,
   the view-only copy, a refused shape, Hold the pull loaded now, Release).
 
@@ -3083,21 +3261,131 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   **All** and **None** (`data-act=fsvcall`, `data-v` 1 / 0). Its button reads *All n*, *k of n* or *None*. **Lanes ▾** holds
   the two lane checkboxes (`data-act=lane`) and reads *Both*, the one counted, or *None*. A button is outlined (`.on`) while
   its list leaves anything out. One list is open at a time (`ui.fdd`); it stays open across the redraw a switch causes, and
-  closes on its button, on Esc (the keyboard back on the button) or on a click outside `.fdd`.
+  closes on its button, on Esc (the keyboard back on the button), on a click outside `.fdd`, or when the keyboard leaves it
+  (`ui_fddLeft`, review B7): Tab from its last box or Shift+Tab from its button closes it and the keyboard stays where it
+  went. Left open, it lay over the Find box, typed text ran under it, and Esc there pulled the keyboard back to Services ▾.
+  Focus moved by a pointer (`ui.ptr`, set on pointerdown, cleared on keydown) is left to the click: a redraw between a press
+  on another control of the bar and its release lost the click. `test/fdd-leave.test.mjs` (Chromium, the real keyboard).
 - **Each view's boxes move into the bar** (`ui_placePicks`, after the view is drawn): the `<label>` of every select matching
   `UI_PICK_SEL` (Requirements, My PMO, Calendar, Charts, Unfunded, SRRB and Unobligated: PMO, appropriation, FY, IPT; the PMO
   tabs' PMO) is moved, unchanged, into `#uiPicks`, so its handler, `data-fkey` and value are the view's as before. A box
   left empty by the move goes. Other controls (Find's search box, Projected award, Order; SRRB's Show; My PMO's window) stay
   in the view. Each screen keeps its own picks.
-- **Chips** (`ui_fchips`): *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box that
-  narrows (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never
-  narrows). A narrowing box's label is outlined. A chip's **✕** (`data-act=fchip`) puts that control back through its own
-  change handler (`ui_fUndo`); **Clear all** sets the default view (every service and lane) and puts every narrowing box on
-  this screen back at *All*, and says so.
+- **Chips** (`ui_narrowings`, drawn by `ui_fchips`): one list of everything that narrows the screen, in the order the page
+  shows it: *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box in the bar that narrows
+  (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never narrows),
+  then each of the view's own controls marked `data-narrow` (review B3): a box with an *All* (Requirements' Projected award,
+  Unfunded's Funding status, SFWG mode's Show), a row of buttons whose first is *All* and is not the one pressed (Unfunded's
+  appropriation buttons and its Show, SRRB's Show), a Find box with words in it (*Find: “…”*, the first 40 characters, on
+  Requirements, Unfunded and SRRB; its chip follows the typing, and the box keeps the keyboard), and Publish's *Show only the
+  … with none typed* (*Descriptions: none typed only*). A narrowing box is outlined: in the bar its label, in the view the box
+  itself (`.fon`). Not narrowings, and given no chip: a choose-one control with no *All* (My PMO's PMO and *Coming up*, the
+  Overview's fiscal year, Rack & Stack's and SFWG mode's appropriation and year, the CR's tabs, SFWG's tabs), an order (Order,
+  Sort), *Expand to*, and Publish's fiscal-year ticks (what is published, not what is shown).
+- A chip's **✕** (`data-act=fchip`) puts that control back through its own handler (`ui_fUndo`: a box to its first choice,
+  *All*; a switch or lane on; a row of buttons to its first; a Find box emptied; a tick off). The page is drawn once, and the
+  keyboard goes to the chip that took its place, else to the one before it, else (no chip left) to Services ▾.
+- **Clear all** puts back everything on that list: the switches by the default view (every service and lane), every other
+  control through its own handler. The handlers' draws are held (`ui_held`) and the page is drawn once after the last (it was
+  drawn once per box, and the keyboard it had put on Services ▾ was lost to the second draw: reviews A5, B3). The message
+  says exactly what it put back (`ui_clearedWords`), e.g. *Clear all: Mandatory is counted again; PMO and Projected award are
+  back at All; the Find box is emptied.* The keyboard is left on Services ▾.
+- **A pick nothing shown is kept** (`ui_keepPicks`, review B6), the rule Unobligated has kept since SEAM-10. On Requirements,
+  the Award calendar, Charts and SRRB, a PMO, appropriation or FY that a switch (or a new pull) leaves with nothing stays
+  chosen: its box offers it as *Name (no items shown)*, so its chip reads that too, and the view says so (`ui_lostNote`,
+  `p.note.lost`, `data-lost` the names): *The filter chosen, Propulsion (PP), has no requirement that counts with these
+  switches. It stays chosen, so the list comes back when the switches show it; its chip's ✕ or Clear all takes it off.* (SRRB
+  names its own Clear filters too.) The list comes back narrowed when the switch shows it again. My PMO keeps its office and
+  FY the same way (§21.1); the office, having no *All* and no chip, is moved off by picking another. A box was set back to *All*
+  without a word: Services *None*, then USAF ticked, showed every PMO where the person had been reading one. A PMO's name is
+  noted while its list holds it, since once nothing of it is shown its name is in no list. On SRRB, with nothing marked Yes
+  among what the bar shows, the boxes are drawn when one keeps a pick, so it can be seen and taken off. Charts' IPT is still
+  taken off when the PMO is set to one without it (§62): it belongs to the PMO picked, not to what the switches show.
+  `test/keep-pick.test.mjs`.
 - **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
 - **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
-  the row; an open list is fixed to the screen's width with 40 px rows.
+  the row; an open list is fixed to the screen's width with 40 px rows. **An open list is placed from its button**
+  (`ui_fddPlace`, after every draw and as the page scrolls; review B5): under it, or over it when there is more room above,
+  never under either CUI line; what does not fit scrolls inside the list, and a list drawn again (a switch ticked) keeps how
+  far it was scrolled (`ui.fddScroll`). On a computer the list hangs under its button and is kept off the bottom CUI line the
+  same way. It was left where the bar sits with the page at its top, with no height limit: at 360 × 640 its last service,
+  and at 360 × 568 USN as well, sat under the bottom CUI line, where a tap reached the line. `test/fmenu-phone.test.mjs`
+  (Chromium, touch, 360 × 640, 360 × 568, 320 × 568) taps every service at its centre.
 - **Tests**: `test/find.test.mjs` (§78 block: which boxes move on each view, the bar first in the view, a chip and its ✕, each
-  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all), `test/phone.test.mjs` (the bar's boxes and the
-  Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾ before pressing a switch, and the comparisons with
-  earlier builds read the page with the bar set aside (`mainAsBefore`, `switchesOf` in `test/harness.mjs`).
+  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all and its message), `test/clear-all.test.mjs`
+  (Chromium, the real keyboard: every view's own narrowing controls and their chips, Clear all on Requirements, Unfunded and
+  SFWG mode drawn once with its exact message and the keyboard on Services ▾, a chip's ✕ and where the keyboard goes, and a
+  sweep of every view that fails on any control that can narrow and is neither in the bar nor marked `data-narrow`),
+  `test/phone.test.mjs` (the bar's boxes and the Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾
+  before pressing a switch, and the comparisons with earlier builds read the page with the bar set aside (`mainAsBefore`,
+  `switchesOf` in `test/harness.mjs`; the pickers it sets aside are the page's own `UI_PICK_SEL`, read out of
+  `src/90-ui.js`, never a copy).
+
+## §79 The readiness review's fixes (Brad, 5 Dec 2026: "1. concur 2. Concur 3. Concur. Fix it all")
+
+A readiness review of the keeper's file and the published copy (4–5 Dec 2026: three reviewers in Chromium on made-up data,
+every finding reproduced by a script, performance measured to 50,000 rows) found no blocker, two high findings, six medium
+and a list of low ones. Brad answered its three questions and asked for all of it to be fixed. Each finding is fixed at its
+cause, with a check that fails on the code before (the proofs, run against 503647b, are kept outside the repository). The
+rule for each is written in the section it belongs to; this section is the index.
+
+- **Brad's three answers.**
+  1. A view-only copy carries only what its screens show (§35): no deleted Unfunded lines, no tracker originals and no change
+     log, no people's names, and no Settings or Import Report sheet in its workbook. Its Raw Data sheets stay, with only the
+     columns some screen or export of the copy reads.
+  2. Rows of a pull that are the same in every column are kept and counted, and said (§3).
+  3. A two-digit year is 20YY (§3).
+- **The screens** (review B1–B10, A5):
+  - B1: a date typed into a CR box is taken when the box is left or on Enter; a calendar pick at once; a remembered date that
+    is not a real day is passed over (§75; `test/cr-typing.test.mjs`, Chromium's own keyboard).
+  - B2: SFWG and Rack & Stack keep at least 180 px for the requirement's name at every width; a table too wide scrolls in
+    its own box with its head and the columns that name the line pinned (§68, §70; `rack-stack-layout`, `sfwg-layout`, now
+    at 1024, 1100, 1200 and 1280 px too).
+  - B3, A5: every control that narrows a screen has a chip; Clear all puts every one back, draws the page once, says exactly
+    what it put back, and leaves the keyboard on Services ▾ (§78; `test/clear-all.test.mjs`, which sweeps every view for a
+    narrowing control with no chip).
+  - B4: a box typed in and left with Tab keeps the keyboard's place (§9; `test/tab-place.test.mjs`).
+  - B5: the bar's open list is placed from its button, between the two CUI lines, and scrolls inside itself (§78;
+    `test/fmenu-phone.test.mjs`, at 360×640, 360×568 and 320×568).
+  - B6: a pick a switch leaves with nothing shown is kept and said, on Requirements, the Award calendar, Charts, SRRB and My
+    PMO (§21, §78; `test/keep-pick.test.mjs`).
+  - B7: an open list closes when the keyboard leaves it (§78; `test/fdd-leave.test.mjs`).
+  - B8: every file box is emptied once its files are taken, so the same file can be chosen twice (§34;
+    `test/last-file.test.mjs`).
+  - B10: Settings › Remove asks first, naming the year, the file and what goes (§39; `test/ufr-remove.test.mjs`).
+  - The save state reads *Cannot tell if saved* when the store cannot say, never *Saved* (§9; `test/save-text.test.mjs`).
+  - The late-award bar classes `.chlbar.a0`–`.a4` are live, not dead CSS: they are written out whole (`UI_CH_AGE`), so the
+    dead-code tool sees them (`test/chart-age.test.mjs`).
+- **The published copy** (review A1–A4, A6, A7, B9, C12), held by `test/view-only-carry.test.mjs`, which walks more than
+  200 states of a page holding the keeper's whole plan and of the copy, and compares every export and picture:
+  - A1: the Unfunded lists as the keeper's screens show them, with no `ufrEdits` (§35, §69).
+  - A2: only the columns the copy's screens and exports read, in one list beside `SP.deriveRow` (`SP.COPY_COLS`,
+    `SP.COPY_PREV_COLS`, `SP.copyBaeCols`; §35, §77).
+  - A3: no Settings or Import Report sheet in the copy's workbook (§35).
+  - A4: the copy's words name nothing it lacks (§35).
+  - A6: taking a copy back says it was one and what it lacks (§35).
+  - A7, B9: the Hold message names the pull's time in this computer's time; the copy's refusal says what is true (§77).
+  - C12, measured on made-up plans with every column filled: the copy went from 4.04 to 2.74 MB at 4,000 rows and from 40.5
+    to 24.1 MB at 50,000 (§35).
+  - The version: `SP.VERSION`, one stamp, shown in Help and written into the head of every file the page writes (§11; README
+    "Which version this is").
+- **Import** (review C1–C11), held by `test/import-review3.test.mjs` (one block a finding), the fixture and the oracle:
+  - C1: repeated rows are kept, counted, warned about and listed (§3).
+  - C2: M/D/YY, D-Mon-YY, "Mon D, YYYY", YYYY/M/D and M-D-YYYY are read; a form of two meanings is never guessed; a Date that
+    cannot be read makes the import a warning that names the money it puts in No date (§3).
+  - C3: rows hidden or filtered out in Excel are imported and said (§3).
+  - C4: merged cells are filled down from their first cell, and said (§3).
+  - C5: a workbook's parts are found through its relationships, in any letter case (§3).
+  - C6: a refusal names what is wrong with the sheet that came closest (§3).
+  - C7: a CSV whose UTF-8 sequences and stray bytes tie is read as UTF-8 (§3).
+  - C8: Excel's accounting dash is $0 (§2).
+  - C9: a BAE report's amount is read to the cent as a pull's (§14.1).
+  - C10: the spend plan PDFs write what their font lacks in a form that reads the same, and say what they could not print
+    (§33).
+  - C11: a saved plan whose rows hold an FY or Amount that cannot be read says so when opened or taken, and older plans open
+    as they did (§11).
+- **Where two fixes met.** A plan taken out of a view-only copy is not searched for repeated rows: its rows keep only the
+  copy's columns, so "the same in every column" cannot be known of them (`import-review3` C1copy).
+- **Not built, on purpose.** The reviewer's optional questions on import (a pull that grows a lot, much money in No date):
+  Brad chose to warn and keep. A copy's rows still hold the blank places of the columns left out (about a quarter of its
+  size); writing them sparsely would change the saved row's shape.

@@ -233,7 +233,9 @@ try {
     await T.imp([['OPN Raw Data.csv', csv([{ ...ROW, 'CCaR No': 'OP101', Budget: 'USN OPN', Amount: '900' }])]]);
     // a workbook cut short in a download: it starts like a zip and has lost its end
     const cut = new Uint8Array(200); cut.set([0x50, 0x4B, 0x03, 0x04]);
-    const rows = om(3, 100).concat([{ ...ROW, 'CCaR No': 'XX900', Budget: 'USAF O&M', Amount: 'n/a' }, { ...ROW, 'CCaR No': 'XX901', Budget: 'USAF O&M', Amount: '5', Date: '3/15/26' }]);
+    // "Mar-26" could be March 2026 or the 26th of March, so it is not read (it was "3/15/26", which reads as 15 Mar 2026
+    // since review C2 read a two-digit year as 20YY)
+    const rows = om(3, 100).concat([{ ...ROW, 'CCaR No': 'XX900', Budget: 'USAF O&M', Amount: 'n/a' }, { ...ROW, 'CCaR No': 'XX901', Budget: 'USAF O&M', Amount: '5', Date: 'Mar-26' }]);
     const m = await T.ui([['O&M Raw Data.csv', csv(rows)], ['cut-opn.xlsx', cut.buffer]]);
     C.chk('IMP-4: the message line names the refused file and its reason', /“cut-opn\.xlsx” was refused/.test(m.text) && /cut short|truncated/.test(m.text), m.text);
     C.chk('IMP-4: and reads as a warning, not a plain success', /msg-warn/.test(m.cls), m.cls);
@@ -319,7 +321,7 @@ try {
     C.chk('IMP-7: a plan with a pull is refused: a plan is taken on its own', /msg-err/.test(m3.cls) && /on its own/.test(m3.text), J(m3));
     const notPlan = '<!DOCTYPE html><html><head><title>x</title></head><body>hello</body></html>';
     const r4 = typeof D.SP.takePlan === 'function' ? D.SP.takePlan(notPlan, 'page.html') : { ok: true };
-    C.chk('IMP-7: a page that is not a plan is refused, and says why', r4.ok === false && /not a APEX file/.test(r4.message), J(r4));
+    C.chk('IMP-7: a page that is not a plan is refused, and says why', r4.ok === false && /not an APEX file/.test(r4.message), J(r4));
     const other = planHtml.replace(/"tool":"sfcb-spend-plan"/, '"tool":"someone-else"');
     const r5 = typeof D.SP.takePlan === 'function' ? D.SP.takePlan(other, 'other.html') : { ok: true };
     C.chk('IMP-7: a plan saved by another tool is refused', r5.ok === false && /another tool/.test(r5.message), J(r5));

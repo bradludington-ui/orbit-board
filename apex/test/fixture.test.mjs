@@ -643,6 +643,14 @@ try {
   for (const k of ['serial', 'text', 'datetime-with-time']) has('a date written as ' + k, r => r.forms.dateKind === k);
   for (const [name, re] of [['M/D/YYYY', /^\d{1,2}\/\d{1,2}\/\d{4}$/], ['D Mon YYYY', /^\d{1,2} [A-Z][a-z]{2} \d{4}$/], ['Mon-YYYY', /^[A-Z][a-z]{2}-\d{4}$/]])
     has('a text date ' + name, r => typeof r.forms.date === 'string' && re.test(r.forms.date));
+  // review C2: two-digit years (20YY), the month named before its day, and the year first with slashes, in gen2's FF pull,
+  // and in gen2 alone: gen1 is what the tests comparing this page with an earlier build import, and no earlier build reads them
+  for (const [name, re] of [['M/D/YY', /^\d{1,2}\/\d{1,2}\/\d{2}$/], ['D-Mon-YY', /^\d{1,2}-[A-Z][a-z]{2}-\d{2}$/],
+    ['Mon D, YYYY', /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/], ['YYYY/M/D', /^\d{4}\/\d{1,2}\/\d{1,2}$/]]) {
+    const is = r => typeof r.forms.date === 'string' && re.test(r.forms.date);
+    chk('the fixture holds a text date ' + name + ' in gen2, with the date it must read as', man.gen2.some(r => is(r) && /^\d{4}-\d{2}-\d{2}$/.test(r.date)));
+    chk('…and gen1 holds no text date ' + name, !g1.some(is));
+  }
   has('an unreadable date', r => r.forms.date === 'TBD' && r.date === '');
   has('a serial date with a time of day', r => typeof r.forms.date === 'number' && !Number.isInteger(r.forms.date));
   for (const [st, lbl] of [['exec'], ['na'], ['unprog'], ['fcst'], ['other', '(blank)'], ['other', 'Pending Review']])
