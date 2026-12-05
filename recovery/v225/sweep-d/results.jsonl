@@ -165,3 +165,16 @@
 {"id":"v222-w3-awdorig-code","status":"caught","by":"board","ms":2007815,"tried":1}
 {"id":"v222-w3-clin-writes","status":"caught","by":"board","ms":1977900,"tried":1}
 {"id":"v222-w3-locked-unsaid","status":"caught","by":"board","ms":2020905,"tried":8}
+{"id":"v222-w3-reassign-unnamed","status":"caught","by":"board","ms":1951624,"tried":1}
+{"id":"v222-w3-years-stale","status":"caught","by":"board","ms":2656795,"tried":7}
+{"id":"v222-w3-press-lost","status":"caught","by":"board","ms":2530525,"tried":2}
+{"id":"v222-int-clearall-keeps-inc","status":"caught","by":"board","ms":2493643,"tried":1}
+{"id":"v222-int-onsay-silent-inc","status":"caught","by":"board","ms":2504696,"tried":1}
+{"id":"v222-int-reassign-unnamed","status":"caught","by":"board","ms":2501390,"tried":1}
+{"id":"v222-rv-addsay-double-esc","status":"caught","by":"board","ms":2556600,"tried":1}
+{"id":"v222-rv-years-empty-on-edit","status":"caught","by":"import[48,49,50,51,52,53]","ms":458520,"tried":15}
+{"id":"v222-rv-tiles-all-drawn-unused","status":"caught","by":"board","ms":2544344,"tried":1}
+{"id":"v222-fold-not-kept","status":"caught","by":"import[48,49,50,51,52,53]","ms":619329,"tried":20}
+{"id":"v222-rv-fund-tile-withheld-silent","status":"caught","by":"board","ms":2584550,"tried":1}
+{"id":"v222-rv-recmsg-markup","status":"caught","by":"board","ms":2593186,"tried":1}
+{"id":"v222-fold-never-hides","status":"caught","by":"board","ms":2100767,"tried":1}
