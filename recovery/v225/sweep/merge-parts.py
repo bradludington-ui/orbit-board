@@ -11,7 +11,9 @@ import json, os, subprocess, sys, time
 OUT = '/home/user/sweep-out'
 REPO = '/home/user/orbit-board'
 RES = OUT + '/run/results.jsonl'
-PARTS = [('B', 'ids-b-own.txt'), ('C', 'ids-c-own.txt'), ('D', 'ids-d-own.txt')]
+# B and C each run a second list after their own share (5 Dec, D's list cut at 273): a part's share
+# here is all of its files.
+PARTS = [('B', ['ids-b-own.txt', 'ids-b2.txt']), ('C', ['ids-c-own.txt', 'ids-c2.txt']), ('D', ['ids-d-own.txt'])]
 
 def ids(name):
     return [l.strip() for l in open(os.path.join(OUT, name)) if l.strip()]
@@ -40,8 +42,8 @@ a = rows(open(RES).read())
 share = {'A': ids('ids-a-own.txt')}
 got = {'A': a}
 note = {'A': 'this machine'}
-for p, f in PARTS:
-    share[p] = ids(f)
+for p, fs in PARTS:
+    share[p] = [i for f in fs for i in ids(f)]
     got[p], note[p] = part_rows(p)
 
 complete = True
