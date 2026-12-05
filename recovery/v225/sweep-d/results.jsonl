@@ -271,3 +271,5 @@
 {"id":"v223-rvd-mc-card-even-with","status":"caught","by":"board","ms":3128377,"tried":2}
 {"id":"v223-rvd-screen-left-walk","status":"caught","by":"board","ms":2911374,"tried":11}
 {"id":"v223-rvd-plan-card-both-pots","status":"caught","by":"board","ms":2671522,"tried":2}
+{"id":"v224-164-svc-row-silent","status":"caught","by":"board","ms":735570,"tried":1}
+{"id":"v224-164-cr-nodate-amber","status":"caught","by":"board","ms":1474100,"tried":1}
