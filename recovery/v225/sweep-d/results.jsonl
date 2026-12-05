@@ -225,3 +225,12 @@
 {"id":"v223-w3-plan-by-size","status":"caught","by":"board","ms":3181316,"tried":8}
 {"id":"v223-w3-plan-splits-only","status":"caught","by":"board","ms":3141769,"tried":1}
 {"id":"v223-w3-off-this-year-only","status":"caught","by":"board","ms":3119241,"tried":14}
+{"id":"v223-w3-cancel-writes","status":"caught","by":"board","ms":3056926,"tried":2}
+{"id":"v223-w3-apply-keeps-mv","status":"caught","by":"board","ms":2965044,"tried":1}
+{"id":"v223-w3-mandoff-not-saved","status":"caught","by":"board","ms":2887372,"tried":1}
+{"id":"v223-w3-view-saved-tiers","status":"caught","by":"board","ms":2911191,"tried":4}
+{"id":"v223-w3-left-drawn-not-directed","status":"caught","by":"board","ms":3043326,"tried":2}
+{"id":"v223-w3-save-skips-over","status":"caught","by":"board","ms":3251589,"tried":1}
+{"id":"v223-w3-year-no-ask","status":"caught","by":"board","ms":3364688,"tried":7}
+{"id":"v223-w3-full-ignores-other","status":"caught","by":"board","ms":3241979,"tried":13}
+{"id":"v223-w3-view-copy-editable","status":"caught","by":"board","ms":3105148,"tried":2}
