@@ -2241,9 +2241,14 @@ function ui_ufrBlock(P, D, o) {
   const fks = Object.keys(P.ufr).sort(), out = [];
   out.push('<h3 class="sub" id="' + (o.edit ? 'ui-setufr' : 'ui-pubufr') + '">Unfunded list</h3><p class="note">The UFR tracker workbook, one per fiscal year: its O&amp;M, Full Fund, Initial Spares and OPN tabs are read, by their column titles. '
     + 'Required on a spend plan is Approved plus the unfunded amount for that CCaR record.' + (o.edit ? ' The list is shown under Tools, Unfunded, and printed on the published PDFs.' : '') + '</p>');
+  // a year whose tracker is not in the plan holds only lines added by hand (its tracker was removed): it is said so, with no
+  // Remove, since there is no tracker list to remove. It was drawn as “unnamed file”, loaded on no day, with a Remove that did
+  // nothing (found with review B10).
+  const raw = (ui_state() || {}).ufr || {};
   out.push(fks.length ? '<ul class="speclist" id="' + o.id + '">' + fks.map(k => {
-    const f = P.ufr[k], tot = f.lines.reduce((n, l) => n + l.total, 0);
-    return '<li>FY' + ui_e(k) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + SP.fmtInt(f.lines.length) + ' line' + (f.lines.length === 1 ? '' : 's') + ' · '
+    const f = P.ufr[k], tot = f.lines.reduce((n, l) => n + l.total, 0), lns = SP.fmtInt(f.lines.length) + ' line' + (f.lines.length === 1 ? '' : 's');
+    if (!Object.prototype.hasOwnProperty.call(raw, k)) return '<li>FY' + ui_e(k) + ': no tracker loaded · ' + lns + ' added by hand · ' + ui_e(SP.fmtUsd(tot)) + '</li>';
+    return '<li>FY' + ui_e(k) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + lns + ' · '
       + ui_e(SP.fmtUsd(tot)) + (o.edit ? ' <button type="button" data-act="ufrdel" data-fy="' + ui_e(k) + '" data-fkey="ufrdel:' + ui_e(k) + '">Remove</button>' : '') + '</li>';
   }).join('') + '</ul>' : '<p class="none" id="' + o.id + '">No unfunded list is loaded: Required equals Approved on every line.</p>');
   if (o.edit) out.push('<p class="acts"><button type="button" data-act="ufrpick" data-fkey="ufrpick">Import unfunded list…</button>'
@@ -4697,8 +4702,18 @@ function ui_onClick(ev) {
     case 'embpick': { const f = document.getElementById('uiEmbFile'); if (f) f.click(); break; }
     case 'embdel': if (ui_need('setPublish', 'Emblem')) { SP.setPublish({ emblem: null }); ui_say('The built-in emblem is printed again.', 'ok'); ui_render(); } break;
     case 'ufrdel': {
-      const fy = t.getAttribute('data-fy');
-      if (ui_need('removeUfr', 'Remove') && SP.removeUfr(fy)) { ui_say('The FY' + fy + ' unfunded list was removed. Required on FY' + fy + ' lines is Approved again.', 'ok'); ui_render(); }
+      // asked first, naming the year and what goes (review B10): one press took a year's list away, and only importing the
+      // tracker again brings it back. What goes is the tracker's lines as imported (the list in the plan, not Settings' count,
+      // which adds the lines typed in); what is kept is said too. Cancel changes nothing.
+      const fy = t.getAttribute('data-fy'), st = ui_state() || {}, f = st.ufr && st.ufr[fy];
+      if (!f || !Array.isArray(f.lines) || !ui_need('removeUfr', 'Remove')) break;
+      const n = f.lines.length, tot = f.lines.reduce((s, l) => s + (Number(l.total) || 0), 0);
+      let yes = false;
+      try {
+        yes = !!window.confirm('Remove the FY' + fy + ' unfunded list, “' + (f.name || 'unnamed file') + '”: its ' + SP.fmtInt(n) + ' line' + (n === 1 ? '' : 's') + ', ' + SP.fmtUsd(tot)
+          + ', as the tracker has ' + (n === 1 ? 'it' : 'them') + '? Only importing the tracker again brings ' + (n === 1 ? 'it' : 'them') + ' back. Lines added by hand, ranks and changes made to its lines are kept.');
+      } catch (e) { yes = false; }
+      if (yes && SP.removeUfr(fy)) { ui_say('The FY' + fy + ' unfunded list was removed. Required on FY' + fy + ' lines is Approved again.', 'ok'); ui_render(); }
       break;
     }
     case 'naclear': ui.naF = { ap: '', fy: '', pmo: '', pmoLabel: '' }; ui_render(); break;

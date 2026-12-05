@@ -2244,6 +2244,12 @@ Brad, 19 Nov 2026: *"Let's move it to the Setup section."* This replaces §33.3'
 
 - **Settings** (under Set up) has the section **Unfunded list**: the lists loaded (year, file, day loaded, lines, total),
   **Remove** beside each, **Import unfunded list…**, and **To check on the unfunded list**. It sits after Special CCaRs.
+- **Remove asks first** (review B10): *Remove the FY2027 unfunded list, “UFR Tracker FY27.xlsx”: its 3 lines,
+  $1,700,000.00, as the tracker has them? Only importing the tracker again brings them back. Lines added by hand, ranks and
+  changes made to its lines are kept.* The lines and total are the tracker's as imported (`SP.state.ufr`), not the row's
+  count, which adds the lines typed in. Cancel changes nothing. A year left with only lines added by hand (its tracker
+  removed) reads *FY2027: no tracker loaded · 1 line added by hand · $100,000.00*, with no Remove: it was listed as
+  “unnamed file”, loaded on no day, with a Remove that did nothing. `test/ufr-remove.test.mjs`.
 - **Publish PDFs** shows which lists are loaded, a button that opens Settings, and how many things there are to check.
   It no longer imports or removes a list.
 - **Unfunded**, with no list loaded, points to Settings.

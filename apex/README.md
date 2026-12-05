@@ -303,7 +303,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   - **Import unfunded list…**, in **Settings** under Set up, takes the UFR tracker workbook, one per fiscal year (its O&M, Full Fund, Initial Spares and
     OPN tabs, read by their column titles; amounts in $K). Required is Approved plus the unfunded amount for that CCaR
     record. A record that is only on the unfunded list still appears, with Approved $0. Anything to check is listed
-    there too. Spend plan PDFs shows which list is loaded.
+    there too. Spend plan PDFs shows which list is loaded. **Remove** beside a year's list asks first, naming the file, its
+    lines and their total; only importing the tracker again brings them back. Lines you added by hand, ranks and your
+    changes to its lines are kept.
   - **Descriptions**: a record's Description column is a bulleted list of its plan event titles, in date order; a
     prime contract's is its Requirement Title. To print your own
     wording instead, type one for the CCaR record in the list, or import a sheet with a CCaR number column and a
