@@ -808,6 +808,15 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
   - Take `'<!DOCTYPE html>\n' + document.documentElement.outerHTML` at boot, **before** the UI draws.
   - The state tag must be restored to its loaded text.
   - The `#app` contents must be put back to the shell's boot note, so a saved file opens like a fresh one.
+- **The version** (review, 5 Dec 2026: "neither your file nor a copy says which build made it"). `SP.VERSION` in `80-store.js`
+  is the one stamp: the day the version was built, `YYYY-MM-DD`, with `.2`, `.3` for a second or third the same day, raised on
+  every change Brad gets (the README says how). Help says *This is APEX version …* on the line under its title, above the
+  guide (so a copy's guide still opens with its note and its list of sections, review I08), in the keeper's page and in a
+  view-only copy. The capture carries it in its head, after the program's own marker, as `<meta name="apex-version"
+  content="…">` (a file captured with an older one has it written again), so every file the page writes (Save, Save a copy,
+  a download, a view-only copy) says the version that wrote it, once, and a text search of a file for `apex-version` finds it.
+  The program's text never holds that name whole. It is not the state's format (`v`): every version reads the files of every
+  older one. `test/view-only-carry.test.mjs`.
 - **Save.**
   - Where the browser has `showOpenFilePicker`, the first Save in a page asks the person to pick **this** file (the dialog says
     so, naming the page's file name).
@@ -2117,17 +2126,26 @@ plan as it is on screen, marked `viewOnly: true`. The keeper's page and its own 
 
 A page that opens such a plan:
 
-- **carries the pull each appropriation is compared with** (§77), for Charts' *What moved*, but not the import history or
-  the last import report;
+- **carries only what its screens show** (Brad, 5 Dec 2026; below);
 - **has no Data checks and no Set up** in its menu (Not Allocated, Import report, What changed and Settings are not
   reachable; a view asked for anyhow is the Summary);
 - **has no Manage data**: no Import CCaR pull, Import from last version, Save, Save a copy or Publish view-only copy, and
   no "Unsaved changes";
-- **says Data through and First FY as words** beside a "View only" mark; their boxes are not on screen;
+- **says Data through as words** beside a "View only" mark, and the day it was published (§48; First FY was said too until
+  §48); their boxes are not on screen;
 - **keeps what only changes the reader's own view**: the Filter's service and lane switches, and every picker (PMO,
   appropriation, fiscal year) on My PMO, the Award calendar, Charts, Requirements and the rest;
 - **keeps what only reads**: Export Excel, the slide pictures, and Publish PDFs' downloads. On Publish PDFs the boxes that
-  change the plan (descriptions, FM Leads, program title, emblem, the unfunded-list import and Remove) are not drawn.
+  change the plan (descriptions, FM Leads, program title, emblem, the unfunded-list import and Remove) are not drawn. Its
+  workbook has **no Import Report and no Settings sheet** (the copy has neither view; they carried the typed Authorized amounts,
+  goals and overrides, and the rows by file and row), and its Raw Data and BAE Report sheets have only the columns the copy
+  holds;
+- **sends its reader to nothing it lacks.** Where the keeper's words name the Import report, Settings, What changed or an
+  import, the copy's say whoever keeps the plan has the detail, or leave the pointer out: the Summary's and the PMO tabs'
+  notes (`eng_seeList`), the Award calendar's and My PMO's Special CCaRs, What moved's *And N more*, its *Only one pull so
+  far*, and the BAE Report sheet's total row. Help's first note names every view the guide mentions that a copy has not got.
+  The keeper's words are unchanged. `SP.holdPull` in a copy refuses, saying the copy carries the earlier pull What moved
+  compares with and holds none itself.
 
 **The lock is in the store as well as on the screen.** `SP.applyImport`, `takePlan`, `takeSettings`, `setSettings`,
 `setUfr`, `removeUfr`, `setPublish`, `saveFile` and `saveCopy` each refuse on a view-only plan, so a control left on a
@@ -2135,13 +2153,43 @@ view by mistake still cannot move a figure or write a file. It is a lock on the 
 the file's text by hand can undo it, so a view-only copy is for convenience and safety from accidents, not a control on
 who may see or alter the data.
 
-**What the copy leaves out:** the pulls and the BAE report this plan replaced, the import history and the last import
-report. A reader has no view of them, and they are most of a file's size.
+**What the copy carries: only what its screens show** (Brad, 5 Dec 2026, on the readiness review: *"no deleted Unfunded
+lines, no tracker originals, no people's names, no Settings or Import Report sheets in the copy's Excel. The copy's Raw Data
+sheets stay, but only with columns some screen or export of the copy uses"*). A copy is a file anyone can open in a blank
+APEX with Import from last version, so what it leaves out is left out of the file, not only off its screens
+(`SP.viewOnlyHtml`):
+
+- **Every row of every pull, with the columns the copy's screens read** (`SP.COPY_COLS`, in `30-import.js`, each with what
+  reads it: FY, CCaR No, Title, Budget, Plan Event, Date, Amount, Alloc, Event Description, PMT PID#, PMO and Sub-PMO, and of
+  the extra columns SRRB). Every other column is blank: the people's names (Contracting POC, Material Lead, PM/TPOC) and the
+  17 more no screen reads, Month among them (a row's money is placed by its Date). A row keeps its 32 places, its reasons and
+  the text it could not read of a kept column, and loses the file, sheet and row it was read from (only the Import report
+  names those).
+- **The pull each appropriation is compared with** (§77), for Charts' *What moved*, its one reader in a copy: every row, with
+  the columns What moved reads (`SP.COPY_PREV_COLS`: FY, CCaR No, Title, Plan Event, Date, Amount, Alloc and PMO) and no extra
+  column.
+- **The BAE report** with the four columns read and Budget Flex 02 (`SP.copyBaeCols`), and its total row; not the report it
+  replaced.
+- **The unfunded lists as the keeper's screens show them** (`st_voUfr`): the keeper's added lines and edits in, as plain
+  values, deleted lines gone, no `ufrEdits` (no tracker originals, nothing to restore, no log). A line keeps its place, rank,
+  New and Edited marks (which fields, never their old values) and gets a rank key that names nothing; the keeper's ranking is
+  written again in those keys, without the lines and titles the copy does not hold. Exec ready? and SFCB action on Mandatory
+  lines (§49) and the answers on combining (§67) are kept for the lines the copy has.
+- **Not**: the import history, the last import report, the SFWG's ticks and notes (§70).
+
+Every view of the copy (each picker at each choice, each opener pressed, the switches off), its Help, every export, every
+spend plan PDF and every picture is exactly what a page holding the keeper's whole plan makes, to the byte (a workbook's clock
+aside): `test/view-only-carry.test.mjs` holds it on a plan with a word of its own in every column, so a screen or export that
+starts to read a column the copy leaves out fails there, and the column belongs in `SP.COPY_COLS` first. Measured with every column
+filled, two pulls (review C12): 4,000 rows 4.0 → 2.7 MB, 20,000 rows 16.7 → 10.1 MB, 50,000 rows 40.5 → 24.1 MB; the 50,000-row
+copy opens in about 1.6 s (was 2.1 s).
 
 **A copy is not a dead end.** A full APEX takes the plan out of a view-only copy (Import from last version, or Import) and
-stays a full APEX: the mark is not carried.
+stays a full APEX: the mark is not carried. What it says it took is what a copy carries, and it says the file was a view-only
+copy and what one lacks (`ST_COPY_LACKS`). A line's Edited mark is not taken (there is no tracker line behind it to go back
+to); its New mark and rank key are.
 
-`test/view-only.test.mjs`.
+`test/view-only.test.mjs`, `test/view-only-carry.test.mjs`.
 
 ## 36. "Unobligated Requirements" (Brad, 19 Nov 2026)
 
@@ -2879,8 +2927,9 @@ programme offices bring new requirements to the SFWG, and there is no submit but
   never called "no longer on the tracker" by the ranking check.
 - **The log:** every add, edit, back-to-tracker, delete, restore and drop, with when and what changed. It travels in Save and
   Import from last version, not in a view-only copy.
-- **Everywhere:** the edits are the list the screens, the PDFs, the strip and a view-only copy read. A saved plan whose edits are
-  not in the shape this page reads is refused, saying why. `ufr-edit.test.mjs` holds all of it.
+- **Everywhere:** the edits are the list the screens, the PDFs, the strip and a view-only copy read. A view-only copy holds the
+  lists as edited, not the edits (§35, 5 Dec 2026). A saved plan whose edits are not in the shape this page reads is refused,
+  saying why. `ufr-edit.test.mjs` holds all of it.
 
 ## 70. SFWG mode: the funded requirements and Rack & Stack, for the meeting (Brad, 3 Dec 2026)
 
@@ -3061,9 +3110,12 @@ multiple times a day as we work through data integrity. I want it to pick up a s
   when every appropriation it compares is held, and names the held ones otherwise; What changed's section reads *held pull of …*.
 - **View-only copy** (Brad, 4 Dec 2026: "I want the what moved chart graph area to still be on the published version, I just
   don't want the ability to hold a previous version available on the published copy"): the pull each appropriation is
-  compared with travels (`pulls.previous`, and `hold` with it), so its Charts show *What moved* exactly as the keeper's do;
-  there is no bar, no Hold or Release, and `holdPull` / `releasePull` refuse. It adds one earlier pull per appropriation to
-  the copy's size.
+  compared with travels (`pulls.previous`, and `hold` with it), with the columns What moved reads (§35, `SP.COPY_PREV_COLS`),
+  so its Charts show *What moved* exactly as the keeper's do; there is no bar, no Hold or Release, and `holdPull` /
+  `releasePull` refuse (the refusal says the copy carries the pull What moved compares with). It adds one earlier pull per
+  appropriation, cut to those columns, to the copy's size.
+- **The message** names the held pull's time as the bar beside it does, in this computer's time (`st_when`), never the stored
+  UTC time (review A7).
 - **Tests**: `test/hold.test.mjs` (four pulls in one day; a hold through two imports, the message, both views, save and reopen,
   the view-only copy, a refused shape, Hold the pull loaded now, Release).
 

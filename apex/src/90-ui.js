@@ -894,7 +894,8 @@ function ui_vMyPmo(M) {
     + '<th scope="col" class="n">Planned ($M)</th><th scope="col" class="n">Awarded ($M)</th><th scope="col" class="n">Still to award ($M)</th><th scope="col">Projected award</th></tr></thead><tbody>'
     + rows + '</tbody></table></div>'
     + '<p class="cardnote findnote">The months of the first list are those after the Data through month: Coming up picks how many. Past its projected date: a plan event not awarded whose month has closed. '
-    + 'A Special CCaR (Settings) is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
+    // §35 a view-only copy has no Settings: the CCaRs are said to be special without sending its reader there
+    + 'A Special CCaR' + (ui_vo() ? '' : ' (Settings)') + ' is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
 }
 function ui_vCal(M) {
   const all = ui_reqs(M), P = ui_reqPicks(all), F = ui.cal;
@@ -931,7 +932,8 @@ function ui_vCal(M) {
   const shown = rest.slice(0, UI_CAL_MAX);
   let body = '', lastPmo = null, zeb = 0;     // zeb: every other line under a heading is shaded, so a line is followed across the months
   if (rolled.length) {
-    body += '<tr class="calg calsp"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">Special CCaRs, one line each <span class="calspn">(the list is in Settings)</span></span></th></tr>';
+    body += '<tr class="calg calsp"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">Special CCaRs, one line each <span class="calspn">('
+      + (ui_vo() ? 'chosen by whoever keeps this plan' : 'the list is in Settings') + ')</span></span></th></tr>';   // §35 a copy has no Settings
     for (const x of rolled) {
       body += '<tr data-sp="' + ui_e(x.key) + '"' + (zeb++ % 2 ? ' class="alt"' : '') + '><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(x.ccar) + '" data-fkey="calsp:' + ui_e(x.key) + '">'
         + ui_e(x.ccar) + '</button><span class="fsub">' + ui_e(x.title) + ' · ' + ui_e(x.where.join(', ')) + (x.pmos.length > 1 ? ' · ' + x.pmos.length + ' PMOs' : ' · ' + ui_e(x.pmos[0])) + '</span></th>'
@@ -1070,7 +1072,9 @@ function ui_chMoved(M, F, list, all) {
   const m = c => ui_e(SP.fmtMText(c)), D = ui_chDiff(), keys = new Set(list.map(r => r.key));
   const heldAps = SP.APS.filter(a => ui_fn('holdOf') && SP.holdOf(a.id) && D[a.id]), allHeld = heldAps.length && Object.keys(D).every(k => heldAps.some(a => a.id === k));
   const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the ' + (allHeld ? 'held' : 'last') + ' pull ($M)</h3>';
-  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. After the next import of an appropriation, this shows what moved in it.</p>' + ui_holdBar(true) + '</section>';
+  // §35 a view-only copy imports nothing: a copy published after the next import shows it
+  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. ' + (ui_vo() ? 'A copy published after the next import of an appropriation shows what moved in it.'
+    : 'After the next import of an appropriation, this shows what moved in it.') + '</p>' + ui_holdBar(true) + '</section>';
   const keep = l => (F.ap === null || l.ap === F.ap) && (F.fy === null || String(l.fy) === F.fy) && (F.pmo === null || l.parts[2] === F.pmo)
     && (F.ipt === null || keys.has(ui_lineReq(l)));
   const X = SP.movedOf(D, keep, UI_MOVED_MAX);
@@ -1108,7 +1112,8 @@ function ui_chMoved(M, F, list, all) {
   }).join('');
   const tbl = X.top.length ? '<div class="tw"><table class="cht chmvt" id="uiChMoved"><caption>Biggest moves later ($M)</caption><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col" class="lab">Plan event</th>'
     + '<th scope="col" class="lab">Was</th><th scope="col" class="lab">Now</th><th scope="col" class="n">$M</th></tr></thead><tbody>' + rows + '</tbody>'
-    + (X.restN ? '<tfoot><tr><th scope="row" class="lab" colspan="4">And ' + SP.fmtInt(X.restN) + ' more: What changed lists every one</th><td class="n" data-c="' + X.restC + '">' + m(X.restC) + '</td></tr></tfoot>' : '') + '</table></div>'
+    // §35 a view-only copy has no What changed: the rest is counted, not sent there
+    + (X.restN ? '<tfoot><tr><th scope="row" class="lab" colspan="4">And ' + SP.fmtInt(X.restN) + ' more' + (ui_vo() ? '' : ': What changed lists every one') + '</th><td class="n" data-c="' + X.restC + '">' + m(X.restC) + '</td></tr></tfoot>' : '') + '</table></div>'
     : '<p class="cardnote">Nothing moved later.</p>';
   return h + '<div class="chside"><div class="chpic" style="max-width:' + W + 'px">' + svg + '<p class="chkey"><span class="chk"><i class="mv-e"></i>Moved earlier</span><span class="chk"><i class="mv-l"></i>Moved later</span></p></div>'
     + '<div class="chfigs">' + tbl + '</div></div></section>';
@@ -3288,9 +3293,16 @@ function ui_helpReader(html) {
 }
 function ui_vHelpAll() {
   const li = a => '<ul>' + a.filter(x => x !== '').map(x => '<li>' + x + '</li>').join('') + '</ul>';
-  return '<h2 class="title">Help</h2><div class="help">'
+  // the version of APEX this page is (SP.VERSION, review: "neither your file nor a copy says which build made it"): the
+  // line under Help's title, in the keeper's page and in a view-only copy, so a question about the tool can name it. It
+  // sits above the guide (.help), which in a copy opens with the copy's note and then its list of sections (review I08)
+  return '<h2 class="title">Help</h2>'
+    + (typeof SP.VERSION === 'string' && SP.VERSION ? '<p class="note" id="uiHelpVer">This is APEX version <strong>' + ui_e(SP.VERSION) + '</strong>.</p>' : '')
+    + '<div class="help">'
+    // §35 every view the guide names that a copy lacks is named here, so a reader meeting one in the guide knows it is the keeper's
     + (ui_vo() ? '<p class="note" id="uiVoHelp"><strong>This is a view-only copy.</strong> It shows the figures as they were when it was published. Nothing in it can be changed, imported or saved, '
-      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
+      + 'and it has no Settings, no Manage data and no Data checks (the Unobligated lists, the Import report and What changed); the parts of this Help about those, and about importing and saving, '
+      + 'are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
       + 'and you can still export the workbook, the pictures and the spend plan PDFs.</p>' : '')
     + '<h3 class="sub">What this is</h3><p>APEX (Appropriation Planning &amp; Execution) replaces the Spend Plan Workbook (v12). In November 2026 it was first called the SFCB Spend Plan, then SCOPE. Import the CCaR pull; every product the workbook made is drawn here, '
     + 'and <strong>Export Excel</strong> writes them as a workbook of values. The file is its own database: <strong>Save</strong> writes the data and the settings into this file.</p>'

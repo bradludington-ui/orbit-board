@@ -655,47 +655,56 @@ function ex_counted(d, M, svcOn, laneOn, ap, marks) {
   if (!laneOn.has(d.lane)) return 'No: lane switched off (' + (SP.LANE_WORDS[d.lane] || d.lane) + ')';
   return 'Yes';
 }
-// every row of one appropriation's pull, in pull order: the 32, the extra columns, then what the tool made of it
+// §35 the page is a view-only copy (SP.isViewOnly is the store's; a test that loads the workbook without the store writes
+// the keeper's workbook)
+function ex_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
+// every row of one appropriation's pull, in pull order: the 32, the extra columns, then what the tool made of it. §35 in a
+// view-only copy, only the columns a copy holds (SP.COPY_COLS, and SRRB of the extra columns): the sheet prints what the copy
+// holds, so no column the copy leaves out (the people's names among them) is in its workbook, and a copy written from a page
+// holding every column would print this same sheet
 function ex_rawSheet(M, a, p, settings) {
-  const extras = Array.isArray(p.headers) ? p.headers.slice(SP.RAW_HEADERS.length) : [];
+  const vo = ex_vo() && Array.isArray(SP.COPY_IDX) && typeof SP.copyKeepsExtra === 'function';
+  const ks = vo ? SP.COPY_IDX.slice().sort((x, y) => x - y) : SP.RAW_HEADERS.map((h, k) => k);
+  const all = Array.isArray(p.headers) ? p.headers.slice(SP.RAW_HEADERS.length) : [];
   if (!Array.isArray(p.headers)) {
     const seen = new Set();
-    for (const row of p.rows) if (row && row.x) for (const k of Object.keys(row.x)) if (!seen.has(k)) { seen.add(k); extras.push(k); }
+    for (const row of p.rows) if (row && row.x) for (const k of Object.keys(row.x)) if (!seen.has(k)) { seen.add(k); all.push(k); }
   }
-  const heads = SP.RAW_HEADERS.concat(extras, ['Service', 'Lane', 'Status', 'Counted']);
-  const widths = EX_RAW_W.concat(extras.map(() => 16), [18, 13.99, 24, 40]);
+  const extras = vo ? all.filter(h => SP.copyKeepsExtra(h)) : all;
+  const heads = ks.map(k => SP.RAW_HEADERS[k]).concat(extras, ['Service', 'Lane', 'Status', 'Counted']);
+  const widths = ks.map(k => EX_RAW_W[k]).concat(extras.map(() => 16), [18, 13.99, 24, 40]);
   // A data sheet prints at full size across pages, as v12's raw tabs had no fit: 36 columns are about 44 in wide, and
   // fitted to one page wide they printed at 23%, 10 pt text at 2.3 pt (review XP-11). The reports fit one page wide.
   const K = ex_sheet(a.rawSheet, widths, { freeze: 'A2', page: EX_PAGE_DATA });
   delete K.sh.grid;   // a data sheet keeps its gridlines, as v12's raw tabs did
   ex_push(K, heads.map(t => ({ v: t, s: EXS.rHead })), { ht: 21.75 });
   const svcOn = new Set(M.shown.services), laneOn = new Set(M.shown.lanes), marks = ex_obMarks(M);
-  const nx = extras.length;
+  const nk = ks.length, nx = extras.length;
   for (const row of p.rows) {
     if (!row || !Array.isArray(row.c)) continue;
     const c = row.c, raw = row.raw || {}, cells = new Array(heads.length);
-    for (let k = 0; k < 32; k++) {
+    ks.forEach((k, at) => {
       const v = c[k];
-      if (k === 0) cells[k] = typeof v === 'number' ? { v, s: EXS.rNum } : ex_own(raw, 'FY') ? { v: String(raw.FY), s: EXS.rBad } : { s: EXS.rText };
+      if (k === 0) cells[at] = typeof v === 'number' ? { v, s: EXS.rNum } : ex_own(raw, 'FY') ? { v: String(raw.FY), s: EXS.rBad } : { s: EXS.rText };
       else if (k === 1 || k === 8) {
         const h = SP.RAW_HEADERS[k];
-        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cells[k] = { v: { date: v }, s: k === 1 ? EXS.rMonth : EXS.rDate };
-        else if (ex_own(raw, h)) cells[k] = { v: String(raw[h]), s: EXS.rBad };
-        else cells[k] = { s: EXS.rText };
+        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cells[at] = { v: { date: v }, s: k === 1 ? EXS.rMonth : EXS.rDate };
+        else if (ex_own(raw, h)) cells[at] = { v: String(raw[h]), s: EXS.rBad };
+        else cells[at] = { s: EXS.rText };
       } else if (k === 9) {
         // whole dollars as a number with cents, as v12's raw tabs held them; an unreadable amount keeps the text it had
-        cells[k] = typeof v === 'number' ? { v: v / 100, s: EXS.rAmt } : ex_own(raw, 'Amount') ? { v: String(raw.Amount), s: EXS.rBad } : { s: EXS.rText };
-      } else cells[k] = v === null || v === undefined || v === '' ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
-    }
+        cells[at] = typeof v === 'number' ? { v: v / 100, s: EXS.rAmt } : ex_own(raw, 'Amount') ? { v: String(raw.Amount), s: EXS.rBad } : { s: EXS.rText };
+      } else cells[at] = v === null || v === undefined || v === '' ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
+    });
     for (let j = 0; j < nx; j++) {
       const v = row.x && ex_own(row.x, extras[j]) ? row.x[extras[j]] : '';
-      cells[32 + j] = v === '' || v === null || v === undefined ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
+      cells[nk + j] = v === '' || v === null || v === undefined ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
     }
     const d = SP.deriveRow(row, settings);
-    cells[32 + nx] = { v: d.svc, s: EXS.rText };
-    cells[33 + nx] = { v: SP.LANE_WORDS[d.lane] || d.lane, s: EXS.rText };
-    cells[34 + nx] = { v: d.statusLabel || d.status, s: EXS.rText };
-    cells[35 + nx] = { v: ex_counted(d, M, svcOn, laneOn, a.id, marks), s: EXS.rText };
+    cells[nk + nx] = { v: d.svc, s: EXS.rText };
+    cells[nk + 1 + nx] = { v: SP.LANE_WORDS[d.lane] || d.lane, s: EXS.rText };
+    cells[nk + 2 + nx] = { v: d.statusLabel || d.status, s: EXS.rText };
+    cells[nk + 3 + nx] = { v: ex_counted(d, M, svcOn, laneOn, a.id, marks), s: EXS.rText };
     ex_push(K, cells);
   }
   return K.sh;
@@ -709,6 +718,8 @@ function ex_rawSheet(M, a, p, settings) {
 const EX_BAE_TAIL = ['Appropriation', 'Service', 'Lane', 'PMO', 'Counted'];
 // the report's own total row is a row of the report too: written where the file has it, never counted (§14.1)
 const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the Import Report checks it against the rows)';
+// §35 a view-only copy's workbook has no Import Report sheet: what checks the total row is said without naming it
+const EX_BAE_TOTAL_WHY_COPY = 'No: the report’s own total row, never counted (APEX checks it against the rows when the report is imported)';
 function ex_baeSheet(M, bae) {
   if (!bae || !Array.isArray(bae.rows)) {
     throw new Error('its figures were worked out from a BAE report, but the report itself was not given to the workbook, so its sheet cannot be written.');
@@ -726,13 +737,16 @@ function ex_baeSheet(M, bae) {
   // name none of the headers has is added after them below, so the four are always written
   const cols = (typeof SP.baeCols === 'function' ? SP.baeCols(bae) : Array.isArray(bae.cols) ? bae.cols : []).map(h => String(h ?? ''));
   // every column the file has, in its order (bae.headers); the four read are always among them, and a column a row
-  // holds that the list lacks (a report saved by another version) is added after, so no value goes unwritten
-  const heads = Array.isArray(bae.headers) ? bae.headers.map(h => String(h ?? '')) : [];
+  // holds that the list lacks (a report saved by another version) is added after, so no value goes unwritten. §35 in a
+  // view-only copy, only the columns a copy holds of the report (SP.copyBaeCols: the four read and Budget Flex 02), so the
+  // sheet prints what the copy holds, as its Raw Data sheets do
+  const vo = ex_vo() && typeof SP.copyBaeCols === 'function', keep = vo ? new Set(SP.copyBaeCols(bae).map(h => String(h ?? ''))) : null;
+  const heads = Array.isArray(bae.headers) ? bae.headers.map(h => String(h ?? '')).filter(h => !keep || keep.has(h)) : [];
   const seen = new Set(heads);
   const add = h => { if (!seen.has(h)) { seen.add(h); heads.push(h); } };
   for (const h of cols) add(h);
   const tr = bae.total && typeof bae.total === 'object' ? bae.total : null;
-  for (const r of rows.concat(tr ? [tr] : [])) if (r && r.x && typeof r.x === 'object') for (const h of Object.keys(r.x)) add(h);
+  for (const r of rows.concat(tr ? [tr] : [])) if (r && r.x && typeof r.x === 'object') for (const h of Object.keys(r.x)) if (!keep || keep.has(h)) add(h);
   const nh = heads.length;
   const widths = heads.map(h => { const k = cols.indexOf(h); return k === 0 ? 48 : k === 1 ? 9.95 : k >= 2 ? 18.02 : 14.93; })
     .concat([16.01, 18.02, 13.99, 32, 30]);
@@ -755,7 +769,7 @@ function ex_baeSheet(M, bae) {
   const tot = () => {
     const c = ['', null, Number.isSafeInteger(tr.approved) ? tr.approved : null, Number.isSafeInteger(tr.authorized) ? tr.authorized : null];
     const cells = fileCells(c, tr.raw, tr.x);
-    cells.push(txt(''), txt(''), txt(''), txt(''), txt(EX_BAE_TOTAL_WHY));
+    cells.push(txt(''), txt(''), txt(''), txt(''), txt(vo ? EX_BAE_TOTAL_WHY_COPY : EX_BAE_TOTAL_WHY));
     ex_push(K, cells);
   };
   let totDone = !tr;
@@ -1078,6 +1092,8 @@ function ex_settingsSheet(M, pulls, settings) {
 // ---------------------------------------------------------------------------------------------------------------
 // every sheet of §8, in §8's order: Summary, Slide Snapshots, each appropriation, each PMO, Not Allocated, the raw data
 // of each appropriation with a pull, with a BAE report loaded the BAE Report (§14.6), the Import Report and the Settings.
+// §35 a view-only copy's workbook has no Import Report and no Settings sheet (Brad, 5 Dec 2026): the copy has neither view,
+// and the two sheets carried the typed Authorized amounts, goals and overrides and the rows by file and row.
 // meta.bae is the report the model was built with (SP.state.bae.current): the model holds what each of its rows means,
 // the report holds the rows themselves, and the BAE Report sheet prints the two side by side.
 SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
@@ -1095,8 +1111,10 @@ SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
     if (p && Array.isArray(p.rows)) sheets.push(ex_rawSheet(M, a, p, settings));
   }
   if (ex_hasBae(M)) sheets.push(ex_baeSheet(M, meta && meta.bae));
-  sheets.push(ex_reportSheet(M, pulls, meta || {}));
-  sheets.push(ex_settingsSheet(M, pulls, settings));
+  if (!ex_vo()) {
+    sheets.push(ex_reportSheet(M, pulls, meta || {}));
+    sheets.push(ex_settingsSheet(M, pulls, settings));
+  }
   return { creator: 'APEX', sheets };
 };
 SP.excelBytes = async function excelBytes(model, pulls, settings, meta) {

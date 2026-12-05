@@ -1605,6 +1605,25 @@ function imp_withSrrb(row, d) {
   Object.defineProperty(d, 'srrb', { value: SP.srrbOfRow(row), enumerable: false });
   return d;
 }
+const IMP_COPY = [
+  ['FY', true],
+  ['CCaR No', true],
+  ['Title', true],
+  ['Budget', false],
+  ['Plan Event', true],
+  ['Date', true],
+  ['Amount', true],
+  ['Alloc', true],
+  ['Event Description', false],
+  ['PMT PID#', false],
+  ['PMO', true],
+  ['Sub-PMO', false],
+];
+SP.COPY_COLS = ut_freeze(IMP_COPY.map(x => x[0]));
+SP.COPY_PREV_COLS = ut_freeze(IMP_COPY.filter(x => x[1]).map(x => x[0]));
+SP.COPY_IDX = ut_freeze(SP.COPY_COLS.map(h => IMP_COL.get(SP.normKey(h))));
+SP.COPY_PREV_IDX = ut_freeze(SP.COPY_PREV_COLS.map(h => IMP_COL.get(SP.normKey(h))));
+SP.copyKeepsExtra = function copyKeepsExtra(heading) { return SP.normKey(heading) === 'srrb'; };
 
 SP.budgetTable = function budgetTable(pulls, settings) {
   const by = new Map();
@@ -1866,6 +1885,10 @@ SP.baeCols = function baeCols(bae) {
     for (const k of d.keys) { const j = keyed.indexOf(k); if (j >= 0) return heads[j]; }
     return dflt[n];
   });
+};
+SP.copyBaeCols = function copyBaeCols(bae) {
+  const flex = SP.baeFlex02Col(bae);
+  return SP.baeCols(bae).concat(typeof flex === 'string' ? [flex] : []);
 };
 
 function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
@@ -3559,6 +3582,8 @@ function eng_baeBadFields(x) {
   return f;
 }
 
+function eng_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
+function eng_seeList() { return eng_vo() ? ' Whoever keeps this plan has the detail.' : ' See the Import report.'; }
 function eng_notes(M) {
   const notes = [];
   const filtered = !M.shown.all;
@@ -3582,7 +3607,7 @@ function eng_notes(M) {
       + (one ? '' : ' (' + stl.map(s => s.label + ' ' + s.day).join('; ') + ')') + ': ' + (one ? 'its actual obligations stop at that import' : 'their actual obligations stop at those imports') + ', while '
       + (one ? 'its' : 'their') + ' goals and statuses are read at ' + M.asOfLabel + '. '
       + (one ? 'Its Obligation % lines say “actual through the ' + s0.day + ' import”' : 'Their Obligation % lines name the import their actuals stop at')
-      + '. Import a newer pull to bring ' + (one ? 'it' : 'them') + ' up to date.');
+      + (eng_vo() ? '. Ask whoever keeps this plan for a copy with a newer pull.' : '. Import a newer pull to bring ' + (one ? 'it' : 'them') + ' up to date.'));
   }
   if (X) eng_baeNotes(M, X, notes, every);
   const up = M.blocks.filter(b => b.unprog !== 0 && !b.covered), upC = M.blocks.filter(b => b.unprog !== 0 && b.covered);
@@ -3607,12 +3632,12 @@ function eng_notes(M) {
     const nb = ob.budgets.length;
     notes.push(ENG_OBBBA + ' funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + eng_rowsWord(ob.rows) + ' of it on '
       + SP.fmtInt(nb) + (nb === 1 ? ' budget' : ' budgets') + ' (' + ob.blocks.map(eng_fyName).join(', ') + '), ' + eng_dollarsT(ob.cents) + ' planned, '
-      + eng_dollarsT(ob.obligated) + ' of it obligated. See the Import report.' + every);
+      + eng_dollarsT(ob.obligated) + ' of it obligated.' + eng_seeList() + every);
   }
   if (ui.rows) notes.push(eng_rowsWord(ui.rows) + ' (' + eng_dollars(ui.cents) + ') ' + (ui.rows === 1 ? 'carries' : 'carry')
     + ' a Budget name that names no appropriation, on a sheet whose name does not name one either; '
-    + (ui.rows === 1 ? 'it is' : 'they are') + ' counted nowhere. See the Import report.' + every);
-  if (ur) notes.push(eng_rowsWord(ur) + ' could not be read (FY or Amount) and ' + (ur === 1 ? 'is' : 'are') + ' counted nowhere. See the Import report.' + every);
+    + (ui.rows === 1 ? 'it is' : 'they are') + ' counted nowhere.' + eng_seeList() + every);
+  if (ur) notes.push(eng_rowsWord(ur) + ' could not be read (FY or Amount) and ' + (ur === 1 ? 'is' : 'are') + ' counted nowhere.' + eng_seeList() + every);
   const ea = M.execAfterAsOf;
   if (ea.rows) notes.push(eng_rowsWord(ea.rows) + ' marked Actual Execution (' + eng_dollars(ea.cents) + ') ' + (ea.rows === 1 ? 'is' : 'are')
     + ' dated after ' + M.asOfLabel + ', the data-through month; ' + (ea.rows === 1 ? 'it is' : 'they are') + ' counted as obligated.');
@@ -3640,7 +3665,7 @@ function eng_baeNotes(M, X, notes, every) {
   if (X.total) {
     check = X.total.ok ? 'Its total row agrees with the rows read.'
       : 'Its total row differs from the rows read by ' + SP.fmtUsd(X.total.diff.approved) + ' Approved and ' + SP.fmtUsd(X.total.diff.authorized)
-        + ' Authorized; see the Import report.';
+        + ' Authorized;' + (eng_vo() ? ' whoever keeps this plan has the detail.' : ' see the Import report.');
   } else check = X.totalRow ? 'Its total row could not be read, so it was not checked.' : 'It has no total row to check against.';
   notes.push('Approved and Authorized come from the BAE report ' + X.of + (X.file ? ' (' + X.file + ')' : '') + ' wherever it has figures for a block: it holds '
     + eng_rowsWord(r.in) + ' of sustainment budgets (' + SP.fmtInt(X.budgetsIn) + (X.budgetsIn === 1 ? ' budget' : ' budgets') + '), '
@@ -3656,7 +3681,7 @@ function eng_baeNotes(M, X, notes, every) {
     const b = { ap: o.ap, fy: o.fy };
     notes.push(eng_fyName(b) + ': the CCaR plan counts ' + eng_dollarsT(o.planned) + ' on ' + eng_offWords(o.budgets) + ', which the BAE report’s Approved leaves out'
       + (o.obligated !== 0 ? '; ' + eng_dollarsT(o.obligated) + ' of it is obligated, so Obligated and Obl % count money that Approved does not.'
-        : ', so the plan counts money that Approved does not.') + ' See the Import report.');
+        : ', so the plan counts money that Approved does not.') + eng_seeList());
   }
   const una = eng_unassignedOf(M, null);
   if (una.length) {
@@ -3664,7 +3689,7 @@ function eng_baeNotes(M, X, notes, every) {
     notes.push('The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. '
       + una.map(u => eng_fyName(u) + ' ' + eng_dollarsT(u.approved) + ' Approved and ' + eng_dollarsT(u.authorized) + ' Authorized').join('; ')
       + ' of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up to the Summary less it.'
-      + (typed.length ? ' An Authorized typed in Settings (marked ‡: ' + eng_and(typed.map(eng_fyName)) + ') is for its block as a whole and is never shared '
+      + (typed.length ? (eng_vo() ? ' An entered Authorized' : ' An Authorized typed in Settings') + ' (marked ‡: ' + eng_and(typed.map(eng_fyName)) + ') is for its block as a whole and is never shared '
         + 'among the PMOs, so there the PMO tabs’ Authorized need not add up to the Summary’s.' : ''));
   }
   const nbo = X.noBlock.filter(t => !t.obbba);
@@ -3754,7 +3779,8 @@ SP.pmoTabNotes = function pmoTabNotes(pmo, model) {
   const out = [SP.PMO_TAB_PLAN_EVENTS];
   const un = eng_unassignedOf(model, pe.map(r => r.key));
   if (un.length) {
-    out.push(eng_unassignedList(un) + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).');
+    out.push(eng_unassignedList(un) + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab ('
+      + (eng_vo() ? 'whoever keeps this plan has the detail' : 'see the Import report') + ').');
   }
   const off = pe.filter(r => Number.isSafeInteger(r.offObligated) && r.offObligated !== 0);
   if (off.length) {
@@ -5122,7 +5148,7 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
     const seen = new Map();
     for (const l of all.slice().sort((a, b) => num(a.rank) - num(b.rank) || a.row - b.row)) {
       const base = SP.normKey(l.ccar) + '\u0001' + SP.normKey(l.title), n = (seen.get(base) || 0) + 1;
-      seen.set(base, n); l.rkKeep = n === 1 ? base : base + '\u0001' + n;
+      seen.set(base, n); l.rkKeep = typeof l.rkKeep === 'string' && l.rkKeep !== '' ? l.rkKeep : n === 1 ? base : base + '\u0001' + n;
     }
   }
   for (const fk of Object.keys(out)) {
@@ -6740,43 +6766,47 @@ function ex_counted(d, M, svcOn, laneOn, ap, marks) {
   if (!laneOn.has(d.lane)) return 'No: lane switched off (' + (SP.LANE_WORDS[d.lane] || d.lane) + ')';
   return 'Yes';
 }
+function ex_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly() === true; }
 function ex_rawSheet(M, a, p, settings) {
-  const extras = Array.isArray(p.headers) ? p.headers.slice(SP.RAW_HEADERS.length) : [];
+  const vo = ex_vo() && Array.isArray(SP.COPY_IDX) && typeof SP.copyKeepsExtra === 'function';
+  const ks = vo ? SP.COPY_IDX.slice().sort((x, y) => x - y) : SP.RAW_HEADERS.map((h, k) => k);
+  const all = Array.isArray(p.headers) ? p.headers.slice(SP.RAW_HEADERS.length) : [];
   if (!Array.isArray(p.headers)) {
     const seen = new Set();
-    for (const row of p.rows) if (row && row.x) for (const k of Object.keys(row.x)) if (!seen.has(k)) { seen.add(k); extras.push(k); }
+    for (const row of p.rows) if (row && row.x) for (const k of Object.keys(row.x)) if (!seen.has(k)) { seen.add(k); all.push(k); }
   }
-  const heads = SP.RAW_HEADERS.concat(extras, ['Service', 'Lane', 'Status', 'Counted']);
-  const widths = EX_RAW_W.concat(extras.map(() => 16), [18, 13.99, 24, 40]);
+  const extras = vo ? all.filter(h => SP.copyKeepsExtra(h)) : all;
+  const heads = ks.map(k => SP.RAW_HEADERS[k]).concat(extras, ['Service', 'Lane', 'Status', 'Counted']);
+  const widths = ks.map(k => EX_RAW_W[k]).concat(extras.map(() => 16), [18, 13.99, 24, 40]);
   const K = ex_sheet(a.rawSheet, widths, { freeze: 'A2', page: EX_PAGE_DATA });
   delete K.sh.grid;
   ex_push(K, heads.map(t => ({ v: t, s: EXS.rHead })), { ht: 21.75 });
   const svcOn = new Set(M.shown.services), laneOn = new Set(M.shown.lanes), marks = ex_obMarks(M);
-  const nx = extras.length;
+  const nk = ks.length, nx = extras.length;
   for (const row of p.rows) {
     if (!row || !Array.isArray(row.c)) continue;
     const c = row.c, raw = row.raw || {}, cells = new Array(heads.length);
-    for (let k = 0; k < 32; k++) {
+    ks.forEach((k, at) => {
       const v = c[k];
-      if (k === 0) cells[k] = typeof v === 'number' ? { v, s: EXS.rNum } : ex_own(raw, 'FY') ? { v: String(raw.FY), s: EXS.rBad } : { s: EXS.rText };
+      if (k === 0) cells[at] = typeof v === 'number' ? { v, s: EXS.rNum } : ex_own(raw, 'FY') ? { v: String(raw.FY), s: EXS.rBad } : { s: EXS.rText };
       else if (k === 1 || k === 8) {
         const h = SP.RAW_HEADERS[k];
-        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cells[k] = { v: { date: v }, s: k === 1 ? EXS.rMonth : EXS.rDate };
-        else if (ex_own(raw, h)) cells[k] = { v: String(raw[h]), s: EXS.rBad };
-        else cells[k] = { s: EXS.rText };
+        if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cells[at] = { v: { date: v }, s: k === 1 ? EXS.rMonth : EXS.rDate };
+        else if (ex_own(raw, h)) cells[at] = { v: String(raw[h]), s: EXS.rBad };
+        else cells[at] = { s: EXS.rText };
       } else if (k === 9) {
-        cells[k] = typeof v === 'number' ? { v: v / 100, s: EXS.rAmt } : ex_own(raw, 'Amount') ? { v: String(raw.Amount), s: EXS.rBad } : { s: EXS.rText };
-      } else cells[k] = v === null || v === undefined || v === '' ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
-    }
+        cells[at] = typeof v === 'number' ? { v: v / 100, s: EXS.rAmt } : ex_own(raw, 'Amount') ? { v: String(raw.Amount), s: EXS.rBad } : { s: EXS.rText };
+      } else cells[at] = v === null || v === undefined || v === '' ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
+    });
     for (let j = 0; j < nx; j++) {
       const v = row.x && ex_own(row.x, extras[j]) ? row.x[extras[j]] : '';
-      cells[32 + j] = v === '' || v === null || v === undefined ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
+      cells[nk + j] = v === '' || v === null || v === undefined ? { s: EXS.rText } : { v: String(v), s: EXS.rText };
     }
     const d = SP.deriveRow(row, settings);
-    cells[32 + nx] = { v: d.svc, s: EXS.rText };
-    cells[33 + nx] = { v: SP.LANE_WORDS[d.lane] || d.lane, s: EXS.rText };
-    cells[34 + nx] = { v: d.statusLabel || d.status, s: EXS.rText };
-    cells[35 + nx] = { v: ex_counted(d, M, svcOn, laneOn, a.id, marks), s: EXS.rText };
+    cells[nk + nx] = { v: d.svc, s: EXS.rText };
+    cells[nk + 1 + nx] = { v: SP.LANE_WORDS[d.lane] || d.lane, s: EXS.rText };
+    cells[nk + 2 + nx] = { v: d.statusLabel || d.status, s: EXS.rText };
+    cells[nk + 3 + nx] = { v: ex_counted(d, M, svcOn, laneOn, a.id, marks), s: EXS.rText };
     ex_push(K, cells);
   }
   return K.sh;
@@ -6784,6 +6814,7 @@ function ex_rawSheet(M, a, p, settings) {
 
 const EX_BAE_TAIL = ['Appropriation', 'Service', 'Lane', 'PMO', 'Counted'];
 const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the Import Report checks it against the rows)';
+const EX_BAE_TOTAL_WHY_COPY = 'No: the report’s own total row, never counted (APEX checks it against the rows when the report is imported)';
 function ex_baeSheet(M, bae) {
   if (!bae || !Array.isArray(bae.rows)) {
     throw new Error('its figures were worked out from a BAE report, but the report itself was not given to the workbook, so its sheet cannot be written.');
@@ -6795,12 +6826,13 @@ function ex_baeSheet(M, bae) {
       + SP.fmtInt(der.length) + ' rows).');
   }
   const cols = (typeof SP.baeCols === 'function' ? SP.baeCols(bae) : Array.isArray(bae.cols) ? bae.cols : []).map(h => String(h ?? ''));
-  const heads = Array.isArray(bae.headers) ? bae.headers.map(h => String(h ?? '')) : [];
+  const vo = ex_vo() && typeof SP.copyBaeCols === 'function', keep = vo ? new Set(SP.copyBaeCols(bae).map(h => String(h ?? ''))) : null;
+  const heads = Array.isArray(bae.headers) ? bae.headers.map(h => String(h ?? '')).filter(h => !keep || keep.has(h)) : [];
   const seen = new Set(heads);
   const add = h => { if (!seen.has(h)) { seen.add(h); heads.push(h); } };
   for (const h of cols) add(h);
   const tr = bae.total && typeof bae.total === 'object' ? bae.total : null;
-  for (const r of rows.concat(tr ? [tr] : [])) if (r && r.x && typeof r.x === 'object') for (const h of Object.keys(r.x)) add(h);
+  for (const r of rows.concat(tr ? [tr] : [])) if (r && r.x && typeof r.x === 'object') for (const h of Object.keys(r.x)) if (!keep || keep.has(h)) add(h);
   const nh = heads.length;
   const widths = heads.map(h => { const k = cols.indexOf(h); return k === 0 ? 48 : k === 1 ? 9.95 : k >= 2 ? 18.02 : 14.93; })
     .concat([16.01, 18.02, 13.99, 32, 30]);
@@ -6820,7 +6852,7 @@ function ex_baeSheet(M, bae) {
   const tot = () => {
     const c = ['', null, Number.isSafeInteger(tr.approved) ? tr.approved : null, Number.isSafeInteger(tr.authorized) ? tr.authorized : null];
     const cells = fileCells(c, tr.raw, tr.x);
-    cells.push(txt(''), txt(''), txt(''), txt(''), txt(EX_BAE_TOTAL_WHY));
+    cells.push(txt(''), txt(''), txt(''), txt(''), txt(vo ? EX_BAE_TOTAL_WHY_COPY : EX_BAE_TOTAL_WHY));
     ex_push(K, cells);
   };
   let totDone = !tr;
@@ -7099,8 +7131,10 @@ SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
     if (p && Array.isArray(p.rows)) sheets.push(ex_rawSheet(M, a, p, settings));
   }
   if (ex_hasBae(M)) sheets.push(ex_baeSheet(M, meta && meta.bae));
-  sheets.push(ex_reportSheet(M, pulls, meta || {}));
-  sheets.push(ex_settingsSheet(M, pulls, settings));
+  if (!ex_vo()) {
+    sheets.push(ex_reportSheet(M, pulls, meta || {}));
+    sheets.push(ex_settingsSheet(M, pulls, settings));
+  }
   return { creator: 'APEX', sheets };
 };
 SP.excelBytes = async function excelBytes(model, pulls, settings, meta) {
@@ -7744,6 +7778,7 @@ SP.allPicturesZip = async function allPicturesZip(model) {
 
 const ST_TOOL = 'sfcb-spend-plan';
 const ST_V = 1;
+SP.VERSION = '2026-12-05';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -8057,10 +8092,20 @@ function st_baeFill(st) {
   return st;
 }
 
+const ST_VER_NAME = 'apex-' + 'version';
+const ST_VER_META = new RegExp('<meta\\s+name=["\']?' + ST_VER_NAME + '["\']?[^>]*>', 'i');
+function st_stamp(html) {
+  const end = html.search(/<\/head>/i);
+  if (end < 0) return html;
+  const head = html.slice(0, end), vm = '<meta name="' + ST_VER_NAME + '" content="' + SP.VERSION + '">';
+  const marker = /<meta\s+name=["']?sfcb-spend-plan["']?[^>]*>/i;
+  const next = ST_VER_META.test(head) ? head.replace(ST_VER_META, () => vm) : marker.test(head) ? head.replace(marker, m => m + '\n' + vm) : head;
+  return next + html.slice(end);
+}
 function st_capture() {
   if (st_cap) return st_cap;
   const root = document.documentElement;
-  const html = '<!DOCTYPE html>\n' + (root ? root.outerHTML : '');
+  const html = st_stamp('<!DOCTYPE html>\n' + (root ? root.outerHTML : ''));
   const cap = { html, stateAt: -1, stateOpen: '', stateLen: 0, appAt: -1, appOpen: '', appLen: 0, boot: ST_BOOT_NOTE };
   const app = document.getElementById('app');
   if (app) {
@@ -8564,10 +8609,15 @@ SP.takePlan = function takePlan(text, name) {
   const holds = (l, b) => st_list(l.concat(b ? ['the BAE report'] : []));
   const saved = inc.savedAt ? ', saved ' + st_when(inc.savedAt) : '';
   const andBae = incBae || mineBae ? ', BAE reports' : '';
+  const copy = inc.viewOnly === true;
+  const what = copy ? 'its pulls, earlier pulls' + (incBae ? ', BAE report' : '') + ', settings and unfunded lists'
+    : 'its pulls, earlier pulls' + (incBae ? ', BAE reports' : '') + ', import history, settings and last import report';
   if (mine.length || st_dirty || mineBae) {
     const q = 'This page holds ' + (mine.length || mineBae ? 'a plan (' + holds(mine, mineBae) + ')' : 'work') + (st_dirty ? ' with unsaved changes' : '') + '.\n\n'
-      + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: its pulls, earlier pulls' + andBae + ', import '
-      + 'history, settings and last import report. This page’s own file is not changed until you Save.\n\nTake it?';
+      + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: '
+      + (copy ? what + '. It is a view-only copy: ' + ST_COPY_LACKS + '. '
+        : 'its pulls, earlier pulls' + andBae + ', import history, settings and last import report. ')
+      + 'This page’s own file is not changed until you Save.\n\nTake it?';
     let yes = false;
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s plan, and “' + fname + '” was not read into it.' };
@@ -8576,14 +8626,23 @@ SP.takePlan = function takePlan(text, name) {
   if (!Array.isArray(next.history)) next.history = [];
   if (next.lastImport === undefined) next.lastImport = null;
   delete next.viewOnly;
+  if (copy) st_unmarkCopy(next.ufr);
   st_baeFill(next);
   next.savedAt = st.savedAt === undefined ? null : st.savedAt;
   SP.state = next;
   st_taken = { at: typeof inc.savedAt === 'string' && inc.savedAt ? inc.savedAt : null, name: fname };
   st_changed();
-  return { ok: true, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
-    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' };
+  return { ok: true, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): ' + what + '.'
+    + (copy ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + ' Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' };
 };
+const ST_COPY_LACKS = 'it carries only what its screens show, so it has no import history, no last import report, no earlier BAE report, '
+  + 'no SFWG ticks or notes, no deleted unfunded lines or log of the edits to them (the edits are in the lines), and only the pull columns '
+  + 'its screens read (no people’s names)';
+function st_unmarkCopy(ufr) {
+  if (!st_isObj(ufr)) return;
+  for (const k of Object.keys(ufr)) for (const l of (st_isObj(ufr[k]) && Array.isArray(ufr[k].lines) ? ufr[k].lines : [])) if (st_isObj(l)) delete l.edited;
+}
 
 SP.takeSettings = function takeSettings(text, name) {
   if (SP.isViewOnly()) return { ok: false, message: ST_VIEW_ONLY };
@@ -8624,7 +8683,7 @@ SP.takeSettings = function takeSettings(text, name) {
   const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]);
   if (next) st.settings = next;
   if (hasPub) st.publish = st_clone(inc.publish);
-  if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}; for (const k of Object.keys(inc.ufr)) u[k] = st_clone(inc.ufr[k]); st.ufr = u; }
+  if (hasUfr) { const u = st_isObj(st.ufr) ? st.ufr : {}, got = st_clone(inc.ufr); if (inc.viewOnly === true) st_unmarkCopy(got); for (const k of Object.keys(got)) u[k] = got[k]; st.ufr = u; }
   if (st_isObj(inc.ufrRank) && !st_checkUfrRank(inc.ufrRank)) { const u = st_isObj(st.ufrRank) ? st.ufrRank : {}; for (const k of Object.keys(inc.ufrRank)) u[k] = st_clone(inc.ufrRank[k]); if (Object.keys(u).length) st.ufrRank = u; }
   if (inc.ufrMand === true) st.ufrMand = true;
   if (st_isObj(inc.ufrMandSet) && !st_checkUfrMandSet(inc.ufrMandSet)) { const u = st_isObj(st.ufrMandSet) ? st.ufrMandSet : {}; for (const k of Object.keys(inc.ufrMandSet)) u[k] = st_clone(inc.ufrMandSet[k]); if (Object.keys(u).length) st.ufrMandSet = u; }
@@ -8648,7 +8707,8 @@ SP.takeSettings = function takeSettings(text, name) {
   }
   if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
   st_changed(false);
-  return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '. This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
+  return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '.' + (inc.viewOnly === true ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + ' This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
 };
 
 SP.setSettings = function setSettings(patch) {
@@ -8936,15 +8996,135 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   if (st_isObj(c.bae)) c.bae.previous = null;
   c.history = [];
   c.lastImport = null;
-  if (st_isObj(c.ufrEdits)) c.ufrEdits.log = [];
   delete c.sfwg;
+  st_voUfr(c);
+  if (st_isObj(c.pulls)) { c.pulls.current = st_voPulls(c.pulls.current, false); c.pulls.previous = st_voPulls(c.pulls.previous, true); }
+  if (st_isObj(c.bae)) c.bae.current = st_voBae(c.bae.current);
   return st_htmlFor(c);
 };
+const ST_VO_KEY = 'V\u0001';
+function st_voModel(c) {
+  if (typeof SP.buildModel !== 'function' || typeof SP.defaultView !== 'function') return null;
+  const P = st_isObj(c.pulls) && st_isObj(c.pulls.current) ? c.pulls.current : {};
+  const has = SP.APS.some(a => st_isObj(P[a.id]) && Array.isArray(P[a.id].rows)) || !!(st_isObj(P.unidentified) && Array.isArray(P.unidentified.rows) && P.unidentified.rows.length);
+  if (!has) return null;
+  const set = st_isObj(c.settings) ? c.settings : (typeof SP.defaultSettings === 'function' ? SP.defaultSettings(new Date().toISOString()) : null);
+  const B = st_isObj(c.bae) && st_isObj(c.bae.current) && Array.isArray(c.bae.current.rows) ? c.bae.current : null;
+  try { return SP.buildModel(P, set, SP.defaultView(), B); } catch (e) { return null; }
+}
+function st_voUfr(c) {
+  const raw0 = st_isObj(c.ufr) ? c.ufr : {};
+  const fn = ['ufrEdited', 'ufrRanked', 'ufrMandatory', 'ufrWithMandatory', 'ufrPairKey', 'ufrMandKey'].every(f => typeof SP[f] === 'function');
+  if (!fn) {
+    if (st_isObj(c.ufrEdits) && (Object.keys(raw0).length || (Array.isArray(c.ufrEdits.add) && c.ufrEdits.add.length))) {
+      throw new Error('The view-only copy was not written: the code that applies your own unfunded lines is not loaded in this page.');
+    }
+    delete c.ufrEdits;
+    return;
+  }
+  const ed = SP.ufrEdited(raw0, c.ufrEdits).ufr;
+  const Mf = st_voModel(c), mand = Mf ? SP.ufrMandatory(Mf) : [];
+  const X = SP.ufrRanked(Mf ? SP.ufrWithMandatory(ed, Mf, c.ufrMandSet, c.ufrPairs).ufr : ed, c.ufrRank);
+  const id = l => l.ap + '|' + l.fy + '|' + l.sheet + '|' + l.row;
+  const out = {}, key = new Map();
+  let n = 0;
+  for (const fk of Object.keys(ed)) {
+    const f = ed[fk];
+    if (!st_isObj(f) || !Array.isArray(f.lines)) continue;
+    const lines = f.lines.map(l => {
+      const k = ST_VO_KEY + (++n);
+      key.set(id(l), k);
+      const o = { ap: l.ap, fy: l.fy, sheet: l.sheet, row: l.row, rank: l.rank, title: l.title, pmo: l.pmo, ccar: l.ccar, cents: l.cents.slice(), total: l.total,
+        status: l.status, exec: l.exec, sfcb: l.sfcb, rkKeep: k };
+      if (l.added) o.added = true;
+      if (Array.isArray(l.edited) && l.edited.length) o.edited = l.edited.slice();
+      return o;
+    });
+    out[fk] = Object.assign({ fy: f.fy, name: String(f.name || ''), importedAt: String(f.importedAt || ''), lines }, f.addedOnly ? { addedOnly: true } : {});
+  }
+  const R = st_isObj(c.ufrRank) ? c.ufrRank : {}, rank = {};
+  const num = r => { const v = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(v) ? v : 1e9; };
+  const byGroup = new Map();
+  for (const fk of Object.keys(X.ufr)) for (const l of (X.ufr[fk] && Array.isArray(X.ufr[fk].lines) ? X.ufr[fk].lines : [])) {
+    const g = l.ap + '|' + l.fy;
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(l);
+  }
+  for (const gk of Object.keys(R)) {
+    if (!Array.isArray(R[gk]) || !byGroup.has(gk)) continue;
+    const have = new Map(byGroup.get(gk).slice().sort((a, b) => num(a.rankFile) - num(b.rankFile) || a.row - b.row).map(l => [l.rk, l]));
+    rank[gk] = R[gk].filter(e => st_isObj(e) && typeof e.k === 'string' && have.has(e.k)).flatMap(e => {
+      const l = have.get(e.k);
+      if (l.mand) return [Object.assign({ k: l.rk }, e.m === 1 ? { m: 1 } : {})];
+      return key.has(id(l)) ? [{ k: key.get(id(l)) }] : [];
+    });
+  }
+  const S0 = st_isObj(c.ufrMandSet) ? c.ufrMandSet : {}, P0 = st_isObj(c.ufrPairs) ? c.ufrPairs : {}, set = {}, pairs = {};
+  const trk = new Map();
+  for (const fk of Object.keys(out)) for (const l of out[fk].lines) {
+    const ck = SP.normKey(l.ccar);
+    if (ck === '') continue;
+    const g = l.ap + '|' + l.fy + '|' + ck;
+    if (!trk.has(g)) trk.set(g, []);
+    trk.get(g).push(l.title);
+  }
+  for (const m of mand) {
+    const k = SP.ufrMandKey(m);
+    if (st_own(S0, k)) set[k] = st_clone(S0[k]);
+    const ck = SP.normKey(m.ccar);
+    if (ck === '') continue;
+    for (const t of trk.get(m.ap + '|' + m.fy + '|' + ck) || []) { const pk = SP.ufrPairKey(m.ap, m.fy, m.ccar, m.title, t); if (st_own(P0, pk)) pairs[pk] = P0[pk]; }
+  }
+  const put = (name, o) => { if (Object.keys(o).length) c[name] = o; else delete c[name]; };
+  put('ufr', out); put('ufrRank', rank); put('ufrMandSet', set); put('ufrPairs', pairs);
+  delete c.ufrEdits;
+}
+function st_voRow(r, keepAt, keepHead, extra) {
+  if (!st_isObj(r) || !Array.isArray(r.c)) return r;
+  const o = { c: r.c.map((v, k) => (keepAt.has(k) ? v : '')) };
+  const pick = (src, ok) => { const x = {}; if (st_isObj(src)) for (const h of Object.keys(src)) if (ok(h)) x[h] = src[h]; return Object.keys(x).length ? x : null; };
+  const x = pick(r.x, extra), raw = pick(r.raw, h => keepHead.has(h));
+  if (x) o.x = x;
+  if (Array.isArray(r.bad) && r.bad.length) o.bad = r.bad.slice();
+  if (raw) o.raw = raw;
+  return o;
+}
+function st_voPulls(P, earlier) {
+  const idx = earlier ? SP.COPY_PREV_IDX : SP.COPY_IDX, cols = earlier ? SP.COPY_PREV_COLS : SP.COPY_COLS;
+  if (!st_isObj(P) || !Array.isArray(idx) || !Array.isArray(cols)) return P;
+  const keepAt = new Set(idx), keepHead = new Set(cols), extra = earlier ? () => false : SP.copyKeepsExtra, out = {};
+  for (const k of Object.keys(P)) {
+    const p = P[k];
+    if (!st_isObj(p) || !Array.isArray(p.rows)) { out[k] = p; continue; }
+    const q = Object.assign({}, p, { rows: p.rows.map(r => st_voRow(r, keepAt, keepHead, extra)) });
+    if (Array.isArray(p.headers)) q.headers = p.headers.filter((h, i) => i < SP.RAW_HEADERS.length || extra(h));
+    out[k] = q;
+  }
+  return out;
+}
+function st_voBae(b) {
+  if (!st_isObj(b) || !Array.isArray(b.rows) || typeof SP.copyBaeCols !== 'function') return b;
+  const keep = new Set(SP.copyBaeCols(b));
+  const cut = r => {
+    if (!st_isObj(r)) return r;
+    const o = Object.assign({}, r);
+    for (const f of ['x', 'raw']) {
+      if (!st_isObj(r[f])) continue;
+      const x = {};
+      for (const h of Object.keys(r[f])) if (keep.has(h)) x[h] = r[f][h];
+      if (Object.keys(x).length) o[f] = x; else delete o[f];
+    }
+    return o;
+  };
+  const q = Object.assign({}, b, { headers: Array.isArray(b.headers) ? b.headers.filter(h => keep.has(h)) : b.headers, rows: b.rows.map(cut) });
+  if (st_isObj(b.total)) q.total = cut(b.total);
+  return q;
+}
 SP.holdOf = function holdOf(ap) { const H = SP.state && st_isObj(SP.state.hold) ? SP.state.hold : null; return H && st_own(H, ap) && st_isObj(H[ap]) ? H[ap] : null; };
 SP.holdPull = function holdPull(ap, which, nowIso) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
-  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy holds no earlier pull.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot hold a pull: What moved compares with the earlier pull the copy was published with.' };
   const cur = st.pulls.current[ap], prev = st.pulls.previous[ap];
   if (which === 'current') {
     if (!cur) return { ok: false, message: 'There is no ' + a.label + ' pull to hold.' };
@@ -8953,7 +9133,8 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
   if (!st_isObj(st.hold)) st.hold = {};
   st.hold[ap] = { setAt: nowIso || new Date().toISOString() };
   st_changed(false);
-  return { ok: true, message: a.label + ': the pull of ' + (st.pulls.previous[ap].importedAt || 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
+  const at = st.pulls.previous[ap].importedAt;
+  return { ok: true, message: a.label + ': the pull of ' + (typeof at === 'string' && at ? st_when(at) : 'an earlier date') + ' is held. Every import after this one is compared with it until you release it.' };
 };
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
@@ -9945,7 +10126,7 @@ function ui_vMyPmo(M) {
     + '<th scope="col" class="n">Planned ($M)</th><th scope="col" class="n">Awarded ($M)</th><th scope="col" class="n">Still to award ($M)</th><th scope="col">Projected award</th></tr></thead><tbody>'
     + rows + '</tbody></table></div>'
     + '<p class="cardnote findnote">The months of the first list are those after the Data through month: Coming up picks how many. Past its projected date: a plan event not awarded whose month has closed. '
-    + 'A Special CCaR (Settings) is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
+    + 'A Special CCaR' + (ui_vo() ? '' : ' (Settings)') + ' is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
 }
 function ui_vCal(M) {
   const all = ui_reqs(M), P = ui_reqPicks(all), F = ui.cal;
@@ -9978,7 +10159,8 @@ function ui_vCal(M) {
   const shown = rest.slice(0, UI_CAL_MAX);
   let body = '', lastPmo = null, zeb = 0;
   if (rolled.length) {
-    body += '<tr class="calg calsp"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">Special CCaRs, one line each <span class="calspn">(the list is in Settings)</span></span></th></tr>';
+    body += '<tr class="calg calsp"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">Special CCaRs, one line each <span class="calspn">('
+      + (ui_vo() ? 'chosen by whoever keeps this plan' : 'the list is in Settings') + ')</span></span></th></tr>';
     for (const x of rolled) {
       body += '<tr data-sp="' + ui_e(x.key) + '"' + (zeb++ % 2 ? ' class="alt"' : '') + '><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(x.ccar) + '" data-fkey="calsp:' + ui_e(x.key) + '">'
         + ui_e(x.ccar) + '</button><span class="fsub">' + ui_e(x.title) + ' · ' + ui_e(x.where.join(', ')) + (x.pmos.length > 1 ? ' · ' + x.pmos.length + ' PMOs' : ' · ' + ui_e(x.pmos[0])) + '</span></th>'
@@ -10092,7 +10274,8 @@ function ui_chMoved(M, F, list, all) {
   const m = c => ui_e(SP.fmtMText(c)), D = ui_chDiff(), keys = new Set(list.map(r => r.key));
   const heldAps = SP.APS.filter(a => ui_fn('holdOf') && SP.holdOf(a.id) && D[a.id]), allHeld = heldAps.length && Object.keys(D).every(k => heldAps.some(a => a.id === k));
   const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the ' + (allHeld ? 'held' : 'last') + ' pull ($M)</h3>';
-  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. After the next import of an appropriation, this shows what moved in it.</p>' + ui_holdBar(true) + '</section>';
+  if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. ' + (ui_vo() ? 'A copy published after the next import of an appropriation shows what moved in it.'
+    : 'After the next import of an appropriation, this shows what moved in it.') + '</p>' + ui_holdBar(true) + '</section>';
   const keep = l => (F.ap === null || l.ap === F.ap) && (F.fy === null || String(l.fy) === F.fy) && (F.pmo === null || l.parts[2] === F.pmo)
     && (F.ipt === null || keys.has(ui_lineReq(l)));
   const X = SP.movedOf(D, keep, UI_MOVED_MAX);
@@ -10127,7 +10310,7 @@ function ui_chMoved(M, F, list, all) {
   }).join('');
   const tbl = X.top.length ? '<div class="tw"><table class="cht chmvt" id="uiChMoved"><caption>Biggest moves later ($M)</caption><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col" class="lab">Plan event</th>'
     + '<th scope="col" class="lab">Was</th><th scope="col" class="lab">Now</th><th scope="col" class="n">$M</th></tr></thead><tbody>' + rows + '</tbody>'
-    + (X.restN ? '<tfoot><tr><th scope="row" class="lab" colspan="4">And ' + SP.fmtInt(X.restN) + ' more: What changed lists every one</th><td class="n" data-c="' + X.restC + '">' + m(X.restC) + '</td></tr></tfoot>' : '') + '</table></div>'
+    + (X.restN ? '<tfoot><tr><th scope="row" class="lab" colspan="4">And ' + SP.fmtInt(X.restN) + ' more' + (ui_vo() ? '' : ': What changed lists every one') + '</th><td class="n" data-c="' + X.restC + '">' + m(X.restC) + '</td></tr></tfoot>' : '') + '</table></div>'
     : '<p class="cardnote">Nothing moved later.</p>';
   return h + '<div class="chside"><div class="chpic" style="max-width:' + W + 'px">' + svg + '<p class="chkey"><span class="chk"><i class="mv-e"></i>Moved earlier</span><span class="chk"><i class="mv-l"></i>Moved later</span></p></div>'
     + '<div class="chfigs">' + tbl + '</div></div></section>';
@@ -11996,9 +12179,12 @@ function ui_helpReader(html) {
 }
 function ui_vHelpAll() {
   const li = a => '<ul>' + a.filter(x => x !== '').map(x => '<li>' + x + '</li>').join('') + '</ul>';
-  return '<h2 class="title">Help</h2><div class="help">'
+  return '<h2 class="title">Help</h2>'
+    + (typeof SP.VERSION === 'string' && SP.VERSION ? '<p class="note" id="uiHelpVer">This is APEX version <strong>' + ui_e(SP.VERSION) + '</strong>.</p>' : '')
+    + '<div class="help">'
     + (ui_vo() ? '<p class="note" id="uiVoHelp"><strong>This is a view-only copy.</strong> It shows the figures as they were when it was published. Nothing in it can be changed, imported or saved, '
-      + 'and it has no Settings or Data checks; the parts of this Help about those are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
+      + 'and it has no Settings, no Manage data and no Data checks (the Unobligated lists, the Import report and What changed); the parts of this Help about those, and about importing and saving, '
+      + 'are for the person who keeps the plan. The filter bar on each view (services, lanes and that view’s boxes) still works, '
       + 'and you can still export the workbook, the pictures and the spend plan PDFs.</p>' : '')
     + '<h3 class="sub">What this is</h3><p>APEX (Appropriation Planning &amp; Execution) replaces the Spend Plan Workbook (v12). In November 2026 it was first called the SFCB Spend Plan, then SCOPE. Import the CCaR pull; every product the workbook made is drawn here, '
     + 'and <strong>Export Excel</strong> writes them as a workbook of values. The file is its own database: <strong>Save</strong> writes the data and the settings into this file.</p>'
