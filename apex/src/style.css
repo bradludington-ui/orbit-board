@@ -718,7 +718,29 @@ table.rst tr.utotal th{text-align:right}
 table.rst tr.utotal th,table.rst tr.utotal td{border-top:2px solid var(--sink);background:#dde6f4;font-weight:700}
 @media (max-width:1500px){table.rst{font-size:13px}.rsn1 .tg{font-size:14px}table.rst td.utot{font-size:14px}table.rst col.rscsv{width:66px}table.rst col.rsctot{width:116px}table.rst col.rscrun{width:96px}table.rst col.rscex{width:92px}table.rst col.rscsf{width:128px}table.rst col.rscrk{width:124px}table.rst td.utot .usplit{font-size:11px}.rsv{font-size:21px}}
 @media (min-width:641px){.shell.rsfold > nav.views{display:none !important}}
-@media (max-width:640px){.rstw{overflow-x:auto}.rshead{flex-wrap:wrap}.rsbtn{margin-left:0}.rsstrip{grid-template-columns:repeat(2,minmax(0,1fr))}table.rst{min-width:1150px}}
+@media (max-width:640px){.rstw{overflow-x:auto}.rshead{flex-wrap:wrap}.rsbtn{margin-left:0}.rsstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* review B2: the requirement's name keeps its room (ui_layout sets the table's min-width: every fixed column and
+   UI_RS_NAME_MIN), so a window too narrow for that scrolls the table inside its box, as a wide tree does (S6), never the
+   page: the box no taller than the window under the sticky top, its head pinned at the box's top, and as it scrolls
+   sideways its strip and an opened line's detail stay in view (--rsBoxW, the box's width) and so do the columns that say
+   which line it is, Rank, Requirement and PMO in Rack & Stack, # and Requirement in SFWG (.fz, at --rsL1 and --rsL2, the
+   columns' measured left edges): the Discussed tick and the SFCB Action are at the far right, and a group deciding them
+   must see whose they are. A pinned cell in a row with no fill of its own is given the table's, or the figures scrolling
+   under it show through; the box's scroll padding keeps the keyboard's place clear of the pinned head and columns. On
+   paper the table is as wide as before (no min-width): a box would cut it. */
+@media screen and (min-width:641px){
+  .rstw.box{max-height:calc(100vh - var(--topH, 96px) - var(--cuiH) - 12px);overflow:auto;scroll-padding:var(--rsHeadH, 0px) 0 0 var(--rsFzW, 0px)}
+  .rstw.box table.grid.rst thead{top:0}
+  .rstw.box table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:var(--rsBoxW, 100%);box-sizing:border-box}
+  .rstw.box .sfdetw{position:sticky;left:4px;max-width:min(760px, calc(var(--rsBoxW, 100%) - 8px));box-sizing:border-box}
+  .rstw.box table.grid.rst .fz{position:sticky;z-index:3}
+  .rstw.box table.grid.rst .fz1{left:0}
+  .rstw.box table.grid.rst .fz2{left:var(--rsL1, 0px)}
+  .rstw.box table.grid.rst .fz3{left:var(--rsL2, 0px)}
+  .rstw.box table.grid.rst tr.rsrow > .fz,.rstw.box table.grid.rst tr.sfreq > .fz{background-color:var(--cell)}
+  .rstw.box table.grid.rst tr.rsrow:nth-child(even) > .fz,.rstw.box table.grid.rst tr.sfreq:nth-child(even) > .fz{background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55))}
+}
+@media print{table.grid.rst{min-width:0 !important}}
 
 
 /* §69 the keeper's own lines: Add, Edit, Delete, the lines deleted and the log */
@@ -781,7 +803,7 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
 .sfnote{display:block;font-weight:700}.sfnh{font-weight:400;color:var(--smut);font-size:12.5px}
 .sfnote textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-weight:400;padding:5px 7px;border:1px solid var(--sedge);border-radius:5px;background:#fff;color:#111;resize:vertical}
 .rsnmt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfhead{flex-wrap:wrap}table.sft{min-width:1340px}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
+@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfhead{flex-wrap:wrap}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
 
 /* §71 THE PHONE, LESS CLUTTERED (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered"). 640 px and narrower only: the
    top bar is the brand, the year, the save state and More, with the dates on one small line under them; Export Excel, Full

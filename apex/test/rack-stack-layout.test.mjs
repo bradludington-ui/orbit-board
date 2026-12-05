@@ -3,6 +3,10 @@
 // line, no figure or heading is cut, the page does not scroll sideways, and the left menu is folded away. A name too long
 // for its column is cut with an ellipsis and is whole on hover (its title). At 390 px (a phone) the table scrolls inside
 // its own box and the page does not. Invented data; the layout is measured in Chromium, the only place a layout exists.
+// Review B2: at 1280, 1200, 1100 and 1024 px (a 1366 px laptop at 125%, a 1920 px screen at 150%) the Requirement column
+// shrank to nothing and the page scrolled sideways. At every width the name keeps at least 180 px; a table that cannot fit
+// with it scrolls inside its own box, its head pinned at the box's top and Rank, Requirement and PMO kept on the left as it
+// scrolls sideways, and the page never scrolls sideways.
 //
 //   node apex/test/rack-stack-layout.test.mjs
 process.env.TZ = 'America/New_York';
@@ -51,7 +55,7 @@ try {
   const file = join(scratch.dir, 'apex.html');
   writeFileSync(file, pageHtml({}));
   browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
-  for (const [width, mobile] of [[1920, false], [1440, false], [1366, false], [390, true]]) {
+  for (const [width, mobile] of [[1920, false], [1440, false], [1366, false], [1280, false], [1200, false], [1100, false], [1024, false], [390, true]]) {
     const cx = await browser.newContext(mobile ? { viewport: { width, height: 800 }, isMobile: true, hasTouch: true } : { viewport: { width, height: 900 } });
     const p = await cx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(String(e)));
@@ -88,13 +92,40 @@ try {
       out.sideways = de.scrollWidth - de.clientWidth; out.inBox = box.scrollWidth - box.clientWidth;
       out.nav = getComputedStyle(document.getElementById('uiNav')).display;
       out.pos = getComputedStyle(document.querySelector('#uiRsT thead')).position;
+      out.box = box.classList.contains('box');
+      out.name = Math.round(document.querySelector('#uiRsT thead tr.hd th.lab').getBoundingClientRect().width);
       return out;
     });
     C.eq('at ' + width + ' px: no text in Rack & Stack breaks onto a second line', J(m.wrapped), '[]');
     C.eq('at ' + width + ' px: the page does not scroll sideways', m.sideways, 0);
     C.eq('at ' + width + ' px: every tile of the strip is on the screen, its words whole (§71: on a phone it stays put as the table scrolls)', J(m.tiles), '[]');
     C.eq('at ' + width + ' px: anything cut is a name or its second line, and has its whole text on hover', J(m.cutNoTitle), '[]');
-    if (!mobile) {
+    C.chk('at ' + width + ' px: the Requirement column keeps at least 180 px (review B2: it shrank to nothing at 1024 to 1280)', m.name >= 180, m.name);
+    if (!mobile && m.box) {
+      // review B2: too narrow for every column and the name's room, the table scrolls inside its own box, never the page
+      C.eq('at ' + width + ' px: no figure, heading, PMO or strip value is cut', J(m.cutFig), '[]');
+      C.eq('at ' + width + ' px: the table scrolls inside its own box, the menu is folded away, and the head is pinned', J([m.inBox > 0, m.nav, m.pos]), J([true, 'none', 'sticky']));
+      // scrolled inside the box to its foot and its far right: the strip and the headings stay at the box's top, Rank,
+      // Requirement and PMO stay at its left with a fill of their own, and the last column is in view
+      await p.setViewportSize({ width, height: 600 });   // short enough for the box to scroll, tall enough for its head
+      await p.evaluate(() => { const b = document.querySelector('.rstw'); window.scrollTo(0, window.scrollY + b.getBoundingClientRect().top - parseFloat(document.documentElement.style.getPropertyValue('--topH'))); });
+      await p.waitForTimeout(100);
+      await p.evaluate(() => { const b = document.querySelector('.rstw'); b.scrollTop = b.scrollHeight; b.scrollLeft = b.scrollWidth; });
+      await p.waitForTimeout(100);
+      const b = await p.evaluate(() => {
+        const bx = document.querySelector('.rstw'), br = bx.getBoundingClientRect(), R = el => el.getBoundingClientRect(), T = document.getElementById('uiRsT');
+        const st = R(document.getElementById('uiRsStrip')), hd = R(T.querySelector('thead tr.hd')), rows = [...T.querySelectorAll('tbody tr.rsrow')];
+        const last = rows[rows.length - 1], odd = rows[0], even = rows[1], hs = [...T.querySelectorAll('thead tr.hd th')];
+        // a pinned cell's own fill is opaque, or the figures scrolling under it show through
+        const opaque = el => { const c = getComputedStyle(el).backgroundColor, a = /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/.exec(c); return c !== 'transparent' && (!a || Number(a[1]) === 1); };
+        return { scrolled: bx.scrollTop > 0 && bx.scrollLeft > 0, strip: Math.abs(st.top - br.top) <= 2, head: Math.abs(hd.top - st.bottom) <= 2, under: R(odd).top < st.top,
+          rank: Math.abs(R(last.querySelector('td.rsrk')).left - br.left) <= 2, name: Math.abs(R(last.querySelector('th.rsnm')).left - R(last.querySelector('td.rsrk')).right) <= 1,
+          pmo: Math.abs(R(last.querySelector('td.rspmo')).left - R(last.querySelector('th.rsnm')).right) <= 1, end: R(hs[hs.length - 1]).right <= br.right + 1,
+          fill: [odd, even].every(r => [...r.querySelectorAll('.fz')].every(opaque)), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      C.eq('at ' + width + ' px, scrolled inside its box to the foot and the far right: strip and headings at the box’s top, Rank, Requirement and PMO on its left with a fill of their own, the last column in view, the page not sideways',
+        J(b), J({ scrolled: true, strip: true, head: true, under: true, rank: true, name: true, pmo: true, end: true, fill: true, sideways: 0 }));
+    } else if (!mobile) {
       C.eq('at ' + width + ' px: no figure, heading, PMO or strip value is cut', J(m.cutFig), '[]');
       C.eq('at ' + width + ' px: the table fits the page without its own scroll bar, the menu is folded away, and the head (strip and headings) is pinned', J([m.inBox <= 0, m.nav, m.pos]), J([true, 'none', 'sticky']));
       if (width === 1920) C.eq('at 1920 px: every name is whole', m.cutNames, 0);
@@ -103,6 +134,8 @@ try {
       const s = await p.evaluate(() => { const h = document.querySelector('#uiRsT thead tr.hd').getBoundingClientRect(), st = document.getElementById('uiRsStrip').getBoundingClientRect(), r = document.querySelector('#uiRsT tbody tr').getBoundingClientRect(); return { stTop: Math.round(st.top), gap: Math.round(h.top - st.bottom), topH: parseFloat(document.documentElement.style.getPropertyValue('--topH')) || 0, tableTop: Math.round(document.getElementById('uiRsT').getBoundingClientRect().top), firstRow: Math.round(r.top) }; });
       C.chk('at ' + width + ' px, scrolled: the table has scrolled under the top bar, and the strip sits there with the headings directly under it', s.tableTop < s.topH && Math.abs(s.stTop - s.topH) <= 2 && Math.abs(s.gap) <= 2 && s.firstRow < s.stTop, J(s));
     } else C.chk('at 390 px: the table scrolls in its own box', m.inBox > 0, m.inBox);
+    if (width >= 1366) C.chk('at ' + width + ' px: the table fits, with no box of its own', !m.box);
+    if (width === 1024) C.chk('at 1024 px: the table cannot fit with the name’s room, so its box is the one measured', m.box);
     // §69 the Edit form: nothing in it wraps, and the page still does not scroll sideways
     await p.setViewportSize({ width, height: mobile ? 800 : 900 });
     await p.evaluate(() => document.querySelector('#uiRsT .rsed').click()); await p.waitForTimeout(150);

@@ -1607,14 +1607,14 @@ function ui_vRackStack(M, SF) {
     const two = kind + ' <span class="rscc">' + (l.ccar ? ui_e(l.ccar) : 'no CCaR record') + '</span>' + extra;
     const dis = (b, why) => b ? ' disabled title="' + why + '"' : '';
     return '<tr class="rsrow' + (l.mand ? ' umand' : l.both ? ' uboth' : '') + (moved ? ' rsmoved' : '') + (oi >= 0 ? ' mv' : '') + '" data-ufr="' + ui_e(l.id) + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>'
-      + '<td class="rsrk"><span class="rsrkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id) + '" aria-label="Rank of ' + ui_e(nm) + ', 1 to ' + n + '">'
+      + '<td class="rsrk fz fz1"><span class="rsrkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + ui_e(l.rank) + '" data-act="ufrrank" data-i="' + i + '" data-fkey="ufrrank:' + ui_e(l.id) + '" aria-label="Rank of ' + ui_e(nm) + ', 1 to ' + n + '">'
       + '<span class="rsud"><button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="up" data-fkey="rsup:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' up one"' + dis(pos <= 1, 'Already first') + '>▲</button>'
       + '<button type="button" class="rsmv" data-act="rsmv" data-i="' + i + '" data-to="down" data-fkey="rsdn:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' down one"' + dis(pos >= n, 'Already last') + '>▼</button></span>'
       + '<button type="button" class="rsmv rstop" data-act="rsmv" data-i="' + i + '" data-to="top" data-fkey="rstop:' + ui_e(l.id) + '" aria-label="Move ' + ui_e(nm) + ' to rank 1"' + dis(pos <= 1, 'Already first') + '>Top</button></span>'
       + (moved ? '<span class="rswas">was #' + ui_e(U.moved.from) + ' → #' + ui_e(U.moved.to) + '</span>' : '') + '</td>'
-      + '<th scope="row" class="lab rsnm"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + (SF ? '<span class="rsnmt" title="' + ui_e(nm) + '">' + ui_e(nm) + '</span>' : '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button>') + '</div>'
+      + '<th scope="row" class="lab rsnm fz fz2"' + (oi >= 0 ? ' title="Drag by ⠿ to another rank; Alt with an up or down arrow moves it too"' : '') + '><div class="rsn1">' + (ei >= 0 ? '<button type="button" class="rsed" data-act="ufredit" data-i="' + ei + '" data-v="rs" data-fkey="rsed:' + ui_e(l.id) + '" aria-label="Edit or delete ' + ui_e(nm) + '" title="Edit or delete this line">✎</button>' : '') + (SF ? '<span class="rsnmt" title="' + ui_e(nm) + '">' + ui_e(nm) + '</span>' : '<button type="button" class="tg" data-act="rsopen" data-k="' + ui_e(l.id) + '" data-fkey="rsopen:' + ui_e(l.id) + '" title="' + ui_e(nm) + '">' + ui_e(nm) + '</button>') + '</div>'
       + '<div class="rsn2" title="' + ui_e((l.mand ? 'Mandatory, not received' : l.added ? 'New, added by you' : l.both ? 'Tracker + Mandatory' : 'Tracker') + (l.edited && l.edited.length ? ' · edited by you' : '') + ' · ' + (l.ccar || 'no CCaR record') + (l.both ? ' · + Mandatory ' + l.parts.map(p => '“' + (p.title || '(no title)') + '”').join(', ') : '')) + '">' + two + '</div></th>'
-      + '<td class="rspmo" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
+      + '<td class="rspmo fz fz3" title="' + ui_e(l.pmoLabel) + '"><span class="usw" style="background:' + SP.publishColor(l.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>'
       + l.amt.map(ui_k).join('')
       + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtK(l.sum)) + (l.both ? '<span class="usplit">trk ' + ui_e(SP.fmtK(l.sum - l.mandSum)) + ' · M ' + ui_e(SP.fmtK(l.mandSum)) + '</span>' : '') + '</td>'
       + '<td class="n rsrun" data-c="' + run + '">' + ui_e(SP.fmtK(run)) + '</td>' + mandCell(l, 'exec') + mandCell(l, 'sfcb') + '</tr>';
@@ -1622,9 +1622,9 @@ function ui_vRackStack(M, SF) {
   const cols = '<colgroup><col class="rscrk"><col><col class="rscpmo">' + V.svc.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rscrun"><col class="rscex"><col class="rscsf"></colgroup>';
   // the strip sits in the table's head, so the two stay pinned together as the list scrolls
   const ncol = 7 + V.svc.length;
-  return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">Rank</th><th scope="col" class="lab">Requirement</th><th scope="col">PMO</th>'
+  return head + '<div class="rstw"><table class="grid rst" id="uiRsT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col" class="fz fz1">Rank</th><th scope="col" class="lab fz fz2">Requirement</th><th scope="col" class="fz fz3">PMO</th>'
     + V.svc.map(x => '<th scope="col" class="n">' + ui_e(x.label) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col">Exec ready?</th><th scope="col">SFCB Action</th></tr></thead><tbody>'
-    + body + '<tr class="band utotal"><th colspan="3" scope="row">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
+    + body + '<tr class="band utotal"><th colspan="3" scope="row" class="fz fz1">Total, ' + ui_e(where) + '</th>' + V.total.amt.map(ui_k).join('') + ui_k(V.total.sum) + '<td colspan="3"></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote">Figures are $K. The filter bar above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
 // ---------------------------------------------------------------------------------------------------------------
@@ -1727,15 +1727,15 @@ function ui_vSfwg(M) {
   for (const p of F.pmos) {
     const rs = p.reqs.filter(shown).sort(cmp);
     const cl = U.closed.has(p.key);
-    body += '<tr class="sfpmo"><th colspan="2" scope="rowgroup" class="lab" title="' + ui_e(p.label + ', ' + p.n + (p.n === 1 ? ' requirement' : ' requirements')) + '"><button type="button" class="tg" data-act="sfpmo" data-k="' + ui_e(p.key) + '" data-fkey="sfpmo:' + ui_e(p.key) + '" aria-expanded="' + (cl ? 'false' : 'true') + '">' + (cl ? '▸ ' : '▾ ') + ui_e(p.label) + '</button> <span class="sfn">' + SP.fmtInt(p.n) + (p.n === 1 ? ' requirement' : ' requirements') + (rs.length !== p.n ? ', ' + SP.fmtInt(rs.length) + ' shown' : '') + '</span></th>'
+    body += '<tr class="sfpmo"><th colspan="2" scope="rowgroup" class="lab fz fz1" title="' + ui_e(p.label + ', ' + p.n + (p.n === 1 ? ' requirement' : ' requirements')) + '"><button type="button" class="tg" data-act="sfpmo" data-k="' + ui_e(p.key) + '" data-fkey="sfpmo:' + ui_e(p.key) + '" aria-expanded="' + (cl ? 'false' : 'true') + '">' + (cl ? '▸ ' : '▾ ') + ui_e(p.label) + '</button> <span class="sfn">' + SP.fmtInt(p.n) + (p.n === 1 ? ' requirement' : ' requirements') + (rs.length !== p.n ? ', ' + SP.fmtInt(rs.length) + ' shown' : '') + '</span></th>'
       + svcIdx.map(i => ui_k(p.svc[i])).join('') + '<td class="n b" data-c="' + p.planned + '">' + ui_e(SP.fmtK(p.planned)) + '</td>' + ui_k(p.awarded) + ui_k(p.planned - p.awarded) + '<td colspan="3"></td></tr>';
     if (cl) { num += rs.length; continue; }
     for (const r of rs) {
       num++;
       const i = ui.reg.sf.push({ key: r.key, title: r.title }) - 1, open = U.open.has(r.key), st = UI_SF_ST[r.state] || ['', ''];
       const nm = r.title, done = own(marks.done, r.key), note = own(marks.note, r.key) ? marks.note[r.key].t : '';
-      body += '<tr class="sfreq' + (open ? ' sfopen' : '') + (done ? ' sfdid' : '') + '" data-sf="' + i + '"><td class="c sfno">' + num + '</td>'
-        + '<th scope="row" class="lab sfnm"><button type="button" class="tg" data-act="sfopen" data-i="' + i + '" data-fkey="sfopen:' + ui_e(r.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + ui_e(nm) + '">' + (open ? '▾ ' : '▸ ') + ui_e(nm) + '</button>'
+      body += '<tr class="sfreq' + (open ? ' sfopen' : '') + (done ? ' sfdid' : '') + '" data-sf="' + i + '"><td class="c sfno fz fz1">' + num + '</td>'
+        + '<th scope="row" class="lab sfnm fz fz2"><button type="button" class="tg" data-act="sfopen" data-i="' + i + '" data-fkey="sfopen:' + ui_e(r.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + ui_e(nm) + '">' + (open ? '▾ ' : '▸ ') + ui_e(nm) + '</button>'
         + '<div class="sfcc">' + ui_e(r.ccar) + (note ? ' · <span class="sfhasnote">note</span>' : '') + '</div></th>'
         + svcIdx.map(j => ui_k(r.svc[j])).join('') + '<td class="n b" data-c="' + r.planned + '">' + ui_e(SP.fmtK(r.planned)) + '</td>' + ui_k(r.awarded) + ui_k(r.remaining)
         + '<td class="c">' + (r.next ? ui_e(SP.ymWords(r.next)) : '—') + '</td><td class="c"><span class="sfst ' + st[1] + '">' + st[0] + '</span></td>'
@@ -1749,9 +1749,9 @@ function ui_vSfwg(M) {
     }
   }
   const cols = '<colgroup><col class="sfcno"><col>' + svcIdx.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rsctot"><col class="rsctot"><col class="sfcnx"><col class="sfcst"><col class="sfcdd"></colgroup>';
-  return head + ctl + '<div class="rstw"><table class="grid rst sft" id="uiSfT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col">#</th><th scope="col" class="lab">Requirement · CCaR record</th>'
+  return head + ctl + '<div class="rstw"><table class="grid rst sft" id="uiSfT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col" class="fz fz1">#</th><th scope="col" class="lab fz fz2">Requirement · CCaR record</th>'
     + svcIdx.map(i => '<th scope="col" class="n">' + ui_e(SVL[i]) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Awarded</th><th scope="col" class="n">Still to award</th><th scope="col">Next award</th><th scope="col">Status</th><th scope="col">Discussed</th></tr></thead><tbody>'
-    + body + '<tr class="band utotal"><th colspan="2" scope="row">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
+    + body + '<tr class="band utotal"><th colspan="2" scope="row" class="fz fz1">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
     + ui_k(F.tot.planned) + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The services in the filter bar apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
 }
@@ -3574,7 +3574,12 @@ function ui_skeleton() {
 // column headings at the top only, so a figure's month could not be read once scrolled (review S6): a tree that fits
 // its box keeps its headings under the sticky top; one wider than the window scrolls inside a box of its own, under
 // headings that stay at that box's top.
+// SFWG's funded list and Rack & Stack (§68, §70) give every column but the requirement's name a fixed width, and a table
+// laid out that way gives the name only what is left: between 1024 and 1280 px that was nothing, so a ranked line showed
+// its rank, PMO and figures but not which requirement it was, and the page scrolled sideways (review B2). The name keeps
+// UI_RS_NAME_MIN; a table that cannot fit its box with it scrolls inside that box, as a wide tree does, never the page.
 // ---------------------------------------------------------------------------------------------------------------
+const UI_RS_NAME_MIN = 180;
 function ui_layout() {
   const E = ui.els;
   if (!E || !E.top || !E.main) return;
@@ -3601,6 +3606,33 @@ function ui_layout() {
       const fit = pinned && t.offsetWidth <= tw.clientWidth + 1;
       tw.classList.toggle('fit', fit);
       if (fit && !headH) { const h = t.querySelector('thead'); headH = h ? Math.ceil(h.offsetHeight) : 0; }
+    }
+    // the name's room (review B2): every other column is fixed, so what they take is the table's width less the name's.
+    // On a phone (the top not pinned) the box already scrolls sideways and the page holds the head; on a wider window a
+    // table too wide for its box scrolls inside it (.box), its head pinned at the box's top, its strip and the columns
+    // that name each line (.fz) kept in view: their left edges, their width and the head's height are measured here.
+    for (const tw of E.main.querySelectorAll('.rstw')) {
+      const t = tw.querySelector('table.rst'), hd = t && t.querySelector('thead tr.hd'), nm = hd && hd.querySelector('th.lab');
+      if (!t || !nm || !t.offsetWidth) continue;   // not laid out (a page with no layout): nothing to measure
+      t.style.minWidth = (t.offsetWidth - nm.offsetWidth + UI_RS_NAME_MIN) + 'px';
+      const box = pinned && t.offsetWidth > tw.clientWidth + 1;
+      tw.classList.toggle('box', box);
+      tw.style.setProperty('--rsBoxW', tw.clientWidth + 'px');
+      // the strip of tiles over the table: a tile too narrow for its label or its figure would cut it, so the strip takes
+      // fewer tiles a row until none is cut (on a phone its stylesheet puts two a row and lets the labels wrap)
+      const st = pinned && t.querySelector('.rsstrip');
+      if (st) {
+        const n = st.children.length, cut = () => [...st.querySelectorAll('.rsl, .rsv')].some(el => el.scrollWidth > el.clientWidth + 1);
+        st.style.gridTemplateColumns = '';
+        for (let k = n - 1; k >= 2 && cut(); k--) st.style.gridTemplateColumns = 'repeat(' + k + ',minmax(0,1fr))';
+      }
+      if (box) {
+        let x = 0;
+        hd.querySelectorAll('th.fz').forEach((th, i) => { if (i) t.style.setProperty('--rsL' + i, x + 'px'); x += th.offsetWidth; });
+        const h = t.querySelector('thead');
+        tw.style.setProperty('--rsFzW', x + 'px');
+        tw.style.setProperty('--rsHeadH', (h ? Math.ceil(h.offsetHeight) : 0) + 'px');
+      }
     }
     const root = document.documentElement.style;
     root.setProperty('--topH', topH + 'px');

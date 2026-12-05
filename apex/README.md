@@ -349,6 +349,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   by dragging it by its name; the line just moved is lit and says where it came from. It is the same ranking as the full
   list and the PDFs. Nothing wraps: a name too long for its column ends in "…" and is whole when you hover over it. Press a
   name to open it on the full list; **Back to the full list** returns you there.
+  **On a narrower screen** (a laptop at 125% or 150%), the requirement's name always keeps room to be read. When the window
+  is too narrow for every column and the name, the table scrolls sideways inside its own box, not the whole page; the
+  figures across the top, the headings, and the Rank, Requirement and PMO columns stay in view while you scroll it.
   **Add, edit and delete lines.** In your working copy, ＋ Add a line (on the Unfunded page and in Rack & Stack) adds a
   requirement: appropriation, fiscal year, title, CCaR record, PMO and the amounts by service in $K. ✎ in Rack &
   Stack, or Edit or delete this line in an open line, changes a line's title, CCaR record, PMO and amounts, or deletes
@@ -366,6 +369,8 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   (largest first, next award, late first) and Show (all, late only, not yet discussed) help you work through it; **Clear
   the ticks** readies the list for the next meeting and keeps the notes. The ticks and notes are saved in your file and
   come across with Import from last version; a view-only copy has no SFWG mode and none of them.
+  On a narrower screen the list scrolls sideways in its own box, as Rack & Stack does, with # and the requirement's name
+  kept on the left, so Discussed is always beside the name it is for.
   **Unfunded · Rack & Stack** is Rack & Stack for the same appropriation and year, with add, edit and delete.
 - **Unobligated.** Every item not yet obligated, in one table. You can filter it by appropriation, FY and PMO. Filtered by a PMO, it shows
   that PMO's own items, the ones its PMO tab lists: where other PMOs share a plan event, only that PMO's rows count. A

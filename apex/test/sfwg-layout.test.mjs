@@ -3,11 +3,16 @@
 // ends in an ellipsis and is whole on hover, the page does not scroll sideways, the left menu is folded away and the head is
 // pinned. At 390 px (a phone) the table scrolls in its own box and the page does not. Invented data, with one name long
 // enough to be cut and a requirement opened, so its plan events and its note are measured too.
+// Review B2: at 1280, 1200, 1100 and 1024 px (a 1366 px laptop at 125%, a 1920 px screen at 150%) the Requirement column
+// shrank to nothing and the page scrolled sideways. At every width the name keeps at least 180 px; a table that cannot fit
+// with it scrolls inside its own box, its head pinned at the box's top and # and Requirement kept on the left as it scrolls
+// sideways, so the Discussed tick at the far right is always beside the name it is for; the page never scrolls sideways.
+// APEX_SHOTS=<folder> keeps a picture of the view at 1100 px.
 //
 //   node apex/test/sfwg-layout.test.mjs
 process.env.TZ = 'America/New_York';
 import { chromium } from 'playwright-core';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
@@ -29,13 +34,14 @@ TITLES.forEach((t, i) => SV.forEach((b, s) => [0, 1].forEach(e => rows.push({ FY
   Date: e ? '2027-03-02' : '2026-10-05', Amount: String(98765432 + i * 1000000 + s * 10000 + e), Alloc: e ? 'Not Allocated' : 'Actual Execution is allocated', PMO: PMOS[i % 4] }))));
 const TRK = { ok: true, fy: 2027, name: 'UFR FY27.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
   { ap: 'om', fy: 2027, sheet: 'O&M', row: 10, rank: '1', title: 'Invented unfunded line', pmo: 'AV', ccar: 'TS2001', cents: [60000000, 0, 0, 0, 0, 0, 0], total: 60000000, status: 'Unfunded', exec: '', sfcb: '' }] };
+const OUT = process.env.APEX_SHOTS || '';   // a folder for the picture at 1100 px, when asked for
 let browser = null, scratch = null;
 try {
   scratch = scratchDir('apex-sf-');
   const file = join(scratch.dir, 'apex.html');
   writeFileSync(file, pageHtml({}));
   browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
-  for (const [width, mobile] of [[1920, false], [1440, false], [1366, false], [390, true]]) {
+  for (const [width, mobile] of [[1920, false], [1440, false], [1366, false], [1280, false], [1200, false], [1100, false], [1024, false], [390, true]]) {
     const cx = await browser.newContext(mobile ? { viewport: { width, height: 800 }, isMobile: true, hasTouch: true } : { viewport: { width, height: 900 } });
     const p = await cx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(String(e)));
@@ -66,6 +72,8 @@ try {
       out.sideways = de.scrollWidth - de.clientWidth; out.inBox = box.scrollWidth - box.clientWidth;
       out.nav = getComputedStyle(document.getElementById('uiNav')).display;
       out.pos = getComputedStyle(document.querySelector('#uiSfT thead')).position;
+      out.box = box.classList.contains('box');
+      out.name = Math.round(document.querySelector('#uiSfT thead tr.hd th.lab').getBoundingClientRect().width);
       const ta = document.querySelector('#uiSfT textarea[data-act=sfnote]'); out.note = !!ta && ta.getBoundingClientRect().left >= 0 && ta.getBoundingClientRect().right <= de.clientWidth + 1;
       return out;
     });
@@ -75,11 +83,40 @@ try {
     C.eq('at ' + width + ' px: the strip and an opened requirement’s detail span the whole table', J(m.span), J([true, true]));
     C.eq('at ' + width + ' px: a name cut is whole on hover', J(m.cutNoTitle), '[]');
     C.chk('at ' + width + ' px: the opened requirement’s note box is whole on the screen (on a phone, without scrolling the table sideways)', m.note);
-    if (!mobile) {
+    C.chk('at ' + width + ' px: the Requirement column keeps at least 180 px (review B2: it shrank to nothing at 1024 to 1280)', m.name >= 180, m.name);
+    if (OUT && width === 1100) { mkdirSync(OUT, { recursive: true }); await p.screenshot({ path: join(OUT, 'sfwg-1100.png') }); }
+    if (!mobile && m.box) {
+      // review B2: too narrow for every column and the name's room, the table scrolls inside its own box, never the page
+      C.eq('at ' + width + ' px: no figure, heading, status or strip value is cut', J(m.cutFig), '[]');
+      C.eq('at ' + width + ' px: the table scrolls inside its own box, the menu is folded away, and the head is pinned', J([m.inBox > 0, m.nav, m.pos]), J([true, 'none', 'sticky']));
+      // scrolled inside the box to its foot and its far right: the strip and the headings stay at the box's top, # and the
+      // Requirement stay at its left with a fill of their own, and the last column, Discussed, is in view
+      await p.setViewportSize({ width, height: 600 });   // short enough for the box to scroll, tall enough for its head (two rows of tiles)
+      await p.evaluate(() => { const b = document.querySelector('.rstw'); window.scrollTo(0, window.scrollY + b.getBoundingClientRect().top - parseFloat(document.documentElement.style.getPropertyValue('--topH'))); });
+      await p.waitForTimeout(100);
+      await p.evaluate(() => { const b = document.querySelector('.rstw'); b.scrollTop = b.scrollHeight; b.scrollLeft = b.scrollWidth; });
+      await p.waitForTimeout(100);
+      const b = await p.evaluate(() => {
+        const bx = document.querySelector('.rstw'), br = bx.getBoundingClientRect(), R = el => el.getBoundingClientRect(), T = document.getElementById('uiSfT');
+        const st = R(document.getElementById('uiSfStrip')), hd = R(T.querySelector('thead tr.hd')), rows = [...T.querySelectorAll('tbody tr.sfreq')];
+        const last = rows[rows.length - 1], hs = [...T.querySelectorAll('thead tr.hd th')];
+        // a pinned cell's own fill is opaque, or the figures scrolling under it show through
+        const opaque = el => { const c = getComputedStyle(el).backgroundColor, a = /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/.exec(c); return c !== 'transparent' && (!a || Number(a[1]) === 1); };
+        return { scrolled: bx.scrollTop > 0 && bx.scrollLeft > 0, strip: Math.abs(st.top - br.top) <= 2, head: Math.abs(hd.top - st.bottom) <= 2, under: R(rows[0]).top < st.top,
+          no: Math.abs(R(last.querySelector('td.sfno')).left - br.left) <= 2, name: Math.abs(R(last.querySelector('th.sfnm')).left - R(last.querySelector('td.sfno')).right) <= 1,
+          group: Math.abs(R(T.querySelector('tbody tr.sfpmo > th')).left - br.left) <= 2, end: R(hs[hs.length - 1]).right <= br.right + 1,
+          fill: rows.slice(0, 2).every(r => [...r.querySelectorAll('.fz')].every(opaque)), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      C.eq('at ' + width + ' px, scrolled inside its box to the foot and the far right: strip and headings at the box’s top, # and Requirement (and each PMO’s line) on its left with a fill of their own, Discussed in view, the page not sideways',
+        J(b), J({ scrolled: true, strip: true, head: true, under: true, no: true, name: true, group: true, end: true, fill: true, sideways: 0 }));
+      await p.setViewportSize({ width, height: 900 });
+    } else if (!mobile) {
       C.eq('at ' + width + ' px: no figure, heading, status or strip value is cut', J(m.cutFig), '[]');
       C.eq('at ' + width + ' px: the table fits without its own scroll bar, the menu is folded away, and the head is pinned', J([m.inBox <= 0, m.nav, m.pos]), J([true, 'none', 'sticky']));
       C.chk('at ' + width + ' px: the long name is cut and the others are whole', m.cutNames === 1, m.cutNames);
     } else C.chk('at 390 px: the table scrolls in its own box', m.inBox > 0, m.inBox);
+    if (width >= 1366) C.chk('at ' + width + ' px: the table fits, with no box of its own', !m.box);
+    if (width === 1024) C.chk('at 1024 px: the table cannot fit with the name’s room, so its box is the one measured', m.box);
     // the Unfunded tab: Rack & Stack inside the mode, with no sideways scroll
     await p.evaluate(() => document.querySelector('[data-act=sftab][data-v=ufr]').click()); await p.waitForTimeout(150);
     const u = await p.evaluate(() => ({ rs: !!document.getElementById('uiRsT'), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));

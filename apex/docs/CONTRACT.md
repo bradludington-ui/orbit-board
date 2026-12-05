@@ -2849,6 +2849,15 @@ numbers are not wrapping"* and *"Can I click and drag a requirement up or down i
   appropriation or year changes. The full list keeps §49: no up or down buttons there.
 - **Nothing wraps:** every cell is one line; a figure, a heading and the strip are never cut; a name or its second line too
   long for its column ends in an ellipsis and is whole on hover. On a phone the table scrolls in its own box.
+- **The name keeps its room** (review B2, 5 Dec 2026). Every column but the requirement's name has a fixed width, and the
+  table gave the name what was left: between 1024 and 1280 px (a 1366 px laptop at 125%, a 1920 px screen at 150%) that was
+  nothing, a line showed its rank, PMO and figures but not which requirement it was, and the page scrolled sideways. Now
+  `ui_layout` sets the table's least width to its fixed columns and **180 px** for the name (`UI_RS_NAME_MIN`), at every
+  width; a window too narrow for that scrolls the table inside its box (`.rstw.box`, as a wide tree does, review S6), never the
+  page: the box is no taller than the window under the sticky top, its head (strip and headings) is pinned at the box's top,
+  and as it scrolls sideways the strip and the columns that say which line it is (Rank, Requirement and PMO; `.fz`, filled)
+  stay on the left. The strip takes fewer tiles a row where a tile would cut its label or figure (a phone keeps its two a
+  row). On paper the table is as wide as before. `rack-stack-layout.test.mjs` holds it at 1280, 1200, 1100 and 1024 px.
 - **Saved:** only the ranking, as before. Whether Rack & Stack is on is not saved.
 - **The PDFs follow it; the spend plan does not move:** a move in Rack & Stack is the order of the unfunded list at the end of
   both PDFs (Discretionary: every line, ranked 1 to N, each service and total as Rack & Stack shows them; Discretionary and
@@ -2911,7 +2920,11 @@ at a time; not in a view-only copy; no minutes tab.
 - **Unfunded · Rack & Stack:** §68's Rack & Stack for the same appropriation and year, with §69's add, edit and delete, its own
   appropriation and year pickers and Back left out, and its names not leading out of the mode. Its moves are the ranking.
 - **The spend plan is not changed** by anything here. `sfwg.test.mjs` holds the figures by hand, the marks, the tab, Exit, save,
-  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366 and 390 px.
+  Import from last version and the view-only copy; `sfwg-layout.test.mjs` holds the layout at 1920, 1440, 1366, 1280, 1200,
+  1100, 1024 and 390 px.
+- **The funded list keeps the name's room as §68 does** (review B2): 180 px at every width, the table scrolling inside its box
+  where the window is too narrow, with # and Requirement (and each PMO's line) kept on the left, so the Discussed tick at the
+  far right is always beside the name it is for, and an opened line's plan events and note kept in view.
 
 ## §71 A cleaner phone layout (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered")
 
