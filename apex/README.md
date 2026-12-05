@@ -23,6 +23,9 @@ is also its own database: **Save** writes your data and settings into the file i
 3. The first time, it says *No data yet*, and the **Manage data** bar is open. Import a pull.
 4. A file that already holds a plan opens on the **Summary**, with Manage data closed. Click **Manage data**, top
    right, for Data through, First FY, Import and Save.
+5. If the saved plan holds rows whose FY or Amount cannot be read (the file was changed after the pull was imported, by
+   hand or by another program), it still opens, and the message line warns how many there are in each pull: they count in
+   no figure. Import that pull again from its CCaR file.
 
 Save it under any name you like. Keep one copy per team or per purpose. Each copy holds its own data.
 
@@ -34,13 +37,24 @@ Press **Import CCaR pull…** and pick one or more files.
   - A `.csv` may be UTF-8, Windows-1252 (Excel's plain CSV) or UTF-16 (Excel's *Unicode Text*, a reporting server's
     *CSV (Unicode)*), and must be separated by commas. One separated by tabs or semicolons is refused, saying so: save it
     from Excel as *CSV (Comma delimited)* or as an Excel Workbook (`.xlsx`). The tool does not guess a separator, because a
-    file separated by semicolons may write `1.234,56` for `1,234.56`.
+    file separated by semicolons may write `1.234,56` for `1,234.56`. A UTF-8 file with the odd stray byte in it is still
+    read as UTF-8: each stray byte shows as �, and the Import report says how many there were.
+  - An `.xlsx` saved by another program reads too, even when that program names the parts inside the file differently from
+    Excel.
   - A file that is not a workbook or a CSV is named for what it is, with what to do: an old `.xls`, an **encrypted** workbook
     (a password, or a sensitivity label that encrypts: saving it again keeps the encryption, so import a copy that is not
     encrypted), a web page or web archive saved as `.xls`, a ZIP file holding a CSV, a workbook named `.csv`.
   - Import one file per appropriation, or one file holding all four. The old v12 workbook itself also imports: its four
     Raw Data tabs are read and its report tabs are skipped.
   - Columns are found by their header names, in any order. The header row may be anywhere in the first 15 rows.
+  - **Dates** may be written as Excel dates or as text: `2026-12-20`, `2026/12/20`, `12/20/2026`, `12/20/26`, `12-20-2026`,
+    `20 Dec 2026`, `20-Dec-26`, `Dec 20, 2026`, or `Dec-2026` for the first of the month. A two-digit year is 20YY, so
+    `12/20/26` is 20 December 2026. A date that could mean two things is not guessed at: `Dec-26` (December 2026, or the
+    26th?), `12-20-26`, and a day written first with slashes (`20/12/2026`). The Import report lists every Date it could not
+    read.
+  - **Merged cells.** A value merged down a column (a PMO merged over three rows, say) is read on every row it covers, not
+    just the first. A title merged across the top of the sheet is not data. The message line counts the merged cells it
+    filled, and the Import report names each range.
   - Columns the tool does not know are kept, and appear in the raw data sheets of the export.
   - The export's raw data sheets import again. Their last *Service*, *Lane*, *Status* and *Counted* columns are the tool's
     own and are worked out again; a pull's own column of one of those names (CCaR's own *Status*, say) comes back with its
@@ -77,25 +91,37 @@ Press **Import CCaR pull…** and pick one or more files.
 - **Rows whose appropriation is not identified** stay on screen while any pull from the same import is on screen. Once
   every pull that import brought has been replaced, they go. The message line says which.
 - **The message line** says what was imported, and also any file that was refused, rows that could not be read, and rows
-  whose Date could not be read (they sit in the **No date** column). A Month that cannot be read moves nothing: a row is
-  placed by its Date, and the Import report lists the two apart. It shows as a warning when a file was refused, when
-  the page asked before importing, or when rows count nowhere (rows that could not be read, or rows whose appropriation
-  is not identified).
+  whose Date could not be read (they sit in the **No date** column, in no month, and the message says how much of each
+  appropriation's money that is). A Month that cannot be read moves nothing: a row is placed by its Date, and the Import
+  report lists the two apart. It shows as a warning when a file was refused, when the page asked before importing, when
+  rows count nowhere (rows that could not be read, or rows whose appropriation is not identified), when a Date could not be
+  read, and in the two cases below.
+- **Rows that are the same in every column** are kept and counted: two real rows can be alike. But a pull pasted in twice
+  looks just like that, so the message line warns, naming how many extra rows each appropriation holds and the money they
+  add, and the Import report lists each one with the row it repeats. If they were pasted in twice, take out the copies and
+  import again.
+- **Rows hidden or filtered out in Excel** are imported like every other row: a pull is imported whole, whatever a filter
+  in Excel was showing. The message line warns, with how many and their money, and the Import report lists each one. To
+  import only some rows, take the others out of the file.
 - **Data through** is reset to the last full month before the import, and the message line says so. Change it if you
   need to. An import that places no row in any appropriation leaves it alone.
 - **Nothing is dropped quietly.** A row whose FY or Amount cannot be read is kept, counted in no figure, and listed in the
-  **Import report**. So are text amounts (`$0.00`), amounts in parentheses, blank amounts, and trimmed spaces. An Amount
+  **Import report**. So are text amounts (`$0.00`), amounts in parentheses, blank amounts, and trimmed spaces. A dash
+  (`-`, `$ -`), which is how Excel's Accounting format shows zero, is read as $0 and counted the same way. An Amount
   that is a formula saved without its result (a workbook some program wrote and never calculated) cannot be read: open the
   file in Excel, save it, and import it again.
 - **Moving a plan into a new copy of the tool.** Import the saved plan's `.html` file on its own. The page takes its pulls,
   the earlier pulls, the import history and the settings (Authorized, special CCaRs, goals, budget overrides), and works
-  every figure out again by its own rules. **Save** to keep it.
+  every figure out again by its own rules. **Save** to keep it. If the saved plan holds rows whose FY or Amount cannot be
+  read, the message says so, as it does when such a file is opened (see Opening it).
 - **When an import is refused, nothing changes.** For example, one appropriation's rows in two different sheets, or the
   same file given twice. The message names each sheet and how many rows it holds, so a misfiled row is easy to find, and
   names a hidden sheet as hidden (Excel does not show it: right-click a sheet tab and choose Unhide). Where one sheet holds
   only a few of an appropriation's rows, they are most likely misfiled: move them, or correct their Budget. Where two each
   hold a whole pull (last month's and this month's export, an old copy kept on a hidden sheet, one pull as `.xlsx` and as
-  `.csv`), leave all but the newest out of the import: moving rows across would count them twice.
+  `.csv`), leave all but the newest out of the import: moving rows across would count them twice. When no sheet in a file
+  could be read, the message also says what was wrong with the sheet that came closest: two columns headed *Amount*, say,
+  or a header renamed (*Amount ($)*).
 
 ## The BAE report of budgets
 
@@ -105,7 +131,8 @@ FY. Import it beside the CCaR pull to fill the stoplight tables with the budgets
 - **Importing it.** Press **Import CCaR pull…** and pick the report, on its own or together with pull files. It is known by
   its column headings (*Budget Name*, *Budget FY Numeric*, *Budget Approved Amount*, *Budget Authorized Amount*), never by
   its name.
-  - Its amounts are dollars (the report only shows them as $M).
+  - Its amounts are dollars (the report only shows them as $M). Each is read to the cent exactly as a pull's Amount is, so
+    the same figure never reads a cent apart in the two. A dash (`$ -`) is $0.
   - A new report replaces the one on screen whole. The one it replaces is kept for **What changed**.
   - Importing a report never touches a pull, and a report imported on its own leaves **Data through** where it was.
   - The top bar names the report and its date (from the end of its file name, `…_2026-01-31_120000.xlsx`). A report whose
@@ -288,7 +315,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
     tracker's lines and every Mandatory plan event of the CCaR pull, in your ranking (whether or not *Mandatory funding not
     received* is ticked on the Unfunded page).
   - **Discretionary and Mandatory**: the spend plan is both, and the unfunded list at the end is your UFR tracker's lines alone.
-  The file name ends with which one it is. Every service is counted, whatever the filter bar shows. The PDFs are **tagged for Section 508**: a
+  The file name ends with which one it is. Every service is counted, whatever the filter bar shows. A character the PDFs'
+  font does not have is written as what it means (≥ as >=, → as ->, ✓ as Yes); one with no such form (a Chinese character,
+  say) prints as "?", and the message line says how many and which. The PDFs are **tagged for Section 508**: a
   screen reader reads them in order, as headings, paragraphs and tables with their column and row headings; the CUI
   marking is read once, and page numbers and repeated headings are skipped. They look exactly as before. On the page, and in Settings:
   - **Import unfunded list…**, in **Settings** under Set up, takes the UFR tracker workbook, one per fiscal year (its O&M, Full Fund, Initial Spares and

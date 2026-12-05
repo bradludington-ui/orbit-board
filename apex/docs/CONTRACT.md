@@ -108,11 +108,14 @@ Helpers, each on `SP`:
   lower-cased. It is the grouping key for names (§4.4).
 - **`parseAmount(v)`** returns `{cents, how}`. `cents` is a whole number, or `null` when the value cannot be read. `how` is one of:
   `'number'`, `'blank'`, `'text'` (a number written as text), `'dollar'` (has a `$`), `'paren'` (written `(1,234.56)`, read as
-  negative), `'bad'`, or `'subcent'` (a number with more than two decimals: it is rounded half away from zero, and the rounding
-  is reported).
+  negative), `'dash'` (Excel's accounting zero, below), `'bad'`, or `'subcent'` (a number with more than two decimals: it is
+  rounded half away from zero, and the rounding is reported).
   - It reads `'$0.00'`, `'1,234.50'`, `' -1234 '`, `'(1,234.56)'`, `'-$1,234.56'` and `'$(1,234.56)'`.
   - Commas count only between groups of three digits.
   - A blank value is 0 cents with `how:'blank'`.
+  - **A lone dash is zero** (review C8): `'-'`, `'$ -'`, `' $  -   '`, `'-$'` and a typographic minus `'−'`, as Excel's
+    Accounting format shows zero and a CSV saved from it writes it, are 0 cents with `how:'dash'`. They were unreadable rows. A
+    dash beside anything else (`'--'`, `'- -'`) is not guessed at, and `'$'` alone is still unreadable.
 - **`fmtM(cents)`** shows $M to two decimals with thousands separators: `1234567` becomes `'0.01'`, and a negative is
   `'(1,234.57)'`.
   - Zero is `'-'`.
@@ -131,18 +134,30 @@ Helpers, each on `SP`:
 
 **Readers.**
 
-- **`await SP.readXlsx(arrayBuffer)`** returns `{sheets:[{name, rows: any[][], rowNo:[]}], date1904}`. Port ORBIT's `xlsxRead`
-  (`prioritization-board-grid.html`, function `xlsxRead` and its `_xunesc`, `_xdecode`, `XML_BADCH`):
+- **`await SP.readXlsx(arrayBuffer)`** returns `{sheets:[{name, rows: any[][], rowNo:[], hidden:[rowNo…], merges:[{r1, c1, r2,
+  c2}]}], date1904}`. Port ORBIT's `xlsxRead` (`prioritization-board-grid.html`, function `xlsxRead` and its `_xunesc`,
+  `_xdecode`, `XML_BADCH`):
   - Keep its bounded reads and its plain error messages ("That file is not a readable .xlsx — …").
   - Also report `date1904` from `workbook.xml`.
   - Read `t="b"` as a boolean, `t="e"` as an error string, `t="d"` as an ISO date, and a number as a number.
   - Keep ORBIT's credit in a comment.
+  - **Its parts are found through the package's relationships** (review C5): the workbook is the part `_rels/.rels` calls the
+    officeDocument (when it holds a workbook), its sheets and shared strings the workbook's own relationships, each target
+    read against the workbook's folder, or the package when it starts with `/`. Part names are matched in any letter case
+    (the Open Packaging Conventions make them case-insensitive). The fixed names (`xl/workbook.xml`,
+    `xl/_rels/workbook.xml.rels`, `xl/sharedStrings.xml`) are the fall-back for a file written without the relationships. A
+    workbook whose shared strings were `xl/strings1.xml` or `xl/SharedStrings.xml` was refused as damaged.
+  - **`hidden`** lists the numbers of rows hidden in Excel or filtered out by an AutoFilter (`<row hidden="1">`), and
+    **`merges`** each merged range (`<mergeCell ref>`, row numbers and column indexes). The reader reports them and changes no
+    cell: what they mean is the import's (below).
 - **`SP.readCsv(text)`** reads RFC 4180 text: quoted fields, doubled quotes, and newlines inside quotes (the FF tab has 5 such
   fields). It strips a leading byte-order mark.
 - **A CSV's bytes** are read as UTF-16 (little- or big-endian) when they say so with a byte-order mark, or when, with none,
   every other byte of the text is zero (`SP.utf16Of`): Excel's *Unicode Text* and a reporting server's *CSV (Unicode)* are
-  UTF-16. Otherwise they are UTF-8, or Windows-1252 (Excel's CSV) when they are not UTF-8: a UTF-8 byte-order mark, or more
-  well-formed UTF-8 sequences than stray bytes, says UTF-8. The report says when it read UTF-16 or Windows-1252 (review F2).
+  UTF-16. Otherwise they are UTF-8, or Windows-1252 (Excel's CSV) when they are not UTF-8: a UTF-8 byte-order mark, or at
+  least as many well-formed UTF-8 sequences as stray bytes, says UTF-8. The report says when it read UTF-16 or Windows-1252
+  (review F2). A tie is UTF-8 (review C7): one `é` beside one stray byte read the whole file as Windows-1252, every `é` as
+  `Ã©`; read as UTF-8 only the stray byte is `�`, and the report says how many bytes were not UTF-8.
 - **A file that is not what its name says is refused, named for what it is**, with what to do (review IMP-10, F3):
   - an OLE2 file is an Excel 97–2003 workbook (`.xls`), or, when it holds an `EncryptedPackage` stream, an **encrypted** file
     (a password, or a sensitivity label that encrypts): saving it again keeps the encryption, so the advice is a copy that
@@ -171,17 +186,50 @@ anything else as .xlsx. It returns `{pulls, report}`.
     `1.234,56` for `1,234.56`). The advice is to save it as *CSV (Comma delimited)* or `.xlsx` (review F2).
   - `Svc (auto)` and `Inc (auto)` are v12's formula columns: they are ignored and noted.
   - A file with no usable sheet at all is refused by name. If no file in the import has a usable sheet, nothing changes.
+  - **The refusal names what is wrong with the sheet that came closest** (review C6), after the list of required headers: two
+    columns of one header (`The closest is the sheet “Pull”: two columns are headed “Amount” (J and AG), so the tool cannot
+    tell which to read.`), a sheet with every header and no data rows, then the header row that lacks the fewest headers (`…
+    row 1 comes closest but has no “Amount”.`), then a row that looks like a BAE report's header. A CSV, which has one sheet,
+    says it as a sentence of its own. A file nothing in which comes close names no sheet. The reason was in the Import report
+    alone, under a refusal that listed the nine headers, so a header renamed `Amount ($)` read as a file missing all of them.
 - **Rows.** Every row below the header is a data row unless every one of the 32 known columns is blank. Those are skipped and
   counted; v12 fills formula rows to row 2600. Each data row is typed:
   - **FY**: a whole number 1990–2100, or text (`'2026'`, `'FY26'`, `'FY2026'`) read as the year. Anything else is *unreadable*.
-  - **Month, Date**: an Excel serial (using `date1904`), a date cell, or text (`YYYY-MM-DD`, `M/D/YYYY`, `D Mon YYYY`, `Mon-YYYY`
-    as the first of the month). The result is ISO or `''`. A Date that cannot be read is *unreadable*: the row keeps it as `''`
-    and is placed in the No-date column (§4.2). A Month that cannot be read is kept as `''` too, and moves nothing: a row is
-    placed by its Date, never its Month. The report lists the two under their own headings (review F11).
+  - **Month, Date**: an Excel serial (using `date1904`), a date cell, or text, each form of one meaning only (review C2):
+    - year first: `YYYY-MM-DD`, `YYYY-M-D`, `YYYY/M/D`;
+    - month first, as the United States writes it: `M/D/YYYY`, `M/D/YY`, `M-D-YYYY`;
+    - day, month name, year: `D Mon YYYY`, `D-Mon-YYYY`, `D-Mon-YY`, `D Month YY` (a month's name or its first three letters,
+      `Sept` too, in any case, a full stop after it allowed);
+    - month name, day, year: `Mon D, YYYY`, `Month D YYYY`, `Mon. D, YYYY`;
+    - month name and year, as the first of the month: `Mon-YYYY`, `Mon YYYY`.
+
+    Each may be followed by a time, which is ignored. **A two-digit year is 20YY** (Brad, 5 Dec 2026): `12/20/26` is
+    2026-12-20. A form that could mean two dates is not read: `Dec-26` (December 2026, or the 26th?), `12-20-26`, and a day
+    first with slashes (`20/12/2026`). A day that is not one (`2/30/27`) is not read either. The result is ISO or `''`. A Date
+    that cannot be read is *unreadable*: the row keeps it as `''` and is placed in the No-date column (§4.2). A Month that
+    cannot be read is kept as `''` too, and moves nothing: a row is placed by its Date, never its Month. The report lists the
+    two under their own headings (review F11).
+  - **Merged cells** (review C4): a workbook holds a merged range's value in its first cell only. A range below the header row
+    that runs DOWN a column fills each of its blank cells in that column, on each row with something else in it, from its
+    first cell (a PMO merged over three rows is each row's PMO); the columns a range covers to its right are left as they are,
+    and a range on or above the header row (a title across the top) fills nothing. The sheet's line in the Import report says
+    how many cells were filled from which ranges, and the import's message counts them. A BAE report sheet (§14.1) is filled
+    the same way.
   - **Amount**: through `parseAmount`. An amount that cannot be read makes the row *unreadable*.
   - **Text**: trimmed at both ends and otherwise unchanged. The report counts values that had spaces trimmed.
 - **Unreadable rows** (FY or Amount) are kept in the pull with `bad: [reasons]`. They are counted in no figure and listed in the
   import report with their file, sheet, row number, the raw text and the dollars where readable. Nothing is dropped silently.
+- **Rows hidden or filtered out in Excel** (review C3) are read like every other row: a pull is what CCaR exported, not what a
+  filter left showing. Each is listed in the report (`report.hidden`: file, sheet, row, appropriation, dollars), the sheet's
+  line counts them, and the import's message says how many and their dollars, by appropriation, as a warning (§11). A BAE
+  report's hidden rows are counted on its sheet's line and in the message.
+- **Rows the same in every column** (review C1): rows of one pull that match an earlier row of it in every column (the 32,
+  the extra columns and the text of a Date that could not be read; the row number is where a row is, not what it is) are
+  KEPT and counted, as two real rows can be alike (Brad, 5 Dec 2026). Each group is in `report.dups` (`{ap, file, sheet,
+  rows:[rowNo…], ccar, title, pe, date, cents}`), listed in the report with what identifies it and its dollars, and the
+  import's message says how many extra rows each appropriation holds and the money they add, as a warning (§11). Unreadable
+  rows and rows of $0.00 double nothing and are not counted as repeats. `SP.keptPullLines` finds them again in a pull kept
+  from an earlier import.
 - **Stored row.** `{c: [32 values in SP.RAW_HEADERS order], x: {extraHeader: value}, src: [fileIndex, sheetName, rowNo],
   bad?: [...]}`. FY is a number, Month and Date are ISO, Amount is cents (a number), and the rest are strings.
 - **Appropriation** (`SP.apOfRow(row, sheetName)`), decided by the Budget text, case-insensitively, tested in this order:
@@ -212,8 +260,10 @@ anything else as .xlsx. It returns `{pulls, report}`.
   - each file and each sheet, used or ignored and why;
   - rows read and skipped blank;
   - rows and dollars per appropriation;
-  - every conversion by kind with counts (text amounts, `$` amounts, parentheses, sub-cent rounding, trimmed spaces);
+  - every conversion by kind with counts (text amounts, `$` amounts, parentheses, dashes read as $0, sub-cent rounding,
+    trimmed spaces);
   - unreadable rows in full;
+  - rows that repeat an earlier row of their pull, and rows hidden or filtered out in Excel, each with its dollars;
   - budget/sheet disagreements;
   - the distinct Alloc texts with counts and dollars.
 
@@ -800,7 +850,17 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
   Its advice is to correct the Budget, or to take a misfiled row out of the file (its own appropriation's pull is imported
   whole), never to give it a sheet of its own. Cancel changes nothing. OK imports, and the message says what to check.
 - **The message line is a warning** (`warn:true`), never a plain success, when a file was refused, the import asked a
-  question, or rows count nowhere (unreadable rows, rows whose appropriation is not identified).
+  question, or rows count nowhere (unreadable rows, rows whose appropriation is not identified), and when (review C1–C3):
+  - rows repeat an earlier row of their pull in every column (§3): `Check: 3 O&M rows ($4,000.00) and 1 Full Fund row
+    ($500.00) repeat an earlier row of their pull in every column: they are kept and counted, as two real rows can be alike.
+    If rows were pasted in twice, take out the copies and import again (see the Import report).` The dollars are the money
+    the copies add;
+  - rows were hidden or filtered out in Excel (§3), by appropriation with their dollars, and a BAE report's by count;
+  - a Date could not be read: the sentence says how much of each appropriation's pull that puts in No date, and in no month
+    (`holding $1,000.00 of O&M’s $4,000.00 (25.00%)`). A pull whose every Date was unread counted its money in the headline
+    and in no month, under a plain success.
+
+  Merged cells filled (§3) are said, as a conversion is, and are no warning.
 - **The file is the database.** The state lives in `<script id="spState" type="application/json">`, written as `JSON.stringify`
   with **every `<` written as `<`**. Without that, a plan event containing `</script>` truncates the file.
   `SP.savedHtml()` = the page's own HTML with that tag replaced.
@@ -839,6 +899,13 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
     already holds it (`… (1).html`): the newest download is the one to put in place.
 - **Opening.** The embedded state is loaded and checked: right tool, right `v`, the shapes it reads. A state that fails is not
   used; the page says why and opens empty.
+  - **Rows that count nowhere with no reason given** (review C11). An import stores every row either readable (an FY that is a
+    whole year, an Amount in whole cents) or with `bad` saying why not, and has since the first build. A stored row that is
+    neither was changed after it was imported (by hand, or by a tool that rewrote the file): the check takes it, and every
+    figure leaves it out. The plan still opens (and a file earlier builds opened opens as it did), nothing is mended, and the
+    opening message (`SP.storeInit`, `warn:true`) says, as a warning, how many such rows each current pull and each earlier
+    pull kept for What changed holds, that they count in no figure, and to import that pull again. Taking a plan from an
+    `.html` file (`SP.takePlan`) says the same.
 - **Leaving.** `beforeunload` asks when there are unsaved changes.
 - **Preferences** (`localStorage`, `sfcbsp.view`) hold only the switches. They are wrapped in try/catch, and the page works
   without them.
@@ -888,7 +955,9 @@ SP.state = { v:1, tool:'sfcb-spend-plan', savedAt:'ISO'|null, settings, pulls:{c
   Here `c` is integer cents, and `na` lists `[colId, statusGroup, itemKey, cents, label]` in §5 order.
 - **Two generations.**
   - The fixture also writes `gen2/pull-om.xlsx` and `gen2/pull-ff.csv`: a later pull of O&M and Full Fund with changed amounts,
-    a new CCaR, a plan event gone, a CCaR moved to another PMO, and a new budget name.
+    a new CCaR, a plan event gone, a CCaR moved to another PMO, and a new budget name. Its Full Fund pull writes four dates
+    as `3/31/27`, `3-Feb-26`, `May 31, 2027` and `2027/1/31` (review C2), in gen2 alone: gen1 is what the tests comparing
+    this page with an earlier build import, and no earlier build reads those forms.
   - Importing `pull-all.xlsx`, then gen2, leaves O&M and Full Fund from gen2, and Initial Spares and OPN from the first import.
     The first import's O&M and Full Fund become `previous`.
   - Gen1's `pull-om.xlsx` and `pull-ff.csv` hold the **same rows** as `pull-all.xlsx`'s O&M and FF tabs, in other layouts. Imported
@@ -956,8 +1025,12 @@ first: **with no BAE report loaded, nothing in §1–§13 changes**, and every e
   section say so); the five in another order, or one alone, are the report's own and kept. Kept as the report's, they came
   back on the next export beside the fresh five, frozen at the old switches, and the report read as a different one.
 - **Amounts are dollars.** The report's cells hold dollars and show them as $M through a number format (`$#,##0.000,,`), so the
-  header's "($M)" describes the display, not the value. A number cell is read as dollars, to the cent (`Math.round(v*100)`).
-  - A text amount that `parseAmount` reads as zero (`$0.000`, the report's own zero) is 0, and counted as a conversion.
+  header's "($M)" describes the display, not the value. A number cell is read as dollars, to the cent, through `parseAmount`
+  exactly as a pull's Amount is (§2: from the 15 significant digits Excel shows, half away from zero). It was
+  `Math.round(v*100)`, which rounds a half cent toward +infinity on the float's binary: 1.005 read $1.00 here and $1.01 in the
+  pull, −0.005 read $0.00 and −$0.01 (review C9).
+  - A text amount that `parseAmount` reads as zero (`$0.000`, the report's own zero, or Excel's accounting dash `$ -`) is 0,
+    and counted as a conversion.
   - Any other text amount makes the row **unreadable** (its unit cannot be known): kept, named in the report, counted nowhere.
   - **A report whose every non-zero amount is under $100,000** is refused: real budgets of that size would mean the figures were
     exported in $M, and reading them as dollars would understate every figure a millionfold. The message says so.
@@ -2014,8 +2087,14 @@ stoplight page says a total can differ by a dollar from the figures above it.
 ### 33.5 The PDF writer (`SP.pdfBytes`)
 
 Written in the page with no library: real text in Helvetica and Helvetica-Bold (searchable, small), rules, filled boxes
-and JPEG pictures. Widths come from the font's own table. A character the encoding lacks is written "?", never dropped.
-The same input gives the same bytes.
+and JPEG pictures. Widths come from the font's own table. A character the encoding lacks is written in a form it holds
+that reads the same (review C10): `≥` `>=`, `≤` `<=`, `≠` `<>`, `→` `->`, `←` `<-`, `✓` `Yes`, `✗` `No`, `☐` `[ ]`, `☑` `[x]`,
+`★` `*`, `′` `'`, `″` `"`, every space of another width a space, and the invisible ones (a zero-width space, a joiner, a
+variation selector) nothing; a character whose compatibility form is printable is written so, without its accents (`ﬁ` `fi`,
+`ā` `a`, a full-width `Ａ` `A`). What has no such form is written "?", never dropped, and counted: the bytes carry
+`.unprinted` (`{n, chars}`, not part of the file), and `SP.pdfUnprintedSay` gives the sentence the message that hands the
+PDF, or the zip of them, over ends with, as a warning (`The PDF could not print 2 characters, which show as “?”: “日” and
+“本”.`). The same input gives the same bytes.
 
 ### 33.6 Saved in the plan
 

@@ -123,6 +123,24 @@ function st_list(words) {
   return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
 }
 function st_rows(n) { return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + (n === 1 ? ' row' : ' rows'); }
+// "3 O&M rows ($6,000.00)": a count of one appropriation's rows and their money, for the import's message
+function st_apRows(ap, n, cents) {
+  const w = ap === 'unidentified' ? (n === 1 ? ' row whose appropriation was not identified' : ' rows whose appropriation was not identified')
+    : ' ' + st_apLabel(ap) + (n === 1 ? ' row' : ' rows');
+  return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + w + ' (' + st_usd(cents) + ')';
+}
+// the stored row's FY and Amount, by their place in the 32 (CONTRACT §2), and whether the figures can count the row: an
+// FY that is a whole year and an Amount in whole cents, with no reason given why not (as SP.deriveRow and the engine read it)
+const ST_FY = SP.RAW_HEADERS.indexOf('FY'), ST_AMT = SP.RAW_HEADERS.indexOf('Amount');
+function st_rowCounts(r) {
+  return !(Array.isArray(r.bad) && r.bad.length) && Array.isArray(r.c) && Number.isInteger(r.c[ST_FY]) && Number.isSafeInteger(r.c[ST_AMT]);
+}
+// a pull's money, as its rows that can count it hold it
+function st_pullCents(p) {
+  let c = 0;
+  for (const r of p && Array.isArray(p.rows) ? p.rows : []) if (st_isObj(r) && st_rowCounts(r)) c += r.c[ST_AMT];
+  return c;
+}
 // the name of the file this page was opened from: what Save asks the person to pick, and what a download is called
 function st_pageName() {
   let n = '';
@@ -212,7 +230,7 @@ function st_checkSettings(s) {
 // iterable"), on the screen and in every export (review IMP-14). Its lists and tables are checked, then the report is
 // read once the way those two read it, so whatever it holds that they cannot read is found here, on opening.
 const ST_REP_LISTS = ['files', 'subcent', 'unreadable', 'dateUnreadable', 'disagreements', 'alloc', 'notes', 'refusedFiles',
-  'ignoredSheets', 'extraOnly', 'strays'];
+  'ignoredSheets', 'extraOnly', 'strays', 'hidden', 'dups'];
 function st_checkReport(rep) {
   if (rep === null || rep === undefined) return '';
   const no = 'its last import report is not in the shape this page reads (';
@@ -496,10 +514,36 @@ SP.storeInit = function storeInit() {
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
   const aps = SP.APS.filter(a => st.pulls.current[a.id]).map(a => a.label);
-  return { ok: true, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
+  const damaged = st_damagedSay(st);
+  return { ok: true, warn: !!damaged, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
     + (aps.length ? ' (' + st_list(aps) + ').' : '; it holds no pull yet.')
-    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') };
+    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') + damaged };
 };
+// ROWS THE SAVED FILE HOLDS THAT COUNT NOWHERE, WITH NO REASON GIVEN (review C11). An import stores every row it reads
+// either readable (an FY that is a whole year, an Amount in whole cents) or marked with why it is not, and has since the
+// first build, so a row that is neither was changed after it was imported: by hand, or by a tool that rewrote the file.
+// The opening check takes it (a number is a number, text is text), and every figure then leaves it out with nothing said:
+// a saved O&M pull of $6,000 read $4,000, under "Opened the saved plan". It is not refused (the rest of the plan is good,
+// and a file this page opened before opens as it did), and it is not mended (a guess at an FY or an Amount would be a
+// figure nobody imported): it is said, by pull, with what to do. The earlier pulls kept for What changed are named apart.
+//   -> '' when there is none, else the sentence (with a leading space, to follow the opening message)
+function st_damagedSay(st) {
+  const parts = [];
+  let n = 0;
+  for (const [side, what] of [['current', ap => 'the ' + ap + ' pull'], ['previous', ap => 'the earlier ' + ap + ' pull (kept for What changed)']]) {
+    const pulls = st_isObj(st.pulls) && st_isObj(st.pulls[side]) ? st.pulls[side] : {};
+    for (const a of SP.APS) {
+      const p = pulls[a.id];
+      if (!st_isObj(p) || !Array.isArray(p.rows)) continue;
+      const k = p.rows.filter(r => st_isObj(r) && !(Array.isArray(r.bad) && r.bad.length) && !st_rowCounts(r)).length;
+      if (k) { n += k; parts.push(st_rows(k) + ' of ' + what(a.label)); }
+    }
+  }
+  if (!n) return '';
+  return ' Check: ' + st_list(parts) + (n === 1 ? ' has' : ' have') + ' an FY or Amount that cannot be read (an FY must be a whole year and an '
+    + 'Amount whole cents), so ' + (n === 1 ? 'it is' : 'they are') + ' counted in no figure. The file was changed after '
+    + (n === 1 ? 'it was' : 'they were') + ' imported: import the pull again to read ' + (n === 1 ? 'it' : 'them') + ' from its CCaR file.';
+}
 function st_beforeUnload(ev) {
   if (!st_dirty) return undefined;
   // both, because browsers differ in which one they read; the text itself is never shown by a modern browser
@@ -909,6 +953,44 @@ SP.applyImport = function applyImport(parsed) {
     warn = true;
     said.push('Check: the BAE report’s own total row (row ' + baeRep.total.rowNo + ') does not agree with the sum of its readable rows (see the Import report).');
   }
+  // ROWS THE SAME IN EVERY COLUMN (review C1). A pull pasted onto itself imported cleanly with every dollar counted twice and
+  // a green message. They are kept and counted (Brad, 5 Dec 2026: two real rows can be alike), and said with the money the
+  // copies add, by appropriation, so a pasting mistake is seen before its figures are briefed. parseFiles finds them.
+  const dupBy = new Map();
+  for (const d of (Array.isArray(report.dups) ? report.dups : []).filter(st_isObj)) {
+    const k = Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1);
+    if (!k || !aps.includes(d.ap)) continue;
+    const t = dupBy.get(d.ap) || { rows: 0, cents: 0 };
+    t.rows += k;
+    if (Number.isSafeInteger(d.cents)) t.cents += d.cents * k;
+    dupBy.set(d.ap, t);
+  }
+  if (dupBy.size) {
+    warn = true;
+    const k = [...dupBy.values()].reduce((a, t) => a + t.rows, 0);
+    said.push('Check: ' + st_list([...dupBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents))) + (k === 1 ? ' repeats an earlier row of its pull' : ' repeat an earlier row of their pull')
+      + ' in every column: ' + (k === 1 ? 'it is' : 'they are') + ' kept and counted, as two real rows can be alike. If rows were pasted in twice, take out the copies '
+      + 'and import again (see the Import report).');
+  }
+  // ROWS HIDDEN OR FILTERED OUT IN EXCEL (review C3). A file is imported whole, whatever Excel shows, so a pull filtered down
+  // to a few rows brought every row with nothing said. Still imported whole (a pull is what CCaR exported, not what a
+  // filter left showing), and said, with their money, so nobody takes the figures for the filtered few.
+  const hidBy = new Map();
+  for (const h of (Array.isArray(report.hidden) ? report.hidden : []).filter(st_isObj)) {
+    const t = hidBy.get(h.ap) || { rows: 0, cents: 0 };
+    t.rows++;
+    if (Number.isSafeInteger(h.cents)) t.cents += h.cents;
+    hidBy.set(h.ap, t);
+  }
+  const repSheets = (Array.isArray(report.files) ? report.files : []).filter(st_isObj).flatMap(fr => (Array.isArray(fr.sheets) ? fr.sheets : []).filter(st_isObj));
+  const baeHid = repSheets.filter(s => s.bae && s.used && Number.isInteger(s.hidden) && s.hidden > 0).reduce((a, s) => a + s.hidden, 0);
+  if (hidBy.size || baeHid) {
+    warn = true;
+    const k = [...hidBy.values()].reduce((a, t) => a + t.rows, 0) + baeHid;
+    said.push('Check: ' + st_list([...hidBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents)).concat(baeHid ? [st_rows(baeHid) + ' of the BAE report'] : []))
+      + (k === 1 ? ' was' : ' were') + ' hidden or filtered out in Excel: ' + (k === 1 ? 'it is' : 'they are') + ' imported like every other row, as a file is '
+      + 'imported whole, whatever Excel shows (see the Import report).');
+  }
   // §77 a held appropriation keeps its held pull: the one replaced now is not kept, and the message says so
   const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
   if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
@@ -959,9 +1041,26 @@ SP.applyImport = function applyImport(parsed) {
   }
   const db = (Array.isArray(report.dateUnreadable) ? report.dateUnreadable : []).filter(st_isObj);
   const dDate = db.filter(d => d.column === 'Date').length, dMonth = db.filter(d => d.column === 'Month').length;
-  if (dDate) said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
-    + ' in the No date column (see the Import report for the dates it reads).');
+  // A Date that could not be read is a warning, with the share of each pull's money it puts in No date (review C2): a pull
+  // whose every Date was unread counts its money in the headline and in no month, so the monthly spend plan, the
+  // cumulative and the monthly Obligation % read $0 beside a headline that reads the whole pull, under a green message.
+  if (dDate) {
+    warn = true;
+    const inNo = new Map();
+    for (const d of db) if (d.column === 'Date' && aps.includes(d.ap) && Number.isSafeInteger(d.cents)) inNo.set(d.ap, (inNo.get(d.ap) || 0) + d.cents);
+    const share = [...inNo].map(([ap, c]) => {
+      const tot = st_pullCents(st.pulls.current[ap]);
+      return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
+    });
+    said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
+      + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (see the Import report for the dates it reads).');
+  }
   if (dMonth) said.push(SP.fmtInt(dMonth) + ' Month value' + (dMonth === 1 ? '' : 's') + ' could not be read (see the Import report).');
+  // MERGED CELLS FILLED (review C4): a value the file holds once and this page reads on every row its merge covers, said as
+  // a conversion is, so it is never a surprise (the Import report names each range)
+  const merged = repSheets.filter(s => s.used && st_isObj(s.merged) && Number.isInteger(s.merged.cells) && s.merged.cells > 0).reduce((a, s) => a + s.merged.cells, 0);
+  if (merged) said.push(SP.fmtInt(merged) + ' merged cell' + (merged === 1 ? ' was' : 's were') + ' read as the value Excel shows in ' + (merged === 1 ? 'it' : 'them')
+    + ', the first cell of ' + (merged === 1 ? 'its range' : 'their range') + ' (see the Import report).');
   const un = keys.includes('unidentified') ? parsed.pulls.unidentified.rows.length : 0;
   if (un) {
     warn = true;
@@ -1028,8 +1127,9 @@ SP.takePlan = function takePlan(text, name) {
   // on screen", or was saved "by someone else", and "is lost" (review SEAM-4). Remembered until this page saves.
   st_taken = { at: typeof inc.savedAt === 'string' && inc.savedAt ? inc.savedAt : null, name: fname };
   st_changed();
-  return { ok: true, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
-    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' };
+  const damaged = st_damagedSay(next);   // rows that count nowhere with no reason given, said as an opening says them (review C11)
+  return { ok: true, warn: !!damaged, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
+    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' + damaged };
 };
 
 // §34 WHAT WAS TYPED INTO THE LAST VERSION, TAKEN INTO THIS ONE. Brad, 18 Nov 2026: "As we make new versions, I want to just

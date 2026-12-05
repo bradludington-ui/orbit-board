@@ -57,6 +57,23 @@ function xr_colIndex(letters) {
   return ci - 1;
 }
 const XR_MAXCOL = 16384;   // XFD: a reference past it is not a worksheet cell, and an array that long is a damaged file
+// A RELATIONSHIPS PART -> [{id, type, target}], each attribute read on its own (their order is not fixed), external ones left out
+function xr_rels(xml) {
+  const out = [];
+  for (const m of String(xml || '').matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)) {
+    const at = m[1], get = n => (at.match(new RegExp('(?:^|\\s)' + n + '="([^"]*)"')) || [])[1];
+    if (/^external$/i.test(get('TargetMode') || '')) continue;
+    const tg = get('Target');
+    if (tg !== undefined) out.push({ id: get('Id'), type: get('Type') || '', target: xr_unesc(tg) });
+  }
+  return out;
+}
+// a part name with its . and .. steps worked out ('xl/../xl/a.xml' -> 'xl/a.xml')
+function xr_norm(path) {
+  const parts = [];
+  String(path).split('/').forEach(seg => { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); });
+  return parts.join('/');
+}
 
 // A FILE WITH NO ZIP DIRECTORY, SAID AS WHAT IT IS. Every such file used to be called "possibly truncated; export it
 // again" -- the wrong advice for an old .xls, a web page some system named .xls, a CSV named .xlsx or a saved plan, none
@@ -212,8 +229,14 @@ async function readXlsx(buf) {
       { comp: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) });
     p += 46 + nlen + elen + clen;
   }
+  // PART NAMES ARE NOT CASE-SENSITIVE (Open Packaging Conventions, ECMA-376 Part 2): a writer that stores
+  // xl/SharedStrings.xml writes a valid workbook, which was refused here as damaged (review C5). A name is found as
+  // written first, then in any case.
+  const lower = new Map();
+  for (const k of entries.keys()) { const l = k.toLowerCase(); if (!lower.has(l)) lower.set(l, k); }
+  const nameOf = name => (entries.has(name) ? name : lower.get(String(name).toLowerCase()) || null);
   async function get(name) {
-    const en = entries.get(name); if (!en) return null;
+    const nm = nameOf(name), en = nm ? entries.get(nm) : null; if (!en) return null;
     need(en.off, 30, 'the entry for ' + name + ' points past the end of the file');
     if (dv.getUint32(en.off, true) !== 0x04034b50) throw BAD('the entry for ' + name + ' does not start where its directory says');
     const nlen = dv.getUint16(en.off + 26, true), elen = dv.getUint16(en.off + 28, true);
@@ -236,13 +259,36 @@ async function readXlsx(buf) {
   // every text the reader takes -- shared strings, inline strings, a formula's text result, a sheet's name -- is XML
   // text first (xr_unesc) and OOXML's escaped string second (xr_decode), in that order, through this one reading
   const esc = { dec: 0, kept: 0 }, txt = x => xr_decode(xr_unesc(x), esc);
+  // THE PARTS ARE FOUND THROUGH THE PACKAGE'S RELATIONSHIPS, as the format places them: the workbook is the package's
+  // officeDocument (_rels/.rels), and its shared strings are the workbook's sharedStrings relationship. A workbook whose
+  // shared strings were named xl/strings1.xml was refused as "damaged" with "a cell points at text #0" (review C5). The
+  // fixed names are the fall-back, for a file written without the relationships (as some writers do). A part the
+  // package calls its document but which holds no workbook (a Word document's) is not taken for one.
+  let wbPart = null, wbx = null;
+  for (const r of xr_rels(await get('_rels/.rels'))) {
+    if (!/\/officeDocument$/i.test(r.type)) continue;
+    const p = xr_norm(r.target.replace(/^\//, '')), x = nameOf(p) ? await get(p) : null;
+    if (x && /<(?:\w+:)?workbook\b/.test(x)) { wbPart = nameOf(p); wbx = x; break; }
+  }
+  if (!wbx) { wbPart = nameOf('xl/workbook.xml') || 'xl/workbook.xml'; wbx = await get(wbPart); }
+  const wbDir = wbPart.lastIndexOf('/') >= 0 ? wbPart.slice(0, wbPart.lastIndexOf('/') + 1) : '';
+  const rels = await get(wbDir + '_rels/' + wbPart.slice(wbDir.length) + '.rels');
+  // a target relative to the workbook's own folder, or to the package when it starts with /. A target written relative
+  // to the package without the / ("xl/worksheets/sheet1.xml") is read as it always was here, when that is where the part is.
+  const relPath = t => {
+    const v = String(t), a = xr_norm(v.startsWith('/') ? v.slice(1) : wbDir + v);
+    if (nameOf(a)) return a;
+    const o = xr_norm(/^\/?xl\//i.test(v) ? v.replace(/^\//, '') : 'xl/' + v.replace(/^\//, ''));
+    return nameOf(o) ? o : a;
+  };
+  const wrels = xr_rels(rels);
+  const sstRel = wrels.find(r => /\/sharedStrings$/i.test(r.type));
+  const sstPart = sstRel && nameOf(relPath(sstRel.target)) ? relPath(sstRel.target) : 'xl/sharedStrings.xml';
   const sst = [];
-  const sx = await get('xl/sharedStrings.xml');
+  const sx = await get(sstPart);
   if (sx) {
     for (const m of sx.matchAll(/<(?:\w+:)?si\b[^>]*?\/>|<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g)) sst.push(m[1] === undefined ? '' : xr_runs(m[1], txt));
   }
-  const wbx = await get('xl/workbook.xml');
-  const rels = await get('xl/_rels/workbook.xml.rels');
   // A zip without these is a zip, not a workbook. Reading on would throw on null.matchAll and report a TypeError, which
   // says nothing about the file the person picked. An Excel Binary Workbook is a zip too: say what it is and what to do.
   if (!wbx && entries.has('xl/workbook.bin'))
@@ -250,24 +296,12 @@ async function readXlsx(buf) {
   // with no part under xl/ at all it was never a workbook; a workbook that lost xl/workbook.xml but kept the rest is damaged
   if (!wbx && ![...entries.keys()].some(k => /^xl\//i.test(k))) throw new Error(await xr_zipWhat(entries, get));
   if (!wbx) throw BAD('it contains no workbook part (xl/workbook.xml)');
-  if (!rels) throw BAD('its workbook has no relationships part (xl/_rels/workbook.xml.rels)');
+  if (!rels) throw BAD('its workbook has no relationships part (' + wbDir + '_rels/' + wbPart.slice(wbDir.length) + '.rels)');
   const wbPr = /<(?:\w+:)?workbookPr\b([^>]*)>/.exec(wbx);
   const date1904 = !!(wbPr && /(?:^|\s)date1904="(?:1|true)"/i.test(wbPr[1]));
-  // Attribute order is not guaranteed by the format, and a Target may be relative to xl/ with ../ segments.
-  const relPath = t => {
-    let v = xr_unesc(t).replace(/^\//, '');
-    if (!/^xl\//.test(v)) v = 'xl/' + v;
-    const parts = [];
-    v.split('/').forEach(seg => { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); });
-    return parts.join('/');
-  };
+  // Attribute order is not guaranteed by the format, and a Target may hold ../ segments.
   const rmap = new Map();
-  for (const m of rels.matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)) {
-    const at = m[1];
-    const id = (at.match(/(?:^|\s)Id="([^"]*)"/) || [])[1];
-    const tg = (at.match(/(?:^|\s)Target="([^"]*)"/) || [])[1];
-    if (id && tg) rmap.set(id, relPath(tg));
-  }
+  for (const r of wrels) if (r.id && r.target) rmap.set(r.id, relPath(r.target));
   const sheets = [];
   // <sheet\b keeps this off <sheets> and <sheetPr>. Attributes are read one at a time so their order does not matter,
   // and the relationship id is taken under any namespace prefix.
@@ -283,7 +317,7 @@ async function readXlsx(buf) {
     const xml = await get(part);
     // a part named in the rels but absent from the zip is a broken workbook, not a quiet skip
     if (!xml) { sheets.push({ name, state, rows: [], rowNo: [], problem: 'its data (' + part + ') is missing from the file' }); continue; }
-    const rows = [], rowNo = [], noResult = [];
+    const rows = [], rowNo = [], noResult = [], hidden = [];
     // <row …/> carries no cells: Excel writes one for a row that only has a height or a style. Without its own branch the
     // lazy body below would run on into the next row and swallow it.
     for (const rm of xml.matchAll(/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
@@ -346,8 +380,24 @@ async function readXlsx(buf) {
       if (!rno) rno = rowNo.length ? rowNo[rowNo.length - 1] + 1 : 1;
       rows.push(arr);
       rowNo.push(rno);
+      // a row hidden in Excel, or filtered out by an AutoFilter (which hides it the same way): read like any other, and
+      // its number is kept, so the import can say it brought rows the person could not see (review C3)
+      if (/(?:^|\s)hidden="(?:1|true)"/i.test(rm[1])) hidden.push(rno);
     }
-    sheets.push({ name, state, rows, rowNo, noResult });
+    // MERGED CELLS (review C4): each range by its first and last row number and column index. Only its first cell holds
+    // a value; what the import fills from it is the import's decision (30-import.js imp_fillMerges), not the reader's.
+    const merges = [];
+    const mi = xml.search(/<(?:\w+:)?mergeCells\b/);
+    if (mi >= 0) {
+      for (const mm of xml.slice(mi).matchAll(/<(?:\w+:)?mergeCell\b([^>]*)>/g)) {
+        const rf = /(?:^|\s)ref="([A-Za-z]{1,3})(\d+)(?::([A-Za-z]{1,3})(\d+))?"/.exec(mm[1]);
+        if (!rf) continue;
+        const c1 = xr_colIndex(rf[1]), r1 = Number(rf[2]), c2 = rf[3] ? xr_colIndex(rf[3]) : c1, r2 = rf[4] ? Number(rf[4]) : r1;
+        if (!(c1 >= 0 && c2 >= 0 && c1 < XR_MAXCOL && c2 < XR_MAXCOL && r1 >= 1 && r2 >= 1)) continue;
+        merges.push({ r1: Math.min(r1, r2), c1: Math.min(c1, c2), r2: Math.max(r1, r2), c2: Math.max(c1, c2) });
+      }
+    }
+    sheets.push({ name, state, rows, rowNo, noResult, hidden, merges });
   }
   return { sheets, date1904, esc };
 }

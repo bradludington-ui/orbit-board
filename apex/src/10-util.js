@@ -204,7 +204,11 @@ function ut_numDecimal(n) {
   return { ip, fp };
 }
 const UT_NUM_TEXT = /^(?:(\d{1,3}(?:,\d{3})+)|(\d+))?(?:\.(\d*))?$/;   // commas only between groups of three
-// {cents, how}: cents is a whole number or null; how is number|blank|text|dollar|paren|bad|subcent (CONTRACT §2)
+// EXCEL'S ACCOUNTING ZERO. The Accounting format shows zero as a dash ("$ -", " -   "), and a CSV saved from such a cell
+// holds that text. A digit was required, so a $0 row was "could not be read" and turned a clean import into a warning
+// (review C8). A lone dash, with or without a $ and spaces, is zero; a dash beside anything else is not guessed at.
+const UT_DASH_ZERO = /^\$?\s*[-−]$|^[-−]\s*\$$/;
+// {cents, how}: cents is a whole number or null; how is number|blank|text|dollar|paren|dash|bad|subcent (CONTRACT §2)
 SP.parseAmount = function parseAmount(v) {
   if (v === null || v === undefined) return { cents: 0, how: 'blank' };
   if (typeof v === 'number') {
@@ -217,6 +221,7 @@ SP.parseAmount = function parseAmount(v) {
   if (typeof v !== 'string') return { cents: null, how: 'bad' };
   let t = v.trim();
   if (t === '') return { cents: 0, how: 'blank' };
+  if (UT_DASH_ZERO.test(t)) return { cents: 0, how: 'dash' };
   t = t.replace(/^\u2212/, '-');   // a typographic minus sign, as some exports write it
   let neg = false, sign = false, paren = false, dollar = false;
   // the prefixes, in any order, each at most once: $, a sign, an opening parenthesis (whose closing one ends the text).

@@ -1022,6 +1022,7 @@ function ut_numDecimal(n) {
   return { ip, fp };
 }
 const UT_NUM_TEXT = /^(?:(\d{1,3}(?:,\d{3})+)|(\d+))?(?:\.(\d*))?$/;
+const UT_DASH_ZERO = /^\$?\s*[-−]$|^[-−]\s*\$$/;
 SP.parseAmount = function parseAmount(v) {
   if (v === null || v === undefined) return { cents: 0, how: 'blank' };
   if (typeof v === 'number') {
@@ -1034,6 +1035,7 @@ SP.parseAmount = function parseAmount(v) {
   if (typeof v !== 'string') return { cents: null, how: 'bad' };
   let t = v.trim();
   if (t === '') return { cents: 0, how: 'blank' };
+  if (UT_DASH_ZERO.test(t)) return { cents: 0, how: 'dash' };
   t = t.replace(/^\u2212/, '-');
   let neg = false, sign = false, paren = false, dollar = false;
   for (;;) {
@@ -1175,6 +1177,21 @@ function xr_colIndex(letters) {
   return ci - 1;
 }
 const XR_MAXCOL = 16384;
+function xr_rels(xml) {
+  const out = [];
+  for (const m of String(xml || '').matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)) {
+    const at = m[1], get = n => (at.match(new RegExp('(?:^|\\s)' + n + '="([^"]*)"')) || [])[1];
+    if (/^external$/i.test(get('TargetMode') || '')) continue;
+    const tg = get('Target');
+    if (tg !== undefined) out.push({ id: get('Id'), type: get('Type') || '', target: xr_unesc(tg) });
+  }
+  return out;
+}
+function xr_norm(path) {
+  const parts = [];
+  String(path).split('/').forEach(seg => { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); });
+  return parts.join('/');
+}
 
 const XR_OLE2 = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
 function xr_isOle2(u) { return u.length >= 8 && XR_OLE2.every((b, i) => u[i] === b); }
@@ -1294,8 +1311,11 @@ async function readXlsx(buf) {
       { comp: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) });
     p += 46 + nlen + elen + clen;
   }
+  const lower = new Map();
+  for (const k of entries.keys()) { const l = k.toLowerCase(); if (!lower.has(l)) lower.set(l, k); }
+  const nameOf = name => (entries.has(name) ? name : lower.get(String(name).toLowerCase()) || null);
   async function get(name) {
-    const en = entries.get(name); if (!en) return null;
+    const nm = nameOf(name), en = nm ? entries.get(nm) : null; if (!en) return null;
     need(en.off, 30, 'the entry for ' + name + ' points past the end of the file');
     if (dv.getUint32(en.off, true) !== 0x04034b50) throw BAD('the entry for ' + name + ' does not start where its directory says');
     const nlen = dv.getUint16(en.off + 26, true), elen = dv.getUint16(en.off + 28, true);
@@ -1312,34 +1332,38 @@ async function readXlsx(buf) {
     return new TextDecoder().decode(out).replace(/\r\n?/g, '\n');
   }
   const esc = { dec: 0, kept: 0 }, txt = x => xr_decode(xr_unesc(x), esc);
+  let wbPart = null, wbx = null;
+  for (const r of xr_rels(await get('_rels/.rels'))) {
+    if (!/\/officeDocument$/i.test(r.type)) continue;
+    const p = xr_norm(r.target.replace(/^\//, '')), x = nameOf(p) ? await get(p) : null;
+    if (x && /<(?:\w+:)?workbook\b/.test(x)) { wbPart = nameOf(p); wbx = x; break; }
+  }
+  if (!wbx) { wbPart = nameOf('xl/workbook.xml') || 'xl/workbook.xml'; wbx = await get(wbPart); }
+  const wbDir = wbPart.lastIndexOf('/') >= 0 ? wbPart.slice(0, wbPart.lastIndexOf('/') + 1) : '';
+  const rels = await get(wbDir + '_rels/' + wbPart.slice(wbDir.length) + '.rels');
+  const relPath = t => {
+    const v = String(t), a = xr_norm(v.startsWith('/') ? v.slice(1) : wbDir + v);
+    if (nameOf(a)) return a;
+    const o = xr_norm(/^\/?xl\//i.test(v) ? v.replace(/^\//, '') : 'xl/' + v.replace(/^\//, ''));
+    return nameOf(o) ? o : a;
+  };
+  const wrels = xr_rels(rels);
+  const sstRel = wrels.find(r => /\/sharedStrings$/i.test(r.type));
+  const sstPart = sstRel && nameOf(relPath(sstRel.target)) ? relPath(sstRel.target) : 'xl/sharedStrings.xml';
   const sst = [];
-  const sx = await get('xl/sharedStrings.xml');
+  const sx = await get(sstPart);
   if (sx) {
     for (const m of sx.matchAll(/<(?:\w+:)?si\b[^>]*?\/>|<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g)) sst.push(m[1] === undefined ? '' : xr_runs(m[1], txt));
   }
-  const wbx = await get('xl/workbook.xml');
-  const rels = await get('xl/_rels/workbook.xml.rels');
   if (!wbx && entries.has('xl/workbook.bin'))
     throw new Error('That file is an Excel Binary Workbook (.xlsb), which this tool does not read — open it in Excel and save it as an Excel Workbook (.xlsx), then import that.');
   if (!wbx && ![...entries.keys()].some(k => /^xl\//i.test(k))) throw new Error(await xr_zipWhat(entries, get));
   if (!wbx) throw BAD('it contains no workbook part (xl/workbook.xml)');
-  if (!rels) throw BAD('its workbook has no relationships part (xl/_rels/workbook.xml.rels)');
+  if (!rels) throw BAD('its workbook has no relationships part (' + wbDir + '_rels/' + wbPart.slice(wbDir.length) + '.rels)');
   const wbPr = /<(?:\w+:)?workbookPr\b([^>]*)>/.exec(wbx);
   const date1904 = !!(wbPr && /(?:^|\s)date1904="(?:1|true)"/i.test(wbPr[1]));
-  const relPath = t => {
-    let v = xr_unesc(t).replace(/^\//, '');
-    if (!/^xl\//.test(v)) v = 'xl/' + v;
-    const parts = [];
-    v.split('/').forEach(seg => { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); });
-    return parts.join('/');
-  };
   const rmap = new Map();
-  for (const m of rels.matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)) {
-    const at = m[1];
-    const id = (at.match(/(?:^|\s)Id="([^"]*)"/) || [])[1];
-    const tg = (at.match(/(?:^|\s)Target="([^"]*)"/) || [])[1];
-    if (id && tg) rmap.set(id, relPath(tg));
-  }
+  for (const r of wrels) if (r.id && r.target) rmap.set(r.id, relPath(r.target));
   const sheets = [];
   for (const m of wbx.matchAll(/<(?:\w+:)?sheet\b([^>]*?)\/?>/g)) {
     const at = m[1];
@@ -1352,7 +1376,7 @@ async function readXlsx(buf) {
     if (!part) { sheets.push({ name, state, rows: [], rowNo: [], problem: 'the workbook names this sheet but does not say where its data is' }); continue; }
     const xml = await get(part);
     if (!xml) { sheets.push({ name, state, rows: [], rowNo: [], problem: 'its data (' + part + ') is missing from the file' }); continue; }
-    const rows = [], rowNo = [], noResult = [];
+    const rows = [], rowNo = [], noResult = [], hidden = [];
     for (const rm of xml.matchAll(/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
       const cells = [];
       let maxc = 0, lastCi = -1;
@@ -1400,8 +1424,20 @@ async function readXlsx(buf) {
       if (!rno) rno = rowNo.length ? rowNo[rowNo.length - 1] + 1 : 1;
       rows.push(arr);
       rowNo.push(rno);
+      if (/(?:^|\s)hidden="(?:1|true)"/i.test(rm[1])) hidden.push(rno);
     }
-    sheets.push({ name, state, rows, rowNo, noResult });
+    const merges = [];
+    const mi = xml.search(/<(?:\w+:)?mergeCells\b/);
+    if (mi >= 0) {
+      for (const mm of xml.slice(mi).matchAll(/<(?:\w+:)?mergeCell\b([^>]*)>/g)) {
+        const rf = /(?:^|\s)ref="([A-Za-z]{1,3})(\d+)(?::([A-Za-z]{1,3})(\d+))?"/.exec(mm[1]);
+        if (!rf) continue;
+        const c1 = xr_colIndex(rf[1]), r1 = Number(rf[2]), c2 = rf[3] ? xr_colIndex(rf[3]) : c1, r2 = rf[4] ? Number(rf[4]) : r1;
+        if (!(c1 >= 0 && c2 >= 0 && c1 < XR_MAXCOL && c2 < XR_MAXCOL && r1 >= 1 && r2 >= 1)) continue;
+        merges.push({ r1: Math.min(r1, r2), c1: Math.min(c1, c2), r2: Math.max(r1, r2), c2: Math.max(c1, c2) });
+      }
+    }
+    sheets.push({ name, state, rows, rowNo, noResult, hidden, merges });
   }
   return { sheets, date1904, esc };
 }
@@ -1482,10 +1518,13 @@ const IMP_MON = (() => {
   return m;
 })();
 const IMP_TIME = '(?:(?:T|\\s+)\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s*[AP]M)?(?:Z|[+-]\\d{2}:?\\d{2})?)?';
-const IMP_D_ISO = new RegExp('^(\\d{4})-(\\d{2})-(\\d{2})' + IMP_TIME + '$', 'i');
-const IMP_D_US = new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4})' + IMP_TIME + '$', 'i');
-const IMP_D_DMY = /^(\d{1,2})[ -]([A-Za-z]+)\.?[ -](\d{4})$/;
+const IMP_D_YMD = new RegExp('^(\\d{4})([-/])(\\d{1,2})\\2(\\d{1,2})' + IMP_TIME + '$', 'i');
+const IMP_D_US = new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4}|\\d{2})' + IMP_TIME + '$', 'i');
+const IMP_D_USDASH = new RegExp('^(\\d{1,2})-(\\d{1,2})-(\\d{4})' + IMP_TIME + '$', 'i');
+const IMP_D_DMY = new RegExp('^(\\d{1,2})[ -]([A-Za-z]+)\\.?[ -](\\d{4}|\\d{2})' + IMP_TIME + '$', 'i');
+const IMP_D_MDY = new RegExp('^([A-Za-z]+)\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})' + IMP_TIME + '$', 'i');
 const IMP_D_MY = /^([A-Za-z]+)\.?[ -](\d{4})$/;
+function imp_year(y) { return y.length === 2 ? 2000 + Number(y) : Number(y); }
 SP.readDate = function readDate(v, date1904) {
   if (v === null || v === undefined) return '';
   if (typeof v === 'number') return SP.excelSerialToIso(v, !!date1904) || null;
@@ -1493,10 +1532,12 @@ SP.readDate = function readDate(v, date1904) {
   const t = v.trim();
   if (!t) return '';
   let m;
-  if ((m = IMP_D_ISO.exec(t))) return SP.isoDate(m[1], m[2], m[3]) || null;
-  if ((m = IMP_D_US.exec(t))) return SP.isoDate(m[3], m[1], m[2]) || null;
-  if ((m = IMP_D_DMY.exec(t))) { const mo = IMP_MON[m[2].toLowerCase()]; return mo ? SP.isoDate(m[3], mo, m[1]) || null : null; }
-  if ((m = IMP_D_MY.exec(t))) { const mo = IMP_MON[m[1].toLowerCase()]; return mo ? SP.isoDate(m[2], mo, 1) || null : null; }
+  const mon = s => IMP_MON[s.toLowerCase()];
+  if ((m = IMP_D_YMD.exec(t))) return SP.isoDate(m[1], m[3], m[4]) || null;
+  if ((m = IMP_D_US.exec(t)) || (m = IMP_D_USDASH.exec(t))) return SP.isoDate(imp_year(m[3]), m[1], m[2]) || null;
+  if ((m = IMP_D_DMY.exec(t))) return mon(m[2]) ? SP.isoDate(imp_year(m[3]), mon(m[2]), m[1]) || null : null;
+  if ((m = IMP_D_MDY.exec(t))) return mon(m[1]) ? SP.isoDate(m[3], mon(m[1]), m[2]) || null : null;
+  if ((m = IMP_D_MY.exec(t))) return mon(m[1]) ? SP.isoDate(m[2], mon(m[1]), 1) || null : null;
   return null;
 };
 
@@ -1662,12 +1703,37 @@ function imp_sepHeader(rows, rowNo) {
   return null;
 }
 
+function imp_fillMerges(sh, hi) {
+  const ms = Array.isArray(sh.merges) ? sh.merges : [];
+  if (!ms.length) return null;
+  const rows = sh.rows, rowNo = sh.rowNo, at = new Map();
+  for (let i = hi + 1; i < rows.length; i++) at.set(rowNo[i], i);
+  const hasData = new Set();
+  for (const [, i] of at) if ((rows[i] || []).some(v => !imp_isBlank(v))) hasData.add(i);
+  let cells = 0;
+  const ranges = [];
+  for (const m of ms) {
+    if (!(m.r1 > rowNo[hi]) || !(m.r2 > m.r1)) continue;
+    const i0 = at.get(m.r1), v = i0 === undefined ? undefined : rows[i0][m.c1];
+    if (imp_isBlank(v)) continue;
+    let n = 0;
+    for (let r = m.r1 + 1; r <= m.r2; r++) {
+      const i = at.get(r);
+      if (i === undefined || !hasData.has(i) || !imp_isBlank(rows[i][m.c1])) continue;
+      rows[i][m.c1] = v;
+      n++;
+    }
+    if (n) { cells += n; ranges.push(SP.colLetter(m.c1) + m.r1 + ':' + SP.colLetter(m.c2) + m.r2); }
+  }
+  return cells ? { cells, ranges } : null;
+}
+
 function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   const info = { name: sh.name, state: sh.state || 'visible', used: false, why: null, headerRow: null, rows: 0, blank: 0,
     byAp: {}, extras: [], ignoredCols: [], ownCols: [], missingCols: [], disagree: null, extraOnly: [],
     noResult: Array.isArray(sh.noResult) ? sh.noResult.slice() : [] };
   const out = [];
-  if (sh.problem) { info.why = sh.problem; return { info, out }; }
+  if (sh.problem) { info.why = sh.problem; return { info, out, near: { rank: 9, why: sh.problem } }; }
   const rows = sh.rows, rowNo = sh.rowNo;
   const hdr = imp_findHeader(rows, rowNo);
   if (hdr.i < 0) {
@@ -1681,9 +1747,13 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     info.why = 'no row in the first ' + IMP_HDR_ROWS + ' holds all ' + SP.REQUIRED.length + ' required column headers ('
       + SP.REQUIRED.join(', ') + ')';
-    if (hdr.best && hdr.best.missing.length <= 4)
-      info.why += '; row ' + hdr.best.rowNo + ' comes closest but has no ' + hdr.best.missing.map(imp_q).join(' or ');
-    return { info, out };
+    let near;
+    if (hdr.best && hdr.best.missing.length <= 4) {
+      const close = 'row ' + hdr.best.rowNo + ' comes closest but has no ' + hdr.best.missing.map(imp_q).join(' or ');
+      info.why += '; ' + close;
+      near = { rank: hdr.best.missing.length, why: close };
+    }
+    return { info, out, near };
   }
   info.headerRow = rowNo[hdr.i];
   const head = rows[hdr.i];
@@ -1714,8 +1784,10 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   if (dup.length) {
     info.why = dup.map(d => 'two columns are headed ' + imp_q(d.name) + ' (' + SP.colLetter(d.a) + ' and ' + SP.colLetter(d.b) + ')')
       .join('; ') + ', so the tool cannot tell which to read';
-    return { info, out };
+    return { info, out, near: { rank: 0, why: info.why } };
   }
+  const merged = imp_fillMerges(sh, hdr.i);
+  if (merged) info.merged = merged;
   info.missingCols = SP.RAW_HEADERS.filter((h, k) => col[k] < 0);
   const isBlankRow = r => { for (let k = 0; k < IMP_N; k++) if (col[k] >= 0 && !imp_isBlank(r[col[k]])) return false; return true; };
   const known = new Set(col.filter(j => j >= 0));
@@ -1740,6 +1812,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   };
   const sheetAp = imp_apOfSheet(sh.name);
   const csv = kind === 'csv';
+  const hidden = sh.hidden instanceof Set ? sh.hidden : new Set(Array.isArray(sh.hidden) ? sh.hidden : []);
   let disN = 0, disC = 0;
   const disBy = {};
   for (let i = hdr.i + 1; i < rows.length; i++) {
@@ -1752,7 +1825,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     const rn = rowNo[i];
     const c = new Array(IMP_N);
-    const bad = [], raw = {};
+    const bad = [], raw = {}, dates = [];
     for (let k = 0; k < IMP_N; k++) {
       const j = col[k];
       const v = j >= 0 && r[j] !== undefined ? r[j] : '';
@@ -1765,7 +1838,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
         const d = SP.readDate(v, date1904);
         if (d === null) {
           raw[SP.RAW_HEADERS[k]] = imp_raw(v);
-          acc.dateBad.push({ file: fileName, sheet: sh.name, row: rn, column: SP.RAW_HEADERS[k], raw: imp_raw(v) });
+          dates.push({ file: fileName, sheet: sh.name, row: rn, column: SP.RAW_HEADERS[k], raw: imp_raw(v) });
         }
         c[k] = d || '';
       } else if (k === IMP_AMT) {
@@ -1798,6 +1871,11 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     if (bad.length) acc.unreadable.push({ file: fileName, sheet: sh.name, row: rn, ap, reasons: bad.slice(), raw,
       cents: typeof c[IMP_AMT] === 'number' ? c[IMP_AMT] : null });
+    for (const d of dates) acc.dateBad.push(Object.assign(d, { ap, cents: bad.length ? null : c[IMP_AMT] }));
+    if (hidden.has(rn)) {
+      info.hidden = (info.hidden || 0) + 1;
+      acc.hidden.push({ file: fileName, sheet: sh.name, row: rn, ap, cents: bad.length ? null : c[IMP_AMT] });
+    }
     const at = acc.alloc.get(c[IMP_ALLOC]) || { text: c[IMP_ALLOC], rows: 0, cents: 0 };
     at.rows++;
     if (!bad.length) at.cents += c[IMP_AMT];
@@ -1807,7 +1885,10 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     out.push({ ap, row: stored });
   }
   if (disN) info.disagree = { rows: disN, cents: disC, sheetAp, byBudget: disBy };
-  if (!info.rows) { info.why = 'it has the column headers (row ' + info.headerRow + ') but no data rows below them'; return { info, out: [] }; }
+  if (!info.rows) {
+    info.why = 'it has the column headers (row ' + info.headerRow + ') but no data rows below them';
+    return { info, out: [], near: { rank: 0, why: info.why } };
+  }
   info.used = true;
   return { info, out };
 }
@@ -1835,14 +1916,10 @@ function imp_baeHeader(rows, rowNo) {
 }
 function imp_baeAmt(v, csv) {
   if (imp_isBlank(v)) return { cents: 0, how: 'blank' };
-  let n = null;
-  if (typeof v === 'number') n = v;
-  else if (typeof v === 'string' && csv && /^\s*-?\d+(\.\d+)?\s*$/.test(v)) n = Number(v);
-  if (n !== null) {
-    if (!isFinite(n)) return { cents: null, how: 'bad' };
-    const c = Math.round(n * 100);
-    if (!Number.isSafeInteger(c)) return { cents: null, how: 'bad' };
-    return { cents: c === 0 ? 0 : c, how: SP.parseAmount(n).how === 'subcent' ? 'subcent' : 'number' };
+  if (typeof v === 'number' || (typeof v === 'string' && csv && /^\s*-?\d+(\.\d+)?\s*$/.test(v))) {
+    const a = SP.parseAmount(v);
+    if (a.cents === null) return { cents: null, how: 'bad' };
+    return { cents: a.cents, how: a.how === 'subcent' ? 'subcent' : 'number' };
   }
   if (typeof v !== 'string') return { cents: null, how: 'bad' };
   const a = SP.parseAmount(v);
@@ -1897,6 +1974,9 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
     }).join('; ') + ', so the tool cannot tell which to read';
     return { info, bae: null, part: null };
   }
+  const merged = imp_fillMerges(sh, hi);
+  if (merged) info.merged = merged;
+  const hidden = sh.hidden instanceof Set ? sh.hidden : new Set(Array.isArray(sh.hidden) ? sh.hidden : []);
   const isFour = r => col.every(j => imp_isBlank(r[j]));
   let width = head.length;
   for (let i = hi + 1; i < rows.length; i++) width = Math.max(width, (rows[i] || []).length);
@@ -1984,6 +2064,7 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
     out.push(stored);
     part.rowsRead++;
     info.rows++;
+    if (hidden.has(rn)) info.hidden = (info.hidden || 0) + 1;
     if (bad.length) {
       part.unreadable.push({ row: rn, reasons: bad.slice(), name: c[IMP_BAE_NAME], fy, approved: c[IMP_BAE_APP], authorized: c[IMP_BAE_AUTH], raw });
     } else {
@@ -2004,6 +2085,35 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
   info.used = true;
   const bae = { headers, cols, rows: out, file: fileName, sheet: sh.name, stamp: part.stamp, total };
   return { info, bae, part };
+}
+
+function imp_dupsOf(rows) {
+  const seen = new Map();
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || !Array.isArray(r.c) || (Array.isArray(r.bad) && r.bad.length)) continue;
+    if (!Number.isInteger(r.c[IMP_FY]) || !Number.isSafeInteger(r.c[IMP_AMT]) || r.c[IMP_AMT] === 0) continue;
+    const pairs = o => (o && typeof o === 'object' ? Object.keys(o).sort().map(k => [k, o[k]]) : []);
+    const key = JSON.stringify([r.c, pairs(r.x), pairs(r.raw)]);
+    const g = seen.get(key);
+    if (g) g.push(r); else seen.set(key, [r]);
+  }
+  return [...seen.values()].filter(g => g.length > 1);
+}
+function imp_rowNoOf(r) { return Array.isArray(r.src) && r.src[2] !== undefined ? r.src[2] : '?'; }
+function imp_dupRec(g) {
+  const r = g[0], c = r.c;
+  return { rows: g.map(imp_rowNoOf), ccar: c[IMP_CCAR], title: c[IMP_TITLE], pe: c[IMP_PE], date: c[IMP_DATE], cents: c[IMP_AMT] };
+}
+function imp_dupLine(where, label, d) {
+  const t = v => imp_q(v === null || v === undefined ? '' : String(v));
+  const rn = (Array.isArray(d.rows) ? d.rows : []).map(String);
+  return where + ' row' + (rn.length > 2 ? 's ' : ' ') + imp_list(rn.slice(1)) + ' repeat' + (rn.length > 2 ? '' : 's') + ' row ' + (rn[0] || '?')
+    + ' (' + label + '): CCaR ' + t(d.ccar) + ', Title ' + t(d.title) + ', Plan Event ' + t(d.pe)
+    + ', ' + (d.date ? 'Date ' + d.date : 'no Date') + ', ' + (typeof d.cents === 'number' ? SP.fmtUsd(d.cents) : 'amount not read') + ' each.';
+}
+function imp_dupHead(n) {
+  return 'Rows that repeat an earlier row of their pull in every column (kept and counted, as two real rows can be alike; if '
+    + 'rows were pasted in twice, take out the copies and import again): ' + SP.fmtInt(n) + '.';
 }
 
 function imp_bytes(data) {
@@ -2051,11 +2161,11 @@ SP.parseFiles = async function parseFiles(files, opts) {
     throw imp_refuse((na === nb ? imp_q(na) + ' was given twice' : imp_q(nb) + ' is the same file as ' + imp_q(na) + ' (identical bytes)')
       + ', so nothing was imported: its rows would have counted twice. Give each file once.');
   }
-  const acc = { conv: { number: 0, blank: 0, text: 0, dollar: 0, paren: 0, subcent: 0, trimmed: 0 }, trimmedBy: Object.create(null),
-    subcent: [], unreadable: [], dateBad: [], alloc: new Map(), extraOnly: [] };
+  const acc = { conv: { number: 0, blank: 0, text: 0, dollar: 0, paren: 0, dash: 0, subcent: 0, trimmed: 0 }, trimmedBy: Object.create(null),
+    subcent: [], unreadable: [], dateBad: [], alloc: new Map(), extraOnly: [], hidden: [] };
   const report = { importedAt, files: [], rowsRead: 0, rowsBlank: 0, byAp: {}, conversions: acc.conv, trimmedBy: acc.trimmedBy,
     subcent: acc.subcent, unreadable: acc.unreadable, dateUnreadable: acc.dateBad, disagreements: [], alloc: [], notes: [],
-    extraOnly: acc.extraOnly, strays: [] };
+    extraOnly: acc.extraOnly, strays: [], hidden: acc.hidden, dups: [] };
   const got = [];
   const baeGot = [];
   for (let fi = 0; fi < files.length; fi++) {
@@ -2088,7 +2198,7 @@ SP.parseFiles = async function parseFiles(files, opts) {
           catch (e) {
             const u = bytes[fi], cnt = imp_utf8Count(u);
             const bom = u.length >= 3 && u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF;
-            if (bom || cnt.valid > cnt.invalid) { text = new TextDecoder('utf-8').decode(u); stray = cnt.invalid; }
+            if (bom || cnt.valid >= cnt.invalid) { text = new TextDecoder('utf-8').decode(u); stray = cnt.invalid; }
             else {
               try { text = new TextDecoder('windows-1252').decode(u); fr.notes.push('It is not UTF-8 text; it was read as Windows-1252, the encoding Excel uses for CSV.'); }
               catch (e2) { text = new TextDecoder('utf-8').decode(u); fr.notes.push('It is not UTF-8 text; characters that could not be read show as \uFFFD.'); }
@@ -2113,6 +2223,8 @@ SP.parseFiles = async function parseFiles(files, opts) {
       }
     } catch (e) { fr.refused = e && e.message ? e.message : String(e); continue; }
     fr.date1904 = date1904;
+    let near = null;
+    const nearer = (n, sheet) => { if (n && (!near || n.rank < near.rank)) near = { rank: n.rank, why: n.why, sheet }; };
     for (const sh of sheets) {
       const bh = sh.problem ? { i: -1 } : imp_baeHeader(sh.rows, sh.rowNo);
       if (bh.i >= 0) {
@@ -2121,9 +2233,12 @@ SP.parseFiles = async function parseFiles(files, opts) {
         baeGot.push({ fileIdx: fi, file: name, sheet: sh.name, state: b.info.state, why: b.info.why, bae: b.bae, part: b.part });
         continue;
       }
-      const { info, out } = imp_sheet(fi, name, kind, sh, date1904, acc);
+      const { info, out, near: nr } = imp_sheet(fi, name, kind, sh, date1904, acc);
+      nearer(nr, sh.name);
       if (!info.used && !info.headerRow && !info.sep && bh.best) {
-        info.why += '; row ' + bh.best.rowNo + ' looks like a BAE report’s header but has no ' + bh.best.missing.map(imp_q).join(' or ');
+        const close = 'row ' + bh.best.rowNo + ' looks like a BAE report’s header but has no ' + bh.best.missing.map(imp_q).join(' or ');
+        info.why += '; ' + close;
+        nearer({ rank: 4 + bh.best.missing.length, why: close }, sh.name);
       }
       fr.sheets.push(info);
       if (!info.used) continue;
@@ -2133,8 +2248,10 @@ SP.parseFiles = async function parseFiles(files, opts) {
       for (const o of out) got.push({ ap: o.ap, row: o.row, file: name, sheet: sh.name, fileIdx: fi, state: info.state });
     }
     const sepd = fr.sheets.find(s => s.sep);
+    const closest = !near ? '' : '. ' + (kind === 'csv' ? near.why.charAt(0).toUpperCase() + near.why.slice(1)
+      : 'The closest is the sheet ' + imp_q(near.sheet) + ': ' + near.why);
     if (!fr.sheets.some(s => s.used)) fr.refused = sepd ? sepd.why : fr.sheets.length
-      ? 'no sheet in it holds CCaR rows under the column headers ' + SP.REQUIRED.join(', ') + IMP_BAE_NONE
+      ? 'no sheet in it holds CCaR rows under the column headers ' + SP.REQUIRED.join(', ') + IMP_BAE_NONE + closest
       : 'it holds no sheets';
   }
   report.alloc = [...acc.alloc.values()].sort((a, b) => b.rows - a.rows || (a.text < b.text ? -1 : a.text > b.text ? 1 : 0));
@@ -2242,6 +2359,13 @@ SP.parseFiles = async function parseFiles(files, opts) {
   const byAp = {};
   for (const ap of Object.keys(ordered)) byAp[ap] = report.byAp[ap];
   report.byAp = byAp;
+  for (const ap of Object.keys(ordered)) {
+    if (ap === 'unidentified') continue;
+    for (const g of imp_dupsOf(ordered[ap].rows)) {
+      const fr = report.files[g[0].src[0]];
+      report.dups.push(Object.assign({ ap, file: fr ? fr.name : '', sheet: String(g[0].src[1]) }, imp_dupRec(g)));
+    }
+  }
   report.ignoredSheets = [];
   for (const fr of report.files) for (const s of fr.sheets) if (!s.used) report.ignoredSheets.push({ file: fr.name, sheet: s.name, why: s.why });
   report.refusedFiles = report.files.filter(fr => fr.refused).map(fr => ({ file: fr.name, why: fr.refused }));
@@ -2276,6 +2400,7 @@ SP.importReportLines = function importReportLines(report, bae) {
       + nr.slice(0, 10).join(', ') + (nr.length > 10 ? ', …' : '') + '): each is read as its formula’s text, so an Amount or FY '
       + 'written that way makes its row unreadable; open the file in Excel and save it, so the results are saved, and import it again');
     if (s.extraOnly && s.extraOnly.length) bits.push(imp_plural(s.extraOnly.length, 'row') + ' skipped with values only outside the CCaR columns');
+    imp_sheetMore(bits, s);
     if (s.extras.length) bits.push('extra column' + (s.extras.length === 1 ? '' : 's') + ' kept: ' + s.extras.map(imp_q).join(', '));
     if (s.missingCols.length) bits.push('not in this sheet, read as blank: ' + s.missingCols.join(', '));
     return bits.join('; ');
@@ -2306,7 +2431,17 @@ function imp_baeNote(s) {
     + nr.slice(0, 10).join(', ') + (nr.length > 10 ? ', …' : '') + '): each is read as its formula’s text, so an amount written that way '
     + 'makes its row unreadable; open the file in Excel and save it, so the results are saved, and import it again');
   if (s.extraOnly && s.extraOnly.length) bits.push(imp_plural(s.extraOnly.length, 'row') + ' skipped with values only outside the four columns read');
+  imp_sheetMore(bits, s);
   return bits.join('; ') + ' (see the BAE report section)';
+}
+function imp_sheetMore(bits, s) {
+  if (typeof s.hidden === 'number' && s.hidden > 0) bits.push(imp_plural(s.hidden, 'row') + ' hidden or filtered out in Excel, imported like every other');
+  const m = s.merged && typeof s.merged === 'object' ? s.merged : null;
+  if (m && typeof m.cells === 'number' && m.cells > 0) {
+    const rg = Array.isArray(m.ranges) ? m.ranges.map(String) : [];
+    bits.push(imp_plural(m.cells, 'merged cell') + ' filled from the first cell of ' + (rg.length === 1 ? 'its range' : 'their ranges')
+      + (rg.length ? ' (' + rg.slice(0, 10).join(', ') + (rg.length > 10 ? ', …' : '') + ')' : ''));
+  }
 }
 function imp_pullLines(L, report) {
   L.push('Rows read: ' + SP.fmtInt(report.rowsRead) + '. Blank rows skipped: ' + SP.fmtInt(report.rowsBlank) + '.');
@@ -2327,6 +2462,7 @@ function imp_pullLines(L, report) {
   if (cv.text) conv.push(imp_plural(cv.text, 'amount') + ' written as text and read as numbers');
   if (cv.dollar) conv.push(imp_plural(cv.dollar, 'amount') + ' written with $ (such as "$0.00")');
   if (cv.paren) conv.push(imp_plural(cv.paren, 'amount') + ' in parentheses, read as negative');
+  if (cv.dash) conv.push(imp_plural(cv.dash, 'amount') + ' written as a dash (Excel’s accounting zero, such as "$ -"), read as $0');
   if (cv.subcent) conv.push(imp_plural(cv.subcent, 'amount') + ' with fractions of a cent, rounded to the cent (half away from zero)');
   if (cv.blank) conv.push(imp_plural(cv.blank, 'blank amount') + ' read as $0');
   if (cv.trimmed) conv.push(imp_plural(cv.trimmed, 'value') + ' with spaces trimmed from the ends');
@@ -2338,6 +2474,18 @@ function imp_pullLines(L, report) {
   L.push('Unreadable rows (kept, counted in no figure): ' + (un.length ? SP.fmtInt(un.length) + '.' : 'none.'));
   for (const u of un) L.push('  ' + imp_where(u) + ' row ' + u.row + ' (' + imp_apLabel(u.ap) + '): ' + u.reasons.join('; ')
     + (u.cents !== null ? '; amount ' + SP.fmtUsd(u.cents) : '') + '.');
+  const dups = (Array.isArray(report.dups) ? report.dups : []).filter(d => d && typeof d === 'object');
+  if (dups.length) {
+    L.push(imp_dupHead(dups.reduce((a, d) => a + Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1), 0)));
+    for (const d of dups) L.push('  ' + imp_dupLine(imp_where(d), imp_apLabel(d.ap), d));
+  }
+  const hid = (Array.isArray(report.hidden) ? report.hidden : []).filter(h => h && typeof h === 'object');
+  if (hid.length) {
+    L.push('Rows hidden or filtered out in Excel (imported like every other row: a pull is imported whole, whatever Excel shows): '
+      + SP.fmtInt(hid.length) + '.');
+    for (const h of hid) L.push('  ' + imp_where(h) + ' row ' + h.row + ' (' + imp_apLabel(h.ap) + '): '
+      + (typeof h.cents === 'number' ? SP.fmtUsd(h.cents) : 'could not be read, counted in no figure') + '.');
+  }
   const db = Array.isArray(report.dateUnreadable) ? report.dateUnreadable : [];
   imp_dateLines(L, '', db.filter(d => d && d.column !== 'Month').map(d => imp_where(d) + ' row ' + d.row + ': ' + (d.column || 'Date') + ' ' + imp_q(d.raw) + '.'),
     db.filter(d => d && d.column === 'Month').map(d => imp_where(d) + ' row ' + d.row + ': Month ' + imp_q(d.raw) + '.'));
@@ -2542,6 +2690,14 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
       for (const r of bad) {
         const amt = r.c[IMP_AMT];
         L.push('    ' + where(r) + ': ' + r.bad.map(String).join('; ') + (typeof amt === 'number' ? '; amount ' + SP.fmtUsd(amt) : '') + '.');
+      }
+    }
+    const dg = ap === 'unidentified' ? [] : imp_dupsOf(p.rows);
+    if (dg.length) {
+      L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
+      for (const g of dg) {
+        L.push('    ' + imp_dupLine(imp_where({ file: fileOf(g[0]), sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
+          imp_apLabel(ap), imp_dupRec(g)));
       }
     }
     imp_dateLines(L, '  ', dates.filter(([, h]) => h === 'Date').map(([r, h, v]) => where(r) + ': ' + h + ' ' + imp_q(String(v)) + '.'),
@@ -5404,21 +5560,56 @@ const PDF_W = Object.freeze({
 const PDF_HIGH = Object.freeze({ 0x20AC: 128, 0x201A: 130, 0x0192: 131, 0x201E: 132, 0x2026: 133, 0x2020: 134, 0x2021: 135, 0x02C6: 136,
   0x2030: 137, 0x0160: 138, 0x2039: 139, 0x0152: 140, 0x017D: 142, 0x2018: 145, 0x2019: 146, 0x201C: 147, 0x201D: 148, 0x2022: 149,
   0x2013: 150, 0x2014: 151, 0x02DC: 152, 0x2122: 153, 0x0161: 154, 0x203A: 155, 0x0153: 156, 0x017E: 158, 0x0178: 159 });
-function pdf_codes(text) {
+const PDF_SUB = Object.freeze(Object.assign({
+  0x2265: '>=', 0x2264: '<=', 0x2260: '<>', 0x2248: '~', 0x2212: '-', 0x2010: '-', 0x2011: '-', 0x2012: '-', 0x2015: '\u2014',
+  0x2192: '->', 0x2190: '<-', 0x2194: '<->', 0x21D2: '=>', 0x21D0: '<=', 0x21D4: '<=>',
+  0x2713: 'Yes', 0x2714: 'Yes', 0x2717: 'No', 0x2718: 'No', 0x2610: '[ ]', 0x2611: '[x]', 0x2612: '[x]',
+  0x2605: '*', 0x2606: '*', 0x25E6: '-', 0x25AA: '-', 0x2023: '-', 0x2043: '-',
+  0x2032: "'", 0x2033: '"', 0x201B: "'", 0x201F: '"', 0x2044: '/',
+  0x2000: ' ', 0x2001: ' ', 0x2002: ' ', 0x2003: ' ', 0x2004: ' ', 0x2005: ' ', 0x2006: ' ', 0x2007: ' ', 0x2008: ' ', 0x2009: ' ',
+  0x200A: ' ', 0x202F: ' ', 0x205F: ' ', 0x3000: ' ',
+  0x200B: '', 0x200C: '', 0x200D: '', 0x2060: '', 0xFEFF: '' }, Object.fromEntries(Array.from({ length: 16 }, (_, i) => [0xFE00 + i, '']))));
+function pdf_code(cp) {
+  if (cp === 9 || cp === 10 || cp === 13 || cp === 0xA0) return 32;
+  if (cp >= 32 && cp <= 126) return cp;
+  if (cp >= 161 && cp <= 255) return cp;
+  if (Object.prototype.hasOwnProperty.call(PDF_HIGH, cp)) return PDF_HIGH[cp];
+  return null;
+}
+function pdf_codes(text, lost) {
   const out = [];
-  for (const ch of String(text === null || text === undefined ? '' : text)) {
+  for (const ch of String(text === null || text === undefined ? '' : text).normalize('NFC')) {
     const cp = ch.codePointAt(0);
-    let b;
-    if (cp === 9 || cp === 10 || cp === 13 || cp === 0xA0) b = 32;
-    else if (cp >= 32 && cp <= 126) b = cp;
-    else if (cp >= 161 && cp <= 255) b = cp;
-    else if (Object.prototype.hasOwnProperty.call(PDF_HIGH, cp)) b = PDF_HIGH[cp];
-    else if (cp < 32 || cp === 127) continue;
-    else b = 63;
-    out.push(b);
+    const b = pdf_code(cp);
+    if (b !== null) { out.push(b); continue; }
+    if (cp < 32 || cp === 127) continue;
+    if (Object.prototype.hasOwnProperty.call(PDF_SUB, cp)) {
+      for (const c of PDF_SUB[cp]) { const s = pdf_code(c.codePointAt(0)); if (s !== null) out.push(s); }
+      continue;
+    }
+    const k = [...ch.normalize('NFKD')].filter(c => !/[\u0300-\u036f]/.test(c)).map(c => pdf_code(c.codePointAt(0)));
+    if (k.length && k.every(x => x !== null)) { out.push(...k); continue; }
+    out.push(63);
+    if (lost) { lost.n++; lost.chars.set(ch, (lost.chars.get(ch) || 0) + 1); }
   }
   return out;
 }
+SP.pdfUnprintedSay = function pdfUnprintedSay(pdfs) {
+  const list = Array.isArray(pdfs) ? pdfs : [pdfs];
+  let n = 0;
+  const chars = [];
+  for (const p of list) {
+    const u = p && p.unprinted;
+    if (!u || !(u.n > 0)) continue;
+    n += u.n;
+    for (const c of u.chars || []) if (!chars.includes(c)) chars.push(c);
+  }
+  if (!n) return '';
+  const shown = chars.slice(0, 10).map(c => '“' + c + '”');
+  return ' ' + (list.length > 1 ? 'The PDFs' : 'The PDF') + ' could not print ' + SP.fmtInt(n) + (n === 1 ? ' character, which shows' : ' characters, which show')
+    + ' as “?”: ' + (shown.length > 1 ? shown.slice(0, -1).join(', ') + ' and ' + shown[shown.length - 1] : shown[0])
+    + (chars.length > 10 ? ', and ' + (chars.length - 10) + ' more' : '') + '.';
+};
 function pdf_w(codes, size, bold) {
   const T = bold ? PDF_W.bold : PDF_W.reg;
   let w = 0;
@@ -5522,6 +5713,7 @@ SP.pdfBytes = function pdfBytes(doc) {
   const xo = imgNames.length ? ' /XObject << ' + imgNames.map(k => '/' + imgInfo[k].id + ' ' + imgObj[k] + ' 0 R').join(' ') + ' >>' : '';
   const kids = [];
   const tagged = !!(doc.struct && typeof doc.struct === 'object'), mcPages = [];
+  const lost = { n: 0, chars: new Map() };
   for (const pg of doc.pages) {
     const H = pg.h, W = pg.w;
     if (!(W > 0 && H > 0) || !Array.isArray(pg.ops)) throw new Error('pdfBytes: a page needs a width, a height and a list of ops');
@@ -5546,7 +5738,7 @@ SP.pdfBytes = function pdfBytes(doc) {
         setStroke(o.stroke || '#000000', o.lw);
         c.push(pdf_n(o.x1) + ' ' + pdf_n(H - o.y1) + ' m ' + pdf_n(o.x2) + ' ' + pdf_n(H - o.y2) + ' l S');
       } else if (o.t === 'text') {
-        const codes = pdf_codes(o.s);
+        const codes = pdf_codes(o.s, lost);
         if (!codes.length) continue;
         const size = o.size || 8, bold = !!o.bold, w = pdf_w(codes, size, bold);
         const x = o.align === 'r' ? o.x - w : o.align === 'c' ? o.x - w / 2 : o.x;
@@ -5620,6 +5812,7 @@ SP.pdfBytes = function pdfBytes(doc) {
   const out = new Uint8Array(at);
   let p = 0;
   for (const u of parts) { out.set(u, p); p += u.length; }
+  Object.defineProperty(out, 'unprinted', { value: Object.freeze({ n: lost.n, chars: [...lost.chars.keys()] }), enumerable: false });
   return out;
 };
 
@@ -7816,6 +8009,20 @@ function st_list(words) {
   return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
 }
 function st_rows(n) { return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + (n === 1 ? ' row' : ' rows'); }
+function st_apRows(ap, n, cents) {
+  const w = ap === 'unidentified' ? (n === 1 ? ' row whose appropriation was not identified' : ' rows whose appropriation was not identified')
+    : ' ' + st_apLabel(ap) + (n === 1 ? ' row' : ' rows');
+  return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + w + ' (' + st_usd(cents) + ')';
+}
+const ST_FY = SP.RAW_HEADERS.indexOf('FY'), ST_AMT = SP.RAW_HEADERS.indexOf('Amount');
+function st_rowCounts(r) {
+  return !(Array.isArray(r.bad) && r.bad.length) && Array.isArray(r.c) && Number.isInteger(r.c[ST_FY]) && Number.isSafeInteger(r.c[ST_AMT]);
+}
+function st_pullCents(p) {
+  let c = 0;
+  for (const r of p && Array.isArray(p.rows) ? p.rows : []) if (st_isObj(r) && st_rowCounts(r)) c += r.c[ST_AMT];
+  return c;
+}
 function st_pageName() {
   let n = '';
   try { n = decodeURIComponent(String(location.pathname || '').split('/').pop() || ''); } catch (e) { n = ''; }
@@ -7888,7 +8095,7 @@ function st_checkSettings(s) {
   return '';
 }
 const ST_REP_LISTS = ['files', 'subcent', 'unreadable', 'dateUnreadable', 'disagreements', 'alloc', 'notes', 'refusedFiles',
-  'ignoredSheets', 'extraOnly', 'strays'];
+  'ignoredSheets', 'extraOnly', 'strays', 'hidden', 'dups'];
 function st_checkReport(rep) {
   if (rep === null || rep === undefined) return '';
   const no = 'its last import report is not in the shape this page reads (';
@@ -8141,10 +8348,28 @@ SP.storeInit = function storeInit() {
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
   const aps = SP.APS.filter(a => st.pulls.current[a.id]).map(a => a.label);
-  return { ok: true, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
+  const damaged = st_damagedSay(st);
+  return { ok: true, warn: !!damaged, message: (st.savedAt ? 'Opened the plan saved ' + st_when(st.savedAt) : 'Opened the saved plan')
     + (aps.length ? ' (' + st_list(aps) + ').' : '; it holds no pull yet.')
-    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') };
+    + (st.bae.current ? ' It holds the BAE report ' + st_baeName(st.bae.current) + '.' : '') + damaged };
 };
+function st_damagedSay(st) {
+  const parts = [];
+  let n = 0;
+  for (const [side, what] of [['current', ap => 'the ' + ap + ' pull'], ['previous', ap => 'the earlier ' + ap + ' pull (kept for What changed)']]) {
+    const pulls = st_isObj(st.pulls) && st_isObj(st.pulls[side]) ? st.pulls[side] : {};
+    for (const a of SP.APS) {
+      const p = pulls[a.id];
+      if (!st_isObj(p) || !Array.isArray(p.rows)) continue;
+      const k = p.rows.filter(r => st_isObj(r) && !(Array.isArray(r.bad) && r.bad.length) && !st_rowCounts(r)).length;
+      if (k) { n += k; parts.push(st_rows(k) + ' of ' + what(a.label)); }
+    }
+  }
+  if (!n) return '';
+  return ' Check: ' + st_list(parts) + (n === 1 ? ' has' : ' have') + ' an FY or Amount that cannot be read (an FY must be a whole year and an '
+    + 'Amount whole cents), so ' + (n === 1 ? 'it is' : 'they are') + ' counted in no figure. The file was changed after '
+    + (n === 1 ? 'it was' : 'they were') + ' imported: import the pull again to read ' + (n === 1 ? 'it' : 'them') + ' from its CCaR file.';
+}
 function st_beforeUnload(ev) {
   if (!st_dirty) return undefined;
   ev.preventDefault();
@@ -8480,6 +8705,38 @@ SP.applyImport = function applyImport(parsed) {
     warn = true;
     said.push('Check: the BAE report’s own total row (row ' + baeRep.total.rowNo + ') does not agree with the sum of its readable rows (see the Import report).');
   }
+  const dupBy = new Map();
+  for (const d of (Array.isArray(report.dups) ? report.dups : []).filter(st_isObj)) {
+    const k = Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1);
+    if (!k || !aps.includes(d.ap)) continue;
+    const t = dupBy.get(d.ap) || { rows: 0, cents: 0 };
+    t.rows += k;
+    if (Number.isSafeInteger(d.cents)) t.cents += d.cents * k;
+    dupBy.set(d.ap, t);
+  }
+  if (dupBy.size) {
+    warn = true;
+    const k = [...dupBy.values()].reduce((a, t) => a + t.rows, 0);
+    said.push('Check: ' + st_list([...dupBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents))) + (k === 1 ? ' repeats an earlier row of its pull' : ' repeat an earlier row of their pull')
+      + ' in every column: ' + (k === 1 ? 'it is' : 'they are') + ' kept and counted, as two real rows can be alike. If rows were pasted in twice, take out the copies '
+      + 'and import again (see the Import report).');
+  }
+  const hidBy = new Map();
+  for (const h of (Array.isArray(report.hidden) ? report.hidden : []).filter(st_isObj)) {
+    const t = hidBy.get(h.ap) || { rows: 0, cents: 0 };
+    t.rows++;
+    if (Number.isSafeInteger(h.cents)) t.cents += h.cents;
+    hidBy.set(h.ap, t);
+  }
+  const repSheets = (Array.isArray(report.files) ? report.files : []).filter(st_isObj).flatMap(fr => (Array.isArray(fr.sheets) ? fr.sheets : []).filter(st_isObj));
+  const baeHid = repSheets.filter(s => s.bae && s.used && Number.isInteger(s.hidden) && s.hidden > 0).reduce((a, s) => a + s.hidden, 0);
+  if (hidBy.size || baeHid) {
+    warn = true;
+    const k = [...hidBy.values()].reduce((a, t) => a + t.rows, 0) + baeHid;
+    said.push('Check: ' + st_list([...hidBy].map(([ap, t]) => st_apRows(ap, t.rows, t.cents)).concat(baeHid ? [st_rows(baeHid) + ' of the BAE report'] : []))
+      + (k === 1 ? ' was' : ' were') + ' hidden or filtered out in Excel: ' + (k === 1 ? 'it is' : 'they are') + ' imported like every other row, as a file is '
+      + 'imported whole, whatever Excel shows (see the Import report).');
+  }
   const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
   if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
     + ' (release it on What Changed to compare with the last pull again).');
@@ -8525,9 +8782,21 @@ SP.applyImport = function applyImport(parsed) {
   }
   const db = (Array.isArray(report.dateUnreadable) ? report.dateUnreadable : []).filter(st_isObj);
   const dDate = db.filter(d => d.column === 'Date').length, dMonth = db.filter(d => d.column === 'Month').length;
-  if (dDate) said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
-    + ' in the No date column (see the Import report for the dates it reads).');
+  if (dDate) {
+    warn = true;
+    const inNo = new Map();
+    for (const d of db) if (d.column === 'Date' && aps.includes(d.ap) && Number.isSafeInteger(d.cents)) inNo.set(d.ap, (inNo.get(d.ap) || 0) + d.cents);
+    const share = [...inNo].map(([ap, c]) => {
+      const tot = st_pullCents(st.pulls.current[ap]);
+      return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
+    });
+    said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
+      + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (see the Import report for the dates it reads).');
+  }
   if (dMonth) said.push(SP.fmtInt(dMonth) + ' Month value' + (dMonth === 1 ? '' : 's') + ' could not be read (see the Import report).');
+  const merged = repSheets.filter(s => s.used && st_isObj(s.merged) && Number.isInteger(s.merged.cells) && s.merged.cells > 0).reduce((a, s) => a + s.merged.cells, 0);
+  if (merged) said.push(SP.fmtInt(merged) + ' merged cell' + (merged === 1 ? ' was' : 's were') + ' read as the value Excel shows in ' + (merged === 1 ? 'it' : 'them')
+    + ', the first cell of ' + (merged === 1 ? 'its range' : 'their range') + ' (see the Import report).');
   const un = keys.includes('unidentified') ? parsed.pulls.unidentified.rows.length : 0;
   if (un) {
     warn = true;
@@ -8581,8 +8850,9 @@ SP.takePlan = function takePlan(text, name) {
   SP.state = next;
   st_taken = { at: typeof inc.savedAt === 'string' && inc.savedAt ? inc.savedAt : null, name: fname };
   st_changed();
-  return { ok: true, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
-    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' };
+  const damaged = st_damagedSay(next);
+  return { ok: true, warn: !!damaged, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): its pulls, earlier pulls' + (incBae ? ', BAE reports' : '')
+    + ', import history, settings and last import report. Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' + damaged };
 };
 
 SP.takeSettings = function takeSettings(text, name) {
@@ -11205,8 +11475,9 @@ async function ui_pubDownload(id, mode) {
   if (!d0) return;
   const d = ui_pubDocAs(d0, m);
   await ui_busy('the PDF', async () => {
-    const name = SP.download(d.file, SP.publishPdf(d, ui_pubCtx(R.Mp, R.P)), 'application/pdf');
-    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    const pdf = SP.publishPdf(d, ui_pubCtx(R.Mp, R.P)), lost = SP.pdfUnprintedSay(pdf);
+    const name = SP.download(d.file, pdf, 'application/pdf');
+    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + lost, lost ? 'warn' : 'ok');
   });
 }
 async function ui_pubZip(mode) {
@@ -11215,9 +11486,10 @@ async function ui_pubZip(mode) {
   await ui_busy('the PDFs', async () => {
     ui_say('Writing ' + R.D.docs.length + ' PDFs…', 'info');
     const ctx = ui_pubCtx(R.Mp, R.P);
-    const bytes = await SP.zipFiles(R.D.docs.map(d0 => { const d = ui_pubDocAs(d0, m); return { name: d.file, data: SP.publishPdf(d, ctx) }; }));
+    const pdfs = R.D.docs.map(d0 => { const d = ui_pubDocAs(d0, m); return { name: d.file, data: SP.publishPdf(d, ctx) }; });
+    const bytes = await SP.zipFiles(pdfs), lost = SP.pdfUnprintedSay(pdfs.map(f => f.data));
     const name = SP.download('APEX spend plans - ' + UI_PUB_MODES[m] + ' - data through ' + R.Mp.asOfLabel + ' - ' + ui_today() + '.zip', bytes, 'application/zip');
-    ui_say('Saved “' + name + '” (' + R.D.docs.length + ' PDFs) as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    ui_say('Saved “' + name + '” (' + R.D.docs.length + ' PDFs) as a download: ' + SP.DOWNLOAD_WHERE + lost, lost ? 'warn' : 'ok');
   });
 }
 async function ui_viewCopy() {
@@ -11239,7 +11511,7 @@ async function ui_lastImport(fileList) {
     if (!ui_need(whole ? 'takePlan' : 'takeSettings', 'Import from last version')) return;
     const r = whole ? SP.takePlan(text, f.name) : SP.takeSettings(text, f.name);
     if (r && r.ok) { ui.refused = null; ui_invalidate(); if (ui.view === 'help' || !UI_VIEWS.some(([id]) => id === ui.view)) ui.view = UI_HOME; }
-    ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? 'ok' : 'err');
+    ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? (r.warn ? 'warn' : 'ok') : 'err');
     ui_render();
   });
 }
@@ -12608,7 +12880,7 @@ async function ui_import(fileList) {
         ui_invalidate();
         if (ui.view === 'help' || !UI_VIEWS.some(([id]) => id === ui.view)) ui.view = UI_HOME;
       }
-      ui_say((r && r.message) || 'The plan was not taken.', r && r.ok ? 'ok' : 'err');
+      ui_say((r && r.message) || 'The plan was not taken.', r && r.ok ? (r.warn ? 'warn' : 'ok') : 'err');
       ui_render();
       return;
     }
@@ -13258,8 +13530,8 @@ function ui_boot() {
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(() => ui_layout()).observe(ui.els.top); } catch (e) {} }
   ui_render();
   const off = ui_hasData() ? ui_offWords(ui_model()) : '';
-  const plain = r && r.message && ui_vo() && r.ok !== false;
-  if (r && r.message && !plain) ui_say(r.message + (off ? ' ' + off : ''), r.ok === false ? 'err' : off ? 'warn' : 'info');
+  const plain = r && r.message && ui_vo() && r.ok !== false && !r.warn;
+  if (r && r.message && !plain) ui_say(r.message + (off ? ' ' + off : ''), r.ok === false ? 'err' : off || r.warn ? 'warn' : 'info');
   else if (off) ui_say(off, 'warn');
   window.addEventListener('beforeprint', ui_printPicks);
 }

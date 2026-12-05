@@ -57,10 +57,23 @@ const IMP_MON = (() => {
 })();
 // a time after the date is allowed and ignored: pandas writes "2025-11-26 00:00:00", Excel's CSV "11/26/2025 0:00"
 const IMP_TIME = '(?:(?:T|\\s+)\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s*[AP]M)?(?:Z|[+-]\\d{2}:?\\d{2})?)?';
-const IMP_D_ISO = new RegExp('^(\\d{4})-(\\d{2})-(\\d{2})' + IMP_TIME + '$', 'i');
-const IMP_D_US = new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4})' + IMP_TIME + '$', 'i');
-const IMP_D_DMY = /^(\d{1,2})[ -]([A-Za-z]+)\.?[ -](\d{4})$/;
+// THE TEXT DATES READ, each of one meaning only (CONTRACT §3). Dates written 12/20/26 or 20-Dec-26, a common DoD style,
+// and "Dec 20, 2026" or 2026/12/20 were not read: in a pull written so every row sat in No date, every month column read
+// $0 and the message was not even a warning (review C2). A two-digit year is 20YY (Brad, 5 Dec 2026). A form that could
+// mean two dates is still not read: "Dec-26" (December 2026, or the 26th?), 20/12/2026 (month 20) and 12-20-26 stay in
+// No date and are named.
+//   year first     2026-12-20, 2026/12/20, 2026-1-5
+const IMP_D_YMD = new RegExp('^(\\d{4})([-/])(\\d{1,2})\\2(\\d{1,2})' + IMP_TIME + '$', 'i');
+//   month first, as the United States writes it   12/20/2026, 12/20/26, 12-20-2026
+const IMP_D_US = new RegExp('^(\\d{1,2})/(\\d{1,2})/(\\d{4}|\\d{2})' + IMP_TIME + '$', 'i');
+const IMP_D_USDASH = new RegExp('^(\\d{1,2})-(\\d{1,2})-(\\d{4})' + IMP_TIME + '$', 'i');
+//   day, month name, year   20 Dec 2026, 20-Dec-2026, 20-Dec-26, 20 December 26
+const IMP_D_DMY = new RegExp('^(\\d{1,2})[ -]([A-Za-z]+)\\.?[ -](\\d{4}|\\d{2})' + IMP_TIME + '$', 'i');
+//   month name, day, year   Dec 20, 2026; December 20 2026; Dec. 20, 2026
+const IMP_D_MDY = new RegExp('^([A-Za-z]+)\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})' + IMP_TIME + '$', 'i');
+//   month name and year, the first of the month   Dec-2026, Dec 2026
 const IMP_D_MY = /^([A-Za-z]+)\.?[ -](\d{4})$/;
+function imp_year(y) { return y.length === 2 ? 2000 + Number(y) : Number(y); }
 // Month and Date: an Excel serial (by the file's date system), a date cell, or text. '' for blank, null for a value
 // that is there and is not a date (the import then keeps the row, places it in No date, and names it).
 SP.readDate = function readDate(v, date1904) {
@@ -70,10 +83,12 @@ SP.readDate = function readDate(v, date1904) {
   const t = v.trim();
   if (!t) return '';
   let m;
-  if ((m = IMP_D_ISO.exec(t))) return SP.isoDate(m[1], m[2], m[3]) || null;
-  if ((m = IMP_D_US.exec(t))) return SP.isoDate(m[3], m[1], m[2]) || null;
-  if ((m = IMP_D_DMY.exec(t))) { const mo = IMP_MON[m[2].toLowerCase()]; return mo ? SP.isoDate(m[3], mo, m[1]) || null : null; }
-  if ((m = IMP_D_MY.exec(t))) { const mo = IMP_MON[m[1].toLowerCase()]; return mo ? SP.isoDate(m[2], mo, 1) || null : null; }
+  const mon = s => IMP_MON[s.toLowerCase()];
+  if ((m = IMP_D_YMD.exec(t))) return SP.isoDate(m[1], m[3], m[4]) || null;
+  if ((m = IMP_D_US.exec(t)) || (m = IMP_D_USDASH.exec(t))) return SP.isoDate(imp_year(m[3]), m[1], m[2]) || null;
+  if ((m = IMP_D_DMY.exec(t))) return mon(m[2]) ? SP.isoDate(imp_year(m[3]), mon(m[2]), m[1]) || null : null;
+  if ((m = IMP_D_MDY.exec(t))) return mon(m[1]) ? SP.isoDate(m[3], mon(m[1]), m[2]) || null : null;
+  if ((m = IMP_D_MY.exec(t))) return mon(m[1]) ? SP.isoDate(m[2], mon(m[1]), 1) || null : null;
   return null;
 };
 
@@ -277,13 +292,48 @@ function imp_sepHeader(rows, rowNo) {
   return null;
 }
 
-// One sheet -> {info, rows:[stored rows with their appropriation]}. acc collects the report's counts across the import.
+// MERGED CELLS IN THE DATA (review C4). A workbook holds a merged range's value in its first cell only; the rest are
+// empty. A PMO merged down over three rows read as that PMO on the first and as no PMO on the other two, which filed them
+// under "(no PMO)" with no word said. A value merged DOWN a column belongs to each row it covers, so each such cell is
+// filled from the first. Only the first column is filled: the columns a range covers to its right are other fields, and
+// Excel keeps nothing in them. Nothing at or above the header row is filled (a title merged across the top is not data),
+// and a row with nothing else in it stays blank (a merge that runs on past the last row would otherwise make rows).
+//   sh  a sheet from SP.readXlsx (merges: [{r1, c1, r2, c2}], row numbers and column indexes);  hi  the header row's index
+//   -> {cells, ranges} filled, or null when none was
+function imp_fillMerges(sh, hi) {
+  const ms = Array.isArray(sh.merges) ? sh.merges : [];
+  if (!ms.length) return null;
+  const rows = sh.rows, rowNo = sh.rowNo, at = new Map();
+  for (let i = hi + 1; i < rows.length; i++) at.set(rowNo[i], i);
+  const hasData = new Set();
+  for (const [, i] of at) if ((rows[i] || []).some(v => !imp_isBlank(v))) hasData.add(i);
+  let cells = 0;
+  const ranges = [];
+  for (const m of ms) {
+    if (!(m.r1 > rowNo[hi]) || !(m.r2 > m.r1)) continue;
+    const i0 = at.get(m.r1), v = i0 === undefined ? undefined : rows[i0][m.c1];
+    if (imp_isBlank(v)) continue;
+    let n = 0;
+    for (let r = m.r1 + 1; r <= m.r2; r++) {
+      const i = at.get(r);
+      if (i === undefined || !hasData.has(i) || !imp_isBlank(rows[i][m.c1])) continue;
+      rows[i][m.c1] = v;
+      n++;
+    }
+    if (n) { cells += n; ranges.push(SP.colLetter(m.c1) + m.r1 + ':' + SP.colLetter(m.c2) + m.r2); }
+  }
+  return cells ? { cells, ranges } : null;
+}
+
+// One sheet -> {info, out, near}: info for the report's sheet list, out the stored rows with their appropriation, near
+// (for a sheet that cannot be used) how close it came {rank, why}, lower being closer. acc collects the report's counts
+// across the import.
 function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   const info = { name: sh.name, state: sh.state || 'visible', used: false, why: null, headerRow: null, rows: 0, blank: 0,
     byAp: {}, extras: [], ignoredCols: [], ownCols: [], missingCols: [], disagree: null, extraOnly: [],
     noResult: Array.isArray(sh.noResult) ? sh.noResult.slice() : [] };
   const out = [];
-  if (sh.problem) { info.why = sh.problem; return { info, out }; }
+  if (sh.problem) { info.why = sh.problem; return { info, out, near: { rank: 9, why: sh.problem } }; }
   const rows = sh.rows, rowNo = sh.rowNo;
   const hdr = imp_findHeader(rows, rowNo);
   if (hdr.i < 0) {
@@ -297,9 +347,13 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     info.why = 'no row in the first ' + IMP_HDR_ROWS + ' holds all ' + SP.REQUIRED.length + ' required column headers ('
       + SP.REQUIRED.join(', ') + ')';
-    if (hdr.best && hdr.best.missing.length <= 4)
-      info.why += '; row ' + hdr.best.rowNo + ' comes closest but has no ' + hdr.best.missing.map(imp_q).join(' or ');
-    return { info, out };
+    let near;
+    if (hdr.best && hdr.best.missing.length <= 4) {
+      const close = 'row ' + hdr.best.rowNo + ' comes closest but has no ' + hdr.best.missing.map(imp_q).join(' or ');
+      info.why += '; ' + close;
+      near = { rank: hdr.best.missing.length, why: close };
+    }
+    return { info, out, near };
   }
   info.headerRow = rowNo[hdr.i];
   // columns BY HEADER NAME, never by position
@@ -336,8 +390,10 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     // which of two Amount columns is the real one is not something to guess with money
     info.why = dup.map(d => 'two columns are headed ' + imp_q(d.name) + ' (' + SP.colLetter(d.a) + ' and ' + SP.colLetter(d.b) + ')')
       .join('; ') + ', so the tool cannot tell which to read';
-    return { info, out };
+    return { info, out, near: { rank: 0, why: info.why } };
   }
+  const merged = imp_fillMerges(sh, hdr.i);
+  if (merged) info.merged = merged;
   info.missingCols = SP.RAW_HEADERS.filter((h, k) => col[k] < 0);
   const isBlankRow = r => { for (let k = 0; k < IMP_N; k++) if (col[k] >= 0 && !imp_isBlank(r[col[k]])) return false; return true; };
   // A row with nothing in the 32 CCaR columns is skipped (CONTRACT §3), but one with something in another column is not
@@ -366,6 +422,9 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
   };
   const sheetAp = imp_apOfSheet(sh.name);
   const csv = kind === 'csv';
+  // ROWS HIDDEN OR FILTERED OUT IN EXCEL are data like any other, and imported (a pull is imported whole); but someone who
+  // filtered a pull expecting a subset got everything without a word (review C3). Each is named with its dollars.
+  const hidden = sh.hidden instanceof Set ? sh.hidden : new Set(Array.isArray(sh.hidden) ? sh.hidden : []);
   let disN = 0, disC = 0;
   const disBy = {};
   for (let i = hdr.i + 1; i < rows.length; i++) {
@@ -378,7 +437,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     const rn = rowNo[i];
     const c = new Array(IMP_N);
-    const bad = [], raw = {};
+    const bad = [], raw = {}, dates = [];
     for (let k = 0; k < IMP_N; k++) {
       const j = col[k];
       const v = j >= 0 && r[j] !== undefined ? r[j] : '';
@@ -391,7 +450,7 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
         const d = SP.readDate(v, date1904);
         if (d === null) {
           raw[SP.RAW_HEADERS[k]] = imp_raw(v);
-          acc.dateBad.push({ file: fileName, sheet: sh.name, row: rn, column: SP.RAW_HEADERS[k], raw: imp_raw(v) });
+          dates.push({ file: fileName, sheet: sh.name, row: rn, column: SP.RAW_HEADERS[k], raw: imp_raw(v) });
         }
         c[k] = d || '';
       } else if (k === IMP_AMT) {
@@ -425,6 +484,12 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     }
     if (bad.length) acc.unreadable.push({ file: fileName, sheet: sh.name, row: rn, ap, reasons: bad.slice(), raw,
       cents: typeof c[IMP_AMT] === 'number' ? c[IMP_AMT] : null });
+    // a date that could not be read says where its row's money went: the message gives the share of each pull in No date
+    for (const d of dates) acc.dateBad.push(Object.assign(d, { ap, cents: bad.length ? null : c[IMP_AMT] }));
+    if (hidden.has(rn)) {
+      info.hidden = (info.hidden || 0) + 1;
+      acc.hidden.push({ file: fileName, sheet: sh.name, row: rn, ap, cents: bad.length ? null : c[IMP_AMT] });
+    }
     const at = acc.alloc.get(c[IMP_ALLOC]) || { text: c[IMP_ALLOC], rows: 0, cents: 0 };
     at.rows++;
     if (!bad.length) at.cents += c[IMP_AMT];
@@ -434,7 +499,10 @@ function imp_sheet(fileIdx, fileName, kind, sh, date1904, acc) {
     out.push({ ap, row: stored });
   }
   if (disN) info.disagree = { rows: disN, cents: disC, sheetAp, byBudget: disBy };
-  if (!info.rows) { info.why = 'it has the column headers (row ' + info.headerRow + ') but no data rows below them'; return { info, out: [] }; }
+  if (!info.rows) {
+    info.why = 'it has the column headers (row ' + info.headerRow + ') but no data rows below them';
+    return { info, out: [], near: { rank: 0, why: info.why } };
+  }
   info.used = true;
   return { info, out };
 }
@@ -483,22 +551,20 @@ function imp_baeHeader(rows, rowNo) {
   return { i: -1, best };
 }
 // A report's amount -> {cents, how}. A number cell holds dollars (the report SHOWS them as $M through its number format),
-// read to the cent as CONTRACT §14.1 says, Math.round(v*100); a fraction of a cent is rounded and reported. Text is a
-// figure whose unit cannot be known, since the $M display is the only text the report would carry, so it is read only
-// when it is zero ("$0.000", the report's own zero, counted as a conversion); any other text makes the row unreadable.
-// A CSV has no number type: there a plain number is how the file writes a number, as for a pull (§3), not text.
+// read to the cent exactly as a pull's amount is (CONTRACT §2 parseAmount: from the 15 significant digits Excel shows,
+// half away from zero); a fraction of a cent is rounded and reported. It was Math.round(v*100), which rounds a half cent
+// up toward +infinity on whatever binary the float holds: 1.005 read $1.00 here and $1.01 in the pull, -0.005 read $0.00
+// and -$0.01 (review C9). Text is a figure whose unit cannot be known, since the $M display is the only text the report
+// would carry, so it is read only when it is zero ("$0.000", the report's own zero, or Excel's accounting dash, counted
+// as a conversion); any other text makes the row unreadable. A CSV has no number type: there a plain number is how the
+// file writes a number, as for a pull (§3), not text.
 //   how: 'number' | 'subcent' | 'zero' (text read as zero) | 'blank' | 'text' (not zero: unreadable) | 'bad'
 function imp_baeAmt(v, csv) {
   if (imp_isBlank(v)) return { cents: 0, how: 'blank' };
-  let n = null;
-  if (typeof v === 'number') n = v;
-  else if (typeof v === 'string' && csv && /^\s*-?\d+(\.\d+)?\s*$/.test(v)) n = Number(v);
-  if (n !== null) {
-    if (!isFinite(n)) return { cents: null, how: 'bad' };
-    const c = Math.round(n * 100);
-    if (!Number.isSafeInteger(c)) return { cents: null, how: 'bad' };
-    // a fraction of a cent, judged on the 15 significant digits Excel shows (n*100 itself carries binary noise)
-    return { cents: c === 0 ? 0 : c, how: SP.parseAmount(n).how === 'subcent' ? 'subcent' : 'number' };
+  if (typeof v === 'number' || (typeof v === 'string' && csv && /^\s*-?\d+(\.\d+)?\s*$/.test(v))) {
+    const a = SP.parseAmount(v);
+    if (a.cents === null) return { cents: null, how: 'bad' };
+    return { cents: a.cents, how: a.how === 'subcent' ? 'subcent' : 'number' };
   }
   if (typeof v !== 'string') return { cents: null, how: 'bad' };
   const a = SP.parseAmount(v);
@@ -568,6 +634,11 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
     }).join('; ') + ', so the tool cannot tell which to read';
     return { info, bae: null, part: null };
   }
+  // merged cells and hidden rows, as a pull's (imp_sheet, review C3 and C4): a Budget Name merged down over its FY rows is
+  // each row's, and a hidden row is read like any other and counted
+  const merged = imp_fillMerges(sh, hi);
+  if (merged) info.merged = merged;
+  const hidden = sh.hidden instanceof Set ? sh.hidden : new Set(Array.isArray(sh.hidden) ? sh.hidden : []);
   const isFour = r => col.every(j => imp_isBlank(r[j]));
   // EVERY COLUMN IS KEPT, in the file's order, under the file's own header (CONTRACT §14.1): the BAE Report sheet writes
   // them back. A column with no header that holds something is kept by its letter, and a second column of one header
@@ -662,6 +733,7 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
     out.push(stored);
     part.rowsRead++;
     info.rows++;
+    if (hidden.has(rn)) info.hidden = (info.hidden || 0) + 1;
     if (bad.length) {
       part.unreadable.push({ row: rn, reasons: bad.slice(), name: c[IMP_BAE_NAME], fy, approved: c[IMP_BAE_APP], authorized: c[IMP_BAE_AUTH], raw });
     } else {
@@ -689,6 +761,47 @@ function imp_baeSheet(fileIdx, fileName, kind, sh, hi) {
 // ---------------------------------------------------------------------------------------------------------------
 // THE IMPORT
 // ---------------------------------------------------------------------------------------------------------------
+// ROWS THE SAME IN EVERY COLUMN (review C1). A pull pasted onto itself, or two pulls pasted into one sheet, imported
+// cleanly with every dollar counted twice: the same file twice and an appropriation from two sheets are refused, but rows
+// repeated inside one sheet were not even mentioned. They are KEPT and counted (Brad, 5 Dec 2026: two real rows can be
+// alike), and named, so a pasting mistake is seen. A row is the same as another only when every column is: the 32, the
+// extra columns and the text of a date that could not be read; the row number is where it is, not what it is. Rows that
+// count nowhere (unreadable, or damaged in a saved file) and rows of $0.00 double nothing, and are left out.
+//   rows  a pull's stored rows  ->  [[row, row, …]], each group in pull order, two rows or more
+function imp_dupsOf(rows) {
+  const seen = new Map();
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || !Array.isArray(r.c) || (Array.isArray(r.bad) && r.bad.length)) continue;
+    if (!Number.isInteger(r.c[IMP_FY]) || !Number.isSafeInteger(r.c[IMP_AMT]) || r.c[IMP_AMT] === 0) continue;
+    const pairs = o => (o && typeof o === 'object' ? Object.keys(o).sort().map(k => [k, o[k]]) : []);
+    const key = JSON.stringify([r.c, pairs(r.x), pairs(r.raw)]);
+    const g = seen.get(key);
+    if (g) g.push(r); else seen.set(key, [r]);
+  }
+  return [...seen.values()].filter(g => g.length > 1);
+}
+// a stored row's row number, as the report prints it
+function imp_rowNoOf(r) { return Array.isArray(r.src) && r.src[2] !== undefined ? r.src[2] : '?'; }
+// what the report says of a group of identical rows (the import's report keeps this, not the rows): their row numbers and
+// what identifies them
+function imp_dupRec(g) {
+  const r = g[0], c = r.c;
+  return { rows: g.map(imp_rowNoOf), ccar: c[IMP_CCAR], title: c[IMP_TITLE], pe: c[IMP_PE], date: c[IMP_DATE], cents: c[IMP_AMT] };
+}
+// one group as one line of the report. A report saved by another version is read as it may be: it draws, never throws.
+//   where  the rows' "file › sheet";  label  the appropriation's name;  d  imp_dupRec's record
+function imp_dupLine(where, label, d) {
+  const t = v => imp_q(v === null || v === undefined ? '' : String(v));
+  const rn = (Array.isArray(d.rows) ? d.rows : []).map(String);
+  return where + ' row' + (rn.length > 2 ? 's ' : ' ') + imp_list(rn.slice(1)) + ' repeat' + (rn.length > 2 ? '' : 's') + ' row ' + (rn[0] || '?')
+    + ' (' + label + '): CCaR ' + t(d.ccar) + ', Title ' + t(d.title) + ', Plan Event ' + t(d.pe)
+    + ', ' + (d.date ? 'Date ' + d.date : 'no Date') + ', ' + (typeof d.cents === 'number' ? SP.fmtUsd(d.cents) : 'amount not read') + ' each.';
+}
+function imp_dupHead(n) {
+  return 'Rows that repeat an earlier row of their pull in every column (kept and counted, as two real rows can be alike; if '
+    + 'rows were pasted in twice, take out the copies and import again): ' + SP.fmtInt(n) + '.';
+}
+
 function imp_bytes(data) {
   if (typeof data === 'string') return new TextEncoder().encode(data);
   if (Object.prototype.toString.call(data) === '[object ArrayBuffer]') return new Uint8Array(data);
@@ -745,11 +858,11 @@ SP.parseFiles = async function parseFiles(files, opts) {
       + ', so nothing was imported: its rows would have counted twice. Give each file once.');
   }
   // trimmedBy is keyed by column headers out of the file, so it has no prototype
-  const acc = { conv: { number: 0, blank: 0, text: 0, dollar: 0, paren: 0, subcent: 0, trimmed: 0 }, trimmedBy: Object.create(null),
-    subcent: [], unreadable: [], dateBad: [], alloc: new Map(), extraOnly: [] };
+  const acc = { conv: { number: 0, blank: 0, text: 0, dollar: 0, paren: 0, dash: 0, subcent: 0, trimmed: 0 }, trimmedBy: Object.create(null),
+    subcent: [], unreadable: [], dateBad: [], alloc: new Map(), extraOnly: [], hidden: [] };
   const report = { importedAt, files: [], rowsRead: 0, rowsBlank: 0, byAp: {}, conversions: acc.conv, trimmedBy: acc.trimmedBy,
     subcent: acc.subcent, unreadable: acc.unreadable, dateUnreadable: acc.dateBad, disagreements: [], alloc: [], notes: [],
-    extraOnly: acc.extraOnly, strays: [] };
+    extraOnly: acc.extraOnly, strays: [], hidden: acc.hidden, dups: [] };
   const got = [];   // {ap, row, file, sheet, fileIdx}
   const baeGot = [];   // the BAE report sheets: {fileIdx, file, sheet, state, why, bae, part}
   for (let fi = 0; fi < files.length; fi++) {
@@ -785,10 +898,11 @@ SP.parseFiles = async function parseFiles(files, opts) {
             // Excel's "CSV (Comma delimited)" is Windows-1252, not UTF-8; read as UTF-8 its accents would become U+FFFD. But
             // one stray byte in a UTF-8 file is not a Windows-1252 file: read so, its byte-order mark became "ï»¿" on the FY
             // header (and the file was refused for having no FY), and every –, ’ and é in it became two or three wrong
-            // characters (review IMP-8). A byte-order mark, or more good UTF-8 sequences than bad bytes, says UTF-8.
+            // characters (review IMP-8). A byte-order mark, or at least as many good UTF-8 sequences as bad bytes, says UTF-8:
+            // a tie (one stray byte beside one é) read the whole file as Windows-1252, "Café" as "CafÃ©" (review C7).
             const u = bytes[fi], cnt = imp_utf8Count(u);
             const bom = u.length >= 3 && u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF;
-            if (bom || cnt.valid > cnt.invalid) { text = new TextDecoder('utf-8').decode(u); stray = cnt.invalid; }
+            if (bom || cnt.valid >= cnt.invalid) { text = new TextDecoder('utf-8').decode(u); stray = cnt.invalid; }
             else {
               try { text = new TextDecoder('windows-1252').decode(u); fr.notes.push('It is not UTF-8 text; it was read as Windows-1252, the encoding Excel uses for CSV.'); }
               catch (e2) { text = new TextDecoder('utf-8').decode(u); fr.notes.push('It is not UTF-8 text; characters that could not be read show as \uFFFD.'); }
@@ -813,6 +927,8 @@ SP.parseFiles = async function parseFiles(files, opts) {
       }
     } catch (e) { fr.refused = e && e.message ? e.message : String(e); continue; }
     fr.date1904 = date1904;
+    let near = null;   // the sheet that came closest to being used, for the refusal (review C6)
+    const nearer = (n, sheet) => { if (n && (!near || n.rank < near.rank)) near = { rank: n.rank, why: n.why, sheet }; };
     for (const sh of sheets) {
       // A BAE REPORT SHEET is known by its four headers (CONTRACT §14.1), and is one even when it also holds a pull's
       const bh = sh.problem ? { i: -1 } : imp_baeHeader(sh.rows, sh.rowNo);
@@ -822,10 +938,13 @@ SP.parseFiles = async function parseFiles(files, opts) {
         baeGot.push({ fileIdx: fi, file: name, sheet: sh.name, state: b.info.state, why: b.info.why, bae: b.bae, part: b.part });
         continue;
       }
-      const { info, out } = imp_sheet(fi, name, kind, sh, date1904, acc);
+      const { info, out, near: nr } = imp_sheet(fi, name, kind, sh, date1904, acc);
+      nearer(nr, sh.name);
       // a sheet that is nearly a report says which of the report's headers it lacks, as a nearly-pull sheet does
       if (!info.used && !info.headerRow && !info.sep && bh.best) {
-        info.why += '; row ' + bh.best.rowNo + ' looks like a BAE report’s header but has no ' + bh.best.missing.map(imp_q).join(' or ');
+        const close = 'row ' + bh.best.rowNo + ' looks like a BAE report’s header but has no ' + bh.best.missing.map(imp_q).join(' or ');
+        info.why += '; ' + close;
+        nearer({ rank: 4 + bh.best.missing.length, why: close }, sh.name);
       }
       fr.sheets.push(info);
       if (!info.used) continue;
@@ -836,9 +955,13 @@ SP.parseFiles = async function parseFiles(files, opts) {
     }
     // a CSV whose headers are there, separated by tabs or semicolons, is said to be that: pointed at the column names, which
     // are right, the person had nothing to correct (review F2)
+    // The refusal says what is wrong with the sheet that came closest, too: it listed the nine headers only, while the real
+    // reason ("two columns are headed Amount", "row 1 comes closest but has no Amount") was in the report alone (review C6).
     const sepd = fr.sheets.find(s => s.sep);
+    const closest = !near ? '' : '. ' + (kind === 'csv' ? near.why.charAt(0).toUpperCase() + near.why.slice(1)
+      : 'The closest is the sheet ' + imp_q(near.sheet) + ': ' + near.why);
     if (!fr.sheets.some(s => s.used)) fr.refused = sepd ? sepd.why : fr.sheets.length
-      ? 'no sheet in it holds CCaR rows under the column headers ' + SP.REQUIRED.join(', ') + IMP_BAE_NONE
+      ? 'no sheet in it holds CCaR rows under the column headers ' + SP.REQUIRED.join(', ') + IMP_BAE_NONE + closest
       : 'it holds no sheets';
   }
   report.alloc = [...acc.alloc.values()].sort((a, b) => b.rows - a.rows || (a.text < b.text ? -1 : a.text > b.text ? 1 : 0));
@@ -966,6 +1089,14 @@ SP.parseFiles = async function parseFiles(files, opts) {
   const byAp = {};
   for (const ap of Object.keys(ordered)) byAp[ap] = report.byAp[ap];
   report.byAp = byAp;
+  // the rows of each pull that repeat another in every column (imp_dupsOf), recorded with what the report prints of them
+  for (const ap of Object.keys(ordered)) {
+    if (ap === 'unidentified') continue;
+    for (const g of imp_dupsOf(ordered[ap].rows)) {
+      const fr = report.files[g[0].src[0]];
+      report.dups.push(Object.assign({ ap, file: fr ? fr.name : '', sheet: String(g[0].src[1]) }, imp_dupRec(g)));
+    }
+  }
   report.ignoredSheets = [];
   for (const fr of report.files) for (const s of fr.sheets) if (!s.used) report.ignoredSheets.push({ file: fr.name, sheet: s.name, why: s.why });
   report.refusedFiles = report.files.filter(fr => fr.refused).map(fr => ({ file: fr.name, why: fr.refused }));
@@ -1012,6 +1143,7 @@ SP.importReportLines = function importReportLines(report, bae) {
       + nr.slice(0, 10).join(', ') + (nr.length > 10 ? ', …' : '') + '): each is read as its formula’s text, so an Amount or FY '
       + 'written that way makes its row unreadable; open the file in Excel and save it, so the results are saved, and import it again');
     if (s.extraOnly && s.extraOnly.length) bits.push(imp_plural(s.extraOnly.length, 'row') + ' skipped with values only outside the CCaR columns');
+    imp_sheetMore(bits, s);
     if (s.extras.length) bits.push('extra column' + (s.extras.length === 1 ? '' : 's') + ' kept: ' + s.extras.map(imp_q).join(', '));
     if (s.missingCols.length) bits.push('not in this sheet, read as blank: ' + s.missingCols.join(', '));
     return bits.join('; ');
@@ -1045,7 +1177,19 @@ function imp_baeNote(s) {
     + nr.slice(0, 10).join(', ') + (nr.length > 10 ? ', …' : '') + '): each is read as its formula’s text, so an amount written that way '
     + 'makes its row unreadable; open the file in Excel and save it, so the results are saved, and import it again');
   if (s.extraOnly && s.extraOnly.length) bits.push(imp_plural(s.extraOnly.length, 'row') + ' skipped with values only outside the four columns read');
+  imp_sheetMore(bits, s);
   return bits.join('; ') + ' (see the BAE report section)';
+}
+// what a sheet's line also says of rows hidden in Excel and merged cells filled (review C3, C4); a report saved before
+// either was recorded has neither, and says neither
+function imp_sheetMore(bits, s) {
+  if (typeof s.hidden === 'number' && s.hidden > 0) bits.push(imp_plural(s.hidden, 'row') + ' hidden or filtered out in Excel, imported like every other');
+  const m = s.merged && typeof s.merged === 'object' ? s.merged : null;
+  if (m && typeof m.cells === 'number' && m.cells > 0) {
+    const rg = Array.isArray(m.ranges) ? m.ranges.map(String) : [];
+    bits.push(imp_plural(m.cells, 'merged cell') + ' filled from the first cell of ' + (rg.length === 1 ? 'its range' : 'their ranges')
+      + (rg.length ? ' (' + rg.slice(0, 10).join(', ') + (rg.length > 10 ? ', …' : '') + ')' : ''));
+  }
 }
 // the pull's part of the report (CONTRACT §3)
 function imp_pullLines(L, report) {
@@ -1067,6 +1211,7 @@ function imp_pullLines(L, report) {
   if (cv.text) conv.push(imp_plural(cv.text, 'amount') + ' written as text and read as numbers');
   if (cv.dollar) conv.push(imp_plural(cv.dollar, 'amount') + ' written with $ (such as "$0.00")');
   if (cv.paren) conv.push(imp_plural(cv.paren, 'amount') + ' in parentheses, read as negative');
+  if (cv.dash) conv.push(imp_plural(cv.dash, 'amount') + ' written as a dash (Excel’s accounting zero, such as "$ -"), read as $0');
   if (cv.subcent) conv.push(imp_plural(cv.subcent, 'amount') + ' with fractions of a cent, rounded to the cent (half away from zero)');
   if (cv.blank) conv.push(imp_plural(cv.blank, 'blank amount') + ' read as $0');
   if (cv.trimmed) conv.push(imp_plural(cv.trimmed, 'value') + ' with spaces trimmed from the ends');
@@ -1078,6 +1223,19 @@ function imp_pullLines(L, report) {
   L.push('Unreadable rows (kept, counted in no figure): ' + (un.length ? SP.fmtInt(un.length) + '.' : 'none.'));
   for (const u of un) L.push('  ' + imp_where(u) + ' row ' + u.row + ' (' + imp_apLabel(u.ap) + '): ' + u.reasons.join('; ')
     + (u.cents !== null ? '; amount ' + SP.fmtUsd(u.cents) : '') + '.');
+  // rows that repeat another in every column (review C1), and rows hidden in Excel (review C3): both kept and counted
+  const dups = (Array.isArray(report.dups) ? report.dups : []).filter(d => d && typeof d === 'object');
+  if (dups.length) {
+    L.push(imp_dupHead(dups.reduce((a, d) => a + Math.max(0, (Array.isArray(d.rows) ? d.rows.length : 0) - 1), 0)));
+    for (const d of dups) L.push('  ' + imp_dupLine(imp_where(d), imp_apLabel(d.ap), d));
+  }
+  const hid = (Array.isArray(report.hidden) ? report.hidden : []).filter(h => h && typeof h === 'object');
+  if (hid.length) {
+    L.push('Rows hidden or filtered out in Excel (imported like every other row: a pull is imported whole, whatever Excel shows): '
+      + SP.fmtInt(hid.length) + '.');
+    for (const h of hid) L.push('  ' + imp_where(h) + ' row ' + h.row + ' (' + imp_apLabel(h.ap) + '): '
+      + (typeof h.cents === 'number' ? SP.fmtUsd(h.cents) : 'could not be read, counted in no figure') + '.');
+  }
   const db = Array.isArray(report.dateUnreadable) ? report.dateUnreadable : [];
   // each line names its own column, so a value under the wrong heading can be seen to be there
   imp_dateLines(L, '', db.filter(d => d && d.column !== 'Month').map(d => imp_where(d) + ' row ' + d.row + ': ' + (d.column || 'Date') + ' ' + imp_q(d.raw) + '.'),
@@ -1325,6 +1483,15 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
       for (const r of bad) {
         const amt = r.c[IMP_AMT];
         L.push('    ' + where(r) + ': ' + r.bad.map(String).join('; ') + (typeof amt === 'number' ? '; amount ' + SP.fmtUsd(amt) : '') + '.');
+      }
+    }
+    // rows that repeat another in every column, found in the stored rows as the import found them (review C1)
+    const dg = ap === 'unidentified' ? [] : imp_dupsOf(p.rows);
+    if (dg.length) {
+      L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
+      for (const g of dg) {
+        L.push('    ' + imp_dupLine(imp_where({ file: fileOf(g[0]), sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
+          imp_apLabel(ap), imp_dupRec(g)));
       }
     }
     imp_dateLines(L, '  ', dates.filter(([, h]) => h === 'Date').map(([r, h, v]) => where(r) + ': ' + h + ' ' + imp_q(String(v)) + '.'),

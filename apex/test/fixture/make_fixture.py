@@ -35,11 +35,11 @@ import csv
 import datetime as dt
 import io
 import json
-import math
 import os
 import random
 import re
 import zipfile
+from decimal import Decimal, ROUND_HALF_UP
 
 import openpyxl
 from openpyxl.styles import Alignment, Font
@@ -460,7 +460,7 @@ def build_gen1(seed):
       D(2026, 9, 1), 388, EXEC, AV, amount_cell=3.875)
     R('ff', 2026, 'JSF9601', 'Lift Fan Change Orders', 'USAF APAF Full Fund CHANGE ORDER AV', 'AX - Change Order 8',
       D(2027, 4, 30), None, NA, AV, amount_cell='1,23,456', bad=['Amount'])
-    # text dates in each form the contract reads
+    # text dates in each form the contract reads (the forms review C2 added are written in gen2: see build_gen2)
     R('ff', 2026, 'JSF9602', 'Galvor Seal Kits', 'USN APN Full Fund SUPT USMC CV FIXED JPO SUPT Discretionary CDS',
       'Seal Kit Restock', D(2027, 3, 5), 980_000_00, NA, CDS, date_cell='3/5/2027')
     R('ff', 2026, 'JSF9602', 'Galvor Seal Kits', 'USN APN Full Fund SUPT USMC CV FIXED JPO SUPT Discretionary CDS',
@@ -586,6 +586,19 @@ def build_gen2(g1):
         if it['ccar'] == 'UPL-9XR' and it['budget'].endswith('BOP'):
             it['cents'] = 3_610_000_00
             r['cells']['Amount'] = cents_cell(it['cents'])
+    # TEXT DATES AS PEOPLE TYPE THEM (review C2): a two-digit year (20YY), the month named before its day, and the year
+    # first with slashes. The later FF pull writes four of its dates so; the dates themselves do not move. They are in gen2
+    # alone: gen1 is what the tests that compare this page with an earlier build import, and an earlier build reads none
+    # of these forms, so a gen1 row written so would differ for a reason that is not the change those tests look for.
+    text_dates = {('JSF9602', '2027-03-31'): '3/31/27', ('JSF9602', '2026-02-03'): '3-Feb-26',
+                  ('JSF9604', '2027-05-31'): 'May 31, 2027', ('JSF9605', '2027-01-31'): '2027/1/31'}
+    for r in g.rows['ff']:
+        it = r['intent']
+        k = (it['ccar'], it['date'])
+        if k in text_dates and 'date' not in it['forms']:
+            r['cells']['Date'] = text_dates.pop(k)
+            it['forms']['date'], it['forms']['dateKind'], it['dateCell'] = r['cells']['Date'], 'text', 'str'
+    assert not text_dates, 'gen2 holds no row for the text dates %r' % sorted(text_dates)
     return g, changes
 
 
@@ -676,10 +689,11 @@ def as_written(v):
     return float('%.16g' % v)
 
 
-def js_round(x):
-    # JavaScript's Math.round (§14.1 reads a number cell as Math.round(v*100) cents): ties go up, toward +infinity
-    f = math.floor(x)
-    return int(f) + (1 if x - f >= 0.5 else 0)
+def cents_read(v):
+    # §14.1 reads a number cell to the cent as §2 parseAmount reads a pull's number: its shortest decimal form (the text
+    # Excel shows) times 100, half away from zero (it was Math.round(v*100), review C9; no value here sits on a half cent,
+    # so the cells this writes, and so the fixture's bytes, are the same under either rule)
+    return int((Decimal(repr(v)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 class BaeGen:
@@ -687,8 +701,8 @@ class BaeGen:
         self.rng = random.Random(seed * 101 + 13)
 
     def money(self, cents, style=None):
-        """-> (the cell, the cents it must read as, how it was written). Cents chosen here are what §14.1's
-        Math.round(v*100) must give back, sub-cent noise included."""
+        """-> (the cell, the cents it must read as, how it was written). Cents chosen here are what §14.1's reading
+        (cents_read) must give back, sub-cent noise included."""
         rng = self.rng
         style = style or rng.choices(['int', 'cents', 'subcent'], weights=[74, 16, 10])[0]
         if style == 'int' or cents == 0:
@@ -697,10 +711,10 @@ class BaeGen:
         c = cents if cents % 100 else cents + 37
         if style == 'cents':
             v = as_written(c / 100)
-            assert js_round(v * 100) == c
+            assert cents_read(v) == c
             return v, c, 'cents'
         v = as_written((c + rng.choice([0.13, 0.27, 0.38, -0.21, -0.34])) / 100)   # a fraction of a cent, as the report's floats carry
-        assert js_round(v * 100) == c and v * 100 != c
+        assert cents_read(v) == c and v * 100 != c
         return v, c, 'subcent'
 
     def other_cells(self, name):

@@ -233,7 +233,9 @@ try {
     await T.imp([['OPN Raw Data.csv', csv([{ ...ROW, 'CCaR No': 'OP101', Budget: 'USN OPN', Amount: '900' }])]]);
     // a workbook cut short in a download: it starts like a zip and has lost its end
     const cut = new Uint8Array(200); cut.set([0x50, 0x4B, 0x03, 0x04]);
-    const rows = om(3, 100).concat([{ ...ROW, 'CCaR No': 'XX900', Budget: 'USAF O&M', Amount: 'n/a' }, { ...ROW, 'CCaR No': 'XX901', Budget: 'USAF O&M', Amount: '5', Date: '3/15/26' }]);
+    // "Mar-26" could be March 2026 or the 26th of March, so it is not read (it was "3/15/26", which reads as 15 Mar 2026
+    // since review C2 read a two-digit year as 20YY)
+    const rows = om(3, 100).concat([{ ...ROW, 'CCaR No': 'XX900', Budget: 'USAF O&M', Amount: 'n/a' }, { ...ROW, 'CCaR No': 'XX901', Budget: 'USAF O&M', Amount: '5', Date: 'Mar-26' }]);
     const m = await T.ui([['O&M Raw Data.csv', csv(rows)], ['cut-opn.xlsx', cut.buffer]]);
     C.chk('IMP-4: the message line names the refused file and its reason', /“cut-opn\.xlsx” was refused/.test(m.text) && /cut short|truncated/.test(m.text), m.text);
     C.chk('IMP-4: and reads as a warning, not a plain success', /msg-warn/.test(m.cls), m.cls);

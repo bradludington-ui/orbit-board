@@ -2339,8 +2339,9 @@ async function ui_pubDownload(id, mode) {
   if (!d0) return;
   const d = ui_pubDocAs(d0, m);
   await ui_busy('the PDF', async () => {
-    const name = SP.download(d.file, SP.publishPdf(d, ui_pubCtx(R.Mp, R.P)), 'application/pdf');
-    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    const pdf = SP.publishPdf(d, ui_pubCtx(R.Mp, R.P)), lost = SP.pdfUnprintedSay(pdf);   // review C10: a "?" is said
+    const name = SP.download(d.file, pdf, 'application/pdf');
+    ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE + lost, lost ? 'warn' : 'ok');
   });
 }
 async function ui_pubZip(mode) {
@@ -2349,9 +2350,10 @@ async function ui_pubZip(mode) {
   await ui_busy('the PDFs', async () => {
     ui_say('Writing ' + R.D.docs.length + ' PDFs…', 'info');
     const ctx = ui_pubCtx(R.Mp, R.P);
-    const bytes = await SP.zipFiles(R.D.docs.map(d0 => { const d = ui_pubDocAs(d0, m); return { name: d.file, data: SP.publishPdf(d, ctx) }; }));
+    const pdfs = R.D.docs.map(d0 => { const d = ui_pubDocAs(d0, m); return { name: d.file, data: SP.publishPdf(d, ctx) }; });
+    const bytes = await SP.zipFiles(pdfs), lost = SP.pdfUnprintedSay(pdfs.map(f => f.data));   // review C10
     const name = SP.download('APEX spend plans - ' + UI_PUB_MODES[m] + ' - data through ' + R.Mp.asOfLabel + ' - ' + ui_today() + '.zip', bytes, 'application/zip');
-    ui_say('Saved “' + name + '” (' + R.D.docs.length + ' PDFs) as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    ui_say('Saved “' + name + '” (' + R.D.docs.length + ' PDFs) as a download: ' + SP.DOWNLOAD_WHERE + lost, lost ? 'warn' : 'ok');
   });
 }
 // PUBLISH VIEW-ONLY COPY (CONTRACT §35): this dashboard as a file for others to look at, as a download. This page and its
@@ -2378,7 +2380,7 @@ async function ui_lastImport(fileList) {
     if (!ui_need(whole ? 'takePlan' : 'takeSettings', 'Import from last version')) return;
     const r = whole ? SP.takePlan(text, f.name) : SP.takeSettings(text, f.name);
     if (r && r.ok) { ui.refused = null; ui_invalidate(); if (ui.view === 'help' || !UI_VIEWS.some(([id]) => id === ui.view)) ui.view = UI_HOME; }
-    ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? 'ok' : 'err');
+    ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? (r.warn ? 'warn' : 'ok') : 'err');   // warn: rows that count nowhere (review C11)
     ui_render();
   });
 }
@@ -4013,7 +4015,7 @@ async function ui_import(fileList) {
         ui_invalidate();
         if (ui.view === 'help' || !UI_VIEWS.some(([id]) => id === ui.view)) ui.view = UI_HOME;
       }
-      ui_say((r && r.message) || 'The plan was not taken.', r && r.ok ? 'ok' : 'err');
+      ui_say((r && r.message) || 'The plan was not taken.', r && r.ok ? (r.warn ? 'warn' : 'ok') : 'err');   // warn: rows that count nowhere (review C11)
       ui_render();
       return;
     }
@@ -4718,8 +4720,9 @@ function ui_boot() {
   // data was uploaded, and the notice took a phone's first screen. A warning or a refusal is said as ever, and so is a
   // switch left off (review I36).
   const off = ui_hasData() ? ui_offWords(ui_model()) : '';
-  const plain = r && r.message && ui_vo() && r.ok !== false;
-  if (r && r.message && !plain) ui_say(r.message + (off ? ' ' + off : ''), r.ok === false ? 'err' : off ? 'warn' : 'info');
+  const plain = r && r.message && ui_vo() && r.ok !== false && !r.warn;
+  // r.warn: the plan opened, and holds rows that count nowhere with no reason given (review C11)
+  if (r && r.message && !plain) ui_say(r.message + (off ? ' ' + off : ''), r.ok === false ? 'err' : off || r.warn ? 'warn' : 'info');
   else if (off) ui_say(off, 'warn');
   // printed, the line on paper says what the pickers picked at that moment (review I34)
   window.addEventListener('beforeprint', ui_printPicks);

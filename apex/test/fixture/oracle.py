@@ -88,7 +88,6 @@ import datetime as dt
 import hashlib
 import io
 import json
-import math
 import os
 import re
 import sys
@@ -123,6 +122,18 @@ GOALS_DEFAULT = {
 COLS = ['prior'] + ['m%d' % i for i in range(1, 13)] + ['next', 'nodate']
 RUN_COLS = COLS[:-1]          # the running sum (cum) is over prior, m1..m12, next; nodate is outside it (§4.5)
 MONTH_ABBR = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october',
+               'november', 'december']
+
+
+def month_of(word):
+    # §3: a month named by its three letters, its whole name, or Sept; any letter case; None when it names no month
+    w = word.lower()
+    if w in MONTH_ABBR:
+        return MONTH_ABBR.index(w) + 1
+    if w in MONTH_NAMES:
+        return MONTH_NAMES.index(w) + 1
+    return 9 if w == 'sept' else None
 EPS = 1e-12
 
 
@@ -214,9 +225,21 @@ def _ymd(y, m, d):
         return ''
 
 
+# §3 a time of day after a text date is read past (the day is what places a row): "2026-12-20 14:05", "12/20/26 2:05 PM"
+_TIME = r'(?:(?:T|\s+)[0-9]{1,2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]+)?)?(?:\s*[AP]M)?(?:Z|[+-][0-9]{2}:?[0-9]{2})?)?'
+
+
+def _year(y):
+    # §3 (Brad, 5 Dec 2026): a two-digit year is 20YY
+    return 2000 + int(y) if len(y) == 2 else int(y)
+
+
 def parse_date(v, date1904):
-    """§3 Month/Date: an Excel serial (using date1904), a date cell, or text YYYY-MM-DD, M/D/YYYY, D Mon YYYY,
-    Mon-YYYY (the first of the month). The result is ISO, or '' when blank or unreadable."""
+    """§3 Month/Date: an Excel serial (using date1904), a date cell, or text, each form of one meaning only:
+    year first (2026-12-20, 2026/12/20, 2026-1-5); month first as the United States writes it (12/20/2026, 12/20/26,
+    12-20-2026); day, month name, year (20 Dec 2026, 20-Dec-2026, 20-Dec-26); month name, day, year (Dec 20, 2026);
+    month name and year (Dec-2026, the first of the month). A two-digit year is 20YY. A form that could mean two
+    dates (Dec-26, 12-20-26, 20/12/2026) is not read. The result is ISO, or '' when blank or unreadable."""
     if v is None or isinstance(v, bool):
         return ''
     if isinstance(v, dt.datetime):
@@ -241,18 +264,26 @@ def parse_date(v, date1904):
         s = v.strip()
         if s == '':
             return ''
-        m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', s)
+        f = re.I
+        m = re.fullmatch(r'([0-9]{4})([-/])([0-9]{1,2})\2([0-9]{1,2})' + _TIME, s, f)
         if m:
-            return _ymd(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        m = re.fullmatch(r'(\d{1,2})/(\d{1,2})/(\d{4})', s)
+            return _ymd(int(m.group(1)), int(m.group(3)), int(m.group(4)))
+        m = re.fullmatch(r'([0-9]{1,2})/([0-9]{1,2})/([0-9]{4}|[0-9]{2})' + _TIME, s, f) \
+            or re.fullmatch(r'([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})' + _TIME, s, f)
         if m:
-            return _ymd(int(m.group(3)), int(m.group(1)), int(m.group(2)))
-        m = re.fullmatch(r'(\d{1,2}) ([A-Za-z]{3}) (\d{4})', s)
-        if m and m.group(2).lower() in MONTH_ABBR:
-            return _ymd(int(m.group(3)), MONTH_ABBR.index(m.group(2).lower()) + 1, int(m.group(1)))
-        m = re.fullmatch(r'([A-Za-z]{3})-(\d{4})', s)
-        if m and m.group(1).lower() in MONTH_ABBR:
-            return _ymd(int(m.group(2)), MONTH_ABBR.index(m.group(1).lower()) + 1, 1)
+            return _ymd(_year(m.group(3)), int(m.group(1)), int(m.group(2)))
+        m = re.fullmatch(r'([0-9]{1,2})[ -]([A-Za-z]+)\.?[ -]([0-9]{4}|[0-9]{2})' + _TIME, s, f)
+        if m:
+            mo = month_of(m.group(2))
+            return _ymd(_year(m.group(3)), mo, int(m.group(1))) if mo else ''
+        m = re.fullmatch(r'([A-Za-z]+)\.?\s+([0-9]{1,2}),?\s+([0-9]{4})' + _TIME, s, f)
+        if m:
+            mo = month_of(m.group(1))
+            return _ymd(int(m.group(3)), mo, int(m.group(2))) if mo else ''
+        m = re.fullmatch(r'([A-Za-z]+)\.?[ -]([0-9]{4})', s)
+        if m:
+            mo = month_of(m.group(1))
+            return _ymd(int(m.group(2)), mo, 1) if mo else ''
         return ''
     return ''
 
@@ -286,6 +317,9 @@ def parse_amount(v):
     s = v.strip()
     if s == '':
         return 0, 'blank'
+    # §2 Excel's accounting format writes a zero as a lone dash, with or without its $ ("$ -", " -   "): zero
+    if re.fullmatch('\\$?\\s*[-\u2212]|[-\u2212]\\s*\\$', s):
+        return 0, 'dash'
     neg = dollar = paren = False
     if s.startswith('-'):
         neg, s = True, s[1:].strip()
@@ -495,16 +529,12 @@ def find_bae_header(rows_iter):
     return None, None, buffered
 
 
-def js_round(x):
-    # JavaScript's Math.round: the nearest whole number, ties toward +infinity. x - floor(x) is exact for these doubles.
-    f = math.floor(x)
-    return int(f) + (1 if x - f >= 0.5 else 0)
-
-
 def bae_amount(v):
-    """§14.1 -> (cents | None, how). A number cell is dollars to the cent: Math.round(v*100). A text the §2 parseAmount
-    reads as zero (the report's own '$0.000') is 0, a conversion; any other text cannot be read: its unit cannot be
-    known. READING: a blank amount cell reads as 0, as parseAmount reads a blank (the fixture writes none)."""
+    """§14.1 -> (cents | None, how). A number cell is dollars read to the cent as §2 parseAmount reads a pull's number
+    (its shortest decimal form, half away from zero; it was Math.round(v*100), review C9). A text the §2 parseAmount
+    reads as zero (the report's own '$0.000', Excel's accounting dash) is 0, a conversion; any other text cannot be
+    read: its unit cannot be known. READING: a blank amount cell reads as 0, as parseAmount reads a blank (the fixture
+    writes none)."""
     if v is None:
         return 0, 'blank'
     if isinstance(v, bool) or isinstance(v, (dt.datetime, dt.date)):
@@ -512,7 +542,8 @@ def bae_amount(v):
     if isinstance(v, (int, float)):
         if v != v or v in (float('inf'), float('-inf')):
             return None, 'bad'
-        return js_round(v * 100), 'number'
+        c, how = parse_amount(v)
+        return (c, 'number') if c is not None else (None, 'bad')
     if isinstance(v, str):
         if v.strip() == '':
             return 0, 'blank'
