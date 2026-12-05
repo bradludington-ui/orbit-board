@@ -1011,6 +1011,10 @@ function ui_vCal(M) {
 // nothing is worked out here. Each mark carries its words (a title, and the figure beside it), never its colour alone.
 // ---------------------------------------------------------------------------------------------------------------
 const UI_CH_LATE_MAX = 12;
+// a late award's bar, darker as it ages (style.css .chlbar.a0 to .a4; the engine's age is a whole month, 0 or more). Each
+// class is written out whole so a reader, and npm run deadcode, can find it: built as 'a' + age, the tool read .a0 to .a2
+// as matching nothing (review B), though every one is drawn
+const UI_CH_AGE = ['chlbar a0', 'chlbar a1', 'chlbar a2', 'chlbar a3', 'chlbar a4'];
 // §60 (Brad, 24 Nov 2026: "Let's clean up this chart"): a round scale (0, 250, 500 … $M) with a line at each step, the
 // Data through words in a band of their own above the bars (they ran into the first open month's figure), the closed
 // months shaded as on the Award calendar, and the picture drawn at its own size: it never grows past one unit a pixel, so
@@ -1256,7 +1260,7 @@ function ui_vCharts(M) {
     + (C.late.length ? '<strong id="uiChLate" data-c="' + C.lateCents + '">' + m(C.lateCents) + ' ($M) on ' + SP.fmtInt(C.late.length) + (C.late.length === 1 ? ' requirement' : ' requirements') + '.</strong> Darker is older.' : '') + '</p>'
     + (C.late.length ? '<table class="cht chlate"><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col">Not awarded ($M)</th><th scope="col">Was due</th></tr></thead><tbody>'
       + lateTop.map(l => '<tr data-rk="' + allAt(l.req) + '"><th scope="row" class="lab">' + reqBtn(l.req, 'chlate') + '<span class="fsub">' + ui_e(l.req.ccar) + ' · ' + ui_e(l.req.pmo) + ' · ' + ui_e(l.req.apLabel) + ' FY' + l.req.fy + '</span></th>'
-        + '<td class="chbarc"><span class="chlbar a' + Math.min(4, l.age) + '" style="width:' + (l.cents / lmax * 70).toFixed(1) + '%"></span><span class="chpct" data-c="' + l.cents + '">' + m(l.cents) + '</span></td>'
+        + '<td class="chbarc"><span class="' + (UI_CH_AGE[Math.min(4, l.age)] || 'chlbar') + '" style="width:' + (l.cents / lmax * 70).toFixed(1) + '%"></span><span class="chpct" data-c="' + l.cents + '">' + m(l.cents) + '</span></td>'
         + '<td class="chdue" data-age="' + l.age + '">' + ui_e(SP.ymWords(l.ym)) + '<span class="fsub">' + (l.age === 0 ? 'the month just closed' : l.age === 1 ? '1 month ago' : l.age + ' months ago') + '</span></td></tr>').join('')
       + '</tbody></table>' + (rest.length ? '<p class="cardnote" id="uiChLateMore">And ' + SP.fmtInt(rest.length) + ' more, ' + m(rest.reduce((s, l) => s + l.cents, 0)) + ' ($M): My PMO lists every one.</p>' : '')
       : '<p class="cardnote">Nothing is past its projected date.</p>') + '</section>';
