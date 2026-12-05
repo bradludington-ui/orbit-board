@@ -1524,8 +1524,12 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
         L.push('    ' + where(r) + ': ' + r.bad.map(String).join('; ') + (typeof amt === 'number' ? '; amount ' + SP.fmtUsd(amt) : '') + '.');
       }
     }
-    // rows that repeat another in every column, found in the stored rows as the import found them (review C1)
-    const dg = ap === 'unidentified' ? [] : imp_dupsOf(p.rows);
+    // rows that repeat another in every column, found in the stored rows as the import found them (review C1). Every row an
+    // import stores says where it was read from (src); a row that does not is a view-only copy's (§35), which keeps only the
+    // columns its screens show, so two rows that differ in a column it left out (a Contracting POC) would read here as the
+    // same row. A plan taken out of a copy is therefore not searched: "the same in every column" could not be known of it.
+    const whole = p.rows.every(r => !r || !Array.isArray(r.c) || Array.isArray(r.src));
+    const dg = ap === 'unidentified' || !whole ? [] : imp_dupsOf(p.rows);
     if (dg.length) {
       L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
       for (const g of dg) {

@@ -221,6 +221,32 @@ try {
   });
 
   // ===================================================================================================================
+  // C1 and §35 together: a view-only copy keeps only the columns its screens show, so a plan taken out of one cannot say
+  // that two of its rows are the same in every column. Two rows that differ only in a column the copy leaves out (the
+  // Contracting POC, a name) must not be listed as a repeat once the copy is taken into a page.
+  // ===================================================================================================================
+  await block('C1copy', async () => {
+    const R = poc => ({ ...ROW, 'CCaR No': 'XX400', Amount: '1500', 'Contracting POC': poc });
+    const K = await boot();
+    await K.imp([['om.csv', csv([R('Pat Invented'), R('Sam Invented')])]]);
+    await K.imp([['ff.csv', csv([{ ...ROW, 'CCaR No': 'YY400', Amount: '700', Budget: FFB }])]], T2);
+    const keeper = K.SP.keptPullLines(K.SP.state.pulls.current, K.SP.state.lastImport.report);
+    C.chk('C1copy (control): in the keeper’s page the two rows differ (their Contracting POC) and are no repeat, and the O&M pull is listed as kept',
+      keeper.some(l => /^O&M: 2 rows/.test(l)) && !keeper.some(l => /repeat/.test(l)), J(keeper));
+    const html = K.SP.viewOnlyHtml();
+    K.t.close();
+    const B = await boot();
+    const r = B.SP.takePlan(html, 'copy.html');
+    C.chk('C1copy: the copy is taken into a blank page', r && r.ok === true, J(r));
+    const L = B.SP.keptPullLines(B.SP.state.pulls.current, B.SP.state.lastImport && B.SP.state.lastImport.report);
+    C.chk('C1copy: the copy’s O&M pull is listed, and its two rows are not called a repeat (the column that told them apart is not in the copy)',
+      L.some(l => /^O&M: 2 rows/.test(l)) && !L.some(l => /repeat/.test(l)), J(L));
+    const main = B.view('report');
+    C.chk('C1copy: …nor on the Import report view', !/repeat an earlier row/.test(main.textContent), main.textContent.slice(0, 600));
+    B.t.close();
+  });
+
+  // ===================================================================================================================
   // C2 — dates with two-digit years, and other single-meaning forms; an unread Date is a warning with its money
   // ===================================================================================================================
   await block('C2', async () => {

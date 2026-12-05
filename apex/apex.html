@@ -2715,7 +2715,8 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
         L.push('    ' + where(r) + ': ' + r.bad.map(String).join('; ') + (typeof amt === 'number' ? '; amount ' + SP.fmtUsd(amt) : '') + '.');
       }
     }
-    const dg = ap === 'unidentified' ? [] : imp_dupsOf(p.rows);
+    const whole = p.rows.every(r => !r || !Array.isArray(r.c) || Array.isArray(r.src));
+    const dg = ap === 'unidentified' || !whole ? [] : imp_dupsOf(p.rows);
     if (dg.length) {
       L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
       for (const g of dg) {
