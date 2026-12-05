@@ -427,3 +427,10 @@
 {"id":"v215-w1-lock-refusal-gone","status":"caught","by":"board","ms":2671449,"tried":4}
 {"id":"v215-w1-in-cons-skipped","status":"caught","by":"import[199,200,201,202,203,204]","ms":1661241,"tried":4}
 {"id":"v215-w1-fit-no-short","status":"caught","by":"board","ms":1972054,"tried":1}
+{"id":"v223-rvd-ed-full-mand","status":"caught","by":"board","ms":922839,"tried":1}
+{"id":"v224-160-k-floors","status":"caught","by":"board","ms":1858575,"tried":3}
+{"id":"v224-160-present-dollars","status":"caught","by":"board","ms":2823180,"tried":5}
+{"id":"v224-160-header-dollars","status":"caught","by":"board","ms":2943831,"tried":1}
+{"id":"v224-160-pin-goal-dollars","status":"caught","by":"board","ms":2850225,"tried":1}
+{"id":"v224-160-lane-goal-dollars","status":"caught","by":"board","ms":2770897,"tried":1}
+{"id":"v224-160-box-dollars","status":"caught","by":"board","ms":6546234,"tried":14}
