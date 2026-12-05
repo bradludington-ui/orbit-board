@@ -258,3 +258,9 @@
 {"id":"v223-rvc-drop-silent","status":"caught","by":"board","ms":2766718,"tried":21}
 {"id":"v223-rvc-pull-ignores-draft","status":"caught","by":"board","ms":2366088,"tried":1}
 {"id":"v223-rvc-moved-unnamed","status":"caught","by":"board","ms":5157475,"tried":34}
+{"id":"v223-rvc-journal-offers-switch","status":"caught","by":"board","ms":3262178,"tried":5}
+{"id":"v223-rvc-putback-mand-off","status":"caught","by":"board","ms":2601879,"tried":3}
+{"id":"v223-rvc-copy-carries-mand","status":"caught","by":"board","ms":2583884,"tried":3}
+{"id":"v223-rvc-nd-blames-lane","status":"caught","by":"board","ms":2525267,"tried":1}
+{"id":"v223-rvc-leave-discards-early","status":"caught","by":"board","ms":2376610,"tried":1}
+{"id":"v223-rvc-journal-unnamed","status":"caught","by":"board","ms":6601460,"tried":28}
