@@ -198,3 +198,16 @@
 {"id":"v223-w1-mode-keeps-page","status":"caught","by":"board","ms":2828201,"tried":9}
 {"id":"v223-w1-tabs-unordered","status":"caught","by":"board","ms":2205979,"tried":1}
 {"id":"v223-w1-pill-not-lane","status":"caught","by":"board","ms":2214504,"tried":6}
+{"id":"v223-w1-other-year-by-id","status":"caught","by":"board","ms":4346850,"tried":17}
+{"id":"v223-w1-awd-unsched-zero","status":"caught","by":"board","ms":2298518,"tried":3}
+{"id":"v223-w1-rk-cut-after","status":"caught","by":"board","ms":2304489,"tried":1}
+{"id":"v223-w1-awd-split-reversed","status":"caught","by":"board","ms":4514728,"tried":13}
+{"id":"v223-w1-rk-no-band-first","status":"caught","by":"board","ms":2978526,"tried":8}
+{"id":"v223-w1-fy-bars-swapped","status":"caught","by":"other","ms":104388,"tried":1}
+{"id":"v223-w1-fy-max-funded","status":"caught","by":"other","ms":313983,"tried":7}
+{"id":"v223-w1-fy-meter-full","status":"caught","by":"other","ms":111652,"tried":1}
+{"id":"v223-w1-rk-unfiltered","status":"caught","by":"board","ms":2785704,"tried":1}
+{"id":"v223-w1-rk-mc-not-said","status":"caught","by":"board","ms":2863782,"tried":1}
+{"id":"v223-w1-rk-view-unkept","status":"caught","by":"board","ms":2944792,"tried":1}
+{"id":"v223-w1-jk-behind-page","status":"caught","by":"board","ms":2493366,"tried":4}
+{"id":"v223-w2-rolled-ignored","status":"caught","by":"board","ms":3054531,"tried":10}
