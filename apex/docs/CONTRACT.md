@@ -3432,9 +3432,13 @@ them back."*
   three things a new keeper needs that the file cannot hold.
 - **The tests run on GitHub** (`.github/workflows/apex-tests.yml`) on every pull request that touches `apex/`, the shared
   `tools/chrome.mjs` and `tools/check.mjs`, or the npm files, and by hand: `node apex/build.mjs --check`, `npm run check`, then
-  `node apex/test/run-all.mjs`, on the runner's own Chrome (`CHROME_BIN`; no browser is downloaded), Python 3.12 with
-  openpyxl, LibreOffice Calc, poppler, Carlito and Liberation, and the whole git history (several tests build an earlier
-  version from it). On GitHub `run-all.mjs` also writes each failing file's failing checks as an annotation.
+  `node apex/test/run-all.mjs`, on the runner's own Chrome (`CHROME_BIN`; no browser is downloaded), the runner's own Python
+  (Ubuntu's 3.12: LibreOffice's Python bridge, `python3-uno`, is built for it and no other, and the tests call `python3 -I`,
+  which reads no `PYTHONPATH`) with openpyxl, Pillow and pypdf at the versions the tests are written against, LibreOffice
+  Calc, poppler, Carlito and Liberation, and the whole git history (several tests build an earlier version from it). A first
+  step fails by name if any of the four modules cannot be imported. On GitHub `run-all.mjs` also writes each failing file's
+  failing checks as an annotation. The first run (5 Dec 2026) failed in four files, every one for a tool the runner did not
+  have (Pillow, pypdf, the bridge), never for the board.
 - Version `2026-12-05.3`. `test/polish-81.test.mjs` (Help's bar, the empty list's buttons both ways, the Dates note, the
   steps: second, in order, each button a real one, not in a copy's Help); 17 of its 22 checks of the first three fail on
   ebd987b, and each of five planted mistakes fails its own. `test/view-only-carry.test.mjs`: the copy keeps the three

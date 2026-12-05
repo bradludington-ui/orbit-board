@@ -37,18 +37,23 @@ jobs:
           node-version: '22'
           cache: npm
 
-      # the tests write and read workbooks with openpyxl, and read them back with LibreOffice and poppler; Calibri's
-      # stand-in (Carlito) and Liberation give the page and its pictures the widths they have on a maintainer's machine
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
+      # the tests write and read workbooks with openpyxl, read them back with LibreOffice and poppler, measure text and
+      # check pictures with Pillow, read the PDF with pypdf, and drive LibreOffice through its Python bridge (uno) to
+      # write an encrypted workbook, an .xls and an .ods; Calibri's stand-in (Carlito) and Liberation give the page and its
+      # pictures the widths they have on a maintainer's machine. The Python is the runner's own (Ubuntu's 3.12), never
+      # actions/setup-python: LibreOffice's bridge (python3-uno) is built for Ubuntu's Python and no other, and the tests
+      # call python3 -I, which reads no PYTHONPATH and no user site. So the three modules go into its system site, at the
+      # versions the tests are written against. The first run on GitHub (5 Dec 2026) failed in four files for want of them.
       - name: Tools the tests use
         run: |
-          python -m pip install --disable-pip-version-check --quiet openpyxl==3.1.5
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends libreoffice-calc poppler-utils \
+          sudo apt-get install -y -q --no-install-recommends python3-pip python3-uno libreoffice-calc poppler-utils \
             fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fonts-dejavu-core
+          sudo python3 -m pip install --break-system-packages --root-user-action=ignore --disable-pip-version-check --quiet \
+            openpyxl==3.1.5 pillow==12.3.0 pypdf==6.17.0
+          command -v python3
+          python3 -I -c "import sys, openpyxl, PIL, pypdf, uno; print('python', sys.version.split()[0], '· openpyxl', openpyxl.__version__, '· Pillow', PIL.__version__, '· pypdf', pypdf.__version__, '· uno', uno.__file__)" \
+            || { echo "::error title=A Python module the tests use is missing::python3 -I could not import openpyxl, Pillow (PIL), pypdf and LibreOffice's uno"; exit 1; }
           soffice --version
           pdftotext -v 2>&1 | head -1
 
