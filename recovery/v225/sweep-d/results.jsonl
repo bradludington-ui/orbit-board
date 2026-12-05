@@ -263,3 +263,11 @@
 {"id":"v223-rvd-svc-banner-mandatory","status":"caught","by":"board","ms":2612309,"tried":6}
 {"id":"v223-rvd-fs-svc-walk","status":"caught","by":"recon[53,54,55,56,57]","ms":47118,"tried":2}
 {"id":"v223-rvd-ba-block-walk","status":"caught","by":"recon[53,54,55,56,57]","ms":45280,"tried":2}
+{"id":"v223-rvd-rank-line-no-why","status":"caught","by":"board","ms":3078475,"tried":1}
+{"id":"v223-rvd-plan-b-topline-mand","status":"caught","by":"recon[53,54,55,56,57]","ms":60444,"tried":2}
+{"id":"v223-rvd-plan-note-never","status":"caught","by":"recon[53,54,55,56,57]","ms":106727,"tried":5}
+{"id":"v223-rvd-forecast-no-note","status":"caught","by":"recon[53,54,55,56,57]","ms":27222,"tried":1}
+{"id":"v223-rvd-scenmand-off-drawn","status":"caught","by":"board","ms":3165125,"tried":1}
+{"id":"v223-rvd-mc-card-even-with","status":"caught","by":"board","ms":3128377,"tried":2}
+{"id":"v223-rvd-screen-left-walk","status":"caught","by":"board","ms":2911374,"tried":11}
+{"id":"v223-rvd-plan-card-both-pots","status":"caught","by":"board","ms":2671522,"tried":2}
