@@ -26,7 +26,7 @@ const ST_V = 1;
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-05.2';
+SP.VERSION = '2026-12-05.4';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -1073,7 +1073,7 @@ SP.applyImport = function applyImport(parsed) {
       return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
     });
     said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
-      + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (see the Import report for the dates it reads).');
+      + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (the Import report lists each one).');
   }
   if (dMonth) said.push(SP.fmtInt(dMonth) + ' Month value' + (dMonth === 1 ? '' : 's') + ' could not be read (see the Import report).');
   // MERGED CELLS FILLED (review C4): a value the file holds once and this page reads on every row its merge covers, said as
@@ -1163,7 +1163,7 @@ SP.takePlan = function takePlan(text, name) {
 // what a view-only copy does not carry (SP.viewOnlyHtml), said when a plan or lists are taken out of one
 const ST_COPY_LACKS = 'it carries only what its screens show, so it has no import history, no last import report, no earlier BAE report, '
   + 'no SFWG ticks or notes, no deleted unfunded lines or log of the edits to them (the edits are in the lines), and only the pull columns '
-  + 'its screens read (no people’s names)';
+  + 'its screens read and the three name columns (Contracting POC, Material Lead, PM/TPOC)';
 // a plan or lists taken out of a view-only copy: a line's Edited mark goes. It told the copy's reader the keeper had edited the line;
 // on this page the line is as the copy had it, with no tracker's line behind it to go back to. Its New mark and its rank key stay:
 // the ranking the copy carries finds its lines by them.
@@ -1570,7 +1570,8 @@ SP.sfwgClearDiscussed = function sfwgClearDiscussed(ap, fy) {
 };
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and CARRYING ONLY
 // WHAT ITS SCREENS SHOW (Brad, 5 Dec 2026, on the readiness review: the copy carries no deleted Unfunded lines, no tracker
-// originals, no people's names, no Settings or Import Report sheet). A copy is a file anyone can open in a blank APEX with
+// originals, no Settings or Import Report sheet; the people's names, left out then, are carried again, §81: "Names need to
+// stay. This isn't PII."). A copy is a file anyone can open in a blank APEX with
 // Import from last version, so whatever it holds can be put on a screen: what is left out is left out of the FILE, not only
 // off its screens. Left out: the report the BAE report replaced, the import history and the last import report (the Data
 // checks views are not in a copy), the SFWG's ticks and notes (no SFWG mode), the keeper's own lines as edits (st_voUfr), and

@@ -118,14 +118,15 @@ try {
     C.eq('… a link pressed gives its section’s heading the keyboard (the last, so a list cut short cannot pass)', K.doc.activeElement && K.doc.activeElement.textContent, kHeads[kHeads.length - 1]);
     C.eq('I08: the copy’s Help opens with its note, then the list of sections', [vh.querySelector('.help').firstElementChild.id, vh.querySelector('.help').children[1].id], ['uiVoHelp', 'uiHelpToc']);
     C.eq('I08: the reader’s sections come first: the figures, finding a requirement, My PMO, the unfunded list', vHeads.slice(0, 4), ['The figures', 'Finding a requirement', 'My PMO and the Award calendar', 'The unfunded list']);
-    C.eq('I08: what only the keeper can use is not drawn', ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'].filter(h => vHeads.includes(h)), []);
-    C.eq('I08: every other section of the guide is there, once, and nothing new', vHeads.slice().sort(), kHeads.filter(h => !['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'].includes(h)).sort());
+    // the sections only the keeper can use, one list (§81 added the keeper's steps for updating the plan)
+    const KEEPER = ['Updating the plan, step by step', 'Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
+    C.eq('I08: what only the keeper can use is not drawn', KEEPER.filter(h => vHeads.includes(h)), []);
+    C.eq('I08: every other section of the guide is there, once, and nothing new', vHeads.slice().sort(), kHeads.filter(h => !KEEPER.includes(h)).sort());
     const toc = [...vh.querySelectorAll('#uiHelpToc a')];
     C.eq('I08: the list names each section, in order, and each link reaches its heading', [toc.map(a => a.textContent), toc.every(a => { const h = V.doc.getElementById(a.getAttribute('href').slice(1)); return h && h.textContent === a.textContent; })], [vHeads, true]);
     V.click(toc[2]); await settle();
     C.eq('I08: a link pressed gives its section’s heading the keyboard', V.doc.activeElement && V.doc.activeElement.textContent, vHeads[2]);
     // the rules Help must always state (§15.1, §17, §23, §24) are the same sentences in both
-    const KEEPER = ['Importing', 'Publishing a view-only copy', 'Moving to a new version of APEX', 'Manage data', 'Unobligated Requirements', 'SFWG mode'];
     const said = root => [...root.querySelectorAll('h3.sub')].filter(h => !KEEPER.includes(h.textContent)).flatMap(h => { const ul = h.nextElementSibling; return ul ? [...ul.querySelectorAll('li')].map(l => l.textContent) : []; })
       .filter(s => /left out|First FY/.test(s));
     C.chk('I08: every rule sentence the keeper’s Help states about what is left out or First FY is in the copy’s, word for word', said(kh).length >= 3 && J(said(kh)) === J(said(vh).slice().sort((a, b) => said(kh).indexOf(a) - said(kh).indexOf(b))), J(said(kh).filter(s => !said(vh).includes(s))));

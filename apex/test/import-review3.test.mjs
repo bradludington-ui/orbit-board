@@ -277,7 +277,7 @@ try {
     const ff = [1, 2, 3].map(k => ({ ...ROW, Budget: FFB, 'CCaR No': 'YY' + k, Amount: '2000', Date: k === 1 ? '2027-01-10' : k === 2 ? 'Mar-26' : '12-20-26' }));
     const r2 = await P.imp([['om.csv', csv(om)], ['ff.csv', csv(ff)]]);
     const said = '3 rows have a Date that could not be read: they are in the No date column, in no month, holding ' + usd(100000) + ' of O&M’s ' + usd(400000)
-      + ' (25.00%) and ' + usd(400000) + ' of Full Fund’s ' + usd(600000) + ' (66.67%) (see the Import report for the dates it reads).';
+      + ' (25.00%) and ' + usd(400000) + ' of Full Fund’s ' + usd(600000) + ' (66.67%) (the Import report lists each one).';
     C.chk('C2: an unread Date makes the import a warning that says how much money it puts in No date, by appropriation', r2.ok === true && r2.warn === true && r2.message.includes(said), J(r2));
     const b2 = P.model().blocks.find(x => x.key === 'om|2027');
     C.eq('C2: …and that is where the money is', b2 && b2.cols[14], 100000);

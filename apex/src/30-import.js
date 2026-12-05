@@ -224,8 +224,9 @@ function imp_withSrrb(row, d) {
 }
 // §35 WHAT A VIEW-ONLY COPY KEEPS OF A PULL ROW. Brad, 5 Dec 2026: the copy "carries only what its screens show", and its Raw
 // Data sheets keep only the columns some screen or export of the copy uses. Every screen, export, picture and PDF of the
-// copy reads a pull row through SP.deriveRow above, and these are the columns it reads, each with what reads it there. Every
-// other column (the people's names among them: Contracting POC, Material Lead, PM/TPOC) is blank in a copy and is not on its
+// copy reads a pull row through SP.deriveRow above, and these are the columns it reads, each with what reads it there; and
+// the people's names (Contracting POC, Material Lead, PM/TPOC), which no screen reads and the copy's Raw Data sheets print
+// (§81, Brad, 5 Dec 2026: "Names need to stay. This isn't PII."). Every other column is blank in a copy and is not on its
 // Raw Data sheets. Month is not read: a row's money is placed by its Date. An EARLIER pull (the one each appropriation is
 // compared with, §77) has one reader in a copy, What moved (§62, SP.diffPulls): a line is its FY, PMO, Title, Plan Event and
 // CCaR, its money is its Amount, obligated or not by its Alloc, in the month of its Date; the second place of each entry
@@ -245,6 +246,9 @@ const IMP_COPY = [
   ['PMT PID#', false],           // Find and the requirements (review I52)
   ['PMO', true],                 // the PMO a row counts under, and What moved's lines
   ['Sub-PMO', false],            // Find and the IPT picker of Charts and My PMO (§58: the IPT is the Sub-PMO)
+  ['Contracting POC', false],    // §81 the people's names: no screen reads them, the copy's Raw Data sheets print them, as the
+  ['Material Lead', false],      //   keeper's do (Brad, 5 Dec 2026: "Names need to stay. This isn't PII."); §79 had left them
+  ['PM/TPOC', false],            //   out. Not of an earlier pull: What moved, its one reader, reads none of them.
 ];
 SP.COPY_COLS = ut_freeze(IMP_COPY.map(x => x[0]));
 SP.COPY_PREV_COLS = ut_freeze(IMP_COPY.filter(x => x[1]).map(x => x[0]));
@@ -1526,7 +1530,7 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
     }
     // rows that repeat another in every column, found in the stored rows as the import found them (review C1). Every row an
     // import stores says where it was read from (src); a row that does not is a view-only copy's (§35), which keeps only the
-    // columns its screens show, so two rows that differ in a column it left out (a Contracting POC) would read here as the
+    // columns its screens show, so two rows that differ in a column it left out (an OPR) would read here as the
     // same row. A plan taken out of a copy is therefore not searched: "the same in every column" could not be known of it.
     const whole = p.rows.every(r => !r || !Array.isArray(r.c) || Array.isArray(r.src));
     const dg = ap === 'unidentified' || !whole ? [] : imp_dupsOf(p.rows);

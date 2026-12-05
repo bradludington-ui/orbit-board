@@ -1,12 +1,13 @@
 // WHAT A VIEW-ONLY COPY CARRIES (CONTRACT §35). Brad, 5 Dec 2026, on the readiness review: the copy "carries only what its
-// screens show": no deleted Unfunded lines, no tracker originals, no people's names, no Settings or Import Report sheet in its
-// workbook, and Raw Data sheets with only the columns some screen or export of the copy uses. A copy is a file anyone can open
+// screens show": no deleted Unfunded lines, no tracker originals, no Settings or Import Report sheet in its workbook, and Raw
+// Data sheets with only the columns some screen or export of the copy uses. The people's names, left out then, are carried
+// again (§81, Brad, 5 Dec 2026: "Names need to stay. This isn't PII."): the copy's Raw Data sheets print them. A copy is a file anyone can open
 // in a blank APEX with Import from last version, so what it leaves out has to be out of the FILE, not only off its screens.
 // Invented data throughout.
 //
 // The copy (C) is held to two things at once, on a plan with something in every part of it:
 //   1. NOTHING IT LEAVES OUT IS IN IT. Every column of every row of both pulls holds its own word (the people's names among
-//      them), the BAE report has columns nothing reads, an unfunded line is deleted and one edited (the tracker's originals),
+//      them: those, and only those, of the pull on screen are in it, §81), the BAE report has columns nothing reads, an unfunded line is deleted and one edited (the tracker's originals),
 //      the edits are logged, the ranking names a line the tracker no longer has, the SFWG has notes. None of those words is
 //      anywhere in the copy's file, and no pull row says which file it was read from.
 //   2. IT SHOWS WHAT A PAGE HOLDING ALL OF IT WOULD SHOW. F is the keeper's whole plan opened as a view-only page (the copy as
@@ -38,7 +39,8 @@ const NOW = '2026-11-20T15:00:00.000Z';
 // its heading) and a column nothing reads.
 let HEAD32 = [], HEADERS = [];
 const heads = S => { HEAD32 = [...S.RAW_HEADERS]; HEADERS = HEAD32.concat(['SRRB', 'Spare Note']); };
-// the people's names (Brad: none in a copy), restated here as his decision, not read from the tool
+// the people's names (Brad, 5 Dec 2026: "Names need to stay. This isn't PII.": a copy carries them, §81), restated here as his
+// decision, not read from the tool
 const PEOPLE = ['Contracting POC', 'Material Lead', 'PM/TPOC'];
 // a column's own word in one row of one pull: "zq" (found nowhere else), the heading's letters, the pull and the row
 const slug = h => h.replace(/[^A-Za-z]/g, '');
@@ -302,17 +304,21 @@ try {
   // the columns a copy keeps are the source's own list (SP.COPY_COLS); a build without one keeps none, and fails below
   const kept = Array.isArray(Cv.S.COPY_COLS) ? Cv.S.COPY_COLS : [], dropped = HEAD32.filter(h => !kept.includes(h));
   C.chk('SP.COPY_COLS names pull columns, and leaves some out', kept.length > 0 && kept.every(h => HEAD32.includes(h)) && dropped.length > 0, J(Cv.S.COPY_COLS));
-  C.chk('the people’s names are among the columns a copy leaves out (Brad, 5 Dec 2026)', PEOPLE.every(h => dropped.includes(h)), J(dropped));
+  C.chk('the people’s names are among the columns a copy keeps (Brad, 5 Dec 2026: “Names need to stay”)', PEOPLE.every(h => kept.includes(h)), J(kept));
   // the words to look for: every column left out that row() fills with its own word (the columns it gives a value, GIVEN,
   // are the fixture's), Month's days of 2031, and the column after the 32
   const GIVEN = ['FY', 'Month', 'CCaR No', 'Title', 'Budget', 'Plan Event', 'Date', 'Amount', 'Alloc', 'Event Description', 'PMT PID#', 'PMO', 'Sub-PMO'];
   const pullWords = dropped.filter(h => !GIVEN.includes(h)).map(h => 'zq' + slug(h) + '-').concat(['zqSpareNote-'], dropped.includes('Month') ? ['2031-01-', '2031-02-'] : []);
-  C.chk('(fixture) every column the copy leaves out but Month holds its own word, the people’s names among them', PEOPLE.every(h => pullWords.includes('zq' + slug(h) + '-')) && pullWords.length >= 18, J(pullWords));
+  C.chk('(fixture) every column the copy leaves out but Month holds its own word', pullWords.length >= 18, J(pullWords));
   const baeWords = ['zqAPPNSFIS-', 'zqBudgetExecYears-', 'zqFundOwner-', 'zqOldFlex'];
   const ufrWords = ['zqorigbravo', 'zqdeletedcharlie', 'zqstale', 'zqsfwgnote'];
   const has = (text, w) => text.toLowerCase().includes(w.toLowerCase());
+  // §81 the people's names of the pull on screen are in the copy, each row's own (pull b is the pull on screen; a, the earlier)
+  const peopleOf = w => PEOPLE.map(h => 'zq' + slug(h) + '-' + w);
+  C.eq('§81 the people’s names of the pull on screen are in the copy; the earlier pull’s are not (What moved reads none)',
+    [peopleOf('b').filter(w => !has(copy, w)), peopleOf('a').filter(w => has(copy, w))], [[], []]);
   C.eq('(control) the keeper’s own saved file holds every one of those words', pullWords.concat(baeWords, ufrWords).filter(w => !has(keeperFile, w)), []);
-  C.eq('no word of a pull column the copy leaves out is in the copy: the people’s names, every other column no screen reads, Month, a column after the 32', pullWords.filter(w => has(copy, w)), []);
+  C.eq('no word of a pull column the copy leaves out is in the copy: every column no screen reads but the people’s names, Month, a column after the 32', pullWords.filter(w => has(copy, w)), []);
   C.eq('no word of a BAE report column no screen reads, and nothing of the report the later one replaced', baeWords.filter(w => has(copy, w)), []);
   C.eq('no deleted unfunded line, no tracker original of an edited one, no ranking or answer about a line the copy does not have, no SFWG note', ufrWords.filter(w => has(copy, w)), []);
   const cst = Cv.S.state;
@@ -372,6 +378,9 @@ try {
     [BH, BH.slice(0, 5)]);
   const cText = J(cs);
   C.eq('A2: no word of a column the copy leaves out is in its workbook', pullWords.concat(baeWords).filter(w => has(cText, w)), []);
+  C.eq('A2: §81 the copy’s O&M Raw Data has the three name columns, and every row’s names', [PEOPLE.filter(h => !cs['O&M Raw Data'][0].includes(h)),
+    PEOPLE.map(h => cs['O&M Raw Data'].slice(1).filter(r => typeof r[cs['O&M Raw Data'][0].indexOf(h)] === 'string' && r[cs['O&M Raw Data'][0].indexOf(h)].startsWith('zq' + slug(h) + '-')).length)],
+    [[], PEOPLE.map(() => cs['O&M Raw Data'].length - 1)]);
   C.chk('A4: the BAE Report sheet’s total row does not send the reader to an Import Report sheet the copy has not got', /APEX checks it against the rows when the report is imported/.test(cText) && !/Import Report/.test(cText));
 
   // ---- A4: nothing on the copy's screens sends its reader to a view, button or import it has not got
@@ -417,7 +426,8 @@ try {
     const tk = B.S.takePlan(copy, 'APEX view only.html');
     C.chk('A6: taken into a blank APEX, the plan comes across', tk.ok === true && !B.S.isViewOnly(), J(tk));
     C.chk('A6: … and the message says it was a view-only copy, and what one does not carry', /is a view-only copy: it carries only what its screens show/.test(tk.message)
-      && /no import history, no last import report/.test(tk.message) && /no deleted unfunded lines/.test(tk.message) && /no people’s names/.test(tk.message), tk.message);
+      && /no import history, no last import report/.test(tk.message) && /no deleted unfunded lines/.test(tk.message)
+      && /only the pull columns its screens read and the three name columns \(Contracting POC, Material Lead, PM\/TPOC\)/.test(tk.message) && !/no people’s names/.test(tk.message), tk.message);
     C.chk('A6: … and does not say it brought an import history or a last import report', !/: its pulls, earlier pulls[^.]*import history/.test(tk.message), tk.message);
     // nothing restorable came with it: no deleted lines, no Restore, every line as the copy showed it, and the page draws
     for (let i = 0; i < 100 && !B.doc.querySelector('#uiNav [data-act=view][data-v="ufr"]'); i++) await settle(10);

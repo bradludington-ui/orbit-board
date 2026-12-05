@@ -29,6 +29,13 @@ is also its own database: **Save** writes your data and settings into the file i
 
 Save it under any name you like. Keep one copy per team or per purpose. Each copy holds its own data.
 
+## Handing it on
+
+Anyone can keep the plan up to date without you. The keeper's Help opens with **Updating the plan, step by step**: export
+the pulls, import them, read the message line, check Data through, Save, publish the view-only copy, and move to a new
+version of APEX when one comes. Whoever takes it over needs three things from you that the file cannot hold: where the
+plan's APEX file is kept, how to export the CCaR pulls, and where readers get the view-only copy.
+
 ## Importing a CCaR pull
 
 Press **Import CCaR pull…** and pick one or more files.
@@ -254,8 +261,9 @@ fiscal-year boxes), Export Excel, the slide pictures and the spend plan PDFs, an
 reader should not have is left out of the file itself, not only off the screens:
 
 - of each pull, only the columns some screen or export of the copy reads (FY, CCaR No, Title, Budget, Plan Event, Date,
-  Amount, Alloc, Event Description, PMT PID#, PMO, Sub-PMO and SRRB). No people's names (Contracting POC, Material Lead,
-  PM/TPOC), and none of the other columns. Of the earlier pull What moved compares with, only what What moved reads;
+  Amount, Alloc, Event Description, PMT PID#, PMO, Sub-PMO and SRRB), and the three name columns (Contracting POC, Material
+  Lead, PM/TPOC), which the copy's Export Excel prints on its Raw Data sheets as yours does. None of the other columns. Of
+  the earlier pull What moved compares with, only what What moved reads;
 - of the BAE report, the four columns read and Budget Flex 02;
 - the unfunded lists as they look on your screen: your added lines and edits in, deleted lines gone, and none of the
   tracker's original figures for a line you edited, so nothing to restore and no log of your edits;
@@ -780,3 +788,10 @@ where CUI may be kept.
 The page is built from `src/` by `node apex/build.mjs`; `--check` fails when the file is not what the sources build. The built page leaves out the sources' comments (§64): they explain why the code is as it is and stay in `src/`, where the code is read and changed; the code itself is the sources' token for token (`test/build-strip.test.mjs`).
 `docs/CONTRACT.md` is the one statement of what the tool does. The tests are `node apex/test/run-all.mjs`. They use
 synthetic data only: never put real data in the repository.
+
+APEX must always look finished (Brad, 5 Dec 2026: *"It must always look professional and not as if it was thrown together
+over night"*; CONTRACT §82). One look for each kind of control, set once at the top of `src/style.css`; controls side by side
+the same height; nothing cut off, overlapping or scrolling sideways, and no machine words on screen; pictures never stretched
+or soft. `test/design.test.mjs` measures every view as the browser draws it, at four widths and in a view-only copy, and fails
+on anything else. `apex/CLAUDE.md` states the rule for whoever changes APEX next, and how to photograph a change so Brad sees
+it before and after (`DESIGN_SHOTS=<folder> node apex/test/design.test.mjs`).

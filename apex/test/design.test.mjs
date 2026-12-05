@@ -1,0 +1,332 @@
+// §82 THE LOOK IS PROFESSIONAL, AND HELD (Brad, 5 Dec 2026: "We need to add a firm rule for APEX design. It must always look
+// professional and not as if it was thrown together over night. All buttons and filters and images should be professional").
+//
+// Every view, opened in Chromium on a plan of invented data (the fixture make_fixture.py writes, a BAE report beside it, an
+// invented UFR tracker), at 1440, 1366, 1024 and 390 px, in the keeper's page and in a view-only copy, and in the states that
+// draw more controls (a filter's menu open, Rack & Stack, the unfunded line's editor, Help). On each it measures what the
+// browser drew, never what the code meant to draw:
+//   K  one look for each kind of control: a button grey, a button that is on navy, a field white; the palette's colours;
+//      the token sizes (30, 26 compact, 34 in the meeting modes) and corners (6, 4 compact); the page's font;
+//   R  controls side by side in one row are one height;
+//   T  every control is a target of at least 24 by 24 px (WCAG 2.5.8); a checkbox is pressed through a label that makes it so;
+//   C  no button's words cut off or spilling out, no two controls overlapping, no sideways scroll of the page;
+//   W  no "undefined", "NaN", "null" or "[object Object]" on screen, no machine time (2026-12-05T14:03), and "…" never "...";
+//   P  no picture stretched or drawn with fewer pixels than the screen shows (a chart or a mark is a vector).
+// The desktop widths are held to the sizes; a phone (§72) has its own (at least 36 px, 40 in a bar of pickers) and is held to
+// everything else.
+//
+//   node apex/test/design.test.mjs                the page assembled from the sources (as build.mjs writes it)
+//   DESIGN_HTML=<a built apex.html> node …         the same checks on that page (how each check was shown to fail)
+//   DESIGN_SHOTS=<folder> node …                   also photographs every state it measures, one PNG each (the photographs §82
+//                                                  asks for before a change to the screen is called done)
+//   DESIGN_OUT=<file.json> node …                  also writes every finding, with how many states showed it and the first
+process.env.TZ = 'America/New_York';
+import { chromium } from 'playwright-core';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CHROME } from '../../tools/chrome.mjs';
+import { pageHtml, scratchDir, checks } from './harness.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const C = checks('design');
+const J = x => JSON.stringify(x);
+const tmp = scratchDir('apex-design-');
+
+// The named exceptions (CONTRACT §82), each with its reason: a control matching one is held to what is given here in place
+// of the kind's height, weight or text size. A control inside a meeting mode's table (Rack & Stack, SFWG mode) takes that
+// table's own text size, as the words around it do.
+const EXCEPT = [
+  ['.rsmv:not(.rstop), .rsed', { minHeight: '24px' }, 'Rack & Stack’s ▲ ▼ and ✎ beside a line’s rank: icon buttons, at the 24 px floor'],
+  ['.rsmv.rstop', { minHeight: '46px' }, 'Rack & Stack’s Top: as tall as the ▲ ▼ stacked beside it'],
+  ['.rsrkw .urk', { weight: '700', size: '15px' }, 'Rack & Stack’s rank box: bold and 15 px, read across the room (§68)'],
+];
+
+// the measure, run in the page: every finding is [rule, what, where, detail]
+const MEASURE = (args) => {
+  const { phone, except } = args;
+  const out = [];
+  const add = (rule, el, detail) => {
+    const what = (el.tagName || '').toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+    // a checkbox is named by its label's words, never its value ("on")
+    const box = el.tagName === 'INPUT' && /^(checkbox|radio)$/i.test(el.type || '');
+    const text = ((el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('placeholder'))) || (box ? (el.closest('label') || {}).textContent : '') || el.textContent || (box ? '' : el.value) || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    out.push([rule, what + (text ? ' “' + text + '”' : ''), detail]);
+  };
+  const vis = el => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return false;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false;
+      if (e.hidden) return false;
+    }
+    return true;
+  };
+  // the palette, read from :root as the browser resolves it
+  const probe = document.createElement('span'); document.body.appendChild(probe);
+  const rgb = v => { probe.style.color = ''; probe.style.color = v; return getComputedStyle(probe).color; };
+  const tok = n => rgb('var(' + n + ')');
+  const P = {}; ['--sbtn', '--acc', '--onAcc', '--spanel2', '--gold', '--navy2', '--soft', '--wine', '--sedge', '--sline', '--ochre', '--sink', '--smut'].forEach(n => { P[n] = tok(n); });
+  const WHITE = rgb('#fff'), BLACK = rgb('#000');
+  probe.remove();
+  const BTN_BG = new Set([P['--sbtn'], P['--acc'], P['--spanel2'], P['--onAcc'], WHITE]);
+  const BTN_EDGE = new Set([P['--sedge'], P['--acc'], P['--sline'], P['--onAcc'], P['--wine'], P['--ochre']]);
+  const BTN_INK = new Set([P['--sink'], P['--onAcc'], P['--acc'], P['--smut'], P['--wine']]);
+  const FLD_BG = new Set([WHITE, P['--spanel2']]);
+  const FLD_EDGE = new Set([P['--sedge'], P['--ochre']]);
+  const FLD_INK = new Set([P['--sink'], P['--smut']]);
+  const SIZES = new Set(['26px', '30px', '34px']);
+  const RADII = new Set(['4px', '6px']);
+  const FONTS = new Set(['12px', '13px', '15px']);
+  const exceptOf = el => { for (const [sel, o] of except) if (el.matches(sel)) return o; return {}; };
+  const meetingType = el => { const t = el.closest('table.rst, table.sft'); return t ? getComputedStyle(t).fontSize : null; };
+
+  const all = [...document.querySelectorAll('button, select, input, textarea, a[href], [role=button]')].filter(vis);
+  const isQuiet = (el, s) => el.tagName === 'BUTTON' && (s.backgroundColor === 'rgba(0, 0, 0, 0)' && (parseFloat(s.borderTopWidth) === 0 || s.borderTopColor === 'rgba(0, 0, 0, 0)'));
+  const inNav = el => !!el.closest('#uiNav, .navbtn, .skip');
+  const boxes = [];
+  for (const el of all) {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    const tag = el.tagName, type = (el.getAttribute('type') || '').toLowerCase();
+    // the page's font on every control
+    if (!/^(Calibri|Carlito)/.test(s.fontFamily.replace(/"/g, ''))) add('K', el, 'font ' + s.fontFamily.split(',')[0]);
+    if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) {
+      if (s.accentColor !== P['--acc']) add('K', el, 'a checkbox in the browser’s colour (' + s.accentColor + '), not the navy');
+      // the target is the box and the label it is pressed through: together at least 24 by 24
+      const lab = el.closest('label') || (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]'));
+      if (!lab) add('T', el, 'a checkbox with no label to press');
+      else { const lr = lab.getBoundingClientRect(); if (Math.max(lr.width, r.width) < 23.5 || Math.max(lr.height, r.height) < 23.5) add('T', el, 'a checkbox pressed through a label of ' + Math.round(lr.width) + '×' + Math.round(lr.height) + ' px'); }
+      continue;
+    }
+    if (tag === 'INPUT' && (type === 'file' || type === 'hidden')) continue;
+    if (tag === 'A' || inNav(el)) {
+      if (tag === 'A') continue;                       // a link in words, or the skip link: its own kind
+      if (r.height < 24 || r.width < 24) add('T', el, Math.round(r.width) + '×' + Math.round(r.height) + ' px');
+      continue;
+    }
+    if (isQuiet(el, s)) continue;                       // a title, a tree's row, a link-like action: no box, held to nothing here
+    const field = tag !== 'BUTTON' || el.classList.contains('fddb');
+    boxes.push({ el, r, s, field });
+    // T: a target of at least 24 by 24
+    if (r.height < 23.5 || r.width < 23.5) add('T', el, Math.round(r.width) + '×' + Math.round(r.height) + ' px');
+    // C: a button's words fit inside it
+    if (tag === 'BUTTON' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) add('C', el, 'its words spill out: ' + el.scrollWidth + ' wide in ' + el.clientWidth);
+    if (phone) continue;
+    // K: the kind's look
+    const ex = exceptOf(el), mt = meetingType(el);
+    if (ex.minHeight) { if (s.minHeight !== ex.minHeight) add('K', el, 'min-height ' + s.minHeight + ', its exception says ' + ex.minHeight); }
+    else if (!SIZES.has(s.minHeight)) add('K', el, 'min-height ' + s.minHeight + ' is not a token size (26, 30, 34 px)');
+    if (!RADII.has(s.borderTopLeftRadius)) add('K', el, 'corners ' + s.borderTopLeftRadius);
+    if (ex.size) { if (s.fontSize !== ex.size) add('K', el, 'text ' + s.fontSize + ', its exception says ' + ex.size); }
+    else if (!FONTS.has(s.fontSize) && s.fontSize !== mt) add('K', el, 'text ' + s.fontSize);
+    if (field) {
+      if (!FLD_BG.has(s.backgroundColor)) add('K', el, 'a field’s fill ' + s.backgroundColor);
+      if (!FLD_EDGE.has(s.borderTopColor)) add('K', el, 'a field’s edge ' + s.borderTopColor);
+      if (!FLD_INK.has(s.color)) add('K', el, 'a field’s ink ' + s.color);
+      if (s.fontWeight !== (ex.weight || '400')) add('K', el, 'a field in weight ' + s.fontWeight);
+    } else {
+      if (!BTN_BG.has(s.backgroundColor)) add('K', el, 'a button’s fill ' + s.backgroundColor);
+      if (!BTN_EDGE.has(s.borderTopColor)) add('K', el, 'a button’s edge ' + s.borderTopColor);
+      if (!BTN_INK.has(s.color)) add('K', el, 'a button’s ink ' + s.color);
+      if (s.fontWeight !== (ex.weight || '600')) add('K', el, 'a button in weight ' + s.fontWeight);
+      if (parseFloat(s.borderTopWidth) !== 1) add('K', el, 'a ' + s.borderTopWidth + ' edge');
+    }
+  }
+  // R: side by side in one row (one flex or grid row, centres within 3 px) means one height
+  // the row is the nearest flex or grid box holding more than this control: a label wrapped round one picker is not a row
+  const boxSet = new Set(boxes.map(b => b.el));
+  const rowOf = el => { for (let e = el.parentElement; e; e = e.parentElement) { const d = getComputedStyle(e).display;
+    if (/flex|grid/.test(d) && [...e.querySelectorAll('button, select, input, textarea')].filter(x => boxSet.has(x)).length > 1) return e; } return null; };
+  const groups = new Map();
+  for (const b of boxes) {
+    if (b.el.closest('table')) continue;                // a table's cells are rows of their own
+    const row = rowOf(b.el); if (!row) continue;
+    if (!groups.has(row)) groups.set(row, []);
+    groups.get(row).push(b);
+  }
+  for (const [, L] of groups) {
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j], ca = a.r.top + a.r.height / 2, cb = b.r.top + b.r.height / 2;
+      if (Math.abs(ca - cb) > 3) continue;
+      if (Math.abs(a.r.height - b.r.height) > 1.5) add('R', a.el, Math.round(a.r.height) + ' px beside “' + (b.el.textContent || b.el.value || '').trim().slice(0, 24) + '” at ' + Math.round(b.r.height) + ' px');
+    }
+  }
+  // C: no two controls overlap (a menu open over the page is a menu, not an overlap)
+  const flat = boxes.filter(b => !b.el.closest('.fmenu'));
+  for (let i = 0; i < flat.length; i++) for (let j = i + 1; j < flat.length; j++) {
+    const a = flat[i].r, b = flat[j].r;
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 2 && h > 2 && !flat[i].el.contains(flat[j].el) && !flat[j].el.contains(flat[i].el)) add('C', flat[i].el, 'overlaps “' + (flat[j].el.textContent || flat[j].el.value || '').trim().slice(0, 24) + '”');
+  }
+  // C: the page never scrolls sideways
+  const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
+  if (sw > iw + 1) out.push(['C', 'the page', 'scrolls sideways: ' + sw + ' px in a ' + iw + ' px window']);
+  // W: the words on screen
+  const said = [document.body.innerText];
+  document.querySelectorAll('[title], [aria-label], [placeholder]').forEach(el => { if (vis(el)) ['title', 'aria-label', 'placeholder'].forEach(a => { const v = el.getAttribute(a); if (v) said.push(v); }); });
+  const words = said.join('\n');
+  for (const [re, name] of [[/\bundefined\b/, 'undefined'], [/\bNaN\b/, 'NaN'], [/\bnull\b/, 'null'], [/\[object Object\]/, '[object Object]'],
+    [/\b\d{4}-\d\d-\d\dT\d\d:\d\d/, 'a machine time'], [/\.\.\./, 'three dots, not …']]) {
+    const m = re.exec(words);
+    if (m) out.push(['W', name, '“' + words.slice(Math.max(0, m.index - 30), m.index + 30).replace(/\s+/g, ' ') + '”']);
+  }
+  // P: pictures drawn properly
+  const dpr = 2;                                        // held to a 2× screen: a picture shown sharp there is sharp anywhere
+  for (const img of document.querySelectorAll('img')) {
+    if (!vis(img)) continue;
+    const r = img.getBoundingClientRect(), s = getComputedStyle(img);
+    if (!img.complete || !img.naturalWidth) { add('P', img, 'a picture that did not load'); continue; }
+    const fit = s.objectFit;
+    const boxA = r.width / r.height, natA = img.naturalWidth / img.naturalHeight;
+    if ((fit === 'fill' || !fit) && Math.abs(boxA - natA) / natA > 0.02) add('P', img, 'stretched: drawn ' + boxA.toFixed(2) + ' wide to its ' + natA.toFixed(2));
+    const shown = fit === 'contain' ? Math.min(r.width, r.height * natA) : r.width;
+    if (img.naturalWidth < shown * dpr - 1) add('P', img, img.naturalWidth + ' px wide shown at ' + Math.round(shown) + ' px: soft on a 2× screen');
+  }
+  for (const svg of document.querySelectorAll('svg')) {
+    if (!vis(svg) || svg.closest('svg') !== svg) continue;
+    if (!svg.getAttribute('viewBox')) { add('P', svg, 'a drawing with no viewBox'); continue; }
+    if ((svg.getAttribute('preserveAspectRatio') || '').startsWith('none')) {
+      const vb = svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number), r = svg.getBoundingClientRect();
+      if (Math.abs(r.width / r.height - vb[2] / vb[3]) / (vb[2] / vb[3]) > 0.02) add('P', svg, 'stretched: preserveAspectRatio none');
+    }
+  }
+  for (const cv of document.querySelectorAll('canvas')) {
+    if (!vis(cv)) continue;
+    const r = cv.getBoundingClientRect();
+    if (cv.width < r.width * dpr - 1) add('P', cv, cv.width + ' px drawn shown at ' + Math.round(r.width) + ' px');
+  }
+  return out;
+};
+
+function py(args) {
+  const r = spawnSync('python3', ['-I', ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (r.status !== 0) throw new Error('python3 ' + args[0] + ' failed: ' + r.stderr.slice(-800));
+  return r.stdout;
+}
+
+let browser = null;
+const found = [];                                        // every finding, with where it was seen
+const seen = new Map();                                  // one line per rule + control + detail, with the states it was seen in
+const note = (state, list) => {
+  for (const [rule, what, detail] of list) {
+    const k = rule + ' | ' + what + ' | ' + detail;
+    if (!seen.has(k)) { seen.set(k, []); found.push(k); }
+    seen.get(k).push(state);
+  }
+};
+let states = 0;
+try {
+  const FX = join(tmp.dir, 'fx'); mkdirSync(FX);
+  py([join(HERE, 'fixture', 'make_fixture.py'), '--out', FX]);
+  const BAE = join(tmp.dir, 'Report__BAE_ALL_Services_USAF_and_DoN_2026-01-31_120000.xlsx');
+  writeFileSync(BAE, readFileSync(join(FX, 'bae.xlsx')));
+  const PAGE = join(tmp.dir, 'apex.html');
+  writeFileSync(PAGE, process.env.DESIGN_HTML ? readFileSync(resolve(process.env.DESIGN_HTML), 'utf8') : pageHtml());
+  browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+
+  // the keeper's page with a plan in it, and an invented UFR tracker naming some of its CCaRs
+  const open = async (width, file, phone) => {
+    const cx = await browser.newContext(phone ? { viewport: { width, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: { width, height: 900 } });
+    const p = await cx.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.goto(pathToFileURL(file).href);
+    await p.waitForSelector('#uiMain');
+    return { p, errs, cx };
+  };
+  const seed = async p => {
+    await p.setInputFiles('#uiFile', [join(FX, 'pull-all.xlsx'), BAE]);
+    await p.waitForFunction(() => window.SP && SP.state && SP.state.pulls && SP.state.pulls.current && Object.keys(SP.state.pulls.current).length > 0, null, { timeout: 60000 });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => {
+      const H = SP.RAW_HEADERS, rows = Object.values(SP.state.pulls.current).flatMap(x => x.rows || []);
+      const fy = Math.max(...rows.map(r => +r.c[H.indexOf('FY')]).filter(x => x > 2000));
+      const om = (SP.state.pulls.current.om || { rows: [] }).rows;
+      const ccars = [...new Set(om.map(r => r.c[H.indexOf('CCaR No')]).filter(Boolean))].slice(0, 4);
+      const line = (rank, title, pmo, ccar, c) => ({ ap: 'om', fy, sheet: 'O&M', row: 10 + rank, rank: String(rank), title, pmo, ccar, cents: c.concat([0]),
+        total: c.reduce((a, b) => a + b, 0), status: 'Unfunded', exec: rank % 2 ? 'Yes' : 'No', sfcb: rank === 1 ? 'Approved' : '' });
+      const lines = ccars.map((cc, i) => line(i + 1, 'Invented requirement ' + (i + 1), 'AV', cc, [4e7 + i * 1e7, 1e7, 0, 2e7 - i * 5e6, 0, 5e6]));
+      lines.push(line(lines.length + 1, 'A new unfunded thing', 'PP', 'TS9999', [7e7, 0, 0, 0, 0, 0]));
+      SP.setUfr({ ok: true, fy, name: 'UFR FY' + fy + '.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines }, '2026-11-14T15:00:00.000Z');
+    });
+    await p.waitForTimeout(200);
+  };
+  const measure = async (p, state, phone) => {
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(40);
+    const list = await p.evaluate(MEASURE, { phone, except: EXCEPT.map(e => [e[0], e[1]]) });
+    note(state, list); states++;
+    if (process.env.DESIGN_SHOTS) {
+      mkdirSync(process.env.DESIGN_SHOTS, { recursive: true });
+      await p.screenshot({ path: join(process.env.DESIGN_SHOTS, String(states).padStart(3, '0') + ' ' + state.replace(/[^\w&,-]+/g, ' ').trim() + '.png'), fullPage: false });
+    }
+  };
+  const views = p => p.evaluate(() => [...document.querySelectorAll('#uiNav [data-v]')].map(b => b.getAttribute('data-v')));
+  const go = async (p, v) => {
+    await p.evaluate(v => {
+      const nb = document.getElementById('uiNavBtn');
+      if (nb && !nb.hidden && nb.getAttribute('aria-expanded') === 'false') nb.click();
+      document.querySelector('#uiNav [data-v="' + v + '"]').click();
+    }, v);
+    await p.waitForTimeout(250);
+  };
+  const help = async p => { await p.evaluate(() => document.getElementById('uiHelp').click()); await p.waitForTimeout(250); };
+
+  let copyHtml = null;
+  for (const [width, phone] of [[1440, false], [1366, false], [1024, false], [390, true]]) {
+    const { p, errs, cx } = await open(width, PAGE, phone);
+    await seed(p);
+    const V = await views(p);
+    C.chk('at ' + width + ' px: the keeper’s page has its views', V.length >= 15, J(V));
+    for (const v of V) { await go(p, v); await measure(p, 'keeper ' + width + ' ' + v, phone); }
+    await help(p); await measure(p, 'keeper ' + width + ' help', phone);
+    if (!phone) {
+      // the states that draw more controls
+      await go(p, 'find');
+      await p.evaluate(() => document.querySelector('#uiFilters .fddb').click()); await p.waitForTimeout(200);
+      await measure(p, 'keeper ' + width + ' find, Services menu open', phone);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+      await go(p, 'ufr');
+      const rs = await p.evaluate(() => { const b = document.querySelector('button.rsbtn'); if (b) b.click(); return !!b; }); await p.waitForTimeout(300);
+      C.chk('at ' + width + ' px: Rack & Stack opens', rs);
+      await measure(p, 'keeper ' + width + ' Rack & Stack', phone);
+      const ed = await p.evaluate(() => { const b = document.querySelector('button.uaddbtn'); if (b) b.click(); return !!b; }); await p.waitForTimeout(300);
+      C.chk('at ' + width + ' px: the unfunded line’s editor opens', ed);
+      await measure(p, 'keeper ' + width + ' Rack & Stack, Add a line', phone);
+    }
+    if (!copyHtml) copyHtml = await p.evaluate(() => SP.viewOnlyHtml());
+    C.eq('at ' + width + ' px: no script error in the keeper’s page', J(errs), '[]');
+    await cx.close();
+  }
+  // a view-only copy, as a reader opens it
+  const COPY = join(tmp.dir, 'apex-copy.html');
+  writeFileSync(COPY, copyHtml);
+  for (const [width, phone] of [[1440, false], [390, true]]) {
+    const { p, errs, cx } = await open(width, COPY, phone);
+    await p.waitForTimeout(400);
+    const V = await views(p);
+    C.chk('at ' + width + ' px: the copy has its views', V.length >= 8, J(V));
+    for (const v of V) { await go(p, v); await measure(p, 'copy ' + width + ' ' + v, phone); }
+    await help(p); await measure(p, 'copy ' + width + ' help', phone);
+    C.eq('at ' + width + ' px: no script error in the copy', J(errs), '[]');
+    await cx.close();
+  }
+} catch (err) {
+  console.error(err);
+  C.chk('the test ran to its end', false, (err && err.message) || String(err));
+}
+if (browser) await browser.close();
+tmp.rm();
+
+C.chk('it measured every view (' + states + ' states)', states >= 80, String(states));
+console.log('design: ' + states + ' states measured, ' + found.length + ' different findings' + (found.length ? ' (' + Object.entries(found.reduce((o, k) => (o[k[0]] = (o[k[0]] || 0) + 1, o), {})).map(([r, n]) => r + ' ' + n).join(', ') + ')' : ''));
+if (process.env.DESIGN_OUT) writeFileSync(process.env.DESIGN_OUT, JSON.stringify([...seen].map(([k, v]) => [k, v.length, v[0]]), null, 1));   // every finding, for working through them
+const RULES = { K: 'one look for each kind of control', R: 'side by side, one height', T: 'a target of at least 24 by 24 px',
+  C: 'nothing cut off, overlapping, or scrolling sideways', W: 'no machine words on screen', P: 'pictures drawn properly' };
+for (const r of Object.keys(RULES)) {
+  const mine = found.filter(k => k.startsWith(r + ' |'));
+  C.chk(r + ': ' + RULES[r] + ' (' + mine.length + ' found)', !mine.length,
+    mine.slice(0, 12).map(k => k.slice(4) + ' [' + seen.get(k).length + ' state(s), first ' + seen.get(k)[0] + ']').join('; '));
+}
+C.done();
