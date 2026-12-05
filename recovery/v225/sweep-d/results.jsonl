@@ -252,3 +252,14 @@
 {"id":"v223-rvc-draft-not-held","status":"caught","by":"board","ms":1728345,"tried":3}
 {"id":"v223-rvc-journal-yes-not-set","status":"caught","by":"import[48,49,50,51,52,53]","ms":427127,"tried":13}
 {"id":"v223-rvc-moved-not-rebased","status":"caught","by":"board","ms":5230461,"tried":30}
+{"id":"v223-rvc-sync-plan-blind","status":"caught","by":"board","ms":4886345,"tried":41}
+{"id":"v223-rvc-journal-switch-unsaid","status":"caught","by":"board","ms":3171510,"tried":6}
+{"id":"v223-rvc-copy-silent","status":"caught","by":"board","ms":2438903,"tried":5}
+{"id":"v223-rvc-mode-keeps-draft","status":"caught","by":"board","ms":1543634,"tried":1}
+{"id":"v223-rvd-mandlive-ignores-off","status":"caught","by":"import[48,49,50,51,52,53]","ms":769259,"tried":26}
+{"id":"v223-rvd-cutline-full-budget-off","status":"caught","by":"board","ms":1878166,"tried":1}
+{"id":"v223-rvc-mandback-every-year","status":"caught","by":"board","ms":5346148,"tried":46}
+{"id":"v223-rvc-drewwhy-off-ignored","status":"caught","by":"board","ms":4960140,"tried":47}
+{"id":"v223-rvd-svc-banner-mandatory","status":"caught","by":"board","ms":2612309,"tried":6}
+{"id":"v223-rvd-fs-svc-walk","status":"caught","by":"recon[53,54,55,56,57]","ms":47118,"tried":2}
+{"id":"v223-rvd-ba-block-walk","status":"caught","by":"recon[53,54,55,56,57]","ms":45280,"tried":2}
