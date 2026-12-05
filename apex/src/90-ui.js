@@ -1800,7 +1800,7 @@ function ui_vSfwg(M) {
         + '<div class="sfcc">' + ui_e(r.ccar) + (note ? ' · <span class="sfhasnote">note</span>' : '') + '</div></th>'
         + svcIdx.map(j => ui_k(r.svc[j])).join('') + '<td class="n b" data-c="' + r.planned + '">' + ui_e(SP.fmtK(r.planned)) + '</td>' + ui_k(r.awarded) + ui_k(r.remaining)
         + '<td class="c">' + (r.next ? ui_e(SP.ymWords(r.next)) : '—') + '</td><td class="c"><span class="sfst ' + st[1] + '">' + st[0] + '</span></td>'
-        + '<td class="c"><input type="checkbox" class="sfchk" data-act="sfdone" data-i="' + i + '" data-fkey="sfdone:' + ui_e(r.key) + '"' + (done ? ' checked' : '') + (ui_sfCan() ? '' : ' disabled') + ' aria-label="Discussed: ' + ui_e(nm) + '"></td></tr>';
+        + '<td class="c"><label class="sfchkl"><input type="checkbox" class="sfchk" data-act="sfdone" data-i="' + i + '" data-fkey="sfdone:' + ui_e(r.key) + '"' + (done ? ' checked' : '') + (ui_sfCan() ? '' : ' disabled') + ' aria-label="Discussed: ' + ui_e(nm) + '"></label></td></tr>';
       if (open) {
         const ev = r.events.map(e => '<li><span class="sfpe">' + ui_e(e.pe) + (e.tag ? ' <span class="tag">' + ui_e(e.tag) + '</span>' : '') + '</span><span class="sfpm">' + (e.ym ? ui_e(SP.ymWords(e.ym)) : 'No date') + '</span><span class="sfpa">' + ui_e(K(e.cents)) + '</span><span class="sfpw">'
           + (e.awarded ? 'awarded' : e.late ? '<b class="sflatew">late</b>' : 'not yet awarded') + '</span></li>').join('');

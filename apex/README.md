@@ -788,3 +788,10 @@ where CUI may be kept.
 The page is built from `src/` by `node apex/build.mjs`; `--check` fails when the file is not what the sources build. The built page leaves out the sources' comments (§64): they explain why the code is as it is and stay in `src/`, where the code is read and changed; the code itself is the sources' token for token (`test/build-strip.test.mjs`).
 `docs/CONTRACT.md` is the one statement of what the tool does. The tests are `node apex/test/run-all.mjs`. They use
 synthetic data only: never put real data in the repository.
+
+APEX must always look finished (Brad, 5 Dec 2026: *"It must always look professional and not as if it was thrown together
+over night"*; CONTRACT §82). One look for each kind of control, set once at the top of `src/style.css`; controls side by side
+the same height; nothing cut off, overlapping or scrolling sideways, and no machine words on screen; pictures never stretched
+or soft. `test/design.test.mjs` measures every view as the browser draws it, at four widths and in a view-only copy, and fails
+on anything else. `apex/CLAUDE.md` states the rule for whoever changes APEX next, and how to photograph a change so Brad sees
+it before and after (`DESIGN_SHOTS=<folder> node apex/test/design.test.mjs`).

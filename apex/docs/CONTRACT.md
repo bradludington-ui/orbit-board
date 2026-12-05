@@ -3438,9 +3438,58 @@ them back."*
   Calc, poppler, Carlito and Liberation, and the whole git history (several tests build an earlier version from it). A first
   step fails by name if any of the four modules cannot be imported. On GitHub `run-all.mjs` also writes each failing file's
   failing checks as an annotation. The first run (5 Dec 2026) failed in four files, every one for a tool the runner did not
-  have (Pillow, pypdf, the bridge), never for the board.
+  have (Pillow, pypdf, the bridge), never for APEX itself.
 - Version `2026-12-05.3`. `test/polish-81.test.mjs` (Help's bar, the empty list's buttons both ways, the Dates note, the
   steps: second, in order, each button a real one, not in a copy's Help); 17 of its 22 checks of the first three fail on
   ebd987b, and each of five planted mistakes fails its own. `test/view-only-carry.test.mjs`: the copy keeps the three
   columns, the pull on screen's names are in the copy and its Raw Data, an earlier pull's are not; four checks fail on ebd987b.
   `test/review-b.test.mjs` I08 states the keeper-only sections of Help once, the steps among them.
+
+## §82 APEX looks finished, and a check holds it (Brad, 5 Dec 2026: "We need to add a firm rule for APEX design. It must always look professional and not as if it was thrown together over night. All buttons and filters and images should be professional")
+
+- **What was there.** Measured on every view of the keeper's page at 1440 px with the tests' made-up plan: 740 controls in
+  19 looks of button and 14 of field (a look is fill, edge, ink, weight, corner, height and size together), 13 heights from
+  20 to 38 px, 8 corners from 0 to 8 px, and 306 controls under 24 by 24 px, the target WCAG 2.5.8 asks for. Rack & Stack's
+  switch turned gold when on, every other switch navy; the Find box was 38 px at 15 px beside 30 px pickers; Exec ready? and
+  SFCB Action were boxes of their own; the unfunded line's editor wrote its fields at 14 px; the filter bar's ▾ menus, the CR
+  tabs, the top bar and SFWG mode each drew their buttons their own way; on a phone, My PMO's *See its PMO spend plan* was
+  36 px beside a 40 px picker; and the checkboxes were pressed through labels 19 to 22 px tall, SFWG mode's Discussed box
+  through none.
+- **The rule.** Every screen of APEX, in the keeper's page and in a view-only copy, at every width:
+  1. **One look for each kind of control**, set once at the top of `src/style.css` (`--ctlH` 30 px, `--ctlHc` 26, `--ctlHl`
+     34, `--ctlR` 6, `--ctlRc` 4). A button does something: grey, the slate edge, dark ink, bold. A button that is on (the
+     view, appropriation or year chosen) or the one thing its bar is for is navy with light ink. A field (a picker, a box, a
+     filter's ▾) is white with the slate edge, regular weight. A quiet button (a title that opens, a tree's row, an action
+     written as a link) has no box. A checkbox is the navy one, pressed through a label at least 24 px tall. 30 px; 26 px in
+     a table's cell and the message line; 34 px at 15 px in the meeting modes' bars (§68, §70); on a phone at least 36 px,
+     40 px in a bar of pickers (§72). Corners 6 px, 4 px on the 26 px size. No view dresses its own controls.
+  2. **Side by side, one height.**
+  3. **Nothing unfinished**: no words cut off a button, no control over another, no sideways scroll, no machine words on
+     screen (`undefined`, `NaN`, `null`, `[object Object]`, a time written `2026-11-14T15:00`, three dots for …).
+  4. **Pictures drawn properly**: never stretched, sharp on a 2× screen, every drawing with a viewBox.
+  5. **Named exceptions only**, each with its reason, in `EXCEPT` in `test/design.test.mjs`: Rack & Stack's ▲ ▼ and ✎ (24 px
+     icon buttons), its Top (46 px, as tall as the ▲ ▼ stacked beside it) and its rank box (bold, 15 px, read across the
+     room). Delete on an unfunded line (white, with a wine edge and ink) and SFWG mode's Exit (light on the navy header) are
+     kinds the rule allows, not exceptions. A new exception, size, colour or corner needs Brad's word.
+  6. **Every change to a screen is photographed** at 1440, 1366 and 390 px and shown to Brad, before and after.
+  `apex/CLAUDE.md` states the rule for whoever changes APEX (Claude Code reads it whenever it works in `apex/`), and the
+  README's *For maintainers* points to it.
+- **What changed.** One block at the top of the stylesheet replaces each view's own looks: Rack & Stack's switch is navy when
+  on, its ON tag light on navy; the Find box is a field of the standard size; Exec ready?, SFCB Action and the line editor's
+  fields are fields like every other (inside Rack & Stack's table, at the table's size); the ▾ menus, the CR tabs, the top
+  bar, Delete and SFWG mode's controls take the kinds; every checkbox's label is at least 24 px tall and the Discussed box is
+  pressed through a 24 px label; on a phone a bar's buttons are as tall as its boxes. Measured after, the same way: the same
+  740 controls in 8 looks of button and 3 of field, 3 heights (26, 30, 34 px), 2 corners (4, 6 px), none under 24 by 24 px.
+  No figure or word changed: the 75 test files that were there pass unchanged.
+- **The check**, `test/design.test.mjs`, one of `run-all.mjs`'s files, so it runs on GitHub too. It opens the keeper's page
+  with the tests' made-up plan at 1440, 1366, 1024 and 390 px and a view-only copy at 1440 and 390 px, visits every view and
+  Help, opens the Services menu, Rack & Stack and its line editor, and measures every control as the browser draws it,
+  against the palette read from the page: K the kind's look, R one height side by side, T the 24 px target, C nothing cut
+  off, overlapping or scrolling sideways, W no machine words, P pictures. 131 states. On the page before this change it
+  fails with 1,841 different findings (K 1,278, T 540, R 23); here it passes; and each of 16 planted mistakes fails its own
+  rule: a 3 px corner, an off-palette fill, a button in weight 400, a picker in Arial, a checkbox in the browser's blue (K);
+  a 20 px picker, checkbox labels too short (T); the Find row out of line (R); a button's words cut, the page scrolling
+  sideways (C); `undefined`, three dots, a machine time (W); a stretched emblem, a soft emblem, a chart with no viewBox (P).
+  `DESIGN_SHOTS=<folder>` photographs every state it measures, `DESIGN_HTML=<built page>` measures another build, and
+  `DESIGN_OUT=<file>` writes every finding.
+- Version `2026-12-05.4`.
