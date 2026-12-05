@@ -179,3 +179,13 @@
 {"id":"v222-int-menu-clear-keeps-inc","status":"caught","by":"board","ms":2775031,"tried":4}
 {"id":"v222-rv-repair-cleared-flagged","status":"caught","by":"board","ms":1980918,"tried":1}
 {"id":"v222-rv-ccar-substring","status":"caught","by":"board","ms":3300032,"tried":29}
+{"id":"v222-rv-tiles-mand-withheld-silent","status":"caught","by":"board","ms":2614556,"tried":1}
+{"id":"v222-rv-recmsg-by-id","status":"caught","by":"board","ms":2569847,"tried":1}
+{"id":"v222-rv-draft-writes-clins","status":"caught","by":"board","ms":2562491,"tried":1}
+{"id":"v222-rv-years-fill-replaces","status":"caught","by":"board","ms":2625603,"tried":1}
+{"id":"v222-fold-forgotten","status":"caught","by":"board","ms":2636794,"tried":1}
+{"id":"v222-fold-says-open","status":"caught","by":"board","ms":2691542,"tried":1}
+{"id":"v223-w1-months-mand-as-disc","status":"caught","by":"board","ms":2762001,"tried":3}
+{"id":"v223-w1-months-wrong-award","status":"caught","by":"board","ms":2807130,"tried":2}
+{"id":"v223-w1-fig-unf-beyond","status":"caught","by":"board","ms":2817776,"tried":4}
+{"id":"v223-w1-svc-unf-beyond","status":"caught","by":"board","ms":2781558,"tried":4}
