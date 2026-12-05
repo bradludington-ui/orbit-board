@@ -222,6 +222,38 @@ function imp_withSrrb(row, d) {
   Object.defineProperty(d, 'srrb', { value: SP.srrbOfRow(row), enumerable: false });
   return d;
 }
+// §35 WHAT A VIEW-ONLY COPY KEEPS OF A PULL ROW. Brad, 5 Dec 2026: the copy "carries only what its screens show", and its Raw
+// Data sheets keep only the columns some screen or export of the copy uses. Every screen, export, picture and PDF of the
+// copy reads a pull row through SP.deriveRow above, and these are the columns it reads, each with what reads it there. Every
+// other column (the people's names among them: Contracting POC, Material Lead, PM/TPOC) is blank in a copy and is not on its
+// Raw Data sheets. Month is not read: a row's money is placed by its Date. An EARLIER pull (the one each appropriation is
+// compared with, §77) has one reader in a copy, What moved (§62, SP.diffPulls): a line is its FY, PMO, Title, Plan Event and
+// CCaR, its money is its Amount, obligated or not by its Alloc, in the month of its Date; the second place of each entry
+// says whether an earlier pull keeps the column too. A new reading of another column belongs in this list first:
+// SP.viewOnlyHtml and the copy's Raw Data sheets read it, and view-only-carry.test.mjs fails when a copy shows anything a
+// page holding every column would show differently.
+const IMP_COPY = [
+  ['FY', true],                  // the block a row counts in: every figure, and What moved's lines
+  ['CCaR No', true],             // the CCaR record: requirements, Find, the PDFs, What moved, the unfunded lists' plan figures
+  ['Title', true],               // the requirement's title, and What moved's lines
+  ['Budget', false],             // the service, lane and appropriation by rule (§3), FY2025 O&M OBBBA (§17), the BAE report's budgets (§14)
+  ['Plan Event', true],          // the plan events: the Award calendar, Find, the PDFs, What moved, Mandatory lines (§45)
+  ['Date', true],                // the month a row's money counts in, and the month What moved says it moved from or to
+  ['Amount', true],              // the money
+  ['Alloc', true],               // the status: Actual Execution (obligated), Not Allocated, Unprogrammed, Forecast
+  ['Event Description', false],  // Find and the Award calendar (review I52)
+  ['PMT PID#', false],           // Find and the requirements (review I52)
+  ['PMO', true],                 // the PMO a row counts under, and What moved's lines
+  ['Sub-PMO', false],            // Find and the IPT picker of Charts and My PMO (§58: the IPT is the Sub-PMO)
+];
+SP.COPY_COLS = ut_freeze(IMP_COPY.map(x => x[0]));
+SP.COPY_PREV_COLS = ut_freeze(IMP_COPY.filter(x => x[1]).map(x => x[0]));
+// their places in a stored row (SP.RAW_HEADERS's order)
+SP.COPY_IDX = ut_freeze(SP.COPY_COLS.map(h => IMP_COL.get(SP.normKey(h))));
+SP.COPY_PREV_IDX = ut_freeze(SP.COPY_PREV_COLS.map(h => IMP_COL.get(SP.normKey(h))));
+// the one extra column a copy keeps of the pull on screen (an earlier pull keeps none): SRRB, found by its heading as
+// SP.srrbOfRow finds it (§44: the SRRB list and its mark)
+SP.copyKeepsExtra = function copyKeepsExtra(heading) { return SP.normKey(heading) === 'srrb'; };
 
 // Every distinct budget name (by normKey) in the pulls: its rows, its dollars (readable rows), the service and lane the
 // rules give, any override, and what applies. Sorted by name. A name whose service is unknown is flagged.
@@ -595,6 +627,13 @@ SP.baeCols = function baeCols(bae) {
     for (const k of d.keys) { const j = keyed.indexOf(k); if (j >= 0) return heads[j]; }
     return dflt[n];
   });
+};
+// §35 the BAE report's columns a view-only copy keeps (SP.COPY_COLS is the pull's): the four the engine reads (SP.baeCols)
+// and the Budget Flex 02 column that marks FY2025 O&M OBBBA funding (§17.1, SP.baeFlex02Col). Nothing reads another: the
+// copy holds no other, and its BAE Report sheet prints no other. By the report's own names for them.
+SP.copyBaeCols = function copyBaeCols(bae) {
+  const flex = SP.baeFlex02Col(bae);
+  return SP.baeCols(bae).concat(typeof flex === 'string' ? [flex] : []);
 };
 
 // One report sheet -> {info, bae, part}: info for the file's sheet list, bae the stored report (CONTRACT §14.1), part the

@@ -230,17 +230,40 @@ the APEX file you used before.
 
 The old file is only read. Press **Save** afterwards.
 
+### Which version this is
+
+The first line of **Help** says it: *This is APEX version 2026-12-05*, for example. Every file APEX writes (your file when you
+Save, Save a copy, a view-only copy) says the version that wrote it too: open the file in Notepad and search for
+`apex-version`. Name the version when you ask about the tool.
+
+The version is the day it was built. Whoever builds a new version raises it, on every change you get: in `src/80-store.js`,
+set `SP.VERSION` to that day as `YYYY-MM-DD` (a second version the same day is `2026-12-05.2`, a third `.3`), then run
+`node apex/build.mjs`. It is the only place the version is written.
+
 ## Publishing a view-only copy
 
 To hand the dashboard to people who should only look: open **Manage data** and press **Publish view-only copy…**. It
 downloads a separate file; your own file is not changed.
 
-In that copy there is no Data checks, no Settings, no Manage data, no importing and no saving. Data through and First FY
-are shown as text. People can still use the filter bar (services, lanes, and the PMO, appropriation and fiscal-year boxes),
-Export Excel, the slide pictures and the spend plan PDFs.
+In that copy there is no Data checks, no Settings, no Manage data, no importing and no saving. Data through and the day it
+was published are shown as text. People can still use the filter bar (services, lanes, and the PMO, appropriation and
+fiscal-year boxes), Export Excel, the slide pictures and the spend plan PDFs, and they show exactly what yours do.
 
-It is a lock on the page, not a security control: someone who edits the file's text by hand could undo it. Publish a new
-copy whenever the data changes; a copy does not update itself.
+**The copy carries only what its screens show.** Anyone can open it in another APEX with Import from last version, so what a
+reader should not have is left out of the file itself, not only off the screens:
+
+- of each pull, only the columns some screen or export of the copy reads (FY, CCaR No, Title, Budget, Plan Event, Date,
+  Amount, Alloc, Event Description, PMT PID#, PMO, Sub-PMO and SRRB). No people's names (Contracting POC, Material Lead,
+  PM/TPOC), and none of the other columns. Of the earlier pull What moved compares with, only what What moved reads;
+- of the BAE report, the four columns read and Budget Flex 02;
+- the unfunded lists as they look on your screen: your added lines and edits in, deleted lines gone, and none of the
+  tracker's original figures for a line you edited, so nothing to restore and no log of your edits;
+- no import history, no last import report, no SFWG ticks or notes;
+- its Export Excel has no Settings and no Import Report sheet, and its raw data sheets only the columns the copy holds.
+
+It is a lock on the page, not a security control: someone who edits the file's text by hand could undo the lock (though not
+bring back what the copy left out). Taken back into APEX with Import from last version, a copy says it was a view-only copy
+and what it lacks. Publish a new copy whenever the data changes; a copy does not update itself.
 
 ## Reading the views
 
@@ -575,7 +598,8 @@ filter bar and Manage data too). Nothing about the figures changes, and on a com
 example. Your browser puts it in its downloads folder, or asks where to save it, as it does the pictures.
 
 - It holds the Summary, Slide Snapshots, a sheet per appropriation, a tab per PMO, Unobligated, the raw data sheets,
-  the Import Report and Settings.
+  the Import Report and Settings. A view-only copy's has no Import Report or Settings sheet, and its raw data sheets have
+  only the columns the copy holds.
 - It holds values only, no formulas. Money is in $M.
 - It uses v12's look. Every sheet is marked CUI at the top and the bottom, and prints on letter, landscape. The report
   sheets print one page wide. The raw data sheets print at full size across pages, as v12's did (fitted to one page
