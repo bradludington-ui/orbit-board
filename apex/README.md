@@ -410,7 +410,10 @@ Months up to **Data through** are actual. They have a light grey fill. Later mon
 
 **CR Cash Needs**, under Tools in the menu, shows the cash a CR period needs, to brief senior leaders.
 
-- **Type the CR's dates**: when it starts and when it ends. This browser remembers them; they are never saved in the file.
+- **Type the CR's dates**: when it starts and when it ends. A date you type is used when you leave the box or press Enter;
+  one picked from the calendar is used at once. Leave a box with a date half typed, or empty, and it goes back to the date in
+  use and the message line says so. This browser remembers the dates; they are never saved in the file. A remembered date
+  that is not a real day (an older APEX kept the year 0002 from a year half typed) is passed over.
 - **What it counts**: Discretionary money of the fiscal year the CR funds that is not yet obligated (anything not Actual
   Execution), in the column its plan event's award date falls in. Mandatory, money already obligated, other fiscal years and
   plan events with no date or dated outside the CR are not counted; the note under the table says how much of each there is.

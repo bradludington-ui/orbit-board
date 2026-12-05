@@ -2992,7 +2992,8 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
   What is not counted is added up by reason (`out`): dated before the start, no date, dated after the end, an earlier FY dated in
   the CR, Mandatory dated in the CR, already obligated in the CR.
 - **The page** (Browse › CR Cash Needs, under Unfunded: 'Continuing Resolution' wraps in the menu of a 1366 px window, review UX-1): the two dates (remembered in this browser as `sfcbsp.cr`, never
-  in the file; until set, today through the end of the fourth month after), tiles, a Summary tab and a tab per appropriation, a
+  in the file; until set, today through the end of the fourth month after; a remembered date that is not a real day from
+  1 Jan 1990 to 31 Dec 2100 is passed over, since every APEX file opened in the browser shares it), tiles, a Summary tab and a tab per appropriation, a
   note naming what is not counted. A requirement's name opens it in Requirements.
 - **The workbook, made for leadership** (`SP.crSpec`, `SP.crBytes`, `SP.crFileName`; Brad, 4 Dec 2026: "export into an Excel file
   format that is visually friendly and usable by leadership"). Every sheet prints landscape, one page wide, with no gridlines, a
@@ -3022,7 +3023,15 @@ award dates**; **only the fiscal year the CR funds**; **the start month is alway
     words carry money (a bar or note that printed a figure would go stale once a cell is changed).
 - **Tests**: `test/cr.test.mjs` (the columns, including a one-month CR, a short last month, a leap February and the refusals; every
   figure and every not-counted amount by hand; the page's tabs and rows; the workbook read back; every formula and what it
-  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows).
+  reads; a figure changed by hand carried to the Summary, as LibreOffice works the file out; the frozen rows);
+  `test/cr-typing.test.mjs` (the dates typed with Chromium's own keyboard, below).
+- **A date typed is taken when its box is left or Enter is pressed** (review B1, 5 Dec 2026). Chromium fires a change each time
+  the parts typed make a whole date, so '01 15 2027' arrived as 4 Jan 2026 first, the page took it and drew itself again, and
+  the keyboard and the rest of the typing went nowhere; a year typed into CR ends was taken at 0002. Now a key that types in a
+  date box marks it (`__typed`), its change is only noted on the message line, and the box left (`focusout`) or Enter takes
+  it; a date picked from the calendar (a change with no key typed) is taken at once; one left half typed is put back to the
+  date in use, saying why. One rule with Data through (`ui_dateChanged`, `ui_dateLeft`, `ui_dateRefuse`); Data through is
+  taken as soon as it is a whole month, since the top bar is never drawn again.
 
 ## §76 Tools in the menu; SRRB Show: All lines / Unobligated only (Brad, 4 Dec 2026)
 

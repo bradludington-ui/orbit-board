@@ -9295,7 +9295,7 @@ const ui = {
   reg: null,
   els: null,
   focusTo: null,
-  asOfHint: false,
+  dateHint: '',
   topMore: false,
   navOpen: false,
   topH: 0,
@@ -10891,10 +10891,11 @@ function ui_srrbRedraw() {
 
 const UI_CR_KEY = 'sfcbsp.cr';
 function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
+function ui_crOk(v) { return typeof v === 'string' && v >= '1990-01-01' && v <= '2100-12-31' && SP.crFyOf(v) !== null; }
 function ui_crDates() {
   const C = ui.cr;
   if (!C.start || !C.end) {
-    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o.start === 'string' && typeof o.end === 'string') { C.start = C.start || o.start; C.end = C.end || o.end; } } catch (e) {   }
+    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o === 'object') { if (!C.start && ui_crOk(o.start)) C.start = o.start; if (!C.end && ui_crOk(o.end)) C.end = o.end; } } catch (e) {   }
   }
   if (!C.start) C.start = ui_crToday();
   if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
@@ -10902,6 +10903,13 @@ function ui_crDates() {
   return C;
 }
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) {   } }
+function ui_crBox(el) {
+  const f = el.getAttribute('data-f'), name = f === 'start' ? 'CR starts' : 'CR ends';
+  return { el, key: 'crd:' + f, ok: ui_crOk, cur: () => ui_crDates()[f], back: cur => cur, hold: true,
+    take: (v, left) => { ui_crDates(); ui.cr[f] = v; ui_crKeep(); ui_say(name + ' set to ' + SP.dayWords(v) + '.', 'ok'); if (left) ui_schedule(); else ui_render(); },
+    name, need: 'a whole date, its day, month and year, from 1990 to 2100', must: name + ' must be a whole date from 1 Jan 1990 to 31 Dec 2100',
+    as: v => SP.dayWords(v), uses: cur => 'the CR ' + (f === 'start' ? 'starts ' : 'ends ') + SP.dayWords(cur) };
+}
 function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
 function ui_crEvents(l) { return SP.crEventsText(l); }
 function ui_crOutWords(V) {
@@ -10940,7 +10948,7 @@ function ui_crSummary(V) {
 }
 function ui_vCr(M) {
   const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
-  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" value="' + ui_e(C[f]) + '"></label>';
+  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" min="1990-01-01" max="2100-12-31" value="' + ui_e(C[f]) + '"></label>';
   let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
     + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
@@ -12652,38 +12660,54 @@ function ui_setSettings(patch, said, defer) {
   return true;
 }
 
-const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
-function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
-function ui_asOfChanged() {
-  const v = String(ui.els.asOf.value || '').trim();
-  const cur = ui_settings().asOf;
-  if (!ui_asOfOk(v)) {
-    if (document.activeElement !== ui.els.asOf) { ui_asOfRefuse(v); return; }
-    ui.asOfHint = true;
-    ui_say('Data through needs a month and a year from 1990 to 2100; until it has one, the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') + '.', 'info');
+function ui_dateChanged(o, left) {
+  const v = String(o.el.value || '').trim();
+  const cur = o.cur(), here = !left && (document.activeElement === o.el || (!!o.hold && !!o.el.__typed));
+  if (!o.ok(v)) {
+    if (!here) { ui_dateRefuse(o, v); return; }
+    ui.dateHint = o.key;
+    ui_say(o.name + ' needs ' + o.need + '; until it has one, ' + o.uses(cur) + '.', 'info');
     return;
   }
   if (v === cur) {
-    if (ui.asOfHint) { ui.asOfHint = false; ui_say(''); }
+    o.el.__typed = false;
+    if (ui.dateHint === o.key) { ui.dateHint = ''; ui_say(''); }
     return;
   }
-  ui.asOfHint = false;
-  ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.');
+  if (o.hold && here && o.el.__typed) {
+    ui.dateHint = o.key;
+    ui_say(o.name + ' ' + o.as(v) + ' is used once you leave the box or press Enter.', 'info');
+    return;
+  }
+  o.el.__typed = false;
+  if (ui.dateHint === o.key) ui.dateHint = '';
+  o.take(v, !!left);
 }
-function ui_asOfRefuse(v) {
-  const cur = ui_settings().asOf;
-  ui.asOfHint = false;
-  ui.els.asOf.value = ui_hasData() && cur ? cur : '';
-  ui_say('Data through must be a month and year from January 1990 to December 2100' + (v ? '' : '; the box was left empty')
-    + '. It was not changed: it stays ' + (cur ? SP.asOfLabel(cur) : 'as it was') + '.', 'err');
+function ui_dateRefuse(o, v) {
+  const cur = o.cur();
+  o.el.__typed = false;
+  if (ui.dateHint === o.key) ui.dateHint = '';
+  o.el.value = o.back(cur);
+  ui_say(o.must + (v ? '' : '; the box was left empty') + '. It was not changed: it stays ' + (cur ? o.as(cur) : 'as it was') + '.', 'err');
 }
-function ui_asOfLeft() {
-  const v = String(ui.els.asOf.value || '').trim();
-  if (!ui_hasData()) return;
-  if (v === ui_settings().asOf) { if (ui.asOfHint) { ui.asOfHint = false; ui_say(''); } return; }
-  if (!ui_asOfOk(v)) ui_asOfRefuse(v);
-  else ui_asOfChanged();
+function ui_dateLeft(o, enter) {
+  const v = String(o.el.value || '').trim();
+  o.el.__typed = false;
+  if (v === o.cur()) { if (ui.dateHint === o.key) { ui.dateHint = ''; ui_say(''); } return; }
+  if (!o.ok(v)) ui_dateRefuse(o, v);
+  else ui_dateChanged(o, !enter);
 }
+
+const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
+function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
+function ui_asOfBox() {
+  return { el: ui.els.asOf, key: 'asof', ok: ui_asOfOk, cur: () => ui_settings().asOf, back: cur => (ui_hasData() && cur ? cur : ''),
+    take: v => ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.'),
+    name: 'Data through', need: 'a month and a year from 1990 to 2100', must: 'Data through must be a month and year from January 1990 to December 2100',
+    as: v => SP.asOfLabel(v), uses: cur => 'the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') };
+}
+function ui_asOfChanged() { ui_dateChanged(ui_asOfBox()); }
+function ui_asOfLeft() { if (ui_hasData()) ui_dateLeft(ui_asOfBox()); }
 function ui_firstChanged() {
   const raw = String(ui.els.first.value || '').trim();
   const n = Number(raw);
@@ -13102,7 +13126,7 @@ function ui_onChange(ev) {
     }
     case 'crd': {
       const f = t.getAttribute('data-f');
-      if ((f === 'start' || f === 'end') && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { ui_crDates(); ui.cr[f] = t.value; ui_crKeep(); ui_render(); }
+      if (f === 'start' || f === 'end') ui_dateChanged(ui_crBox(t));
       return;
     }
     case 'srrbf': {
@@ -13201,6 +13225,11 @@ function ui_fullscreen() {
   } catch (e) { ui_say('This browser did not allow full screen here.', 'err'); }
 }
 function ui_onKey(ev) {
+  const tg = ev.target;
+  if (tg && tg.getAttribute && tg.getAttribute('data-act') === 'crd') {
+    if (ev.key === 'Enter') { ev.preventDefault(); ui_dateLeft(ui_crBox(tg), true); return; }
+    if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.key.length === 1 || ['Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(ev.key))) tg.__typed = true;
+  }
   if (ev.key === 'Escape' && ui.fdd) {
     const w = ui.fdd;
     ui.fdd = null;
@@ -13252,7 +13281,12 @@ function ui_boot() {
   window.addEventListener('afterprint', () => ui_naPrint(false));
   ui_dragWire(app);
   document.addEventListener('fullscreenchange', ui_fsSync);
-  app.addEventListener('focusout', ev => { if (ui.els && ev.target === ui.els.asOf) ui_asOfLeft(); });
+  app.addEventListener('focusout', ev => {
+    const t = ev.target;
+    if (!ui.els || !t) return;
+    if (t === ui.els.asOf) ui_asOfLeft();
+    else if (t.getAttribute && t.getAttribute('data-act') === 'crd' && t.isConnected) ui_dateLeft(ui_crBox(t));
+  });
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   window.addEventListener('resize', ui_layout);
   if (typeof ResizeObserver === 'function') { try { new ResizeObserver(() => ui_layout()).observe(ui.els.top); } catch (e) {} }

@@ -79,7 +79,7 @@ const ui = {
   reg: null,                // this draw's registry: what each data-id / data-i / data-s points at
   els: null,
   focusTo: null,            // the data-fkey the keyboard goes to when its own control is gone after the next draw
-  asOfHint: false,          // the message line holds the note about a Data through still being typed
+  dateHint: '',             // the date box ('asof', 'crd:start', 'crd:end') whose note about a date still being typed the message line holds
   topMore: false,           // §71 the phone's More, open or folded; never saved
   navOpen: false,           // the phone's menu, open or folded (§38); never saved
   topH: 0,                  // the sticky top's height as last measured: what a top that grows has just covered
@@ -1988,11 +1988,15 @@ function ui_srrbRedraw() {
 // SP.crView's; nothing here adds them up again. The dates are this browser's to remember (sfcbsp.cr), never the file's.
 const UI_CR_KEY = 'sfcbsp.cr';
 function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
-// the dates shown: those remembered, else today through the end of the fourth month after (Brad's example: 12 Dec to April)
+// a CR date the boxes take: a real day from 1 Jan 1990 to 31 Dec 2100, the boxes' own min and max
+function ui_crOk(v) { return typeof v === 'string' && v >= '1990-01-01' && v <= '2100-12-31' && SP.crFyOf(v) !== null; }
+// the dates shown: those remembered, else today through the end of the fourth month after (Brad's example: 12 Dec to April).
+// What this browser remembers is shared by every APEX file opened in it, so a date that is not one (0002-02-07, kept by an
+// older APEX from a year typed in part, review B1) is passed over, never shown or used.
 function ui_crDates() {
   const C = ui.cr;
   if (!C.start || !C.end) {
-    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o.start === 'string' && typeof o.end === 'string') { C.start = C.start || o.start; C.end = C.end || o.end; } } catch (e) { /* none kept */ }
+    try { const o = JSON.parse(window.localStorage.getItem(UI_CR_KEY) || 'null'); if (o && typeof o === 'object') { if (!C.start && ui_crOk(o.start)) C.start = o.start; if (!C.end && ui_crOk(o.end)) C.end = o.end; } } catch (e) { /* none kept */ }
   }
   if (!C.start) C.start = ui_crToday();
   if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
@@ -2000,6 +2004,15 @@ function ui_crDates() {
   return C;
 }
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) { /* kept for this page only */ } }
+// a CR date box's rules for ui_dateChanged: the view draws it again, so a date typed waits for the box to be left or Enter
+function ui_crBox(el) {
+  const f = el.getAttribute('data-f'), name = f === 'start' ? 'CR starts' : 'CR ends';
+  return { el, key: 'crd:' + f, ok: ui_crOk, cur: () => ui_crDates()[f], back: cur => cur, hold: true,
+    // left with Tab the redraw waits until the keyboard has reached the next control (ui_schedule); Enter or the calendar keep it here
+    take: (v, left) => { ui_crDates(); ui.cr[f] = v; ui_crKeep(); ui_say(name + ' set to ' + SP.dayWords(v) + '.', 'ok'); if (left) ui_schedule(); else ui_render(); },
+    name, need: 'a whole date, its day, month and year, from 1990 to 2100', must: name + ' must be a whole date from 1 Jan 1990 to 31 Dec 2100',
+    as: v => SP.dayWords(v), uses: cur => 'the CR ' + (f === 'start' ? 'starts ' : 'ends ') + SP.dayWords(cur) };
+}
 function ui_crData(M) { const C = ui_crDates(); return SP.crView(M, { start: C.start, end: C.end }); }
 function ui_crEvents(l) { return SP.crEventsText(l); }   // the workbook's words too
 function ui_crOutWords(V) {
@@ -2038,7 +2051,7 @@ function ui_crSummary(V) {
 }
 function ui_vCr(M) {
   const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
-  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" value="' + ui_e(C[f]) + '"></label>';
+  const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" min="1990-01-01" max="2100-12-31" value="' + ui_e(C[f]) + '"></label>';
   let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
     + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
@@ -4063,47 +4076,77 @@ function ui_setSettings(patch, said, defer) {
   return true;
 }
 
-// DATA THROUGH is a month from Jan-1990 to Dec-2100, the box's own min and max. A browser's month box fires a change on
-// every key of a year being typed (0002-10, 0020-10, 0202-10, 2025-10), so each partial year rebuilt every figure, marked
-// the file unsaved, and was what stayed if the box was left early: "202" and Tab set the execution year to FY203 and
-// blanked every goal (review S3). A month outside the range is never taken. While the box still has the keyboard it may
-// be a year half typed, so it is only noted on the message line; when the box is left (ui_asOfLeft), whatever it holds that was not taken
-// is put back to the month the figures use, and the reason is said in the box's own words (review S12: a cleared box
+// A DATE OR A MONTH BEING TYPED: Data through (below) and the CR's two dates (§75) are read by these, one rule for both.
+// A browser's month and date boxes fire a change on every key that leaves their parts a whole date, so a year being typed
+// arrives as 0002, 0020, 0202 and 2025, each of them taken: "202" and Tab once set the execution year to FY203 and blanked
+// every goal (review S3). A value outside the box's range is never taken. While the box still has the keyboard it may be a
+// date half typed, so it is only noted on the message line; when the box is left (ui_dateLeft) whatever it holds that was
+// not taken is put back to the value in use, and the reason is said in the box's own words (review S12: a cleared box
 // stayed blank while the figures went on using the old month, and the message named a YYYY-MM form the box never shows).
-const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
-function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
-function ui_asOfChanged() {
-  const v = String(ui.els.asOf.value || '').trim();
-  const cur = ui_settings().asOf;
-  if (!ui_asOfOk(v)) {
-    if (document.activeElement !== ui.els.asOf) { ui_asOfRefuse(v); return; }
-    // still being typed (Tab inside the box moves between its month, its year and its calendar button): said, not taken
-    ui.asOfHint = true;
-    ui_say('Data through needs a month and a year from 1990 to 2100; until it has one, the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') + '.', 'info');
+// A box the view draws again holds even a whole date typed until it is left or Enter is pressed (o.hold, review B1): the
+// CR's "01 15 2027" was taken at its first "01" (4 Jan 2026), and the redraw that took it took the keyboard too, so the
+// rest of the typing went nowhere; a year typed into CR ends was taken at 0002. A date picked from the browser's calendar
+// comes with no key pressed in the box (ui_onKey marks the keys that type, __typed), and is taken at once.
+// o, the box's own rules: el (the box), key (its name in ui.dateHint), ok(v), cur() (the value in use), back(cur) (what the
+// box shows of it), take(v, left) (left: the keyboard is on its way to the next control), name, need, must, as(v) (in
+// words), uses(cur) (what is used meanwhile), hold.
+function ui_dateChanged(o, left) {
+  const v = String(o.el.value || '').trim();
+  // still being typed in: the box has the keyboard, or (a box that holds) a key was typed in it and it has not been left.
+  // Chromium fires the change of a date box as its keyboard moves from one part to the next (month to day), when for that
+  // moment the page itself has the keyboard, so the box's own mark is the one to trust.
+  const cur = o.cur(), here = !left && (document.activeElement === o.el || (!!o.hold && !!o.el.__typed));
+  if (!o.ok(v)) {
+    if (!here) { ui_dateRefuse(o, v); return; }
+    // still being typed (Tab inside the box moves between its parts and its calendar button): said, not taken
+    ui.dateHint = o.key;
+    ui_say(o.name + ' needs ' + o.need + '; until it has one, ' + o.uses(cur) + '.', 'info');
     return;
   }
   if (v === cur) {
-    // typed back to the month in use: the note about a half-typed year no longer applies
-    if (ui.asOfHint) { ui.asOfHint = false; ui_say(''); }
+    // typed back to the value in use: the note about a half-typed date no longer applies
+    o.el.__typed = false;
+    if (ui.dateHint === o.key) { ui.dateHint = ''; ui_say(''); }
     return;
   }
-  ui.asOfHint = false;
-  ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.');
+  if (o.hold && here && o.el.__typed) {
+    ui.dateHint = o.key;
+    ui_say(o.name + ' ' + o.as(v) + ' is used once you leave the box or press Enter.', 'info');
+    return;
+  }
+  o.el.__typed = false;
+  if (ui.dateHint === o.key) ui.dateHint = '';
+  o.take(v, !!left);
 }
-function ui_asOfRefuse(v) {
-  const cur = ui_settings().asOf;
-  ui.asOfHint = false;
-  ui.els.asOf.value = ui_hasData() && cur ? cur : '';
-  ui_say('Data through must be a month and year from January 1990 to December 2100' + (v ? '' : '; the box was left empty')
-    + '. It was not changed: it stays ' + (cur ? SP.asOfLabel(cur) : 'as it was') + '.', 'err');
+function ui_dateRefuse(o, v) {
+  const cur = o.cur();
+  o.el.__typed = false;
+  if (ui.dateHint === o.key) ui.dateHint = '';
+  o.el.value = o.back(cur);
+  ui_say(o.must + (v ? '' : '; the box was left empty') + '. It was not changed: it stays ' + (cur ? o.as(cur) : 'as it was') + '.', 'err');
 }
-function ui_asOfLeft() {
-  const v = String(ui.els.asOf.value || '').trim();
-  if (!ui_hasData()) return;
-  if (v === ui_settings().asOf) { if (ui.asOfHint) { ui.asOfHint = false; ui_say(''); } return; }
-  if (!ui_asOfOk(v)) ui_asOfRefuse(v);
-  else ui_asOfChanged();     // a month typed in full and left without a change event (some browsers): taken now
+// the box left, or Enter in it: what it holds is taken now (a whole date typed and held, or one left without a change
+// event, as some browsers do) or refused
+function ui_dateLeft(o, enter) {
+  const v = String(o.el.value || '').trim();
+  o.el.__typed = false;
+  if (v === o.cur()) { if (ui.dateHint === o.key) { ui.dateHint = ''; ui_say(''); } return; }
+  if (!o.ok(v)) ui_dateRefuse(o, v);
+  else ui_dateChanged(o, !enter);
 }
+
+// DATA THROUGH is a month from Jan-1990 to Dec-2100, the box's own min and max. It sits in the top bar, which a redraw
+// never replaces, so a whole month typed is taken at once (o.hold is not set).
+const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
+function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
+function ui_asOfBox() {
+  return { el: ui.els.asOf, key: 'asof', ok: ui_asOfOk, cur: () => ui_settings().asOf, back: cur => (ui_hasData() && cur ? cur : ''),
+    take: v => ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.'),
+    name: 'Data through', need: 'a month and a year from 1990 to 2100', must: 'Data through must be a month and year from January 1990 to December 2100',
+    as: v => SP.asOfLabel(v), uses: cur => 'the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') };
+}
+function ui_asOfChanged() { ui_dateChanged(ui_asOfBox()); }
+function ui_asOfLeft() { if (ui_hasData()) ui_dateLeft(ui_asOfBox()); }
 function ui_firstChanged() {
   const raw = String(ui.els.first.value || '').trim();
   const n = Number(raw);
@@ -4540,9 +4583,9 @@ function ui_onChange(ev) {
       ui_render();
       return;
     }
-    case 'crd': {   // §75 a CR date, taken when it is a whole date
+    case 'crd': {   // §75 a CR date: typed, taken when the box is left or on Enter; picked from the calendar, at once (ui_dateChanged)
       const f = t.getAttribute('data-f');
-      if ((f === 'start' || f === 'end') && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { ui_crDates(); ui.cr[f] = t.value; ui_crKeep(); ui_render(); }
+      if (f === 'start' || f === 'end') ui_dateChanged(ui_crBox(t));
       return;
     }
     case 'srrbf': {
@@ -4646,6 +4689,13 @@ function ui_fullscreen() {
   } catch (e) { ui_say('This browser did not allow full screen here.', 'err'); }
 }
 function ui_onKey(ev) {
+  // §75 a CR date box: Enter takes what it holds; a key that types in it (not one that only moves, opens its calendar or
+  // leaves) marks it typed, so the change the browser fires for each whole date waits for the box to be left (ui_dateChanged)
+  const tg = ev.target;
+  if (tg && tg.getAttribute && tg.getAttribute('data-act') === 'crd') {
+    if (ev.key === 'Enter') { ev.preventDefault(); ui_dateLeft(ui_crBox(tg), true); return; }
+    if (!ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.key.length === 1 || ['Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(ev.key))) tg.__typed = true;
+  }
   // §78 Esc closes the bar's drop-down and hands the keyboard back to its button
   if (ev.key === 'Escape' && ui.fdd) {
     const w = ui.fdd;
@@ -4708,7 +4758,13 @@ function ui_boot() {
   window.addEventListener('afterprint', () => ui_naPrint(false));
   ui_dragWire(app);
   document.addEventListener('fullscreenchange', ui_fsSync);
-  app.addEventListener('focusout', ev => { if (ui.els && ev.target === ui.els.asOf) ui_asOfLeft(); });
+  app.addEventListener('focusout', ev => {
+    const t = ev.target;
+    if (!ui.els || !t) return;
+    if (t === ui.els.asOf) ui_asOfLeft();
+    // §75 a CR date box left: what it holds is taken or put back (one a redraw has already taken away is not)
+    else if (t.getAttribute && t.getAttribute('data-act') === 'crd' && t.isConnected) ui_dateLeft(ui_crBox(t));
+  });
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   // the top's height moves with the window's width (its bars wrap) and with the message line: measured again each time
   window.addEventListener('resize', ui_layout);
