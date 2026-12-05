@@ -2115,9 +2115,11 @@ It asks first when it would replace something typed on this page, naming what th
 nothing new changes nothing and says so. A file that is not an APEX plan, or whose plan cannot be read, is refused with the
 reason, as on opening. `test/last-version.test.mjs`.
 
-The file box (`#uiLastFile`, drawn once with the page) is emptied after every use (`ui_lastImport`, review B8), as the import
-box is, so the same file can be chosen again: left holding it, choosing it again changed nothing in the box, the browser
-fired no change, and nothing happened or was said. `test/last-file.test.mjs` (Chromium, the page's own file chooser).
+Its file box (`#uiLastFile`, drawn once with the page) is emptied as soon as its file is taken (review B8), as every file
+box is (the change handler, before the import reads the file; the import box empties itself after its import), so the same
+file can be chosen again: left holding it, choosing it again changed nothing in the box, the browser fired no change, and
+nothing happened or was said. Publish's Import descriptions and Load another emblem boxes did the same after a refusal,
+which does not draw the view again. `test/last-file.test.mjs` (Chromium, the page's own buttons and file chooser).
 
 ## 35. A view-only copy (Brad, 18 Nov 2026)
 

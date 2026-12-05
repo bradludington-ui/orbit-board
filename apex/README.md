@@ -202,7 +202,7 @@ the APEX file you used before.
   Data through are left as they are.
 
 The old file is only read. Press **Save** afterwards. You can pick the same file again (one refused, then fixed), and it is
-read again.
+read again; the same goes for Import descriptions and Load another emblem.
 
 ## Publishing a view-only copy
 

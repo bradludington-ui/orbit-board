@@ -2444,10 +2444,6 @@ async function ui_lastImport(fileList) {
     ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? 'ok' : 'err');
     ui_render();
   });
-  // the same file can be chosen again, as the import box's can (ui_import): this box is drawn once with the page, and left
-  // holding its file, choosing that file again changed nothing in it, so no change came and nothing happened (review B8)
-  const box = document.getElementById('uiLastFile');
-  if (box) box.value = '';
 }
 async function ui_ufrImport(fileList) {
   const files = [...(fileList || [])];
@@ -4735,10 +4731,16 @@ function ui_onChange(ev) {
   if (t === ui.els.first) { ui_firstChanged(); return; }
   const act = t.getAttribute && t.getAttribute('data-act');
   switch (act) {
-    case 'lastfile': ui_lastImport(t.files); return;
-    case 'ufrfile': ui_ufrImport(t.files); return;
-    case 'descfile': ui_descImport(t.files); return;
-    case 'embfile': ui_embImport(t.files); return;
+    // A FILE BOX IS EMPTIED AS SOON AS ITS FILES ARE TAKEN (review B8), as the import box is after its import: one left
+    // holding its file fired no change when the same file was chosen again, so nothing happened and nothing was said.
+    // Import from last version's box is drawn once with the page and was never emptied; the others were only when the
+    // view was drawn again, which a refused descriptions file or an unreadable emblem did not do.
+    case 'lastfile': case 'ufrfile': case 'descfile': case 'embfile': {
+      const files = [...(t.files || [])];
+      t.value = '';
+      ({ lastfile: ui_lastImport, ufrfile: ui_ufrImport, descfile: ui_descImport, embfile: ui_embImport })[act](files);
+      return;
+    }
     case 'pubfy': {
       const R = ui_pubReady(), all = R ? R.D.allFys : [], y = Number(t.getAttribute('data-fy'));
       const cur = new Set(ui.pub.fys === null ? all : ui.pub.fys);

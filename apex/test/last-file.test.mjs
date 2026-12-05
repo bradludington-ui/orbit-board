@@ -1,8 +1,9 @@
-// Import from last version can take the same file twice in a row (CONTRACT §34; review B8), in Chromium, through the
-// page's own file chooser. Its file box is drawn once, with the page, and was never emptied: after an import it still
-// held the file, and choosing that file again changed nothing in the box, so the browser fired no change and nothing
-// happened, with no word said (a file refused, fixed and chosen again; or one taken again after an undo). The import
-// box beside it empties itself after use for this reason; this one now does too. Invented data.
+// Every file box takes the same file twice in a row (CONTRACT §34, §33; review B8), in Chromium, through the page's own
+// buttons and the browser's file chooser. Import from last version's box is drawn once, with the page, and was never
+// emptied: after an import it still held the file, and choosing that file again changed nothing in the box, so the browser
+// fired no change and nothing happened, with no word said (a file refused, fixed and chosen again). Publish's Import
+// descriptions and Load another emblem boxes did the same after a refusal, which does not draw the view again. The import
+// box empties itself after use for this reason; every file box now does, as soon as its files are taken. Invented data.
 //
 //   node apex/test/last-file.test.mjs
 process.env.TZ = 'America/New_York';
@@ -23,8 +24,11 @@ let browser = null, scratch = null;
 try {
   scratch = scratchDir('apex-last-');
   const file = join(scratch.dir, 'apex.html'), last = join(scratch.dir, 'APEX last.html'), wrong = join(scratch.dir, 'wrong.html');
+  const badDesc = join(scratch.dir, 'descriptions.csv'), badEmb = join(scratch.dir, 'emblem.png');
   writeFileSync(file, pageHtml({}));
   writeFileSync(wrong, '<!doctype html><title>Not APEX</title><p>Some other page.</p>');
+  writeFileSync(badDesc, 'Colour,Size\nblue,3\n');           // no CCaR or Description column: refused
+  writeFileSync(badEmb, 'not a picture at all');              // named .png, but no picture: refused
   browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
   const cx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await cx.newPage(), errs = [];
@@ -38,10 +42,10 @@ try {
   await p.evaluate(() => { const t = SP.takeSettings, w = SP.takePlan; window.__took = [];
     SP.takeSettings = (text, name) => { window.__took.push(name); return t(text, name); }; SP.takePlan = (text, name) => { window.__took.push(name); return w(text, name); }; });
   // the file chosen as a person chooses it: the page's own button, then the browser's file chooser
-  const choose = async path => {
-    const [fc] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.evaluate(() => document.querySelector('[data-act=lastpick]').click())]);
+  const choose = async (path, act = 'lastpick', box = 'uiLastFile') => {
+    const [fc] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.evaluate(a => document.querySelector('[data-act=' + a + ']').click(), act)]);
     await fc.setFiles(path); await p.waitForTimeout(600);
-    return p.evaluate(() => ({ took: window.__took.slice(), box: document.getElementById('uiLastFile').value, msg: document.getElementById('uiMsg').textContent.trim() }));
+    return p.evaluate(b => ({ took: window.__took.slice(), box: document.getElementById(b).value, msg: document.getElementById('uiMsg').textContent.trim() }), box);
   };
   if (!await p.$('[data-act=lastpick]')) await p.evaluate(() => { const b = document.querySelector('[data-act=manage], #uiManageBtn'); if (b) b.click(); });
   let r = await choose(last);
@@ -56,6 +60,17 @@ try {
   await p.evaluate(() => ui_say('', 'info'));
   r = await choose(wrong);
   C.chk('… chosen again: refused again, and said again', r.took.length === 4 && r.took[3] === 'wrong.html' && r.msg !== '', JSON.stringify(r));
+  // Publish's descriptions and emblem: a file refused, then chosen again, is refused again and said again
+  await p.evaluate(() => document.querySelector('#uiNav button[data-v=publish]').click()); await p.waitForTimeout(300);
+  for (const [what, path, act, box, said] of [['Import descriptions', badDesc, 'descpick', 'uiDescFile', /^“descriptions\.csv” was not imported/],
+    ['Load another emblem', badEmb, 'embpick', 'uiEmbFile', /emblem\.png/]]) {
+    await p.evaluate(() => ui_say('', 'info'));
+    r = await choose(path, act, box);
+    C.chk(what + ': a file it cannot use, refused and said, and the box emptied', said.test(r.msg) && r.box === '', JSON.stringify(r));
+    await p.evaluate(() => ui_say('', 'info'));
+    r = await choose(path, act, box);
+    C.chk('… chosen again: refused again, and said again', said.test(r.msg) && r.box === '', JSON.stringify(r));
+  }
   C.eq('no script error', errs, []);
 } catch (e) {
   C.chk('the run stopped before the end: ' + String((e && e.stack) || e).split('\n').slice(0, 3).join(' | '), false);
