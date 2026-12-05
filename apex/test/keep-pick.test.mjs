@@ -36,11 +36,14 @@ const many = (w, what) => 'The filters chosen, ' + w + ', have no ' + what + ' t
 const tt = loadTool({ html: pageHtml({}) });
 const W = tt.window, doc = W.document;
 const main = () => doc.getElementById('uiMain');
-const click = el => el.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+// a click; on a control that is not there, a failure is recorded and the run goes on
+const click = (el, what) => { if (el) el.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); else C.chk('a control to press: ' + (what || 'missing'), false); };
 const view = async v => { click(doc.querySelector('[data-act=view][data-v="' + v + '"]')); await settle(); };
 const box = k => doc.querySelector('#uiPicks select[data-fkey="' + k + '"]');
 const picked = k => { const s = box(k); return s ? s.options[s.selectedIndex].textContent.trim() : null; };
-const pick = async (k, label) => { const s = box(k); s.value = [...s.options].find(o => o.textContent.trim() === label).value; s.dispatchEvent(new W.Event('change', { bubbles: true })); await settle(); };
+const pick = async (k, label) => { const s = box(k), o = s && [...s.options].find(x => x.textContent.trim() === label);
+  if (!o) { C.chk('a choice “' + label + '” in ' + k, false, s ? J([...s.options].map(x => x.textContent)) : 'no such box'); return; }
+  s.value = o.value; s.dispatchEvent(new W.Event('change', { bubbles: true })); await settle(); };
 const chips = () => [...doc.querySelectorAll('#uiChips:not([hidden]) .fchip')].map(c => c.firstChild.textContent.trim());
 const note = () => { const n = main().querySelector('.note.lost'); return n ? [n.getAttribute('data-lost'), n.textContent] : null; };
 const svcAll = async on => { click(doc.querySelector('[data-fkey="fdd:svc"]')); await settle(); click(doc.querySelector('[data-act=fsvcall][data-v="' + (on ? 1 : 0) + '"]')); await settle(); click(doc.querySelector('[data-fkey="fdd:svc"]')); await settle(); };
@@ -96,7 +99,7 @@ try {
   C.eq('SRRB, Services None, Support Equipment (SE) picked: its box and note are drawn, and the page says nothing is marked Yes among what the bar shows',
     [picked('srrbf:pmo'), (note() || [])[0], (doc.getElementById('uiSrrbNone') || {}).textContent], [SE + ' (no items shown)', SE, 'No plan event is marked Yes in the SRRB column among what the filter bar shows.']);
   C.chk('… with Clear filters, its own button, named in the note', /Clear all or Clear filters takes it off\.$/.test((note() || [])[1] || ''), J(note()));
-  click(doc.querySelector('[data-act=srrbclear]')); await settle();
+  click(doc.querySelector('[data-act=srrbclear]'), 'SRRB’s Clear filters'); await settle();
   C.eq('… which takes it off', [tt.ev('ui.srrb.pmo'), !!doc.getElementById('uiSrrbEmpty')], [null, true]);
   await svcAll(true);
 
@@ -124,6 +127,30 @@ try {
   C.chk('… in one sentence', ((note() || [])[1] || '').startsWith(many(AV + ' and FY2028', 'requirement')), J(note()));
   await svc(svcI('USAF'), true);
   C.eq('USAF back: both picks hold, and the list is Finch Kit again', [picked('calf:pmo'), picked('calf:fy'), LIST.cal(), note()], [AV, 'FY2028', ['Finch Kit'], null]);
+
+  // ==================================================================== My PMO: its office and its FY
+  // An office this browser remembers that the data never had still falls back to the first office (a control). A switch that
+  // leaves the office nothing, with other offices still listed, set it to the first office and its FY to All; both are kept.
+  // (this jsdom page has no storage, so the office storage would hand My PMO is set as the page reads it: ui.pmo.key)
+  tt.ev("ui.pmo.key = 'no such office'");
+  await view('mypmo');
+  C.eq('My PMO, remembering an office this data has not got: the first office, and nothing kept', [picked('pmof:pmo'), note()], [AV, null]);
+  await pick('pmof:fy', 'FY2028');
+  C.eq('My PMO, Air Vehicle (AV) in FY2028: Finch Kit', [...main().querySelectorAll('table.findt tbody .tg')].map(b => b.textContent), ['Finch Kit']);
+  await svc(svcI('USAF'), false);
+  C.eq('USAF left out: the office and its FY are kept, each said to show nothing, and the heading is still the office',
+    [picked('pmof:pmo'), picked('pmof:fy'), (note() || [])[0], main().querySelector('h2.ovtitle').textContent, main().querySelectorAll('table.findt tbody tr').length],
+    [AV + ' (no items shown)', 'FY2028 (no items shown)', AV + '|FY2028', AV, 0]);
+  C.chk('… and the page says so: another pick, not Clear all, moves off the office', ((note() || [])[1] || '') === 'The PMO chosen, ' + AV + ', has no requirement that counts with these switches. It stays chosen, '
+    + 'and so does FY2028, so its requirements come back when the switches show them; pick another PMO to see that one.', J(note()));
+  C.chk('… and the other offices are still offered', [...box('pmof:pmo').options].map(o => o.textContent.trim()).join('|') === [PP, SE, AV + ' (no items shown)'].join('|'), J([...box('pmof:pmo').options].map(o => o.textContent)));
+  await svc(svcI('USAF'), true);
+  C.eq('USAF back: Air Vehicle (AV) in FY2028 again, Finch Kit', [picked('pmof:pmo'), picked('pmof:fy'), [...main().querySelectorAll('table.findt tbody .tg')].map(b => b.textContent), note()], [AV, 'FY2028', ['Finch Kit'], null]);
+  await pick('pmof:pmo', PP);
+  C.eq('another office with no FY2028 takes the FY off, as before', [picked('pmof:pmo'), picked('pmof:fy'), note()], [PP, 'All', null]);
+  await pick('pmof:fy', 'FY2027'); await pick('pmof:pmo', AV);
+  C.eq('… and one with that year keeps it, as before', [picked('pmof:pmo'), picked('pmof:fy')], [AV, 'FY2027']);
+  await pick('pmof:fy', 'All');
 
   // ==================================================================== a new pull without the PMO picked
   await view('charts');

@@ -1697,6 +1697,10 @@ on Find a requirement with nothing narrowing the list.
 
 - One office, never all. It opens on the office remembered in this browser (`localStorage` `sfcbsp.pmo`, never the file), else
   the first office that has a name; (no PMO) can be picked. An FY picker, All first.
+- An office shown on the page or picked (`ui.pmo.seen`), and its FY, stay chosen while a switch leaves them nothing (review
+  B6, §78): the box offers *Office (no items shown)*, the heading is still the office, and the page says so (`ui_myPmoLost`);
+  picking another office moves off it. An office remembered in this browser that the data has not shown still falls back to
+  the first office. Another office without the FY picked takes the FY off, as before.
 - **Tiles**: Planned, Awarded (and its share of Planned), Still to award (and how many are not fully awarded), and how many
   requirements are past their projected date with the money of the plan events that are.
 - **Projected to award in the next three months**: plan events not awarded whose month is one of the three after the Data
@@ -3142,7 +3146,8 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   chosen: its box offers it as *Name (no items shown)*, so its chip reads that too, and the view says so (`ui_lostNote`,
   `p.note.lost`, `data-lost` the names): *The filter chosen, Propulsion (PP), has no requirement that counts with these
   switches. It stays chosen, so the list comes back when the switches show it; its chip's ✕ or Clear all takes it off.* (SRRB
-  names its own Clear filters too.) The list comes back narrowed when the switch shows it again. A box was set back to *All*
+  names its own Clear filters too.) The list comes back narrowed when the switch shows it again. My PMO keeps its office and
+  FY the same way (§21.1); the office, having no *All* and no chip, is moved off by picking another. A box was set back to *All*
   without a word: Services *None*, then USAF ticked, showed every PMO where the person had been reading one. A PMO's name is
   noted while its list holds it, since once nothing of it is shown its name is in no list. On SRRB, with nothing marked Yes
   among what the bar shows, the boxes are drawn when one keeps a pick, so it can be seen and taken off. Charts' IPT is still

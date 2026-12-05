@@ -9860,7 +9860,7 @@ function ui_findShow(jump) {
 
 const UI_PMO_KEY = 'sfcbsp.pmo';
 function ui_pmoRemember(key, label) {
-  ui.pmo.key = key; ui.pmoKey = key;
+  ui.pmo.key = key; ui.pmoKey = key; ui.pmo.seen = key;
   if (label !== undefined) ui.pmoLabel = label;
   try { window.localStorage.setItem(UI_PMO_KEY, key); } catch (e) {   }
 }
@@ -9911,14 +9911,25 @@ function ui_reqBtn(r, all, key) {
 }
 function ui_myPmoSel(M) {
   const all = ui_reqs(M), P = ui_reqPicks(all), S = ui.pmo;
-  if (!all.length) return { all, P, S, mine: [], fys: [] };
+  if (!all.length) return { all, P, S, mine: [], fys: [], pmos: P.pmos, lostKey: false, lost: [] };
   if (S.key === undefined) { try { const k = window.localStorage.getItem(UI_PMO_KEY); if (k !== null) S.key = k; } catch (e) {   } }
-  if (S.key === undefined || !P.pmos.some(p => p[0] === S.key)) S.key = (P.pmos.find(p => p[0] !== '') || P.pmos[0])[0];
-  ui.pmoKey = S.key; ui.pmoLabel = P.pmos.find(p => p[0] === S.key)[1];
+  const has = k => P.pmos.some(p => p[0] === k);
+  if (S.key === undefined || (!has(S.key) && S.seen !== S.key)) S.key = (P.pmos.find(p => p[0] !== '') || P.pmos[0])[0];
+  const lostKey = !has(S.key);
+  if (!lostKey) { S.seen = S.key; ui.pmoLabel = P.pmos.find(p => p[0] === S.key)[1]; }
+  ui.pmoKey = S.key;
+  const label = ui.pmoLabel || '(the PMO chosen)', pmos = lostKey ? P.pmos.concat([[S.key, label + UI_LOST]]) : P.pmos;
   const mine0 = all.filter(r => r.pmoKey === S.key);
-  const fys = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
-  if (S.fy !== null && !fys.some(p => p[0] === S.fy)) S.fy = null;
-  return { all, P, S, fys, label: ui.pmoLabel, mine: mine0.filter(r => S.fy === null || String(r.fy) === S.fy) };
+  const fys0 = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
+  if (S.fy !== null && S.fyFor !== S.key && !fys0.some(p => p[0] === S.fy)) S.fy = null;
+  const K = ui_keepPicks(S, { fys: fys0 }, ['fy']);
+  if (S.fy !== null) S.fyFor = S.key;
+  return { all, P, S, fys: K.fys, pmos, label, lostKey, lost: K.lost, mine: mine0.filter(r => S.fy === null || String(r.fy) === S.fy) };
+}
+function ui_myPmoLost(X) {
+  if (X.lostKey) return '<p class="note lost" data-lost="' + ui_e([X.label].concat(X.lost).join('|')) + '">The PMO chosen, ' + ui_e(X.label) + ', has no requirement that counts with these switches. It stays chosen'
+    + (X.lost.length ? ', and so does ' + ui_e(X.lost.join(' and ')) : '') + ', so its requirements come back when the switches show them; pick another PMO to see that one.</p>';
+  return ui_lostNote(X.lost, 'requirement');
 }
 function ui_tile(id, label, big, sub, c) {
   return '<div class="tile" data-tile="' + id + '"><span class="tl">' + label + '</span><span class="tv"' + (c === undefined ? '' : ' data-c="' + c + '"') + '>' + big + '</span><span class="ts">' + sub + '</span></div>';
@@ -9930,7 +9941,7 @@ function ui_bars(id, head, items, fmt, none) {
     + '<span class="fa" data-c="' + x.sum + '">' + ui_e(fmt(x.sum)) + '</span></li>').join('') + '</ul>' : '<p class="cardnote">' + none + '</p>') + '</section>';
 }
 function ui_vMyPmo(M) {
-  const { all, P, S, fys, mine } = ui_myPmoSel(M);
+  const X = ui_myPmoSel(M), { all, S, fys, mine } = X;
   if (!all.length) return '<div class="ovhead"><h2 class="ovtitle">My PMO</h2></div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none">No requirement is counted.</p>';
   const sum = f => mine.reduce((s, r) => s + r[f], 0), planned = sum('planned'), awarded = sum('awarded');
   const evs = mine.flatMap(r => r.events.filter(e => !e.awarded).map(e => ({ r, e })));
@@ -9963,11 +9974,11 @@ function ui_vMyPmo(M) {
     + '<span class="fa" data-c="' + x.e.cents + '">' + ui_e(SP.fmtMText(x.e.cents)) + '</span></li>').join('') + '</ul>' : '<p class="cardnote">' + none + '</p>') + '</section>'; };
   const rows = mine.map(r => '<tr><th scope="row" class="lab">' + ui_reqBtn(r, all, 'pmoall') + '<span class="fsub">' + ui_e(r.ccar) + '</span></th><td>' + ui_e(r.apLabel) + ' FY' + r.fy + '</td>'
     + ui_m(r.planned) + ui_m(r.awarded) + ui_m(r.remaining) + '<td class="fw">' + ui_reqWhen(r) + '</td></tr>').join('');
-  return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', P.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
+  return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', X.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
     + ui_pickSel('pmof', String(win), 'win', 'Coming up', [['1', 'Next month'], ['2', 'Next 2 months'], ['3', 'Next 3 months'], ['6', 'Next 6 months']], true)
     + '<span class="grow"></span><button type="button" data-act="view" data-v="pmos" data-fkey="pmo:bypmo">See its PMO spend plan</button></div>'
-    + '<div class="ovhead"><h2 class="ovtitle">' + ui_e(P.pmos.find(p => p[0] === S.key)[1]) + '</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel) + '</span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
+    + '<div class="ovhead"><h2 class="ovtitle">' + ui_e(X.label) + '</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_myPmoLost(X)
     + '<div class="tiles">'
     + tile('planned', 'Planned ($M)', ui_e(SP.fmtMText(planned)), SP.fmtInt(mine.length) + (mine.length === 1 ? ' requirement' : ' requirements'), planned)
     + tile('awarded', 'Awarded ($M)', ui_e(SP.fmtMText(awarded)), planned !== 0 ? ui_e(SP.fmtPct(awarded / planned)) + ' of planned' : '', awarded)

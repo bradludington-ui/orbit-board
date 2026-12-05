@@ -780,7 +780,7 @@ const UI_PMO_KEY = 'sfcbsp.pmo';     // this browser's office on My PMO, beside 
 // a pick on either (or an office pressed on the Charts' scoreboard) is the other's too, and is remembered. The pickers that
 // start on All (Requirements, Calendar, Charts, Unfunded, SRRB) are not touched: a portfolio page is never quietly narrowed.
 function ui_pmoRemember(key, label) {
-  ui.pmo.key = key; ui.pmoKey = key;
+  ui.pmo.key = key; ui.pmoKey = key; ui.pmo.seen = key;   // picked from a list that held it: My PMO keeps it while a switch hides it (ui_myPmoSel)
   if (label !== undefined) ui.pmoLabel = label;
   try { window.localStorage.setItem(UI_PMO_KEY, key); } catch (e) { /* kept for this page only */ }
 }
@@ -843,15 +843,33 @@ function ui_reqBtn(r, all, key) {
 // the office and year My PMO shows, and its requirements: one reading for the page and for §50's download of its list
 function ui_myPmoSel(M) {
   const all = ui_reqs(M), P = ui_reqPicks(all), S = ui.pmo;
-  if (!all.length) return { all, P, S, mine: [], fys: [] };
+  if (!all.length) return { all, P, S, mine: [], fys: [], pmos: P.pmos, lostKey: false, lost: [] };
   if (S.key === undefined) { try { const k = window.localStorage.getItem(UI_PMO_KEY); if (k !== null) S.key = k; } catch (e) { /* no storage: the first office */ } }
-  // with nothing remembered, the first office that has a name: (no PMO), whose key is '', is nobody's own
-  if (S.key === undefined || !P.pmos.some(p => p[0] === S.key)) S.key = (P.pmos.find(p => p[0] !== '') || P.pmos[0])[0];
-  ui.pmoKey = S.key; ui.pmoLabel = P.pmos.find(p => p[0] === S.key)[1];     // By PMO opens on the same office
+  // THE OFFICE AND ITS FY ARE KEPT WHILE A SWITCH LEAVES THEM NOTHING (review B6, the rule of ui_keepPicks). With one switch
+  // off and other offices still listed, the office was set to the first one and the FY to All, so turning the switch back
+  // on showed another office. An office this page has shown or a person picked (S.seen) now stays chosen, offered as
+  // "(no items shown)", and the page says so; picking another shows that one. An office this browser remembered and this
+  // data has not shown falls back, as before, to the first office that has a name: (no PMO), whose key is '', is nobody's own.
+  const has = k => P.pmos.some(p => p[0] === k);
+  if (S.key === undefined || (!has(S.key) && S.seen !== S.key)) S.key = (P.pmos.find(p => p[0] !== '') || P.pmos[0])[0];
+  const lostKey = !has(S.key);
+  if (!lostKey) { S.seen = S.key; ui.pmoLabel = P.pmos.find(p => p[0] === S.key)[1]; }
+  ui.pmoKey = S.key;     // By PMO opens on the same office
+  const label = ui.pmoLabel || '(the PMO chosen)', pmos = lostKey ? P.pmos.concat([[S.key, label + UI_LOST]]) : P.pmos;
   const mine0 = all.filter(r => r.pmoKey === S.key);
-  const fys = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
-  if (S.fy !== null && !fys.some(p => p[0] === S.fy)) S.fy = null;
-  return { all, P, S, fys, label: ui.pmoLabel, mine: mine0.filter(r => S.fy === null || String(r.fy) === S.fy) };
+  const fys0 = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
+  // the FY is the office's: another office without that year takes it off, as before; a switch leaving the year nothing keeps it
+  if (S.fy !== null && S.fyFor !== S.key && !fys0.some(p => p[0] === S.fy)) S.fy = null;
+  const K = ui_keepPicks(S, { fys: fys0 }, ['fy']);
+  if (S.fy !== null) S.fyFor = S.key;
+  return { all, P, S, fys: K.fys, pmos, label, lostKey, lost: K.lost, mine: mine0.filter(r => S.fy === null || String(r.fy) === S.fy) };
+}
+// what My PMO says of an office or FY kept with nothing shown (ui_myPmoSel): the office has no All and no chip, so another
+// pick, not Clear all, is what moves off it
+function ui_myPmoLost(X) {
+  if (X.lostKey) return '<p class="note lost" data-lost="' + ui_e([X.label].concat(X.lost).join('|')) + '">The PMO chosen, ' + ui_e(X.label) + ', has no requirement that counts with these switches. It stays chosen'
+    + (X.lost.length ? ', and so does ' + ui_e(X.lost.join(' and ')) : '') + ', so its requirements come back when the switches show them; pick another PMO to see that one.</p>';
+  return ui_lostNote(X.lost, 'requirement');
 }
 // A TILE AND A LIST OF BARS, as My PMO, the Unfunded page and the SRRB draw them: one builder each, so the three views
 // cannot drift apart (they were three and two copies). A tile: its label, its big figure, the line under it and, for the
@@ -866,7 +884,7 @@ function ui_bars(id, head, items, fmt, none) {
     + '<span class="fa" data-c="' + x.sum + '">' + ui_e(fmt(x.sum)) + '</span></li>').join('') + '</ul>' : '<p class="cardnote">' + none + '</p>') + '</section>';
 }
 function ui_vMyPmo(M) {
-  const { all, P, S, fys, mine } = ui_myPmoSel(M);
+  const X = ui_myPmoSel(M), { all, S, fys, mine } = X;
   if (!all.length) return '<div class="ovhead"><h2 class="ovtitle">My PMO</h2></div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none">No requirement is counted.</p>';
   const sum = f => mine.reduce((s, r) => s + r[f], 0), planned = sum('planned'), awarded = sum('awarded');
   const evs = mine.flatMap(r => r.events.filter(e => !e.awarded).map(e => ({ r, e })));
@@ -907,11 +925,11 @@ function ui_vMyPmo(M) {
   const rows = mine.map(r => '<tr><th scope="row" class="lab">' + ui_reqBtn(r, all, 'pmoall') + '<span class="fsub">' + ui_e(r.ccar) + '</span></th><td>' + ui_e(r.apLabel) + ' FY' + r.fy + '</td>'
     + ui_m(r.planned) + ui_m(r.awarded) + ui_m(r.remaining) + '<td class="fw">' + ui_reqWhen(r) + '</td></tr>').join('');
   // the pickers come first, at the left, above the office's name (Brad, 16 Nov 2026)
-  return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', P.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
+  return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', X.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
     + ui_pickSel('pmof', String(win), 'win', 'Coming up', [['1', 'Next month'], ['2', 'Next 2 months'], ['3', 'Next 3 months'], ['6', 'Next 6 months']], true)
     + '<span class="grow"></span><button type="button" data-act="view" data-v="pmos" data-fkey="pmo:bypmo">See its PMO spend plan</button></div>'
-    + '<div class="ovhead"><h2 class="ovtitle">' + ui_e(P.pmos.find(p => p[0] === S.key)[1]) + '</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel) + '</span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
+    + '<div class="ovhead"><h2 class="ovtitle">' + ui_e(X.label) + '</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_myPmoLost(X)
     + '<div class="tiles">'
     + tile('planned', 'Planned ($M)', ui_e(SP.fmtMText(planned)), SP.fmtInt(mine.length) + (mine.length === 1 ? ' requirement' : ' requirements'), planned)
     + tile('awarded', 'Awarded ($M)', ui_e(SP.fmtMText(awarded)), planned !== 0 ? ui_e(SP.fmtPct(awarded / planned)) + ' of planned' : '', awarded)
