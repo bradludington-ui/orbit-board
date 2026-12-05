@@ -211,3 +211,17 @@
 {"id":"v213-136-lock-tags-copy","status":"caught","by":"board","ms":1109534,"tried":2}
 {"id":"v213-136-empty-other-mixed","status":"caught","by":"board","ms":1972902,"tried":10}
 {"id":"v213-136-own-refusal-unsaid","status":"caught","by":"board","ms":1172123,"tried":1}
+{"id":"v213-rv-record-names-old-file","status":"caught","by":"board","ms":1191365,"tried":3}
+{"id":"v213-rv-copy-box-live","status":"caught","by":"board","ms":543075,"tried":2}
+{"id":"v213-rv-unreadable-unsaid","status":"caught","by":"board","ms":1873522,"tried":17}
+{"id":"v213-rv-overview-empty-behind","status":"caught","by":"board","ms":919319,"tried":2}
+{"id":"v213-136-tab-ignored","status":"caught","by":"board","ms":3762246,"tried":48}
+{"id":"v213-rv-stale-write-taken","status":"caught","by":"board","ms":1266325,"tried":8}
+{"id":"v213-rv-not-a-cycle-read-as-one","status":"caught","by":"board","ms":3531352,"tried":31}
+{"id":"v214-w1-fname-put","status":"caught","by":"import[148,149,150,151,152,153]","ms":66052,"tried":3}
+{"id":"v213-rv-empty-position-counts","status":"caught","by":"board","ms":1192300,"tried":6}
+{"id":"v213-rv-lock-said-missing","status":"caught","by":"board","ms":2137553,"tried":15}
+{"id":"v214-w1-own-name-lost","status":"caught","by":"import[148,149,150,151,152,153]","ms":1683060,"tried":13}
+{"id":"v213-rv-storage-memo","status":"caught","by":"board","ms":3648701,"tried":20}
+{"id":"v214-w1-picked-remembered-early","status":"caught","by":"import[148,149,150,151,152,153]","ms":2368926,"tried":4}
+{"id":"v214-w1-drops-unasked","status":"caught","by":"board","ms":2420365,"tried":2}
