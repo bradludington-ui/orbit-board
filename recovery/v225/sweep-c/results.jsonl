@@ -250,3 +250,11 @@
 {"id":"v223-rvb-link-not-repointed","status":"caught","by":"board","ms":3141426,"tried":13}
 {"id":"v223-rvb-link-unsimulated","status":"caught","by":"board","ms":3091104,"tried":1}
 {"id":"v223-rvb-held-cur-only","status":"caught","by":"board","ms":3205217,"tried":1}
+{"id":"v223-rvb-open-no-link","status":"caught","by":"board","ms":3130903,"tried":2}
+{"id":"v223-rvb-total-no-directed","status":"caught","by":"board","ms":3176990,"tried":4}
+{"id":"v223-rvb-total-cap-zero","status":"caught","by":"board","ms":3137155,"tried":7}
+{"id":"v223-rvc-save-no-reread","status":"caught","by":"board","ms":2736228,"tried":1}
+{"id":"v223-rvb-total-mand-cap","status":"caught","by":"board","ms":4287980,"tried":15}
+{"id":"v223-rvc-drop-silent","status":"caught","by":"board","ms":2766718,"tried":21}
+{"id":"v223-rvc-pull-ignores-draft","status":"caught","by":"board","ms":2366088,"tried":1}
+{"id":"v223-rvc-moved-unnamed","status":"caught","by":"board","ms":5157475,"tried":34}
