@@ -3399,6 +3399,8 @@ rule for each is written in the section it belongs to; this section is the index
 - **One list, drawn once.** `ui_helpSections` cuts the guide at its headings and draws the list, for the keeper's Help and a
   copy's alike; in a copy, `ui_helpReader` picks the reader's sections and their order (review I08, unchanged). A section
   added to the guide is in the list the moment it is written.
+- **The name stays Help** (Brad, 5 Dec 2026: "Keep it as Help"), though the guide reads more as a user guide than as help:
+  of its 80 paragraphs, 8 say what to do and the rest state rules.
 - Version `2026-12-05.2`. `test/review-b.test.mjs` (I08): the list names every heading in order and each link reaches its
   heading; the last one pressed gives it the keyboard; and the keeper's Help still holds every section of the guide, in its
   order. The first two fail on e12c649; the last fails when the cut drops a section.
