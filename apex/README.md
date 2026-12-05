@@ -225,9 +225,12 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
 - The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
   on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
-- Anything that narrows the page is outlined and gets a **chip** under the bar (*USAF left out*, *Mandatory not counted*,
-  *FY: FY2027*); its **✕** puts that one back. **Clear all** counts every service and lane again and puts every box on that
-  screen back at *All*.
+- Anything that narrows the page gets a **chip** under the bar, whether it sits in the bar or on the page itself: *USAF left
+  out*, *Mandatory not counted*, *FY: FY2027*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
+  only*. A box that narrows is outlined. A chip's **✕** puts that one back, and the keyboard moves to the next chip (or
+  to Services ▾ once none is left). **Clear all** puts back everything on that screen at once: every service and lane
+  counted, every box and button back at *All*, every Find box emptied. The message line says exactly what it put back, and
+  the keyboard goes to Services ▾.
 - Esc, or a click anywhere else, closes an open list. On a phone the boxes sit two to a row and a list opens the screen's
   width.
 

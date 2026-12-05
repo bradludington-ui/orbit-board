@@ -3111,15 +3111,34 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   tabs' PMO) is moved, unchanged, into `#uiPicks`, so its handler, `data-fkey` and value are the view's as before. A box
   left empty by the move goes. Other controls (Find's search box, Projected award, Order; SRRB's Show; My PMO's window) stay
   in the view. Each screen keeps its own picks.
-- **Chips** (`ui_fchips`): *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box that
-  narrows (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never
-  narrows). A narrowing box's label is outlined. A chip's **✕** (`data-act=fchip`) puts that control back through its own
-  change handler (`ui_fUndo`); **Clear all** sets the default view (every service and lane) and puts every narrowing box on
-  this screen back at *All*, and says so.
+- **Chips** (`ui_narrowings`, drawn by `ui_fchips`): one list of everything that narrows the screen, in the order the page
+  shows it: *X left out* for a service off, *W not counted* for a lane off, *Label: value* for a box in the bar that narrows
+  (`ui_pickNarrows`: its first option starts *All* and another is chosen; My PMO's PMO box has no *All*, so it never narrows),
+  then each of the view's own controls marked `data-narrow` (review B3): a box with an *All* (Requirements' Projected award,
+  Unfunded's Funding status, SFWG mode's Show), a row of buttons whose first is *All* and is not the one pressed (Unfunded's
+  appropriation buttons and its Show, SRRB's Show), a Find box with words in it (*Find: “…”*, the first 40 characters, on
+  Requirements, Unfunded and SRRB; its chip follows the typing, and the box keeps the keyboard), and Publish's *Show only the
+  … with none typed* (*Descriptions: none typed only*). A narrowing box is outlined: in the bar its label, in the view the box
+  itself (`.fon`). Not narrowings, and given no chip: a choose-one control with no *All* (My PMO's PMO and *Coming up*, the
+  Overview's fiscal year, Rack & Stack's and SFWG mode's appropriation and year, the CR's tabs, SFWG's tabs), an order (Order,
+  Sort), *Expand to*, and Publish's fiscal-year ticks (what is published, not what is shown).
+- A chip's **✕** (`data-act=fchip`) puts that control back through its own handler (`ui_fUndo`: a box to its first choice,
+  *All*; a switch or lane on; a row of buttons to its first; a Find box emptied; a tick off). The page is drawn once, and the
+  keyboard goes to the chip that took its place, else to the one before it, else (no chip left) to Services ▾.
+- **Clear all** puts back everything on that list: the switches by the default view (every service and lane), every other
+  control through its own handler. The handlers' draws are held (`ui_held`) and the page is drawn once after the last (it was
+  drawn once per box, and the keyboard it had put on Services ▾ was lost to the second draw: reviews A5, B3). The message
+  says exactly what it put back (`ui_clearedWords`), e.g. *Clear all: Mandatory is counted again; PMO and Projected award are
+  back at All; the Find box is emptied.* The keyboard is left on Services ▾.
 - **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
 - **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
   the row; an open list is fixed to the screen's width with 40 px rows.
 - **Tests**: `test/find.test.mjs` (§78 block: which boxes move on each view, the bar first in the view, a chip and its ✕, each
-  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all), `test/phone.test.mjs` (the bar's boxes and the
-  Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾ before pressing a switch, and the comparisons with
-  earlier builds read the page with the bar set aside (`mainAsBefore`, `switchesOf` in `test/harness.mjs`).
+  screen's own picks, My PMO, All / None, Esc and a click outside, Clear all and its message), `test/clear-all.test.mjs`
+  (Chromium, the real keyboard: every view's own narrowing controls and their chips, Clear all on Requirements, Unfunded and
+  SFWG mode drawn once with its exact message and the keyboard on Services ▾, a chip's ✕ and where the keyboard goes, and a
+  sweep of every view that fails on any control that can narrow and is neither in the bar nor marked `data-narrow`),
+  `test/phone.test.mjs` (the bar's boxes and the Services list on a phone); the Chromium tests open Services ▾ or Lanes ▾
+  before pressing a switch, and the comparisons with earlier builds read the page with the bar set aside (`mainAsBefore`,
+  `switchesOf` in `test/harness.mjs`; the pickers it sets aside are the page's own `UI_PICK_SEL`, read out of
+  `src/90-ui.js`, never a copy).

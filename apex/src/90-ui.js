@@ -78,7 +78,8 @@ const ui = {
   localView: null,          // only when the store is missing: the switches still work for the session
   reg: null,                // this draw's registry: what each data-id / data-i / data-s points at
   els: null,
-  focusTo: null,            // the data-fkey the keyboard goes to when its own control is gone after the next draw
+  focusTo: null,            // the data-fkey the keyboard goes to when its own control is gone after the next draw (or a list: the first still there)
+  hold: false, held: false, // §78 controls put back together (ui_held): their draws wait, and the page is drawn once after the last
   dateHint: '',             // the date box ('asof', 'crd:start', 'crd:end') whose note about a date still being typed the message line holds
   topMore: false,           // §71 the phone's More, open or folded; never saved
   navOpen: false,           // the phone's menu, open or folded (§38); never saved
@@ -718,8 +719,9 @@ function ui_findRes(M) {
     + rows + '</tbody></table></div>' + ui_findDetail(sel) + '</div>';
 }
 function ui_findRedraw() {
+  if (ui.hold) { ui.held = true; return; }
   const el = document.getElementById('uiFindRes'), M = ui_hasData() ? ui_model() : null;
-  if (el && M) { el.innerHTML = ui_findRes(M); ui_layout(); ui_printPicks(); }
+  if (el && M) { el.innerHTML = ui_findRes(M); ui_fchips(); ui_layout(); ui_printPicks(); }
 }
 function ui_vFind(M) {
   const all = ui_reqs(M), F = ui.find;
@@ -732,12 +734,12 @@ function ui_vFind(M) {
   if (F.pmo !== null && !pmos.some(p => p[0] === F.pmo)) F.pmo = null;
   if (F.ap !== null && !aps.some(p => p[0] === F.ap)) F.ap = null;
   if (F.fy !== null && !fys.some(p => p[0] === F.fy)) F.fy = null;
-  const pick = (f, label, opts) => '<label>' + label + ' <select data-act="findf" data-f="' + f + '" data-fkey="findf:' + f + '"><option value="' + UI_FIND_ALL + '">All</option>'
+  const pick = (f, label, opts, narrow) => '<label>' + label + ' <select data-act="findf" data-f="' + f + '" data-fkey="findf:' + f + '"' + (narrow ? ' data-narrow' : '') + '><option value="' + UI_FIND_ALL + '">All</option>'
     + opts.map(([v, w]) => '<option value="=' + ui_e(v) + '"' + (F[f] === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
   return '<div class="ovhead"><h2 class="ovtitle">Find a requirement</h2><span class="ovsub">How much money it has, and when it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
-    + '<div class="findbar"><input type="search" id="uiFindQ" data-fkey="findq" value="' + ui_e(F.q) + '" placeholder="Title, CCaR number, plan event, description or PID" aria-label="Find a requirement by title, CCaR number, plan event, description or PID" autocomplete="off">'
-    + pick('pmo', 'PMO', pmos) + pick('ap', 'Appropriation', aps) + pick('fy', 'FY', fys) + pick('st', 'Projected award', UI_FIND_ST)
+    + '<div class="findbar"><input type="search" id="uiFindQ" data-fkey="findq" data-narrow="Find" value="' + ui_e(F.q) + '" placeholder="Title, CCaR number, plan event, description or PID" aria-label="Find a requirement by title, CCaR number, plan event, description or PID" autocomplete="off">'
+    + pick('pmo', 'PMO', pmos) + pick('ap', 'Appropriation', aps) + pick('fy', 'FY', fys) + pick('st', 'Projected award', UI_FIND_ST, true)
     + '<label>Order <select data-act="findf" data-f="ord" data-fkey="findf:ord">' + UI_FIND_ORD.map(([v, w]) => '<option value="=' + v + '"' + ((F.ord || '') === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>'
     + '</div>'
     + '<div id="uiFindRes">' + ui_findRes(M) + '</div>'
@@ -796,8 +798,9 @@ function ui_reqPicks(all) {
   return { pmos, aps: SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]),
     fys: [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]) };
 }
-function ui_pickSel(act, cur, f, label, opts, noAll) {
-  return '<label>' + label + ' <select data-act="' + act + '" data-f="' + f + '" data-fkey="' + act + ':' + f + '">' + (noAll ? '' : '<option value="' + UI_FIND_ALL + '">All</option>')
+// narrow: a box the view keeps (it is not moved into the filter bar) that narrows what the view shows (§78 ui_narrowings)
+function ui_pickSel(act, cur, f, label, opts, noAll, narrow) {
+  return '<label>' + label + ' <select data-act="' + act + '" data-f="' + f + '" data-fkey="' + act + ':' + f + '"' + (narrow ? ' data-narrow' : '') + '>' + (noAll ? '' : '<option value="' + UI_FIND_ALL + '">All</option>')
     + opts.map(([v, w]) => '<option value="=' + ui_e(v) + '"' + (cur === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
 }
 function ui_ymAdd(ym, n) {
@@ -1709,7 +1712,7 @@ function ui_vSfwg(M) {
     + tile('sfr', 'Still to award', ui_e(K(F.tot.planned - F.tot.awarded)), 'in the spend plan, not yet awarded')
     + tile('sfl', 'Late', SP.fmtInt(F.tot.late) + (F.tot.late === 1 ? ' requirement' : ' requirements'), asOf ? 'a month to award at ' + ui_e(asOf) + ' or earlier' : 'a month to award already closed')
     + tile('rsu', 'Unfunded · Rack &amp; Stack', ufr === null ? '—' : ui_e(K(ufr)), 'the other tab') + '</div>';
-  const sel = (lab, list, act, cur) => '<label>' + lab + ' <select data-act="' + act + '" data-fkey="' + act + '">' + list.map(([v, w]) => '<option value="' + ui_e(v) + '"' + (v === cur ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
+  const sel = (lab, list, act, cur) => '<label>' + lab + ' <select data-act="' + act + '" data-fkey="' + act + '"' + (act === 'sfshow' ? ' data-narrow' : '') + '>' + list.map(([v, w]) => '<option value="' + ui_e(v) + '"' + (v === cur ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
   const ctl = '<div class="sfctl" id="uiSfCtl">' + sel('Sort', UI_SF_SORT, 'sfsort', U.sort) + sel('Show', UI_SF_SHOW, 'sfshow', U.show) + '<span class="grow"></span>'
     + '<span class="sfcount" id="uiSfCount">' + SP.fmtInt(nDone) + ' of ' + SP.fmtInt(all.length) + ' discussed</span>'
     + (nDone ? '<button type="button" data-act="sfclear" data-fkey="sfclear">Clear the ticks</button>' : '') + '</div>';
@@ -1870,14 +1873,14 @@ function ui_vUfr(M) {
   const sel = (f, label, opts, cur) => ui_pickSel('ufrf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.status !== null || !!U.kind || U.q !== '';
   // §49 the appropriation as one button each (Brad: "a filter for unfundeds to select each Appropriation")
-  const apBtns = '<span class="seg" role="group" aria-label="Appropriation">' + [[null, 'All appropriations']].concat(V.picks.aps).map(([v, w]) => '<button type="button" data-act="ufrap" data-v="' + ui_e(v === null ? '' : v)
+  const apBtns = '<span class="seg" role="group" aria-label="Appropriation" data-narrow>' + [[null, 'All appropriations']].concat(V.picks.aps).map(([v, w]) => '<button type="button" data-act="ufrap" data-v="' + ui_e(v === null ? '' : v)
     + '" data-fkey="ufrap:' + ui_e(v === null ? '*' : v) + '" aria-pressed="' + (U.ap === v ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>';
   // §57 Show: every line, the tracker's alone, or the Mandatory plan events alone (only while §45's switch lists them)
-  const kinds = V.mand && V.mand.on ? '<span class="seg ukind" role="group" aria-label="Show">' + [['', 'All lines'], ['trk', 'UFR tracker'], ['mand', 'Mandatory']].map(([v, w]) => '<button type="button" data-act="ufrkind" data-v="' + v
+  const kinds = V.mand && V.mand.on ? '<span class="seg ukind" role="group" aria-label="Show" data-narrow>' + [['', 'All lines'], ['trk', 'UFR tracker'], ['mand', 'Mandatory']].map(([v, w]) => '<button type="button" data-act="ufrkind" data-v="' + v
     + '" data-fkey="ufrkind:' + (v || '*') + '" aria-pressed="' + ((U.kind || '') === v ? 'true' : 'false') + '">' + w + '</button>').join('') + '</span>' : '';
   return '<div class="findbar pmobar ufrbar ufrapbar">' + apBtns + (kinds ? '<span class="grow"></span><span class="fl">Show</span>' + kinds : '') + '</div><div class="findbar pmobar ufrbar">' + sel('pmo', 'PMO', V.picks.pmos, U.pmo) + sel('fy', 'FY', V.picks.fys, U.fy)
-    + sel('status', 'Funding status', V.picks.statuses, U.status)
-    + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
+    + ui_pickSel('ufrf', U.status, 'status', 'Funding status', V.picks.statuses, false, true)
+    + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" data-narrow="Find" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
@@ -1896,6 +1899,7 @@ function ui_ufrRank(e, to) {
   ui_render();
 }
 function ui_ufrRedraw() {
+  if (ui.hold) { ui.held = true; return; }
   const box = document.getElementById('uiUfrRes'), M = ui_model();
   if (!box || !M) return;
   const V = ui_ufrData(M);
@@ -1904,7 +1908,7 @@ function ui_ufrRedraw() {
   if (n) n.textContent = V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines';
   const c = document.querySelector('[data-act=ufrclear]');
   if (c) c.disabled = !(ui.ufr.pmo !== null || ui.ufr.ap !== null || ui.ufr.fy !== null || ui.ufr.status !== null || !!ui.ufr.kind || ui.ufr.q !== '');
-  ui_layout(); ui_printPicks();
+  ui_fchips(); ui_layout(); ui_printPicks();
 }
 
 // SRRB (CONTRACT §44): every plan event marked Yes in the CCaR pull's SRRB column, one line a plan event title, with its PMO
@@ -1961,10 +1965,10 @@ function ui_vSrrb(M) {
   const sel = (f, label, opts, cur) => ui_pickSel('srrbf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '' || !!U.ob;
   // §76 Show: every line, or only what is still to obligate (Brad, 4 Dec 2026). The view-only copy has it too.
-  const show = '<span class="seg ukind" role="group" aria-label="Show">' + [['', 'All lines'], ['unob', SP.UNOB_WORD + ' only']].map(([v, w]) => '<button type="button" data-act="srrbob" data-v="' + v
+  const show = '<span class="seg ukind" role="group" aria-label="Show" data-narrow>' + [['', 'All lines'], ['unob', SP.UNOB_WORD + ' only']].map(([v, w]) => '<button type="button" data-act="srrbob" data-v="' + v
     + '" data-fkey="srrbob:' + (v || '*') + '" aria-pressed="' + ((U.ob || '') === v ? 'true' : 'false') + '">' + w + '</button>').join('') + '</span>';
   return '<div class="findbar pmobar ufrbar">' + show + sel('pmo', 'Choose your PMO', V.picks.pmos, U.pmo) + sel('ap', 'Appropriation', V.picks.aps, U.ap) + sel('fy', 'FY', V.picks.fys, U.fy)
-    + '<label>Find <input type="search" id="uiSrrbQ" data-fkey="srrbq" value="' + ui_e(U.q) + '" placeholder="plan event or CCaR number" size="24"></label>'
+    + '<label>Find <input type="search" id="uiSrrbQ" data-fkey="srrbq" data-narrow="Find" value="' + ui_e(U.q) + '" placeholder="plan event or CCaR number" size="24"></label>'
     + '<span class="grow"></span><button type="button" data-act="srrbclear" data-fkey="srrbclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + head + '<span class="ovsub">Plan events marked Yes in the CCaR pull’s SRRB column' + (U.ob ? ', ' + SP.UNOB_WORD.toLowerCase() + ' only' : '') + ' · Data through ' + ui_e(M.asOfLabel) + ' · '
     + '<span id="uiSrrbN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements') + '</span></span></div>'
@@ -1972,6 +1976,7 @@ function ui_vSrrb(M) {
 }
 // the Find box narrows as it is typed in: only what is below the bar is drawn again, so the box keeps the keyboard
 function ui_srrbRedraw() {
+  if (ui.hold) { ui.held = true; return; }
   const box = document.getElementById('uiSrrbRes'), M = ui_model();
   if (!box || !M) return;
   const V = ui_srrbData(M);
@@ -1980,7 +1985,7 @@ function ui_srrbRedraw() {
   if (n) n.textContent = V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements';
   const c = document.querySelector('[data-act=srrbclear]');
   if (c) c.disabled = !(ui.srrb.pmo !== null || ui.srrb.ap !== null || ui.srrb.fy !== null || ui.srrb.q !== '' || !!ui.srrb.ob);
-  ui_layout(); ui_printPicks();
+  ui_fchips(); ui_layout(); ui_printPicks();
 }
 
 // §75 CONTINUING RESOLUTION (CR) CASH NEEDS: the CR's dates, a Summary tab and a tab per appropriation, each service's
@@ -2338,7 +2343,7 @@ function ui_vPublish(M) {
   out.push('<h3 class="sub" id="ui-pubdesc">Descriptions (saved in this file)</h3><p class="note">A record’s description is its plan event titles, listed (a prime contract’s is its Requirement Title), unless you type one here: a typed description replaces the list on every spend plan. You can also import a list '
     + '(a sheet with a CCaR Record or CCaR No column and a Description column); an import fills only the records with none typed.</p>'
     + '<p class="acts"><span id="uiPubDescN">' + SP.fmtInt(D.records.length - miss) + ' of ' + SP.fmtInt(D.records.length) + ' typed; the rest list their plan events</span>'
-    + '<label class="chk"><input type="checkbox" data-act="pubmiss" data-fkey="pubmiss"' + (ui.pub.miss ? ' checked' : '') + '> Show only the ' + SP.fmtInt(miss) + ' with none typed</label>'
+    + '<label class="chk"><input type="checkbox" data-act="pubmiss" data-fkey="pubmiss" data-narrow="Descriptions: none typed only"' + (ui.pub.miss ? ' checked' : '') + '> Show only the ' + SP.fmtInt(miss) + ' with none typed</label>'
     + '<button type="button" data-act="descpick" data-fkey="descpick">Import descriptions…</button><input type="file" id="uiDescFile" data-act="descfile" accept=".xlsx,.csv" hidden></p>');
   out.push(list.length ? '<div class="tw"><table class="grid pubdesc" id="uiPubDesc" aria-describedby="ui-pubdesc"><thead><tr class="hd"><th scope="col">CCaR record</th><th scope="col">Requirement title</th>'
     + '<th scope="col">Description</th></tr></thead><tbody>' + list.map(r => '<tr><th scope="row">' + ui_e(r.ccar) + '</th><td>' + ui_e(r.title) + '</td><td><input type="text" class="pubd" data-act="pubdesc" data-k="'
@@ -3808,8 +3813,9 @@ function ui_drawNav(has) {
 // My PMO keeps choosing one PMO). The bar sits at the top of every view: Services ▾ and Lanes ▾ (the switches, a
 // drop-down of checkboxes each, this browser's as before, §11), then the screen's own PMO / Appropriation / FY / IPT boxes
 // (moved in from the screen by ui_placePicks after it is drawn, so each screen keeps its own picks and its own handlers),
-// then a chip for every narrowing, each with ✕, and Clear all. A box that narrows is outlined. The checkboxes keep their
-// data-act and data-fkey, so the keyboard and every handler find them as before.
+// then a chip for everything that narrows the screen (ui_narrowings: the switches, these boxes, and the view's own controls
+// marked data-narrow), each with ✕, and Clear all. A box that narrows is outlined. The checkboxes keep their data-act and
+// data-fkey, so the keyboard and every handler find them as before.
 const UI_PICK_SEL = ['findf:pmo', 'findf:ap', 'findf:fy', 'pmof:pmo', 'pmof:fy', 'calf:pmo', 'calf:ap', 'calf:fy', 'chf:pmo', 'chf:ipt', 'chf:ap', 'chf:fy',
   'ufrf:pmo', 'ufrf:fy', 'srrbf:pmo', 'srrbf:ap', 'srrbf:fy', 'naf:ap', 'naf:fy', 'naf:pmo', 'pmo:', 'ipt:'].map(k => { const [a, f] = k.split(':');
   return 'select[data-act="' + a + '"]' + (f ? '[data-f="' + f + '"]' : ''); }).join(',');
@@ -3863,34 +3869,90 @@ function ui_pickNarrows(sel) {
   const first = sel.options[0];
   return !!first && /^All\b/.test(first.textContent.trim()) && sel.selectedIndex > 0;
 }
-function ui_fchips() {
-  const E = ui.els, M = ui_hasData() ? ui_model() : null, box = E.filters && E.filters.querySelector('#uiChips');
-  if (!box || !M) return;
+// WHAT NARROWS THIS SCREEN, as one list in the order its chips show it: each service left out and each lane not counted (the
+// switches), each box in the bar that narrows (ui_pickNarrows), then each of the view's own controls marked data-narrow: a
+// box whose first choice is All with another chosen, a row of buttons whose first (All) is not the one pressed, a Find box
+// with words in it, a "show only" tick that is ticked. The chips, Clear all and its message all read this one list, so none
+// of them can leave out what another names (review B3: Projected award, Unfunded's status, appropriation and Show, SRRB's
+// Show and every Find box narrowed the screen with no chip, and Clear all left them as they were while saying every box was
+// back at All). Each entry: k, the data-fkey of the control that puts it back (a row of buttons: its first, All); text, the
+// chip; name and to, the message's words ("PMO" back at "All"); sw, 'svc' or 'lane' for a switch; find, a Find box; tick,
+// a tick box's own words; el, the control to outline.
+function ui_narrowings() {
+  const E = ui.els, M = E && E.filters && ui_hasData() ? ui_model() : null, out = [];
+  if (!M) return out;
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
-  const chip = (text, k) => '<span class="fchip">' + ui_e(text) + '<button type="button" data-act="fchip" data-k="' + ui_e(k) + '" data-fkey="fchip:' + ui_e(k) + '" aria-label="' + ui_e('Take off: ' + text) + '">✕</button></span>';
-  const parts = [];
-  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) parts.push(chip(s + ' left out', 'svc:' + i)); });
-  UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) parts.push(chip(w + ' not counted', 'lane:' + l)); });
-  for (const sel of E.filters.querySelectorAll('#uiPicks select')) {
-    const lab = sel.closest('label'), narrow = ui_pickNarrows(sel);
-    if (lab) lab.classList.toggle('on', narrow);
-    if (!narrow) continue;
-    const name = lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
-    parts.push(chip((name ? name + ': ' : '') + sel.options[sel.selectedIndex].textContent.trim(), sel.getAttribute('data-fkey')));
+  const words = lab => (lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '');
+  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) out.push({ k: 'svc:' + i, sw: 'svc', name: s, text: s + ' left out' }); });
+  UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) out.push({ k: 'lane:' + l, sw: 'lane', name: w, text: w + ' not counted' }); });
+  for (const el of E.main.querySelectorAll('#uiPicks select, select[data-narrow], input[data-narrow], [data-narrow][role=group]')) {
+    if (el.tagName === 'SELECT') {
+      if (!ui_pickNarrows(el)) continue;
+      const lab = el.closest('label'), name = words(lab);
+      out.push({ k: el.getAttribute('data-fkey'), el: lab && !el.hasAttribute('data-narrow') ? lab : el, name, to: el.options[0].textContent.trim(),
+        text: (name ? name + ': ' : '') + el.options[el.selectedIndex].textContent.trim() });
+    } else if (el.type === 'checkbox') {
+      if (el.checked) out.push({ k: el.getAttribute('data-fkey'), el, tick: words(el.closest('label')), text: el.getAttribute('data-narrow') });
+    } else if (el.tagName === 'INPUT') {
+      const q = el.value.trim(), name = el.getAttribute('data-narrow');
+      if (q) out.push({ k: el.getAttribute('data-fkey'), el, find: true, name, text: name + ': “' + (q.length > 40 ? q.slice(0, 39) + '…' : q) + '”' });
+    } else {
+      const bs = [...el.querySelectorAll('button[data-fkey]')], on = bs.find(b => b.getAttribute('aria-pressed') === 'true'), name = el.getAttribute('aria-label') || '';
+      if (bs.length && on && on !== bs[0]) out.push({ k: bs[0].getAttribute('data-fkey'), name, to: bs[0].textContent.trim(), text: (name ? name + ': ' : '') + on.textContent.trim() });
+    }
   }
-  box.innerHTML = parts.length ? '<span class="fct">Showing:</span>' + parts.join('') : '';
-  box.hidden = !parts.length;
-  const clr = E.filters.querySelector('.fclear');
-  if (clr) clr.hidden = !parts.length;
+  return out;
 }
-// a chip's ✕, or Clear all: the box goes back to All (or the switch on) through its own handler, as if it were changed by hand
+function ui_fchips() {
+  const E = ui.els, box = E.filters && E.filters.querySelector('#uiChips');
+  if (!box || !(ui_hasData() && ui_model())) return;
+  const N = ui_narrowings();
+  const chip = n => '<span class="fchip">' + ui_e(n.text) + '<button type="button" data-act="fchip" data-k="' + ui_e(n.k) + '" data-fkey="fchip:' + ui_e(n.k) + '" aria-label="' + ui_e('Take off: ' + n.text) + '">✕</button></span>';
+  // a box that narrows is outlined: in the bar its label (as before), in the view the box itself (.fon)
+  for (const lab of E.filters.querySelectorAll('#uiPicks label')) lab.classList.remove('on');
+  for (const x of E.main.querySelectorAll('.fon')) x.classList.remove('fon');
+  for (const n of N) if (n.el) n.el.classList.add(n.el.tagName === 'LABEL' ? 'on' : 'fon');
+  box.innerHTML = N.length ? '<span class="fct">Showing:</span>' + N.map(chip).join('') : '';
+  box.hidden = !N.length;
+  const clr = E.filters.querySelector('.fclear');
+  if (clr) clr.hidden = !N.length;
+}
+// A CHIP'S ✕, OR CLEAR ALL: each control goes back through its own handler, as if it were changed by hand: a box to its first
+// choice (All), a switch or a lane on, a row of buttons to its first (All), a Find box emptied, a "show only" tick off. Each is
+// found at its turn by its data-fkey, so a handler that draws the page (one not held, ui_held) cannot leave the next one
+// behind in a page no longer on screen.
 function ui_fUndo(keys) {
   for (const k of keys) {
-    const el = [...ui.els.filters.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k);
+    const el = [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k);
     if (!el) continue;
-    if (el.type === 'checkbox') el.checked = true; else el.selectedIndex = 0;
+    if (el.tagName === 'BUTTON') { el.click(); continue; }
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else if (el.type === 'checkbox') el.checked = !el.hasAttribute('data-narrow');   // a switch is put back on; a "show only" tick, off
+    else { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); continue; }
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
+}
+// SEVERAL CONTROLS PUT BACK AT ONCE (Clear all, a chip's ✕). Each handler draws the page as it would for a change by hand;
+// held, a draw only notes that one is owed (ui.held), and the caller draws the page once when the last handler has run.
+// Clear all used to draw it once for the switches and again for every box (k+1 times), and the keyboard it had put on
+// Services ▾ was taken away by the second draw (reviews A5, B3).
+function ui_held(fn) {
+  ui.hold = true; ui.held = false;
+  try { fn(); } finally { ui.hold = false; }
+  return ui.held;
+}
+// what Clear all put back, said exactly, from the list taken before anything went back (ui_narrowings): the services and
+// lanes counted again, each box or row of buttons back at its first choice, each Find box emptied, each tick taken off
+function ui_clearedWords(N) {
+  const and = a => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]), is = a => (a.length === 1 ? ' is' : ' are');
+  const sw = N.filter(n => n.sw).map(n => n.name), at = new Map(), parts = [];
+  if (sw.length) parts.push(and(sw) + is(sw) + ' counted again');
+  for (const n of N) if (n.to !== undefined) { if (!at.has(n.to)) at.set(n.to, []); at.get(n.to).push(n.name || 'a box'); }
+  for (const [to, names] of at) parts.push(and(names) + is(names) + ' back at ' + to);
+  const finds = N.filter(n => n.find);
+  if (finds.length) parts.push(finds.length === 1 ? 'the ' + finds[0].name + ' box is emptied' : 'the ' + finds.length + ' Find boxes are emptied');
+  for (const n of N) if (n.tick) parts.push('“' + n.tick + '” is unticked');
+  return parts.length ? 'Clear all: ' + parts.join('; ') + '.' : 'Nothing on this screen was narrowed.';
 }
 // WHAT A SWITCH LEFT OFF HIDES, in words (review I36). The switches are this browser's (§11), and every APEX file opened in
 // it shares them, so next week's copy opens with last week's switch still off: said once as the page opens, by what is
@@ -3941,6 +4003,7 @@ function ui_refocus(el) {
   el.focus({ preventScroll: true });
 }
 function ui_render() {
+  if (ui.hold) { ui.held = true; return; }   // §78 controls put back together are drawn once, after the last (ui_held)
   ui.pending = false;
   if (!ui.els) return;
   // asked before the view is redrawn: while it is redrawn the page is short and the browser scrolls it back to its top,
@@ -3987,7 +4050,7 @@ function ui_render() {
   ui.focusTo = null;
   const byKey = k => [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === k && !x.disabled && !x.hidden);
   if (fk) {
-    const el = byKey(fk) || (to ? byKey(to) : null);
+    const el = byKey(fk) || (Array.isArray(to) ? to.map(byKey).find(Boolean) : to ? byKey(to) : null);
     if (el) ui_refocus(el);
     else if (inMain) ui.els.main.focus({ preventScroll: true });
   }
@@ -3997,6 +4060,7 @@ function ui_render() {
 // phone's Menu open over half a second late. Anything that changes a figure (a switch, a setting, an import) still draws
 // everything with ui_render; so does this, when a full redraw is already waiting.
 function ui_renderBars() {
+  if (ui.hold) { ui.held = true; return; }
   if (!ui.els) return;
   if (ui.pending) { ui_render(); return; }
   const ae = document.activeElement, fk = ae && ae.getAttribute ? ae.getAttribute('data-fkey') : null;
@@ -4360,20 +4424,24 @@ function ui_onClick(ev) {
       ui_render();
       break;
     }
-    case 'fchip': {   // §78 a narrowing taken off; the keyboard goes to the next chip, else to Clear all's place
-      const k = t.getAttribute('data-k');
-      ui.focusTo = 'fdd:svc';
-      ui_fUndo([k]);
+    case 'fchip': {   // §78 one narrowing taken off, the page drawn once; the keyboard goes to the chip that took its place, else to the one before it, else to Services ▾
+      const N = ui_narrowings(), k = t.getAttribute('data-k'), j = N.findIndex(n => n.k === k);
+      ui.focusTo = (j < 0 ? [] : [N[j + 1], N[j - 1]]).filter(Boolean).map(n => 'fchip:' + n.k).concat('fdd:svc');
+      ui_held(() => ui_fUndo([k]));
+      ui_render();
       break;
     }
-    case 'fclear': {  // §78 every switch on and every box of this screen back to All; this browser's view, never the file's (§11)
-      const keys = [...ui.els.filters.querySelectorAll('#uiPicks select')].filter(ui_pickNarrows).map(x => x.getAttribute('data-fkey'));
-      ui_setView(SP.defaultView());
-      ui_invalidate();
+    case 'fclear': {  // §78 everything that narrows this screen put back (ui_narrowings), the page drawn once, the message naming each, the keyboard on Services ▾; this browser's view, never the file's (§11)
+      const N = ui_narrowings();
+      ui_held(() => {
+        ui_setView(SP.defaultView());
+        ui_invalidate();
+        ui_fUndo(N.filter(n => !n.sw).map(n => n.k));
+      });
       ui.focusTo = 'fdd:svc';
       ui_render();
-      ui_fUndo(keys);
-      ui_say('Every service and both lanes are counted again' + (keys.length ? ', and every box on this screen is back at All' : '') + '.', 'ok');
+      ui_refocus(ui.els.filters.querySelector('[data-fkey="fdd:svc"]'));   // pressed by a pointer that gave it no focus, too
+      ui_say(ui_clearedWords(N), 'ok');
       break;
     }
     case 'findsel':

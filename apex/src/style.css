@@ -102,6 +102,8 @@ nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--o
 .fddb:after{content:'\25BE';color:var(--smut)}
 .fddb .fk{color:var(--smut)}
 .fddb.on,.fpicks label.on select{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}
+/* the view's own box that narrows (data-narrow: Projected award, Funding status, a Find box with words in it) is outlined as the bar's are */
+#uiMain select.fon,#uiMain input.fon{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}
 .fddb.on b{color:var(--ochre)}
 .fmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:250px;display:flex;flex-direction:column;padding:6px 0;background:#fff;border:1px solid var(--sedge);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .fmenu[hidden]{display:none}
