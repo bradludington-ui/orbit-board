@@ -105,3 +105,16 @@
 {"id":"v220-151-no-button","status":"caught","by":"board","ms":1864488,"tried":2}
 {"id":"v221-152-cui-bottom-gone","status":"caught","by":"board","ms":1598683,"tried":2}
 {"id":"v220-151-src-lists-self","status":"caught","by":"board","ms":3502454,"tried":18}
+{"id":"v221-152-band-no-appn","status":"caught","by":"board","ms":2123517,"tried":13}
+{"id":"v221-152-ok-mid-swapped","status":"caught","by":"board","ms":1953871,"tried":1}
+{"id":"v221-152-badge-never-dirty","status":"caught","by":"board","ms":2252607,"tried":2}
+{"id":"v222-w1-bar-sized-by-funded","status":"caught","by":"board","ms":1915368,"tried":2}
+{"id":"v222-w1-rows-own-cutline","status":"caught","by":"board","ms":744974,"tried":1}
+{"id":"v222-w1-bar-follows-filter","status":"caught","by":"board","ms":3107700,"tried":12}
+{"id":"v222-w1-bar-say-off-by-one","status":"caught","by":"board","ms":2502888,"tried":18}
+{"id":"v222-w1-unfx-lane-reading","status":"caught","by":"board","ms":1747729,"tried":2}
+{"id":"v222-w1-todo-miscounts","status":"caught","by":"board","ms":1698123,"tried":1}
+{"id":"v222-w1-whole-board-never","status":"caught","by":"board","ms":2909595,"tried":14}
+{"id":"v222-w1-chip-not-pressed","status":"caught","by":"board","ms":2309112,"tried":2}
+{"id":"v222-w1-svc-bars-netted","status":"caught","by":"board","ms":2343342,"tried":2}
+{"id":"v222-w1-editable-always","status":"caught","by":"board","ms":1904133,"tried":2}
