@@ -421,12 +421,6 @@ v215-w1-in-takes-package-ref
 v215-w1-in-takes-no-position
 v215-w1-in-bar-mixed
 v215-w1-in-never-whole
-v223-rvc-journal-offers-switch
-v223-rvc-journal-unnamed
-v223-rvc-putback-mand-off
-v223-rvc-copy-carries-mand
-v223-rvc-nd-blames-lane
-v223-rvc-leave-discards-early
 v223-rvc-paste-rounding-silent
 v223-rvd-cutline-no-why
 v223-rvd-mandlive-ignores-view

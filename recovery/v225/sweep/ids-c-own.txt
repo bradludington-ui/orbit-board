@@ -258,3 +258,9 @@ v223-rvc-save-no-reread
 v223-rvc-moved-unnamed
 v223-rvc-drop-silent
 v223-rvc-pull-ignores-draft
+v223-rvc-journal-offers-switch
+v223-rvc-journal-unnamed
+v223-rvc-putback-mand-off
+v223-rvc-copy-carries-mand
+v223-rvc-nd-blames-lane
+v223-rvc-leave-discards-early
