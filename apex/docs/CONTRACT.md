@@ -686,7 +686,9 @@ One page, keyboard-usable, with the CUI banner top and bottom (already in `shell
   the second if need be, so the older can be told from the newer (review SCR2-11);
 - buttons **Import CCaR pull…** (a file input, multiple, `.xlsx,.csv`), **Save**, **Save a copy…**, **Export Excel**,
   **Help**;
-- the save state (*Saved* / *Unsaved changes*).
+- the save state (*Saved* / *Unsaved changes* / *Downloaded, not in the file yet*). When the store cannot say (`saveStatus`
+  and `isDirty` both throw or are missing, `ui_saveText`), it reads *Cannot tell if saved*, shown and not marked clean: it is
+  never read as *Saved* (review B, code quality).
 
 **Filter bar:**
 

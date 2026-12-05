@@ -3764,12 +3764,13 @@ function ui_toTop() {
   } catch (e) { /* nothing to scroll */ }
 }
 
-// 'saved' | 'unsaved' | 'downloaded': a Save that could only download leaves this page's own file without the work (S8)
+// 'saved' | 'unsaved' | 'downloaded' | 'unknown': a Save that could only download leaves this page's own file without the
+// work (S8). 'unknown' when the store can say neither (its saveStatus and isDirty missing, or throwing): the page then says
+// it cannot tell, and never "Saved" (review B, code quality: a throw from both was read as saved, and the state was hidden)
 function ui_saveText() {
   if (ui_fn('saveStatus')) { try { const v = SP.saveStatus(); if (v === 'saved' || v === 'unsaved' || v === 'downloaded') return v; } catch (e) {} }
-  let d = false;
-  if (ui_fn('isDirty')) { try { d = !!SP.isDirty(); } catch (e) { d = false; } }
-  return d ? 'unsaved' : 'saved';
+  if (ui_fn('isDirty')) { try { return SP.isDirty() ? 'unsaved' : 'saved'; } catch (e) {} }
+  return 'unknown';
 }
 function ui_drawTop(M) {
   const E = ui.els, has = ui_hasData(), S = ui_settings();
@@ -3780,7 +3781,7 @@ function ui_drawTop(M) {
   if (document.activeElement !== E.first) E.first.value = has ? String(Number.isInteger(S.firstFY) ? S.firstFY : (M ? M.firstFY : 2025)) : '';
   E.asOf.disabled = !has; E.first.disabled = !has;
   const st = ui_saveText();
-  E.save.textContent = st === 'saved' ? 'Saved' : st === 'downloaded' ? 'Downloaded, not in the file yet' : 'Unsaved changes';
+  E.save.textContent = st === 'saved' ? 'Saved' : st === 'downloaded' ? 'Downloaded, not in the file yet' : st === 'unknown' ? 'Cannot tell if saved' : 'Unsaved changes';
   E.save.className = 'savest ' + (st === 'saved' ? 'clean' : 'dirty');
   // a reader sees the month the figures run to and nothing to set; "Saved" is said only beside the Save button, and
   // work not yet saved is said wherever the person is

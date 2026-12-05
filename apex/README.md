@@ -618,6 +618,7 @@ way is wider for its height than the slide region; size it by its width.
   - Save reads the file again just before it writes, after any question and after the browser's own *Save changes?*
     prompt. If someone saved it meanwhile, Save asks again, saying so.
   - The top bar says **Saved** or **Unsaved changes**. The browser asks before you close a page with unsaved changes.
+    If the page ever cannot tell, it says **Cannot tell if saved**, never Saved: save again to be sure.
 - **Save a copy…** writes a new file under a name you choose. This page keeps saving to its own file. A copy you give this
   page's own file name, before the first Save, may or may not be that file: the page cannot tell, so it still counts the
   work as unsaved until you Save.
