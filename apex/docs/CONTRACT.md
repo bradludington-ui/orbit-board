@@ -3137,6 +3137,17 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   drawn once per box, and the keyboard it had put on Services ▾ was lost to the second draw: reviews A5, B3). The message
   says exactly what it put back (`ui_clearedWords`), e.g. *Clear all: Mandatory is counted again; PMO and Projected award are
   back at All; the Find box is emptied.* The keyboard is left on Services ▾.
+- **A pick nothing shown is kept** (`ui_keepPicks`, review B6), the rule Unobligated has kept since SEAM-10. On Requirements,
+  the Award calendar, Charts and SRRB, a PMO, appropriation or FY that a switch (or a new pull) leaves with nothing stays
+  chosen: its box offers it as *Name (no items shown)*, so its chip reads that too, and the view says so (`ui_lostNote`,
+  `p.note.lost`, `data-lost` the names): *The filter chosen, Propulsion (PP), has no requirement that counts with these
+  switches. It stays chosen, so the list comes back when the switches show it; its chip's ✕ or Clear all takes it off.* (SRRB
+  names its own Clear filters too.) The list comes back narrowed when the switch shows it again. A box was set back to *All*
+  without a word: Services *None*, then USAF ticked, showed every PMO where the person had been reading one. A PMO's name is
+  noted while its list holds it, since once nothing of it is shown its name is in no list. On SRRB, with nothing marked Yes
+  among what the bar shows, the boxes are drawn when one keeps a pick, so it can be seen and taken off. Charts' IPT is still
+  taken off when the PMO is set to one without it (§62): it belongs to the PMO picked, not to what the switches show.
+  `test/keep-pick.test.mjs`.
 - **Words**: Help, the view notes and the opening message name the filter bar, not a Filter button.
 - **Phone** (≤ 900 px): the bar is two columns, each box 40 px high with its word over it, one left alone on its row taking
   the row; an open list is fixed to the screen's width with 40 px rows. **An open list is placed from its button**

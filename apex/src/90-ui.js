@@ -730,18 +730,16 @@ function ui_vFind(M) {
   pmos.sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   const aps = SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]);
   const fys = [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
-  // a pick the plan no longer holds (a switch went off, a new pull came in) is dropped, never left filtering to nothing unseen
-  if (F.pmo !== null && !pmos.some(p => p[0] === F.pmo)) F.pmo = null;
-  if (F.ap !== null && !aps.some(p => p[0] === F.ap)) F.ap = null;
-  if (F.fy !== null && !fys.some(p => p[0] === F.fy)) F.fy = null;
+  // a pick the plan no longer holds (a switch went off, a new pull came in) is kept, and said (ui_keepPicks, review B6)
+  const K = ui_keepPicks(F, { pmos, aps, fys }, ['pmo', 'ap', 'fy']);
   const pick = (f, label, opts, narrow) => '<label>' + label + ' <select data-act="findf" data-f="' + f + '" data-fkey="findf:' + f + '"' + (narrow ? ' data-narrow' : '') + '><option value="' + UI_FIND_ALL + '">All</option>'
     + opts.map(([v, w]) => '<option value="=' + ui_e(v) + '"' + (F[f] === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
   return '<div class="ovhead"><h2 class="ovtitle">Find a requirement</h2><span class="ovsub">How much money it has, and when it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
     + '<div class="findbar"><input type="search" id="uiFindQ" data-fkey="findq" data-narrow="Find" value="' + ui_e(F.q) + '" placeholder="Title, CCaR number, plan event, description or PID" aria-label="Find a requirement by title, CCaR number, plan event, description or PID" autocomplete="off">'
-    + pick('pmo', 'PMO', pmos) + pick('ap', 'Appropriation', aps) + pick('fy', 'FY', fys) + pick('st', 'Projected award', UI_FIND_ST, true)
+    + pick('pmo', 'PMO', K.pmos) + pick('ap', 'Appropriation', K.aps) + pick('fy', 'FY', K.fys) + pick('st', 'Projected award', UI_FIND_ST, true)
     + '<label>Order <select data-act="findf" data-f="ord" data-fkey="findf:ord">' + UI_FIND_ORD.map(([v, w]) => '<option value="=' + v + '"' + ((F.ord || '') === v ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>'
-    + '</div>'
+    + '</div>' + ui_lostNote(K.lost, 'requirement')
     + '<div id="uiFindRes">' + ui_findRes(M) + '</div>'
     + '<p class="cardnote findnote">Awarded is what CCaR marks Actual Execution. Projected award is the earliest plan event date in the CCaR pull that is not yet awarded; '
     + '“Was” means that month has closed (Data through ' + ui_e(M.asOfLabel) + ') and it is not awarded. Press Enter in the search box to open the first requirement listed.</p>';
@@ -797,6 +795,38 @@ function ui_reqPicks(all) {
   pmos.sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   return { pmos, aps: SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]),
     fys: [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]) };
+}
+// A PICK IS KEPT WHILE NOTHING IT NAMES IS SHOWN (review B6), the rule the Unobligated list has kept since SEAM-10 (ui_vNa).
+// Requirements, the Award calendar, Charts and SRRB set a PMO, appropriation or FY back to All the moment a switch (or a new
+// pull) left it with nothing: Services None, then USAF ticked, showed every PMO's requirements where the person had been
+// reading one PMO's, and nothing said the filter had gone. Each box now keeps its choice, offered as "<its name> (no items
+// shown)", outlined and with its chip in the bar like any narrowing; the view says so (ui_lostNote), and the chip's ✕ or
+// Clear all takes it off. F: the view's picks; P: {pmos, aps, fys}, each a list of [value, name]; fs: the boxes it keeps.
+// A pick's name is noted while its list holds it (F.names), since once nothing of a PMO is shown its name is in no list.
+// Returns P with each kept pick added to its own list, and lost: the names of the picks kept.
+const UI_LOST = ' (no items shown)';
+function ui_keepPicks(F, P, fs) {
+  const out = Object.assign({}, P), lost = [], names = F.names || (F.names = {}), list = { pmo: 'pmos', ap: 'aps', fy: 'fys' };
+  for (const f of fs) {
+    const v = F[f], opts = P[list[f]] || [];
+    if (v === null || v === undefined) continue;
+    const o = opts.find(x => x[0] === v);
+    if (o) { names[f] = [v, o[1]]; continue; }
+    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? UI_AP_LABEL[v] || v : f === 'fy' ? 'FY' + v : '(the PMO chosen)';
+    out[list[f]] = opts.concat([[v, w + UI_LOST]]);
+    lost.push(w);
+  }
+  out.lost = lost;
+  return out;
+}
+// what the view says of the picks ui_keepPicks kept. what: what the view lists ("requirement"); own: the view's own button
+// that also takes them off ("Clear filters"), or none
+function ui_lostNote(lost, what, own) {
+  if (!lost.length) return '';
+  const one = lost.length === 1, names = lost.length < 3 ? lost.join(' and ') : lost.slice(0, -1).join(', ') + ' and ' + lost[lost.length - 1];
+  return '<p class="note lost" data-lost="' + ui_e(lost.join('|')) + '">' + (one ? 'The filter chosen, ' : 'The filters chosen, ') + ui_e(names) + (one ? ', has no ' : ', have no ') + what
+    + ' that counts with these switches. ' + (one ? 'It stays chosen, so the list comes back when the switches show it; its chip’s ✕' : 'They stay chosen, so the list comes back when the switches show them; their chips’ ✕')
+    + (own ? ', Clear all or ' + own : ' or Clear all') + (one ? ' takes it off.' : ' takes them off.') + '</p>';
 }
 // narrow: a box the view keeps (it is not moved into the filter bar) that narrows what the view shows (§78 ui_narrowings)
 function ui_pickSel(act, cur, f, label, opts, noAll, narrow) {
@@ -900,15 +930,13 @@ function ui_vMyPmo(M) {
     + 'A Special CCaR (Settings) is one line for each month on those two lists, its plan events added together; click it to list them.</p>';
 }
 function ui_vCal(M) {
-  const all = ui_reqs(M), P = ui_reqPicks(all), F = ui.cal;
-  if (F.pmo !== null && !P.pmos.some(p => p[0] === F.pmo)) F.pmo = null;
-  if (F.ap !== null && !P.aps.some(p => p[0] === F.ap)) F.ap = null;
-  if (F.fy !== null && !P.fys.some(p => p[0] === F.fy)) F.fy = null;
+  const all = ui_reqs(M), F = ui.cal, P = ui_keepPicks(F, ui_reqPicks(all), ['pmo', 'ap', 'fy']);   // a pick nothing shown is kept (review B6)
   const list = all.filter(r => (F.pmo === null || r.pmoKey === F.pmo) && (F.ap === null || r.ap === F.ap) && (F.fy === null || String(r.fy) === F.fy));
   const cols = M.cols.filter(c => c.id !== 'nodate' || list.some(r => r.events.some(e => e.ym === null)));
   const head = '<div class="ovhead"><h2 class="ovtitle">Award calendar, FY' + M.E + '</h2><span class="ovsub">Each requirement’s money in the month it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
-    + '<div class="findbar">' + ui_pickSel('calf', F.pmo, 'pmo', 'PMO', P.pmos) + ui_pickSel('calf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('calf', F.fy, 'fy', 'FY', P.fys) + '</div>';
+    + '<div class="findbar">' + ui_pickSel('calf', F.pmo, 'pmo', 'PMO', P.pmos) + ui_pickSel('calf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('calf', F.fy, 'fy', 'FY', P.fys) + '</div>'
+    + ui_lostNote(P.lost, 'requirement');
   if (!list.length) return head + '<p class="none">No requirement is counted.</p>';
   const chip = (cls, word, cents) => (cents === null || cents === 0 ? '' : '<span class="cchip ' + cls + '" title="' + word + '" data-k="' + cls + '" data-c="' + cents + '"><span class="vh">' + word + ' </span>' + ui_e(SP.fmtMText(cents)) + '</span>');
   const cell = (r, c) => {
@@ -1155,10 +1183,7 @@ function ui_chGoal(M, O, F) {
   return h + '</section>';
 }
 function ui_vCharts(M) {
-  const all = ui_reqs(M), P = ui_reqPicks(all), F = ui.ch;
-  if (F.pmo !== null && !P.pmos.some(p => p[0] === F.pmo)) F.pmo = null;
-  if (F.ap !== null && !P.aps.some(p => p[0] === F.ap)) F.ap = null;
-  if (F.fy !== null && !P.fys.some(p => p[0] === F.fy)) F.fy = null;
+  const all = ui_reqs(M), F = ui.ch, P = ui_keepPicks(F, ui_reqPicks(all), ['pmo', 'ap', 'fy']);   // a pick nothing shown is kept (review B6)
   // §62 IPT (Brad, 24 Nov 2026): with a PMO picked, its Sub-PMOs as on PMO Spend Plan (§58); a choice that PMO does not have
   // is taken off. Picked, the requirements are the IPT's own model's (its rows alone), and each still opens the requirement
   // it is (found by its key among every requirement's).
@@ -1174,7 +1199,8 @@ function ui_vCharts(M) {
   const iptLabel = F.ipt === null ? '' : (ipts.find(x => x.key === F.ipt) || { label: '' }).label;
   const head = '<div class="ovhead"><h2 class="ovtitle">Charts</h2><span class="ovsub">The Award calendar, My PMO and the Overview, drawn. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
-    + '<div class="findbar">' + ui_pickSel('chf', F.pmo, 'pmo', 'PMO', P.pmos) + (iptOn ? ui_pickSel('chf', F.ipt, 'ipt', 'IPT', ipts.map(x => [x.key, x.label])) : '') + ui_pickSel('chf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('chf', F.fy, 'fy', 'FY', P.fys) + '</div>';
+    + '<div class="findbar">' + ui_pickSel('chf', F.pmo, 'pmo', 'PMO', P.pmos) + (iptOn ? ui_pickSel('chf', F.ipt, 'ipt', 'IPT', ipts.map(x => [x.key, x.label])) : '') + ui_pickSel('chf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('chf', F.fy, 'fy', 'FY', P.fys) + '</div>'
+    + ui_lostNote(P.lost, 'requirement');
   if (!list.length) return head + '<p class="none">No requirement is counted.</p>';
   const C = SP.chartsOf(M, list), m = c => ui_e(SP.fmtMText(c)), num = v => typeof v === 'number' && isFinite(v);
   const count = '<p class="findcount" id="uiChCount" role="status">' + SP.fmtInt(C.n) + (C.n === 1 ? ' requirement' : ' requirements')
@@ -1916,15 +1942,9 @@ function ui_ufrRedraw() {
 // SRRB (CONTRACT §44): every plan event marked Yes in the CCaR pull's SRRB column, one line a plan event title, with its PMO
 // and its plan amounts by service. Under Tools (§76). Nothing here changes the plan.
 function ui_srrbData(M) {
-  const U = ui.srrb;
-  const V = SP.srrbView(M, ui_pulls(), ui_view(), U);
-  const has = (list, v) => v === null || list.some(x => x[0] === v);
-  if (!has(V.picks.pmos, U.pmo) || !has(V.picks.aps, U.ap) || !has(V.picks.fys, U.fy)) {
-    if (!has(V.picks.pmos, U.pmo)) U.pmo = null;
-    if (!has(V.picks.aps, U.ap)) U.ap = null;
-    if (!has(V.picks.fys, U.fy)) U.fy = null;
-    return SP.srrbView(M, ui_pulls(), ui_view(), U);
-  }
+  const U = ui.srrb, V = SP.srrbView(M, ui_pulls(), ui_view(), U);
+  // a pick the list no longer holds (a switch went off, a new pull came in) is kept, and said (ui_keepPicks, review B6)
+  V.picks = ui_keepPicks(U, V.picks, ['pmo', 'ap', 'fy']);
   return V;
 }
 // the words are §50's too (the download writes what the page shows), so they are said in one place
@@ -1934,7 +1954,8 @@ function ui_srrbBody(M, V) {
   const tile = ui_tile;
   const req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
   const bars = (id, head, items) => ui_bars(id, head, items, SP.fmtM, 'Nothing to show.');
-  if (!V.n) return '<p class="none" id="uiSrrbNone">' + (V.unob && !V.all ? 'Every plan event marked Yes is obligated (Actual Execution): none is still to obligate. All lines shows them.' : 'No SRRB requirement matches. Clear filters shows the whole list.') + '</p>';
+  if (!V.n) return '<p class="none" id="uiSrrbNone">' + (V.unob && !V.all ? 'Every plan event marked Yes is obligated (Actual Execution): none is still to obligate. All lines shows them.'
+    : !V.all ? 'No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.' : 'No SRRB requirement matches. Clear filters shows the whole list.') + '</p>';
   const cols = 5 + V.svc.length;
   let zebra = 0;
   const rows = V.groups.map(g => '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' FY' + g.fy + '</th></tr>' + g.lines.map(l => {
@@ -1963,7 +1984,9 @@ function ui_vSrrb(M) {
   const V = ui_srrbData(M), U = ui.srrb;
   const head = '<div class="ovhead"><h2 class="ovtitle">SRRB requirements</h2>';
   if (!V.has) return head + '</div><p class="none" id="uiSrrbEmpty">The CCaR pull loaded has no column headed SRRB, so there is nothing to list. In the pull, a row that needs an approved Service Requirements Review Board form says Yes in that column.</p>';
-  if (!V.all && !U.ob) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.</p>';
+  // with nothing marked Yes among what the bar shows, the page says so and draws no boxes, unless a box keeps a pick nothing
+  // shown (ui_keepPicks): then its box and chip are drawn, so it is seen and can be taken off (review B6)
+  if (!V.all && !U.ob && !V.picks.lost.length) return head + '</div><p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><p class="none" id="uiSrrbEmpty">No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.</p>';
   const sel = (f, label, opts, cur) => ui_pickSel('srrbf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.q !== '' || !!U.ob;
   // §76 Show: every line, or only what is still to obligate (Brad, 4 Dec 2026). The view-only copy has it too.
@@ -1974,7 +1997,8 @@ function ui_vSrrb(M) {
     + '<span class="grow"></span><button type="button" data-act="srrbclear" data-fkey="srrbclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + head + '<span class="ovsub">Plan events marked Yes in the CCaR pull’s SRRB column' + (U.ob ? ', ' + SP.UNOB_WORD.toLowerCase() + ' only' : '') + ' · Data through ' + ui_e(M.asOfLabel) + ' · '
     + '<span id="uiSrrbN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' requirement' : ' requirements') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' requirements') + '</span></span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p><div id="uiSrrbRes">' + ui_srrbBody(M, V) + '</div>';
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_lostNote(V.picks.lost, 'SRRB requirement', 'Clear filters')
+    + '<div id="uiSrrbRes">' + ui_srrbBody(M, V) + '</div>';
 }
 // the Find box narrows as it is typed in: only what is below the bar is drawn again, so the box keeps the keyboard
 function ui_srrbRedraw() {

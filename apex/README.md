@@ -225,6 +225,10 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
 - The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
   on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
+- On Requirements, the Calendar, Charts and SRRB, a pick stays picked when the switches leave it nothing to show, as it
+  always has on Unobligated. Pick Propulsion, then turn every service off: the box says *Propulsion (PP) (no items shown)*,
+  the page says the filter stays chosen, and when you tick USAF the list comes back as Propulsion's USAF requirements, not
+  every PMO's. Its chip's ✕, or Clear all, takes it off.
 - Anything that narrows the page gets a **chip** under the bar, whether it sits in the bar or on the page itself: *USAF left
   out*, *Mandatory not counted*, *FY: FY2027*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
   only*. A box that narrows is outlined. A chip's **✕** puts that one back, and the keyboard moves to the next chip (or
