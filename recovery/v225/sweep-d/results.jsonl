@@ -152,3 +152,16 @@
 {"id":"v222-w2-prepick-by-hand","status":"caught","by":"other","ms":919538,"tried":21}
 {"id":"v222-w2-add-message-cut","status":"caught","by":"other","ms":986536,"tried":22}
 {"id":"v222-w3-sum-unf-beyond","status":"caught","by":"board","ms":1360814,"tried":1}
+{"id":"v222-w3-lifecycle-back","status":"caught","by":"board","ms":1270915,"tried":1}
+{"id":"v222-w3-lane-word-missing","status":"caught","by":"board","ms":1939694,"tried":6}
+{"id":"v222-w3-prev-live-at-top","status":"caught","by":"board","ms":2390083,"tried":3}
+{"id":"v222-w3-msg-never-cleared","status":"caught","by":"board","ms":2616732,"tried":3}
+{"id":"v222-w3-budget-said-twice","status":"caught","by":"other","ms":80214,"tried":4}
+{"id":"v222-w3-box-builder-words","status":"caught","by":"other","ms":68800,"tried":2}
+{"id":"v222-w3-need-first-dropped","status":"caught","by":"board","ms":2686235,"tried":5}
+{"id":"v222-w3-savenext-unsaved","status":"caught","by":"board","ms":2733984,"tried":1}
+{"id":"v222-w3-budget-automatic","status":"caught","by":"board","ms":2714325,"tried":2}
+{"id":"v222-w3-awd-month-again","status":"caught","by":"board","ms":2484532,"tried":2}
+{"id":"v222-w3-awdorig-code","status":"caught","by":"board","ms":2007815,"tried":1}
+{"id":"v222-w3-clin-writes","status":"caught","by":"board","ms":1977900,"tried":1}
+{"id":"v222-w3-locked-unsaid","status":"caught","by":"board","ms":2020905,"tried":8}
