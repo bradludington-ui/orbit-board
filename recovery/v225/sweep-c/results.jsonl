@@ -168,3 +168,14 @@
 {"id":"v222-w3-savenext-over-refusal","status":"caught","by":"board","ms":2654715,"tried":1}
 {"id":"v222-w3-box-year-thrice","status":"caught","by":"board","ms":2581913,"tried":15}
 {"id":"v222-w3-box-star-note-wrong","status":"caught","by":"board","ms":2495371,"tried":5}
+{"id":"v222-w3-awd-blocks-joined","status":"caught","by":"board","ms":2511836,"tried":1}
+{"id":"v222-w3-fields-wbs-dropped","status":"caught","by":"board","ms":2479649,"tried":3}
+{"id":"v222-w3-clin-count-short","status":"caught","by":"board","ms":2494395,"tried":1}
+{"id":"v222-w3-years-by-id","status":"caught","by":"board","ms":2516117,"tried":14}
+{"id":"v222-w3-years-link-lost","status":"caught","by":"board","ms":2505744,"tried":2}
+{"id":"v222-w3-down-wrong-column","status":"caught","by":"board","ms":2618375,"tried":3}
+{"id":"v222-w3-outside-stays","status":"caught","by":"board","ms":2715149,"tried":4}
+{"id":"v222-int-reveal-keeps-inc","status":"caught","by":"board","ms":2729396,"tried":1}
+{"id":"v222-int-menu-clear-keeps-inc","status":"caught","by":"board","ms":2775031,"tried":4}
+{"id":"v222-rv-repair-cleared-flagged","status":"caught","by":"board","ms":1980918,"tried":1}
+{"id":"v222-rv-ccar-substring","status":"caught","by":"board","ms":3300032,"tried":29}
