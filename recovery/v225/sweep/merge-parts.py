@@ -12,8 +12,8 @@ OUT = '/home/user/sweep-out'
 REPO = '/home/user/orbit-board'
 RES = OUT + '/run/results.jsonl'
 # B and C each run a second list after their own share (5 Dec, D's list cut at 273): a part's share
-# here is all of its files.
-PARTS = [('B', ['ids-b-own.txt', 'ids-b2.txt']), ('C', ['ids-c-own.txt', 'ids-c2.txt']), ('D', ['ids-d-own.txt'])]
+# here is all of its files. D, finished first (22:24 UTC), runs ids-d2.txt: A's last id and C's last.
+PARTS = [('B', ['ids-b-own.txt', 'ids-b2.txt']), ('C', ['ids-c-own.txt', 'ids-c2.txt']), ('D', ['ids-d-own.txt', 'ids-d2.txt'])]
 
 def ids(name):
     return [l.strip() for l in open(os.path.join(OUT, name)) if l.strip()]
