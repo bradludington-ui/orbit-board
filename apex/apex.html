@@ -9283,6 +9283,7 @@ const ui = {
   view: UI_HOME, back: UI_HOME,
   manage: false,
   fdd: null,
+  ptr: false,
   find: ui_findNew(),
   reqs: null, reqFor: null,
   cal: { pmo: null, ap: null, fy: null },
@@ -12702,6 +12703,13 @@ function ui_renderBars() {
     ui_refocus(el);
   }
 }
+function ui_fddLeft() {
+  const E = ui.els, m = ui.fdd && E && E.filters ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null, a = document.activeElement;
+  const box = m && m.closest('.fdd');
+  if (ui.ptr || !box || !a || !a.isConnected || box.contains(a) || a.contains(box)) return;
+  ui.fdd = null;
+  ui_renderBars();
+}
 function ui_schedule() {
   if (ui.pending) return;
   ui.pending = true;
@@ -13405,6 +13413,8 @@ function ui_boot() {
     else if (ev.target && ev.target.id === 'uiSrrbQ') { ui.srrb.q = ev.target.value; ui_srrbRedraw(); } });
   app.addEventListener('keydown', ui_onKey);
   document.addEventListener('click', ev => { if (ui.fdd && !(ev.target && ev.target.closest && ev.target.closest('.fdd'))) { ui.fdd = null; ui_renderBars(); } });
+  document.addEventListener('pointerdown', () => { ui.ptr = true; }, true);
+  document.addEventListener('keydown', () => { ui.ptr = false; }, true);
   app.addEventListener('toggle', ui_naToggle, true);
   window.addEventListener('beforeprint', () => ui_naPrint(true));
   window.addEventListener('afterprint', () => ui_naPrint(false));
@@ -13415,6 +13425,7 @@ function ui_boot() {
     if (!ui.els || !t) return;
     if (t === ui.els.asOf) ui_asOfLeft();
     else if (t.getAttribute && t.getAttribute('data-act') === 'crd' && t.isConnected) ui_dateLeft(ui_crBox(t));
+    if (ui.fdd && t.closest && t.closest('.fdd')) setTimeout(ui_fddLeft, 0);
   });
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   window.addEventListener('resize', ui_layout);

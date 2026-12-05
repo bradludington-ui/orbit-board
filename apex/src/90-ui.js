@@ -51,6 +51,7 @@ const ui = {
   view: UI_HOME, back: UI_HOME,
   manage: false,            // the Manage data bar is open: by itself when the file holds no data, then as the person leaves it
   fdd: null,               // §78 the bar's drop-down open: 'svc', 'lane' or none
+  ptr: false,              // the last thing that moved the keyboard was a pointer (a mouse, a finger), not a key (ui_fddLeft)
   find: ui_findNew(),       // Find a requirement: the words typed, the pickers, the order, the one opened
   reqs: null, reqFor: null, // the requirement list of the model on screen
   cal: { pmo: null, ap: null, fy: null },              // the Award calendar's three pickers
@@ -4150,6 +4151,20 @@ function ui_renderBars() {
     ui_refocus(el);
   }
 }
+// §78 THE KEYBOARD HAS LEFT AN OPEN LIST (review B7): Tab from its last box, or Shift+Tab from its button, closes it, so it
+// never lies over the control the keyboard went to. Left open, it covered the left of the Find box, typed text ran under it,
+// and Esc pressed there pulled the keyboard back to the list's button. Run once the focus has landed: a box the page draws
+// again inside the list has its focus back by then, and focus handed to something round the list (the view, #uiMain, or the
+// page) is not leaving it. A pointer is left to the click: a press outside the list closes it, as before, and one on another
+// control of the bar must reach that control, which a redraw between the press and its click would have taken away. The
+// control the keyboard went to keeps it.
+function ui_fddLeft() {
+  const E = ui.els, m = ui.fdd && E && E.filters ? E.filters.querySelector('#uiFdd-' + ui.fdd) : null, a = document.activeElement;
+  const box = m && m.closest('.fdd');
+  if (ui.ptr || !box || !a || !a.isConnected || box.contains(a) || a.contains(box)) return;
+  ui.fdd = null;
+  ui_renderBars();
+}
 // a TASK, not a microtask: a box typed in and left with Tab fires its change before the keyboard reaches the next box,
 // and a microtask would redraw inside that change, handing the keyboard back to the box just left. A synchronous
 // ui_render() in between clears `pending`, so a redraw that already happened is not done twice.
@@ -4931,6 +4946,9 @@ function ui_boot() {
   app.addEventListener('keydown', ui_onKey);
   // §78 a click anywhere outside the bar's open drop-down closes it
   document.addEventListener('click', ev => { if (ui.fdd && !(ev.target && ev.target.closest && ev.target.closest('.fdd'))) { ui.fdd = null; ui_renderBars(); } });
+  // what moved the keyboard last: a pointer, or a key (ui_fddLeft closes an open list for a key only)
+  document.addEventListener('pointerdown', () => { ui.ptr = true; }, true);
+  document.addEventListener('keydown', () => { ui.ptr = false; }, true);
   app.addEventListener('toggle', ui_naToggle, true);   // a folded Unobligated list opened or closed (it does not bubble)
   window.addEventListener('beforeprint', () => ui_naPrint(true));
   window.addEventListener('afterprint', () => ui_naPrint(false));
@@ -4942,6 +4960,8 @@ function ui_boot() {
     if (t === ui.els.asOf) ui_asOfLeft();
     // §75 a CR date box left: what it holds is taken or put back (one a redraw has already taken away is not)
     else if (t.getAttribute && t.getAttribute('data-act') === 'crd' && t.isConnected) ui_dateLeft(ui_crBox(t));
+    // §78 the keyboard leaving an open list closes it (ui_fddLeft), looked at once the focus has landed
+    if (ui.fdd && t.closest && t.closest('.fdd')) setTimeout(ui_fddLeft, 0);
   });
   if (ui_fn('onStateChange')) { try { SP.onStateChange(ui_stateChanged); } catch (e) {} }
   // the top's height moves with the window's width (its bars wrap) and with the message line: measured again each time

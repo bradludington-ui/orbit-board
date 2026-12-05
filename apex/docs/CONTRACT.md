@@ -3116,7 +3116,11 @@ remembered in a view-only copy beyond what §11 already keeps; My PMO keeps its 
   **All** and **None** (`data-act=fsvcall`, `data-v` 1 / 0). Its button reads *All n*, *k of n* or *None*. **Lanes ▾** holds
   the two lane checkboxes (`data-act=lane`) and reads *Both*, the one counted, or *None*. A button is outlined (`.on`) while
   its list leaves anything out. One list is open at a time (`ui.fdd`); it stays open across the redraw a switch causes, and
-  closes on its button, on Esc (the keyboard back on the button) or on a click outside `.fdd`.
+  closes on its button, on Esc (the keyboard back on the button), on a click outside `.fdd`, or when the keyboard leaves it
+  (`ui_fddLeft`, review B7): Tab from its last box or Shift+Tab from its button closes it and the keyboard stays where it
+  went. Left open, it lay over the Find box, typed text ran under it, and Esc there pulled the keyboard back to Services ▾.
+  Focus moved by a pointer (`ui.ptr`, set on pointerdown, cleared on keydown) is left to the click: a redraw between a press
+  on another control of the bar and its release lost the click. `test/fdd-leave.test.mjs` (Chromium, the real keyboard).
 - **Each view's boxes move into the bar** (`ui_placePicks`, after the view is drawn): the `<label>` of every select matching
   `UI_PICK_SEL` (Requirements, My PMO, Calendar, Charts, Unfunded, SRRB and Unobligated: PMO, appropriation, FY, IPT; the PMO
   tabs' PMO) is moved, unchanged, into `#uiPicks`, so its handler, `data-fkey` and value are the view's as before. A box
