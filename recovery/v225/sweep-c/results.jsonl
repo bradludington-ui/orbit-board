@@ -211,3 +211,13 @@
 {"id":"v223-w1-rk-view-unkept","status":"caught","by":"board","ms":2944792,"tried":1}
 {"id":"v223-w1-jk-behind-page","status":"caught","by":"board","ms":2493366,"tried":4}
 {"id":"v223-w2-rolled-ignored","status":"caught","by":"board","ms":3054531,"tried":10}
+{"id":"v223-w2-no-save","status":"caught","by":"board","ms":2993719,"tried":2}
+{"id":"v223-w2-setter-saves","status":"caught","by":"board","ms":3001165,"tried":3}
+{"id":"v223-w2-bypass-setter","status":"caught","by":"board","ms":3030654,"tried":1}
+{"id":"v223-w2-copy-other-year","status":"caught","by":"import[213,214,215,216,217,218]","ms":160743,"tried":6}
+{"id":"v223-w2-box-shows-drawn","status":"caught","by":"board","ms":3122538,"tried":7}
+{"id":"v223-w2-total-before-base","status":"caught","by":"board","ms":3161581,"tried":7}
+{"id":"v223-w2-locked-boxes","status":"caught","by":"board","ms":3147143,"tried":5}
+{"id":"v223-w2-add-other-office","status":"caught","by":"import[213,214,215,216,217,218]","ms":28499,"tried":1}
+{"id":"v223-w2-add-awards","status":"caught","by":"board","ms":2257621,"tried":1}
+{"id":"v223-w2-mand-line-kept","status":"caught","by":"board","ms":3723777,"tried":20}
