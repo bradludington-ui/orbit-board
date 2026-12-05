@@ -11293,6 +11293,8 @@ async function ui_lastImport(fileList) {
     ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? 'ok' : 'err');
     ui_render();
   });
+  const box = document.getElementById('uiLastFile');
+  if (box) box.value = '';
 }
 async function ui_ufrImport(fileList) {
   const files = [...(fileList || [])];

@@ -2444,6 +2444,10 @@ async function ui_lastImport(fileList) {
     ui_say((r && r.message) || 'Nothing was taken.', r && r.ok ? 'ok' : 'err');
     ui_render();
   });
+  // the same file can be chosen again, as the import box's can (ui_import): this box is drawn once with the page, and left
+  // holding its file, choosing that file again changed nothing in it, so no change came and nothing happened (review B8)
+  const box = document.getElementById('uiLastFile');
+  if (box) box.value = '';
 }
 async function ui_ufrImport(fileList) {
   const files = [...(fileList || [])];

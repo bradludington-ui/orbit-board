@@ -201,7 +201,8 @@ the APEX file you used before.
   Authorized amounts; descriptions, FM Leads, program title and emblem; the unfunded lists). The pulls on screen and
   Data through are left as they are.
 
-The old file is only read. Press **Save** afterwards.
+The old file is only read. Press **Save** afterwards. You can pick the same file again (one refused, then fixed), and it is
+read again.
 
 ## Publishing a view-only copy
 
