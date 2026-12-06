@@ -8,9 +8,9 @@ Codex's acceptance condition for launch (NEXT-VERSION item 59): integer-dollar r
 
 | | surfaces | cells | proven | of which arithmetic / agreement / both | n/a | **open** |
 |---|---:|---:|---:|---|---:|---:|
-| **every registered surface** | 36 | 252 | 97 | 44 / 39 / 14 | 155 | **0** |
-| money-coverage registry | 23 | 161 | 59 | 35 / 16 / 8 | 102 | **0** |
-| trace-matrix surfaces | 13 | 91 | 38 | 9 / 23 / 6 | 53 | **0** |
+| **every registered surface** | 39 | 273 | 102 | 49 / 39 / 14 | 171 | **0** |
+| money-coverage registry | 24 | 168 | 62 | 38 / 16 / 8 | 106 | **0** |
+| trace-matrix surfaces | 15 | 105 | 40 | 11 / 23 / 6 | 65 | **0** |
 
 The two registries overlap (a trace surface is a sheet, slide or view of a money-coverage surface), so a figure can be counted under both; each row is mapped on its own evidence.
 
@@ -53,6 +53,7 @@ The two registries overlap (a trace surface is a sheet, slide or view of a money
 | `exportPlans` | money-coverage | n/a | n/a | proven·A | proven·A | n/a | n/a | proven·A |
 | `crData` | money-coverage | n/a | n/a | proven·A | proven·A | n/a | proven·A | n/a |
 | `exportCycCompare` | money-coverage | n/a | proven·G | n/a | proven·G | n/a | n/a | proven·G |
+| `cycBridgeOf` | money-coverage | n/a | proven·A | n/a | proven·A | n/a | n/a | proven·A |
 | `exportFydpPlan` | money-coverage | proven·G | proven·G | proven·AG | proven·G | n/a | n/a | n/a |
 | `cycDelta` | money-coverage | n/a | proven·AG | n/a | proven·AG | n/a | n/a | proven·A |
 | `cycProjOf` | money-coverage | n/a | proven·G | proven·G | proven·G | n/a | n/a | proven·G |
@@ -75,6 +76,8 @@ The two registries overlap (a trace surface is a sheet, slide or view of a money
 | `cycle deltas (panel, now)` | trace › `cycDelta` | n/a | proven·AG | n/a | proven·AG | n/a | n/a | proven·A |
 | `xl · FYDP Spend Plan` | trace › `exportFydpPlan` | proven·G | proven·G | proven·G | proven·G | n/a | n/a | n/a |
 | `xl · Cycle Comparison` | trace › `exportCycCompare` | n/a | proven·G | n/a | proven·G | n/a | n/a | proven·G |
+| `xl · Cycle Bridge, A’s end` | trace › `cycBridgeOf` | n/a | proven·A | n/a | n/a | n/a | n/a | n/a |
+| `xl · Cycle Bridge, B’s end` | trace › `cycBridgeOf` | n/a | proven·A | n/a | n/a | n/a | n/a | n/a |
 
 ## What remains open — 0 cell(s), for Brad to build or explicitly defer
 
@@ -289,6 +292,18 @@ Money-coverage surface. Two cycles compared: A, B and Δ per year — by require
 - **Month** — n/a: Places no money in time: no month, no date, no window.
 - **CR half** — n/a: Places no money in time: no month, no date, no window.
 - **Funding lane** — proven·G: `export-audit/audit-recon.mjs` › *W6 — a lock keeps each lane apart, the comparison states both pots, and the view is the lock* [agreement]; `export-audit/audit-recon.mjs` › *comparing two cycles* [agreement] — both pots, A, B and Δ; funded is not split by lane on this export
+
+### `cycBridgeOf`
+
+Money-coverage surface. The change bridge (v2.25, item 157): why TOTAL unfunded moved from A to B, one year at a time — A’s, each step’s change, B’s, every requirement’s own change and both pots — at the top of the comparison and on its Bridge sheet.
+
+- **Appropriation** — n/a: Compares cycles of this appropriation, each locked by its own board.
+- **Fiscal year** — proven·A: `export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* [arithmetic]; `export-audit/audit-other.mjs` › *v2.25 W1 — the change bridge panel: the year on screen, the year buttons and the bars, the step-4 and journal notes, a failed check and nothing changed (item 157)* [arithmetic] — one year at a time, the year on screen when both hold it; each year’s bridge from that year’s states alone
+- **Service** — n/a: States requirement and total figures; no per-service figure. Each requirement’s TOTAL unfunded is floored per service before it is added, which the fixture’s spread change and service cut hold. *See:* `export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* [arithmetic]
+- **Requirement** — proven·A: `export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* [arithmetic]
+- **Month** — n/a: Places no money in time: no month, no date, no window.
+- **CR half** — n/a: Places no money in time: no month, no date, no window.
+- **Funding lane** — proven·A: `export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* [arithmetic] — both pots as a line, each lane’s budget authority A to B; TOTAL unfunded is short against both lanes together
 
 ### `exportFydpPlan`
 
@@ -554,6 +569,30 @@ Trace-matrix surface of `exportCycCompare`. The cycle comparison workbook, the l
 - **CR half** — n/a: Places no money in time: no month, no date, no window.
 - **Funding lane** — proven·G: `export-audit/audit-recon.mjs` › *W6 — a lock keeps each lane apart, the comparison states both pots, and the view is the lock* [agreement]; `export-audit/audit-recon.mjs` › *comparing two cycles* [agreement] — both pots, A, B and Δ; funded is not split by lane on this export
 
+### `xl · Cycle Bridge, A’s end`
+
+Trace-matrix surface of `cycBridgeOf`. The Bridge sheet of the cycle comparison workbook, A’s end (where the bridge starts, read out of the lock), against the lock just taken.
+
+- **Appropriation** — n/a: Compares cycles of this appropriation, each locked by its own board.
+- **Fiscal year** — proven·A: `export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* [arithmetic]; `trace-matrix.mjs` › *the trace matrix (one surface, up to 12 quantities)* [arithmetic]
+- **Service** — n/a: States portfolio totals; no figure is broken out by service.
+- **Requirement** — n/a: States no figure for a single requirement.
+- **Month** — n/a: Places no money in time: no month, no date, no window.
+- **CR half** — n/a: Places no money in time: no month, no date, no window.
+- **Funding lane** — n/a: States TOTAL unfunded, short against both lanes together; no figure is one lane’s.
+
+### `xl · Cycle Bridge, B’s end`
+
+Trace-matrix surface of `cycBridgeOf`. The Bridge sheet of the cycle comparison workbook, B’s end (where it ends, the working plan), against the lock just taken.
+
+- **Appropriation** — n/a: Compares cycles of this appropriation, each locked by its own board.
+- **Fiscal year** — proven·A: `export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* [arithmetic]; `trace-matrix.mjs` › *the trace matrix (one surface, up to 12 quantities)* [arithmetic]
+- **Service** — n/a: States portfolio totals; no figure is broken out by service.
+- **Requirement** — n/a: States no figure for a single requirement.
+- **Month** — n/a: Places no money in time: no month, no date, no window.
+- **CR half** — n/a: Places no money in time: no month, no date, no window.
+- **Funding lane** — n/a: States TOTAL unfunded, short against both lanes together; no figure is one lane’s.
+
 ## Money on screen that neither registry lists
 
 The map is as complete as the two registries. money-coverage discovers only functions named export*, crExportRows, srcRowsOf and crData; the trace matrix lists what it harvests. These print money on screen and are in neither, so they are not rows here. Registering them (money-coverage REGISTRY, with a mutation each) would bring them into the map automatically.
@@ -625,6 +664,8 @@ The map is as complete as the two registries. money-coverage discovers only func
 | `tr.matrix` | `tools/trace-matrix.mjs` › *the trace matrix (one surface, up to 12 quantities)* | arithmetic | The surface's portfolio totals for the year on screen — ask, both pots and draws, funded, both readings, trim, beyond, MC — against a truth computed from the fixture. Totals only. |
 | `re.fydpPmo` | `tools/export-audit/audit-recon.mjs` › *v1.95 — the five-year plan files each year under that year’s PMO* | agreement | A requirement in AV, then TSS, then AV: each PMO's Requirement and Funded per year on the Summary equal that year's projection by PMO (read through aceWithYear) and the lock's PMO roll-up, to the dollar; the PMO tabs carry it for the years that office held it, 0 for the others; totals unchanged. |
 | `re.cmpPmo` | `tools/export-audit/audit-recon.mjs` › *v1.95 — the cycle comparison files each year under that year’s PMO* | agreement | Two locks that disagree about a requirement’s PMO in one year: each PMO’s A, B and Δ per year equal each cycle’s own PMO roll-up; the requirement sits under the right PMO on each side; totals and every Changes CHECK unchanged. |
+| `re.bridge` | `tools/export-audit/audit-recon.mjs` › *v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)* | arithmetic | The change bridge (item 157), against a fixture where every step has a requirement and each alternative rule files one differently: A’s and B’s TOTAL unfunded, each step’s count and change and the level it walks from and to, worked by hand from the fixture ($5,300,003 to $7,400,001 in six steps); every requirement’s own change, its step and its order; A + every step = B and the rows = B − A, read off the model, the panel’s bars and list and the Bridge sheet (unzipped and parsed as XML); both pots as a line, each lane A to B; who and when from journal lines set either side of each lock; the same bridge with B locked; nothing on the board or in storage moves. |
+| `ot.bridge` | `tools/export-audit/audit-other.mjs` › *v2.25 W1 — the change bridge panel: the year on screen, the year buttons and the bars, the step-4 and journal notes, a failed check and nothing changed (item 157)* | arithmetic | The bridge panel, a year at a time: it opens on the year on screen (FY28) when both sides hold it, and each year’s bridge is that year’s alone (FY28 a split cut, TOTAL unfunded +$300,000; FY27 a value lowered, −$200,000, worked by hand); the year buttons and step bars are native buttons that say which is pressed; a side keeping only a projection files a funding change under the next step and says so; a failed check is printed as failed; nothing changed says so. |
 | `w7.f5` | `tools/export-audit/audit-recon.mjs` › *W7 — F5: the CR Cash Needs footnote states the rule since v1.94* | arithmetic | The CR Cash Needs sheet read back: its footnote says each award sits in the half of the month its own date falls in, and nothing on it says to flip a half; (control) an award on the 20th sits in the second half. |
 | `w7.f4` | `tools/export-audit/audit-recon.mjs` › *W7 — F4: an office’s share of a CLIN-split requirement is whole dollars, the same on every surface* | arithmetic | A requirement split 1 : 2 between offices on one service, wholly to one on another, and to its own office on a third, drawing both lanes with an unfunded part and two awards stored out of order: each office's dollars worked out in the suite by largest remainder (the ask, then discretionary, mandatory and unfunded, then the months award by award), held on the PMO Matrix (every service and lane, the MC memo and short), every PMO tab (each portion by service; the obligation report's ask, lanes, UFR, every month and Unscheduled), forecast().byPMO, the exported forecast view (by PMO; one office by service) and the CR windows by PMO. |
 | `w7.writer` | `tools/export-audit/audit-recon.mjs` › *W7 — F1: the writer stores every figure as it is, and a fraction in a plain style shows two decimals* | arithmetic | buildXlsx on a stated row: every figure stored as it is (to 15 significant digits, float noise dropped); a fraction in a style with no number format gets that style's two-decimal twin (same font and fill), one per style; a whole figure, or a style with a format of its own, keeps its style; the package well-formed, every count holding what it says. |

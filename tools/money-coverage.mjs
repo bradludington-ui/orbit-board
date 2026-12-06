@@ -57,6 +57,9 @@ const REGISTRY = {
   crData:       { money: true,  what: 'CR cash needs by half-month window', via: ['crBuckets', 'landSvc'] },
   exportCycCompare: { money: true, what: 'the two-cycle comparison — A, B and Δ per year, the Changes sheet, and the rows accounting for the totals',
                   via: ['cycCmpData', 'cycCmpBody'] },
+  // v2.25 W1 (item 157): the change bridge -- why TOTAL unfunded moved from A to B, step by step, at the top of the comparison and on its Bridge sheet
+  cycBridgeOf:  { money: true,  what: 'the change bridge — A’s TOTAL unfunded, each step’s change, B’s, every listed requirement’s own change, the CHECK and both pots, on the comparison panel and the Bridge sheet',
+                  via: ['cbrRun', 'cbrStateOf', 'cbrSetOf', 'cbrSetDiff', 'cbrVecDiff', 'cbrWho', 'cbrYearOf', 'cbrCheck', 'cbrBody', 'cbrSheet'] },
   exportFydpPlan: { money: true, what: 'the FYDP spend plan (v2.04) — the working plan or a locked cycle, base year + 4: a summary, a tab per appropriation, service and PMO',
                   via: ['fydpData', 'fydpBookYears', 'fydpBookApp', 'fydpBookVal', 'fydpBookHas', 'fydpBookLines', 'fydpBookAdd', 'fydpBookModel', 'fydpBookSheets', 'fydpBody'] },
   cycDelta:     { money: true,  what: 'the deltas against the reference cycle — the row chips, the record panel and the Changes panel',

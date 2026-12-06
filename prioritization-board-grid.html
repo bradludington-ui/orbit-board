@@ -2411,7 +2411,54 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 .byhow p{margin:4px 0 0;max-width:110ch}
 </style>
 <style id="v225w1">
-/* v2.25 W1 */
+/* v2.25 W1 (item 157, Brad's concept "what changed since PB27"): the change bridge, the first section of ⇄ Compare two cycles.
+   The board's tokens only: unfunded is --unf / --unfD (one token, one job); lines and surfaces are the panel's own. A bar says what
+   it means in its figure and its words; its fill says it a second time (solid: added unfunded; hatched: took it away), never alone. */
+#cycCmpPanel .cbr{margin:0 0 16px;font-size:12.5px;color:var(--ink)}
+#cycCmpPanel .cbr h4{margin:0;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none}
+#cycCmpPanel .cbrsub{margin:2px 0 10px;font-size:12px;color:var(--mut);line-height:1.5}
+#cycCmpPanel .cbrsub b{color:var(--ink)}
+#cycCmpPanel .cbrsub .bad{color:var(--unf);font-weight:700}
+#cycCmpPanel .cbryr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:12px;color:var(--mut)}
+#cycCmpPanel .cbrtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
+#cycCmpPanel .cbrt{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#cycCmpPanel .cbrt .l{font-size:11.5px;font-weight:600;color:var(--mut)}
+#cycCmpPanel .cbrt .v{font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#cycCmpPanel .cbrt .d{font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+#cycCmpPanel .cbrt .d.bad{color:var(--unf)}
+#cycCmpPanel .cbrt .w{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+#cycCmpPanel .cbrch{border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;margin:0 0 10px}
+#cycCmpPanel .cbrcht{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
+#cycCmpPanel .cbrcht span{font-size:11.5px;font-weight:400;color:var(--mut)}
+#cycCmpPanel .cbrbars{display:grid;align-items:stretch}
+#cycCmpPanel button.cbrbar{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:24px;margin:0;padding:0 4px 6px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+#cycCmpPanel button.cbrbar:hover{background:var(--panel2)}
+#cycCmpPanel button.cbrbar[aria-pressed="true"]{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--edge)}
+#cycCmpPanel .cbrplot{display:flex;flex-direction:column;justify-content:flex-end;height:176px;margin:0 -4px;padding:0 12%;border-bottom:1px solid var(--line2)}
+#cycCmpPanel .cbrv{margin:0 0 3px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cycCmpPanel .cbrbx{display:block;flex:none;border-radius:3px 3px 0 0}
+#cycCmpPanel .cbrbx.e{background:var(--unfD);border:1px solid var(--unf);border-bottom:0}
+#cycCmpPanel .cbrbx.u{background:var(--unf)}
+#cycCmpPanel .cbrbx.dn{background:repeating-linear-gradient(135deg,var(--unf) 0 2px,transparent 2px 6px);border:1px solid var(--unf);border-bottom:0}
+#cycCmpPanel .cbrbx.z{border-top:2px dashed var(--mut);border-radius:0}
+#cycCmpPanel .cbrl1{margin-top:6px;font-size:11.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#cycCmpPanel .cbrl2{font-size:11px;color:var(--mut);line-height:1.3}
+#cycCmpPanel .cbrleg,#cycCmpPanel .cbrnote{margin:6px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+#cycCmpPanel .cbrnote b{color:var(--ink)}
+#cycCmpPanel table.cbrlist{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 0;font-size:12px}
+#cycCmpPanel table.cbrlist th{text-align:left;font-size:11px;font-weight:700;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line2);background:var(--panel2)}
+#cycCmpPanel table.cbrlist td{padding:7px 8px;border-bottom:1px solid var(--lineSoft);vertical-align:top;overflow-wrap:anywhere;color:var(--ink)}
+#cycCmpPanel table.cbrlist .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#cycCmpPanel table.cbrlist td.n.bad{color:var(--unf)}
+#cycCmpPanel table.cbrlist td.who{color:var(--mut)}
+#cycCmpPanel .cbrk{display:inline-block;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);color:var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+#cycCmpPanel .cbrf{margin:8px 0 0;font-size:12px;color:var(--mut)}
+/* 2.5.8 and 1.4.11, found when npm run standards first drew the comparison with a bridge in it: the chooser row's Export the
+   workbook (10px type, 4px padding) stood 21px high, and Show every change drew the --line edge .nb gives a link button. The one
+   grows to 24px; the other takes the controls' edge, as the message line's link buttons do. */
+#cycCmpBody .fr > button.btn{min-height:24px;box-sizing:border-box}
+#cycCmpPanel .cbrf button.nb.lnk{border-color:var(--edge)}
+#cycCmpPanel .cbrh2{margin:18px 0 4px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none}
 </style>
 <style id="v225w2">
 /* v2.25 W2 (item 168): Certify this board -- the box, and the certificate alone when it is printed (html.certPrint) */
@@ -2956,6 +3003,7 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <p class="v212-h132s">On the workbook’s service tabs Full Fund’s USMC-B is the STOVL tab’s, whichever board is open, so STOVL carries every appropriation’s F-35B money and the service tabs still add up to each appropriation’s tab.</p>
 <p class="cyc-ap">Each appropriation is locked on its own board: <b>🔒 Lock</b> under PPBE cycles locks the appropriation on screen and no other, and its lock is named for it (<i>O&amp;M PB27</i>). <b>Locks by appropriation</b>, at the top of that panel, shows every appropriation’s locks and working tag side by side, says when one is behind the calendar the others are on, and its <b>Go to</b> opens that appropriation’s board with the panel open. An appropriation lead, or the portfolio lead, locks and reopens it there; every lock and reopen is stamped with the editor name and the date. This file cannot check who someone is, so it does not check who may lock: the name is the one typed under Audit › My editor name, and what stops anyone else is who can write to the board’s folder. A lock refuses a plan tagged with another cycle; <b>Retag</b> moves every appropriation that has locked the cycle being left and names any that has not. A package, or one appropriation taken from a file, comes in under the cycle this board has for it, with only that cycle’s position.</p>
 <p class="cyc-keeps">What a <b>locked PPBE cycle</b> keeps: every year’s plan in its window, its projection, from v1.99 its RCN / EEIC list, and from v2.02 every other list it is read through — the <b>destination list</b>, the <b>decision bands</b>, the <b>BAE budget list</b>, the <b>PMO list</b>, the <b>requirement data</b> its plan never changed and the <b>destination rules</b>. Its view and every report taken from it read them as they were locked: rename a destination, re-colour a band, retire a BAE name or delete an office afterwards, and the cycle still shows them as they were. A cycle locked before v2.02 kept none of these and reads them as they are now; its line under PPBE cycles and its view say so. For every cycle, execution data, the PPBE positions and the other appropriations’ plans are read as they are now, and the services it holds keep their names and places on the board while it is kept. From v2.12 a lock also keeps a copy of the PPBE position its budget authority was read from, and its view reads that copy.</p>
+<p class="v225-h157"><b>Compare two cycles</b> opens on <b>What changed since PB27</b> (<i>from PB27 to BES28</i> when both are locks), one year at a time: Requirement, Funded, TOTAL unfunded and the count of requirements, each with what it was, then a bridge from A’s TOTAL unfunded to B’s. Each requirement is filed under the first step that fits: added, removed, its value changed, its funding set differently (its split or its own allocation), moved in the order, or paid differently by the lanes (nothing of its own changed, but the budget or the requirements above it did). Each carries its own change in TOTAL unfunded, and the line under the heading checks that A plus every step is B. Press a step to list only its requirements. <i>Who and when</i> is the newest change-journal line since A was locked; a move alone says <i>not recorded</i>, because the order is not journalled. The workbook’s Bridge sheet carries the same. Every year’s full tables follow, under <b>Every year, every figure</b>.</p>
 </section>
 <section data-part="team" data-id="t-ppbe" data-t="Budget authority from the PPBE position">
 <p class="v213-h136">The <b>PPBE cycle</b> box at the top of the board, beside the fiscal year, says which cycle the board works in. Choose one there (BES28, say) and every appropriation that holds a plan is put on it at once, each change in its own change journal; the cycles offered are the ones any appropriation is on or has controls entered for, and the next. It reads <i>Mixed</i> while the appropriations disagree, and opening the board then offers to put them on one. Beside it, what the budget authority BES28 gives (its controls, with any funding added or withheld) leaves <b>unallocated</b> in the year on screen, or is <b>over</b> by, service by service and lane by lane, never netted; it opens the list of what is over. Working out of the shared folder, it moves the board on screen, and each other board offers the cycle when it opens. Deltas read against a locked cycle do not change with it.</p>
@@ -22833,7 +22881,9 @@ function exportCycCompare(){
   const la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
   const allY=D.years.concat(D.onlyA, D.onlyB).sort((x,y)=>x-y);
   const span=allY.length? fyl(allY[0])+'–'+fyl(allY[allY.length-1]) : 'no years';
-  const title='ORBIT CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;
+  // v2.25 W1 (item 157): the title row goes through expTitle(), as every other report's does. A PMO copy's comparison said it was a copy
+  // in its file name only, never on its sheets; now every sheet opens with the copy's mark, and the board's own title leads on every board.
+  const title=expTitle()+' — CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;
   const note={v:'A is '+cycCmpLong(D.a)+'; B is '+cycCmpLong(D.b)+'. Δ is B less A. Per year both hold, one row per requirement: Requirement, Allocated, Funded (the lane draw) and Unfunded (requirement less funded, floored per service), each as A, B, Δ. A requirement in B and not in A is ADDED; one in A and not in B is REMOVED; each carries its whole figure as Δ, so the rows account for the totals — the CHECK row says whether they do. Years compared: '+(D.years.map(fyl).join(', ')||'none')+'.'
     +(D.onlyA.length? ' Only in '+la+': '+D.onlyA.map(fyl).join(', ')+'.' : '')+(D.onlyB.length? ' Only in '+lb+': '+D.onlyB.map(fyl).join(', ')+'.' : ''), s:0};
   const dash={v:'—', s:0};
@@ -22901,6 +22951,8 @@ function exportCycCompare(){
     D.onlyB.forEach(y=>rows.push([fyl(y), {v:'not in '+la,s:0}, '', '', '', lb+' holds this year; '+la+' does not, so nothing is compared']));
     sheets.push({name:'Changes', cols:[8,12,10,44,16,30, 14,14,14, 14,14,14, 14,14,14, 14,14,14, 8,8,10,10,10,10,6,6], freeze:4, rows:rows});
   }
+  // ---------- 2b. v2.25 W1 (item 157): the bridge -- why TOTAL unfunded moved, step by step, and the requirements it is made of
+  sheets.push(cbrSheet(D, title, {H:H, B:B, N:N, NB:NB, SEC:SEC, TI:TI}));
   // ---------- 3. by PMO: the same per year, rolled up
   {
     const hdr=['PMO','Requirements'];
@@ -22926,7 +22978,7 @@ function cycCmpBody(){
   const bg=document.getElementById('cycCmpPanel'), el=document.getElementById('cycCmpBody');
   if(!bg||!el) return;
   bg.className='modal-bg'+(cycCmpOpen?' open':'');
-  if(!cycCmpOpen){ el.innerHTML=''; return; }
+  if(!cycCmpOpen){ el.innerHTML=''; cbrReset(); return; }
   const fyl=y=>'FY'+(y%100);
   const held=cycReportable();
   if(cycCmpA && cycCmpA!=='working' && held.indexOf(cycCmpA)<0) cycCmpA='';
@@ -22944,6 +22996,8 @@ function cycCmpBody(){
   const D=cycCmpData(cycCmpA, cycCmpB);
   if(!D){ h+='<div class="hint">A source is no longer held.</div>'; el.innerHTML=h; return; }
   const la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
+  // v2.25 W1 (item 157): what changed, and why TOTAL unfunded moved, first; every year's tables follow under their own heading
+  if(D.years.length) h+=cbrBody(D)+'<h4 class="cbrh2">Every year, every figure</h4>';
   h+='<div class="hint" style="margin-bottom:8px">Years compared: <b>'+(D.years.map(fyl).join(', ')||'none')+'</b>'
     +(D.onlyA.length? ' · '+D.onlyA.map(fyl).join(', ')+' not in '+esc(lb) : '')+(D.onlyB.length? ' · '+D.onlyB.map(fyl).join(', ')+' not in '+esc(la) : '')+'</div>';
   if(!D.years.length){ h+='<div class="hint">The two sources hold no year in common, so there is nothing to compare.</div>'; el.innerHTML=h; return; }
@@ -39737,6 +39791,321 @@ function lanesLeftRow(T){
 // ==== end v2.23 review RV-D ====
 // ==== end v2.23 integration (the lead) ====
 // ==== v2.25 W1 ====
+// ---- v2.25 W1 (item 157; Brad's concept "what changed since PB27", built on his go of 6 Dec 2026): THE CHANGE BRIDGE ----------------
+// The comparison's tables say WHAT moved -- A, B and Δ for every requirement and every figure. The question put to them is WHY TOTAL
+// unfunded moved, and a reader worked that out row by row. The bridge files every requirement either side holds in a year under exactly
+// one step, the first rule that fits, each carrying its own unfunded change (B's less A's; an added one its whole B unfunded, a removed
+// one minus its whole A unfunded). The steps then walk A's TOTAL unfunded to B's, and the panel and the Bridge sheet print the check that
+// they do -- A + every step = B, and Σ every listed row = B − A -- computed, never assumed. ONE model, cycBridgeOf(), read by the panel
+// (cbrBody) and the sheet (cbrSheet). It reads cycCmpData()'s year as it is, so the bridge and the tables cannot disagree about a
+// requirement's figures; for step 4 alone it reads the year state each side keeps (a projection holds neither the split nor the
+// allocation as set). It writes nothing: no save, no storage, no state of the board. The year and the step a bar picks are this page's.
+var cbrYear=null, cbrStep='', cbrKey='';
+var CBR_STEP=[null,
+  {k:1, name:'Added', chip:'ADDED'},
+  {k:2, name:'Removed', chip:'REMOVED'},
+  {k:3, name:'Values changed', chip:'VALUE'},
+  {k:4, name:'Funding set differently', chip:'FUNDING'},
+  {k:5, name:'Moved in the order', chip:'RANK'},
+  {k:6, name:'Paid differently by the lanes', chip:'LANES'}];
+// the names the workbooks' Source column gives a funding source
+var CBR_SRC={split:'Split D/M/UFR', splitT:'whole-requirement split', disc:'Force DISC', mand:'Force MAND', ufr:'Force UFR', lanes:'auto (lanes)'};
+function cbrOwn(o, k){ return (o && typeof o==='object' && Object.prototype.hasOwnProperty.call(o, k))? o[k] : undefined; }
+function cbrSg(v){ return v>0? '+'+fM(v) : (v<0? '−'+fM(-v) : '$0'); }
+function cbrLbl(src){ return src==='working'? 'the working plan' : blLblTxt(src); }
+function cbrReset(){ cbrYear=null; cbrStep=''; cbrKey=''; }
+// the year on screen when both sides hold it, else the first they both hold, until a year button picks another
+function cbrYearOf(D){
+  const ys=D.years;
+  if(cbrYear!==null && ys.indexOf(+cbrYear)>=0) return +cbrYear;
+  return ys.indexOf(+MS.cur)>=0? +MS.cur : ys[0];
+}
+function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; render(); }
+// a step's bar lists only its requirements; pressed again, or an end bar, lists every change
+function cbrStepSet(v){ v=String(v||''); cbrStep=(v && cbrStep!==v)? v : ''; render(); }
+
+// THE REQUIREMENTS THAT MOVED IN THE ORDER, of those both sides hold: each one not on the longest run A's order and B's agree on -- the
+// fewest moves that turn A's order into B's. Where two runs are equally long the one kept is the one whose A-ranks, read in order, are
+// smallest (compared from the top), so of two that swapped places the one that went up is the one that moved. Comparing each one's rank
+// number instead calls everything below a single move "moved". seq is A's rank of each requirement both hold, in B's order; the answer
+// is the places in seq that are kept. L[i] is the longest rising run starting at i; the walk then takes, at each length still needed,
+// the smallest A-rank that can still finish a run that long.
+function cbrRun(seq){
+  const n=seq.length, L=new Array(n);
+  for(let i=n-1;i>=0;i--){ let b=1; for(let j=i+1;j<n;j++) if(seq[j]>seq[i] && L[j]+1>b) b=L[j]+1; L[i]=b; }
+  let need=0; for(let i=0;i<n;i++) if(L[i]>need) need=L[i];
+  const keep=[]; let from=0, last=-Infinity;
+  while(need>0){
+    let pick=-1;
+    for(let j=from;j<n;j++) if(L[j]===need && seq[j]>last && (pick<0 || seq[j]<seq[pick])) pick=j;
+    if(pick<0) break;
+    keep.push(pick); last=seq[pick]; from=pick+1; need--;
+  }
+  return keep;
+}
+// The whole year state a side keeps: the working plan's year, or a full lock's years[y]. A PMO copy's reference and a migrated baseline
+// keep only the projection: null, and step 4 cannot be told.
+function cbrStateOf(src, y){
+  if(src==='working') return (+y===+MS.cur)? S : (cbrOwn(MS.years, y)||null);
+  const c=blGet(src), st=c? cbrOwn(c.years, y) : undefined;
+  return (st && typeof st==='object')? st : null;
+}
+// ONE REQUIREMENT'S FUNDING AS SET in one year state: the split it directs, per service by name, or its source and its own allocation
+// (none is the ask). Whole dollars, as the board reads them (D$); an allocation below zero counts as zero, as it does in svcAlloc().
+function cbrSetOf(st, id, svc){
+  const f=cbrOwn(st.fsrc, id), a=cbrOwn(st.alloc, id), names=svc||[];
+  if(f && f.m==='split' && Array.isArray(f.dv)){
+    const dv=Object.create(null), mv=Object.create(null);
+    names.forEach(function(s, i){ dv[s]=D$(f.dv[i]); mv[s]=D$((f.mv||[])[i]); });
+    return {k:'split', dv:dv, mv:mv};
+  }
+  let al='ask', at=null;
+  if(a && a.m==='t'){ at=Math.max(0, D$(a.v)); al='t:'+at; }
+  else if(a && a.m==='s' && Array.isArray(a.v)){
+    const p=names.map(function(s, i){ return [s, Math.max(0, D$(a.v[i]))]; }).filter(function(x){ return x[1]!==0; });
+    al='s:'+p.map(function(x){ return x[0]+'='+x[1]; }).sort().join(',');
+    at=p.reduce(function(t, x){ return t+x[1]; }, 0);
+  }
+  return {k:!f? 'lanes' : (f.m==='split'? 'splitT' : String(f.m)), d:f? D$(f.d) : 0, mnd:f? D$(f.mnd) : 0, al:al, at:at};
+}
+// how one requirement's funding was set differently, in words, or '' where it was not
+function cbrSetDiff(sa, sb){
+  if(sa.k!==sb.k) return 'funding '+(cbrOwn(CBR_SRC, sa.k)||sa.k)+' → '+(cbrOwn(CBR_SRC, sb.k)||sb.k);
+  if(sa.k==='split'){
+    const seen=Object.create(null), names=[];
+    [sa.dv, sb.dv].forEach(function(m){ Object.keys(m).forEach(function(s){ if(!seen[s]){ seen[s]=1; names.push(s); } }); });
+    const g=function(m, s){ return cbrOwn(m, s)||0; };
+    if(names.every(function(s){ return g(sa.dv, s)===g(sb.dv, s) && g(sa.mv, s)===g(sb.mv, s); })) return '';
+    const tot=function(x){ return names.reduce(function(t, s){ return t+g(x.dv, s)+g(x.mv, s); }, 0); }, ta=tot(sa), tb=tot(sb);
+    return 'split changed'+(ta!==tb? ' · directed '+fM(ta)+' → '+fM(tb) : '');
+  }
+  if(sa.d!==sb.d || sa.mnd!==sb.mnd) return 'split changed';
+  if(sa.al!==sb.al) return 'allocation '+(sa.at===null? 'as asked' : fM(sa.at))+' → '+(sb.at===null? 'as asked' : fM(sb.at));
+  return '';
+}
+// Does a requirement's value differ in any service? Read by service NAME where both sides name theirs, so a service list edited between
+// A and B is not read as every value changing; by place where either does not (an older projection).
+function cbrVecDiff(sa, va, sb, vb){
+  va=va||[]; vb=vb||[];
+  if(!Array.isArray(sa) || !Array.isArray(sb)){
+    for(let i=0;i<Math.max(va.length, vb.length);i++) if((+va[i]||0)!==(+vb[i]||0)) return true;
+    return false;
+  }
+  const m=Object.create(null), o=Object.create(null);
+  sa.forEach(function(s, i){ m[s]=(m[s]||0)+(+va[i]||0); });
+  sb.forEach(function(s, i){ o[s]=(o[s]||0)+(+vb[i]||0); });
+  return Object.keys(m).concat(Object.keys(o)).some(function(s){ return (m[s]||0)!==(o[s]||0); });
+}
+// WHO, AND WHEN: the newest change-journal line naming the requirement in that year -- named as the journal itself reads a line's
+// requirement (its second place, as jrnlReqHas reads it), or, for one taken off the board, the line that put it on the Removed list --
+// newer than A's lock and, when B is a lock, no newer than B's. A line an older ORBIT wrote changing nothing names nobody
+// (jrnlOlderLine). The journal runs forward from a lock, so with A the working plan, or A locked after B, it names no one.
+function cbrWho(D, y){
+  if(D.a==='working') return {off:'A is the working plan', by:null};
+  const lo=+D.A.ts||0, hi=(D.b==='working')? Infinity : (+D.B.ts||0);
+  if(hi<lo) return {off:'A was locked after B', by:null};
+  const by=Object.create(null);
+  (MS.jrnl||[]).forEach(function(e){
+    if(!e || !Array.isArray(e.p) || +e.fy!==+y || jrnlOlderLine(e)) return;
+    const t=+e.t||0; if(!(t>lo) || t>hi) return;
+    const id=(e.p.length>1 && typeof e.p[1]==='string')? e.p[1]
+      : ((String(e.p[0])==='removed' && e.a==null && typeof e.b==='string')? e.b : null);
+    if(id===null) return;
+    const w=cbrOwn(by, id); if(!w || t>=w.t) by[id]={by:String(e.by||'unknown'), t:t};
+  });
+  return {off:'', by:by};
+}
+// an added requirement accepted from an office's submittal carries the office it came from (from.pmo, as reqCreate wrote it)
+function cbrFromOf(st, id){
+  const L=(st && Array.isArray(st.custom))? st.custom : [];
+  for(let i=0;i<L.length;i++){ const c=L[i]; if(c && c.id===id && c.from && typeof c.from==='object' && c.from.pmo) return String(c.from.pmo); }
+  return '';
+}
+// THE BRIDGE FOR ONE YEAR both sides hold. Every requirement either side holds is filed under the first step that fits:
+//   1 added (in B, not in A) · 2 removed (in A, not in B) · 3 values changed (its requirement value, in any service) · 4 funding set
+//   differently (its split, or its own allocation, read from each side's year state; where either keeps only a projection this cannot
+//   be told, and the panel says so) · 5 moved in the order (cbrRun) · 6 paid differently by the lanes (nothing of its own changed, or
+//   only its band, office or star, and its unfunded moved: budget authority, mandatory on or off, or what moved above it).
+// One whose only changes are band, office or star, with no change in unfunded, is listed as OTHER, $0, in no step; one with nothing of
+// its own and no change in unfunded is not a change. Each carries r.d.unf, the figure the comparison's own tables print for it.
+function cycBridgeOf(D, y){
+  const Y=(D && D.fy)? cbrOwn(D.fy, y) : null; if(!Y) return null;
+  const PA=D.A.proj[y], PB=D.B.proj[y], SA=cbrStateOf(D.a, y), SB=cbrStateOf(D.b, y), canSet=!!(SA && SB);
+  const byId=function(P){ const m=Object.create(null); (P.reqs||[]).forEach(function(r){ if(r && !cbrOwn(m, r.id)) m[r.id]=r; }); return m; };
+  const mA=byId(PA), mB=byId(PB);
+  const both=Y.ids.filter(function(id){ return Y.rows[id].a && Y.rows[id].b; });       // in B's order: cycCmpData lists B's first
+  const stay=Object.create(null);
+  cbrRun(both.map(function(id){ return Y.rows[id].a.rank; })).forEach(function(i){ stay[both[i]]=1; });
+  const band=function(P, b){ if(!b) return 'none'; const x=(P.bands||[]).filter(function(z){ return z && z.id===b; })[0]; return (x && x.n)? String(x.n) : String(b); };
+  const W=cbrWho(D, y), rows=[];
+  Y.ids.forEach(function(id){
+    const r=Y.rows[id], a=r.a, b=r.b, d=r.d.unf, what=[], own=[];
+    let step;
+    if(!a){ step=1; what.push('new · '+fM(b.ask)); }
+    else if(!b){ step=2; what.push(a.unf>0? 'removed · was '+fM(a.unf)+' short' : 'removed · was funded in full'); }
+    else {
+      const ra=mA[id], rb=mB[id];
+      const val=cbrVecDiff(PA.svc, ra.ask, PB.svc, rb.ask);
+      const set=canSet? cbrSetDiff(cbrSetOf(SA, id, PA.svc||D.A.svc), cbrSetOf(SB, id, PB.svc||D.B.svc)) : '';
+      const mv=!stay[id];
+      if(val) what.push(a.ask!==b.ask? fM(a.ask)+' → '+fM(b.ask) : 'same total, spread across services differently');
+      if(set) what.push(set);
+      if(mv) what.push('moved #'+a.rank+' → #'+b.rank);
+      if(a.band!==b.band) own.push('band '+band(PA, a.band)+' → '+band(PB, b.band));
+      if(a.grp!==b.grp) own.push('office '+(a.grp||'none')+' → '+(b.grp||'none'));
+      if(a.mc!==b.mc) own.push(b.mc? 'starred' : 'unstarred');
+      what.push.apply(what, own);
+      step=val? 3 : (set? 4 : (mv? 5 : (d!==0? 6 : 0)));
+      if(!step && !own.length) return;
+      if(step===6 && !own.length) what.push('no change of its own'+(a.rank!==b.rank? ' · #'+a.rank+' → #'+b.rank : ''));
+    }
+    const w=W.off? null : (cbrOwn(W.by, id)||null);
+    let by, when='';
+    if(W.off) by='—';
+    else if(step===5 && !own.length) by='not recorded';          // the order is not journalled (JRNL_SKIP): no name is invented
+    else if(step===6 && !own.length) by='—';                // nothing of its own changed: the lanes paid it differently
+    else if(w){ by=w.by; when=shortTs(w.t); }
+    else by='not recorded';
+    rows.push({id:id, step:step, chip:step? CBR_STEP[step].chip : 'OTHER', rank:b? b.rank : a.rank, num:b? '#'+b.rank : 'was #'+a.rank,
+      title:r.title||id, ccar:r.ccar||'', grp:r.grp||'', what:what, du:d, by:by, when:when, from:step===1? cbrFromOf(SB, id) : ''});
+  });
+  rows.sort(function(p, q){ return ((p.step||7)-(q.step||7)) || (Math.abs(q.du)-Math.abs(p.du)) || (p.rank-q.rank); });
+  const ua=Y.tot.unf.a, ub=Y.tot.unf.b, steps=[];
+  let lvl=ua, sumSteps=0, sumRows=0;
+  for(let k=1;k<=6;k++){
+    const L=rows.filter(function(x){ return x.step===k; }); if(!L.length) continue;
+    const dk=L.reduce(function(t, x){ return t+x.du; }, 0);
+    steps.push({k:k, name:CBR_STEP[k].name, n:L.length, du:dk, from:lvl, to:lvl+dk}); lvl+=dk; sumSteps+=dk;
+  }
+  rows.forEach(function(x){ sumRows+=x.du; });
+  return {y:+y, a:D.a, b:D.b, la:cbrLbl(D.a), lb:cbrLbl(D.b), ua:ua, ub:ub, steps:steps, rows:rows, n:rows.length,
+    sumSteps:sumSteps, sumRows:sumRows, ok1:ua+sumSteps===ub, ok2:sumRows===ub-ua,
+    noSet:canSet? '' : (!SA && !SB? 'both' : (!SA? 'A' : 'B')), whoOff:W.off, pots:Y.pots};
+}
+function cbrWhoTxt(r){ return r.by+(r.when? ' · '+r.when : '')+(r.from? ' · from '+r.from+'’s submittal' : ''); }
+// the check, as the panel prints it: both identities, each with both figures when it fails
+function cbrCheck(M){
+  const one=M.ok1? '✓ '+esc(M.la)+'’s '+fM(M.ua)+' + every step = '+esc(M.lb)+'’s '+fM(M.ub)
+    : '<span class="bad">✗ '+esc(M.la)+'’s '+fM(M.ua)+' + every step = '+fM(M.ua+M.sumSteps)+', not '+esc(M.lb)+'’s '+fM(M.ub)+'</span>';
+  const two=M.ok2? '✓ the rows add to '+cbrSg(M.sumRows)+', B less A'
+    : '<span class="bad">✗ the rows add to '+cbrSg(M.sumRows)+', not B less A, '+cbrSg(M.ub-M.ua)+'</span>';
+  return '<b class="cbrchk">'+one+'; '+two+'</b>';
+}
+// The axis starts at $0 unless every level stands well clear of it; then at a round figure below the lowest, and the chart says so.
+function cbrFloor(lo, hi){
+  if(!(hi>0) || lo<=hi*0.6) return 0;
+  const want=lo-(hi-lo)*0.5; if(want<=0) return 0;
+  const p=Math.pow(10, Math.floor(Math.log10(want))), m=want/p;
+  return (m>=5? 5 : (m>=2? 2 : 1))*p;
+}
+// THE PANEL'S FIRST SECTION (cycCmpBody draws it above every year's tables)
+function cbrBody(D){
+  if(!D || !D.years || !D.years.length) return '';
+  const y=cbrYearOf(D), M=cycBridgeOf(D, y); if(!M) return '';
+  const key=D.a+'\u0000'+D.b+'\u0000'+y; if(cbrKey!==key){ cbrKey=key; cbrStep=''; }
+  const Y=D.fy[y], fyl=function(v){ return 'FY'+(v%100); }, la=M.la, lb=M.lb;
+  const nA=Y.ids.filter(function(id){ return Y.rows[id].a; }).length, nB=Y.ids.filter(function(id){ return Y.rows[id].b; }).length;
+  let h='<section class="cbr" aria-labelledby="cbrH">'
+    +'<h4 id="cbrH">'+(D.b==='working'? 'What changed since '+esc(la) : 'What changed from '+esc(la)+' to '+esc(lb))+'</h4>'
+    +'<div class="cbrsub">'+fyl(y)+' · '+esc(appnName(mySlug()))+' · '+M.n+' change'+(M.n===1? '' : 's')+' · '+cbrCheck(M)+'</div>'
+    +'<div class="cbryr"><span id="cbrYl">Year</span><span class="bysw" role="group" aria-labelledby="cbrYl">'
+    +D.years.map(function(v){ return '<button type="button" id="cbrY-'+v+'" aria-pressed="'+(v===y? 'true' : 'false')+'" onclick="cbrYearSet('+jsa(String(v))+')">'+fyl(v)+'</button>'; }).join('')
+    +'</span></div>';
+  // the four tiles: B's figure, B − A in a sign and a word, and what A had. More unfunded is the bad direction, and says so in words too.
+  const more=function(v){ return v>0? '+'+fM(v)+' more' : (v<0? '−'+fM(-v)+' less' : 'no change'); };
+  const tile=function(k, l, o){ return '<div class="cbrt" data-k="'+k+'"><div class="l">'+l+'</div><div class="v">'+fM(o.b)+'</div>'
+    +'<div class="d'+(k==='unf' && o.d>0? ' bad' : '')+'">'+more(o.d)+'</div><div class="w">was '+fM(o.a)+'</div></div>'; };
+  h+='<div class="cbrtiles">'+tile('ask', 'Requirement', Y.tot.ask)+tile('fund', 'Funded', Y.tot.fund)+tile('unf', 'TOTAL unfunded', Y.tot.unf)
+    +'<div class="cbrt" data-k="n"><div class="l">Requirements</div><div class="v">'+nB+'</div><div class="d">+'+Y.nAdded+' added, '+Y.nRemoved+' removed</div>'
+    +'<div class="w">was '+nA+'</div></div></div>';
+  // the bridge: A's TOTAL unfunded, each step that has a requirement, B's; every bar a button, its figure above it in words
+  const lv=[M.ua, M.ub]; M.steps.forEach(function(s){ lv.push(s.from, s.to); });
+  const hi=Math.max.apply(null, lv), lo=Math.min.apply(null, lv), floor=M.steps.length? cbrFloor(lo, hi) : 0;
+  const span=Math.max(1, hi-floor), H=150, px=function(v){ return Math.round((Math.max(floor, v)-floor)/span*H); };
+  const nreq=function(n){ return n+' requirement'+(n===1? '' : 's'); };
+  const bar=function(id, from, to, cls, fig, l1, l2, step, tip){
+    const b=px(Math.min(from, to)), h=cls==='z'? 0 : Math.max(2, px(Math.max(from, to))-b);
+    return '<button type="button" class="nb cbrbar" id="cbrB-'+id+'"'+(step? ' aria-pressed="'+(cbrStep===step? 'true' : 'false')+'"' : '')
+      +' onclick="cbrStepSet('+jsa(step)+')" aria-label="'+esc(tip)+'">'
+      +'<span class="cbrplot"><span class="cbrv">'+esc(fig)+'</span><span class="cbrbx '+cls+'" style="height:'+h+'px"></span>'
+      +'<span style="display:block;flex:none;height:'+b+'px"></span></span>'
+      +'<span class="cbrl1">'+esc(l1)+'</span><span class="cbrl2">'+esc(l2)+'</span></button>';
+  };
+  const bars=[bar('a', floor, M.ua, 'e', fMc(M.ua), la, 'TOTAL unfunded', '', la+'’s TOTAL unfunded, '+fM(M.ua)+'. Show every change.')];
+  M.steps.forEach(function(s){
+    bars.push(bar(String(s.k), s.from, s.to, s.du>0? 'u' : (s.du<0? 'dn' : 'z'), (s.du>0? '+' : (s.du<0? '−' : ''))+fMc(Math.abs(s.du)),
+      s.name, nreq(s.n), String(s.k), 'Step '+s.k+', '+s.name+': '+nreq(s.n)+', '+cbrSg(s.du)+' TOTAL unfunded, '+fM(s.from)+' to '+fM(s.to)+'. List only these.'));
+  });
+  bars.push(bar('b', floor, M.ub, 'e', fMc(M.ub), lb, 'TOTAL unfunded', '', lb+'’s TOTAL unfunded, '+fM(M.ub)+'. Show every change.'));
+  const p=M.pots, pot=function(l, o){ return l+' '+fM(o.a)+' → '+fM(o.b)+(o.d? ' ('+cbrSg(o.d)+')' : ' (no change)'); };
+  h+='<div class="cbrch"><div class="cbrcht">Why TOTAL unfunded moved from '+fM(M.ua)+' to '+fM(M.ub)+'<span>axis starts at '+fM(floor)+'</span></div>'
+    +'<div class="cbrbars" role="group" aria-label="The bridge, step by step" style="grid-template-columns:repeat('+bars.length+',minmax(0,1fr))">'+bars.join('')+'</div>'
+    +'<div class="cbrleg">Each figure is printed above its bar. A solid bar added TOTAL unfunded and a hatched one took it away; the end bars are each '
+    +'side’s whole TOTAL unfunded. Press a step to list only its requirements.</div>'
+    +'<div class="cbrnote">Budget authority, a line and not a step: '+pot('Discretionary BA', p.disc)+' · '+pot('Mandatory BA', p.mand)+'</div>'
+    +(M.noSet? '<div class="cbrnote"><b>Step 4 cannot be told for '+fyl(y)+'.</b> '
+      +(M.noSet==='both'? esc(la)+' and '+esc(lb)+' each keep' : esc(M.noSet==='A'? la : lb)+' keeps')
+      +' only a projection of the year (a PMO copy’s reference or a migrated baseline), not its splits and allocations, so a requirement whose '
+      +'funding alone was set differently is filed under the next step that fits.</div>' : '')
+    +(M.whoOff? '<div class="cbrnote">Who and when come from the change journal, which runs forward from A’s lock; here '+esc(M.whoOff)
+      +', so the list names no one.</div>' : '')
+    +'</div>';
+  // the change list: in step order, then by size of change; a bar narrows it to its step
+  const show=M.rows.filter(function(r){ return !cbrStep || String(r.step)===cbrStep; }), st=cbrStep? CBR_STEP[+cbrStep] : null;
+  if(cbrStep) h+='<div class="cbrf">Showing step '+(+cbrStep)+(st? ', '+esc(st.name) : '')+', only: '+show.length+' of '+M.n+'. '
+    +'<button type="button" class="nb lnk" onclick="cbrStepSet('+jsa('')+')">Show every change</button></div>';
+  if(!M.n) h+='<div class="cbrnote">Nothing changed between '+esc(la)+' and '+esc(lb)+' in '+fyl(y)+'.</div>';
+  else h+='<table class="cbrlist"><colgroup><col style="width:12%"><col style="width:29%"><col style="width:28%"><col style="width:12%"><col style="width:19%"></colgroup>'
+    +'<thead><tr><th scope="col">Change</th><th scope="col">Requirement</th><th scope="col">What</th><th scope="col" class="n">Unfunded Δ</th><th scope="col">Who and when</th></tr></thead><tbody>'
+    +show.map(function(r){ return '<tr data-step="'+r.step+'"><td><span class="cbrk">'+r.chip+'</span></td><td><b>'+esc(r.num)+'</b> '+esc(r.title)+'</td>'
+      +'<td>'+esc(r.what.join(' · '))+'</td><td class="n'+(r.du>0? ' bad' : '')+'">'+cbrSg(r.du)+'</td><td class="who">'+esc(cbrWhoTxt(r))+'</td></tr>'; }).join('')
+    +'</tbody></table><div class="cbrleg">Unfunded Δ is the requirement’s own TOTAL unfunded, B less A. The priority order is not journalled, so a '
+    +'move alone says <i>not recorded</i>; a requirement the lanes paid differently, with nothing of its own changed, names no one.</div>';
+  return h+'</section>';
+}
+// THE BRIDGE SHEET, after Changes in the comparison workbook: per year both hold, A's TOTAL unfunded, each step (its count, its change, the
+// level it leaves), B's, the CHECK; then every listed requirement with each column the panel shows, Σ ROWS, TOTAL Δ and the CHECK.
+function cbrSheet(D, title, st){
+  const fyl=function(v){ return 'FY'+(v%100); }, la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
+  const hdr=['FY', 'Step', 'Kind', 'Number', 'Requirement', 'CCaR', 'What', 'Requirements', 'Unfunded Δ', 'Unfunded', 'Who', 'When'];
+  const note={v:'Why TOTAL unfunded moved, per year both hold. A is '+cycCmpLong(D.a)+'; B is '+cycCmpLong(D.b)+'. Every requirement either side '
+    +'holds is filed under the first step that fits: 1 Added, 2 Removed, 3 Values changed (its requirement value, in any service), 4 Funding set '
+    +'differently (its split or its own allocation), 5 Moved in the order (not on the longest run the two orders agree on), 6 Paid differently by '
+    +'the lanes (nothing of its own changed, and its unfunded moved). Each carries its own TOTAL unfunded change, B less A: an added one its whole '
+    +'B unfunded, a removed one minus its whole A unfunded. One whose only change is its band, office or star, with no change in unfunded, is '
+    +'OTHER, $0, in no step. TOTAL unfunded is requirement less funded, floored per service. The CHECK rows say whether A and every step make '
+    +'B, and whether the rows make B less A. Who and When are the newest change-journal line for the requirement after A was locked (and, '
+    +'when B is a lock, no later than B).', s:0};
+  const rows=[[{v:title+' — BRIDGE', s:st.TI}], [note], [], hdr.map(function(v){ return {v:v, s:st.H}; })];
+  D.years.forEach(function(y){
+    const M=cycBridgeOf(D, y); if(!M) return;
+    const F=fyl(y);
+    rows.push([{v:F+' — TOTAL unfunded '+fM(M.ua)+' → '+fM(M.ub)+' · '+M.n+' change'+(M.n===1? '' : 's'), s:st.SEC}]);
+    rows.push([F, {v:la+' TOTAL unfunded', s:st.B}, '', '', '', '', 'where the bridge starts', '', '', {v:M.ua, s:st.NB}]);
+    M.steps.forEach(function(s){ rows.push([F, s.k+'. '+s.name, '', '', '', '', '', {v:s.n, s:0}, {v:s.du, s:st.N}, {v:s.to, s:st.N}]); });
+    rows.push([F, {v:lb+' TOTAL unfunded', s:st.B}, '', '', '', '', 'where it ends', '', '', {v:M.ub, s:st.NB}]);
+    rows.push([F, {v:'CHECK — the steps', s:st.B}, '', '', '', '', {v:M.ok1? '✓ '+la+'’s TOTAL unfunded + every step = '+lb+'’s'
+      : '✗ '+fM(M.ua)+' + every step = '+fM(M.ua+M.sumSteps)+', not '+fM(M.ub), s:0}]);
+    if(M.noSet) rows.push([F, 'NOTE', '', '', '', '', 'Step 4 cannot be told: '+(M.noSet==='both'? la+' and '+lb+' each keep' : (M.noSet==='A'? la : lb)+' keeps')
+      +' only a projection of the year, not its splits and allocations, so a requirement whose funding alone was set differently is filed under the next step that fits.']);
+    if(M.whoOff) rows.push([F, 'NOTE', '', '', '', '', 'Who and When name no one: '+M.whoOff+', and the change journal runs forward from A’s lock.']);
+    M.rows.forEach(function(r){
+      rows.push([F, r.step? r.step+'. '+CBR_STEP[r.step].name : 'OTHER — in no step', r.chip, r.num, r.title, r.ccar, r.what.join('; '), '',
+        {v:r.du, s:st.N}, '', r.by+(r.from? ' · from '+r.from+'’s submittal' : ''), r.when]);
+    });
+    if(!M.n) rows.push([F, {v:'nothing changed', s:0}]);
+    rows.push([F, {v:'Σ ROWS', s:st.B}, '', '', '', '', 'every listed requirement', {v:M.n, s:0}, {v:M.sumRows, s:st.NB}]);
+    rows.push([F, {v:'TOTAL Δ', s:st.B}, '', '', '', '', lb+'’s TOTAL unfunded less '+la+'’s', '', {v:M.ub-M.ua, s:st.NB}]);
+    rows.push([F, {v:'CHECK — the rows', s:st.B}, '', '', '', '', {v:M.ok2? '✓ Σ rows = TOTAL Δ'
+      : '✗ Σ rows '+fM(M.sumRows)+' vs TOTAL Δ '+fM(M.ub-M.ua), s:0}]);
+    rows.push([F, 'Discretionary BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.disc.a)+' → '+fM(M.pots.disc.b)]);
+    rows.push([F, 'Mandatory BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.mand.a)+' → '+fM(M.pots.mand.b)]);
+    rows.push([]);
+  });
+  D.onlyA.forEach(function(y){ rows.push([fyl(y), 'not in '+lb, '', '', '', '', la+' holds this year; '+lb+' does not, so there is no bridge']); });
+  D.onlyB.forEach(function(y){ rows.push([fyl(y), 'not in '+la, '', '', '', '', lb+' holds this year; '+la+' does not, so there is no bridge']); });
+  return {name:'Bridge', cols:[8,30,10,9,40,14,48,13,14,14,24,16], freeze:4, rows:rows};
+}
 // ==== end v2.25 W1 ====
 // ==== v2.25 W2 ====
 // v2.25 W2 (item 168): CERTIFY THIS BOARD -- Reports & exports › Working Documents › Certify This Board (recovery/v225/contract.md
