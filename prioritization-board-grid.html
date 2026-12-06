@@ -3134,8 +3134,7 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <div class="modal-bg" id="uipPanel">
   <div class="modal" style="width:560px;max-width:94vw">
     <h3 id="uipMsg" style="font-size:13px;line-height:1.5"></h3>
-    <input id="uipVal" data-held="1" style="width:100%;box-sizing:border-box;margin-top:6px" autocomplete="off" oninput="uipSay()" onkeydown="if(event.key==='Enter'){event.preventDefault();uipDone(true);} if(event.key==='Escape'){event.preventDefault();uipDone(false);}">
-    <datalist id="uipList"></datalist><div id="uipNote" class="hint" style="margin-top:6px;overflow-wrap:anywhere" hidden></div>
+    <input id="uipVal" data-held="1" style="width:100%;box-sizing:border-box;margin-top:6px" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();uipDone(true);} if(event.key==='Escape'){event.preventDefault();uipDone(false);}">
     <div style="margin-top:12px;text-align:right"><button class="btn" onclick="uipDone(true)">OK</button> <button class="btn" onclick="uipDone(false)">Cancel</button></div>
   </div>
 </div>
@@ -3542,8 +3541,7 @@ const SANDBOX = !!(PMODE && PMODE.sandbox);
 // change the next time the board opened. Sealed to the publish stamp, a first open reads what the copy file carries, and
 // nothing a copy does can reach the board's lists or another copy's.
 const SIDE_SFX=SANDBOX? '-pmo'+(PMODE.ts||0) : '';
-// v2.19 (item 150): ACEDB_KEY names the cost estimates' old browser-storage key, read by nothing and removed on opening
-const EXDB_KEY='prio27execdb'+SIDE_SFX, ACEDB_KEY='prio27acedb'+SIDE_SFX, BUDDB_KEY='prio27buddb'+SIDE_SFX, RPDB_KEY='prio27reprog'+SIDE_SFX;
+const EXDB_KEY='prio27execdb'+SIDE_SFX, BUDDB_KEY='prio27buddb'+SIDE_SFX, RPDB_KEY='prio27reprog'+SIDE_SFX;
 // v2.14 (item 141): THE NOTE THAT SAYS WHICH FILE HOLDS AN IMPORTED BOARD. A full import too big for browser storage is written
 // into a new board file instead, and this note -- that file's id and name, the keys the import clears and what each held -- is
 // what the next page reads: the import's own file clears this browser's old copies before anything reads them (_impOpen), and
@@ -3948,7 +3946,10 @@ function persistExdb(){ return lsSet(EXDB_KEY, JSON.stringify(EXDB), 'The import
 // ESTIMATE IS GONE FROM ORBIT. A file that carries one (aceDb) is read past -- nothing reads it -- and the next Save writes the file
 // without it (saveDrops names it first, as removed on purpose). The copy this browser kept is removed here, once: cost estimates were
 // large, and storage room is what item 141 is about.
-try{ localStorage.removeItem(ACEDB_KEY); }catch(e){}
+// v2.25 (item 176): only the board removes it, by its own old name. A PMO copy's sealed name for it (ACEDB_KEY) went: no copy
+// published since v2.19 ever wrote one, so it named a key that cannot exist, and nothing a copy does reaches the board's storage --
+// this old key included, which a board of an older version in the same browser may still read.
+if(!SANDBOX){ try{ localStorage.removeItem('prio27acedb'); }catch(e){} }
 // ---- The BAE budget list: ONE list for the whole board, in its own store (v1.83) ------------
 // It used to live inside the open appropriation's store (MS.budgets). Switching appropriation
 // reloads the board with a different store, so a list imported on O&M was simply absent on Full
@@ -8459,34 +8460,27 @@ function showLog(){
   setStat('🕘 <b>Save history</b> (this file): '+(lg.length? lg.map(e=>esc(e.by||'?')+' — '+fmtTs(e.ts)).join('  ·  ') : 'no stamped saves yet')+
     '  <span style="color:var(--dim)">(Teams: file → ⋯ → Version history shows every saved version by author)</span>');
 }
-let _uipCb=null, _uipO=null;
-// v2.12 (item 132): a prompt that offers a list -- `o.list`, the options of a datalist, and `o.say(text)`, the line under the
-// field -- is always the in-app box: the browser's own prompt cannot offer one, and a WBS paragraph is picked, not typed.
-function uiPrompt(msg, def, cb, o){
+let _uipCb=null;
+// The browser's own prompt; the in-app box only where the browser has none (Electron throws on window.prompt).
+// v2.25 (item 176): the list a prompt could offer (o.list, o.say, o.pick; v2.12, item 132) went -- only the WBS quick box gave
+// one, picked from the cost estimate, and nothing has since item 150. The box's field stays data-held: it is saved only with
+// its own OK, so Esc asks first while it holds typing (the rule every box keeps), list or no list.
+function uiPrompt(msg, def, cb){
   let ok=false, v=null;
-  if(!(o && o.list)) try{ v=window.prompt(msg, def==null?'':def); ok=true; }catch(e){ /* Electron throws on window.prompt; the in-app modal below is the intended path */ }
+  try{ v=window.prompt(msg, def==null?'':def); ok=true; }catch(e){ /* Electron throws on window.prompt; the in-app modal below is the intended path */ }
   if(ok){ cb(v); return; }
-  _uipCb=cb; _uipO=(o && o.list)? o : null;
-  const m=document.getElementById('uipMsg'), inp=document.getElementById('uipVal'), dl=document.getElementById('uipList');
-  if(!m||!inp){ _uipO=null; cb(null); return; }
+  _uipCb=cb;
+  const m=document.getElementById('uipMsg'), inp=document.getElementById('uipVal');
+  if(!m||!inp){ cb(null); return; }
   m.textContent=msg; inp.value=(def==null?'':def);
-  if(dl) dl.innerHTML=_uipO? _uipO.list : '';
-  if(_uipO && dl) inp.setAttribute('list', 'uipList'); else inp.removeAttribute('list');
-  uipSay();
   document.getElementById('uipPanel').className='modal-bg open';
   setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 60);
-}
-function uipSay(){
-  const nt=document.getElementById('uipNote'), inp=document.getElementById('uipVal'); if(!nt) return;
-  let t=''; try{ if(_uipO && _uipO.pick && inp) _uipO.pick(inp); t=(_uipO && _uipO.say && inp)? String(_uipO.say(inp.value)||'') : ''; }catch(e){ t=''; }
-  nt.textContent=t; nt.hidden=!t;
 }
 function uipDone(ok){
   const inp=document.getElementById('uipVal');
   const v=ok? inp.value : null;
   document.getElementById('uipPanel').className='modal-bg';
-  const cb=_uipCb; _uipCb=null; _uipO=null;
-  try{ const dl=document.getElementById('uipList'); if(dl) dl.innerHTML=''; inp.removeAttribute('list'); uipSay(); }catch(e){}
+  const cb=_uipCb; _uipCb=null;
   if(cb) cb(v);
 }
 // v1.97 (item 79): every message counts, so the autosave can tell whether its save said anything (liveTick).
@@ -16692,10 +16686,10 @@ async function xlsxRead(buf){
     if(id&&tg) rmap[id]=relPath(tg);
   }
   // v2.12 (item 132): keyed by the sheet's own name, out of the file -- an object with no prototype, so a sheet named __proto__
-  // is a sheet. rowNo[sheet][i] is the sheet's own row number for rows[i] (Excel leaves empty rows out of the file, so the i-th row
-  // read is not row i+1): the cost estimate import says which row it read its titles from, and names rows by the number a person sees.
+  // is a sheet. v2.25 (item 176): the sheet's own row numbers (rowNo) went: the cost estimate import that named rows by them
+  // went with item 150, and nothing has read them since.
   const sheets=Object.create(null);
-  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc, rowNo:Object.create(null)};
+  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc};
   // <sheet\b keeps this off <sheets> and <sheetPr>. Attributes are read individually so their
   // order does not matter, a closing tag is tolerated, and the relationship id is accepted under
   // any namespace prefix — none of which the old single regex allowed.
@@ -16711,14 +16705,13 @@ async function xlsxRead(buf){
     const xml=await get(part);
     // a part named in the rels but absent from the zip is a broken workbook, not a quiet skip
     if(!xml){ XLSX_LAST.unreadable.push(nm+' ('+part+')'); continue; }
-    const rows=[], rowNo=[];
+    const rows=[];
     for(const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)){
       const cells={};
-      let maxc=0, rno=0;
+      let maxc=0;
       for(const cm of rm[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
         const attrs=cm[1], body=cm[2]||'';
         const ref=(attrs.match(/r="([A-Z]+)\d+"/)||[])[1]; if(!ref) continue;
-        if(!rno){ const rd=attrs.match(/r="[A-Z]+(\d+)"/); if(rd) rno=+rd[1]; }
         let ci=0; for(const ch of ref) ci=ci*26+(ch.charCodeAt(0)-64); ci--;
         const t=(attrs.match(/t="(\w+)"/)||[])[1];
         let v=null;
@@ -16738,10 +16731,8 @@ async function xlsxRead(buf){
       }
       const arr=[]; for(let i=0;i<maxc;i++) arr.push(cells[i]!==undefined? cells[i]:'');
       rows.push(arr);
-      rowNo.push(rno || (rowNo.length? rowNo[rowNo.length-1]+1 : 1));
     }
     sheets[nm]=rows;
-    XLSX_LAST.rowNo[nm]=rowNo;
   }
   return sheets;
 }
@@ -19411,7 +19402,8 @@ function exClip(t){ t=''+t; return t.length>EX_CAP? t.slice(0,EX_CAP)+'\u2026' :
 // service (wbsResolve: the split as the office typed it), and what they leave unassigned goes on a line with the column blank,
 // so the lines add up to the line they replace, to the dollar, and every other cell is that line's own. No other column moves:
 // CCaR reads the file by position. A line with no paragraph goes out blank, and the export names those requirements.
-function srcWbsCell(c, P){ if(!c) return ''; const nm=(P && P.has[c])? P.name[c] : ''; return c+(nm? ' - '+nm : ''); }
+// v2.25 (item 176): the WBS column carries the paragraph's code alone. v2.12 printed the cost estimate's name beside it (" - " and
+// the name, srcWbsCell); the estimate went with item 150 and no code has had a name since.
 // v2.12 RV2 (K01, K05, K09, K14): each part says, when its column goes out blank, WHY (a third element): 'none' no paragraph,
 // 'clin' a CLIN with no paragraph, 'rest' the part of a WBS split not yet assigned, 'line' a split's line with no paragraph,
 // 'noclin' a prime's money none of its CLINs carries -- what Needs attention lists, with what to fix (wbsBlankWhy).
@@ -19468,7 +19460,6 @@ function srcWbsSpread(St, id, it, i, pcs){
 function srcRowsOf(fy, St, T, rec, only){
   const out=[];
   const order=(St.order||[]).slice();
-  const WP=wbsPick();      // v2.12 (item 132): the names the WBS column prints beside each code
   order.forEach(id=>{
     const it=itemById(id); if(!it) return;
     const ask=it.ask||[], alc=(St.fsrc&&St.fsrc[id])? null : null;
@@ -19553,7 +19544,7 @@ function srcRowsOf(fy, St, T, rec, only){
         if(e){ r[26]=e.eeic||''; r[27]=e.rcn||''; }
       }
       r[18]=grpOf(it)||'';
-      r[23]=srcWbsCell(wc||'', WP);           // v2.12 (item 132): the line's WBS paragraph, or blank
+      r[23]=wc||'';           // v2.12 (item 132): the line's WBS paragraph, or blank -- its code alone (v2.25, item 176: no name)
       out.push(r);
     };
     // v2.12 (item 132): one line becomes a line per WBS paragraph, adding up to it exactly -- and (RV2, K06) each paragraph's
@@ -23786,12 +23777,12 @@ function ppSvcFy(Praw, sv, fy){
 //   own     one figure per line: the service's total t, divided as the own base divides (apportion: whole dollars adding to t)
 //   disc    one figure per line and no own base to divide by ($0 in both lanes): the figure is discretionary. A reader says it only
 //           where there is a figure to say it of (a figure of $0 or less is that figure, whatever the base)
-//   nobase  one figure per line and the own base could not be read (od or om null): d and m are null -- said, never guessed
+// v2.25 (item 176): `nobase` (an own base that could not be read, od or om null: d and m null, said) went. FYDP Disconnects, its
+// only caller that passed one, went with item 150; the budget (baOf) and Take (bmPpVec) always pass a base, read whole.
 function ppLanesOf(Q, sv, fy, od, om){
   const c=ppSvcFy(Q, sv, fy);
   if(Q && Q.split){ const sd=D$(c.d), sm=D$(c.m); return {d:sd, m:sm, t:sd+sm, how:'split'}; }
   const t=D$(c.d+c.m);
-  if(t>0 && (od==null || om==null)) return {d:null, m:null, t:t, how:'nobase'};
   const a=Math.max(0, D$(+od||0)), b=Math.max(0, D$(+om||0));
   if(t>0 && a+b>0){ const x=apportion(t, [a, b]); return {d:x[0], m:x[1], t:t, how:'own'}; }
   return {d:t, m:0, t:t, how:'disc'};
@@ -26941,9 +26932,10 @@ function wbsDel(kind,a,b,i){
 function wbsSetNum(kind,a,b,i,val,el){
   const list=wbsListOf(kind,a,b).map(function(e){ return {w:e.w, v:(e.v||[]).slice()}; });
   if(!list[i]) return;
-  // v1.99 (item 91): refused, never cut; the field keeps what was typed, marked. v2.12 (item 132): and picked from the estimate's
-  // paragraphs (wbsTake) -- the paragraph the line holds, typed again, is kept as stored even where the list does not hold it.
-  const r=(String(val==null? '' : val).trim()===String(list[i].w==null? '' : list[i].w).trim())? codeTake(val, 'wbs') : wbsTake(val);
+  // v1.99 (item 91): refused, never cut; the field keeps what was typed, marked. v2.25 (item 176): by the one rule (wbsTake), the
+  // paragraph the line holds as any other -- v2.12 kept it as stored where the cost estimate did not hold it; with no estimate
+  // (item 150) that was the length check again
+  const r=wbsTake(val);
   if(r.why){ codeRefusedIn(el, 'WBS not changed', r.why); return; }
   list[i].w=r.v;
   wbsStore(kind,a,b,list);
@@ -26963,12 +26955,13 @@ function wbsSetVal(kind,a,b,i,j,val){
 function wbsQuick(id, typed){
   const cur=wbsReq(id);
   if(cur.length>1){ toggleWbs('req',id,''); return; }
-  // v2.19 (item 150): typed, checked for length only (wbsTake); the paragraph the record holds, unchanged, is kept as stored
+  // v2.19 (item 150): typed, checked for length only (wbsTake). v2.25 (item 176): the paragraph the record holds by the same rule
+  // -- its own case (kept as stored) did what the length check does once the estimate went
   const was=String((cur[0]&&cur[0].w)||'');
   uiPrompt('WBS paragraph number for this requirement', typed!=null? typed : was, function(v){
     if(v===null) return;
     // v1.99 (item 91): refused, never cut; the box opens again holding the text
-    const r=(String(v).trim()===was.trim())? codeTake(v, 'wbs') : wbsTake(v);
+    const r=wbsTake(v);
     if(r.why){ setStat('\u26a0 <b>WBS not changed.</b> '+esc(r.why)+'.'); wbsQuick(id, v); return; }
     const t=r.v;
     wbsStore('req',id,'', t? [{w:t, v:[]}] : []);
@@ -26989,11 +26982,11 @@ function wbsReviewTxt(w){
 // v2.12 (item 132) offered the paragraphs of an imported cost estimate and refused any other. v2.19 (item 150; Brad, 24 Nov 2026:
 // "remove the building and importing of the ACE", and the WBS "typed freely"): there is no estimate, so a paragraph is typed, its
 // code first, and checked for length only (codeTake), as before v2.12. These keep their names and shapes so every field, list and
-// export that reads a paragraph reads it as it did: the picker is always the empty one, nothing is unlisted and nothing suggested.
+// export that reads a paragraph reads it as it did: nothing is unlisted and nothing suggested. v2.25 (item 176): the empty picker
+// (wbsPick) went with the names the Spend Plan Source printed from it, its last reader.
 // What an entry names: the text before a spaced dash -- "P6.2 - Depot Standup", as the Spend Plan Source writes it -- written as a
 // code is written (capitals, no spaces), as srcWbsPara reads it.
 function wbsNorm(v){ return String(v||'').trim().toUpperCase().replace(/\s+/g,''); }
-function wbsPick(ap){ return {k:'', ap:ap||mySlug(), codes:[], has:Object.create(null), path:Object.create(null), name:Object.create(null)}; }
 function wbsCodeIn(t){ return wbsNorm(String(t==null? '' : t).split(/\s+[-–—]\s+/)[0]); }
 // THE ONE RULE: {v} to store, or {why}. A blank clears; anything else is taken as typed, within the length a code may have.
 function wbsTake(val){
@@ -28185,24 +28178,24 @@ function _stylesXml(extra){
   let nfill=5, fills='';
   // v2.04 (item 113): a HOUSE entry (e.house) shares a fill, a format, a font and a border with every house entry that
   // asks for the same one; every other entry gets its own fill, at the index it always had.
-  // v2.10 (item 130): an entry that says e.share shares them the same way without being the house's -- FYDP Disconnects
-  // asks one style per look, and its navy, its money format and its percent are then declared once, not once per style.
+  // v2.25 (item 176): only the house shares. e.share (v2.10, item 130) let FYDP Disconnects share them without being the
+  // house's; that workbook went with item 150 and no entry has said e.share since.
   const hFill=Object.create(null), hFmt=Object.create(null), hFont=Object.create(null), hBord=Object.create(null);
   const fillOf=extra.map(e=>{
     if(e.fill===false) return 0;
     const c=String(e.fill||'D9DDE5').replace('#','').toUpperCase();
-    if((e.house||e.share) && hFill[c]) return hFill[c];
+    if(e.house && hFill[c]) return hFill[c];
     fills+='<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/></patternFill></fill>';
-    if(e.house||e.share) hFill[c]=nfill;
+    if(e.house) hFill[c]=nfill;
     return nfill++;
   });
   let nfont=8, fonts='';
   const fontOf=extra.map(e=>{
     const f=e.fontSpec; if(!f) return null;
     const k=JSON.stringify(f); if(hFont[k]!==undefined) return hFont[k];
-    // f.name (v2.10, item 130): FYDP Disconnects is Arial, as Brad's slides are; a font that names none is Calibri, as every
-    // font written before it was
-    fonts+='<font>'+(f.b?'<b/>':'')+(f.i?'<i/>':'')+'<sz val="'+(+f.sz||10)+'"/><color rgb="FF'+String(f.color||'1A1A1A').toUpperCase()+'"/><name val="'+_xesc(f.name||'Calibri')+'"/></font>';
+    // v2.25 (item 176): every font is Calibri. A font could name its own face (v2.10, item 130) for FYDP Disconnects alone,
+    // which went with item 150; nothing has named one since
+    fonts+='<font>'+(f.b?'<b/>':'')+(f.i?'<i/>':'')+'<sz val="'+(+f.sz||10)+'"/><color rgb="FF'+String(f.color||'1A1A1A').toUpperCase()+'"/><name val="Calibri"/></font>';
     return (hFont[k]=nfont++);
   });
   let nbord=2, bords='';
@@ -28218,9 +28211,9 @@ function _stylesXml(extra){
   let nfmt=167, numfmts='';
   const fmtOf=extra.map(e=>{
     if(!e.fmt) return 0;
-    if((e.house||e.share) && hFmt[e.fmt]) return hFmt[e.fmt];
+    if(e.house && hFmt[e.fmt]) return hFmt[e.fmt];
     numfmts+='<numFmt numFmtId="'+nfmt+'" formatCode="'+_xesc(e.fmt)+'"/>';
-    if(e.house||e.share) hFmt[e.fmt]=nfmt;
+    if(e.house) hFmt[e.fmt]=nfmt;
     return nfmt++;
   });
   const xfs=extra.map((e,i)=>{
@@ -28566,7 +28559,10 @@ function buildXlsx(sheets, extra, opts){
   // v2.04 (items 112-113): the house style, when asked for. Nothing below changes for a workbook that does not ask.
   const house=!!(opts && opts.house), defs=[], charts=[];
   sheets.forEach((s,i)=>{
-    const hp=(house && !s.plain)? _housePlan(s, xtra) : null;
+    // v2.25 (item 176): a workbook that asks for the house dresses every sheet in it. s.plain (v2.04, item 113) kept one sheet
+    // as it was -- the IDS template, which another program read in -- and went with the IDS file in item 150 (v2.19); no sheet
+    // has asked since. A workbook another program reads in stays plain by not asking (the Spend Plan Source, the 1A9A).
+    const hp=house? _housePlan(s, xtra) : null;
     let cols='';
     if(s.cols) cols='<cols>'+s.cols.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>';
     // sheetViews must precede cols in the schema, or Excel rejects the part.
@@ -28628,8 +28624,9 @@ function buildXlsx(sheets, extra, opts){
         parts.sort((a,b)=>a[0]-b[0]);
         return '<row r="'+(ri+1)+'"'+(hp.ht[ri]? ' ht="'+hp.ht[ri]+'" customHeight="1"' : '')+'>'+parts.map(p=>p[1]).join('')+'</row>';
       }
-      // s.heights (v2.10, item 130): a row's own height in points, {row: points}; a sheet without it is as it was
-      return '<row r="'+(ri+1)+'"'+(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')+'>'+cells+'</row>';
+      // v2.25 (item 176): a row outside the house keeps Excel's height. s.heights (v2.10, item 130) set a row's own height for
+      // FYDP Disconnects alone, which went with item 150; no sheet has given one since
+      return '<row r="'+(ri+1)+'">'+cells+'</row>';
     }).join('');
     // A HEADING BANDED ACROSS A GROUP OF COLUMNS. sheet.merges is a list of {r, c, cs} -- the row,
     // the first column and how many columns wide, zero-based like the rows themselves. The label
@@ -28660,23 +28657,9 @@ function buildXlsx(sheets, extra, opts){
         +pre+views+cols+'<sheetData>'+rows+'</sheetData>'+merges+post+'</worksheet>')]);
       return;
     }
-    // v2.10 (item 130): A SHEET WITH A PRINTED PAGE OF ITS OWN, AND NO HOUSE. FYDP Disconnects prints as Brad's slides do --
-    // no gridlines (s.grid===false), landscape, s.page.wide pages across and s.page.tall down (0: as many as it takes). The
-    // house would repaint the slides' colours, so this sheet says what it needs instead. sheetPr goes first and the page
-    // after mergeCells, where the schema puts them (Excel refuses a part that has them elsewhere). A sheet that asks for
-    // neither is written by the line after this one, as every workbook before it was.
-    if(!hp && (s.page || s.grid===false)){
-      const pg=s.page;
-      const vw= s.grid!==false? views
-        : (views? views.replace('<sheetView ', '<sheetView showGridLines="0" ') : '<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>');
-      sheetFiles.push(['xl/worksheets/sheet'+(i+1)+'.xml',_utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
-        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')
-        +vw+cols+'<sheetData>'+rows+'</sheetData>'+merges
-        +(pg? '<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
-          +'<pageSetup orientation="landscape" fitToWidth="'+(+pg.wide||1)+'" fitToHeight="'+(+pg.tall||0)+'"/>' : '')
-        +'</worksheet>')]);
-      return;
-    }
+    // v2.25 (item 176): a sheet outside the house says nothing of its page or its gridlines. v2.10 (item 130) let one ask for a
+    // printed page of its own and no gridlines (s.page, s.grid===false) for FYDP Disconnects alone, which went with item 150;
+    // no sheet has asked since. The house prints its own page, above.
     sheetFiles.push(['xl/worksheets/sheet'+(i+1)+'.xml',_utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+views+cols+'<sheetData>'+rows+'</sheetData>'+merges+'</worksheet>')]);
   });
@@ -32249,11 +32232,11 @@ function arUpdate(){
   [['arCcar','ccar'],['arPid','pid']].forEach(function(c){ const e=arEl(c[0]); if(e && !codeTake(e.value, c[1]).why) unmark(e); });
 }
 function arShort(l){ return String(l).replace(/\s*\([^)]*\)\s*$/,''); }
-// v2.12 (item 132): the Add box's WBS by the one rule (wbsTake) -- except the paragraph a requirement brought in from another
-// year stored, left as it is, which is kept as stored even where the estimate does not hold it (flagged under the field)
+// v2.12 (item 132): the Add box's WBS by the one rule (wbsTake). v2.25 (item 176): the paragraph a requirement brought in from
+// another year stored too -- v2.12 kept it as stored where the cost estimate did not hold it; with no estimate (item 150) that
+// was the length check again
 function arWbsTake(){
-  const raw=arVal('arWbs');
-  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);
+  return wbsTake(arVal('arWbs'));
 }
 // the reference a requirement added now would get, worked out without spending the number (newReqSeq() keeps it)
 function newReqSeqPeek(T){
@@ -32392,9 +32375,8 @@ function arFinNext(){
     const carried=AR_CARRIED.filter(function(k){ const v=pick(k); return v!==undefined && v!==null && v!=='' && !(typeof v==='object' && !Object.keys(v).length); })
       .map(function(k){ return FL(k); });
     if((T.awards||{})[q.id]) carried.push('the award dates, moved forward');
-    // v2.12 (item 132): wbsFrom, the one paragraph that year stored -- kept as stored if it is left as it is, as the edit box keeps
-    // a stored paragraph the estimate does not hold
-    arFin={y:q.y, id:q.id, title:src.title||'', recName:pick('recNames')||'', wbsFrom:one? String(wl[0].w||'') : '', wbsKeep:wl.length>0 && !one,
+    // v2.25 (item 176): wbsFrom, the one paragraph that year stored, went -- arWbsTake reads it by the one rule like any other
+    arFin={y:q.y, id:q.id, title:src.title||'', recName:pick('recNames')||'', wbsKeep:wl.length>0 && !one,
       wbsTxt:wl.map(function(x){ return x && x.w; }).filter(Boolean).join(', '), carried:carried, name:dispTitle(src, T)};
     arReset();
     const dst=pick('dest')||{}, A=pick('budgetAsg')||{};
@@ -33226,8 +33208,8 @@ function erSave(){
   if(ch.titles!==undefined && !String(D.titles).trim()) bad.push(['erEvent', 'The plan event cannot be empty']);
   [['ccar','erCcar'],['pid','erPid'],['wbs','erWbs']].forEach(function(c){
     if(ch[c[0]]===undefined) return; const r=codeTake(D[c[0]], c[0]); if(r.why) bad.push([c[1], r.why]); });
-  // v2.12 (item 132): a WBS changed here is a paragraph of the estimate, or it is refused with the box keeping the text
-  if(ch.wbs!==undefined && !bad.some(function(b){ return b[0]==='erWbs'; })){ const r=wbsTake(D.wbs); if(r.why) bad.push(['erWbs', r.why]); }
+  // v2.25 (item 176): a WBS changed here is checked by the line above alone -- v2.12 checked it against the cost estimate here
+  // too; with no estimate (item 150) that was the same length check again
   // the record the file carries is read whenever none is typed, so clearing the box cannot clear it (it never could). One
   // typed over it can be: clearing it puts the file's back (v2.08 second review: refused, the override could not be removed)
   if(ch.ccar!==undefined && !String(D.ccar).trim() && it.ccar && !((S.ccar||{})[id]))

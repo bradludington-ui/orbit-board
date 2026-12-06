@@ -1145,7 +1145,8 @@ const MUTATIONS = [
     find: "  if(CYCVIEW){\n    const c=blGet(CYCVIEW)||{};\n    h+='<div class=\"cutline\"", repl: "  if(false){\n    const c=blGet(CYCVIEW)||{};\n    h+='<div class=\"cutline\"" },
   { id: 'view-header-unmarked', area: 'blBody', what: 'the header shows the working tag while a lock is on screen',
     find: "    if(t) t.textContent= CYCVIEW? ('VIEWING '+cycApTxt(CYCVIEW)+' (locked)')\n      : (", repl: "    if(t) t.textContent= (" },   // v2.05 (item 116)
-  { id: 'view-delete-on-screen', area: 'blDelete', what: 'the cycle on screen can be deleted from under the view',
+  // v2.25 W4 (item 176; Brad, 6 Dec 2026): marked equivalent with its receipt, and the line stays in the board as a second guard
+  { id: 'view-delete-on-screen', area: 'blDelete', equivalent: 'cycBlock refuses every change while a locked cycle is on screen, one line before this one, so with a cycle on screen key===CYCVIEW is never reached (and an empty key is no cycle: blGet returns first) -- audit-other.mjs\'s "v2.25 W4 — deleting the locked cycle on screen is refused by the view’s own refusal, first" asserts it, so if that refusal ever goes THAT check fails first (it fails on v202-u51-view-deletes) and this stops being equivalent', what: 'the cycle on screen can be deleted from under the view',
     find: "  if(key===CYCVIEW){ setStat('⚠ <b>'+blLbl(key)+'</b> is on screen — leave the view before deleting it.'); return; }\n", repl: "" },
   // ---- PPBE cycles: the lock is the window, frozen (stage 1, 19 Sep 2026)
   { id: 'cycle-proj-funded-is-alloc', area: 'cycProjOf', what: 'a projection calls the allocation Funded — the flow’s old mistake, in the lock',
@@ -3397,7 +3398,10 @@ const MUTATIONS = [
   // v199-ace-restore-no-reread: retired as obsolete in v2.19 -- aceRestore went with item 150 (an estimate is put back over a copy that changed while the one before was kept)
   // v199-ace-restore-unpinned: retired as obsolete in v2.19 -- aceRestore went with item 150 (the copy put back is read from the list as it stands after the question)
   // v199-ace-restore-any-key: retired as obsolete in v2.19 -- aceRestore went with item 150 (a kept copy holding another estimate is put back under this one's name)
-  { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a name's '.' matches any character, so one estimate's history is listed as another's",
+  // v2.25 W4 (item 176): not marked equivalent, as the item asked -- its receipt does not hold: a locked cycle a file carries keeps
+  // its years as written, and its view puts a year such as 2027.5 on screen. Caught by audit-other.mjs's "v2.25 W4 — the folder’s
+  // earlier copies listed in a locked cycle’s view are that year’s, matched as written". The line stays, as Brad decided.
+  { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a year's '.' matches any character, so in a locked cycle's view another year's earlier copies in the folder are listed as its own",
     find: "const q=function(x){ return String(x).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); };",
     repl: "const q=function(x){ return String(x); };" },
   { id: "v199-mat-clinown-silent", area: "matBody", what: "the Classify grid does not say a prime's CLINs carry their own RCN / EEIC",
@@ -5361,7 +5365,7 @@ const MUTATIONS = [
     find: "      if(!hit && !used && DESTDB.gone.some(function(g){ return destMovable(g) && destOwnKey(g)===e.k; })) return;\n",
     repl: "" },
   // v2.00 (U44, fix round 5, 18 Oct): never joined by name onto a repeat, one destination under one key on both boards whichever was put right, and the merge question's destinations (verify-money r5, M1, M2, S3)
-  { id: "v200-u44-name-repeat", area: "destByName", what: "a list joined by name may land on an entry that repeats an earlier entry's key: a manager's board still holding dA twice loads a package whose Bravo Yard is a destination of its own, and R2, on Bravo Yard there, reads Alpha Depot here: the workbook Alpha Depot 1,400 (verify-money r5, M1; QN4)",
+  { id: "v200-u44-name-repeat", area: "destByName", what: "a list joined by name may land on an entry that repeats an earlier entry's key: a board still holding dA twice (Alpha Depot, Bravo Yard) takes an O&M plan whose list is its own, as an ORBIT before v1.86 numbered it (x1 Bravo Yard), and R2, on Bravo Yard there, reads Alpha Depot here (verify-money r5, M1; v2.25 QN5 -- a package from a board of this version carries dA, which keeps it off the repeat, so QN4 no longer reaches it)",
     find: "  const x=destName(n); return DESTDB.ents.filter(function(e){ return destName(e.n)===x && destHas(e.k)===e; })[0]||null;\n",
     repl: "  const x=destName(n); return DESTDB.ents.filter(function(e){ return destName(e.n)===x; })[0]||null;\n" },
   { id: "v200-u44-own-key-rep-random", area: "destOwnRight", what: "a repeat takes a key made at random on each board that puts the list right: the consolidated board renames Bravo Yard \"Bravo Yard 2\", and the manager's return puts R2 and its 300 on a second \"Bravo Yard\" (verify-money r5, M2; QR1, QR2)",
@@ -6333,9 +6337,7 @@ const MUTATIONS = [
     repl: "      const L={id:id, rec: g.rec," },
   // ==== end v2.04 (item 112) ====
   // ==== v2.04 (item 113): the house style ====
-  { id: 'v204-113-plain-ignored', area: "buildXlsx", what: "a sheet that must stay as it is (the IDS template) is dressed anyway",
-    find: "    const hp=(house && !s.plain)? _housePlan(s, xtra) : null;",
-    repl: "    const hp=house? _housePlan(s, xtra) : null;" },
+  // v204-113-plain-ignored: retired as obsolete in v2.25 -- the IDS template, the one sheet that asked to stay plain, went with item 150 in v2.19, and buildXlsx reads s.plain no more (it guarded: a sheet that must stay as it is dressed anyway)
   { id: 'v204-113-footer-raw', area: "buildXlsx", what: "the footer is written unescaped, so an & in a name breaks the sheet",
     find: "<oddFooter>'+_xesc(foot)+'</oddFooter>",
     repl: "<oddFooter>'+foot+'</oddFooter>" },
@@ -7505,9 +7507,10 @@ const MUTATIONS = [
   { id: 'v209-w3-side-ex-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s execution data in a shared browser',
     find: 'EXDB_KEY=\'prio27execdb\'+SIDE_SFX',
     repl: 'EXDB_KEY=\'prio27execdb\'' },
-  { id: 'v209-w3-side-ace-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s cost estimates in a shared browser',
-    find: 'ACEDB_KEY=\'prio27acedb\'+SIDE_SFX',
-    repl: 'ACEDB_KEY=\'prio27acedb\'' },
+  // v209-w3-side-ace-unsealed: retired as obsolete in v2.25 -- ACEDB_KEY, a PMO copy's sealed name for the cost estimates' old key, went with item 176: no copy published since v2.19 wrote one; the board alone removes its own old key on opening (v225-w4-copy-ace-reach holds that a copy leaves it alone)
+  { id: 'v225-w4-copy-ace-reach', area: '(copy keys)', what: 'a PMO copy opened in a browser removes the board\'s old cost-estimate key, which an older board in the same browser may still read',
+    find: 'if(!SANDBOX){ try{ localStorage.removeItem(\'prio27acedb\'); }catch(e){} }',
+    repl: 'try{ localStorage.removeItem(\'prio27acedb\'); }catch(e){}' },
   { id: 'v209-w3-side-rp-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s reprogramming log in a shared browser',
     find: 'RPDB_KEY=\'prio27reprog\'+SIDE_SFX',
     repl: 'RPDB_KEY=\'prio27reprog\'' },
@@ -7941,44 +7944,18 @@ const MUTATIONS = [
   // v210-b-style-off-by-one: retired as obsolete in v2.19 -- fdcSheets went with item 150 (a cell is written in the style after its own)
   // v210-b-sheets-reversed: retired as obsolete in v2.19 -- fdcSheets went with item 150 (the sheets come out last first: USN CV before the Summary)
   // the writer's options for it (buildXlsx, _stylesXml): opt-in, and every other workbook written as before
-  { id: 'v210-b-font-name-ignored', area: '_stylesXml', what: 'a font that names Arial is written as Calibri',
-    find: `<name val="'+_xesc(f.name||'Calibri')+'"/></font>'`,
-    repl: `<name val="Calibri"/></font>'` },
-  { id: 'v210-b-share-fill-ignored', area: '_stylesXml', what: 'a shared style still declares its own fill, so the navy is declared once per style',
-    find: `    if((e.house||e.share) && hFill[c]) return hFill[c];`,
-    repl: `    if(e.house && hFill[c]) return hFill[c];` },
-  { id: 'v210-b-share-fmt-ignored', area: '_stylesXml', what: 'a shared style still declares its own number format, so the money format is declared once per style',
-    find: `    if((e.house||e.share) && hFmt[e.fmt]) return hFmt[e.fmt];`,
-    repl: `    if(e.house && hFmt[e.fmt]) return hFmt[e.fmt];` },
-  { id: 'v210-b-heights-ignored', area: 'buildXlsx', what: 'a sheet’s own row heights are not written',
-    find: `(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')`,
-    repl: `''` },
-  { id: 'v210-b-grid-ignored', area: 'buildXlsx', what: 'a sheet that says grid:false still shows gridlines',
-    find: `      const vw= s.grid!==false? views\n`,
-    repl: `      const vw= true? views\n` },
-  { id: 'v210-b-page-portrait', area: 'buildXlsx', what: 'the page is portrait, not landscape',
-    find: `'<pageSetup orientation="landscape" fitToWidth="'+(+pg.wide||1)`,
-    repl: `'<pageSetup orientation="portrait" fitToWidth="'+(+pg.wide||1)` },
-  { id: 'v210-b-fit-unasked', area: 'buildXlsx', what: 'the sheet does not ask to be fitted to the page, so the page counts are ignored',
-    find: `(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')\n        +vw+cols`,
-    repl: `''\n        +vw+cols` },
-  { id: 'v210-b-sheetpr-late', area: 'buildXlsx', what: 'sheetPr is written after sheetViews, where Excel refuses the part',
-    find: `(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')\n        +vw+cols`,
-    repl: `''\n        +vw+(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')+cols` },
-  { id: 'v210-b-wide-ignored', area: 'buildXlsx', what: 'the page count across is not the sheet’s: it prints across as many pages as it takes',
-    find: `fitToWidth="'+(+pg.wide||1)+'"`,
-    repl: `fitToWidth="0"` },
-  { id: 'v210-b-tall-ignored', area: 'buildXlsx', what: 'the page count down is not the sheet’s',
-    find: `fitToHeight="'+(+pg.tall||0)+'"`,
-    repl: `fitToHeight="0"` },
-  { id: 'v210-b-uncentred', area: 'buildXlsx', what: 'the printed table is not centred on the page',
-    find: `'<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5"`,
-    repl: `'<printOptions/><pageMargins left="0.4" right="0.4" top="0.5"` },
-  { id: 'v210-b-merges-before-data', area: 'buildXlsx', what: 'a page-setting sheet writes mergeCells before sheetData, which makes Excel refuse the sheet',
-    find: `+vw+cols+'<sheetData>'+rows+'</sheetData>'+merges
-`,
-    repl: `+vw+cols+merges+'<sheetData>'+rows+'</sheetData>'
-` },
+  // v210-b-font-name-ignored: retired as obsolete in v2.25 -- _stylesXml's font name went with item 176: no caller names a font (a font that names Arial is written as Calibri)
+  // v210-b-share-fill-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own fill, so the navy is declared once per style)
+  // v210-b-share-fmt-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own number format, so the money format is declare)
+  // v210-b-heights-ignored: retired as obsolete in v2.25 -- buildXlsx's s.heights went with item 176: no sheet gives one (a sheet’s own row heights are not written)
+  // v210-b-grid-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (a sheet that says grid:false still shows gridlines)
+  // v210-b-page-portrait: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page is portrait, not landscape)
+  // v210-b-fit-unasked: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the sheet does not ask to be fitted to the page, so the page counts are ignored)
+  // v210-b-sheetpr-late: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (sheetPr is written after sheetViews, where Excel refuses the part)
+  // v210-b-wide-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page count across is not the sheet’s: it prints across as many pages as it takes)
+  // v210-b-tall-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page count down is not the sheet’s)
+  // v210-b-uncentred: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the printed table is not centred on the page)
+  // v210-b-merges-before-data: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (a page-setting sheet writes mergeCells before sheetData, which makes Excel refuse the sheet)
   // v2.10 review (WB-1): the indented lines are drawn indented (audit-other "v2.10 review — the FYDP Disconnects workbook draws
   // its indented lines indented")
   // v210-rv-b-indent-flush: retired as obsolete in v2.19 -- fdcSheets went with item 150 (an indented line names no horizontal alignment, so Excel does not draw the indent and prints it flush with the)
@@ -8052,9 +8029,7 @@ const MUTATIONS = [
   // v212-w1-other-dollars-taken: retired as obsolete in v2.19 -- aceImportGo went with item 150 (a file with no then-year row is not refused for it: it is \"every row left out\", with no word of the types it)
   // v212-w1-report-not-opened: retired as obsolete in v2.19 -- aceImportGo went with item 150 (the Spruills opens after an import, not its report)
   // v212-w1-data-item-gone: retired as obsolete in v2.19 -- its line in syncBtns went with item 150 (the import report is not on the Data card)
-  { id: 'v212-w1-xlsx-row-numbers', area: "xlsxRead", what: "the row a sheet’s titles are on is counted from the rows in the file: Excel leaves empty rows out, and the import names the wrong row",
-    find: "        if(!rno){ const rd=attrs.match(/r=\"[A-Z]+(\\d+)\"/); if(rd) rno=+rd[1]; }\n",
-    repl: "" },
+  // v212-w1-xlsx-row-numbers: retired as obsolete in v2.25 -- xlsxRead's row numbers went with item 176: nothing reads them since the cost estimate import (the row a sheet’s titles are on is counted from the rows in the file: Excel leave)
   // v212-w1-spruills-alert: retired as obsolete in v2.19 -- spBodyDraw went with item 150 (the Spruills’ import button only says the import is staged here again)
   // v212-w1-heal-off: retired as obsolete in v2.19 -- its line in applyStore went with item 150 (a 2026 estimate’s stored {} stays: PSM is read as its own estimate office, at $0)
   // v212-w1-heal-any-year: retired as obsolete in v2.19 -- aceAlignHeal went with item 150 (an older estimate’s alignment is replaced too)
@@ -8168,21 +8143,17 @@ const MUTATIONS = [
   // v212-w2-suggest-unmarked: retired as obsolete in v2.19 -- wbsListOpts went with item 150 (the suggested paragraphs are not marked as suggested in the list)
   // v212-w2-kept-not-said: retired as obsolete in v2.19 -- its line in wbsFieldSay went with item 150 (a stored paragraph the estimate does not hold reads as a typing mistake, not as kept as stored)
   // v212-w2-field-no-name: retired as obsolete in v2.19 -- its line in wbsFieldSay went with item 150 (the paragraph a field holds is shown without its name)
-  { id: 'v212-w2-ar-unchecked', area: "arWbsTake", what: "the Add box takes any WBS within 40 characters, in or out of the estimate",
-    find: "  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);", repl: "  return codeTake(raw, 'wbs');" },
+  // v212-w2-ar-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (the Add box takes any WBS within 40 characters, in or out of the estimate)
   // v212-w2-ar-list-stale: retired as obsolete in v2.19 -- its line in arUpdate went with item 150 (the Add box’s list is drawn before the CCaR record is typed and never again, so it suggests nothing)
   // v212-w2-ar-no-list: retired as obsolete in v2.19 -- its line in arDraw went with item 150 (the Add box’s WBS field offers no list to pick from)
   // v212-w2-er-raw-stored: retired as obsolete in v2.19 -- its line in erRead went with item 150 (a paragraph picked in the edit box is stored as \"code — path\")
-  { id: 'v212-w2-er-save-unchecked', area: "erSave", what: "the edit box saves a WBS the estimate does not hold",
-    find: "  if(ch.wbs!==undefined && !bad.some(function(b){ return b[0]==='erWbs'; })){ const r=wbsTake(D.wbs); if(r.why) bad.push(['erWbs', r.why]); }", repl: "" },
+  // v212-w2-er-save-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (the edit box saves a WBS the estimate does not hold)
   // v212-w2-er-no-name: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (the edit box shows a paragraph with no name, and a stored one the estimate does not hold unflagged)
   // v212-w2-er-split-unflagged: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (a split line the estimate does not hold is not flagged in the edit box)
   // v212-w2-panel-no-list: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (the WBS lines offer no list to pick from)
   // v212-w2-panel-no-name: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (a WBS line is shown with no name, and one the estimate does not hold unflagged)
-  { id: 'v212-w2-setnum-unchecked', area: "wbsSetNum", what: "a WBS line takes any paragraph typed, in or out of the estimate",
-    find: "  const r=(String(val==null? '' : val).trim()===String(list[i].w==null? '' : list[i].w).trim())? codeTake(val, 'wbs') : wbsTake(val);", repl: "  const r=codeTake(val, 'wbs');" },
-  { id: 'v212-w2-quick-browser-prompt', area: "uiPrompt", what: "the quick box is the browser’s own prompt, which cannot offer the list",
-    find: "  if(!(o && o.list)) try{ v=window.prompt(", repl: "  if(true) try{ v=window.prompt(" },
+  // v212-w2-setnum-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a WBS line takes any paragraph typed, in or out of the estimate)
+  // v212-w2-quick-browser-prompt: retired as obsolete in v2.25 -- uiPrompt's list went with item 176: no caller gives one (the quick box is the browser’s own prompt, which cannot offer the list)
   // v212-w2-quick-unchecked: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box takes any paragraph typed, in or out of the estimate)
   // v212-w2-quick-kept-refused: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box refuses the paragraph a requirement already holds, left as it is, when the estimate does not hol)
   { id: 'v212-w2-att-prime-any-clin', area: "wbsStateOf", what: "a prime with a CLIN carrying money and no WBS is not listed, so long as another CLIN has one",
@@ -8210,10 +8181,10 @@ const MUTATIONS = [
   // v212-w2-bulk-erases-split: retired as obsolete in v2.19 -- its line in matBulk went with item 150 (a bulk WBS lands on a requirement split across paragraphs, erasing the split)
   // v212-w2-bulk-on-primes: retired as obsolete in v2.19 -- its line in matBulk went with item 150 (a bulk WBS lands on primes, whose WBS is per CLIN)
   // v212-w2-mat-no-name: retired as obsolete in v2.19 -- its line in matBody went with item 150 (the Classify grid shows a paragraph with no name)
+  // v2.25 W4: retargeted -- the WBS column's cell is the paragraph's code alone (item 176: srcWbsCell and its names went); the same defect
   { id: 'v212-w2-src-blank', area: "srcRowsOf", what: "the Spend Plan Source’s WBS column is blank on every line again",
-    find: "      r[23]=srcWbsCell(wc||'', WP);", repl: "      r[23]='';" },
-  { id: 'v212-w2-src-no-name', area: "srcWbsCell", what: "the WBS column carries the code with no name",
-    find: "return c+(nm? ' - '+nm : ''); }", repl: "return c; }" },
+    find: "      r[23]=wc||'';", repl: "      r[23]='';" },
+  // v212-w2-src-no-name: retired as obsolete in v2.25 -- srcWbsCell went with item 176: no paragraph has a name since the estimate (the WBS column carries the code with no name)
   // v2.12 RV5: retargeted -- the one-line case now says why a blank line goes out blank (S13); the same defect
   { id: 'v212-w2-src-split-ignored', area: "srcWbsParts", what: "a requirement split across paragraphs goes out as one line on its first paragraph",
     find: "  if(list.length===1){ const c1=wbsCodeIn(list[0].w);", repl: "  if(list.length>=1){ const c1=wbsCodeIn(list[0].w);" },
@@ -8242,11 +8213,16 @@ const MUTATIONS = [
   // v212-rv2-er-rewrites-stored: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (the edit box shortens a stored \"code - name\" paragraph as it opens: dirty with nothing typed, and a Save of )
   // v212-rv2-ar-rewrites-carried: retired as obsolete in v2.19 -- its line in arUpdate went with item 150 (the Add box rewrites a paragraph carried from another year as it opens to finish)
   // v212-rv2-quick-rewrites-stored: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box shortens the stored paragraph as it opens, and OK rewrites it)
+  // v2.25 W4: kept, not retired as item 176 listed it -- the field's data-held is the box rule's (a field a box saves only with its
+  // own button), not the list's: the in-app prompt opens wherever window.prompt throws, list or no list (audit-other "v2.25 W4 —
+  // the in-app prompt")
   { id: 'v212-rv2-quick-esc-unguarded', area: "uipPanel", what: "the WBS quick box drops what was typed on Esc without asking",
     find: "<input id=\"uipVal\" data-held=\"1\" ", repl: "<input id=\"uipVal\" " },
   // v212-rv2-drill-no-name: retired as obsolete in v2.19 -- its line in clinTable went with item 150 (the CLIN drill shows a CLIN's paragraph with no name, and one the estimate does not hold unflagged)
   // v212-rv2-drill-unflagged: retired as obsolete in v2.19 -- wbsClinSay went with item 150 (the CLIN drill does not flag a CLIN's paragraph the estimate does not hold)
   // v212-rv2-draw-clinsay: retired as obsolete in v2.19 -- wbsClinSay went with item 150 (a CLIN's stored paragraph from a file is drawn as markup under its WBS button)
+  // v2.25 W4: kept, not retired as item 176 listed it -- the names went in v2.19; the line still reads a paragraph trimmed and a
+  // blank one as "(unnamed WBS)", which a submittal reaches (audit-import "v2.25 W4 — the PMO review reads a submitted WBS paragraph")
   { id: 'v212-rv2-review-bare', area: "pmoFmtVal", what: "the PMO review and its change report show a proposed paragraph with no name, and one the estimate does not hold unflagged",
     find: "return v.map(function(e){ return wbsReviewTxt(e && e.w); }).join(' · ');", repl: "return v.map(function(e){ return (e&&e.w)||'(unnamed WBS)'; }).join(' · ');" },
   // v212-rv2-review-unflagged: retired as obsolete in v2.19 -- its line in wbsReviewTxt went with item 150 (the PMO review does not flag a proposed paragraph the board's estimate does not hold)
@@ -8280,8 +8256,7 @@ const MUTATIONS = [
     find: "  else if(A && typeof A==='object' && Array.isArray(A[c.key]) && A[c.key].length===SVC.length) v=A[c.key];", repl: "  else if(false) v=A[c.key];" },
   { id: 'v212-rv2-clin-money-array-ignored', area: "wbsClinMoneyRO", what: "a CLIN grid saved in the old array form is ignored: a CLIN allocated nothing reads as carrying its request",
     find: "if(String(c.key).charAt(0)==='b' && Array.isArray(A[i]) && A[i].length===SVC.length) v=A[i]; }", repl: "}" },
-  { id: 'v212-rv2-carried-refused', area: "arWbsTake", what: "a paragraph carried from another year that the estimate does not hold is refused on Add while its field says it is kept as stored",
-    find: "  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);", repl: "  return wbsTake(raw);" },
+  // v212-rv2-carried-refused: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a paragraph carried from another year that the estimate does not hold is refused on Add while its)
   // ---- v2.12 RV5: the second review's W2 findings (S10, S11, S12/S15, S13, S16, S20) ----
   // S10: a CLIN read as the board writes one, or as nothing; and the door refuses the rest by name
   { id: 'v212-rv5-clin-base-ask-unread', area: "clinList", what: "a board file whose data-pack CLIN requests a number opens blank: every draw throws reading it",
@@ -8316,6 +8291,8 @@ const MUTATIONS = [
   // S12, S15: the PMO review shows a proposed requirement's WBS
   { id: 'v212-rv5-review-new-no-wbs', area: "pmoFmtVal", what: "the PMO review and its change report show no WBS for a proposed new requirement, which lands with it",
     find: "    if(wb.length) parts.push(FL('wbs')+' '+pmoFmtVal('wbs', wb));", repl: "" },
+  // v2.25 W4: kept, not retired as item 176 listed it -- a proposed requirement's paragraph is read as an edit's (pmoFmtVal), trimmed,
+  // which a submittal reaches (audit-import "v2.25 W4 — the PMO review reads a submitted WBS paragraph")
   { id: 'v212-rv5-review-new-bare', area: "pmoFmtVal", what: "a proposed new requirement's WBS is shown as a bare code: unnamed, and unflagged where the estimate does not hold it",
     find: "    if(wb.length) parts.push(FL('wbs')+' '+pmoFmtVal('wbs', wb));", repl: "    if(wb.length) parts.push(FL('wbs')+' '+wb.map(function(e){ return e.w; }).join(' · '));" },
   // S13: a CLIN's one blank WBS line names the CLIN
@@ -8608,9 +8585,9 @@ const MUTATIONS = [
     find: "  if(t>0 && a+b>0){ const x=apportion(t, [a, b]); return {d:x[0], m:x[1], t:t, how:'own'}; }",
     repl: "  if(t>0 && a+b>0){ return {d:Math.floor(t*a/(a+b)), m:Math.floor(t*b/(a+b)), t:t, how:'own'}; }" },
   { id: 'v212-rv6-one-figure-unrounded', area: "ppLanesOf", what: "a one-figure position's figure is read with its cents",
-    find: "  const t=D$(c.d+c.m);\n  if(t>0 && (od==null", repl: "  const t=c.d+c.m;\n  if(t>0 && (od==null" },
-  { id: 'v212-rv6-nobase-guessed', area: "ppLanesOf", what: "an own base that cannot be read is read as $0: the figure is printed all Discretionary, as if divided",
-    find: "  if(t>0 && (od==null || om==null)) return {d:null, m:null, t:t, how:'nobase'};\n", repl: "" },
+    // v2.25 W4: retargeted -- item 176 took ppLanesOf's nobase line, which this find ran into; the same t, read with its cents
+    find: "  const t=D$(c.d+c.m);\n  const a=Math.max(0, D$(+od||0))", repl: "  const t=c.d+c.m;\n  const a=Math.max(0, D$(+od||0))" },
+  // v212-rv6-nobase-guessed: retired as obsolete in v2.25 -- ppLanesOf's nobase went with item 176: every caller passes a base, read whole (an own base that cannot be read is read as $0: the figure is printed all Discretionary, as if divid)
   { id: 'v212-rv6-take-all-disc', area: "bmPpVec", what: "Take from a PPBE position reads a one-figure position as all discretionary, and writes the board's own mandatory to $0",
     find: "    const L=ppLanesOf(Q, sv, fy, BD[i]||0, BM[i]||0);\n    d[i]=L.d; m[i]=L.m;",
     repl: "    const L=ppLanesOf(Q, sv, fy, BD[i]||0, BM[i]||0), c0=ppSvcFy(Q, sv, fy);\n    d[i]=D$(c0.d); m[i]=D$(c0.m);" },
