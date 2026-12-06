@@ -133,7 +133,7 @@ nothing scrolls sideways (page, box or section), no figure is cut, every bar say
 bars stand as high as their hand-worked levels over the axis the chart names (within 1px), every target is at least 24 by 24;
 B. the keyboard: Tab reaches the year buttons then every bar in order; Enter and Space on a step; Enter on FY28 (nothing changed)
 keeps the keyboard there; Esc closes; C. a real pointer presses a bar and Show every change. Photographs: `shots-W1/`. Fails on
-the slot commit: there is no bridge to find.
+the slot commit (run there: 15 checks fail, exit 1): there is no bridge to find.
 
 **tools/standards-check.mjs:** now opens Compare two cycles on a bridge, and with a step pressed, in every theme, and measures
 what it draws; if either could not be drawn the run fails, naming it. It found two things, both fixed (Live faults). Not run on
