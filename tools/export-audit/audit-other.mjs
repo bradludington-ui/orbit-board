@@ -4017,6 +4017,199 @@ await (async () => {
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
+// v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each check fails on its own mutant unless it is
+// labelled CONTROL; every expectation is the fixture's.
+
+// ═══ v2.25 W3 — LOCKS BY APPROPRIATION READS THE SHARED FOLDER STRICTLY, AND AGAIN EACH TIME IT OPENS ═══════════════════════════════
+// v210-rv-a-strict-not-a-board-taken, v210-rv-a-strict-none-unreadable (fydpStoreFolder): read strictly, a folder copy that is not a
+// saved board is refused by name, and a copy the folder does not hold (NotFoundError) is no copy: this browser's is read. Broken, the
+// first was passed over for this browser's older copy without a word, and the second was called unreadable.
+// v215-w4-bl-no-reread (toggleBl): the panel read the folder once and never again, so a tag Full Fund's board took since stayed
+// unseen until the page reopened. Full Fund here: this browser's copy is the older (tagged PB27); the folder's, newer, BES28, then
+// POM29 after its board moves on. O&M is on screen in folder mode with a stand-in folder, as v2.15 W4's block sets it up.
+{
+  const name = 'v2.25 W3 — Locks by appropriation reads the shared folder strictly, and again each time it opens';
+  try {
+    const J = JSON.stringify;
+    const E = (ev, code) => { try { return ev(code); } catch (e) { return 'threw: ' + String((e && e.message) || e).slice(0, 160); } };
+    const parse = s => { try { return JSON.parse(s); } catch { return null; } };
+    const SV = ['USAF', 'ANG'];
+    const seedIt = ev => { seed(ev, { services: SV, items: [{ id: 'A', grp: 'PSM', team: 'PSM', sect: '', custom: false, title: 'Rec A', event: 'EV-A', ccar: '', fy26: [0, 0], ask: [10e6, 0], alloc: null }],
+      disc: [1e9, 0], mand: [0, 0], order: ['A'] });
+      E(ev, `BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); }); 'ok'`); };
+    const F = boot({ appn: 'FULL FUND' });
+    seedIt(F.ev);
+    const mk = (ts, tag) => E(F.ev, `(function(){ MS.cycle=${J(tag)}; MS.ts=${ts}; MS.dataPack=dataPackOf(); var p=livePayload(); p.ts=${ts}; return JSON.stringify(p); })()`);
+    const mine = J((parse(mk(10, 'PB|2027')) || {}).store);
+    const fold1 = mk(20000, 'BES|2028'), fold2 = mk(30000, 'POM|2029');
+    const FILE = E(F.ev, `driveName(MS.cur, 'ff')`);
+    // the stand-in folder: window.__fold holds its files by name; a name it does not hold is NotFoundError, as a real folder answers
+    const folder = (txt) => `(function(){ var files=window.__fold={}; ${txt === null ? '' : `files[${J(FILE)}]=${J(txt)};`} return {
+      name:'team', kind:'directory',
+      queryPermission: async function(){ return 'granted'; }, requestPermission: async function(){ return 'granted'; },
+      getFileHandle: async function(n){ if(Object.prototype.hasOwnProperty.call(files, n)) return {name:n, getFile: async function(){
+          return {text: async function(){ return files[n]; }, lastModified:1}; }};
+        var e=new Error('not found: '+n); e.name='NotFoundError'; throw e; },
+      getDirectoryHandle: async function(){ var e=new Error('nf'); e.name='NotFoundError'; throw e; },
+      values: async function*(){ for(var k of Object.keys(files)) yield {kind:'file', name:k}; } }; })()`;
+    const board = (txt) => {
+      const O = boot({ ls: { spmtLive: J({ store: true, mode: 'drive', on: false, folder: 'team' }), prio27ff: mine } });
+      seedIt(O.ev);
+      E(O.ev, `_driveDir=${folder(txt)}; window.alert=function(){}; render(); 'ok'`);
+      return O;
+    };
+    const settle = async O => { for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 10));
+        if (E(O.ev, `typeof _apFold!=='undefined' && !!(_apFold && _apFold.done)`) === true) break; }
+      await new Promise(r => setTimeout(r, 20)); };
+    const ffRow = O => parse(E(O.ev, `JSON.stringify(cycOverview().rows.filter(function(r){ return r.k==='ff'; }).map(function(r){ return {tag:r.tag, held:r.held, why:r.foldWhy||''}; })[0]||null)`)) || {};
+    const open = async O => { E(O.ev, `toggleBl(); 'ok'`); await settle(O); E(O.ev, `render(); 'ok'`); };
+    chk(name, 'the fixture', 'CONTROL: this browser’s Full Fund copy is the older, tagged PB27; the folder’s copies are newer, tagged BES28 and then POM29',
+      J([(parse(mine) || {}).ts, (parse(mine) || {}).cycle, ((parse(fold1) || {}).store || {}).cycle, ((parse(fold2) || {}).store || {}).cycle]), J([10, 'PB|2027', 'BES|2028', 'POM|2029']));
+    // ---- a folder copy that is not a saved board
+    const N = board(J({ v: 1, ap: 'ff', note: 'a list someone saved under the board’s name' }));
+    await open(N);
+    const n = ffRow(N);
+    chk(name, 'not a board', 'Full Fund’s row says the folder’s copy is not a saved board, and is neither tagged nor counted',
+      J([/the shared folder’s copy is not a saved board/.test(n.why), n.tag, n.held]), J([true, '', false]));
+    chk(name, 'not a board', 'and its cell says so on screen', /is not a saved board/.test(E(N.ev, `(document.querySelector('#blBody tr[data-ap="ff"] .cyc-ov-tag')||{}).textContent||''`)), true);
+    // ---- a folder that holds no copy of Full Fund
+    const M = board(null);
+    await open(M);
+    const m = ffRow(M);
+    chk(name, 'no copy in the folder', 'Full Fund’s row reads this browser’s copy: tagged PB27, held, and nothing said of the folder', J([m.tag, m.held, m.why]), J(['PB|2027', true, '']));
+    // ---- the folder's copy, read again when the panel opens again
+    const R = board(fold1);
+    await open(R);
+    chk(name, 'opened again', 'CONTROL: opened, Full Fund’s row is the folder’s BES28', ffRow(R).tag, 'BES|2028');
+    E(R.ev, `toggleBl(); window.__fold[${J(FILE)}]=${J(fold2)}; 'ok'`);
+    await open(R);
+    chk(name, 'opened again', 'Full Fund’s board moved on to POM29 in the folder: the panel, opened again, reads POM29', ffRow(R).tag, 'POM|2029');
+    for (const [w, B] of [['not a board', N], ['no copy', M], ['opened again', R]]) chk(name, 'jsdom', 'no script errors (' + w + ')', B.errors.slice(0, 2).join(' | '), '');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
+
+// ═══ v2.25 W3 — A CLIN’S CCaR NUMBER TYPED KEEPS A WRITTEN DESCRIPTION, AND A SHARED CONTROL NUMBER IS A NOTE ══════════════════════════
+// v204-108-desc-overwrites (ccarDescFill): typing a CCaR number on a CLIN replaced the requirement's written Description (CLAUDE.md
+// §7: the Description is the person's text, never overwritten without asking). Item 108's block types a requirement's own number in
+// the edit box, which keeps its own draft; a CLIN's number is typed in the drill (clinSetField), whose only filler is ccarDescFill.
+// pf-shared-control-blocks (Pre-Flight Check): two requirements sharing a control number blocked the export instead of carrying a note.
+// The records file is item 108's shape: A's JSF1 and D's JSF6 are two records that carry one Control No, 7001.
+{
+  const name = 'v2.25 W3 — a CLIN’s CCaR number typed keeps a written Description, and a shared control number is a note';
+  try {
+    const J = JSON.stringify;
+    const mkI = (id, ask) => ({ id, grp: 'AV', team: 'AV', sect: '', custom: false, title: id + ' title', event: id + ' event',
+      ccar: '', fy26: ask.map(() => 0), ask, alloc: null });
+    const { w, ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: ['A', 'B', 'C', 'D'].map(id => mkI(id, [10, 5])), disc: [100, 100], mand: [0, 0],
+      order: ['A', 'B', 'C', 'D'] });
+    ev(`S.ccar={A:'JSF1', D:'JSF6'}; S.desc={B:'Written by the office'}; S.ptype={B:'PRIME', C:'PRIME'};
+        CLINS.B=[{clin:'0001', desc:'b1', ccar:'', ask:[5,2]}]; CLINS.C=[{clin:'0001', desc:'c1', ccar:'', ask:[6,2]}];
+        DATA.clins=CLINS; save(); render(); 'ok'`);
+    const ROWS = [['CCaR No', 'Title', 'OPR', 'PMO', 'Control No', 'Short Description'],
+      ['JSF1', 'Engine overhaul record', 'OPR1', 'AV', '7001', 'Overhaul of the F135 engines'],
+      ['JSF2', 'Avionics record', 'OPR2', 'AV', '7002', 'Avionics spares'],
+      ['JSF6', 'Second engine record', 'OPR6', 'AV', '7001', 'More engine work']];
+    await w.eval(`(async function(){ var b=buildXlsx([{name:'CCaR', cols:[10,20,8,8,8,30], rows:${J(ROWS)}}]);
+      var ab=b.buffer.slice(b.byteOffset, b.byteOffset+b.byteLength);
+      await importCcarRecs({files:[{name:'records.xlsx', arrayBuffer:async function(){ return ab; }}], value:''}); return 'ok'; })()`);
+    chk(name, 'the fixture', 'CONTROL: the records list is read: A and D each name their record', ev(`[recName(itemById('A')), recName(itemById('D'))].join(' | ')`),
+      'Engine overhaul record | Second engine record');
+    // a CLIN's CCaR number, typed in the drill's own box (uiPrompt answered as a person answers it)
+    const typed = (pid, v) => ev(`(function(){ var q=uiPrompt; uiPrompt=function(t, d, cb){ cb(${J(v)}); };
+      try{ clinSetField(${J(pid)}, 'b0', 'ccar'); } finally { uiPrompt=q; } return clinList(${J(pid)})[0].ccar; })()`);
+    chk(name, 'a CLIN’s number', 'CONTROL: B’s CLIN takes JSF2', typed('B', 'JSF2'), 'JSF2');
+    chk(name, 'a CLIN’s number', 'B’s written Description is kept', ev(`String((S.desc||{}).B)`), 'Written by the office');
+    chk(name, 'a CLIN’s number', 'CONTROL: C’s CLIN takes JSF2, and C’s empty Description is filled with the record’s',
+      J([typed('C', 'JSF2'), ev(`String((S.desc||{}).C)`)]), J(['JSF2', 'Avionics spares']));
+    // the Pre-Flight Check: A and D share control 7001
+    const pf = JSON.parse(ev(`JSON.stringify(preflight().find.filter(function(f){ return f.k==='dup'; }).map(function(f){ return [f.sev, f.rows.map(function(r){ return [r.id, r.sub]; })]; }))`));
+    chk(name, 'pre-flight', 'A and D sharing control 7001 are a note for review, not a block', J(pf), J([['note', [['A', 'control 7001'], ['D', 'control 7001']]]]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
+
+// ═══ v2.25 W3 — A POC NAME FROM THE EXECUTION PULL NEVER APPEARS IN SAVE DIAGNOSTICS ═══════════════════════════════════════════════════
+// diag-exec-idx-dropped (diagSecrets): the names the carried execution pull holds (its POC column) are indexed apart, and that index
+// was dropped (CLAUDE.md §6: Save diagnostics never put a raw value into the report). v1.92's POC, "Contracting Office Lambda", is
+// taken out by another rule (Lambda is no word of the program's); these names are made only of words ORBIT itself uses, so only the
+// pull's own index takes them out.
+{
+  const name = 'v2.25 W3 — a POC name from the execution pull never appears in Save diagnostics';
+  try {
+    const J = JSON.stringify;
+    const POC = ['Program Budget Office', 'Plan Review Board'];
+    const mkI = (id, title, ask) => ({ id, grp: 'AV', team: 'AV', sect: '', custom: false, title, event: 'Plan event ' + id, ccar: '', fy26: ask.map(() => 0), ask, alloc: null });
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: [mkI('A', 'Quokka Harness', [80, 0]), mkI('B', 'Zanzibar Widget', [40, 0])], disc: [100, 0], mand: [0, 0], order: ['A', 'B'] });
+    ev(`EXDB.all={om:{asOf:'2027-03', hdr:[], read:1, noFy:0, rows:{2027:${J(POC)}.map(function(p, i){ var r=[]; for(var c=0;c<32;c++) r.push('');
+        r[0]=2027; r[1]='2027-03'; r[2]='JSF7'+i; r[9]=100+i; r[14]=p; return r; })}}}; _diagSec=null; 'ok'`);
+    ev(`setStat('⚠ Pull read: POCs '+${J(POC.join(', '))}+'.'); 'ok'`);
+    ev(`(function(){ var B0=Blob; window.Blob=function(p, o){ return new B0(p, o); }; HTMLAnchorElement.prototype.click=function(){}; })(); toggleDiag(); 'ok'`);
+    const shown = ev(`(document.getElementById('diagPre')||{}).textContent||''`);
+    chk(name, 'the fixture', 'CONTROL: the message is among those Save diagnostics lists', /Pull read: POCs/.test(shown), true);
+    chk(name, 'Save diagnostics', 'neither POC name reaches it', POC.filter(p => shown.indexOf(p) >= 0).join(', ') || 'none', 'none');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
+
+// ═══ v2.25 W3 — THE PLAIN BUILD WRITES EVERY SHEET’S PARTS IN THE SCHEMA’S ORDER, A BANDED HEADING AFTER THE CELLS ════════════════
+// merge-before-sheetdata (buildXlsx): the part-order check of v2.04 reads the dressed build only. The plain build -- the one the
+// Spend Plan Source and the 1A9A are written by -- wrote mergeCells before sheetData on the mutant, and Excel refuses such a part.
+// Neither of those two carries a banded heading, so the plain build is read here of the sheets two reports that carry them hand the
+// writer (the Breakouts workbook's PMO tabs, every sheet of the five-year spend plan), built with no options, as another program
+// reads it: each worksheet part parsed as XML, its children's order against the schema's. The two formats are read as they are
+// written (CONTROL: no merged cells in them).
+{
+  const name = 'v2.25 W3 — the plain build writes every sheet’s parts in the schema’s order, a banded heading after the cells';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'STOVL', 'USMC-C', 'USN'], items: [mk('A', 'ATL', [500, 300, 100, 200]), mk('B', 'PSM', [400, 0, 50, 0]), mk('C', 'AV', [100, 100, 0, 0])],
+      disc: [800, 300, 100, 200], mand: [200, 100, 50, 0], order: ['A', 'B', 'C'] });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+        window.confirm=function(){ return true; }; window.alert=function(){}; HTMLAnchorElement.prototype.click=function(){};
+        S.awards={A:{mode:'single', d:FYMON[2][0], day:3}}; applyState(S); MS.years[MS.cur]=S; MS.base=MS.cur; save(); fydpSrc='working'; 'ok'`);
+    // one export through the writer: its own build, and -- for a dressed one -- the same sheets built plain (no options); every
+    // worksheet part read as XML: its children in order, and how many cells it merges
+    const ORDER = ['sheetPr', 'dimension', 'sheetViews', 'sheetFormatPr', 'cols', 'sheetData', 'mergeCells', 'printOptions', 'pageMargins', 'pageSetup', 'headerFooter', 'drawing'];
+    const parts = (call) => JSON.parse(ev(`(function(){
+      var o=buildXlsx, args=null, got=null;
+      buildXlsx=function(sh, ex, op){ args=[JSON.parse(JSON.stringify(sh)), ex? JSON.parse(JSON.stringify(ex)) : ex, op]; got=o(sh, ex, op); return got; };
+      try{ ${call}; }catch(e){ buildXlsx=o; return JSON.stringify({err:String((e&&e.message)||e)}); }
+      buildXlsx=o;
+      if(!got) return JSON.stringify({err:'no workbook'});
+      var house=!!(args[2] && args[2].house), b=house? o(args[0], args[1], null) : got;
+      if(!b) return JSON.stringify({err:'no plain build'});
+      var u=new Uint8Array(b.buffer, b.byteOffset, b.byteLength), dv=new DataView(u.buffer, u.byteOffset, u.byteLength), td=new TextDecoder(), at=0, out=[];
+      while(at+30<=u.length && dv.getUint32(at,true)===0x04034b50){ var sz=dv.getUint32(at+18,true), nl=dv.getUint16(at+26,true), xl=dv.getUint16(at+28,true);
+        var k=td.decode(u.subarray(at+30, at+30+nl));
+        if(/^xl\\/worksheets\\/sheet\\d+\\.xml$/.test(k)){ var d=new DOMParser().parseFromString(td.decode(u.subarray(at+30+nl+xl, at+30+nl+xl+sz)), 'application/xml');
+          out.push({k:k, bad:d.getElementsByTagName('parsererror').length>0, kids:[].map.call(d.documentElement.children, function(e){ return e.localName; }),
+            merges:d.getElementsByTagName('mergeCell').length}); }
+        at+=30+nl+xl+sz; }
+      return JSON.stringify({house:house, sheets:out}); })()`));
+    const outOfOrder = r => (r.sheets || []).filter(s => { const ix = s.kids.map(n => ORDER.indexOf(n)); return s.bad || ix.some((v, i) => v < 0 || (i && v < ix[i - 1])); })
+      .map(s => s.k + ': ' + s.kids.join(','));
+    const R = {};
+    for (const c of ['exportExcel()', 'exportFydpPlan()', 'exportSrc()', 'crExport()']) R[c] = await parts(c);
+    chk(name, 'the builds', 'CONTROL: each export builds; the two reports are dressed, the Spend Plan Source and the 1A9A plain',
+      J(Object.keys(R).map(c => [c, R[c].err || '', R[c].house])), J([['exportExcel()', '', true], ['exportFydpPlan()', '', true], ['exportSrc()', '', false], ['crExport()', '', false]]));
+    chk(name, 'the plain build', 'CONTROL: the two reports’ sheets, built plain, carry banded headings: every sheet of the five-year plan, and the Breakouts’ PMO tabs',
+      J(['exportExcel()', 'exportFydpPlan()'].map(c => [(R[c].sheets || []).filter(s => s.merges > 0).length > 0, (R[c].sheets || []).length > 0])), J([[true, true], [true, true]]));
+    for (const c of ['exportExcel()', 'exportFydpPlan()'])
+      chk(name, 'the plain build · ' + c, 'every sheet’s parts in the schema’s order: mergeCells after sheetData', J(outOfOrder(R[c])), '[]');
+    for (const c of ['exportSrc()', 'crExport()'])
+      chk(name, c, 'CONTROL: written plain, every sheet’s parts in the schema’s order, and none merges a cell',
+        J([outOfOrder(R[c]), (R[c].sheets || []).length > 0, (R[c].sheets || []).every(s => s.merges === 0)]), J([[], true, true]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
