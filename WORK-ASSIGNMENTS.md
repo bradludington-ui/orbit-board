@@ -30,13 +30,22 @@ Brad controls assignments and release scope. Read this file and AGENTS.md before
   other open item. No sweep.
 - Isolated branch and base commit SHA: ccr-d04818fa-1edv6r, from main 956b197 (PR #87 merged); the builders branch from the slot
   commit (the commit that adds this entry).
-- Status: editing.
+- Status: built and gated; the editing window is closed (the builders, reviewers and fixers stopped). Awaiting Brad's word to merge.
 - Required bounded checks and designated gate owner: `npm run check` before every commit; mcount; each new check failing on the
   slot commit or on its own mutant; every v2.25 mutation proved together on the merged board (`recovery/v225/proved-FINAL.jsonl`);
   every suite whole; `validate:nightly` and the browser checks it does not reach. Gate owner Claude (the lead).
-- Handoff commit SHA and changed files: at handoff.
-- Commands, seeds, durations, exit statuses and results: at handoff.
-- Known risks, blocked checks and reviewer findings: at handoff.
+- Handoff commit SHA and changed files: the board and tools as gated, `e01aefec`; every later commit changes notes only (the proof
+  results, `SHIPPED.md`, `CLAUDE.md`, this entry). Changed since main 956b197: the board; `tools/export-audit/` (audit-board, -other,
+  -import, -recon, -inject, `mutate.mjs`); `tools/verify-file.mjs`; four new browser checks (`cmp-bridge`, `certify`, `alloc-lines`,
+  `go-split-focus`); `keyboard-reach`, `left-menu`, `standards-check`; the registers (money coverage, money map, trace,
+  `math-defects.json`); `package.json`; `recovery/v225/`; `NEXT-VERSION.md`, `SHIPPED.md`, `CLAUDE.md`, this entry.
+- Commands, seeds, durations, exit statuses and results (6 Dec, on `e01aefec`): `env JOBS=2 HEAP=8192 heavy.sh python3 -I -B
+  recovery/v208/bin/prove.py recovery/v225/proofs-FINAL.json …`: 253 of 253 CAUGHT by a failed check, exit 0 (about 50 min);
+  `heavy.sh npm run validate:nightly`: exit 1 on layout's carried D ×8 alone, as on main, every other stage ok (suites 65.3 min,
+  8 banners + legacy; fuzz seed 563115884); the 15 browser checks it does not reach, each exit 0 (`SHIPPED.md` names them); the two
+  browser-only mutations by hand, each check exit 1 on its mutant and 0 on the board; `npm run check` 0; mcount 3,688, each once.
+- Known risks, blocked checks and reviewer findings: the review's eight faults are fixed (`notes-RV157.md`, `notes-RV168.md`);
+  five faults found outside the scope and W1's question wait for Brad's go (`NEXT-VERSION.md` item 178). No sweep was run.
 - Brad's integration/merge/publication authorization, if given: not given for v2.25. It merges on Brad's word.
 
 ### The v2.18 assignment (merged, PR #76)
