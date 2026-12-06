@@ -115,7 +115,8 @@ out while reading; the WBS case and the paragraph names read the cost estimate, 
    the name gone it would have removed the board's own (an older board in the same browser may still read it). The board removes
    it on opening, as before. New audit-other block and mutation `v225-w4-copy-ace-reach`.
 6. **Retargets** (each a new mutation, proved): `v212-rv6-one-figure-unrounded` (its find ran into the removed `nobase` line;
-   mcount listed it missing) and `v212-w2-src-blank` (it sat on the removed name's line; it now blanks the cell).
+   mcount listed it missing; caught by W3's new block, proved in a merged-layout scratch tree, Mutations) and `v212-w2-src-blank`
+   (it sat on the removed name's line; it now blanks the cell; caught here).
 7. **The list held twice (U40) is checked where the opening reads it.** audit-import's U40 scenario (9) still calls `destFold`
    with a key held twice, but U44 reads a key's first entry only, so that fixture reads the same with and without
    `v200-u40-reread-twice-held-key`. V1 in the recon slot holds the key twice with its first entry another destination than the
@@ -164,14 +165,29 @@ alone and the board removes it on opening; deleting the locked cycle on screen i
 (`view-delete-on-screen`'s receipt); the folder's earlier copies listed in a locked cycle's view are that year's, matched as
 written. audit-import, one block: the PMO review reads a submitted WBS paragraph trimmed, and a blank one as (unnamed WBS).
 
+**Whole runs on the final code** (`1c7ceb83`; the commits after it change only these notes and the proof files), each through
+heavy.sh, the gate the exit code: audit-other exit 0, ALL CHECKS PASSED; audit-import (8 GB) exit 0, ALL CHECKS PASSED;
+audit-recon (8 GB) exit 0, ALL CHECKS PASSED (its own check that every block ran included). `npm run fuzz` exit 0: nothing
+was lost, three randomized boards through every round trip (seed 254631677). The browser checks a change to a box asks for
+(`CLAUDE.md` §10; the in-app prompt's list and the WBS boxes' own case went): `npm run keys` exit 0 (169 ok), `npm run dialogs`
+exit 0 (40 boxes; it skips the in-app prompt, which opens only where the browser has none of its own, so audit-other's W4 block
+holds its Esc), `npm run panels` exit 0 (223 ok, 42 panels). `npm run check`: all checks passed. `npm run deadcode`: nothing
+unreachable (2,477 of 2,484 top-level names reached; the slot commit had 2,482 of 2,489, and the five are item 176's; the seven
+kept for the tests are the slot's seven). The byte check: every workbook the same, against the slot commit and `b1e70f92`.
+
 ## Mutations
 
 - **Proved** (`proofs-W4.json` → `proved-W4.jsonl`, each against its own block on this board, `prove.py`, JOBS=1, through
-  heavy.sh): PROOF_RESULTS.
+  heavy.sh, on `1c7ceb83`'s board and suites): 107 run, **106 CAUGHT** (none by a throw; every check clean first), **1
+  SURVIVED**: `v212-rv6-one-figure-unrounded`, against audit-board's v2.12 RV6 block, as it survived every suite in the sweep on
+  the slot commit before it was retargeted. It is W3's item-174 id, and W3's new audit-board block is its check. In a scratch tree
+  laid out as the merge will be (this board and `mutate.mjs`, W3's `audit-board.mjs` read from `v225-w3` at `7e89a4cf`, no
+  checkout written), `prove.py` reads the retarget **CAUGHT** by W3's block "a one-figure position carried with cents is read in
+  whole dollars" (two failing checks; the block clean first). For the integration, 4.
   These are the 99 of items 175 and 177, the four of item 176's that stay with a new check (`v212-rv2-quick-esc-unguarded`,
   `v212-rv2-review-bare`, `v212-rv5-review-new-bare`, `v199-snapmatch-unescaped`), the new `v225-w4-copy-ace-reach`, the two
   retargets (`v212-w2-src-blank`, `v212-rv6-one-figure-unrounded`), and `view-delete-on-screen`'s receipt
-  (`v202-u51-view-deletes` must fail the receipt's block).
+  (`v202-u51-view-deletes` must fail the receipt's block: it does).
 - **Three found surviving by the trial runs and given a check before the proof**: `v200-u44-snap-place-naive` and
   `-snap-place-ungone` (QT2c now counts the reading board's Charlie Yard: in this version the symptom is a second Charlie Yard
   there, where v2.00's run, through 7ee498a's first load, moved R2's money); `v200-u44-name-repeat` (QN5: since U44, a package
@@ -185,7 +201,7 @@ written. audit-import, one block: the PMO review reads a submitted WBS paragraph
   `v212-w2-er-save-unchecked`, `-ar-unchecked`, `-setnum-unchecked`, `v212-rv2-carried-refused`; `v212-w2-quick-browser-prompt`;
   `v212-rv6-nobase-guessed`; `v212-w2-src-no-name`; `v204-113-plain-ignored` (in the lead's words).
 - **Equivalent** (1): `view-delete-on-screen`, with its receipt.
-- **mcount** on the final commit: MCOUNT_RESULT.
+- **mcount** on the final commit: 3,581 entries, every one finding its line once (none missing, none twice, none unparsed).
 
 ## Live faults found
 
@@ -199,16 +215,19 @@ written. audit-import, one block: the PMO review reads a submitted WBS paragraph
 
 1. **`CLAUDE.md` §3, The XLSX writer** (item 176): replace *"New `buildXlsx` options are opt-in names (`heights`, `grid`, `page`,
    `share`); an indent needs a horizontal alignment."* with *"A new `buildXlsx` option is an opt-in name, added with the export
-   that asks for it and removed with it: v2.10's `heights`, `grid`, `page`, `share` and a font's own name went in v2.25 (item 176),
-   with the last of FYDP Disconnects. An indent needs a horizontal alignment."* and add v2.25 to its history.
+   that asks for it and removed with it: v2.10's `heights`, `grid`, `page`, `share` and a font's own name, and v2.04's per-sheet
+   `plain` (the IDS template's), went in v2.25 (item 176), with the last of FYDP Disconnects and the IDS file. An indent needs a
+   horizontal alignment."* and add v2.25 to its history.
 2. **`CLAUDE.md` §2, budget authority**: *"`ppLanesOf` (split by the board's own base; all discretionary where it is $0; `nobase`
    where it cannot be read)"* becomes *"`ppLanesOf` (split by the board's own base, which both callers read whole; all
    discretionary where it is $0)"*.
 3. **`CLAUDE.md` §4, browser storage keys**: *"`prio27acedb` is removed on opening."* becomes *"`prio27acedb` is removed when a
    board opens; a PMO copy leaves it (v2.25)."*
-4. **Two retargets to prove again on the merged board**: `v212-rv6-one-figure-unrounded` (W3's item 174 money id; its check is
-   audit-board's v2.12 RV6 block, and W3 wrote theirs on the slot commit, where the old find still applies) and
-   `v212-w2-src-blank`. Both are in `proofs-W4.json`.
+4. **Two retargets to prove again on the merged board**: `v212-rv6-one-figure-unrounded` (W3's item 174 money id; W3 proved
+   its new block on the slot commit, where the old find still applies, and the old find is NOT APPLIED on W4's tree) and
+   `v212-w2-src-blank`. Prove the first with `"caughtBy": "board / a one-figure position carried with cents is read in whole
+   dollars"` (W3's block; `proofs-W4.json` names the older RV6 block, which it survives, as it did in the sweep), the second as
+   `proofs-W4.json` has it. Merged-layout scratch proof of the first: CAUGHT (Mutations).
 5. **`mutate.mjs`** (merge W4 first): 22 retirement comments, one equivalent mark (`view-delete-on-screen`), two retargets, one
    new entry (`v225-w4-copy-ace-reach`), and the wording of `v199-snapmatch-unescaped` and `v200-u44-name-repeat`. W3's
    `merge-before-sheetdata` on `buildXlsx` still finds its line, once, on W4's tree; `v204-113-plain-ignored` is retired here (the
