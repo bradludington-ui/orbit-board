@@ -174,8 +174,9 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   (history: v2.23 item 159, v2.24)
 - **The ◨/◧ toggle** (`scenView`, `scenOpt()` → `{noMand:true}`) moves the spend-plan family only: RCN-EEIC and SI by Month,
   CR Cash Needs and the CR panel, the on-screen forecast, the PMO tabs' spend-plan block. Not the 1A9A (a formal submission with
-  nowhere to mark a what-if), not the Two-Plan Forecast sheet (it already prints both), not the board's totals or any other
-  sheet. A figure that moves with the view carries a marker (`scenTitle()`, `scenFile()`'s `[DISC-ONLY]`, `fcBody()`), asserted
+  nowhere to mark a what-if), not the Spend Plan Source (it always sends the funded plan, both lanes, and carries no mark;
+  Brad, 6 Dec 2026: *"Leave it as is"*), not the Two-Plan Forecast sheet (it already prints both), not the board's totals or any
+  other sheet. A figure that moves with the view carries a marker (`scenTitle()`, `scenFile()`'s `[DISC-ONLY]`, `fcBody()`), asserted
   present and absent. The requirement page and Across the FYDP read the funded plan and say so; Rank by band keeps ◨. (history:
   "The ◨/◧ view toggle", v2.23)
 
@@ -685,9 +686,6 @@ booted board): an addition trims or raises the budget on purpose. (history: v1.8
 - CSS: a `1fr` track cannot shrink below its content (`minmax(0,1fr)`); never give an ancestor of a `position:sticky` header
   `overflow:auto`; `[onclick]` weighs as a class in specificity; `min-width` is ignored in a `table-layout:fixed` table (give
   `width`). (history: "Layout is a correctness property", v1.77, "Photograph every panel")
-- **Open question, not a rule:** `p.d` is invariant under ◨, which is why the Spend Plan Source once needed no `[DISC-ONLY]`
-  mark; since v1.83 it also sends mandatory, and neither file says whether it must follow ◨ or carry the mark. Ask Brad before
-  changing it. (history: "The spend plan sends what DISCRETIONARY paid", v1.83)
 
 ---
 
