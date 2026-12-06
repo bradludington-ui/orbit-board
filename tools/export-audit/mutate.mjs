@@ -11304,11 +11304,15 @@ const MUTATIONS = [
   { id: 'v225-w1-who-older-line', area: "cbrWho", what: "an older ORBIT's line that changed nothing names who changed it",
     find: "|| jrnlOlderLine(e)) return;", repl: ") return;" },
   { id: 'v225-w1-who-removed-unread', area: "cbrWho", what: "the line that put a requirement on the Removed list is not read: a removed one says not recorded",
-    find: "((String(e.p[0])==='removed' && e.a==null && typeof e.b==='string')? e.b : null)", repl: "null" },
+    // v2.25 review: retargeted -- jrnlWhoBy reads one save's Removed-list lines together, place by place (F3); an id put on the list is the
+    // after-values' loop
+    find: "B.forEach(function(id){ if(A.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });", repl: "" },
   { id: 'v225-w1-move-named', area: "cycBridgeOf", what: "a move alone is given the name of whoever last touched the requirement",
-    find: "else if(step===5 && !own.length) by='not recorded';", repl: "else if(false) by='not recorded';" },
+    // v2.25 review: retargeted -- the line now asks first whether funding as set can be told (F1)
+    find: "else if(!untold && step===5 && !own.length) by='not recorded';", repl: "else if(false) by='not recorded';" },
   { id: 'v225-w1-lanes-named', area: "cycBridgeOf", what: "a requirement the lanes paid differently is given the name of whoever last touched it",
-    find: "else if(step===6 && !own.length) by='—';", repl: "else if(false) by='—';" },
+    // v2.25 review: retargeted -- the line now asks first whether funding as set can be told (F1)
+    find: "else if(!untold && step===6 && !own.length) by='—';", repl: "else if(false) by='—';" },
   { id: 'v225-w1-submittal-unsaid', area: "cycBridgeOf", what: "an added requirement accepted from an office's submittal does not name it",
     find: "from:step===1? cbrFromOf(SB, id) : ''", repl: "from:''" },
   { id: 'v225-w1-sheet-level-from', area: "cbrSheet", what: "the sheet's Unfunded on a step row is where the step starts, not where it leaves the bridge",
@@ -11358,6 +11362,56 @@ const MUTATIONS = [
   { id: 'v225-w1-title-unmarked', area: "exportCycCompare", what: "the comparison's title rows go back around expTitle(): a PMO copy's sheets no longer say they are a copy",
     find: "const title=expTitle()+' — CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;", repl: "const title='ORBIT CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;" },
   // ==== end v2.25 W1 ====
+  // ==== v2.25 review: the change bridge ====
+  // v2.25 review (item 157): the four faults the review of the change bridge found -- F1 a side that keeps only a projection, F2 a journal
+  // line joined across a lock, F3 the Removed list read a line at a time (and one editor's quick saves, which the journal can join, read
+  // apart), F4 a lock's projection read with its cents (at both doors, fydpData and cycProj). Each proved against audit-board's
+  // "v2.25 review — the change bridge" block (recovery/v225/proofs-RV157.json, proved-RV157.jsonl).
+  { id: 'v225-rv157-untold-never', area: "cycBridgeOf", what: "where a side keeps only a projection, a funding change is filed under the lanes as no change of its own, naming no one",
+    find: "untold=!canSet && step!==3;", repl: "untold=false;" },
+  { id: 'v225-rv157-untold-value', area: "cycBridgeOf", what: "a value change, whose step stands either way, is also said to have funding that cannot be told",
+    find: "untold=!canSet && step!==3;", repl: "untold=!canSet;" },
+  { id: 'v225-rv157-untold-lanes-said', area: "cycBridgeOf", what: "where funding as set cannot be told, a lanes row still says no change of its own",
+    find: "what.push((untold? CBR_UNTOLD : 'no change of its own')", repl: "what.push(('no change of its own')" },
+  { id: 'v225-rv157-untold-unsaid', area: "cycBridgeOf", what: "a moved row, and one whose only change is its band, office or star, do not say their funding as set cannot be told",
+    find: "else if(untold) what.push(CBR_UNTOLD);", repl: "" },
+  { id: 'v225-rv157-untold-lanes-unnamed', area: "cycBridgeOf", what: "where funding as set cannot be told, a lanes row names no one though the journal names who changed it",
+    find: "else if(!untold && step===6 && !own.length) by='—';", repl: "else if(step===6 && !own.length) by='—';" },
+  { id: 'v225-rv157-untold-move-unnamed', area: "cycBridgeOf", what: "where funding as set cannot be told, a moved row says not recorded though the journal names who changed it",
+    find: "else if(!untold && step===5 && !own.length) by='not recorded';", repl: "else if(step===5 && !own.length) by='not recorded';" },
+  { id: 'v225-rv157-join-across-lock', area: "jrnlAdd", what: "a journal line joins the next edit across a lock: it moves past the lock and the bridge names whoever typed before",
+    find: "&& JSON.stringify(last.p)===JSON.stringify(e.p) && !jrnlLockIn(last.t, e.t)){", repl: "&& JSON.stringify(last.p)===JSON.stringify(e.p)){" },
+  { id: 'v225-rv157-join-lock-window', area: "jrnlAdd", what: "a lock is looked for at the new edit's time, not between the line and it, so a line still joins across one",
+    find: "!jrnlLockIn(last.t, e.t)){", repl: "!jrnlLockIn(e.t, e.t)){" },
+  { id: 'v225-rv157-who-return-unread', area: "jrnlWhoBy", what: "a requirement taken off the Removed list is not read: one restored after the lock says not recorded",
+    find: "A.forEach(function(id){ if(B.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });", repl: "" },
+  { id: 'v225-rv157-who-by-line', area: "jrnlWhoBy", what: "each Removed-list line is read by itself: a requirement that only moved place is named for the save that moved it",
+    find: "const k=t+'|'+who;", repl: "const k=t+'|'+who+'|'+e.p.join('.');" },
+  { id: 'v225-rv157-who-shift-on', area: "jrnlWhoBy", what: "an id on the Removed list both before and after a save is read as put on it by that save",
+    find: "B.forEach(function(id){ if(A.indexOf(id)<0 && !seen[id]){", repl: "B.forEach(function(id){ if(!seen[id]){" },
+  { id: 'v225-rv157-who-join-split', area: "jrnlWhoBy", what: "one editor's saves inside the journal's minute are read apart: the line the journal joined names him for an id it only moved",
+    find: "if(rm[r]) to[k]=r;", repl: "" },
+  { id: 'v225-rv157-who-join-union', area: "jrnlWhoBy", what: "two saves read as one keep every line's values, not each place's first and last: an id one removed and the other moved names nobody",
+    find: "const at=e.p.length===2? String(e.p[1]) : '*';", repl: "const at=String(Object.keys(g.at).length);" },
+  { id: 'v225-rv157-who-join-editor', area: "jrnlWhoBy", what: "two editors' saves inside a minute are read as one, named for the first",
+    find: "isRm(P) && String(P.by||'unknown')===who && ", repl: "isRm(P) && " },
+  { id: 'v225-rv157-who-join-minute', area: "jrnlWhoBy", what: "an editor's saves minutes apart are read as one, named at the later",
+    find: " && t-(+P.t||0)<JRNL_JOIN){", repl: "){" },
+  { id: 'v225-rv157-cents-unread', area: "fydpData", what: "a lock's projection is read with its cents: the bridge lists changes no one made and its exact check fails",
+    find: "out.held.forEach(function(y){ out.proj[y]=cycProjWhole(out.proj[y]); });", repl: "" },
+  { id: 'v225-rv157-cents-deltas-unread', area: "cycProj", what: "the changes since the reference cycle read the lock with its cents: totals a dollar off and their check fails",
+    find: "return (c && c.proj && c.proj[fy])? cycProjWhole(c.proj[fy]) : null;", repl: "return (c && c.proj && c.proj[fy])? c.proj[fy] : null;" },
+  { id: 'v225-rv157-cents-written', area: "cycProjWhole", what: "reading a lock rounds the stored lock itself: a read writes",
+    find: "const W=JSON.parse(JSON.stringify(P));", repl: "const W=P;" },
+  { id: 'v225-rv157-cents-reqs-kept', area: "cycProjWhole", what: "a requirement's figures keep their cents",
+    find: "(Array.isArray(W.reqs)? W.reqs : []).forEach(function(r){ RQ.forEach(function(k){ fix(r, k); }); });", repl: "" },
+  { id: 'v225-rv157-cents-pmo-kept', area: "cycProjWhole", what: "an office's figures keep their cents",
+    find: "if(W.pmo && typeof W.pmo==='object') Object.keys(W.pmo).forEach(function(g){ PM.forEach(function(k){ fix(W.pmo[g], k); }); });", repl: "" },
+  { id: 'v225-rv157-cents-pots-kept', area: "cycProjWhole", what: "the budget authority pots keep their cents",
+    find: "fix(W, 'disc'); fix(W, 'mand');", repl: "" },
+  { id: 'v225-rv157-cents-always-copied', area: "cycProjWhole", what: "a lock with no cents is copied on every read, not read as stored",
+    find: "|| Object.keys(pmo).some(function(g){ return PM.some(function(k){ return has(pmo[g], k); }); }))) return P;", repl: "|| Object.keys(pmo).some(function(g){ return PM.some(function(k){ return has(pmo[g], k); }); }) || true)) return P;" },
+  // ==== end v2.25 review: the change bridge ====
   // ==== v2.25 W2 ====
   // Certify this board (item 168): each check made blind, a failure that names nothing, a run that writes, and the box's own lines
   { id: 'v225-w2-reopen-blind', area: 'certReopenEnd', what: "the reopen check compares the plan with itself: a value the save drops is never found",

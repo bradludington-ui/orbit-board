@@ -8006,7 +8006,7 @@ function jrnlAdd(e){
   // recorded -- is a statement of its own, never the start of a join: an edit just after a put-back
   // rewrote the put-back into an ordinary edit. And a clock set back is not "inside the minute".
   if(!e.f && last && !last.f && last.by===e.by && last.fy===e.fy && e.t>=last.t && (e.t-last.t)<JRNL_JOIN
-     && JSON.stringify(last.p)===JSON.stringify(e.p)){
+     && JSON.stringify(last.p)===JSON.stringify(e.p) && !jrnlLockIn(last.t, e.t)){
     last.b=e.b; last.t=e.t; if(e.rep) last.rep=1;
     // Typed to a value and back again inside the minute: nothing decided, nothing to record.
     if(JSON.stringify(last.a)===JSON.stringify(last.b)) MS.jrnl.pop();
@@ -8014,6 +8014,16 @@ function jrnlAdd(e){
   }
   MS.jrnl.push(e);
   if(MS.jrnl.length>JRNL_MAX) MS.jrnl=MS.jrnl.slice(-JRNL_MAX);
+}
+// v2.25 review (item 157, F2): NO LINE JOINS ACROSS A LOCK. A join moves the line's time to the newer edit's, and a lock is a moment the
+// journal is read against: who changed a requirement since A's lock, and no later than B's (jrnlWhoBy). Kim typed $1,200,000, BES28 was
+// locked ten seconds later, and twenty seconds after that she corrected it to $1,250,000: joined, her line moved past BES28's lock, and
+// the bridge from PB27 to BES28 named Lee for the $1,200,000 she typed. Is a cycle's time (the one the bridge reads, its ts) at or after
+// the line's time and before the new edit's? Read where the lock is kept, CYCDB, so the rule holds after a reload as on the page that
+// locked, and no line is added to the journal to mark it. Nothing else about joining changes.
+function jrnlLockIn(t0, t1){
+  const C=(CYCDB && CYCDB.cycles && typeof CYCDB.cycles==='object')? CYCDB.cycles : null;
+  return !!C && Object.keys(C).some(function(k){ const c=C[k], T=(c && typeof c==='object')? +c.ts : NaN; return T>=t0 && T<t1; });
 }
 // A structural walk. Objects and arrays are descended; anything else is compared as a value.
 // PAST JRNL_PER_SAVE THE WALK COUNTS INSTEAD OF RECORDING (v1.89): it stopped there, blind, and every
@@ -21131,7 +21141,11 @@ function cycAp(key, slug){ return esc(cycApTxt(key, slug)); }
 function blList(){ return Object.keys(blStore()).sort(); }
 function blGet(key){ const c=blStore(); return Object.prototype.hasOwnProperty.call(c, key)? c[key]||null : null; }
 // The projection a cycle holds for one fiscal year, or null when it never captured that year.
-function cycProj(key, fy){ const c=blGet(key); return (c && c.proj && c.proj[fy])? c.proj[fy] : null; }
+// v2.25 review (item 157, F4): the other door a lock's projection comes in by -- the changes since the reference cycle (cycDelta) and
+// the list of cycles held read it here -- so it is read in whole dollars too (cycProjWhole). Against a lock that kept its cents,
+// Changes since PB27 printed "Funded $1,301 → $1,300 −$1" beside no changed row, and "✗ the rows account for the totals … against a
+// total change of −$1".
+function cycProj(key, fy){ const c=blGet(key); return (c && c.proj && c.proj[fy])? cycProjWhole(c.proj[fy]) : null; }
 // THE YEARS A LOCK TAKES: the FYDP window, and the year on screen when it sits outside it (FY27
 // once the base has rolled to FY28), each only where a plan exists. A year nobody has planned is
 // not captured as an empty plan: the cycle says it held no plan for that year, which is the truth.
@@ -22188,9 +22202,36 @@ function fydpData(src){
     Object.keys(c.proj||{}).map(Number).forEach(function(y){ if(out.years.indexOf(y)<0) out.years.push(y); });
     out.years.sort(function(a,b){ return a-b; });
     out.years.forEach(function(y){ if(c.proj && c.proj[y]){ out.proj[y]=c.proj[y]; out.held.push(y); } });
+    out.held.forEach(function(y){ out.proj[y]=cycProjWhole(out.proj[y]); });     // v2.25 review (item 157, F4): in whole dollars
     if(out.held.length && out.proj[out.held[0]].svc) out.svc=out.proj[out.held[0]].svc.slice();
   }
   return out;
+}
+// v2.25 review (item 157, F4): A LOCK'S PROJECTION IS READ IN WHOLE DOLLARS, AT THE TWO DOORS EVERY REPORT OF A LOCK COMES IN BY (fydpData:
+// the comparison, its change bridge and workbook, the five-year spend plan, another appropriation's answer for it; cycProj: the changes
+// since the reference cycle, and the list of cycles held). A one-year baseline
+// from before whole dollars, migrated on opening (cycMigrateLegacy), carried 900000.3; its figures came in as stored, and the bridge's
+// exact check printed "✗ the rows add to −$0, not B less A, −$0" beside "3 changes" no one made ($400 → $400), while the comparison's
+// own table read "Σ rows … −$1 requirement". Money is rounded at the door, as a saved year's is on opening (stMoney): each figure a
+// projection of that age can carry -- the pots, each requirement's ask, allocation, lanes and funded, each office's -- is rounded to the
+// dollar (D$) where it carries cents, and nothing else moves (UPL came in v2.12, whole from the start). What is read is a copy; the
+// stored lock keeps what was locked (a read never writes). A projection with no cents -- every lock taken since whole dollars -- comes
+// back as it is, the very object stored.
+function cycProjWhole(P){
+  if(!P || typeof P!=='object') return P;
+  const RQ=['ask','alloc','d','m','fund'], PM=['ask','alloc','fund'];     // the money cycProjOf writes, per service: a requirement's, an office's
+  const cents=function(v){ return typeof v==='number' && isFinite(v) && !Number.isInteger(v); };
+  const has=function(o, k){ return !!(o && typeof o==='object' && Array.isArray(o[k]) && o[k].some(cents)); };
+  const fix=function(o, k){ if(has(o, k)) o[k]=o[k].map(function(v){ return cents(v)? D$(v) : v; }); };
+  const reqs=Array.isArray(P.reqs)? P.reqs : [], pmo=(P.pmo && typeof P.pmo==='object')? P.pmo : {};
+  if(!(has(P, 'disc') || has(P, 'mand')
+       || reqs.some(function(r){ return RQ.some(function(k){ return has(r, k); }); })
+       || Object.keys(pmo).some(function(g){ return PM.some(function(k){ return has(pmo[g], k); }); }))) return P;
+  const W=JSON.parse(JSON.stringify(P));
+  fix(W, 'disc'); fix(W, 'mand');
+  (Array.isArray(W.reqs)? W.reqs : []).forEach(function(r){ RQ.forEach(function(k){ fix(r, k); }); });
+  if(W.pmo && typeof W.pmo==='object') Object.keys(W.pmo).forEach(function(g){ PM.forEach(function(k){ fix(W.pmo[g], k); }); });
+  return W;
 }
 const fydpSum=a=>(a||[]).reduce(function(x,y){ return x+(+y||0); },0);
 // Unfunded, per requirement: Σ[svc] max(0, ask − funded). The floor is per service so a service
@@ -23123,17 +23164,54 @@ function cycWho(id, sinceTs, fy){
 // one taken off the board, the line that put it on the Removed list; only that year's lines, newer than lo and no newer than hi.
 // v2.14 RV1-D (d28-writes-false-journal-line): a line an older ORBIT wrote changing nothing names nobody who changed it.
 // Each requirement keeps its newest line (by its time, not its place in the list) and how many lines named it.
+// v2.25 review (item 157, F3): ONE SAVE'S LINES ON THE REMOVED LIST ARE READ TOGETHER. The list is journalled by place, ['removed', i],
+// and only a line that added an id at the end (nothing before, an id after) was read: A3, removed before PB27 was locked and put back by
+// Kim after it, read ADDED and "not recorded", and the deltas said nothing, though the journal held ["removed",0] "A3" → nothing. Taking
+// one id off shifts every id after it up a place, so a line by itself cannot say which. One save's lines share its time and its editor:
+// an id among their before-values and not their after-values was taken off the list (named for its return), one among the after-values
+// and not the before-values was put on (named for its removal), and one on both sides only moved place, and names nobody.
+// The journal joins a line to the one before it when the same editor writes the same place within its minute (jrnlAdd), and a place on
+// this list is the same place for two different saves: Kim removed A5 after PB27 was locked, Lee put A3 back and, twenty seconds later,
+// removed A2; his second line joined his first, so one line read A5 → A2 at his second time, and read a save at a time the bridge named
+// Lee for A5, which Kim removed. A line right after one of the same editor's on the list, in the same year and within that minute, may
+// be such a line, spanning both saves: the saves are read as one, place by place -- each place's value before the first and after the
+// last -- and named at the later time, as the joined line is. A save that only moved place within them still names nobody.
 function jrnlWhoBy(y, lo, hi){
-  const by=Object.create(null);
+  const by=Object.create(null), rm=Object.create(null), rmAt=[], to=Object.create(null);
+  const ids=function(v){ return (Array.isArray(v)? v : [v]).filter(function(x){ return typeof x==='string'; }); };
+  const put=function(id, who, t){
+    const w=cbrOwn(by, id);
+    if(!w){ by[id]={by:who, t:t, n:1}; return; }
+    w.n++; if(t>=w.t){ w.by=who; w.t=t; }
+  };
+  const isRm=function(e){ return !!e && Array.isArray(e.p) && String(e.p[0])==='removed' && (e.p.length===1 || (e.p.length===2 && typeof e.p[1]==='number')); };
+  let pv=null;
   (MS.jrnl||[]).forEach(function(e){
+    const P=pv; pv=e;                    // the line before this one, any year: the only line jrnlAdd joins a new one to
     if(!e || !Array.isArray(e.p) || +e.fy!==+y || jrnlOlderLine(e)) return;
     const t=+e.t||0; if(!(t>lo) || t>hi) return;
-    const id=(e.p.length>1 && typeof e.p[1]==='string')? e.p[1]
-      : ((String(e.p[0])==='removed' && e.a==null && typeof e.b==='string')? e.b : null);
-    if(id===null) return;
-    const w=cbrOwn(by, id);
-    if(!w){ by[id]={by:String(e.by||'unknown'), t:t, n:1}; return; }
-    w.n++; if(t>=w.t){ w.by=String(e.by||'unknown'); w.t=t; }
+    const who=String(e.by||'unknown');
+    if(isRm(e)){
+      const k=t+'|'+who;
+      if(!rm[k] && !to[k] && isRm(P) && String(P.by||'unknown')===who && t>(+P.t||0) && t-(+P.t||0)<JRNL_JOIN){
+        const pk=(+P.t||0)+'|'+String(P.by||'unknown'), r=to[pk]||pk;     // the line before's own reading: its time, its editor
+        if(rm[r]) to[k]=r;
+      }
+      let g=rm[to[k]||k];
+      if(!g){ g=rm[k]={t:t, by:who, at:Object.create(null)}; rmAt.push(k); }
+      if(t>g.t) g.t=t;
+      const at=e.p.length===2? String(e.p[1]) : '*';
+      if(!cbrOwn(g.at, at)) g.at[at]={a:e.a};
+      g.at[at].b=e.b;
+      return;
+    }
+    if(e.p.length>1 && typeof e.p[1]==='string') put(e.p[1], who, t);
+  });
+  rmAt.forEach(function(k){
+    const g=rm[k], A=[], B=[], seen=Object.create(null);
+    Object.keys(g.at).forEach(function(p){ A.push.apply(A, ids(g.at[p].a)); B.push.apply(B, ids(g.at[p].b)); });
+    B.forEach(function(id){ if(A.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });     // put on the list: its removal
+    A.forEach(function(id){ if(B.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });     // taken off it: its return
   });
   return by;
 }
@@ -39815,6 +39893,8 @@ var CBR_STEP=[null,
   {k:6, name:'Paid differently by the lanes', chip:'LANES'}];
 // the names the workbooks' Source column gives a funding source
 var CBR_SRC={split:'Split D/M/UFR', splitT:'whole-requirement split', disc:'Force DISC', mand:'Force MAND', ufr:'Force UFR', lanes:'auto (lanes)'};
+// v2.25 review (item 157, F1): what a row says where a side keeps only a projection and its funding as set was not compared (cycBridgeOf)
+var CBR_UNTOLD='funding as set cannot be told';
 function cbrOwn(o, k){ return (o && typeof o==='object' && Object.prototype.hasOwnProperty.call(o, k))? o[k] : undefined; }
 function cbrSg(v){ return v>0? '+'+fM(v) : (v<0? '−'+fM(-v) : '$0'); }
 function cbrLbl(src){ return src==='working'? 'the working plan' : blLblTxt(src); }
@@ -39935,7 +40015,7 @@ function cycBridgeOf(D, y){
   const W=cbrWho(D, y), rows=[];
   Y.ids.forEach(function(id){
     const r=Y.rows[id], a=r.a, b=r.b, d=r.d.unf, what=[], own=[];
-    let step;
+    let step, untold=false;
     if(!a){ step=1; what.push('new · '+fM(b.ask)); }
     else if(!b){ step=2; what.push(a.unf>0? 'removed · was '+fM(a.unf)+' short' : 'removed · was funded in full'); }
     else {
@@ -39952,13 +40032,22 @@ function cycBridgeOf(D, y){
       what.push.apply(what, own);
       step=val? 3 : (set? 4 : (mv? 5 : (d!==0? 6 : 0)));
       if(!step && !own.length) return;
-      if(step===6 && !own.length) what.push('no change of its own'+(a.rank!==b.rank? ' · #'+a.rank+' → #'+b.rank : ''));
+      // v2.25 review (item 157, F1): WHERE FUNDING AS SET CANNOT BE TOLD, A ROW THAT MIGHT BE STEP 4 SAYS SO AND NAMES THE JOURNAL'S LINE. P Diaz cut
+      // A2's split after PB27 was locked; compared in a PMO copy, which carries PB27 as a projection only, the bridge filed A2 under the
+      // lanes as "no change of its own" and named no one, though the copy's journal held her line: the row stated what the bridge cannot
+      // know. With either side a projection, every row a full lock could have filed under step 4 -- moved, paid differently by the lanes,
+      // or OTHER -- says its funding as set cannot be told, and its who and when are the newest journal line naming it, as for a value or
+      // a funding change; a value change keeps its step either way (step 3 is decided before funding is asked). On a full lock nothing
+      // changes: a move alone is not recorded, and a requirement the lanes alone paid differently names no one.
+      untold=!canSet && step!==3;
+      if(step===6 && !own.length) what.push((untold? CBR_UNTOLD : 'no change of its own')+(a.rank!==b.rank? ' · #'+a.rank+' → #'+b.rank : ''));
+      else if(untold) what.push(CBR_UNTOLD);
     }
     const w=W.off? null : (cbrOwn(W.by, id)||null);
     let by, when='';
     if(W.off) by='—';
-    else if(step===5 && !own.length) by='not recorded';          // the order is not journalled (JRNL_SKIP): no name is invented
-    else if(step===6 && !own.length) by='—';                // nothing of its own changed: the lanes paid it differently
+    else if(!untold && step===5 && !own.length) by='not recorded';          // the order is not journalled (JRNL_SKIP): no name is invented
+    else if(!untold && step===6 && !own.length) by='—';                // nothing of its own changed: the lanes paid it differently
     else if(w){ by=w.by; when=shortTs(w.t); }
     else by='not recorded';
     rows.push({id:id, step:step, chip:step? CBR_STEP[step].chip : 'OTHER', rank:b? b.rank : a.rank, num:b? '#'+b.rank : 'was #'+a.rank,
