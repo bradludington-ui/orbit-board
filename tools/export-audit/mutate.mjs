@@ -8231,6 +8231,8 @@ const MUTATIONS = [
   // v212-rv2-drill-no-name: retired as obsolete in v2.19 -- its line in clinTable went with item 150 (the CLIN drill shows a CLIN's paragraph with no name, and one the estimate does not hold unflagged)
   // v212-rv2-drill-unflagged: retired as obsolete in v2.19 -- wbsClinSay went with item 150 (the CLIN drill does not flag a CLIN's paragraph the estimate does not hold)
   // v212-rv2-draw-clinsay: retired as obsolete in v2.19 -- wbsClinSay went with item 150 (a CLIN's stored paragraph from a file is drawn as markup under its WBS button)
+  // v2.25 W4: kept, not retired as item 176 listed it -- the names went in v2.19; the line still reads a paragraph trimmed and a
+  // blank one as "(unnamed WBS)", which a submittal reaches (audit-import "v2.25 W4 — the PMO review reads a submitted WBS paragraph")
   { id: 'v212-rv2-review-bare', area: "pmoFmtVal", what: "the PMO review and its change report show a proposed paragraph with no name, and one the estimate does not hold unflagged",
     find: "return v.map(function(e){ return wbsReviewTxt(e && e.w); }).join(' · ');", repl: "return v.map(function(e){ return (e&&e.w)||'(unnamed WBS)'; }).join(' · ');" },
   // v212-rv2-review-unflagged: retired as obsolete in v2.19 -- its line in wbsReviewTxt went with item 150 (the PMO review does not flag a proposed paragraph the board's estimate does not hold)
@@ -8299,6 +8301,8 @@ const MUTATIONS = [
   // S12, S15: the PMO review shows a proposed requirement's WBS
   { id: 'v212-rv5-review-new-no-wbs', area: "pmoFmtVal", what: "the PMO review and its change report show no WBS for a proposed new requirement, which lands with it",
     find: "    if(wb.length) parts.push(FL('wbs')+' '+pmoFmtVal('wbs', wb));", repl: "" },
+  // v2.25 W4: kept, not retired as item 176 listed it -- a proposed requirement's paragraph is read as an edit's (pmoFmtVal), trimmed,
+  // which a submittal reaches (audit-import "v2.25 W4 — the PMO review reads a submitted WBS paragraph")
   { id: 'v212-rv5-review-new-bare', area: "pmoFmtVal", what: "a proposed new requirement's WBS is shown as a bare code: unnamed, and unflagged where the estimate does not hold it",
     find: "    if(wb.length) parts.push(FL('wbs')+' '+pmoFmtVal('wbs', wb));", repl: "    if(wb.length) parts.push(FL('wbs')+' '+wb.map(function(e){ return e.w; }).join(' · '));" },
   // S13: a CLIN's one blank WBS line names the CLIN

@@ -20874,6 +20874,43 @@ await (async () => {
 // ==== v2.25 W3 ====
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
+// v2.25 W4 (item 176): THE REVIEW READS A SUBMITTED PARAGRAPH AS THE BOARD DOES. Item 176 listed the review's two paragraph lines
+// (pmoFmtVal's WBS, and a proposed requirement's WBS read through it) as names from the removed cost estimate. The names went in
+// v2.19; what the lines still do is read a paragraph trimmed and say a blank one as "(unnamed WBS)" -- and the PMO import keeps a
+// paragraph's text as the file carries it (pmoNorm), so a file ORBIT did not write reaches them. Both stay, proved here: fails on
+// v212-rv2-review-bare and v212-rv5-review-new-bare.
+await (async () => {
+  const name = 'v2.25 W4 — the PMO review reads a submitted WBS paragraph trimmed, and a blank one as (unnamed WBS)';
+  const __bm = bootMark();
+  try {
+    const J = JSON.stringify;
+    const b = boot();
+    seed(b.ev, { services: ['USAF', 'ANG', 'AFRC'], items: [it('R1', 'AV', [900000, 200000, 0]), it('R2', 'AV', [300000, 0, 50000])],
+      disc: [5000000, 5000000, 5000000], mand: [0, 0, 0], order: ['R1', 'R2'] });
+    b.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S); save();
+      window.alert=function(){}; window.confirm=function(){ return true; }; 'ok'`);
+    // a submittal ORBIT did not write: AV's paragraphs with spaces around them, one of spaces only, a blank one, and a proposed
+    // requirement whose paragraph has spaces around it
+    const fy = +b.ev('String(MS.cur)');
+    const pkg = { spmtPkg: 1, dir: 'submit', ap: '', fy, ts: 1765000000000, by: 'AV Lead', fromTs: 1, svc: ['USAF', 'ANG', 'AFRC'],
+      items: { R1: { wbs: [{ w: '  P6.2  ' }, { w: '   ' }] }, R2: { wbs: [{ w: '' }] } }, base: { R1: { wbs: null }, R2: { wbs: null } },
+      added: [{ nid: 'NEW-AV-1', grp: 'AV', title: '', event: 'Hand-made proposal', ask: [100000, 0, 0], wbs: [{ w: ' P7.1 ' }, { w: '  ' }] }] };
+    b.ev(`PMOSUBS=[]; PMOPICK={}; pmoTake(${J(pkg)}, 'hand.json'); subOpen=true; render(); 'ok'`);
+    // each row the review draws, by its tick, and what it proposes (the row's last cell), as drawn
+    const rows = JSON.parse(b.ev(`JSON.stringify([].slice.call(document.querySelectorAll('input[type=checkbox][onchange^="subPick("]')).map(function(x){
+      var tr=x.closest('tr'); return [x.getAttribute('onchange'), (tr && tr.lastElementChild)? tr.lastElementChild.textContent : null]; }))`));
+    chk(name, 'CONTROL · the review', 'it offers three rows: R1’s WBS, R2’s WBS and the proposed requirement', J(rows.map(r => r[0])),
+      J(['subPick(0,"R1","wbs",this.checked)', 'subPick(0,"R2","wbs",this.checked)', 'subPick(0,"NEW-AV-1","__new",this.checked)']));
+    chk(name, 'R1 · the review', 'a paragraph with spaces around it reads trimmed, and one of spaces only as (unnamed WBS)',
+      J((rows[0] || [])[1]), J('P6.2 · (unnamed WBS)'));
+    chk(name, 'R2 · the review', 'CONTROL: a blank paragraph reads (unnamed WBS)', J((rows[1] || [])[1]), J('(unnamed WBS)'));
+    chk(name, 'NEW-AV-1 · the review', 'a proposed requirement’s paragraph reads trimmed, as an edit’s does, and its blank one is left out',
+      J((rows[2] || [])[1]), J('Hand-made proposal · USAF $100,000 · ANG $0 · AFRC $0 · WBS P7.1'));
+    chk(name, 'errors', 'no page error', b.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  } finally { bootRelease(__bm); await settleBoards(); }
+})();
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
 // ==== end v2.25 integration (the lead) ====
