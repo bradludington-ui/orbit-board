@@ -4017,6 +4017,145 @@ await (async () => {
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
+// v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each check fails on its own mutant unless it is
+// labelled CONTROL; every expectation is the fixture's.
+
+// ═══ v2.25 W3 — LOCKS BY APPROPRIATION READS THE SHARED FOLDER STRICTLY, AND AGAIN EACH TIME IT OPENS ═══════════════════════════════
+// v210-rv-a-strict-not-a-board-taken, v210-rv-a-strict-none-unreadable (fydpStoreFolder): read strictly, a folder copy that is not a
+// saved board is refused by name, and a copy the folder does not hold (NotFoundError) is no copy: this browser's is read. Broken, the
+// first was passed over for this browser's older copy without a word, and the second was called unreadable.
+// v215-w4-bl-no-reread (toggleBl): the panel read the folder once and never again, so a tag Full Fund's board took since stayed
+// unseen until the page reopened. Full Fund here: this browser's copy is the older (tagged PB27); the folder's, newer, BES28, then
+// POM29 after its board moves on. O&M is on screen in folder mode with a stand-in folder, as v2.15 W4's block sets it up.
+{
+  const name = 'v2.25 W3 — Locks by appropriation reads the shared folder strictly, and again each time it opens';
+  try {
+    const J = JSON.stringify;
+    const E = (ev, code) => { try { return ev(code); } catch (e) { return 'threw: ' + String((e && e.message) || e).slice(0, 160); } };
+    const parse = s => { try { return JSON.parse(s); } catch { return null; } };
+    const SV = ['USAF', 'ANG'];
+    const seedIt = ev => { seed(ev, { services: SV, items: [{ id: 'A', grp: 'PSM', team: 'PSM', sect: '', custom: false, title: 'Rec A', event: 'EV-A', ccar: '', fy26: [0, 0], ask: [10e6, 0], alloc: null }],
+      disc: [1e9, 0], mand: [0, 0], order: ['A'] });
+      E(ev, `BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); }); 'ok'`); };
+    const F = boot({ appn: 'FULL FUND' });
+    seedIt(F.ev);
+    const mk = (ts, tag) => E(F.ev, `(function(){ MS.cycle=${J(tag)}; MS.ts=${ts}; MS.dataPack=dataPackOf(); var p=livePayload(); p.ts=${ts}; return JSON.stringify(p); })()`);
+    const mine = J((parse(mk(10, 'PB|2027')) || {}).store);
+    const fold1 = mk(20000, 'BES|2028'), fold2 = mk(30000, 'POM|2029');
+    const FILE = E(F.ev, `driveName(MS.cur, 'ff')`);
+    // the stand-in folder: window.__fold holds its files by name; a name it does not hold is NotFoundError, as a real folder answers
+    const folder = (txt) => `(function(){ var files=window.__fold={}; ${txt === null ? '' : `files[${J(FILE)}]=${J(txt)};`} return {
+      name:'team', kind:'directory',
+      queryPermission: async function(){ return 'granted'; }, requestPermission: async function(){ return 'granted'; },
+      getFileHandle: async function(n){ if(Object.prototype.hasOwnProperty.call(files, n)) return {name:n, getFile: async function(){
+          return {text: async function(){ return files[n]; }, lastModified:1}; }};
+        var e=new Error('not found: '+n); e.name='NotFoundError'; throw e; },
+      getDirectoryHandle: async function(){ var e=new Error('nf'); e.name='NotFoundError'; throw e; },
+      values: async function*(){ for(var k of Object.keys(files)) yield {kind:'file', name:k}; } }; })()`;
+    const board = (txt) => {
+      const O = boot({ ls: { spmtLive: J({ store: true, mode: 'drive', on: false, folder: 'team' }), prio27ff: mine } });
+      seedIt(O.ev);
+      E(O.ev, `_driveDir=${folder(txt)}; window.alert=function(){}; render(); 'ok'`);
+      return O;
+    };
+    const settle = async O => { for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 10));
+        if (E(O.ev, `typeof _apFold!=='undefined' && !!(_apFold && _apFold.done)`) === true) break; }
+      await new Promise(r => setTimeout(r, 20)); };
+    const ffRow = O => parse(E(O.ev, `JSON.stringify(cycOverview().rows.filter(function(r){ return r.k==='ff'; }).map(function(r){ return {tag:r.tag, held:r.held, why:r.foldWhy||''}; })[0]||null)`)) || {};
+    const open = async O => { E(O.ev, `toggleBl(); 'ok'`); await settle(O); E(O.ev, `render(); 'ok'`); };
+    chk(name, 'the fixture', 'CONTROL: this browser’s Full Fund copy is the older, tagged PB27; the folder’s copies are newer, tagged BES28 and then POM29',
+      J([(parse(mine) || {}).ts, (parse(mine) || {}).cycle, ((parse(fold1) || {}).store || {}).cycle, ((parse(fold2) || {}).store || {}).cycle]), J([10, 'PB|2027', 'BES|2028', 'POM|2029']));
+    // ---- a folder copy that is not a saved board
+    const N = board(J({ v: 1, ap: 'ff', note: 'a list someone saved under the board’s name' }));
+    await open(N);
+    const n = ffRow(N);
+    chk(name, 'not a board', 'Full Fund’s row says the folder’s copy is not a saved board, and is neither tagged nor counted',
+      J([/the shared folder’s copy is not a saved board/.test(n.why), n.tag, n.held]), J([true, '', false]));
+    chk(name, 'not a board', 'and its cell says so on screen', /is not a saved board/.test(E(N.ev, `(document.querySelector('#blBody tr[data-ap="ff"] .cyc-ov-tag')||{}).textContent||''`)), true);
+    // ---- a folder that holds no copy of Full Fund
+    const M = board(null);
+    await open(M);
+    const m = ffRow(M);
+    chk(name, 'no copy in the folder', 'Full Fund’s row reads this browser’s copy: tagged PB27, held, and nothing said of the folder', J([m.tag, m.held, m.why]), J(['PB|2027', true, '']));
+    // ---- the folder's copy, read again when the panel opens again
+    const R = board(fold1);
+    await open(R);
+    chk(name, 'opened again', 'CONTROL: opened, Full Fund’s row is the folder’s BES28', ffRow(R).tag, 'BES|2028');
+    E(R.ev, `toggleBl(); window.__fold[${J(FILE)}]=${J(fold2)}; 'ok'`);
+    await open(R);
+    chk(name, 'opened again', 'Full Fund’s board moved on to POM29 in the folder: the panel, opened again, reads POM29', ffRow(R).tag, 'POM|2029');
+    for (const [w, B] of [['not a board', N], ['no copy', M], ['opened again', R]]) chk(name, 'jsdom', 'no script errors (' + w + ')', B.errors.slice(0, 2).join(' | '), '');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
+
+// ═══ v2.25 W3 — A CLIN’S CCaR NUMBER TYPED KEEPS A WRITTEN DESCRIPTION, AND A SHARED CONTROL NUMBER IS A NOTE ══════════════════════════
+// v204-108-desc-overwrites (ccarDescFill): typing a CCaR number on a CLIN replaced the requirement's written Description (CLAUDE.md
+// §7: the Description is the person's text, never overwritten without asking). Item 108's block types a requirement's own number in
+// the edit box, which keeps its own draft; a CLIN's number is typed in the drill (clinSetField), whose only filler is ccarDescFill.
+// pf-shared-control-blocks (Pre-Flight Check): two requirements sharing a control number blocked the export instead of carrying a note.
+// The records file is item 108's shape: A's JSF1 and D's JSF6 are two records that carry one Control No, 7001.
+{
+  const name = 'v2.25 W3 — a CLIN’s CCaR number typed keeps a written Description, and a shared control number is a note';
+  try {
+    const J = JSON.stringify;
+    const mkI = (id, ask) => ({ id, grp: 'AV', team: 'AV', sect: '', custom: false, title: id + ' title', event: id + ' event',
+      ccar: '', fy26: ask.map(() => 0), ask, alloc: null });
+    const { w, ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: ['A', 'B', 'C', 'D'].map(id => mkI(id, [10, 5])), disc: [100, 100], mand: [0, 0],
+      order: ['A', 'B', 'C', 'D'] });
+    ev(`S.ccar={A:'JSF1', D:'JSF6'}; S.desc={B:'Written by the office'}; S.ptype={B:'PRIME', C:'PRIME'};
+        CLINS.B=[{clin:'0001', desc:'b1', ccar:'', ask:[5,2]}]; CLINS.C=[{clin:'0001', desc:'c1', ccar:'', ask:[6,2]}];
+        DATA.clins=CLINS; save(); render(); 'ok'`);
+    const ROWS = [['CCaR No', 'Title', 'OPR', 'PMO', 'Control No', 'Short Description'],
+      ['JSF1', 'Engine overhaul record', 'OPR1', 'AV', '7001', 'Overhaul of the F135 engines'],
+      ['JSF2', 'Avionics record', 'OPR2', 'AV', '7002', 'Avionics spares'],
+      ['JSF6', 'Second engine record', 'OPR6', 'AV', '7001', 'More engine work']];
+    await w.eval(`(async function(){ var b=buildXlsx([{name:'CCaR', cols:[10,20,8,8,8,30], rows:${J(ROWS)}}]);
+      var ab=b.buffer.slice(b.byteOffset, b.byteOffset+b.byteLength);
+      await importCcarRecs({files:[{name:'records.xlsx', arrayBuffer:async function(){ return ab; }}], value:''}); return 'ok'; })()`);
+    chk(name, 'the fixture', 'CONTROL: the records list is read: A and D each name their record', ev(`[recName(itemById('A')), recName(itemById('D'))].join(' | ')`),
+      'Engine overhaul record | Second engine record');
+    // a CLIN's CCaR number, typed in the drill's own box (uiPrompt answered as a person answers it)
+    const typed = (pid, v) => ev(`(function(){ var q=uiPrompt; uiPrompt=function(t, d, cb){ cb(${J(v)}); };
+      try{ clinSetField(${J(pid)}, 'b0', 'ccar'); } finally { uiPrompt=q; } return clinList(${J(pid)})[0].ccar; })()`);
+    chk(name, 'a CLIN’s number', 'CONTROL: B’s CLIN takes JSF2', typed('B', 'JSF2'), 'JSF2');
+    chk(name, 'a CLIN’s number', 'B’s written Description is kept', ev(`String((S.desc||{}).B)`), 'Written by the office');
+    chk(name, 'a CLIN’s number', 'CONTROL: C’s CLIN takes JSF2, and C’s empty Description is filled with the record’s',
+      J([typed('C', 'JSF2'), ev(`String((S.desc||{}).C)`)]), J(['JSF2', 'Avionics spares']));
+    // the Pre-Flight Check: A and D share control 7001
+    const pf = JSON.parse(ev(`JSON.stringify(preflight().find.filter(function(f){ return f.k==='dup'; }).map(function(f){ return [f.sev, f.rows.map(function(r){ return [r.id, r.sub]; })]; }))`));
+    chk(name, 'pre-flight', 'A and D sharing control 7001 are a note for review, not a block', J(pf), J([['note', [['A', 'control 7001'], ['D', 'control 7001']]]]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
+
+// ═══ v2.25 W3 — A POC NAME FROM THE EXECUTION PULL NEVER APPEARS IN SAVE DIAGNOSTICS ═══════════════════════════════════════════════════
+// diag-exec-idx-dropped (diagSecrets): the names the carried execution pull holds (its POC column) are indexed apart, and that index
+// was dropped (CLAUDE.md §6: Save diagnostics never put a raw value into the report). v1.92's POC, "Contracting Office Lambda", is
+// taken out by another rule (Lambda is no word of the program's); these names are made only of words ORBIT itself uses, so only the
+// pull's own index takes them out.
+{
+  const name = 'v2.25 W3 — a POC name from the execution pull never appears in Save diagnostics';
+  try {
+    const J = JSON.stringify;
+    const POC = ['Program Budget Office', 'Plan Review Board'];
+    const mkI = (id, title, ask) => ({ id, grp: 'AV', team: 'AV', sect: '', custom: false, title, event: 'Plan event ' + id, ccar: '', fy26: ask.map(() => 0), ask, alloc: null });
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: [mkI('A', 'Quokka Harness', [80, 0]), mkI('B', 'Zanzibar Widget', [40, 0])], disc: [100, 0], mand: [0, 0], order: ['A', 'B'] });
+    ev(`EXDB.all={om:{asOf:'2027-03', hdr:[], read:1, noFy:0, rows:{2027:${J(POC)}.map(function(p, i){ var r=[]; for(var c=0;c<32;c++) r.push('');
+        r[0]=2027; r[1]='2027-03'; r[2]='JSF7'+i; r[9]=100+i; r[14]=p; return r; })}}}; _diagSec=null; 'ok'`);
+    ev(`setStat('⚠ Pull read: POCs '+${J(POC.join(', '))}+'.'); 'ok'`);
+    ev(`(function(){ var B0=Blob; window.Blob=function(p, o){ return new B0(p, o); }; HTMLAnchorElement.prototype.click=function(){}; })(); toggleDiag(); 'ok'`);
+    const shown = ev(`(document.getElementById('diagPre')||{}).textContent||''`);
+    chk(name, 'the fixture', 'CONTROL: the message is among those Save diagnostics lists', /Pull read: POCs/.test(shown), true);
+    chk(name, 'Save diagnostics', 'neither POC name reaches it', POC.filter(p => shown.indexOf(p) >= 0).join(', ') || 'none', 'none');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
