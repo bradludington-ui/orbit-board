@@ -7640,6 +7640,570 @@ await (async () => {
   bootRelease(__bm, []);
   await settleBoards();
 })();
+
+// (item 177) A DESTINATION'S KIND, CHANGED WITH A LOCKED CYCLE ON SCREEN. The destination list is every appropriation's and no
+// part of a locked view's copy, so every change to it is refused while a view is on screen -- its kind as well as its name.
+// BY HAND: PB27 locked on O&M and on screen; the first destination on the list (Lockheed Martin, a prime) set to a government
+// activity is refused: the list, and what browser storage holds of it, are as they were, and the view says the change was not
+// kept. Out of the view the same change is kept (a CONTROL: the refusal is the view's).
+await (async () => {
+  const name = 'v2.25 W4 — a destination’s kind, changed with a locked cycle on screen, is refused as its name is';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const { X } = w4Make({ ents: [], cyc: true });
+    const kindAt = () => JSON.parse(X.ev(`JSON.stringify([flowEnts()[0].n, flowEnts()[0].kind||'other'])`));
+    const k0 = kindAt();
+    w5Chk(name, 'the fixture', 'CONTROL: the first destination on the list is a prime', w4J(k0), w4J(['Lockheed Martin', 'prime']));
+    const ls0 = w4Ls(X.ev);
+    const v = JSON.parse(X.ev(`(function(){ var k=Object.keys(blStore())[0]; cycView(k); var on=CYCVIEW===k; setStat('');
+      flowSetEnt(0, 'kind', 'gov'); return JSON.stringify([on, (document.getElementById('shareStat')||{}).textContent||'']); })()`));
+    w5Chk(name, 'PB27 on screen · the first destination’s kind set to a government activity', 'refused: the kind as it was, browser storage byte-identical, and the view says the change was not kept',
+      w4J([v[0], kindAt(), w4Moved(ls0, w4Ls(X.ev)), /Changing a destination is off while .* is on screen/.test(v[1])]), w4J([true, ['Lockheed Martin', 'prime'], [], true]));
+    X.ev(`cycLeave(); flowSetEnt(0, 'kind', 'gov'); 'ok'`);
+    w5Chk(name, 'CONTROL · out of the view, the same change', 'kept: the destination is a government activity now', w4J(kindAt()), w4J(['Lockheed Martin', 'gov']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+// (item 175) ✕ SEES A PLAN STILL ON A KEY A FULL IMPORT MOVED (flowEntUseMap). The board's list was put right: "unassigned" took
+// a key of its own, recorded with the list (moved), and this board renamed the entry Depot U2. Full Fund, kept as this browser
+// had it, still names the old key: its list holds "unassigned" (Depot U) and R1 is on it. BY HAND: ✕ on Depot U2 on O&M is
+// refused, naming Full Fund (1), because Full Fund's R1 reads Depot U2 when Full Fund opens; removed, Full Fund would make it
+// again from its old name. CONTROL: ✕ on a destination nothing points at asks, as ever.
+await (async () => {
+  const name = 'v2.25 W4 — ✕ on the destination a moved key went to sees the plans that still name the old key';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    // Full Fund's plan, kept in this browser: its list holds "unassigned" (Depot U), R1 on it
+    const F = boot({ appn: 'FULL FUND' });
+    const items = [w4It('R1', 'AV', [900, 200, 0]), w4It('R2', 'AV', [300, 0, 0])];
+    seed(F.ev, { services: ['USAF', 'ANG', 'AFRC'], items, disc: [5000, 5000, 5000], mand: [0, 0, 0], order: ['R1', 'R2'] });
+    F.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); flowEnts();
+      DESTDB.ents.push({k:'unassigned', n:'Depot U', kind:'other', t:''}); persistDest(); S.dest={R1:{to:'unassigned'}}; applyState(S); save(); 'ok'`);
+    const ls = w4Ls(F.ev);
+    const ffPlan = JSON.parse(ls.prio27ff), ffY = ffPlan.years[ffPlan.cur];
+    w5Chk(name, 'the fixture', 'CONTROL: Full Fund’s plan in this browser lists “unassigned” as Depot U, and R1 is on it',
+      w4J([((ffPlan.flow || {}).ents || []).filter(e => e && e.k === 'unassigned').map(e => e.n), (ffY.dest || {}).R1]), w4J([['Depot U'], { to: 'unassigned' }]));
+    // the board's list, put right: "unassigned" moved to dk9u (recorded), and the entry renamed Depot U2 on O&M
+    const D = JSON.parse(ls.prio27destdb);
+    D.ents = D.ents.map(e => e && e.k === 'unassigned' ? Object.assign({}, e, { k: 'dk9u', n: 'Depot U2' }) : e);
+    D.moved = [{ k: 'unassigned', to: 'dk9u' }];
+    const O = boot({ ls: Object.assign({}, ls, { prio27destdb: JSON.stringify(D), prio27appn: 'O&M' }) });
+    const del = (nm) => JSON.parse(O.ev(`(function(){ var qs=[], al=[]; window.confirm=function(q){ qs.push(String(q)); return false; };
+      window.alert=function(m){ al.push(String(m)); }; var i=flowEnts().findIndex(function(e){ return e.n===${w4J(nm)}; });
+      if(i>=0) flowDelEnt(i); return JSON.stringify([i>=0, qs, al, flowEnts().some(function(e){ return e.n===${w4J(nm)}; })]); })()`));
+    const u = del('Depot U2');
+    w5Chk(name, 'O&M opened · ✕ on Depot U2', 'not removed: the alert names Full Fund (1), whose kept plan still calls it “unassigned”; nothing asked',
+      w4J([u[0], u[1].length, u[2].length === 1 && /is not removed/.test(u[2][0]) && /Full Fund \(1\)/.test(u[2][0]), u[3]]), w4J([true, 0, true, true]));
+    const c = del('Alpha Depot');
+    w5Chk(name, 'CONTROL · O&M opened · ✕ on a destination nothing points at', 'asked as ever (answered Cancel): nothing points at it',
+      w4J([c[0], c[1].length === 1 && /Nothing points at it/.test(c[1][0]), c[2].length]), w4J([false, false, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+// (item 175) WHAT A MERGE SAYS IT REPLACES, FOR A LIST PUT RIGHT ON ONE BOARD AND NOT THE OTHER (pkgDiff, pkgDiffDest). This board
+// still holds "unassigned" (Depot U): R1's Goes to, and R2's ultimate recipient, are on it. A board put right names the same
+// destination "dunassigned", the key of its own every board gives it. BY HAND: comparing this board's plan with that one, the
+// destinations are the same -- the merge's preview says nothing of them; a requirement moved to another destination is said,
+// once (a CONTROL).
+await (async () => {
+  const name = 'v2.25 W4 — a merge compares requirements’ destinations as the board reads them, a list put right or not';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const { X } = w4Make({ ents: [w4dU, w4D('dG', 'Gov Depot', 'gov')], to: 'unassigned' });
+    X.ev(`S.dest.R2={to:'dG', end:'unassigned'}; MS.years[MS.cur]=S; save(); 'ok'`);
+    const diff = (re) => JSON.parse(X.ev(`(function(){ var cur=JSON.parse(JSON.stringify(MS)), inc=JSON.parse(JSON.stringify(MS)), y=inc.years[inc.cur];
+      ${re} return JSON.stringify(pkgDiff(cur, inc).filter(function(r){ return /destination/i.test(r[1]); })); })()`));
+    w5Chk(name, 'the fixture', 'CONTROL: R1 goes to Depot U, R2 to Gov Depot and on to Depot U',
+      w4J([w4On(X, 'R1'), X.ev(`flowEntName(destOf(itemById('R2')).to)`), X.ev(`flowEntName(destOf(itemById('R2')).end)`)]), w4J(['Depot U', 'Gov Depot', 'Depot U']));
+    w5Chk(name, 'R1’s Goes to, as a board put right names it (“dunassigned”)', 'the same destination: nothing said',
+      w4J(diff(`y.dest.R1={to:'dunassigned'};`)), w4J([]));
+    w5Chk(name, 'R2’s ultimate recipient, as a board put right names it (“dunassigned”)', 'the same destination: nothing said',
+      w4J(diff(`y.dest.R2={to:'dG', end:'dunassigned'};`)), w4J([]));
+    w5Chk(name, 'CONTROL · R1 moved to Gov Depot', 'said: one requirement’s destination differs',
+      w4J(diff(`y.dest.R1={to:'dG'};`).map(r => r[1])), w4J(['destinations (1)']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+
+// (item 175) A KEY THE FULL IMPORT MOVES STAYS ONE DESTINATION IN EVERY COPY OF THE LIST (destOwnRight's record of a move,
+// destMovable, destFold's follow). Every plan keeps the list as it was when it last saved, so a copy the import does not carry --
+// Full Fund, kept as this browser had it -- still names the old key; the import keeps where the key went with the list
+// (destDb.moved), and a later reading follows it. THE BOARD, BY HAND: this browser holds O&M and Full Fund (Full Fund's plan as
+// O&M's was before the rename), one list, R1 on the entry; the entry is renamed on O&M after Full Fund last saved; ⬅ Import a full
+// board of a file carrying O&M only, then Full Fund opened. K1: “unassigned” (Depot U, renamed Depot U2): Full Fund's R1 on Depot
+// U2, the destination the board showed it on, one Depot U* destination. W2: the value true (Depot T, renamed Depot T2), as K1. W3:
+// “destsplit” (Depot S, renamed Depot S2), as K1. W4: Full Fund's R1 on dA, its copy holding “unassigned” that nothing of Full
+// Fund points at: one Depot U* destination, the old name not made again. W5: as W4, no rename, then ✕ on Depot U on O&M (nothing
+// points at it): Full Fund opened, it stays removed. W1: K1's board, its own saved file (the record, and Full Fund's copy still
+// calling the key Depot U), into a browser holding nothing: the record the FILE carries is read. W6: the same file into a browser
+// whose own record says “unassigned” moved to dzz9: the file's record first. K4b: the list also holds the text key “dunassigned”
+// (Depot DU, R2 on it), so Put it right moves “unassigned” to a key made at random that only this browser's record names; Full Fund
+// opened and Depot U renamed Depot U2 there; then a file of O&M saved before (holding “unassigned”, no record): Full Fund's R1 on
+// the file's Depot U, one Depot U* destination. K5: a file whose own list holds dk5 (Depot U2) and “unassigned” (Depot X), its
+// record saying “unassigned” moved to dk5: the list's own entry is read -- Depot X under a key of its own, R1 on it. K8: R1 on
+// “unassigned”, which no list of the file holds (the flow's own Not yet assigned row), the record saying it moved to dk8, the list
+// also holding “destsplit” (which the import moves, so requirements are re-pointed): R1 left on none.
+await (async () => {
+  const name = 'v2.25 W4 — a key the full import moves stays one destination in every copy of the list';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const look = (B, pre) => [B.ev('mySlug()'), w4On(B, 'R1'),
+      JSON.parse(B.ev(`JSON.stringify(flowEnts().filter(function(e){ return String(e.n).indexOf(${w4J(pre)})===0; }).map(function(e){ return e.n; }))`))];
+    const rename = (B, k, n) => B.ev(`flowSetEnt(flowEnts().findIndex(function(e){ return e.k===${w4J(k)}; }), 'n', ${w4J(n)}); 'ok'`);
+    const stale = (ents, to, k, nn) => { const { X } = w4Make({ ents, to });
+      const ff = X.ev(`localStorage.getItem('prio27om')`); if (nn) rename(X, k, nn);
+      const om = X.ev('buildSavedHtml()'), ls = w4Ls(X.ev); ls.prio27ff = ff;
+      const T = boot({ ls }), r = w4Full(T.ev, om); return { T, r }; };
+    const FF = T => boot({ ls: w4Ls(T.ev), appn: 'FULL FUND' });
+    const s1 = stale([w4dU], 'unassigned', 'unassigned', 'Depot U2');
+    w5Chk(name, 'K1 “unassigned” (Depot U, R1 on it), renamed Depot U2 on O&M after Full Fund last saved · ⬅ Import a full board of O&M only · Full Fund opened',
+      'R1 on Depot U2, the destination the board showed it on; one Depot U* destination', w4J([s1.r.ret, look(FF(s1.T), 'Depot U')]), w4J([true, ['ff', 'Depot U2', ['Depot U2']]]));
+    for (const [c, e, nn, pre] of [['W2 the value true (Depot T)', w4D(true, 'Depot T'), 'Depot T2', 'Depot T'], ['W3 “destsplit” (Depot S)', w4D('destsplit', 'Depot S'), 'Depot S2', 'Depot S']]) {
+      const s = stale([e], e.k, e.k, nn);
+      w5Chk(name, c + ', R1 on it, renamed ' + nn + ' on O&M after Full Fund last saved · ⬅ Import a full board of O&M only · Full Fund opened',
+        'R1 on ' + nn + ', the destination the board showed it on; one ' + pre + '* destination', w4J([s.r.ret, look(FF(s.T), pre)]), w4J([true, ['ff', nn, [nn]]]));
+    }
+    const s4 = stale([w4dU, w4dA], 'dA', 'unassigned', 'Depot U2');
+    w5Chk(name, 'W4 R1 on dA; Full Fund’s copy holding “unassigned” (Depot U, renamed Depot U2 on O&M after Full Fund last saved) that nothing of Full Fund points at · ⬅ Import a full board of O&M only · Full Fund opened',
+      'one Depot U* destination, Depot U2 -- the old name not made again; R1 on Alpha Depot', w4J([s4.r.ret, look(FF(s4.T), 'Depot U')]), w4J([true, ['ff', 'Alpha Depot', ['Depot U2']]]));
+    const s5 = stale([w4dU, w4dA], 'dA', 'unassigned', ''), O5 = boot({ ls: w4Ls(s5.T.ev) });
+    const d5 = JSON.parse(O5.ev(`(function(){ var al=[], qs=[]; window.confirm=function(q){ qs.push(String(q)); return true; }; window.alert=function(m){ al.push(String(m)); };
+      flowDelEnt(flowEnts().findIndex(function(e){ return e.n==='Depot U'; }));
+      return JSON.stringify([al, qs.length, flowEnts().filter(function(e){ return e.n==='Depot U'; }).length]); })()`));
+    w5Chk(name, 'W5 as W4, the name kept · O&M opened, ✕ on Depot U (nothing points at it) · Full Fund opened', 'removed on O&M, and it stays removed: no Depot U* destination when Full Fund opens; R1 on Alpha Depot',
+      w4J([s5.r.ret, d5, look(boot({ ls: w4Ls(O5.ev), appn: 'FULL FUND' }), 'Depot U')]), w4J([true, [[], 1, 0], ['ff', 'Alpha Depot', []]]));
+    const F1 = boot({ ls: w4Ls(s1.T.ev) }).ev('buildSavedHtml()'), F1J = JSON.parse(F1.match(/<script type="application\/json" id="pubState">([\s\S]*?)<\/script>/)[1]);
+    w5Chk(name, 'W1 fixture · K1’s board, its own saved file', 'CONTROL: it carries the record of the move, and Full Fund’s plan with its copy of the list still holding “unassigned” (Depot U)',
+      w4J([((F1J.destDb || {}).moved || []).map(m => m.k), (((F1J.appns || {}).ff || {}).flow || { ents: [] }).ents.filter(e => e && e.k === 'unassigned').map(e => e.n)]), w4J([['unassigned'], ['Depot U']]));
+    const N1 = boot(), r1 = w4Full(N1.ev, F1);
+    w5Chk(name, 'W1 K1’s board, its own saved file · ⬅ Import a full board into a browser holding nothing · Full Fund opened', 'the record the file carries is read: R1 on Depot U2, one Depot U* destination',
+      w4J([r1.ret, look(FF(N1), 'Depot U')]), w4J([true, ['ff', 'Depot U2', ['Depot U2']]]));
+    const N6 = boot(); N6.ev(`DESTDB.moved=[{k:'unassigned', to:'dzz9'}]; persistDest(); 'ok'`);
+    const r6 = w4Full(N6.ev, F1);
+    w5Chk(name, 'W6 the same file · ⬅ Import a full board into a browser whose own record says “unassigned” moved to dzz9 · Full Fund opened', 'the file’s record is read first: R1 on Depot U2, one Depot U* destination',
+      w4J([r6.ret, look(FF(N6), 'Depot U')]), w4J([true, ['ff', 'Depot U2', ['Depot U2']]]));
+    {
+      const { X } = w4Make({ ents: [w4dU, w4D('dunassigned', 'Depot DU')], to: 'unassigned' });
+      X.ev(`setDest('R2','to','dunassigned'); save(); 'ok'`);
+      const older = X.ev('buildSavedHtml()'), ls = w4Ls(X.ev); ls.prio27ff = ls.prio27om;
+      const P = boot({ ls }), fx = w4Fix(P), F = boot({ ls: w4Ls(P.ev), appn: 'FULL FUND' });
+      rename(F, JSON.parse(F.ev(`JSON.stringify((flowEnts().filter(function(e){ return e.n==='Depot U'; })[0]||{}).k||'')`)), 'Depot U2');
+      const Q = boot({ ls: w4Ls(F.ev) }), r = w4Full(Q.ev, older);
+      w5Chk(name, 'K4b “unassigned” (Depot U, R1 on it) and the text key “dunassigned” (Depot DU, R2 on it), on O&M and Full Fund · Put it right · Full Fund opened, Depot U renamed Depot U2 there · ⬅ Import a full board of a file of O&M saved before (holding “unassigned”, no record) · Full Fund opened',
+        'this browser’s record moves the file’s “unassigned” where Full Fund’s R1 is: R1 on the file’s Depot U, one Depot U* destination',
+        w4J([fx.threw, fx.qs.length, r.ret, look(boot({ ls: w4Ls(Q.ev), appn: 'FULL FUND' }), 'Depot U')]), w4J(['', 1, true, ['ff', 'Depot U', ['Depot U']]]));
+    }
+    {
+      const { X } = w4Make({ ents: [w4D('dk5', 'Depot U2'), w4D('unassigned', 'Depot X')], to: 'unassigned' });
+      X.ev(`DESTDB.moved=[{k:'unassigned', to:'dk5'}]; persistDest(); 'ok'`);
+      const T = boot(), r = w4Full(T.ev, X.ev('buildSavedHtml()')), R = boot({ ls: w4Ls(T.ev) });
+      w5Chk(name, 'K5 own board whose list holds dk5 (Depot U2) and “unassigned” (Depot X), its record saying “unassigned” moved to dk5, R1 on “unassigned” · ⬅ Import a full board',
+        'taken; the list’s own entry for the key is read: Depot X under a key of its own, R1 on it, Depot U2 as it was', w4J([r.ret, w4Keys(R, ['dk5']), w4On(R, 'R1')]),
+        w4J([true, [['dk5', 'Depot U2'], [W4_OWNK, 'Depot X']], 'Depot X']));
+    }
+    {
+      const { X } = w4Make({ ents: [w4D('dk8', 'Depot U2'), w4D('destsplit', 'Depot S')], to: 'unassigned' });
+      X.ev(`DESTDB.moved=[{k:'unassigned', to:'dk8'}]; persistDest(); 'ok'`);
+      const T = boot(), r = w4Full(T.ev, X.ev('buildSavedHtml()')), R = boot({ ls: w4Ls(T.ev) });
+      w5Chk(name, 'K8 R1 on “unassigned”, which no list of the file holds, its record saying “unassigned” moved to dk8 (Depot U2); the list also holding “destsplit” (Depot S) · ⬅ Import a full board',
+        'taken; Depot S takes a key of its own (the import moves a key); R1 left as it was, on no destination', w4J([r.ret, w4Keys(R, ['dk8']), R.ev(`destOf(itemById('R1')).to`), w4On(R, 'R1')]),
+        w4J([true, [['dk8', 'Depot U2'], [W4_OWNK, 'Depot S']], 'unassigned', '']));
+    }
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+// (item 175) THE KEY OF ITS OWN AN ENTRY TAKES IS THE SAME ON EVERY BOARD, AND ONE NO LIST OF THE FILE ALREADY USES (destOwnRight).
+// X1: a board of the user's own whose list holds “destsplit” (Depot S), the number 1 (Depot One), true (Depot T) and dA twice
+// (Alpha Depot, then Bravo Yard), R1 on “destsplit”, ⬅ Import a full board in two browsers holding nothing. BY HAND: each of the
+// four takes a key of its own, and the same key in both browsers -- the key two boards that each put the list right name it by, so
+// a return or a copy passed between them lands on that destination; R1 on Depot S. Y1: the list holds “unassigned” (Depot U, R1 on
+// it) and the text key “dunassigned” (Depot DU, R2 on it) -- the key “unassigned” takes on every board, here another destination's.
+// BY HAND: Depot U takes a key the list does not use; two destinations, R1 on Depot U, R2 on Depot DU. Y2b: the list holds dA twice
+// (Alpha Depot, Bravo Yard), R1 on dA; its Full Fund's plan carries a copy of the list that also holds the text key “ddar1” (Depot
+// C), Full Fund's R1 on dA and R2 on “ddar1”; imported, then Full Fund opened. BY HAND: Bravo Yard cannot take “ddar1”, which
+// Full Fund's copy uses for Depot C, so it takes another: Full Fund's R1 on Alpha Depot, R2 on Depot C, one Depot C, one Bravo
+// Yard. G1: “unassigned” (Depot U, nothing on it), “dunassigned” (Depot DU) and dA, R1 on dA; Depot U removed on O&M (✕) while
+// Full Fund's copy, as this browser keeps it, still lists it; Put it right; Full Fund opened. BY HAND: removed here, it stays
+// removed under the key Put it right moves Full Fund's copy of it to (made at random: “dunassigned” is Depot DU's): no Depot U on
+// the list when Full Fund opens, R1 on Alpha Depot.
+await (async () => {
+  const name = 'v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const NAMES = ['Depot S', 'Depot One', 'Depot T', 'Bravo Yard'];
+    const { file } = w4Make({ ents: [w4D('destsplit', 'Depot S'), w4D(1, 'Depot One'), w4D(true, 'Depot T'), w4dA, w4dA2], to: 'destsplit' });
+    const keysIn = () => { const T = boot(), r = w4Full(T.ev, file), R = boot({ ls: w4Ls(T.ev) });
+      return [r.ret, JSON.parse(R.ev(`JSON.stringify(${w4J(NAMES)}.map(function(n){ var e=flowEnts().filter(function(x){ return x.n===n; });
+        return e.length===1? String(e[0].k) : 'not one ('+e.length+')'; }))`)), w4On(R, 'R1')]; };
+    const a = keysIn(), b = keysIn();
+    w5Chk(name, 'X1 own board holding “destsplit” (Depot S), 1 (Depot One), true (Depot T) and dA twice (Alpha Depot, Bravo Yard), R1 on “destsplit” · ⬅ Import a full board, in two browsers holding nothing',
+      'taken in both; each of the four under a key of its own, the same key in both browsers; R1 on Depot S in both',
+      w4J([a[0], b[0], NAMES.map((n, i) => n + ': ' + (a[1][i] === b[1][i] ? 'the same' : a[1][i] + ' and ' + b[1][i])),
+        a[1].map(k => /^d[0-9a-z]+$/.test(k) && !['destsplit', 'dA'].includes(k)), a[2], b[2]]),
+      w4J([true, true, NAMES.map(n => n + ': the same'), [true, true, true, true], 'Depot S', 'Depot S']));
+    {
+      const { X } = w4Make({ ents: [w4dU, w4D('dunassigned', 'Depot DU')], to: 'unassigned' });
+      X.ev(`setDest('R2','to','dunassigned'); save(); 'ok'`);
+      const T = boot(), r = w4Full(T.ev, X.ev('buildSavedHtml()')), Y = boot({ ls: w4Ls(T.ev) });
+      w5Chk(name, 'Y1 own board holding “unassigned” (Depot U, R1 on it) and the text key “dunassigned” (Depot DU, R2 on it) · ⬅ Import a full board into a browser holding nothing, reopened',
+        'Depot U takes a key the list does not use: two destinations, R1 on Depot U, R2 on Depot DU', w4J([r.ret, w4Keys(Y, ['dunassigned']), w4On(Y, 'R1'), w4On(Y, 'R2')]),
+        w4J([true, [[W4_OWNK, 'Depot U'], ['dunassigned', 'Depot DU']], 'Depot U', 'Depot DU']));
+    }
+    {
+      const named = (X, nm) => X.ev(`flowEnts().filter(function(e){ return e.n===${w4J(nm)}; }).length`);
+      const { file: f0 } = w4Make({ ents: [w4dA, w4dA2], to: 'dA' });
+      const RE = /(<script type="application\/json" id="pubState">)([\s\S]*?)(<\/script>)/, J4 = JSON.parse(f0.match(RE)[2]);
+      const ff = JSON.parse(w4J(J4.appns.om)); ff.flow.ents.push(w4D('ddar1', 'Depot C'));
+      Object.keys(ff.years || {}).forEach(y => { ff.years[y].dest = { R1: { to: 'dA' }, R2: { to: 'ddar1' } }; });
+      J4.appns.ff = ff;
+      const f4 = f0.replace(RE, (m, p, q, s) => p + w4J(J4).replace(/</g, '\\u003c') + s);
+      const T = boot(), r = w4Full(T.ev, f4), F = boot({ ls: w4Ls(T.ev), appn: 'FULL FUND' });
+      w5Chk(name, 'Y2b own board holding dA twice (Alpha Depot, Bravo Yard), its Full Fund’s copy also holding the text key “ddar1” (Depot C) with Full Fund’s R2 on it · ⬅ Import a full board · Full Fund opened',
+        'Bravo Yard takes a key no list of the file uses: Full Fund’s R1 on Alpha Depot, R2 on Depot C; one Depot C, one Bravo Yard, every key once',
+        w4J([r.ret, F.ev('mySlug()'), w4On(F, 'R1'), w4On(F, 'R2'), named(F, 'Depot C'), named(F, 'Bravo Yard'),
+          F.ev(`(function(){ var L=flowEnts(); return L.every(function(e,i){ return L.findIndex(function(x){ return x.k===e.k; })===i; }); })()`)]),
+        w4J([true, 'ff', 'Alpha Depot', 'Depot C', 1, 1, true]));
+    }
+    {
+      const { X } = w4Make({ ents: [w4dU, w4D('dunassigned', 'Depot DU'), w4dA], to: 'dA' });
+      const ff = X.ev(`localStorage.getItem('prio27om')`);
+      const d = JSON.parse(X.ev(`(function(){ var qs=[]; window.confirm=function(q){ qs.push(String(q)); return true; }; window.alert=function(){};
+        var i=flowEnts().findIndex(function(e){ return e.n==='Depot U'; }); if(i>=0) flowDelEnt(i);
+        return JSON.stringify([qs.length, flowEnts().filter(function(e){ return e.n==='Depot U'; }).length, DESTDB.gone.indexOf('unassigned')>=0]); })()`));
+      const ls = w4Ls(X.ev); ls.prio27ff = ff;
+      const O = boot({ ls }), fx = w4Fix(O), F = boot({ ls: w4Ls(O.ev), appn: 'FULL FUND' });
+      w5Chk(name, 'G1 “unassigned” (Depot U, nothing on it), “dunassigned” (Depot DU) and dA, R1 on dA · ✕ on Depot U on O&M, Full Fund’s copy still listing it · Put it right · Full Fund opened',
+        'removed here, it stays removed under the key Full Fund’s copy of it moves to: no Depot U on the list when Full Fund opens; Depot DU as it was; R1 on Alpha Depot',
+        w4J([d, [fx.threw, fx.qs.length], F.ev('mySlug()'), JSON.parse(F.ev(`JSON.stringify(flowEnts().filter(function(e){ return /^Depot (U|DU)$/.test(e.n); }).map(function(e){ return e.n; }))`)), w4On(F, 'R1')]),
+        w4J([[1, 0, true], ['', 1], 'ff', ['Depot DU'], 'Alpha Depot']));
+    }
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+
+// (item 175) A BOARD NOT YET PUT RIGHT READS ANOTHER BOARD'S KEYS OF ITS OWN AS ITS OWN ENTRIES (destFold's own keys, destRepAt,
+// destByName, the removed keys). Two boards in this browser's version, each holding a list an ORBIT before v2.00 left; one is put
+// right and sends a package, the other reads it. R1 is on dA wherever the plan says so; "three" is dA three times (Alpha Depot,
+// Bravo Yard, Charlie Yard). BY HAND, every case: nobody moved a requirement the reading board shows, so it reads it where the
+// sending board shows it, on one destination of that name.
+// QR3: the sending board put right (Bravo Yard "ddar1", Charlie Yard "ddar2") puts R2 on Charlie Yard and issues O&M #1; the
+// reading board, three, Charlie Yard renamed "Charlie Yard 2" there, loads it. BY HAND: R1 on Alpha Depot, R2 on Charlie Yard 2,
+// one Charlie Yard*; and the list this browser keeps, right after the load, holds each key once, Bravo Yard and Charlie Yard 2 under
+// the keys the sending board gave them (counted on the list as it stood, re-keying Bravo Yard made Charlie Yard the first repeat,
+// and R2 landed on a re-made "Charlie Yard"; not stored, the list kept dA three times).
+// QT2b: the sending board removes Bravo Yard (a repeat, kept as removed under its place), is put right, puts R2 on Charlie Yard and
+// issues; the reading board (three, not put right) loads it. BY HAND: R1 on Alpha Depot, R2 on Charlie Yard, one Charlie Yard
+// (counted past the removed place only, Charlie Yard took a key made at random there, and the reading board made it again).
+// CONTROL: no removal.
+// QT5: the sending board removes Charlie Yard (the second repeat), is put right (Bravo Yard "ddar1"), puts R2 on Bravo Yard and
+// issues; the reading board (three) loads it -- Bravo Yard takes "ddar1" -- is put right, and sends its work back. BY HAND: Charlie
+// Yard, removed on the sending board with nothing on it, stays removed there; R1 on Alpha Depot, R2 on Bravo Yard (counted past
+// "ddar1" only when it is removed, the reading board's Charlie Yard took a key made at random, and came back with the return).
+// QT2c: the sending board put right, R2 on Charlie Yard, issues; the reading board (three) removes Bravo Yard and is NOT put
+// right, loads it, and sends its work back. BY HAND: R2 stays on Charlie Yard on both boards, and the reading board holds one
+// Charlie Yard (read by its place on the list as it stands, the reading board's Charlie Yard took Bravo Yard's key and the sending
+// board's Charlie Yard came across as a second one; in v2.00's run, where the reading board had loaded #1 on 7ee498a first, the
+// return put R2 and its 300 on Bravo Yard).
+// QN4: the sending board (dA twice, Alpha Depot then Bravo Yard) put right, removes Bravo Yard, adds a destination named "Bravo
+// Yard", puts R2 on it and issues; the reading board (dA twice) loads it. BY HAND: R2 on Bravo Yard (joined by name to the reading
+// board's repeat of dA, R2 read as Alpha Depot). N1: the sending board's "Alpha Depot" under another key (dZ), R1 and R2 on it;
+// the reading board (dA twice) loads it. BY HAND: joined by name to the reading board's Alpha Depot, the first entry with dA:
+// one Alpha Depot, R1 and R2 on it (never joined onto a key repeated anywhere, a second Alpha Depot was made). QN5: the reading
+// board (dA twice, not put right) takes, by ⬅ Import one appropriation, an O&M plan whose list is the appropriation's own, as an
+// ORBIT before v1.86 numbered it ("x1", Bravo Yard; read by name), R2 on x1. BY HAND: the reading board's Bravo Yard repeats dA,
+// and nothing reads a repeat, so R2 lands on a Bravo Yard of its own (joined onto the repeat, R2 read as Alpha Depot; in QN4 a
+// package from a board of this version is kept off the repeat by its own list, which holds dA).
+// Z1b: the sending board (dA, “unassigned” Depot U, nothing on it) removes Depot U and issues; the reading board (the same list)
+// loads it, is put right ("unassigned" takes "dunassigned"), renames R2, and sends its work back. BY HAND: nothing of the reading
+// board points at Depot U, so it stays removed on the sending board. Z2: the same, the reading board's R2 put on its Depot U first.
+// BY HAND: a destination removed comes back while something points at it: Depot U once, R2 on it.
+await (async () => {
+  const name = 'v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const keyOf = (X, nm) => X.ev(`(function(){ var L=flowEnts(), i; for(i=0;i<L.length;i++){ if(L[i].n===${w4J(nm)} && flowEnt(L[i].k)===L[i]) return String(L[i].k); }
+      for(i=0;i<L.length;i++){ if(L[i].n===${w4J(nm)}) return String(L[i].k); } return ''; })()`);
+    const named = (X, nm) => +X.ev(`flowEnts().filter(function(e){ return e.n===${w4J(nm)}; }).length`);
+    const del = (X, nm) => JSON.parse(X.ev(`(function(){ var qs=[]; window.confirm=function(q){ qs.push(String(q)); return true; }; window.alert=function(){};
+      var i=flowEnts().findIndex(function(e){ return e.n===${w4J(nm)}; }); if(i>=0) flowDelEnt(i);
+      return JSON.stringify([i>=0, qs.some(function(q){ return /No requirement is changed/.test(q); })]); })()`));
+    const fx = B => { const f = w4Fix(B); return [f.threw, f.qs.length]; };
+    const three = [w4dA, w4dA2, w4D('dA', 'Charlie Yard')];
+    const ISSF = 'ORBIT PACKAGE - O&M - issue 1.json', RETF = 'ORBIT PACKAGE - O&M - return 1.json';
+    {
+      const mk = bootMark();
+      const { X: C0 } = w4Make({ ents: three, to: 'dA' }), fc = fx(C0), C = boot({ ls: w4Ls(C0.ev) });
+      C.ev(`setDest('R2','to',${w4J(keyOf(C, 'Charlie Yard'))}); 'ok'`);
+      const iss = w4Cap(C.ev, `pkgIssue('om');`, 'application/json');
+      const { X: M } = w4Make({ ents: three });
+      M.ev(`flowSetEnt(flowEnts().findIndex(function(e){ return e.n==='Charlie Yard'; }), 'n', 'Charlie Yard 2'); 'ok'`);
+      const [l0] = JSON.parse(await w4Take(M.ev, iss, ISSF));
+      const kept = (JSON.parse(w4Ls(M.ev).prio27destdb || '{}').ents || []).slice(8).map(e => [e.k, e.n]);
+      const M2 = boot({ ls: w4Ls(M.ev) });
+      w5Chk(name, 'QR3 the sending board put right, R2 on Charlie Yard, O&M #1 issued · the reading board (three, Charlie Yard renamed “Charlie Yard 2” there) loads it',
+        'R1 on Alpha Depot, R2 on Charlie Yard 2, one Charlie Yard*; the list this browser keeps, right after the load, holds each key once: Bravo Yard and Charlie Yard 2 under the sending board’s keys for them',
+        w4J([fc, w4NotIn(l0), w4On(M2, 'R1'), w4On(M2, 'R2'), JSON.parse(M2.ev(`JSON.stringify(flowEnts().filter(function(e){ return /^Charlie Yard/.test(e.n); }).map(function(e){ return e.n; }))`)),
+          kept.map(([k, n]) => [k === keyOf(C, n === 'Charlie Yard 2' ? 'Charlie Yard' : n) ? 'the sending board’s key' : k, n])]),
+        w4J([['', 1], 0, 'Alpha Depot', 'Charlie Yard 2', ['Charlie Yard 2'], [['the sending board’s key', 'Alpha Depot'], ['the sending board’s key', 'Bravo Yard'], ['the sending board’s key', 'Charlie Yard 2']]]));
+      bootRelease(mk, []); await settleBoards();
+    }
+    for (const rm of [true, false]) {
+      const mk = bootMark();
+      let { X: C } = w4Make({ ents: three, to: 'dA' });
+      const d1 = rm ? del(C, 'Bravo Yard') : null; if (rm) C = boot({ ls: w4Ls(C.ev) });
+      const fc = fx(C), C2 = boot({ ls: w4Ls(C.ev) });
+      C2.ev(`setDest('R2','to',${w4J(keyOf(C2, 'Charlie Yard'))}); 'ok'`);
+      const iss = w4Cap(C2.ev, `pkgIssue('om');`, 'application/json');
+      const { X: M } = w4Make({ ents: three });
+      const [la] = JSON.parse(await w4Take(M.ev, iss, ISSF));
+      const M2 = boot({ ls: w4Ls(M.ev) });
+      w5Chk(name, (rm ? '' : 'CONTROL ') + 'QT2b the sending board' + (rm ? ' removes Bravo Yard (a repeat),' : '') + ' put right, R2 on Charlie Yard, O&M #1 issued · the reading board (three, not put right) loads it, reopened',
+        'R1 on Alpha Depot, R2 on Charlie Yard, one Charlie Yard', w4J([d1, fc, w4NotIn(la), w4On(M2, 'R1'), w4On(M2, 'R2'), named(M2, 'Charlie Yard')]),
+        w4J([rm ? [true, true] : null, ['', 1], 0, 'Alpha Depot', 'Charlie Yard', 1]));
+      bootRelease(mk, []); await settleBoards();
+    }
+    {
+      const mk = bootMark();
+      let { X: Y } = w4Make({ ents: three, to: 'dA' });
+      const dy = del(Y, 'Charlie Yard'); Y = boot({ ls: w4Ls(Y.ev) });
+      const fy = fx(Y), Y2 = boot({ ls: w4Ls(Y.ev) });
+      Y2.ev(`setDest('R2','to',${w4J(keyOf(Y2, 'Bravo Yard'))}); 'ok'`);
+      const iss = w4Cap(Y2.ev, `pkgIssue('om');`, 'application/json');
+      const { X: X0 } = w4Make({ ents: three });
+      const [l1] = JSON.parse(await w4Take(X0.ev, iss, ISSF));
+      const X1 = boot({ ls: w4Ls(X0.ev) });
+      const mixed = JSON.parse(X1.ev(`JSON.stringify(flowEnts().slice(8).map(function(e){ return [String(e.k), e.n]; }))`));
+      const fx1 = fx(X1), X2 = boot({ ls: w4Ls(X1.ev) });
+      const ret = w4Cap(X2.ev, 'pkgReturn();', 'application/json');
+      const [l2] = JSON.parse(await w4Take(Y2.ev, ret, RETF));
+      const Y3 = boot({ ls: w4Ls(Y2.ev) });
+      w5Chk(name, 'QT5 the sending board removes Charlie Yard (the second repeat, nothing on it), put right, R2 on Bravo Yard, O&M #1 issued · the reading board (three) loads it, is put right, and sends its work back, taken by the sending board, reopened',
+        'after the load the reading board holds Bravo Yard under the sending board’s key, Charlie Yard as it was; Charlie Yard stays removed on the sending board: one Bravo Yard, R1 on Alpha Depot, R2 on Bravo Yard',
+        w4J([dy, fy, w4NotIn(l1), mixed.map(([k, n]) => [k !== 'dA' && k === keyOf(Y2, n) ? 'the sending board’s key' : k, n]), fx1, ret.length > 0, w4NotIn(l2),
+          named(Y3, 'Charlie Yard'), named(Y3, 'Bravo Yard'), w4On(Y3, 'R1'), w4On(Y3, 'R2')]),
+        w4J([[true, true], ['', 1], 0, [['dA', 'Alpha Depot'], ['the sending board’s key', 'Bravo Yard'], ['dA', 'Charlie Yard']], ['', 1], true, 0, 0, 1, 'Alpha Depot', 'Bravo Yard']));
+      bootRelease(mk, []); await settleBoards();
+    }
+    {
+      const mk = bootMark();
+      const { X: C0 } = w4Make({ ents: three, to: 'dA' }), fc = fx(C0), C = boot({ ls: w4Ls(C0.ev) });
+      C.ev(`setDest('R2','to',${w4J(keyOf(C, 'Charlie Yard'))}); 'ok'`);
+      const iss = w4Cap(C.ev, `pkgIssue('om');`, 'application/json');
+      let { X: M } = w4Make({ ents: three });
+      const dm = del(M, 'Bravo Yard'); M = boot({ ls: w4Ls(M.ev) });
+      const [l1] = JSON.parse(await w4Take(M.ev, iss, ISSF));
+      const M2 = boot({ ls: w4Ls(M.ev) });
+      const ret = w4Cap(M2.ev, 'pkgReturn();', 'application/json');
+      const [l2] = JSON.parse(await w4Take(C.ev, ret, RETF));
+      const C3 = boot({ ls: w4Ls(C.ev) });
+      w5Chk(name, 'QT2c the sending board put right, R2 on Charlie Yard, O&M #1 issued · the reading board (three) removes Bravo Yard, is not put right, loads it, and sends its work back, taken by the sending board, reopened',
+        'the reading board: R2 on Charlie Yard, one Charlie Yard, Bravo Yard still removed; the sending board: R1 on Alpha Depot, R2 on Charlie Yard, one Charlie Yard, one Bravo Yard',
+        w4J([fc, dm, w4NotIn(l1), w4On(M2, 'R2'), named(M2, 'Charlie Yard'), named(M2, 'Bravo Yard'), ret.length > 0, w4NotIn(l2), w4On(C3, 'R1'), w4On(C3, 'R2'), named(C3, 'Charlie Yard'), named(C3, 'Bravo Yard')]),
+        w4J([['', 1], [true, true], 0, 'Charlie Yard', 1, 0, true, 0, 'Alpha Depot', 'Charlie Yard', 1, 1]));
+      bootRelease(mk, []); await settleBoards();
+    }
+    {
+      const mk = bootMark();
+      const { X: A0 } = w4Make({ ents: [w4dA, w4dA2], to: 'dA' }), fa = fx(A0), A = boot({ ls: w4Ls(A0.ev) });
+      A.ev(`(function(){ window.confirm=function(){ return true; }; window.alert=function(){};
+        flowDelEnt(flowEnts().findIndex(function(e){ return e.n==='Bravo Yard'; })); flowAddEnt();
+        flowSetEnt(flowEnts().findIndex(function(e){ return e.n==='New destination'; }), 'n', 'Bravo Yard'); })(); 'ok'`);
+      A.ev(`setDest('R2','to',${w4J(keyOf(A, 'Bravo Yard'))}); 'ok'`);
+      const iss = w4Cap(A.ev, `pkgIssue('om');`, 'application/json');
+      const { X: M } = w4Make({ ents: [w4dA, w4dA2], to: 'dA' });
+      const [la] = JSON.parse(await w4Take(M.ev, iss, ISSF));
+      const M2 = boot({ ls: w4Ls(M.ev) });
+      w5Chk(name, 'QN4 the sending board (dA twice) put right, Bravo Yard removed, a new destination named “Bravo Yard”, R2 on it, O&M #1 issued · the reading board (dA twice, not put right) loads it, reopened',
+        'R1 on Alpha Depot, R2 on Bravo Yard', w4J([fa, w4NotIn(la), w4On(M2, 'R1'), w4On(M2, 'R2')]), w4J([['', 1], 0, 'Alpha Depot', 'Bravo Yard']));
+      const { X: A1 } = w4Make({ ents: [w4D('dZ', 'Alpha Depot')], to: 'dZ' }); A1.ev(`setDest('R2','to','dZ'); 'ok'`);
+      const iss1 = w4Cap(A1.ev, `pkgIssue('om');`, 'application/json');
+      const { X: M1 } = w4Make({ ents: [w4dA, w4dA2], to: 'dA' });
+      const [l1] = JSON.parse(await w4Take(M1.ev, iss1, ISSF));
+      const M3 = boot({ ls: w4Ls(M1.ev) });
+      w5Chk(name, 'N1 the sending board’s “Alpha Depot” under another key (dZ), R1 and R2 on it, O&M #1 issued · the reading board (dA twice, not put right) loads it, reopened',
+        'joined by name to the first entry with dA: one Alpha Depot, R1 and R2 on it', w4J([w4NotIn(l1), w4On(M3, 'R1'), w4On(M3, 'R2'), named(M3, 'Alpha Depot'), w4KeyOf(M3, 'R2')]),
+        w4J([0, 'Alpha Depot', 'Alpha Depot', 1, 'dA']));
+      bootRelease(mk, []); await settleBoards();
+    }
+    {
+      const mk = bootMark();
+      // the O&M plan file: its list the appropriation's own, as an ORBIT before v1.86 numbered it (x1), with no mark of the board's
+      // list (flow.dv) and no board list beside it (destDb); R2 on x1
+      const { file: f0 } = w4Make({ ents: [] });
+      const m = f0.match(/(<script type="application\/json" id="pubState">)([\s\S]*?)(<\/script>)/);
+      const st = JSON.parse(m[2]), om = st.appns.om;
+      om.flow = { rules: om.flow.rules, ents: om.flow.ents.filter(e => e).concat([w4D('x1', 'Bravo Yard')]) };
+      om.years[om.cur].dest = { R2: { to: 'x1' } };
+      delete st.destDb;
+      const own = f0.slice(0, m.index) + m[1] + JSON.stringify(st).replace(/</g, '\\u003c') + m[3] + f0.slice(m.index + m[0].length);
+      const { X: M } = w4Make({ ents: [w4dA, w4dA2], to: 'dA' });
+      const [al] = JSON.parse(await w4Take(M.ev, own, 'O&M plan.html'));
+      const M2 = boot({ ls: w4Ls(M.ev) });
+      w5Chk(name, 'QN5 the reading board (dA twice, Alpha Depot then Bravo Yard, not put right) · ⬅ Import one appropriation: an O&M plan whose list is its own, as an ORBIT before v1.86 numbered it (x1 Bravo Yard), R2 on x1 · reopened',
+        'x1 read by its name, never onto the repeat of dA: R2 on a Bravo Yard of its own, not on Alpha Depot', w4J([w4NotIn(al), w4On(M2, 'R2'), w4KeyOf(M2, 'R2') !== 'dA']),
+        w4J([0, 'Bravo Yard', true]));
+      bootRelease(mk, []); await settleBoards();
+    }
+    for (const sec of ['Z1b', 'Z2']) {
+      const mk = bootMark();
+      const { X: C } = w4Make({ ents: [w4dA, w4dU], to: 'dA' });
+      const dc = JSON.parse(C.ev(`(function(){ window.confirm=function(){ return true; }; window.alert=function(){};
+        var i=flowEnts().findIndex(function(e){ return e.n==='Depot U'; }); if(i>=0) flowDelEnt(i);
+        return JSON.stringify([flowEnts().filter(function(e){ return /^Depot U/.test(e.n); }).length, DESTDB.gone.indexOf('unassigned')>=0]); })()`));
+      const iss = w4Cap(C.ev, `pkgIssue('om');`, 'application/json');
+      const { X: M0 } = w4Make({ ents: [w4dA, w4dU] });
+      const [l0] = JSON.parse(await w4Take(M0.ev, iss, ISSF));
+      const M = boot({ ls: w4Ls(M0.ev) }), fm = fx(M), M2 = boot({ ls: w4Ls(M.ev) });
+      if (sec === 'Z2') M2.ev(`setDest('R2','to',${w4J(keyOf(M2, 'Depot U'))}); 'ok'`);
+      M2.ev(`if(!S.titles) S.titles={}; S.titles.R2='Renamed by the manager'; save(); 'ok'`);
+      const ret = w4Cap(M2.ev, 'pkgReturn();', 'application/json');
+      const [al] = JSON.parse(await w4Take(C.ev, ret, RETF));
+      const C3 = boot({ ls: w4Ls(C.ev) });
+      w5Chk(name, sec + ' the sending board (dA, “unassigned” Depot U) removes Depot U (nothing on it), O&M #1 issued · the reading board (the same list) loads it, is put right' + (sec === 'Z2' ? ', puts R2 on its Depot U' : '')
+        + ', renames R2, and sends its work back, taken by the sending board, reopened',
+        sec === 'Z2' ? 'it comes back, as something points at it: Depot U once, R2 on it; R2 renamed; R1 on Alpha Depot' : 'Depot U stays removed: not on the list; R2 renamed; R1 on Alpha Depot',
+        w4J([dc, w4NotIn(l0), fm, w4NotIn(al), C3.ev(`(S.titles||{}).R2||''`), w4On(C3, 'R1'), w4On(C3, 'R2'),
+          JSON.parse(C3.ev(`JSON.stringify(flowEnts().filter(function(e){ return /^Depot U/.test(e.n); }).map(function(e){ return e.n; }))`))]),
+        w4J([[0, true], 0, ['', 1], 0, 'Renamed by the manager', 'Alpha Depot', sec === 'Z2' ? 'Depot U' : '', sec === 'Z2' ? ['Depot U'] : []]));
+      bootRelease(mk, []); await settleBoards();
+    }
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+// (item 175) A REPEAT REMOVED ON 7ee498a, WHOSE ✕ MARKED ITS KEY REMOVED (destOwnRight, destFold). Two boards 7ee498a left holding
+// dA three times (Alpha Depot, Bravo Yard, Charlie Yard), R1 on dA, O&M package #1 issued and loaded on the manager's board; Bravo
+// Yard removed on 7ee498a, whose ✕ cleared R1 there and marked dA removed (that loss is 7ee498a's); then both open in this version.
+// QT1o: the manager removed it; each board put right; the manager puts R2 on Charlie Yard and sends the work back. BY HAND: Charlie
+// Yard's place is not known after that ✕, so it takes a key made at random and is found by its name: R1 on none (as the return
+// carries it), R2 on Charlie Yard (given the key of its own its place gives, it took Bravo Yard's, and R2 came across on Bravo Yard).
+// QT1p: the consolidated user removed it; only the manager's board is put right; the manager puts R2 on Bravo Yard and sends the
+// work back. BY HAND: the consolidated board holds no Bravo Yard, and its Charlie Yard is not Bravo Yard: R2 comes back on Bravo
+// Yard, R1 on Alpha Depot (read as the first repeat, its Charlie Yard took Bravo Yard's key and R2).
+await (async () => {
+  const name = 'v2.25 W4 — a repeat 7ee498a’s ✕ removed keeps no place, and the next repeat is not read as it';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const old = await w4Old();
+    w5Chk(name, 'fixture · 7ee498a’s board, read from the repository', 'the history holds it, so QT1o and QT1p run (a shallow clone does not: git fetch --unshallow)', String(!!old), 'true');
+    if (old) {
+      const keyOf = (X, nm) => X.ev(`(function(){ var L=flowEnts(), i; for(i=0;i<L.length;i++){ if(L[i].n===${w4J(nm)} && flowEnt(L[i].k)===L[i]) return String(L[i].k); }
+        for(i=0;i<L.length;i++){ if(L[i].n===${w4J(nm)}) return String(L[i].k); } return ''; })()`);
+      const named = (X, nm) => +X.ev(`flowEnts().filter(function(e){ return e.n===${w4J(nm)}; }).length`);
+      const del = (X, nm) => JSON.parse(X.ev(`(function(){ window.confirm=function(){ return true; }; window.alert=function(){};
+        var i=flowEnts().findIndex(function(e){ return e.n===${w4J(nm)}; }); if(i>=0) flowDelEnt(i);
+        return JSON.stringify([i>=0, flowEnts().filter(function(e){ return /^(Alpha Depot|Bravo Yard|Charlie Yard)$/.test(e.n); }).map(function(e){ return e.n; }),
+          DESTDB.gone.indexOf('dA')>=0]); })()`));
+      const fx = B => { const f = w4Fix(B); return [f.threw, f.qs.length]; };
+      const three = [w4dA, w4dA2, w4D('dA', 'Charlie Yard')];
+      const ISSF = 'ORBIT PACKAGE - O&M - issue 1.json', RETF = 'ORBIT PACKAGE - O&M - return 1.json';
+      for (const sec of ['QT1o', 'QT1p']) {
+        const mk = bootMark();
+        const { X: C0 } = w4Make({ ents: three, to: 'dA', html: old });
+        const iss = w4Cap(C0.ev, `pkgIssue('om');`, 'application/json');
+        const { X: M0 } = w4Make({ ents: three, html: old });
+        const [l0] = JSON.parse(await w4Take(M0.ev, iss, ISSF));
+        // the board the ✕ is made on, 7ee498a's, reopened as the load left it
+        const O = boot({ html: old, ls: w4Ls((sec === 'QT1o' ? M0 : C0).ev) }), d1 = del(O, 'Bravo Yard');
+        const C = boot({ ls: w4Ls((sec === 'QT1o' ? C0 : O).ev) }), M = boot({ ls: w4Ls((sec === 'QT1o' ? O : M0).ev) });
+        const fc = sec === 'QT1o' ? fx(C) : null, fm = fx(M);
+        const C2 = boot({ ls: w4Ls(C.ev) }), M2 = boot({ ls: w4Ls(M.ev) });
+        const to = sec === 'QT1o' ? 'Charlie Yard' : 'Bravo Yard';
+        M2.ev(`setDest('R2','to',${w4J(keyOf(M2, to))}); 'ok'`);
+        const ret = w4Cap(M2.ev, 'pkgReturn();', 'application/json');
+        const [al] = JSON.parse(await w4Take(C2.ev, ret, RETF));
+        const C3 = boot({ ls: w4Ls(C2.ev) });
+        w5Chk(name, sec + ' the ' + (sec === 'QT1o' ? 'manager' : 'consolidated user') + ' removes Bravo Yard on 7ee498a (its ✕ marks dA removed) · ' + (sec === 'QT1o' ? 'each' : 'only the manager’s')
+          + ' board put right in this version · the manager puts R2 on ' + to + ' · ⬆ Send my work back, taken by the consolidated board, reopened',
+          sec === 'QT1o' ? 'R1 on none, as the return carries it; R2 on Charlie Yard, one Charlie Yard' : 'R1 on Alpha Depot; R2 on Bravo Yard, one Bravo Yard',
+          // QT1p does not count Charlie Yard: the consolidated board, not put right, adds the return's Charlie Yard as a second
+          // entry of that name (recovery/v225/notes-W4.md › Known gaps); no requirement is on it and nothing is lost
+          w4J([w4NotIn(l0), d1, fc, fm, w4NotIn(al), w4On(C3, 'R1'), w4On(C3, 'R2'), named(C3, to)].concat(sec === 'QT1o' ? [named(C3, 'Charlie Yard')] : [])),
+          w4J([0, [true, ['Alpha Depot', 'Charlie Yard'], true], sec === 'QT1o' ? ['', 1] : null, ['', 1], 0, sec === 'QT1o' ? '' : 'Alpha Depot', to, 1].concat(sec === 'QT1o' ? [1] : [])));
+        bootRelease(mk, []); await settleBoards();
+      }
+    }
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+// (item 175) "destsplit" READ FROM THE TEAM'S COPY, AND A KEY HELD TWICE READ AGAIN (destFold). F8: the team's own copy in the
+// shared folder (read as before: its keys are text) holds "destsplit" (Depot S), R1 on it. BY HAND: read and adopted, R1 on Depot
+// S, which takes a key of its own -- the board's list never holds the key of the flow's own split row, and the file it saves
+// passes its own door. V1 (U40, read as the appropriation's opening reads its plan's own list): a list naming dX once, "Delta
+// Pier", is read by name into this board's Delta Pier (dD), and that is kept for the next reading (U40). The owner's newer list
+// holds dX twice -- "Echo Yard", then "Delta Pier" -- and every requirement on dX reads its first entry, Echo Yard. BY HAND: read
+// again, dX lands on this board's Echo Yard (dE), as the owner's board shows it: a key the list holds twice is not read through
+// that memory, which another of its entries made. CONTROL: the owner's newer list holding dX once, as "Echo Yard": read through the
+// memory, dX stays on Delta Pier with the plan's locked cycle (U40).
+await (async () => {
+  const name = 'v2.25 W4 — “destsplit” from the team’s copy takes a key of its own; a key held twice is not read through the list’s memory';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    {
+      const mk = bootMark();
+      const { file } = w4Make({ ents: [w4D('destsplit', 'Depot S')], to: 'destsplit' });
+      const st = JSON.parse(file.match(/<script type="application\/json" id="pubState">([\s\S]*?)<\/script>/)[1]), om = st.appns ? st.appns.om : st;
+      const T = boot({ html: w4Make({ ents: [] }).file });
+      // taken as the shared folder's copy is taken (driveStorePull, _driveResolveRun): applyStore, persist, render
+      const took = T.ev(`(function(){ try{ if(applyStore(driveParse(${w4J(w4J({ store: om, by: 'Teammate', ts: 1 }))}).store)===false) return 'refused';
+        persist(); render(); return 'adopted'; }catch(e){ return 'threw: '+e.message; } })()`);
+      w5Chk(name, 'F8 the shared folder’s copy · “destsplit” (Depot S), R1 on it', 'read and adopted: R1 on Depot S, under a key of its own; the board’s saved file passes its own door',
+        w4J([took, w4On(T, 'R1'), w4Keys(T, ['destsplit']), T.ev('inboundCheck(buildSavedHtml())')]), w4J(['adopted', 'Depot S', [[W4_OWNK, 'Depot S']], '']));
+      bootRelease(mk, []); await settleBoards();
+    }
+    {
+      const mk = bootMark();
+      const read = (X, L) => JSON.parse(X.ev(`JSON.stringify(destFold(${w4J(L)}, mySlug(), true, {dX:1}))`));
+      const ents = [w4D('dD', 'Delta Pier'), w4D('dE', 'Echo Yard')];
+      const { X } = w4Make({ ents }), { X: Y } = w4Make({ ents });
+      const v = [read(X, [w4D('dX', 'Delta Pier')]), read(X, [w4D('dX', 'Echo Yard'), w4D('dX', 'Delta Pier')])];
+      const c = [read(Y, [w4D('dX', 'Delta Pier')]), read(Y, [w4D('dX', 'Echo Yard')])];
+      w5Chk(name, 'V1 a list naming dX once (Delta Pier), read; then the owner’s newer list holding dX twice (Echo Yard, Delta Pier), read', 'first by name into Delta Pier; then onto Echo Yard, the first entry with dX, as the owner’s board shows it',
+        w4J(v), w4J([{ dX: 'dD' }, { dX: 'dE' }]));
+      w5Chk(name, 'V1 CONTROL · the same, the newer list holding dX once (Echo Yard)', 'read through the list’s memory both times: dX on Delta Pier', w4J(c), w4J([{ dX: 'dD' }, { dX: 'dD' }]));
+      bootRelease(mk, []); await settleBoards();
+    }
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
 // ==== end v2.25 integration (the lead) ====
