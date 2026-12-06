@@ -4075,6 +4075,32 @@ await (async () => {
     chk(name, 'a PMO copy', 'CONTROL: the copy opened without a page error', J(C.errors.map(e => String(e).slice(0, 80))), J([]));
   } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
 })();
+// v2.25 W4 (item 176): DELETING THE CYCLE ON SCREEN IS REFUSED BY THE VIEW, FIRST. Item 176 marks view-delete-on-screen (blDelete's
+// own "is on screen" line) equivalent: cycBlock refuses every change while a locked cycle is on screen, one line before it, so with
+// a cycle on screen that line is never reached (and an empty key is no cycle). This is the receipt: if the view's refusal ever went
+// from blDelete, this fails first, and the mark stops being true.
+await (async () => {
+  const name = 'v2.25 W4 — deleting the locked cycle on screen is refused by the view’s own refusal, first';
+  try {
+    const J = JSON.stringify;
+    const B = boot(); seed(B.ev, { services: ['USAF', 'ANG'], items: [mk('A', 'AV', [100, 20])], disc: [120, 20], mand: [30, 10], order: ['A'] });
+    B.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S); save();
+      window.alert=function(){}; MS.base=MS.cur; MS.years[MS.cur]=S; save(); blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    const del = (inView) => JSON.parse(B.ev(`(function(){ var asked=0; window.confirm=function(){ asked++; return true; };
+      var ks=Object.keys(blStore()), k=ks[0];
+      if(${inView}) cycView(k); else { if(CYCVIEW) cycLeave(); blLock(k, false); }
+      var on=CYCVIEW; asked=0; setStat(''); blDelete(k);
+      return JSON.stringify({n:ks.length, on:on===k, kept:!!blStore()[k], asked:asked, said:(document.getElementById('shareStat')||{}).textContent||''}); })()`));
+    const v = del(true);
+    chk(name, 'the cycle on screen', 'CONTROL: one locked cycle, and it is the one on screen', J([v.n, v.on]), J([1, true]));
+    chk(name, 'the cycle on screen, Delete', 'the cycle is still there, and nothing was asked', J([v.kept, v.asked]), J([true, 0]));
+    chk(name, 'the cycle on screen, Delete', 'what was said is the view’s refusal naming the delete, not blDelete’s own “is on screen” line',
+      J([/Deleting a cycle is off while .* is on screen/.test(v.said), /leave the view before deleting it/.test(v.said)]), J([true, false]));
+    const o = del(false);
+    chk(name, 'CONTROL · out of the view, the cycle reopened, Delete', 'the same cycle is deleted when asked: the refusal above is the view’s, not one of every delete',
+      J([o.on, o.asked, o.kept]), J([false, 1, false]));
+  } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
+})();
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
 // ==== end v2.25 integration (the lead) ====

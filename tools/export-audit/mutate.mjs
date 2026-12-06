@@ -1144,7 +1144,8 @@ const MUTATIONS = [
     find: "  if(CYCVIEW){\n    const c=blGet(CYCVIEW)||{};\n    h+='<div class=\"cutline\"", repl: "  if(false){\n    const c=blGet(CYCVIEW)||{};\n    h+='<div class=\"cutline\"" },
   { id: 'view-header-unmarked', area: 'blBody', what: 'the header shows the working tag while a lock is on screen',
     find: "    if(t) t.textContent= CYCVIEW? ('VIEWING '+cycApTxt(CYCVIEW)+' (locked)')\n      : (", repl: "    if(t) t.textContent= (" },   // v2.05 (item 116)
-  { id: 'view-delete-on-screen', area: 'blDelete', what: 'the cycle on screen can be deleted from under the view',
+  // v2.25 W4 (item 176; Brad, 6 Dec 2026): marked equivalent with its receipt, and the line stays in the board as a second guard
+  { id: 'view-delete-on-screen', area: 'blDelete', equivalent: 'cycBlock refuses every change while a locked cycle is on screen, one line before this one, so with a cycle on screen key===CYCVIEW is never reached (and an empty key is no cycle: blGet returns first) -- audit-other.mjs\'s "v2.25 W4 — deleting the locked cycle on screen is refused by the view’s own refusal, first" asserts it, so if that refusal ever goes THAT check fails first (it fails on v202-u51-view-deletes) and this stops being equivalent', what: 'the cycle on screen can be deleted from under the view',
     find: "  if(key===CYCVIEW){ setStat('⚠ <b>'+blLbl(key)+'</b> is on screen — leave the view before deleting it.'); return; }\n", repl: "" },
   // ---- PPBE cycles: the lock is the window, frozen (stage 1, 19 Sep 2026)
   { id: 'cycle-proj-funded-is-alloc', area: 'cycProjOf', what: 'a projection calls the allocation Funded — the flow’s old mistake, in the lock',
