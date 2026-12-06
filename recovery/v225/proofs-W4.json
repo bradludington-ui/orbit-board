@@ -1,0 +1,430 @@
+[
+ {
+  "id": "v200-u44-door-open",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-repeat",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-adjacent",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-none-only",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-not-text",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-leave-sticks",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-full-unsaid",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-refuse-old-words",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-refuse-entry-list-words",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-fold-none-only",
+  "caughtBy": "recon / v2.25 W4 — “destsplit” from the team’s copy takes a key of its own"
+ },
+ {
+  "id": "v200-u44-picks-every-entry",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-copies-strict",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-panel-hides-repeat",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-panel-repeat-unmarked",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-menu-every-entry",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-repeat-clears",
+  "caughtBy": "recon / v2.25 W4 — the Destinations box: ✕ on a repeat, and on the entry it repeats"
+ },
+ {
+  "id": "v200-u44-del-repeat-by-name",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-panel-repeat-by-name",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-same-kept",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-repeat-kept",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-cycle-stays",
+  "caughtBy": "recon / v2.25 W4 — the user’s own board, taken whole, is put right as it comes across"
+ },
+ {
+  "id": "v200-u44-own-pointers-stay",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-out-kept",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-not-text-kept",
+  "caughtBy": "recon / v2.25 W4 — the user’s own board, taken whole, is put right as it comes across"
+ },
+ {
+  "id": "v200-u44-own-lmap-stays",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-conflict-stays",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-say-not-on-opening",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-own-fix-nothing",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-own-say-not-in-panel",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-own-fix-in-pmo",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-keep-shared-none",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-tail-board-only",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-del-first-clears",
+  "caughtBy": "recon / v2.25 W4 — the Destinations box: ✕ on a repeat, and on the entry it repeats"
+ },
+ {
+  "id": "v200-u44-keep-folder-none",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-fix-mix-lifts",
+  "caughtBy": "recon / v2.25 W4 — Put it right puts the destination list right, and only where it may"
+ },
+ {
+  "id": "v200-u44-keep-replaces",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-keep-twice",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-fix-saves-first",
+  "caughtBy": "recon / v2.25 W4 — Put it right puts the destination list right, and only where it may"
+ },
+ {
+  "id": "v200-u44-block-pmo-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-say-no-cycles",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-block-push-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-tail-submittal-false",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-same-name-words",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-same-by-name",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-picks-by-text",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-first-by-name",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-repeat-unkept",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-end-stays",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-copy-not-text-read",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-same-ignores-kind",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-same-ignores-terms",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-plans-unsaid",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-fix-in-view",
+  "caughtBy": "recon / v2.25 W4 — Put it right puts the destination list right, and only where it may"
+ },
+ {
+  "id": "v200-u44-awards-bulk-every",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-copy-number-only",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-moved-not-reused",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-both-read",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-file-only",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-seed-any",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-use-unsaid",
+  "caughtBy": "recon / v2.25 W4 — ✕ on the destination a moved key went to sees the plans that still name the old key"
+ },
+ {
+  "id": "v200-u44-block-sendback-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-block-return-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-moved-browser-only",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-own-say-no-return",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-moved-browser-first",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-movable-no-bool",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-movable-no-split",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-follow-used-only",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-return-issued-only",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-gone-moved-unread",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-gone-not-moved",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-used",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-none-only",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-text-only",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-rep-random",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-name-repeat",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-gone-shared-unread",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-diff-raw-keys",
+  "caughtBy": "recon / v2.25 W4 — a merge compares requirements’ destinations as the board reads them, a list put right or not"
+ },
+ {
+  "id": "v200-u44-rep-gone-key-placed",
+  "caughtBy": "recon / v2.25 W4 — a repeat 7ee498a’s ✕ removed keeps no place, and the next repeat is not read as it"
+ },
+ {
+  "id": "v200-u44-rep-removed-unkept",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-key-live-count",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-rep-used-taken",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-gone-shared-used",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-diff-end-raw",
+  "caughtBy": "recon / v2.25 W4 — a merge compares requirements’ destinations as the board reads them, a list put right or not"
+ },
+ {
+  "id": "v200-u44-name-unique-only",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-rep-place-unheld",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-follow-untouched",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-rep-place-ungone",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-del-place-naive",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-no-kept-on-no",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-gone-placed",
+  "caughtBy": "recon / v2.25 W4 — a repeat 7ee498a’s ✕ removed keeps no place, and the next repeat is not read as it"
+ },
+ {
+  "id": "v200-u44-reset-rep-unkept",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-snap-place-ungone",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-snap-place-naive",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u40-reread-twice-held-key",
+  "caughtBy": "recon / v2.25 W4 — “destsplit” from the team’s copy takes a key of its own"
+ },
+ {
+  "id": "v200-u44-d5-remove-held-gone",
+  "caughtBy": "recon / v2.25 W4 — a repeat’s place when the list is part put right: two managers’ returns land on the right destination"
+ },
+ {
+  "id": "v200-u44-d5-fold-held-gone",
+  "caughtBy": "recon / v2.25 W4 — a repeat’s place when the list is part put right: two managers’ returns land on the right destination"
+ },
+ {
+  "id": "v200-door-dest-open",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u10-dest-kind-in-view",
+  "caughtBy": "recon / v2.25 W4 — a destination’s kind, changed with a locked cycle on screen, is refused as its name is"
+ },
+ {
+  "id": "v199-snapmatch-unescaped",
+  "caughtBy": "other / v2.25 W4 — the folder’s earlier copies listed in a locked cycle’s view are that year’s"
+ },
+ {
+  "id": "v212-rv2-quick-esc-unguarded",
+  "caughtBy": "other / v2.25 W4 — the in-app prompt (where the browser has none) asks before Esc"
+ },
+ {
+  "id": "v212-rv2-review-bare",
+  "caughtBy": "import / v2.25 W4 — the PMO review reads a submitted WBS paragraph trimmed"
+ },
+ {
+  "id": "v212-rv5-review-new-bare",
+  "caughtBy": "import / v2.25 W4 — the PMO review reads a submitted WBS paragraph trimmed"
+ },
+ {
+  "id": "v225-w4-copy-ace-reach",
+  "caughtBy": "other / v2.25 W4 — a PMO copy leaves the board’s old cost-estimate key alone"
+ },
+ {
+  "id": "v212-w2-src-blank",
+  "caughtBy": "other / v2.12 W2 — the Spend Plan Source carries"
+ },
+ {
+  "id": "v212-rv6-one-figure-unrounded",
+  "caughtBy": "board / v2.12 RV6 — a one-figure position is read by one rule"
+ },
+ {
+  "id": "v202-u51-view-deletes",
+  "caughtBy": "other / v2.25 W4 — deleting the locked cycle on screen is refused by the view’s own refusal"
+ }
+]
