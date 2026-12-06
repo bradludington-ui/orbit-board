@@ -163,8 +163,8 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
 - **Every year's budget authority is read live from the PPBE position** (`baOf(st, fy, pos)`, pure, the only reading): each
   service the position names takes its figures; everything else keeps the board's own `S.bm`, never written; added sources on
   top; floored at $0 per service and lane. `applyBudget()`/`baApplyTo`/`baLiveAll()` write the caches with no `save()`. One
-  figure per line is one rule, `ppLanesOf` (split by the board's own base; all discretionary where it is $0; `nobase` where it
-  cannot be read): a rule written in two places is two rules. (history: v2.12 item 134)
+  figure per line is one rule, `ppLanesOf` (split by the board's own base, which both callers read whole; all discretionary where
+  it is $0): a rule written in two places is two rules. (history: v2.12 item 134, v2.25)
 - **UPL is the last line**, by service and lane, after the TOTAL and never in it; never on the Spend Plan Source. (history: v2.12)
 - **The fit** (`fitModel`) is per held year, service and lane; an over names its parts and what it is measured against
   (`fitVs`). It is shown under Needs attention's 🏛 entry and the cycle bar's figure. (history: v2.12, v2.19)
@@ -252,8 +252,10 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   or a locked view's mark goes in front. Never title a sheet off `document.title`. (history: "The PMO copy", v2.05)
 - **The XLSX writer.** `mergeCells` belongs after `sheetData` or Excel refuses the part; every cell a merge covers is emitted in
   its style. `buildXlsx` stores figures as they are (15 significant digits), integers verbatim. `_xesc` writes a CR as `&#13;`.
-  New `buildXlsx` options are opt-in names (`heights`, `grid`, `page`, `share`); an indent needs a horizontal alignment.
-  (history: "A banded heading is a merge", v1.92, v1.95 F1, v2.01, v2.10)
+  A new `buildXlsx` option is an opt-in name, added with the export that asks for it and removed with it: v2.10's `heights`,
+  `grid`, `page`, `share` and a font's own name, and v2.04's per-sheet `plain` (the IDS template's), went in v2.25 (item 176),
+  with the last of FYDP Disconnects and the IDS file. An indent needs a horizontal alignment. (history: "A banded heading is a
+  merge", v1.92, v1.95 F1, v2.01, v2.10, v2.25)
 - **Every report workbook passes `xlsxHouse(name)`**, except those another program reads in (the Spend Plan Source and the 1A9A),
   which are listed in audit-other's v2.04 check with the reason. Values written dressed equal values written plain. (history: v2.04
   item 113; the plain template sheets went in v2.19)
@@ -336,7 +338,8 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   settings keys (`prio27execdb`, `prio27buddb`, `prio27destdb`, `prio27reprog`, `prio27appn`, `prio27who`, `prio27writerKey`,
   `prio27impMixed`, `prio27impFile`, `prio27impRep`, `prio27sideOpen`, `prio27cycGo`, `spmtTheme`, `spmtSeen`, `spmtMode`,
   `spmtDensity`, `spmtDetail`, `spmtSummary`, `spmtRankView`, `spmtMenuGroups`, …) are this browser's and never part of the
-  board, except the lists the file carries. `prio27acedb` is removed on opening. Full list: HISTORY.md "How it saves".
+  board, except the lists the file carries. `prio27acedb` is removed when a board opens; a PMO copy leaves it (v2.25). Full list:
+  HISTORY.md "How it saves".
 - **A new storage key starts `prio27` or `spmt`**, or Clear this computer will not reach it. **One written in a PMO copy is
   sealed with `SIDE_SFX`**, or the team's browser shares it with every copy. (history: v2.04, v2.09, v2.14)
 - The old prefix `spmt` is kept on purpose in `spmtTheme`, `spmtSeen` and the package signature `spmtPkg`. (history: "The name")

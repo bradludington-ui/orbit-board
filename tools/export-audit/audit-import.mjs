@@ -7829,7 +7829,9 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
 // brought it back on a new key -- the plan, the next year and the locked cycle on one key (9).
 // Lens A, round 6: a key merged by name for another appropriation's plan is counted where it was merged (9).
 // Lens A, round 6: and still where it lands, after a third list brought it back elsewhere (9).
-// Lens A, round 6: a list that holds one key twice is not read through the list's memory (9).
+// Lens A, round 6: a list that holds one key twice is not read through the list's memory (9). (v2.25: since U44 a key's first
+// entry is the one read, so this fixture reads the same with or without that memory; v200-u40-reread-twice-held-key is caught
+// by audit-recon's v2.25 W4 block V1, which holds the key twice with another destination first.)
 // Lens A, round 6: a key merged by name is read the same way again from its owner's newer file, whose list has changed (9).
 // Lens A, round 6: where its name is refused, a key merged by name is not read into a destination its list carries apart (9).
 // Lens A, round 6: a key read where it was merged into a destination renamed since is not listed as merged by name, but as read

@@ -890,7 +890,7 @@ for (const [pass, docked] of [['sliding over', false], ['docked', true]]) {
     let { p, ctx, errs } = await open('fund');
     p.on('dialog', d => d.accept());
     const [id, id2] = await p.evaluate(SEED);
-    const fld = (fid) => p.evaluate(fid => { const f = document.getElementById(fid), n = document.getElementById(fid + 'Note') || document.getElementById('uipNote');
+    const fld = (fid) => p.evaluate(fid => { const f = document.getElementById(fid), n = document.getElementById(fid + 'Note');   // v2.25 (item 176): the in-app prompt's note line (uipNote) went with its list
       const dl = f && document.getElementById(f.getAttribute('list') || '-');
       return { value: f ? f.value : null, note: n ? n.textContent : null, kb: document.activeElement === f,
         first: dl && dl.options[0] ? [dl.options[0].value.split(' — ')[0], dl.options[0].getAttribute('label') || ''] : null, n: dl ? dl.options.length : 0 }; }, fid);

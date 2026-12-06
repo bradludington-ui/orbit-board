@@ -1232,10 +1232,11 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
 // "Only update the style for now." So the check is that nothing but the style moved: each export's workbook, read back,
 // holds exactly the values the same sheets hold written plain; every part is XML another program can read; every count
 // the stylesheet declares is what it holds and every cell's style is one it declares; the cells of a row are in column
-// order and a sheet's parts in the schema's order (Excel refuses either); a sheet that must stay as it is -- the IDS
-// template's Requirement v1 -- is written byte for byte as before; the footer's & is a code, so a literal one is
-// doubled and then escaped. The five-year plan's Summary carries a chart read off its own cells, and its tabs print
-// their headings on every page. The Spend Plan Source and the 1A9A are never dressed: CCaR and the comptroller read them.
+// order and a sheet's parts in the schema's order (Excel refuses either); the footer's & is a code, so a literal one is
+// doubled and then escaped. (The IDS template's Requirement v1, a sheet that had to stay as it was, went with item 150 in
+// v2.19, and v2.25 took out the writer's per-sheet plain option that kept it so.) The five-year plan's Summary carries a
+// chart read off its own cells, and its tabs print their headings on every page. The Spend Plan Source and the 1A9A are
+// never dressed: CCaR and the comptroller read them.
 {
   const name = 'v2.04 (item 113) — the house style: every report dressed, no figure moved';
   try {

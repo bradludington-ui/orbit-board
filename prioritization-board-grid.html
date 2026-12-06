@@ -23337,8 +23337,9 @@ function cycCopy(c){
   // its pointers are read against today's list, and the view, the cycle's line and the RCN-EEIC tab say so.
   const kept=cycRcnOf(c);
   if(kept) V.rcn=kept;
-  // v2.02 (item 89): the lists it kept that live on the plan -- the bands, the PMO list and the funds-flow settings, its partner
-  // and FMS money and its year selection among them -- with the destination list cycSwapIn put on the page for the view
+  // v2.02 (item 89): the lists it kept that live on the plan -- the bands, the PMO list and the funds-flow settings (since v2.19 the
+  // prime rules alone: the partner and FMS money and the year selection went with the funds flow) -- with the destination list
+  // cycSwapIn put on the page for the view
   const K=cycKeepOf(c);
   if(K.bands){ V.bands=K.bands; V.stdVer=STD_VER; }     // as locked: no standard band is added to a fixed point
   if(K.pmos) V.pmos=K.pmos;
