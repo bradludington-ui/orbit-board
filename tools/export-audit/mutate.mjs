@@ -11329,8 +11329,9 @@ const MUTATIONS = [
     find: "return (it? dispTitle(it) : 'a requirement')+' ('+id+')'; }", repl: "return 'a requirement'; }" },
   { id: 'v225-w2-run-saves', area: 'certifyRun', what: "running the checks saves the board",
     find: "const s0=certSnap(), W=certWatch();", repl: "const s0=certSnap(), W=certWatch(); save();" },
+  // (not `if(false) …`: that takes the else, which sets the store to undefined -- a key JSON never writes, so nothing is left)
   { id: 'v225-w2-whatif-kept', area: 'certIsolated', what: "the empty what-if store Two Spend Plans makes on an O&M board with a prime is left in the plan",
-    find: "    if(!wi.had) delete St.whatif;", repl: "    if(false) delete St.whatif;" },
+    find: "    if(!wi.had) delete St.whatif;", repl: "    if(!wi.had) void St.whatif;" },
   { id: 'v225-w2-clin-written', area: 'certIsolated', what: "the empty CLIN entries the workbook's month sheets make for a prime are left in the plan",
     find: "  try{ return clinReadOnly(certIdsOf(), fn); }", repl: "  try{ return fn(); }" },
   { id: 'v225-w2-years-in-place', area: 'certIsolated', what: "another year is read in place, so reading it normalises it (a year from before the absorber floor gains one)",

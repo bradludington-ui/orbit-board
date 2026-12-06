@@ -3595,7 +3595,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     // v2.19 (item 150): Reports & exports 9 -- the IDS file, the chart of accounts, the ACE tie-out and the AI review's three are gone;
     // Data 5 -- the Annual Cost Estimate card's three went with it
     // v2.24 (item 162): Data 3 -- the Execution — CCaR QPE card's import and WBS from execution data went with the pull
-    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['9', '6', '2', '9', '3', '4', '4', '3', '5']));
+    // v2.25 W2: Reports & exports 10 -- Certify This Board, Working Documents' first item (item 168)
+    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['10', '6', '2', '9', '3', '4', '4', '3', '5']));
   const heads = k => JSON.parse(ev(`(function(){ openMenu=${J(k)}; syncBtns();
       return JSON.stringify([].slice.call(document.querySelectorAll('#dd_'+${J(k)}+' .gh')).map(function(h){
         return h.querySelector('span:nth-child(2)').textContent; })); })()`));
@@ -3627,8 +3628,9 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   // companion tool is a link at the foot, and changing it is a setting, under Setup › Who and where
   chk(name, 'contents', 'Working Documents, Five Years & PPBE, CCaR & Accounting Files; no Execution & reprogramming section and no Companion tools section',
     J(['brief', 'fydp', 'exec', 'ccar', 'tools'].map(g => callsIn(`#dd_reports .uiRs[data-g="${g}"] .mi`))),
-    J([['exportExcel', 'exportCSV'], ['fydpPickExport', 'exportCycCompare'],
+    J([['toggleCert', 'exportExcel', 'exportCSV'], ['fydpPickExport', 'exportCycCompare'],
        [], ['exportSrc'], []]));   // v2.19 (item 150): the IDS file, the chart of accounts and the ACE tie-out are gone
+  // v2.25 W2: Certify This Board opens Working Documents (item 168)
   chk(name, 'contents', 'the companion tool is the link at the box’s foot, and Linked tool… is under Setup › Who and where',
     J([callsIn('#dd_reports .uiRfoot button'), calls('setup', 'who').includes('linkSet')]), J([['linkOpen'], true]));
   chk(name, 'contents', 'the sections, in order: Working Documents, Spend Plan & Cash (the year beside it), Five Years & PPBE, CCaR Files (v2.19)',
@@ -3650,8 +3652,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     ev(`(function(){ syncBtns(); return [].slice.call(document.querySelectorAll('#dd_reports .mi.ri')).map(function(b){
       var t=[].slice.call(b.childNodes).filter(function(n){ return n.nodeType===3; }).map(function(n){ return n.textContent; }).join('').trim();
       return t+' ['+((b.querySelector('.fmt')||{}).textContent||'')+']'; }).join(' | '); })()`),
-    'Excel Workbook [XLSX] | Priority Drill By Band… [XLSX] | Two Spend Plans… [VIEW] | CR Cash Return (1A9A) [XLSX] | FYDP Spend Plan… [XLSX] | Cycle Comparison [XLSX] | '
-    + 'Spend Plan Source [XLSX]');   // v2.19 (item 150)
+    'Certify This Board [VIEW] | Excel Workbook [XLSX] | Priority Drill By Band… [XLSX] | Two Spend Plans… [VIEW] | CR Cash Return (1A9A) [XLSX] | FYDP Spend Plan… [XLSX] | Cycle Comparison [XLSX] | '
+    + 'Spend Plan Source [XLSX]');   // v2.19 (item 150); v2.25 W2: Certify This Board, first (item 168)
   // v2.10 A: FYDP Disconnects is a FYDP view, beside the Spruills (item 130)
   // v2.12 W3: Fit to the PPBE position (item 134) is a FYDP view, after PPBE Budget Positions
   // v2.24 (item 162): the section is Budget Year; Active Year Execution, QPE coverage and ORBIT vs CCaR are gone
