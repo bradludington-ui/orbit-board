@@ -62,6 +62,16 @@ Brad controls assignments and release scope. Read this file and AGENTS.md before
 
 The four recurring monitors retain read-only scope.
 
+## APEX (`apex/`): a separate lane, stopped
+
+- Task and approved scope: APEX, the single-file tool in `apex/` (CONTRACT §1–§82). It shares no file with the board.
+- Owner and outgoing owner's explicit stopped status: Claude (Claude Code session on ccr-fcf8998d-in8olt). Stopped: no
+  edits after the handoff commit.
+- Status: closed. The last change, PR #104 (§81, §82), merged 5 Dec 2026 as `f45d51a`. APEX is ready to go live once
+  Brad's own tests at work pass.
+- Handoff: `apex/docs/HANDOFF.md`. It covers the validation, what waits on Brad, what was offered, how to work on APEX,
+  and the risks. The next APEX work waits for Brad's word.
+
 ## Assignment template
 
 - Task and approved scope:
