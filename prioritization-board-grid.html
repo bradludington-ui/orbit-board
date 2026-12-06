@@ -23631,12 +23631,12 @@ function ppSvcFy(Praw, sv, fy){
 //   own     one figure per line: the service's total t, divided as the own base divides (apportion: whole dollars adding to t)
 //   disc    one figure per line and no own base to divide by ($0 in both lanes): the figure is discretionary. A reader says it only
 //           where there is a figure to say it of (a figure of $0 or less is that figure, whatever the base)
-//   nobase  one figure per line and the own base could not be read (od or om null): d and m are null -- said, never guessed
+// v2.25 (item 176): `nobase` (an own base that could not be read, od or om null: d and m null, said) went. FYDP Disconnects, its
+// only caller that passed one, went with item 150; the budget (baOf) and Take (bmPpVec) always pass a base, read whole.
 function ppLanesOf(Q, sv, fy, od, om){
   const c=ppSvcFy(Q, sv, fy);
   if(Q && Q.split){ const sd=D$(c.d), sm=D$(c.m); return {d:sd, m:sm, t:sd+sm, how:'split'}; }
   const t=D$(c.d+c.m);
-  if(t>0 && (od==null || om==null)) return {d:null, m:null, t:t, how:'nobase'};
   const a=Math.max(0, D$(+od||0)), b=Math.max(0, D$(+om||0));
   if(t>0 && a+b>0){ const x=apportion(t, [a, b]); return {d:x[0], m:x[1], t:t, how:'own'}; }
   return {d:t, m:0, t:t, how:'disc'};
