@@ -214,8 +214,10 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   each with its own BAE name, one line per increment dated by `landSvc`, undated on 31 August, stated once in
   `srcLaneOf`/`srcSvcOf`. It is a measured mirror of a real workbook: columns change only by re-measuring that file, never by
   taste. A blank Budget asks first. CLIN lines carry the CLIN's own number and name. The lane walk
-  answers only for the active year; another year is skipped and named. (history: "The spend plan sends what DISCRETIONARY paid",
-  v1.83, v1.95 F2, v2.04)
+  answers only for the active year; another year is skipped and named. Its Alloc column is decided by the base year alone
+  (`srcActiveFy`): a year before the base year is *Forecast allocated to a Plan Event*, the base year and the FYDP years *Not
+  Allocated*; a carried CCaR pull decides nothing. (history: "The spend plan sends what DISCRETIONARY paid", v1.83, v1.95 F2,
+  v2.04, v2.25 item 172)
 - **The 1A9A CR Cash Return** never follows the toggle and keeps its fixed format. (history: "The ◨/◧ view toggle")
 - **Two Spend Plans lists every requirement**, in rank order; `<SVC> asked` is what that plan asked, `Allocated` what the board
   directed; per service asked = funded + short; a row's `Disc + Mand = Allocated` is checked on every row. (history: "Do the
@@ -232,15 +234,29 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   number. A new reader that spans years reads them. (history: "The five-year spend plan", v2.04 item 112, v2.16)
 - **Cycle comparison**: `cycCmpData(a, b)` reads both through `fydpData`; Σ row deltas = the total delta, printed as a CHECK.
   (history: "Comparing two cycles")
+- **The change bridge** is one model, `cycBridgeOf(D, y)`, read by the comparison's first section (`cbrBody`) and its Bridge sheet
+  (`cbrSheet`). It reads `cycCmpData`'s year, recomputes no figure and writes nothing (the year and the step pressed are the
+  page's, forgotten on closing). Every requirement either side holds is filed under the first step that fits: 1 Added, 2 Removed,
+  3 Values changed (by service name), 4 Funding set differently (from each side's year state; a side that keeps only a projection
+  cannot tell it, and the panel says so), 5 Moved in the order (`cbrRun`: not on the longest run both orders agree on; of two as
+  long, the smaller A-ranks from the top), 6 Paid differently by the lanes. Each carries its own change in TOTAL unfunded; band,
+  office or star alone at $0 is OTHER, in no step. A + every step = B and the rows = B − A are computed and printed, ✓ or ✗ with
+  both figures; the pots are a line, not a step. Who and when is the journal's one reading (`jrnlWhoBy`, §7); a move alone is *not
+  recorded*; the lanes name no one. (history: v2.25 item 157)
+- **Certify this board is one implementation**, `certifyRun()` (Reports & exports › Working Documents › Certify This Board): the
+  box, its one-sheet workbook and `verify:file` draw what it returns; the command line may check more than the button, never less,
+  never differently. It reads and never writes: other years from copies, CLIN readers under `clinReadOnly`, workbooks through
+  `xlsxCapture` (built in memory, never downloaded), the file reopened in a sealed frame; its sixth check proves nothing changed. A
+  check that cannot run fails by name. A new export with totals joins its exports check. (history: v2.25 item 168)
 - **Name and title through the choke points**: `expName()` for every file name, `expTitle()` for every title row; a PMO copy's
   or a locked view's mark goes in front. Never title a sheet off `document.title`. (history: "The PMO copy", v2.05)
 - **The XLSX writer.** `mergeCells` belongs after `sheetData` or Excel refuses the part; every cell a merge covers is emitted in
   its style. `buildXlsx` stores figures as they are (15 significant digits), integers verbatim. `_xesc` writes a CR as `&#13;`.
   New `buildXlsx` options are opt-in names (`heights`, `grid`, `page`, `share`); an indent needs a horizontal alignment.
   (history: "A banded heading is a merge", v1.92, v1.95 F1, v2.01, v2.10)
-- **Every report workbook passes `xlsxHouse(name)`**, except those another program reads in (the Spend Plan Source, the 1A9A, the
-  plain template sheets), which are listed in audit-other's v2.04 check with the reason. Values written dressed equal values
-  written plain. (history: v2.04 item 113)
+- **Every report workbook passes `xlsxHouse(name)`**, except those another program reads in (the Spend Plan Source and the 1A9A),
+  which are listed in audit-other's v2.04 check with the reason. Values written dressed equal values written plain. (history: v2.04
+  item 113; the plain template sheets went in v2.19)
 - **The XLSX reader** bounds every offset it follows and names each fault; OOXML's `_xHHHH_` escape is read once (`_xunesc`,
   `_xdecode`). (history: "Reading a workbook")
 - **Removing a column is four edits**: header, width, detail cell, and every total row that pads to it. Widths and headers are
@@ -438,7 +454,9 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   reversal is journalled; a value larger than `JRNL_BIG` refuses to be undone; a path through a built-in name refuses. Drive it the
   way the board does (`jrnlCapture` records; `jrnlSync` does not). `jrnlWalk` says what it could not record. An added requirement's
   fields are filed by its id. A line that is not a value (`(cycle)`, `(services)`, the Removed list, mandatory switch) is never
-  put back. (history: "The change journal", v1.89 item 26, v2.14 item 124, v2.17)
+  put back. **Who changed a requirement since a lock is one reading**, `jrnlWhoBy` (the deltas' `cycWho`, the bridge's `cbrWho`):
+  a line names it in its second place, as `jrnlReqHas` reads it, or puts it on the Removed list; newest by time. (history: "The
+  change journal", v1.89 item 26, v2.14 item 124, v2.17, v2.25 item 157)
 - **A bulk write lands only where the field is offered** (`matBulkRows`, each entry's `applies(it)`); any new record field
   rendering a `<select>` needs a `matBulk()` entry with options read off the same constant. (history: "MIPR type", "A bulk write")
 - **MIPR type** is `'direct'`/`'reimb'`, gated by `destIsOgc(it)` (the destination's KIND, never a name list); `MIPR_LBL` is the
@@ -476,6 +494,10 @@ Approved by Brad on 30 Sep 2026, and the same in `AGENTS.md` and at the row in `
 - **The requirement page** (`#reqPage`) adds tabs through `REQPG_TABS`, never a second page; Across the FYDP writes another year
   through the same setter inside `aceWithYear`; Allocate holds a draft until Save (`avMovedUnder`), prints through `avM(v)` (never
   `fM`), and a new way out calls `avDraftDrop()` where its switch is certain. (history: v2.23, v2.24)
+- **Allocate's every-requirement sheet is ruled by position**: a line down every column; `--avRule` 2px on each service's first
+  column and 3px on the totals' first (`avsum0`); the four totals under All services on grey (`avsum`) on every requirement row,
+  while each pinned line keeps its own ground; a service that asks nothing prints a dash in each cell. `npm run lines` checks what
+  was painted in every theme and density, Sheet and Present. (history: v2.25 item 173)
 - **A surface with money boxes that can be redrawn by something the person did not do goes through `heldRedraw`** / the F2 hold
   (`inspHeld`, `inspHeldBack`, `heldCommit`): Chromium fires `change` on a focused field as `innerHTML` removes it. A box someone
   types in is never redrawn by its own input handler. (history: v2.08 F2, v2.09, v2.18, v2.23)
@@ -510,7 +532,7 @@ PMO copy). The left menu (words only, always 168px wide, no icons, no fold), top
 - **Views:** Requirements, Funding, **FYDP ▸** (five-year spend plan, PPBE Budget Positions), **Budget Year ▸** (Spend Plan
   Forecast, CR Cash Needs), Cycles & compare, Brief. A view lives there and nowhere else.
 - **Reports & exports** (`#uiRepPanel`, `dd_reports`): Find with Pre-Flight Check beside it, then plain sections (`sec()`:
-  Working Documents, Spend Plan & Cash, Five Years & PPBE; CCaR Files), each item a title in title case with its format on a tag
+  Working Documents (Certify This Board first), Spend Plan & Cash, Five Years & PPBE; CCaR Files), each item a title in title case with its format on a tag
   (`ri()`), and a foot naming where the views live and linking the companion tool. Find reads the tags' words (`data-k`).
 - **Board:** Imports & exports (`#uiImpPanel`, `dd_boards`); Data (`#uiDataPanel`, `dd_data`); Program offices ▸ (`dd_offices`;
   hidden in a PMO copy); Audit ▸ (`dd_audit`); History & recovery ▸ (with `dd_kept`); Setup ▸ (`dd_setup`: Who and where — Linked
@@ -569,7 +591,8 @@ booted board): an addition trims or raises the budget on purpose. (history: v1.8
 | `npm run trace` | the trace matrix: every quantity on every surface that states it, by name |
 | `npm run fuzz [-- --seed N]` | the data-loss round trip, seed printed and replayable |
 | `npm run delta [-- --ref SHA]` | which exported numbers moved against a git ref (always exits 0) |
-| `npm run verify:file -- <board.html>` (`--selftest`) | certify a real board; read it where it lies |
+| `npm run verify:file -- <board.html>` (`--selftest`) | certify a real board, read where it lies; prints the board's own certificate (`certifyRun`) and fails with it |
+| `npm run lines`, `bridge`, `certify`, `gosplit` | in Chromium: Allocate's ruled lines; the change bridge; Certify this board; Go to it on a split WBS |
 | `npm run coverage:money`, `money-map`, `defects` | money coverage; the money map; the defect register |
 | `npm run deadcode` | the parser-built call graph; remove what it lists unless a test calls it |
 | `npm run validate:nightly` | every stage but the sweep (what the nightly Routine runs) |
@@ -581,7 +604,9 @@ booted board): an addition trims or raises the budget on purpose. (history: v1.8
 - **What the chain does not reach.** `verify:grid` stops at layout's carried D ×8 (the first requirement is not on screen at
   every width by default, since v2.00), so **run what follows it yourself** after a change that moves a menu, a box, a save path or
   an export: `keys`, `dropdowns`, `dialogs`, `leftmenu`, `pmosave`, `savetarget`, `fileimport`, `pmoyears`, `pointer`,
-  `storagefull`, and `standards` (not in the chain). `fileimport:gtk` is run by hand. (history: v2.03, v2.14, v2.22)
+  `storagefull`, and `standards` (not in the chain; it opens the comparison on its bridge too); after a change to Allocate,
+  `alloc` and `lines`; to the comparison, `bridge`; to Certify or an export it reads, `certify`; to Needs attention's Go to it,
+  `gosplit`. `fileimport:gtk` is run by hand. (history: v2.03, v2.14, v2.22, v2.25)
 - **Healthy counts**: eight `ALL CHECKS PASSED` banners plus the legacy suite's own line. The gate is the exit code, with banners
   reported as fact. (history: "Watch the gate itself", v1.88, v2.15)
 - **Chromium** is found through `tools/chrome.mjs` (`CHROME_BIN`, `/opt/pw-browsers/chromium`, the newest
@@ -609,8 +634,9 @@ booted board): an addition trims or raises the budget on purpose. (history: v1.8
   to each workstream's own proof. A retarget is a new mutation and needs its own proof. A consumer moving away from a line can
   turn its mutation equivalent without a word. When a change rewrites handler text or wording, search `mutate.mjs` and every suite
   for the old spelling before the gate. With no catcher on record, `FIRST_BY_PREFIX` orders a family's suite first (order only).
-  `MUT_FIRST_FAIL=1` stops a suite at its first failed check. (history: "Measuring the suites", "A suite that dies", v1.87,
-  v1.88, v1.95, v2.00, v2.12)
+  `MUT_FIRST_FAIL=1` stops a suite at its first failed check. A mutation whose check is a browser check is proved by hand
+  (`prove.py` runs the jsdom suites only): the tool with `--board <mutant>` through `heavy.sh`, its line in `proved-*.jsonl` naming
+  the tool and the counts. (history: "Measuring the suites", "A suite that dies", v1.87, v1.88, v1.95, v2.00, v2.12, v2.25)
 - **Prove every mutation together on the merged board**, not only each round's own, and plan a round for what that run finds.
   Two proof runs never share a tree (`prove.py`'s copies). Stop your own processes by pid, never `pkill -f` a suite path.
   (history: v2.09, v2.12, v2.23)
@@ -676,6 +702,8 @@ booted board): an addition trims or raises the budget on purpose. (history: v1.8
 ### Small rules kept from the history (one line each)
 - Never read a label off another control's face: the order they are drawn in decides whether it is current. A message that
   sends a reader somewhere names the place as it is now. (history: v2.18)
+- A class name is searched for before it is used: one already styled brings its rules (v2.25: `tt` gave Allocate's totals the row
+  title's type). (history: v2.25 item 173)
 - A cache moved to another cycle is worked out again (`baOf`) or marked stale, never carried; stamp a reason when the line is
   recorded, never judge it later from the year as it stands. (history: v2.15)
 - An office with nothing in it is still listed, under its own heading. (history: "The offices are chosen in one place")
