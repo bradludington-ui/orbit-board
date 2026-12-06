@@ -16719,16 +16719,18 @@ const SRC_ALLOC_FORECAST='Forecast allocated to a Plan Event';
 const SRC_ALLOC_NONE='Not Allocated';
 // The owner's rule, in their words: "I can't obligate future funding that I don't have."
 //
-// So the ACTIVE year -- one the board holds imported EXECUTION data for -- keeps the forecast
-// wording, and SPWB goes on drawing its obligation curve for it. The budget year and the FYDP say
-// Not Allocated, plainly, because nothing has been allocated yet.
+// So a year BEHIND the budget year keeps the forecast wording, and SPWB goes on drawing its
+// obligation curve for it. The budget year and the FYDP say Not Allocated, plainly, because nothing
+// has been allocated yet.
 //
-// "Active" is decided by EVIDENCE, not by a fixed year: a year with execution data is being
-// executed. A hard-coded year would quietly become wrong the moment the fiscal year rolled, and
-// the file would still look right.
+// v2.25 (item 172; Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source
+// file"): THE YEAR ALONE DECIDES, against the board's own base (budget) year, which rolls with the
+// board -- never a fixed year, which would quietly go wrong the moment the fiscal year rolled. Until
+// v2.25 a year also counted as active when a carried CCaR pull held data for it. ORBIT takes no pull
+// in since v2.24 (item 162), so that test read a store nothing can update, and a board carrying an
+// old pull answered differently from one carrying none. The pull is still carried, byte for byte
+// (EXDB); it decides nothing here.
 function srcActiveFy(fy){
-  const ex=(typeof EXDB!=='undefined' && EXDB && EXDB.all)? EXDB.all[mySlug()] : null;
-  if(ex && ex.rows && ex.rows[fy]) return true;
   return fy < (MS.base||BASE_FY_DEFAULT);       // anything before the budget year is behind us
 }
 // What is still missing, said out loud at export time. A blank Budget column is a prompt, not a

@@ -1,0 +1,6 @@
+[
+  {"id": "v225-int-172-pull-decides", "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"},
+  {"id": "v225-int-172-base-year-forecast", "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"},
+  {"id": "v225-int-172-fydp-forecast", "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"},
+  {"id": "v225-int-171-azure-back", "caughtBy": "audit-other / v2.25 integration — the guide promises no hosted version"}
+]

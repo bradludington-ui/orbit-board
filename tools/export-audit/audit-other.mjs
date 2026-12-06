@@ -4021,6 +4021,94 @@ await (async () => {
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
+// ---- v2.25 (item 172): the Spend Plan Source's Alloc column is decided by the base year alone ---------------------------------
+// Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source file". A year before the board's base (budget)
+// year says "Forecast allocated to a Plan Event"; the base year and the FYDP years say "Not Allocated"; a carried CCaR pull that
+// holds the year decides nothing (ORBIT takes no pull in since v2.24, so it is a store nothing can update). Every expectation is
+// the fixture's own years; the column is read from the file's bytes as another program reads them: the stored zip's sheet part,
+// parsed as XML, the column found by its header. On the slot commit a carried pull holding the base year turned every line to
+// "Forecast allocated to a Plan Event" while the same board without it said "Not Allocated": the with-pull checks fail there.
+await (async () => {
+  const name = 'v2.25 integration — the Spend Plan Source’s Alloc column is decided by the base year alone; a carried pull decides nothing (item 172)';
+  try {
+    const J = JSON.stringify;
+    const X = boot();
+    seed(X.ev, { services: ['USAF', 'ANG'], items: [w2it('A', 'AV', [500, 100]), w2it('B', 'AV', [300, 0])],
+      disc: [600, 100], mand: [200, 0], order: ['A', 'B'] });
+    X.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      window.confirm=function(){ return true; }; window.alert=function(){}; HTMLAnchorElement.prototype.click=function(){};
+      applyState(S); save(); 'ok'`);
+    // the file's bytes, unzipped (stored entries) and parsed as XML; the Alloc and FY columns found by their headers in row 1
+    X.ev(`window.__v225src=function(){
+      var cap=null, _B=window.Blob;
+      window.Blob=function(p,o){ if(p&&p[0]&&p[0].byteLength) cap=p[0]; return new _B(p,o); };
+      try{ exportSrc(); } catch(e){ window.Blob=_B; return JSON.stringify({err:'threw '+String((e&&e.message)||e)}); }
+      window.Blob=_B;
+      if(!cap) return JSON.stringify({err:'no file'});
+      var u=new Uint8Array(cap.buffer, cap.byteOffset||0, cap.byteLength), dv=new DataView(u.buffer, u.byteOffset, u.byteLength), at=0, td=new TextDecoder(), parts={};
+      while(at+30<=u.length && dv.getUint32(at,true)===0x04034b50){ var sz=dv.getUint32(at+18,true), nl=dv.getUint16(at+26,true), xl=dv.getUint16(at+28,true);
+        parts[td.decode(u.subarray(at+30,at+30+nl))]=td.decode(u.subarray(at+30+nl+xl,at+30+nl+xl+sz)); at+=30+nl+xl+sz; }
+      var sheet=parts['xl/worksheets/sheet1.xml'];
+      if(!sheet) return JSON.stringify({err:'no sheet part', parts:Object.keys(parts)});
+      var d=new DOMParser().parseFromString(sheet,'application/xml');
+      if(d.getElementsByTagName('parsererror').length) return JSON.stringify({err:'the sheet is not XML'});
+      var rows=[].slice.call(d.getElementsByTagName('row')), col=function(ref){ return String(ref||'').replace(/[0-9]+$/,''); };
+      var text=function(c){ var t=c.getElementsByTagName('t')[0], v=c.getElementsByTagName('v')[0]; return t? t.textContent : (v? v.textContent : ''); };
+      var hdr={}; [].slice.call(rows[0].getElementsByTagName('c')).forEach(function(c){ hdr[text(c)]=col(c.getAttribute('r')); });
+      if(!hdr.Alloc || !hdr.FY) return JSON.stringify({err:'no Alloc or FY header', hdr:hdr});
+      var out=rows.slice(1).map(function(r){ var o={}; [].slice.call(r.getElementsByTagName('c')).forEach(function(c){ o[col(c.getAttribute('r'))]=text(c); }); return [o[hdr.FY]||'', o[hdr.Alloc]||'']; });
+      return JSON.stringify({rows:out, sheet:sheet}); }; 'ok'`);
+    const read = () => JSON.parse(X.ev(`__v225src()`));
+    const PULL = `EXDB={ts:1700000000000, all:{}}; EXDB.all[mySlug()]={fy:2027, at:1700000000000, rows:{2027:[['FY27','A','x','A title',5000]], 2026:[['FY26','A','x','A title',4000]]}}; persistExdb(); 'ok'`;
+    const NOPULL = `EXDB={ts:0, all:{}}; persistExdb(); 'ok'`;
+    const kinds = r => J([...new Set(r.rows.map(x => x[1]))]);
+    const FC = 'Forecast allocated to a Plan Event', NA = 'Not Allocated';
+    // (1) the base year, 2027, with no pull: nothing allocated yet
+    X.ev(NOPULL); X.ev(`MS.base=2027; 'ok'`);
+    const a = read();
+    chk(name, 'base year', 'CONTROL: the file was written and read (two requirements funded, so there are lines)', J([a.err || '', (a.rows || []).length > 0]), J(['', true]));
+    chk(name, 'base year', 'the base year (2027 of base 2027), no carried pull: every line says Not Allocated', a.err ? a.err : kinds(a), J([NA]));
+    // (2) the same board carrying a pull that holds the base year: the same column, and the same sheet, byte for byte
+    X.ev(PULL);
+    const ex0 = X.ev(`JSON.stringify(EXDB)`);
+    const b = read();
+    chk(name, 'base year', 'with a carried pull holding 2027: every line still says Not Allocated', b.err ? b.err : kinds(b), J([NA]));
+    chk(name, 'base year', 'with a carried pull: the sheet is byte for byte the one written without it', !a.err && !b.err && a.sheet === b.sheet, true);
+    chk(name, 'carried', 'CONTROL: exporting leaves the carried pull exactly as it was', X.ev(`JSON.stringify(EXDB)`), ex0);
+    // (3) a year before the base year (2027 of base 2028): the forecast wording, with the pull and without
+    X.ev(`MS.base=2028; 'ok'`);
+    const c = read();
+    X.ev(NOPULL);
+    const c2 = read();
+    chk(name, 'before the base', 'a year before the base year (2027 of base 2028), with a carried pull: every line says Forecast allocated to a Plan Event', c.err ? c.err : kinds(c), J([FC]));
+    chk(name, 'before the base', 'and without a pull: the same', c2.err ? c2.err : kinds(c2), J([FC]));
+    // (4) a FYDP year (2027 of base 2026), with a pull holding it: nothing allocated yet
+    X.ev(PULL); X.ev(`MS.base=2026; 'ok'`);
+    const e = read();
+    chk(name, 'FYDP year', 'a year after the base year (2027 of base 2026), with a carried pull holding it: every line says Not Allocated', e.err ? e.err : kinds(e), J([NA]));
+    chk(name, 'FYDP year', 'every line is FY 2027 (CONTROL: the export wrote the year on screen)', J([...new Set((e.rows || []).map(x => x[0]))]), J(['2027']));
+  } catch (err) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((err && err.message) || err).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+})();
+
+// ---- v2.25 (item 171): the guide promises no hosted version ---------------------------------------------------------------------
+// The PPBE cycles section said "The Azure version will enforce the role." No hosted build is planned (items 100 and 107 withdrawn;
+// Brad, 26 Nov 2026), so the guide says what is true: the file does not check who may lock, and the guard is who can write to the
+// board's folder. Read off the guide as the page holds it. On the slot commit the Azure sentence is there: the first check fails.
+await (async () => {
+  const name = 'v2.25 integration — the guide promises no hosted version, and says who can lock is not checked by the file (item 171)';
+  try {
+    const X = boot();
+    const g = X.ev(`(function(){ var t=document.getElementById('helpDoc'); return t? String(t.innerHTML||'') : ''; })()`);
+    chk(name, 'guide', 'CONTROL: the guide was found and has its PPBE cycles section', /class="cyc-ap"/.test(g), true);
+    chk(name, 'guide', 'no promise of a hosted version (Azure, SharePoint, a server)', JSON.stringify((g.match(/azure|sharepoint version|hosted version|the server/ig) || [])), '[]');
+    chk(name, 'guide', 'it says the file does not check who may lock, and the guard is who can write to the board’s folder',
+      /does not check who may lock/.test(g) && /who can write to the board’s folder/.test(g), true);
+  } catch (err) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((err && err.message) || err).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+})();
 // ==== end v2.25 integration (the lead) ====
 
 {

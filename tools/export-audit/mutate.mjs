@@ -11308,6 +11308,17 @@ const MUTATIONS = [
   // ==== v2.25 W4 ====
   // ==== end v2.25 W4 ====
   // ==== v2.25 integration (the lead) ====
+  // v2.25 item 172 (Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source file"); caught by
+  // audit-other's 'v2.25 integration — the Spend Plan Source's Alloc column ...'
+  { id: 'v225-int-172-pull-decides', area: 'srcActiveFy', what: "a carried CCaR pull holding a year turns its Spend Plan Source lines to Forecast allocated again: a board with an old pull answers differently from one without",
+    find: "function srcActiveFy(fy){\n  return fy < (MS.base||BASE_FY_DEFAULT);", repl: "function srcActiveFy(fy){\n  const ex=(typeof EXDB!=='undefined' && EXDB && EXDB.all)? EXDB.all[mySlug()] : null;\n  if(ex && ex.rows && ex.rows[fy]) return true;\n  return fy < (MS.base||BASE_FY_DEFAULT);" },
+  { id: 'v225-int-172-base-year-forecast', area: 'srcActiveFy', what: "the base year's Spend Plan Source lines say Forecast allocated to a Plan Event: money not yet allocated is sent as allocated",
+    find: "  return fy < (MS.base||BASE_FY_DEFAULT);       // anything before the budget year", repl: "  return fy <= (MS.base||BASE_FY_DEFAULT);       // anything before the budget year" },
+  { id: 'v225-int-172-fydp-forecast', area: 'srcActiveFy', what: "a FYDP year's Spend Plan Source lines say Forecast allocated to a Plan Event",
+    find: "  return fy < (MS.base||BASE_FY_DEFAULT);       // anything before the budget year", repl: "  return fy !== (MS.base||BASE_FY_DEFAULT);       // anything before the budget year" },
+  // v2.25 item 171: caught by audit-other's 'v2.25 integration — the guide promises no hosted version ...'
+  { id: 'v225-int-171-azure-back', area: 'helpDoc', what: "the guide promises again that an Azure version will enforce who may lock",
+    find: "who can write to the board’s folder. ", repl: "who can write to the board’s folder. The Azure version will enforce the role. " },
   // ==== end v2.25 integration (the lead) ====
 
 ];
