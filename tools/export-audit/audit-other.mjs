@@ -4013,6 +4013,107 @@ await (async () => {
 // ==== end v2.23 review RV-D ====
 // ==== end v2.23 integration (the lead) ====
 // ==== v2.25 W1 ====
+// v2.25 W1 (item 157): THE CHANGE BRIDGE'S PANEL. The figures are proved in audit-recon (the engine before and after, the model, the
+// panel's and the sheet's identities); this is how the section behaves. A board holding FY27 and FY28, locked as PB27 with FY28 on
+// screen, so the year on screen is not the first year both hold: the bridge opens on FY28, a year button moves it to FY27 and moves
+// nothing else, a bar narrows the list to its step and pressing it again (or Show every change) widens it, closing forgets the year.
+// FY28's TOTAL unfunded goes up (its tile says so and is marked the bad direction) and FY27's goes down (it is not); a side that keeps
+// only a projection (a PMO copy's reference) cannot tell step 4, says so once, and files a split cut alone under the lanes; with A the
+// working plan the list names no one and says why; a check that fails prints ✗ with both figures; nothing changed says so.
+// FAILS ON 1811d0df (the slot commit): the panel has no section.
+await (async () => {
+  const name = 'v2.25 W1 — the change bridge panel: the year on screen, the year buttons and the bars, the step-4 and journal notes, a failed check and nothing changed (item 157)';
+  try {
+    const J = JSON.stringify, U = 100000;
+    const item = (id, grp, ask) => ({ id, grp, team: grp, sect: '', custom: false, title: 'Req ' + id, event: 'Ev ' + id, ccar: 'CC' + id, fy26: [0, 0], ask, alloc: null });
+    const X = boot(), ev = X.ev;
+    // USAF 20 and ANG 4 + mandatory 2 (in $100,000s): A1 10/2, A2 a split directing 8, A3 0/4 -- everything funded in FY28. FY27 has
+    // A1 at 14 before the lock, so A2 gets 6 of its 8 there (short 2).
+    seed(ev, { services: ['USAF', 'ANG'], items: [item('A1', 'PSM', [10 * U, 2 * U]), item('A2', 'ATL', [8 * U, 0]), item('A3', 'TSS', [0, 4 * U])],
+      disc: [20 * U, 4 * U], mand: [0, 2 * U], order: ['A1', 'A2', 'A3'], fsrc: { A2: { m: 'split', dv: [8 * U, 0], mv: [0, 0] } } });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      try{ localStorage.setItem('prio27who', 'Board Tester'); }catch(e){} applyState(S); save(); render(); switchYear(2028);
+      var y=MS.years[2027]; y.asks=y.asks||{}; y.asks['A1']=[${14 * U},${2 * U}]; save(); render(); 'ok'`);
+    chk(name, 'fixture', 'CONTROL: the board holds FY27 and FY28, FY28 on screen', J([ev('Object.keys(MS.years).sort().join(",")'), String(ev('MS.cur'))]), J(['2027,2028', '2028']));
+    ev(`blCyc='PB'; blYr=2027; cycLock(); 'ok'`);
+    chk(name, 'fixture', 'CONTROL: PB27 is locked over both years', ev(`cycHeld('PB|2027').join(',')`), '2027,2028');
+    const READ = `(function(){ var s=document.querySelector('#cycCmpBody section.cbr'); if(!s) return 'null';
+      var tx=function(e){ return e? e.textContent : ''; }, g=s.querySelector('.cbryr [role="group"]');
+      return JSON.stringify({h:tx(s.querySelector('h4')), sub:tx(s.querySelector('.cbrsub')),
+        years:[].map.call(s.querySelectorAll('.cbryr button'), function(b){ return [b.id, b.tagName, b.getAttribute('type'), b.getAttribute('aria-pressed'), tx(b)]; }),
+        group:g? [g.getAttribute('aria-labelledby'), tx(document.getElementById(g.getAttribute('aria-labelledby')||'x'))] : null,
+        unf:(function(t){ var d=t&&t.querySelector('.d'); return t? [tx(d), d.classList.contains('bad')] : null; })(s.querySelector('.cbrt[data-k="unf"]')),
+        ask:(function(t){ var d=t&&t.querySelector('.d'); return t? [tx(d), d.classList.contains('bad')] : null; })(s.querySelector('.cbrt[data-k="ask"]')),
+        bars:[].map.call(s.querySelectorAll('.cbrbars > *'), function(b){ return [b.tagName, b.id, b.getAttribute('aria-pressed')]; }),
+        filter:tx(s.querySelector('.cbrf')),
+        rows:[].map.call(s.querySelectorAll('table.cbrlist tbody tr'), function(r){ return [r.getAttribute('data-step'), tx(r.children[0]), tx(r.children[1]), tx(r.children[4])]; }),
+        notes:[].map.call(s.querySelectorAll('.cbrnote'), tx)}); })()`;
+    // read null-safely: a board that draws no section fails each check by name, never by a throw
+    const rd = () => Object.assign({ h: '', sub: '', years: [], group: null, unf: null, ask: null, bars: [], filter: '', rows: [], notes: [] }, JSON.parse(ev(READ)) || {});
+    // ---- nothing changed yet: the section says so, and the bridge is its two ends
+    ev(`cycCmpA='PB|2027'; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+    let P = rd();
+    chk(name, 'nothing changed', 'compared at once, FY28 (on screen) has no change, and says so; the bridge is its two ends',
+      J([P.sub.split(' · ').slice(0, 1).concat(P.sub.split(' · ').slice(2, 3)), P.bars.map(b => b[1]), P.notes.filter(t => /^Nothing changed/.test(t))]),
+      J([['FY28', '0 changes'], ['cbrB-a', 'cbrB-b'], ['Nothing changed between PB27 and the working plan in FY28.']]));
+    ev(`cycCmpOpen=false; render(); 'ok'`);
+    // ---- the working plan moves on: in FY28 (on screen) A2's split is cut to 5 (short 3); in FY27 A1 goes back to 10, so A2 is paid in full
+    ev(`S.fsrc['A2']={m:'split', dv:[${5 * U},0], mv:[0,0]}; applyState(S); MS.years[MS.cur]=S;
+      MS.years[2027].asks['A1']=[${10 * U},${2 * U}]; save(); render(); 'ok'`);
+    ev(`cycCmpA='PB|2027'; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+    P = rd();
+    chk(name, 'year', 'the bridge opens on the year on screen, FY28, not the first year both hold', P.sub.split(' · ')[0], 'FY28');
+    chk(name, 'year', 'one native button per year both hold, in a group named Year, FY28 pressed',
+      J([P.years, P.group]), J([[['cbrY-2027', 'BUTTON', 'button', 'false', 'FY27'], ['cbrY-2028', 'BUTTON', 'button', 'true', 'FY28']], ['cbrYl', 'Year']]));
+    chk(name, 'FY28', 'A2’s split is cut alone: Funding set differently, and TOTAL unfunded goes up, said in a sign and a word and marked the bad direction',
+      J([P.rows.map(r => r.slice(0, 2)), P.unf]), J([[['4', 'FUNDING']], ['+' + ev(`fM(${3 * U})`) + ' more', true]]));
+    chk(name, 'FY28', 'the Requirement tile, unchanged, is never marked', J(P.ask), J(['no change', false]));
+    chk(name, 'bars', 'every bar a native button; a step’s carries aria-pressed, the two ends do not',
+      J(P.bars), J([['BUTTON', 'cbrB-a', null], ['BUTTON', 'cbrB-4', 'false'], ['BUTTON', 'cbrB-b', null]]));
+    const before = ev(`JSON.stringify([MS.cur, JSON.stringify(MS), String(DIRTY)])`);
+    ev(`(document.getElementById('cbrY-2027')||{click:function(){}}).click(); 'ok'`);
+    P = rd();
+    chk(name, 'year', 'FY27’s button shows FY27 and is pressed; FY28’s is not', J([P.sub.split(' · ')[0], P.years.map(y => y[3])]), J(['FY27', ['true', 'false']]));
+    chk(name, 'FY27', 'A1’s value is cut (Values changed, $0) and A2 below it is paid in full (the lanes): TOTAL unfunded goes down, in a sign and a word, not marked',
+      J([P.rows.map(r => r.slice(0, 2)), P.unf]), J([[['3', 'VALUE'], ['6', 'LANES']], ['−' + ev(`fM(${2 * U})`) + ' less', false]]));
+    chk(name, 'year', 'a year button moves the panel only: the board stays on FY28, nothing saved, nothing marked unsaved',
+      ev(`JSON.stringify([MS.cur, JSON.stringify(MS), String(DIRTY)])`) === before, true);
+    // ---- a bar narrows the list to its step; pressed again, or Show every change, it widens
+    ev(`(document.getElementById('cbrY-2028')||{click:function(){}}).click(); 'ok'`);
+    ev(`(document.getElementById('cbrB-4')||{click:function(){}}).click(); 'ok'`);
+    P = rd();
+    chk(name, 'bars', 'step 4’s bar is pressed and the list says it shows that step only', J([P.bars.map(b => b[2]), P.filter]),
+      J([[null, 'true', null], 'Showing step 4, Funding set differently, only: 1 of 1. Show every change']));
+    ev(`(document.getElementById('cbrB-4')||{click:function(){}}).click(); 'ok'`);
+    P = rd();
+    chk(name, 'bars', 'pressed again, every change is listed and nothing is pressed', J([P.bars.map(b => b[2]), P.filter]), J([[null, 'false', null], '']));
+    ev(`(document.getElementById('cbrB-4')||{click:function(){}}).click(); (document.querySelector('#cycCmpBody .cbrf button')||{click:function(){}}).click(); 'ok'`);
+    chk(name, 'bars', 'Show every change widens it too', J(rd().bars.map(b => b[2])), J([null, 'false', null]));
+    ev(`(document.getElementById('cbrY-2027')||{click:function(){}}).click(); cycCmpOpen=false; render(); cycCmpOpen=true; render(); 'ok'`);
+    chk(name, 'year', 'closing forgets the year picked: reopened, the bridge is on the year on screen again', rd().sub.split(' · ')[0], 'FY28');
+    // ---- a side that keeps only a projection: the PMO copy's reference of PB27
+    ev(`MS.cycleRef='PB|2027'; window.__w1full=blGet('PB|2027'); CYCDB.cycles['PB|2027']=cycRefOnlyDb().byAp[_AP.slug].cycles['PB|2027']; render(); 'ok'`);
+    P = rd();
+    chk(name, 'projection only', 'CONTROL: PB27 is now the reference a PMO copy carries: a projection and no year state', ev(`(function(){ var c=blGet('PB|2027')||{}; return String(!!c.refOnly)+' '+Object.keys(c.years||{x:1}).length; })()`), 'true 0');
+    chk(name, 'projection only', 'step 4 cannot be told, and the panel says so once; A2’s split cut alone falls to the lanes',
+      J([P.notes.filter(t => /^Step 4 cannot be told/.test(t)), P.rows.map(r => r.slice(0, 2))]),
+      J([['Step 4 cannot be told for FY28. PB27 keeps only a projection of the year (a PMO copy’s reference or a migrated baseline), not its splits and allocations, so a requirement whose funding alone was set differently is filed under the next step that fits.'],
+        [['6', 'LANES']]]));
+    ev(`CYCDB.cycles['PB|2027']=window.__w1full; delete window.__w1full; render(); 'ok'`);
+    chk(name, 'projection only', 'the full lock back, step 4 is told again', J(rd().rows.map(r => r.slice(0, 2))), J([['4', 'FUNDING']]));
+    // ---- A the working plan: the journal runs forward from A's lock, so no one is named, and the panel says why
+    ev(`cycCmpA='working'; cycCmpB='PB|2027'; render(); 'ok'`);
+    P = rd();
+    chk(name, 'who', 'with A the working plan, the list names no one, and says why', J([P.h, P.rows.map(r => r[3]), P.notes.filter(t => /^Who and when/.test(t))]),
+      J(['What changed from the working plan to PB27', ['—'], ['Who and when come from the change journal, which runs forward from A’s lock; here A is the working plan, so the list names no one.']]));
+    // ---- a check that fails prints ✗ with both figures (the model never fails it; this is how the panel would say so)
+    chk(name, 'check', 'a failed check: ✗, what A and the steps make, B, what the rows add to and B less A',
+      ev(`(function(){ var d=document.createElement('div'); try{ d.innerHTML=cbrCheck({ok1:false, ok2:false, la:'PB27', lb:'the working plan', ua:100, ub:150, sumSteps:40, sumRows:40}); }catch(e){ return 'threw: '+e.message; } return d.textContent; })()`),
+      '✗ PB27’s $100 + every step = $140, not the working plan’s $150; ✗ the rows add to +$40, not B less A, +$50');
+    ev(`cycCmpOpen=false; render(); 'ok'`);
+    chk(name, 'errors', 'no page error', X.errors.length, 0);
+  } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
+})();
 // ==== end v2.25 W1 ====
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====

@@ -6959,6 +6959,270 @@ await (async () => {
 // ==== end v2.23 review RV-D ====
 // ==== end v2.23 integration (the lead) ====
 // ==== v2.25 W1 ====
+// v2.25 W1 (item 157): THE CHANGE BRIDGE ADDS UP, AND EVERY STEP IS THE ENGINE'S OWN BEFORE AND AFTER. Brad's "what changed since PB27"
+// files every requirement either side holds under the first of six steps that fits and walks A's TOTAL unfunded to B's. Nothing here
+// asks the bridge what it should say: the engine is read before the lock and after the changes, as data, and the bridge is worked
+// here -- each requirement's step from those reads and the year state as stored, the moves by trying every subsequence of the order
+// (the longest A's order and B's agree on; of two as long, the one with the smaller A-ranks, compared from the top), each change from
+// the engine's per-service unfunded. THE FIXTURE MAKES EVERY ALTERNATIVE DISAGREE: VAL1 has its value, its allocation and its place
+// changed and SPL its split and its place (so 3 before 4 before 5 decides their steps); X1 and DN change rank NUMBER without moving,
+// and DN's unfunded moves (a positional rule files DN in step 5); UP and DN swap, and the one that went up is the one that moved;
+// ANGR and DN change nothing of their own and their unfunded moves (step 6); SPR keeps its total and changes its spread across
+// services (the per-service vectors, not the total); REM is removed partly funded (the sign); NEW-1 is added partly funded; X1's band
+// alone changes (OTHER, $0); ANG's discretionary budget authority is cut. Worked by hand, in $100,000s (U) with odd dollars:
+//   A  SPL 20 (a split) · VAL0 10 · X1 15 · ANGR 0/18 · DN 30 · UP 40 · REM 0/20+$3 · LOW 10 · VAL1 10 · SPR 5/5     disc 100/20/12, mand 0/10/0
+//      USAF: SPL, VAL0, X1, DN take 75; UP gets 25 of 40 (short 15); LOW, VAL1, SPR's 5 go short. ANG: ANGR 18, REM 2 + mand 10 (short
+//      8 and $3), SPR's 5 short. TOTAL unfunded 15 + 8 + 10 + 10 + 10 = 53, plus $3: $5,300,003.
+//   B  VAL0 13 · X1 · SPL 12 (split cut) · ANGR · UP · DN · VAL1 16 (allocated 14) · LOW · NEW-1 0/0/30+$1 · SPR 8/2; REM removed; ANG disc 6
+//      USAF: VAL0 13, X1 15, SPL 12, UP 40 take 80; DN gets 20 (short 10); VAL1, LOW, SPR's 8 short. ANG: ANGR 6 + mand 10 (short 2), SPR's
+//      2 short. AFRC: NEW-1 12 of 30 (short 18 and $1). TOTAL unfunded 8 + 2 + 10 + 16 + 10 + 18 + 10 = 74, plus $1: $7,400,001.
+//   Steps: added +1,800,001 · removed −800,003 · values +600,000 (VAL1 6; VAL0 and SPR $0) · funding +800,000 (SPL) · moved −1,500,000
+//   (UP) · lanes +1,200,000 (DN 10, ANGR 2) = +2,099,998 = B − A. X1 is OTHER, $0. LOW changed nothing and is not listed.
+// Who and when come from journal lines this block writes, at times set against A's lock (t0) and, later, B's (t0 + 450,000 ms).
+// FAILS ON 1811d0df (the slot commit): there is no bridge -- cycBridgeOf is not defined and the panel has no section.
+const cbr225Book = (W, fn) => JSON.parse(W.eval(`(function(){
+  var cap=null,_B=window.Blob,msg='';
+  window.alert=function(m){ msg+=String(m); }; window.confirm=function(){ return true; };
+  window.Blob=function(p,o){ if(p&&p[0]&&p[0].byteLength) cap=p[0]; return new _B(p,o); };
+  try{ ${fn}(); }catch(e){ window.Blob=_B; return JSON.stringify({err:'threw '+String((e&&e.message)||e)}); }
+  window.Blob=_B; if(!cap) return JSON.stringify({err:'no file: '+msg.slice(0,80)});
+  // READ AS ANOTHER PROGRAM READS IT: the zip's own headers, each part parsed as XML, never the board's xlsxRead
+  var u=new Uint8Array(cap.buffer, cap.byteOffset, cap.byteLength), dv=new DataView(u.buffer, u.byteOffset, u.byteLength);
+  var td=new TextDecoder(), parts={}, at=0;
+  while(at+30<=u.length && dv.getUint32(at,true)===0x04034b50){
+    var how=dv.getUint16(at+8,true), n=dv.getUint16(at+26,true), x=dv.getUint16(at+28,true), sz=dv.getUint32(at+18,true);
+    if(how!==0) return JSON.stringify({err:'a part is compressed (method '+how+'); this reader reads stored parts'});
+    parts[td.decode(u.subarray(at+30, at+30+n))]=td.decode(u.subarray(at+30+n+x, at+30+n+x+sz)); at+=30+n+x+sz; }
+  var P=new DOMParser(), doc=function(k){ if(!(k in parts)) return null; var d=P.parseFromString(parts[k],'application/xml');
+    return d.getElementsByTagName('parsererror').length? null : d; };
+  var wb=doc('xl/workbook.xml'); if(!wb) return JSON.stringify({err:'xl/workbook.xml is missing or does not parse'});
+  var names=[].map.call(wb.getElementsByTagName('sheet'), function(e){ return e.getAttribute('name'); }), sheets={}, bad=[];
+  names.forEach(function(nm, i){ var d=doc('xl/worksheets/sheet'+(i+1)+'.xml'), rows=[]; if(!d){ bad.push(nm); return; }
+    [].forEach.call(d.getElementsByTagName('c'), function(c){
+      var m=/^([A-Z]+)([0-9]+)$/.exec(c.getAttribute('r')||''); if(!m) return;
+      var col=0; for(var k=0;k<m[1].length;k++) col=col*26+(m[1].charCodeAt(k)-64);
+      var t=c.getAttribute('t'), v;
+      if(t==='inlineStr') v=[].map.call(c.getElementsByTagName('t'), function(e){ return e.textContent; }).join('');
+      else { var ve=c.getElementsByTagName('v')[0]; if(!ve) return; v=(t==='str')? ve.textContent : +ve.textContent; }
+      (rows[+m[2]-1]=rows[+m[2]-1]||[])[col-1]=v; });
+    sheets[nm]=rows; });
+  return JSON.stringify(bad.length? {err:'unreadable: '+bad.join(', ')} : {names:names, sheets:sheets}); })()`));
+await (async () => {
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  const name = 'v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)';
+  try {
+    const J = JSON.stringify, U = 100000, S$ = a => a.reduce((t, v) => t + v, 0);
+    const ASK = { SPL: [20 * U, 0, 0], VAL0: [10 * U, 0, 0], X1: [15 * U, 0, 0], ANGR: [0, 18 * U, 0], DN: [30 * U, 0, 0], UP: [40 * U, 0, 0],
+      REM: [0, 20 * U + 3, 0], LOW: [10 * U, 0, 0], VAL1: [10 * U, 0, 0], SPR: [5 * U, 5 * U, 0] };
+    const GRP = { SPL: 'PSM', VAL0: 'PSM', X1: 'ATL', ANGR: 'ATL', DN: 'TSS', UP: 'TSS', REM: 'SE', LOW: 'SE', VAL1: 'LOG', SPR: 'LOG' };
+    const ORD = ['SPL', 'VAL0', 'X1', 'ANGR', 'DN', 'UP', 'REM', 'LOW', 'VAL1', 'SPR'];
+    const X = boot(), ev = X.ev;
+    seed(ev, { services: ['USAF', 'ANG', 'AFRC'], items: ORD.map(id => it(id, GRP[id], ASK[id])), disc: [100 * U, 20 * U, 12 * U], mand: [0, 10 * U, 0],
+      order: ORD, fsrc: { SPL: { m: 'split', dv: [20 * U, 0, 0], mv: [0, 0, 0] } } });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      try{ localStorage.setItem('prio27who', 'Board Tester'); }catch(e){} applyState(S); save(); render(); 'ok'`);
+    // THE ENGINE, read as data: each requirement's place, value by service, funded by service and TOTAL unfunded (floored per service),
+    // its band, office and star, and its funding as the year state stores it
+    const ENG = `(function(){ var T=tiers(), o={rows:{}, order:S.order.slice(), disc:(S.discSvc||[]).slice(), mand:(S.mandSvc||[]).slice()};
+      S.order.forEach(function(id, i){ var it=itemById(id), p=T[id]; if(!it || !p) return;
+        var ask=SVC.map(function(_, k){ return +it.ask[k]||0; }), fund=SVC.map(function(_, k){ return (p.d[k]||0)+(p.m[k]||0); });
+        o.rows[id]={rank:i+1, title:dispTitle(it), grp:grpOf(it), band:BAND_OF(id)||'', mc:!!S.mc[id], ask:ask, fund:fund,
+          unf:ask.reduce(function(t, v, k){ return t+Math.max(0, v-fund[k]); }, 0), set:JSON.stringify([(S.fsrc||{})[id]||null, (S.alloc||{})[id]||null])}; });
+      return JSON.stringify(o); })()`;
+    const A0 = JSON.parse(ev(ENG));
+    ev(`blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    const KA = 'PB|2027', t0 = +ev(`(blGet('${KA}')||{}).ts||0`);
+    chk(name, 'lock A', 'A is locked: PB27 holds FY27', ev(`cycHeld('${KA}').join(',')`), '2027');
+    // B: the working plan moves on. The journal is set aside while the fixture is typed, and written below at the times the checks need.
+    ev(`_jrnlOff=1; S.asks=S.asks||{}; S.band=S.band||{};
+      S.asks['VAL0']=[${13 * U},0,0]; S.asks['VAL1']=[${16 * U},0,0]; S.asks['SPR']=[${8 * U},${2 * U},0];
+      S.fsrc['SPL']={m:'split', dv:[${12 * U},0,0], mv:[0,0,0]}; S.alloc['VAL1']={m:'t', v:${14 * U}};
+      S.removed.push('REM');
+      S.custom.push({id:'NEW-1', grp:'PSM', sect:'new', custom:true, title:'Added since PB', event:'Added since PB', ccar:'CCNEW', fy26:[0,0,0],
+        ask:[0,0,${30 * U + 1}], alloc:null, from:{pmo:'PSM', nid:'PSM-1'}});
+      S.order=['VAL0','X1','SPL','ANGR','UP','DN','VAL1','LOW','NEW-1','SPR'];
+      S.band['X1']='pdm';
+      if(S.bm && S.bm.disc){ S.bm.disc[1]=${6 * U}; } else { S.discSvc[1]=${6 * U}; }
+      applyState(S); MS.years[MS.cur]=S; save(); render(); jrnlSync(); _jrnlOff=0; 'ok'`);
+    const B0 = JSON.parse(ev(ENG));
+    // the journal, written as the board writes a line (jrnlAdd), each at a time set against A's lock
+    const JL = [
+      [-60000, 'Old Hand', ['asks', 'VAL0', 0], 9 * U, 10 * U, 2027],        // before A's lock: names nobody
+      [60000, 'K Jones', ['asks', 'VAL1', 0], 10 * U, 15 * U, 2027],
+      [180000, 'R Smith', ['alloc', 'VAL1'], null, { m: 't', v: 14 * U }, 2027], // VAL1's newest before B's lock
+      [240000, 'K Jones', ['asks', 'SPR', 1], 5 * U, 2 * U, 2027],
+      [300000, 'P Diaz', ['fsrc', 'SPL', 'dv', 0], 20 * U, 12 * U, 2027],
+      [360000, 'P Diaz', ['removed', 0], null, 'REM', 2027],                    // a requirement taken off: the line that put it on the Removed list
+      [420000, 'Reviewer', ['custom', 'NEW-1'], null, { _b: 400 }, 2027],
+      [480000, 'B Lee', ['band', 'X1'], null, 'pdm', 2027],                     // after B's lock, once B is locked
+      [540000, 'Note Taker', ['notes', 'UP'], null, 'moved up', 2027],         // a move alone is not recorded: never this name
+      [570000, 'Note Taker', ['notes', 'DN'], null, 'pushed down', 2027],      // the lanes paid it differently: never this name
+      [660000, 'Late Edit', ['asks', 'VAL1', 0], 15 * U, 16 * U, 2027],         // VAL1's newest against the working plan
+      [700000, 'Other Year', ['asks', 'SPL', 0], 1, 2, 2028]];                  // another year's line
+    ev(`${J(JL)}.forEach(function(x){ jrnlAdd({t:${t0}+x[0], by:x[1], fy:x[5], p:x[2], a:x[3], b:x[4]}); });
+      jrnlAdd({t:${t0 + 720000}, by:'Older ORBIT', fy:2027, p:['custom','NEW-1','ask',2], a:${30 * U + 1}, b:${30 * U + 1}, f:1}); 'ok'`);   // an older ORBIT's line that changed nothing
+    // ---- THE BRIDGE, WORKED HERE
+    const idsA = A0.order, idsB = B0.order, both = idsB.filter(id => A0.rows[id]), seq = both.map(id => A0.rows[id].rank);
+    let best = [];
+    for (let mask = 1; mask < (1 << seq.length); mask++) {
+      const run = []; let up = true;
+      for (let i = 0; i < seq.length && up; i++) if (mask & (1 << i)) { if (run.length && seq[i] <= run[run.length - 1]) up = false; else run.push(seq[i]); }
+      if (!up || run.length < best.length) continue;
+      const k = run.findIndex((v, j) => v !== best[j]);
+      if (run.length > best.length || (k >= 0 && run[k] < best[k])) best = run;
+    }
+    const moved = both.filter(id => best.indexOf(A0.rows[id].rank) < 0);
+    const ua = S$(idsA.map(id => A0.rows[id].unf)), ub = S$(idsB.map(id => B0.rows[id].unf)), exp = {};
+    idsB.concat(idsA.filter(id => !B0.rows[id])).forEach(id => {
+      const a = A0.rows[id], b = B0.rows[id], du = (b ? b.unf : 0) - (a ? a.unf : 0);
+      let step = !a ? 1 : (!b ? 2 : 0);
+      if (a && b) {
+        step = J(a.ask) !== J(b.ask) ? 3 : (a.set !== b.set ? 4 : (moved.indexOf(id) >= 0 ? 5 : (du !== 0 ? 6 : 0)));
+        if (!step && a.band === b.band && a.grp === b.grp && a.mc === b.mc) return;
+      }
+      exp[id] = { step, du, rank: b ? b.rank : a.rank };
+    });
+    const steps = [1, 2, 3, 4, 5, 6].map(k => { const L = Object.keys(exp).filter(id => exp[id].step === k); return [k, L.length, S$(L.map(id => exp[id].du))]; }).filter(s => s[1] > 0);
+    const order = Object.keys(exp).sort((p, q) => ((exp[p].step || 7) - (exp[q].step || 7)) || (Math.abs(exp[q].du) - Math.abs(exp[p].du)) || (exp[p].rank - exp[q].rank));
+    const levels = steps.reduce((o, s) => { o.push((o.length ? o[o.length - 1] : ua) + s[2]); return o; }, []);
+    chk(name, 'fixture', 'TOTAL unfunded, worked by hand: A $5,300,003, B $7,400,001', J([ua, ub]), J([5300003, 7400001]));
+    chk(name, 'fixture', 'the steps, worked by hand: added +$1,800,001, removed −$800,003, values +$600,000 (three, two at $0), funding +$800,000, moved −$1,500,000, lanes +$1,200,000',
+      J(steps), J([[1, 1, 1800001], [2, 1, -800003], [3, 3, 600000], [4, 1, 800000], [5, 1, -1500000], [6, 2, 1200000]]));
+    chk(name, 'fixture', 'X1, its band alone changed, is in no step; LOW, nothing changed, is not listed', J([Object.keys(exp).filter(id => !exp[id].step), 'LOW' in exp]), J([['X1'], false]));
+    chk(name, 'fixture', 'the moves are SPL, UP and VAL1 (of each two that swapped, the one that went up); by rank NUMBER they would be VAL0, X1, SPL, UP, DN and VAL1',
+      J([moved, both.filter(id => A0.rows[id].rank !== B0.rows[id].rank)]), J([['SPL', 'UP', 'VAL1'], ['VAL0', 'X1', 'SPL', 'UP', 'DN', 'VAL1']]));
+    chk(name, 'fixture', 'VAL1 has its value, its funding as set and its place changed; SPL its funding and its place',
+      J(['VAL1', 'SPL'].map(id => [J(A0.rows[id].ask) !== J(B0.rows[id].ask), A0.rows[id].set !== B0.rows[id].set, moved.indexOf(id) >= 0])), J([[true, true, true], [false, true, true]]));
+    chk(name, 'fixture', 'SPR keeps its total and changes its spread; VAL0 is raised and still funded in full; VAL1 is past the cutline',
+      J([S$(A0.rows.SPR.ask) === S$(B0.rows.SPR.ask), J(A0.rows.SPR.ask) !== J(B0.rows.SPR.ask), exp.VAL0.du, B0.rows.VAL0.unf, S$(B0.rows.VAL1.fund)]), J([true, true, 0, 0, 0]));
+    chk(name, 'fixture', 'REM is removed partly funded and NEW-1 added partly funded', J([S$(A0.rows.REM.fund) > 0, A0.rows.REM.unf > 0, S$(B0.rows['NEW-1'].fund) > 0, B0.rows['NEW-1'].unf > 0]), J([true, true, true, true]));
+    chk(name, 'fixture', 'DN and ANGR change nothing of their own and their unfunded moves; ANG’s discretionary budget authority is cut from $2,000,000 to $600,000',
+      J([exp.DN.du, exp.ANGR.du, A0.disc[1], B0.disc[1]]), J([1000000, 200000, 20 * U, 6 * U]));
+    // ---- THE MODEL
+    const fm = v => ev(`fM(${v})`), when = dt => ev(`shortTs(${t0 + dt})`);
+    const D = JSON.parse(ev(`JSON.stringify(cycCmpData('${KA}', 'working'))`)) || { fy: {} };
+    const M = JSON.parse(ev(`(function(){ try{ return JSON.stringify(cycBridgeOf(cycCmpData('${KA}', 'working'), 2027)); }catch(e){ return 'null'; } })()`)) || { steps: [], rows: [] };
+    chk(name, 'model', 'the bridge starts at A’s TOTAL unfunded and ends at B’s: the engine’s, and the comparison’s own totals',
+      J([M.ua, M.ub, ((D.fy[2027] || {}).tot || { unf: {} }).unf.a, ((D.fy[2027] || {}).tot || { unf: {} }).unf.b]), J([ua, ub, ua, ub]));
+    chk(name, 'model', 'each step: its count and its change', J(M.steps.map(s => [s.k, s.n, s.du])), J(steps));
+    chk(name, 'model', 'the steps walk A to B, each from where the last left off', J(M.steps.map(s => [s.from, s.to])), J(steps.map((s, i) => [i ? levels[i - 1] : ua, levels[i]])));
+    chk(name, 'model', 'worked from what it lists: A + every step = B, and the rows add to B − A', J([ua + S$(M.steps.map(s => s.du)), S$(M.rows.map(r => r.du))]), J([ub, ub - ua]));
+    chk(name, 'model', 'and it says both hold', J([M.ok1, M.ok2]), J([true, true]));
+    chk(name, 'model', 'every requirement under its step with its own change of TOTAL unfunded, in step order then by size',
+      J(M.rows.map(r => [r.id, r.step, r.du])), J(order.map(id => [id, exp[id].step, exp[id].du])));
+    const row = id => M.rows.find(r => r.id === id) || { what: [] }, mv = id => 'moved #' + A0.rows[id].rank + ' → #' + B0.rows[id].rank;
+    const pdm = ev(`(BANDS_LIST().filter(function(b){ return b && b.id==='pdm'; })[0]||{}).n||''`);
+    chk(name, 'model · what', 'every own change, not only the one it is filed under; ranks as each side numbers them',
+      J(order.map(id => row(id).what)),
+      J(order.map(id => ({ 'NEW-1': ['new · ' + fm(30 * U + 1)], REM: ['removed · was ' + fm(A0.rows.REM.unf) + ' short'],
+        VAL1: [fm(10 * U) + ' → ' + fm(16 * U), 'allocation as asked → ' + fm(14 * U), mv('VAL1')], VAL0: [fm(10 * U) + ' → ' + fm(13 * U)],
+        SPR: ['same total, spread across services differently'], SPL: ['split changed · directed ' + fm(20 * U) + ' → ' + fm(12 * U), mv('SPL')], UP: [mv('UP')],
+        DN: ['no change of its own · #' + A0.rows.DN.rank + ' → #' + B0.rows.DN.rank], ANGR: ['no change of its own'], X1: ['band none → ' + pdm] })[id])));
+    const WHO = { 'NEW-1': ['Reviewer', when(420000), 'PSM'], REM: ['P Diaz', when(360000), ''], VAL1: ['Late Edit', when(660000), ''], VAL0: ['not recorded', '', ''],
+      SPR: ['K Jones', when(240000), ''], SPL: ['P Diaz', when(300000), ''], UP: ['not recorded', '', ''], DN: ['—', '', ''], ANGR: ['—', '', ''], X1: ['B Lee', when(480000), ''] };
+    chk(name, 'model · who', 'the newest journal line for the requirement in its year since A’s lock; one before it, another year’s or an older ORBIT’s names nobody; a move alone is not recorded; the lanes name no one',
+      J(order.map(id => [row(id).by, row(id).when, row(id).from])), J(order.map(id => WHO[id])));
+    // ---- THE PANEL, read as drawn; and nothing on the board or in storage moves for opening it
+    const SNAP = `(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); }
+      return JSON.stringify([o, JSON.stringify(MS), JSON.stringify(CYCDB), String(DIRTY), String(_saveGen)]); })()`;
+    const READ = `(function(){ var s=document.querySelector('#cycCmpBody section.cbr'); if(!s) return 'null';
+      var tx=function(e){ return e? e.textContent : ''; };
+      return JSON.stringify({h:tx(s.querySelector('h4')), sub:tx(s.querySelector('.cbrsub')),
+        tiles:[].map.call(s.querySelectorAll('.cbrt'), function(t){ var d=t.querySelector('.d');
+          return [t.getAttribute('data-k'), tx(t.querySelector('.l')), tx(t.querySelector('.v')), tx(d), d? d.classList.contains('bad') : null, tx(t.querySelector('.w'))]; }),
+        bars:[].map.call(s.querySelectorAll('button.cbrbar'), function(b){ return [b.id, b.getAttribute('aria-label')||'', tx(b.querySelector('.cbrv'))]; }),
+        rows:[].map.call(s.querySelectorAll('table.cbrlist tbody tr'), function(r){ return [r.getAttribute('data-step')].concat([].map.call(r.children, tx)); }),
+        pots:[].filter.call(s.querySelectorAll('.cbrnote'), function(n){ return /^Budget authority/.test(n.textContent); }).map(tx).join(' | '),
+        after:tx(s.nextElementSibling), tables:document.querySelectorAll('#cycCmpBody table.po.cmptot').length}); })()`;
+    const $n = t => { const m = /([+−-]?)\$([\d,]+)/.exec(String(t || '')); return m ? (m[1] === '−' || m[1] === '-' ? -1 : 1) * +m[2].replace(/,/g, '') : NaN; };
+    const CH = { 0: 'OTHER', 1: 'ADDED', 2: 'REMOVED', 3: 'VALUE', 4: 'FUNDING', 5: 'RANK', 6: 'LANES' };
+    const st0 = ev(SNAP);
+    ev(`cycCmpA='${KA}'; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+    const P = JSON.parse(ev(READ)) || { tiles: [], bars: [], rows: [] };
+    chk(name, 'panel', 'headed What changed since PB27, then the year, the appropriation, the count of changes and the check',
+      [P.h, P.sub].join(' | '), 'What changed since PB27 | FY27 · ' + ev(`appnName(mySlug())`) + ' · 10 changes · ✓ PB27’s ' + fm(ua) + ' + every step = the working plan’s '
+      + fm(ub) + '; ✓ the rows add to +' + fm(ub - ua) + ', B less A');
+    const tile = k => P.tiles.find(t => t[0] === k) || [];
+    chk(name, 'panel · tiles', 'TOTAL unfunded: B’s, the change in a sign and a word and marked the bad direction, and what A had',
+      J(tile('unf').slice(1)), J(['TOTAL unfunded', fm(ub), '+' + fm(ub - ua) + ' more', true, 'was ' + fm(ua)]));
+    const tot = (E, k) => S$(Object.keys(E.rows).map(id => S$(E.rows[id][k]))), more = v => v > 0 ? '+' + fm(v) + ' more' : (v < 0 ? '−' + fm(-v) + ' less' : 'no change');
+    chk(name, 'panel · tiles', 'Requirement and Funded, B’s, the change and A’s, from the engine, neither marked; Requirements, B’s count, one added and one removed, A’s count',
+      J([tile('ask').slice(1), tile('fund').slice(1), tile('n').slice(1)]),
+      J([['Requirement', fm(tot(B0, 'ask')), more(tot(B0, 'ask') - tot(A0, 'ask')), false, 'was ' + fm(tot(A0, 'ask'))],
+        ['Funded', fm(tot(B0, 'fund')), more(tot(B0, 'fund') - tot(A0, 'fund')), false, 'was ' + fm(tot(A0, 'fund'))],
+        ['Requirements', String(idsB.length), '+1 added, 1 removed', false, 'was ' + idsA.length]]));
+    chk(name, 'panel · pots', 'budget authority is a line and not a step, each lane A to B, worked by hand: discretionary $13,200,000 to $11,800,000 (ANG cut), mandatory $1,000,000 both',
+      P.pots, 'Budget authority, a line and not a step: Discretionary BA ' + fm(132 * U) + ' → ' + fm(118 * U) + ' (−' + fm(14 * U) + ') · Mandatory BA '
+      + fm(10 * U) + ' → ' + fm(10 * U) + ' (no change)');
+    chk(name, 'panel · bridge', 'a bar for A, one for each step that has a requirement, one for B, each a button',
+      J(P.bars.map(b => b[0])), J(['cbrB-a'].concat(steps.map(s => 'cbrB-' + s[0]), ['cbrB-b'])));
+    const SB = P.bars.slice(1, -1).map(b => { const m = /^Step (\d), (.+?): (\d+) requirements?, ([+−]?\$[\d,]+) TOTAL unfunded, (\$[\d,]+) to (\$[\d,]+)\. List only these\.$/.exec(b[1]);
+      return m ? [+m[1], +m[3], $n(m[4]), $n(m[5]), $n(m[6])] : [b[1]]; });
+    chk(name, 'panel · bridge', 'each step’s bar says its count, its change and where it walks from and to', J(SB), J(steps.map((s, i) => s.concat([i ? levels[i - 1] : ua, levels[i]]))));
+    const ends = [P.bars[0] || [], P.bars[P.bars.length - 1] || []].map(b => $n(b[1]));
+    chk(name, 'panel · bridge', 'read off the bars: A’s end + every step = B’s end', J([ends[0], ends[0] + S$(SB.map(s => s[2])), ends[1]]), J([ua, ub, ub]));
+    chk(name, 'panel · list', 'one row a requirement, in step order: the step, its chip, its number, its own change',
+      J(P.rows.map(r => [r[0], r[1], String(r[2]).split(' ')[0], $n(r[4])])),
+      J(order.map(id => [String(exp[id].step), CH[exp[id].step], B0.rows[id] ? '#' + B0.rows[id].rank : 'was', exp[id].du])));
+    chk(name, 'panel · list', 'read off the list: the rows add to B − A', S$(P.rows.map(r => $n(r[4]))), ub - ua);
+    chk(name, 'panel · list', 'who and when, as the model has them', J(P.rows.map(r => r[5])),
+      J(order.map(id => WHO[id][0] + (WHO[id][1] ? ' · ' + WHO[id][1] : '') + (WHO[id][2] ? ' · from ' + WHO[id][2] + '’s submittal' : ''))));
+    chk(name, 'panel', 'every year’s tables follow, under Every year, every figure', J([P.after, P.tables > 0]), J(['Every year, every figure', true]));
+    ev(`(document.getElementById('cbrB-3')||{click:function(){}}).click(); 'ok'`);
+    const P3 = JSON.parse(ev(READ)) || { rows: [] };
+    chk(name, 'panel · a step', 'step 3’s bar lists only its three requirements', J(P3.rows.map(r => r[0])), J(['3', '3', '3']));
+    ev(`(document.querySelector('#cycCmpBody .cbrf button')||{click:function(){}}).click(); (document.getElementById('cbrY-2027')||{click:function(){}}).click(); 'ok'`);
+    const BK = cbr225Book(X.w, 'exportCycCompare');
+    ev(`cycCmpOpen=false; render(); 'ok'`);
+    chk(name, 'reads only', 'opening the panel, pressing a step, Show every change and a year, and taking the workbook change nothing on the board or in storage', ev(SNAP) === st0, true);
+    // ---- THE SHEET, read as another program reads it
+    chk(name, 'sheet', 'the workbook builds and every part reads as XML; Bridge comes after Changes', J([BK.err || 'ok', BK.names || []]), J(['ok', ['Compare', 'Changes', 'Bridge', 'By PMO']]));
+    const sheetOf = (B, la, lb) => {
+      const R = (B.sheets || {}).Bridge || [], hb = R.findIndex(r => r && r[0] === 'FY' && r[1] === 'Step');
+      const ci = nm => (R[hb] || []).indexOf(nm), cv = (r, nm) => { const i = ci(nm); if (i < 0) throw new Error('the Bridge sheet has no column ' + nm); return (r || [])[i]; };
+      const body = R.filter((r, i) => i > hb && r && cv(r, 'FY') === 'FY27'), lab = l => body.find(r => cv(r, 'Step') === l) || [];
+      const sRows = body.filter(r => /^[1-6]\. /.test(String(cv(r, 'Step') || '')) && !cv(r, 'Kind'));
+      const cRows = body.filter(r => /^(ADDED|REMOVED|VALUE|FUNDING|RANK|LANES|OTHER)$/.test(String(cv(r, 'Kind') || '')));
+      return { hb, cv, lab, sRows, cRows, a: cv(lab(la + ' TOTAL unfunded'), 'Unfunded'), b: cv(lab(lb + ' TOTAL unfunded'), 'Unfunded') };
+    };
+    const SH = sheetOf(BK, 'PB27', 'WORKING'), cv = SH.cv;
+    chk(name, 'sheet', 'the steps, each its count and change, and the level it leaves', J(SH.sRows.map(r => [+String(cv(r, 'Step')).charAt(0), cv(r, 'Requirements'), cv(r, 'Unfunded Δ'), cv(r, 'Unfunded')])),
+      J(steps.map((s, i) => s.concat([levels[i]]))));
+    chk(name, 'sheet', 'read off the sheet: A’s end + every step = B’s end, the engine’s', J([SH.a, SH.a + S$(SH.sRows.map(r => cv(r, 'Unfunded Δ'))), SH.b]), J([ua, ub, ub]));
+    chk(name, 'sheet', 'read off the sheet: the change rows add to TOTAL Δ, and Σ ROWS counts and adds them',
+      J([S$(SH.cRows.map(r => cv(r, 'Unfunded Δ'))), cv(SH.lab('Σ ROWS'), 'Unfunded Δ'), cv(SH.lab('Σ ROWS'), 'Requirements'), cv(SH.lab('TOTAL Δ'), 'Unfunded Δ')]), J([ub - ua, ub - ua, order.length, ub - ua]));
+    chk(name, 'sheet · pots', 'the budget authority lines, each lane A to B, worked by hand', J([cv(SH.lab('Discretionary BA'), 'What'), cv(SH.lab('Mandatory BA'), 'What')]),
+      J(['budget authority, not a step: ' + fm(132 * U) + ' → ' + fm(118 * U), 'budget authority, not a step: ' + fm(10 * U) + ' → ' + fm(10 * U)]));
+    chk(name, 'sheet', 'both CHECK rows say ✓', J([String(cv(SH.lab('CHECK — the steps'), 'What') || '').charAt(0), String(cv(SH.lab('CHECK — the rows'), 'What') || '').charAt(0)]), J(['✓', '✓']));
+    chk(name, 'sheet', 'every change row: its kind, number, change, who and when, in step order',
+      J(SH.cRows.map(r => [cv(r, 'Kind'), String(cv(r, 'Number')).split('#')[0], cv(r, 'Unfunded Δ'), cv(r, 'Who'), cv(r, 'When') || ''])),
+      J(order.map(id => [CH[exp[id].step], B0.rows[id] ? '' : 'was ', exp[id].du, WHO[id][0] + (WHO[id][2] ? ' · from ' + WHO[id][2] + '’s submittal' : ''), WHO[id][1]])));
+    // ---- B LOCKED: the same bridge, and the journal read up to B's lock and no further
+    ev(`blCyc='BES'; blYr=MS.cur+1; ${w1LockAsBefore()} 'ok'`);
+    const KB = 'BES|2028';
+    chk(name, 'lock B', 'B is locked: BES28 holds FY27', ev(`cycHeld('${KB}').join(',')`), '2027');
+    ev(`blGet('${KB}').ts=${t0 + 450000}; 'ok'`);     // between NEW-1's line and X1's: a fixture's time must be able to lose
+    const M2 = JSON.parse(ev(`(function(){ try{ return JSON.stringify(cycBridgeOf(cycCmpData('${KA}', '${KB}'), 2027)); }catch(e){ return 'null'; } })()`)) || { steps: [], rows: [] };
+    const row2 = id => M2.rows.find(r => r.id === id) || {};
+    chk(name, 'two locks', 'PB27 to BES28: the same steps, each requirement under the same one', J([M2.steps.map(s => [s.k, s.n, s.du]), M2.rows.map(r => [r.id, r.step, r.du])]),
+      J([steps, order.map(id => [id, exp[id].step, exp[id].du])]));
+    chk(name, 'two locks', 'who and when stop at B’s lock: VAL1 is R Smith’s (Late Edit came after it), X1’s band line came after it (not recorded)',
+      J(['VAL1', 'X1', 'NEW-1', 'REM', 'VAL0'].map(id => [row2(id).by, row2(id).when])), J([['R Smith', when(180000)], ['not recorded', ''], ['Reviewer', when(420000)], ['P Diaz', when(360000)], ['not recorded', '']]));
+    ev(`cycCmpA='${KA}'; cycCmpB='${KB}'; cycCmpOpen=true; render(); 'ok'`);
+    const P2 = JSON.parse(ev(READ)) || { sub: '' };
+    chk(name, 'two locks · panel', 'headed from PB27 to BES28, and the check names both', [P2.h, String(P2.sub).split(' · ').slice(3).join(' · ')].join(' | '),
+      'What changed from PB27 to BES28 | ✓ PB27’s ' + fm(ua) + ' + every step = BES28’s ' + fm(ub) + '; ✓ the rows add to +' + fm(ub - ua) + ', B less A');
+    const SH2 = sheetOf(cbr225Book(X.w, 'exportCycCompare'), 'PB27', 'BES28');
+    chk(name, 'two locks · sheet', 'the sheet’s ends are PB27’s and BES28’s, and VAL1 is R Smith’s', J([SH2.a, SH2.b, SH2.cv(SH2.cRows.find(r => SH2.cv(r, 'Requirement') === B0.rows.VAL1.title) || [], 'Who')]), J([ua, ub, 'R Smith']));
+    ev(`cycCmpOpen=false; render(); 'ok'`);
+    chk(name, 'errors', 'no page error', X.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
 // ==== end v2.25 W1 ====
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====

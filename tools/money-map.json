@@ -448,6 +448,20 @@
    "basis": "agreement",
    "asserts": "Two locks that disagree about a requirement’s PMO in one year: each PMO’s A, B and Δ per year equal each cycle’s own PMO roll-up; the requirement sits under the right PMO on each side; totals and every Changes CHECK unchanged."
   },
+  "re.bridge": {
+   "file": "tools/export-audit/audit-recon.mjs",
+   "scenario": "v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)",
+   "anchor": "const name = 'v2.25 W1 — the change bridge: every requirement under the first step that fits, A + every step = B, on the model, the panel and the sheet (item 157)'",
+   "basis": "arithmetic",
+   "asserts": "The change bridge (item 157), against a fixture where every step has a requirement and each alternative rule files one differently: A’s and B’s TOTAL unfunded, each step’s count and change and the level it walks from and to, worked by hand from the fixture ($5,300,003 to $7,400,001 in six steps); every requirement’s own change, its step and its order; A + every step = B and the rows = B − A, read off the model, the panel’s bars and list and the Bridge sheet (unzipped and parsed as XML); both pots as a line, each lane A to B; who and when from journal lines set either side of each lock; the same bridge with B locked; nothing on the board or in storage moves."
+  },
+  "ot.bridge": {
+   "file": "tools/export-audit/audit-other.mjs",
+   "scenario": "v2.25 W1 — the change bridge panel: the year on screen, the year buttons and the bars, the step-4 and journal notes, a failed check and nothing changed (item 157)",
+   "anchor": "const name = 'v2.25 W1 — the change bridge panel: the year on screen, the year buttons and the bars, the step-4 and journal notes, a failed check and nothing changed (item 157)'",
+   "basis": "arithmetic",
+   "asserts": "The bridge panel, a year at a time: it opens on the year on screen (FY28) when both sides hold it, and each year’s bridge is that year’s alone (FY28 a split cut, TOTAL unfunded +$300,000; FY27 a value lowered, −$200,000, worked by hand); the year buttons and step bars are native buttons that say which is pressed; a side keeping only a projection files a funding change under the next step and says so; a failed check is printed as failed; nothing changed says so."
+  },
   "w7.f5": {
    "file": "tools/export-audit/audit-recon.mjs",
    "scenario": "W7 — F5: the CR Cash Needs footnote states the rule since v1.94",
@@ -1283,6 +1297,53 @@
       "re.cmp"
      ],
      "note": "both pots, A, B and Δ; funded is not split by lane on this export"
+    }
+   }
+  },
+  "cycBridgeOf": {
+   "registry": "money-coverage",
+   "money": true,
+   "what": "The change bridge (v2.25, item 157): why TOTAL unfunded moved from A to B, one year at a time — A’s, each step’s change, B’s, every requirement’s own change and both pots — at the top of the comparison and on its Bridge sheet.",
+   "cells": {
+    "appropriation": {
+     "status": "n/a",
+     "why": "Compares cycles of this appropriation, each locked by its own board."
+    },
+    "fiscalYear": {
+     "status": "proven",
+     "checks": [
+      "re.bridge",
+      "ot.bridge"
+     ],
+     "note": "one year at a time, the year on screen when both hold it; each year’s bridge from that year’s states alone"
+    },
+    "service": {
+     "status": "n/a",
+     "why": "States requirement and total figures; no per-service figure. Each requirement’s TOTAL unfunded is floored per service before it is added, which the fixture’s spread change and service cut hold.",
+     "see": [
+      "re.bridge"
+     ]
+    },
+    "requirement": {
+     "status": "proven",
+     "checks": [
+      "re.bridge"
+     ]
+    },
+    "month": {
+     "status": "n/a",
+     "why": "@noTime"
+    },
+    "crHalf": {
+     "status": "n/a",
+     "why": "@noTime"
+    },
+    "lane": {
+     "status": "proven",
+     "checks": [
+      "re.bridge"
+     ],
+     "note": "both pots as a line, each lane’s budget authority A to B; TOTAL unfunded is short against both lanes together"
     }
    }
   },
@@ -2169,6 +2230,82 @@
       "re.cmp"
      ],
      "note": "both pots, A, B and Δ; funded is not split by lane on this export"
+    }
+   }
+  },
+  "xl · Cycle Bridge, A’s end": {
+   "registry": "trace",
+   "parent": "cycBridgeOf",
+   "what": "The Bridge sheet of the cycle comparison workbook, A’s end (where the bridge starts, read out of the lock), against the lock just taken.",
+   "cells": {
+    "appropriation": {
+     "status": "n/a",
+     "why": "Compares cycles of this appropriation, each locked by its own board."
+    },
+    "fiscalYear": {
+     "status": "proven",
+     "checks": [
+      "re.bridge",
+      "tr.matrix"
+     ]
+    },
+    "service": {
+     "status": "n/a",
+     "why": "@totalsOnly"
+    },
+    "requirement": {
+     "status": "n/a",
+     "why": "@noReq"
+    },
+    "month": {
+     "status": "n/a",
+     "why": "@noTime"
+    },
+    "crHalf": {
+     "status": "n/a",
+     "why": "@noTime"
+    },
+    "lane": {
+     "status": "n/a",
+     "why": "States TOTAL unfunded, short against both lanes together; no figure is one lane’s."
+    }
+   }
+  },
+  "xl · Cycle Bridge, B’s end": {
+   "registry": "trace",
+   "parent": "cycBridgeOf",
+   "what": "The Bridge sheet of the cycle comparison workbook, B’s end (where it ends, the working plan), against the lock just taken.",
+   "cells": {
+    "appropriation": {
+     "status": "n/a",
+     "why": "Compares cycles of this appropriation, each locked by its own board."
+    },
+    "fiscalYear": {
+     "status": "proven",
+     "checks": [
+      "re.bridge",
+      "tr.matrix"
+     ]
+    },
+    "service": {
+     "status": "n/a",
+     "why": "@totalsOnly"
+    },
+    "requirement": {
+     "status": "n/a",
+     "why": "@noReq"
+    },
+    "month": {
+     "status": "n/a",
+     "why": "@noTime"
+    },
+    "crHalf": {
+     "status": "n/a",
+     "why": "@noTime"
+    },
+    "lane": {
+     "status": "n/a",
+     "why": "States TOTAL unfunded, short against both lanes together; no figure is one lane’s."
     }
    }
   },

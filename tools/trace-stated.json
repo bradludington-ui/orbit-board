@@ -74,7 +74,9 @@
     "xl · PMO Matrix",
     "xl · Unfunded Requirements",
     "drill · 1-N by Band",
-    "xl · Cycle Comparison"
+    "xl · Cycle Comparison",
+    "xl · Cycle Bridge, A’s end",
+    "xl · Cycle Bridge, B’s end"
   ],
   "trim": [
     "engine (tiers)",
