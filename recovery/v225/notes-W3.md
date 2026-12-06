@@ -122,6 +122,12 @@ screen and in the edit box; Enter there opens A's WBS split. CONTROLs: the list 
 on A, the WBS field not drawn and the split's button drawn, C's Go to it lands on its WBS field, no script error. 53 checks; on
 the board all pass (exit 0); on the mutant the keyboard lands on the plan event and 16 fail (every non-CONTROL), exit 1.
 
+**Whole suites on the finished board** (the suites as of `848f177b`, unchanged since; each through `heavy.sh`, 6 Dec):
+audit-other exit 0, ALL CHECKS PASSED (07:20 EST); audit-recon exit 0, ALL CHECKS PASSED (07:26, 8 GB heap); audit-import exit
+0, ALL CHECKS PASSED (07:55, 8 GB); audit-board exit 0, ALL CHECKS PASSED (08:14, 8 GB). None was cut off (no exit 137).
+`npm run check`: all checks passed. The board is unchanged, so no other browser check was owed; `tools/go-split-focus.mjs` passed
+on the board (above).
+
 ## Mutations
 
 - **New or retargeted:** none.
@@ -187,4 +193,3 @@ No W3 check failed on the clean board. One fault was found while building a fixt
 - The Chromium check covers Harbor and Midnight at 1440 and 1024 (the RECORD panel as a column and as a drawer); focus does not
   depend on the theme, and below 760 the board is for reviewing only.
 - The five receipts are CONTROLs on today's board: they cannot fail until the invariant they assert gives way.
-- Whole-suite runs on the finished board: SUITE_RESULTS.
