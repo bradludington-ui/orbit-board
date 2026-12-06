@@ -39,5 +39,8 @@
 {"id": "v225-w1-working-a-names", "caughtBy": "other / v2.25 W1 — the change bridge panel"},
 {"id": "v225-w1-check-fail-unsaid", "caughtBy": "other / v2.25 W1 — the change bridge panel"},
 {"id": "v225-w1-pots-panel-a-is-b", "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"},
-{"id": "v225-w1-pots-sheet-lanes-swapped", "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"}
+{"id": "v225-w1-pots-sheet-lanes-swapped", "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"},
+{"id": "v225-w1-year-moves-board", "caughtBy": "other / v2.25 W1 — the change bridge panel"},
+{"id": "v225-w1-year-saved", "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"},
+{"id": "v225-w1-title-unmarked", "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"}
 ]

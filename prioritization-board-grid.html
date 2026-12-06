@@ -2452,6 +2452,11 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 #cycCmpPanel table.cbrlist td.who{color:var(--mut)}
 #cycCmpPanel .cbrk{display:inline-block;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);color:var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
 #cycCmpPanel .cbrf{margin:8px 0 0;font-size:12px;color:var(--mut)}
+/* 2.5.8 and 1.4.11, found when npm run standards first drew the comparison with a bridge in it: the chooser row's Export the
+   workbook (10px type, 4px padding) stood 21px high, and Show every change drew the --line edge .nb gives a link button. The one
+   grows to 24px; the other takes the controls' edge, as the message line's link buttons do. */
+#cycCmpBody .fr > button.btn{min-height:24px;box-sizing:border-box}
+#cycCmpPanel .cbrf button.nb.lnk{border-color:var(--edge)}
 #cycCmpPanel .cbrh2{margin:18px 0 4px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none}
 </style>
 <style id="v225w2">
@@ -22805,7 +22810,9 @@ function exportCycCompare(){
   const la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
   const allY=D.years.concat(D.onlyA, D.onlyB).sort((x,y)=>x-y);
   const span=allY.length? fyl(allY[0])+'–'+fyl(allY[allY.length-1]) : 'no years';
-  const title='ORBIT CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;
+  // v2.25 W1 (item 157): the title row goes through expTitle(), as every other report's does. A PMO copy's comparison said it was a copy
+  // in its file name only, never on its sheets; now every sheet opens with the copy's mark, and the board's own title leads on every board.
+  const title=expTitle()+' — CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;
   const note={v:'A is '+cycCmpLong(D.a)+'; B is '+cycCmpLong(D.b)+'. Δ is B less A. Per year both hold, one row per requirement: Requirement, Allocated, Funded (the lane draw) and Unfunded (requirement less funded, floored per service), each as A, B, Δ. A requirement in B and not in A is ADDED; one in A and not in B is REMOVED; each carries its whole figure as Δ, so the rows account for the totals — the CHECK row says whether they do. Years compared: '+(D.years.map(fyl).join(', ')||'none')+'.'
     +(D.onlyA.length? ' Only in '+la+': '+D.onlyA.map(fyl).join(', ')+'.' : '')+(D.onlyB.length? ' Only in '+lb+': '+D.onlyB.map(fyl).join(', ')+'.' : ''), s:0};
   const dash={v:'—', s:0};

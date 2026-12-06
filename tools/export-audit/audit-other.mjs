@@ -4111,7 +4111,7 @@ await (async () => {
       ev(`(function(){ var d=document.createElement('div'); try{ d.innerHTML=cbrCheck({ok1:false, ok2:false, la:'PB27', lb:'the working plan', ua:100, ub:150, sumSteps:40, sumRows:40}); }catch(e){ return 'threw: '+e.message; } return d.textContent; })()`),
       '✗ PB27’s $100 + every step = $140, not the working plan’s $150; ✗ the rows add to +$40, not B less A, +$50');
     ev(`cycCmpOpen=false; render(); 'ok'`);
-    chk(name, 'errors', 'no page error', X.errors.length, 0);
+    chk(name, 'errors', 'CONTROL: no page error', X.errors.length, 0);
   } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
 })();
 // ==== end v2.25 W1 ====

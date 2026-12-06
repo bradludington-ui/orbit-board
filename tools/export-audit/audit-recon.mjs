@@ -1169,7 +1169,10 @@ const grabX = (fn) => w.eval(`(async function(){
   chk(name, 'workbook', 'the comparison builds', W.state, 'ok');
   const cs = W.sheets['Compare'] || [], ch = W.sheets['Changes'] || [], bp = W.sheets['By PMO'] || [];
   const la = ev(`blLbl('${keyA}')`), lb = 'WORKING';
-  chk(name, 'title', 'the title names A, B and the span', String((cs[0] || [])[0] ?? ''), 'ORBIT CYCLE COMPARISON — ' + la + ' ⇄ ' + lb + ' — ' + fyl(cur) + '–' + fyl(cur + 1));
+  // v2.25 W1 (item 157): the title row goes through expTitle(), as every other report's: the board's own title, with the year on screen,
+  // leads, then CYCLE COMPARISON, A, B and the span (it began 'ORBIT CYCLE COMPARISON', and a PMO copy's sheets never said they were one)
+  const bt = () => ev(`document.title`).replace(/FY\d\d/, fyl(+ev('MS.cur'))) + ' — CYCLE COMPARISON — ';
+  chk(name, 'title', 'the title names the board, A, B and the span', String((cs[0] || [])[0] ?? ''), bt() + la + ' ⇄ ' + lb + ' — ' + fyl(cur) + '–' + fyl(cur + 1));
   const h = headerRow(cs, 'PMO', 'Requirement', 'CCaR', fyl(cur) + ' Δ Requirement');
   chk(name, 'shape', 'Compare has its header', h >= 0 ? 'yes' : 'no', 'yes');
   const colC = (rows, hd, y, side, k) => colOf(rows, hd, fyl(y) + ' ' + (side === 'd' ? 'Δ' : (side === 'a' ? la : lb)) + ' ' + KL[k]);
@@ -1249,14 +1252,14 @@ const grabX = (fn) => w.eval(`(async function(){
   chk(name, 'two locks', 'the workbook builds for two locks', W2.state, 'ok');
   const cs2 = W2.sheets['Compare'] || [], h2 = headerRow(cs2, 'PMO', 'Requirement', 'CCaR', fyl(cur) + ' Δ Requirement');
   const lB = ev(`blLbl('${keyB}')`);
-  chk(name, 'two locks', 'titled as the two cycles', String((cs2[0] || [])[0] ?? ''), 'ORBIT CYCLE COMPARISON — ' + la + ' ⇄ ' + lB + ' — ' + fyl(cur) + '–' + fyl(cur + 1));
+  chk(name, 'two locks', 'titled as the two cycles', String((cs2[0] || [])[0] ?? ''), bt() + la + ' ⇄ ' + lB + ' — ' + fyl(cur) + '–' + fyl(cur + 1));   // v2.25 W1: bt(), above
   chk(name, 'two locks', 'C’s row shows no change', num((cs2.find((r, i) => i > h2 && String((r || [])[1] ?? '') === title('C')) || [])[colOf(cs2, h2, fyl(cur) + ' Δ Requirement')]), 0);
   ev(`cycCmpB='working'; 'ok'`);
   const W3 = JSON.parse(await grabX('exportCycCompare'));
   const cs3 = W3.sheets['Compare'] || [], h3 = headerRow(cs3, 'PMO', 'Requirement', 'CCaR', fyl(cur) + ' Δ Requirement');
   chk(name, 'a year on one side', 'the sheet carries the year as not in PB, with no figures', String((cs3[h3] || []).find(c => /not in/.test(String(c ?? ''))) ?? ''), fyl(cur + 2) + ' — not in ' + la);
   chk(name, 'a year on one side', 'and its cells are —', String((cs3.find((r, i) => i > h3 && String((r || [])[0] ?? '') === 'TOTAL') || [])[(cs3[h3] || []).findIndex(c => /not in/.test(String(c ?? '')))] ?? ''), '—');
-  chk(name, 'a year on one side', 'the span runs to it', String((cs3[0] || [])[0] ?? ''), 'ORBIT CYCLE COMPARISON — ' + la + ' ⇄ WORKING — ' + fyl(cur) + '–' + fyl(cur + 2));
+  chk(name, 'a year on one side', 'the span runs to it', String((cs3[0] || [])[0] ?? ''), bt() + la + ' ⇄ WORKING — ' + fyl(cur) + '–' + fyl(cur + 2));   // v2.25 W1: bt(), above
   chk(name, 'a year on one side', 'the Changes sheet says so', (W3.sheets['Changes'] || []).some(r => String((r || [])[0] ?? '') === fyl(cur + 2) && String((r || [])[1] ?? '') === 'not in ' + la), true);
   // ---- the same source twice, and no A
   ev(`cycCmpA='working'; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
@@ -7033,7 +7036,7 @@ await (async () => {
     const A0 = JSON.parse(ev(ENG));
     ev(`blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
     const KA = 'PB|2027', t0 = +ev(`(blGet('${KA}')||{}).ts||0`);
-    chk(name, 'lock A', 'A is locked: PB27 holds FY27', ev(`cycHeld('${KA}').join(',')`), '2027');
+    chk(name, 'lock A', 'CONTROL: A is locked: PB27 holds FY27', ev(`cycHeld('${KA}').join(',')`), '2027');
     // B: the working plan moves on. The journal is set aside while the fixture is typed, and written below at the times the checks need.
     ev(`_jrnlOff=1; S.asks=S.asks||{}; S.band=S.band||{};
       S.asks['VAL0']=[${13 * U},0,0]; S.asks['VAL1']=[${16 * U},0,0]; S.asks['SPR']=[${8 * U},${2 * U},0];
@@ -7086,18 +7089,18 @@ await (async () => {
     const steps = [1, 2, 3, 4, 5, 6].map(k => { const L = Object.keys(exp).filter(id => exp[id].step === k); return [k, L.length, S$(L.map(id => exp[id].du))]; }).filter(s => s[1] > 0);
     const order = Object.keys(exp).sort((p, q) => ((exp[p].step || 7) - (exp[q].step || 7)) || (Math.abs(exp[q].du) - Math.abs(exp[p].du)) || (exp[p].rank - exp[q].rank));
     const levels = steps.reduce((o, s) => { o.push((o.length ? o[o.length - 1] : ua) + s[2]); return o; }, []);
-    chk(name, 'fixture', 'TOTAL unfunded, worked by hand: A $5,300,003, B $7,400,001', J([ua, ub]), J([5300003, 7400001]));
-    chk(name, 'fixture', 'the steps, worked by hand: added +$1,800,001, removed −$800,003, values +$600,000 (three, two at $0), funding +$800,000, moved −$1,500,000, lanes +$1,200,000',
+    chk(name, 'fixture', 'CONTROL: TOTAL unfunded, worked by hand: A $5,300,003, B $7,400,001', J([ua, ub]), J([5300003, 7400001]));
+    chk(name, 'fixture', 'CONTROL: the steps, worked by hand: added +$1,800,001, removed −$800,003, values +$600,000 (three, two at $0), funding +$800,000, moved −$1,500,000, lanes +$1,200,000',
       J(steps), J([[1, 1, 1800001], [2, 1, -800003], [3, 3, 600000], [4, 1, 800000], [5, 1, -1500000], [6, 2, 1200000]]));
-    chk(name, 'fixture', 'X1, its band alone changed, is in no step; LOW, nothing changed, is not listed', J([Object.keys(exp).filter(id => !exp[id].step), 'LOW' in exp]), J([['X1'], false]));
-    chk(name, 'fixture', 'the moves are SPL, UP and VAL1 (of each two that swapped, the one that went up); by rank NUMBER they would be VAL0, X1, SPL, UP, DN and VAL1',
+    chk(name, 'fixture', 'CONTROL: X1, its band alone changed, is in no step; LOW, nothing changed, is not listed', J([Object.keys(exp).filter(id => !exp[id].step), 'LOW' in exp]), J([['X1'], false]));
+    chk(name, 'fixture', 'CONTROL: the moves are SPL, UP and VAL1 (of each two that swapped, the one that went up); by rank NUMBER they would be VAL0, X1, SPL, UP, DN and VAL1',
       J([moved, both.filter(id => A0.rows[id].rank !== B0.rows[id].rank)]), J([['SPL', 'UP', 'VAL1'], ['VAL0', 'X1', 'SPL', 'UP', 'DN', 'VAL1']]));
-    chk(name, 'fixture', 'VAL1 has its value, its funding as set and its place changed; SPL its funding and its place',
+    chk(name, 'fixture', 'CONTROL: VAL1 has its value, its funding as set and its place changed; SPL its funding and its place',
       J(['VAL1', 'SPL'].map(id => [J(A0.rows[id].ask) !== J(B0.rows[id].ask), A0.rows[id].set !== B0.rows[id].set, moved.indexOf(id) >= 0])), J([[true, true, true], [false, true, true]]));
-    chk(name, 'fixture', 'SPR keeps its total and changes its spread; VAL0 is raised and still funded in full; VAL1 is past the cutline',
+    chk(name, 'fixture', 'CONTROL: SPR keeps its total and changes its spread; VAL0 is raised and still funded in full; VAL1 is past the cutline',
       J([S$(A0.rows.SPR.ask) === S$(B0.rows.SPR.ask), J(A0.rows.SPR.ask) !== J(B0.rows.SPR.ask), exp.VAL0.du, B0.rows.VAL0.unf, S$(B0.rows.VAL1.fund)]), J([true, true, 0, 0, 0]));
-    chk(name, 'fixture', 'REM is removed partly funded and NEW-1 added partly funded', J([S$(A0.rows.REM.fund) > 0, A0.rows.REM.unf > 0, S$(B0.rows['NEW-1'].fund) > 0, B0.rows['NEW-1'].unf > 0]), J([true, true, true, true]));
-    chk(name, 'fixture', 'DN and ANGR change nothing of their own and their unfunded moves; ANG’s discretionary budget authority is cut from $2,000,000 to $600,000',
+    chk(name, 'fixture', 'CONTROL: REM is removed partly funded and NEW-1 added partly funded', J([S$(A0.rows.REM.fund) > 0, A0.rows.REM.unf > 0, S$(B0.rows['NEW-1'].fund) > 0, B0.rows['NEW-1'].unf > 0]), J([true, true, true, true]));
+    chk(name, 'fixture', 'CONTROL: DN and ANGR change nothing of their own and their unfunded moves; ANG’s discretionary budget authority is cut from $2,000,000 to $600,000',
       J([exp.DN.du, exp.ANGR.du, A0.disc[1], B0.disc[1]]), J([1000000, 200000, 20 * U, 6 * U]));
     // ---- THE MODEL
     const fm = v => ev(`fM(${v})`), when = dt => ev(`shortTs(${t0 + dt})`);
@@ -7201,7 +7204,7 @@ await (async () => {
     // ---- B LOCKED: the same bridge, and the journal read up to B's lock and no further
     ev(`blCyc='BES'; blYr=MS.cur+1; ${w1LockAsBefore()} 'ok'`);
     const KB = 'BES|2028';
-    chk(name, 'lock B', 'B is locked: BES28 holds FY27', ev(`cycHeld('${KB}').join(',')`), '2027');
+    chk(name, 'lock B', 'CONTROL: B is locked: BES28 holds FY27', ev(`cycHeld('${KB}').join(',')`), '2027');
     ev(`blGet('${KB}').ts=${t0 + 450000}; 'ok'`);     // between NEW-1's line and X1's: a fixture's time must be able to lose
     const M2 = JSON.parse(ev(`(function(){ try{ return JSON.stringify(cycBridgeOf(cycCmpData('${KA}', '${KB}'), 2027)); }catch(e){ return 'null'; } })()`)) || { steps: [], rows: [] };
     const row2 = id => M2.rows.find(r => r.id === id) || {};
@@ -7216,7 +7219,20 @@ await (async () => {
     const SH2 = sheetOf(cbr225Book(X.w, 'exportCycCompare'), 'PB27', 'BES28');
     chk(name, 'two locks · sheet', 'the sheet’s ends are PB27’s and BES28’s, and VAL1 is R Smith’s', J([SH2.a, SH2.b, SH2.cv(SH2.cRows.find(r => SH2.cv(r, 'Requirement') === B0.rows.VAL1.title) || [], 'Who')]), J([ua, ub, 'R Smith']));
     ev(`cycCmpOpen=false; render(); 'ok'`);
-    chk(name, 'errors', 'no page error', X.errors.length, 0);
+    // ---- A PMO COPY'S COMPARISON SAYS SO ON EVERY SHEET. The copy carries B's lock as a projection only; its comparison with the copy's
+    //      working plan leaves the copy as a file, so every sheet's title opens with the copy's mark and its publish date, as the copy's
+    //      other reports do (the file name always had it; the sheets did not). The board's own sheets open with the board's title instead.
+    const tl = (B, n) => String((((B.sheets || {})[n] || [])[0] || [])[0] ?? '');
+    const btl = ev(`document.title`).replace(/FY\d\d/, 'FY27') + ' — CYCLE COMPARISON — PB27 ⇄ WORKING — ';
+    chk(name, 'title', 'the board’s own comparison: every sheet’s title opens with the board’s title, then CYCLE COMPARISON, A and B',
+      J((BK.names || []).map(n => tl(BK, n).indexOf(btl))), J([0, 0, 0, 0]));
+    const CTS = 1790000000000, mark = '◨ PMO COPY (snapshot of ' + new Date(CTS).toISOString().slice(0, 10) + ', NOT the current plan)  —  ';
+    const C = boot({ html: ev(`pmoCopyHtml({sandbox:true, by:'Board Tester', ts:${CTS}, fy:MS.cur, ap:APPN, base:pmoBaseline(), pv:PMO_PV, ord:{}})`), ls: { prio27pmo: 'PSM' } });
+    C.ev(`cycCmpA='${KB}'; cycCmpB='working'; 'ok'`);
+    const CB = cbr225Book(C.w, 'exportCycCompare');
+    chk(name, 'title · a PMO copy', 'a PMO copy’s comparison builds, and every sheet’s title opens with the copy’s mark and the day it was published',
+      J([CB.err || 'ok', CB.names || [], (CB.names || []).map(n => tl(CB, n).indexOf(mark))]), J(['ok', ['Compare', 'Changes', 'Bridge', 'By PMO'], [0, 0, 0, 0]]));
+    chk(name, 'errors', 'CONTROL: no page error, on the board or in its PMO copy', J([X.errors.length, C.errors.length]), J([0, 0]));
   } catch (e) {
     failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
   }

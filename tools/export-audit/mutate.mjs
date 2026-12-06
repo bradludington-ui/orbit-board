@@ -11384,6 +11384,12 @@ const MUTATIONS = [
     find: "pot=function(l, o){ return l+' '+fM(o.a)+' → '+fM(o.b)", repl: "pot=function(l, o){ return l+' '+fM(o.b)+' → '+fM(o.b)" },
   { id: 'v225-w1-pots-sheet-lanes-swapped', area: "cbrSheet", what: "the sheet's discretionary budget authority line prints the mandatory pot",
     find: "'Discretionary BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.disc.a)+' → '+fM(M.pots.disc.b)", repl: "'Discretionary BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.mand.a)+' → '+fM(M.pots.mand.b)" },
+  { id: 'v225-w1-year-moves-board', area: "cbrYearSet", what: "a year button moves the board to that year, not only the panel",
+    find: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; render(); }", repl: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; switchYear(+v); render(); }" },
+  { id: 'v225-w1-year-saved', area: "cbrYearSet", what: "the year picked is written into the board and saved",
+    find: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; render(); }", repl: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; MS.cmpYear=cbrYear; save(); render(); }" },
+  { id: 'v225-w1-title-unmarked', area: "exportCycCompare", what: "the comparison's title rows go back around expTitle(): a PMO copy's sheets no longer say they are a copy",
+    find: "const title=expTitle()+' — CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;", repl: "const title='ORBIT CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;" },
   // ==== end v2.25 W1 ====
   // ==== v2.25 W2 ====
   // ==== end v2.25 W2 ====
