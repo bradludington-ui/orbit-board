@@ -3710,6 +3710,11 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   // 240 EDITS IN ONE SAVE
   const before = ev('JSON.stringify(MS)');
   const n0 = +ev('(MS.jrnl||[]).length');
+  // v2.25: THE EDITS' SAVE NEVER SHARES A MILLISECOND WITH THE SAVE BEFORE IT. pkgMineSince takes "since" as newer than the newest
+  // line both journals hold -- here mkB's save, which journals the six seeded budget figures -- and the two saves are about a
+  // millisecond apart: in one run in four they fell in the same one, and the last check below read false (v2.25's gate, and main's
+  // board alike). A person cannot edit inside the millisecond of a save. Wait by the clock, bounded so a stamp ahead cannot hang it.
+  ev(`(function(){ var J=MS.jrnl||[], t=(J[J.length-1]||{}).t||0, end=Date.now()+1000; while(Date.now()<=t && Date.now()<end){} return 'ok'; })()`);
   ev(`(function(){ for(var k=0;k<60;k++){ S.notes['R'+k]='note '+k; S.desc['R'+k]='d '+k; S.cons['R'+k]='c '+k; S.pid['R'+k]='P'+k; } save(); return 'ok'; })()`);
   const added = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).slice(${n0}))`));
   const summary = added.filter(e => e.p && e.p[0] === '(more)');
