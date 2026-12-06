@@ -40121,8 +40121,9 @@ const CERT_WHAT={reopen:'The file reopens with every value',
 // the lists the file carries beside the plan, each compared byte for byte after reopening
 const CERT_SIDE=[['ex','the execution data'],['rp','the reprogramming log'],['cyc','the locked PPBE cycles'],
   ['bud','the budget list'],['dest','the destination list'],['writer','the board file’s writer']];
-// the sheets whose TOTAL row must be the rows above it: [sheet, first cell of its header row, its total row]
-const CERT_CLOSE=[['Funding Streams','Service',/^TOTAL$/],['Decision Bands','Band',/^ALL BANDS$/],
+// the sheets whose TOTAL row must be the rows above it: [sheet, first cell of its header row, its total row, and -- Decision Bands
+// alone -- the roll-up row it writes between them, which restates rows above it (certBandRollup)]
+const CERT_CLOSE=[['Funding Streams','Service',/^TOTAL$/],['Decision Bands','Band',/^ALL BANDS$/,certBandRollup],
   ['PMO Matrix','PMO',/^TOTAL$/],['Unfunded Requirements','Rank',/^TOTAL$/]];
 const CERT_KEEP=200, CERT_SHOW=50;      // findings kept per check (the workbook lists them), and shown in the box
 let CERT_LAST=null, _certBusy=false, _certTm=0;
@@ -40175,15 +40176,17 @@ function certOthers(){
   return APPN_SLUGS.filter(function(k){ const st=P[k]; return k!==me && !!st && typeof st==='object' && (!!st.years || Array.isArray(st.order)); })
     .map(appnName);
 }
-// THE STORE WITH THE STAMPS THAT MOVE ON EVERY SAVE ZEROED, as tools/verify-file.mjs's settledOf has always judged a round trip:
-// no year's PMO orderings (pmoSync builds them again on opening), no save time or editor, the save log's and journal's times.
+// THE STORE AS THE REOPENED FILE MUST HOLD IT, with only the save time set aside: certReopenEnd compares that on its own, first
+// (the reopened file opened the saved state written, or it says it did not). v2.25 review (item 168): this also took out every
+// year's PMO orderings, the editor, the save log's times and the journal's times, copied from tools/verify-file.mjs's settledOf,
+// whose trip runs a real save() that stamps them. This check writes a copy through savedHtmlOf and stamps nothing, so a healthy
+// round trip brings every one of them back exactly (measured), and with them taken out a Save that lost an office's ranking, the
+// last editor's name, the save log's times or the journal's times certified. The reason it gave -- "pmoSync builds them again on
+// opening" -- was wrong: pmoSync builds the list of offices, and applyState keeps each office's stored ranking.
 function certSettled(m){
   const c=JSON.parse(JSON.stringify(m===undefined? null : m));
   if(!c || typeof c!=='object') return c;
-  Object.keys(c.years||{}).forEach(function(y){ if(c.years[y] && typeof c.years[y]==='object') delete c.years[y].pmoOrder; });
-  c.ts=0; delete c.by;
-  (Array.isArray(c.log)? c.log : []).forEach(function(e){ if(e && typeof e==='object') e.ts=0; });
-  (Array.isArray(c.jrnl)? c.jrnl : []).forEach(function(e){ if(e && typeof e==='object') e.t=0; });
+  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd
   return c;
 }
 // WHERE TWO VALUES DIFFER: a path and the two values, never "they differ" (verify-file.mjs's diffPaths, with nothing past its
@@ -40226,11 +40229,17 @@ function certSide(){
   const J=function(v){ try{ return JSON.stringify(v===undefined? null : v); }catch(e){ return 'unreadable ('+certErr(e)+')'; } };
   return {ex:J(EXDB), rp:J(RPDB), cyc:J(CYCDB), bud:J(BUDDB), dest:J(DESTDB), writer:J(WRITER)};
 }
-// IN THE FRAME, when it was opened to certify: its plan as the command line settles it, and the lists the file carries. Bound in
-// place of the five-year plan's answer (fydpProbeReply) only in a frame this check opened, so nothing else ever answers this way.
+// WHAT THIS PAGE'S OPENING COULD NOT READ, in the opening's own words: the items its warning names ("Could not read 1 item on
+// opening: the saved board state in this file" -- on _bootLost until the first render draws the warning, on DIAG.boot from then
+// on) and this browser's copy of the board, when it would not read (_bootRestoreErr). One reading, for this page's own check 1
+// (certifyRun) and for the frame's answer.
+function certUnread(){ return {lost:_bootLost.slice().concat(DIAG.boot||[]), restoreErr:String(_bootRestoreErr||'')}; }
+// IN THE FRAME, when it was opened to certify: its plan with the save time set aside (certSettled), what its opening could not
+// read, and the lists the file carries. Bound in place of the five-year plan's answer (fydpProbeReply) only in a frame this check
+// opened, so nothing else ever answers this way.
 function certFrameReply(src){
-  return {certify:1, ap:mySlug(), build:BUILD, ts:+(MS.ts||0), shell:!!IS_SHELL,
-          lost:_bootLost.slice().concat(DIAG.boot||[]), restoreErr:_bootRestoreErr||'',
+  const U=certUnread();
+  return {certify:1, ap:mySlug(), build:BUILD, ts:+(MS.ts||0), shell:!!IS_SHELL, lost:U.lost, restoreErr:U.restoreErr,
           settled:JSON.stringify(certSettled(MS)), side:certSide()};
 }
 try{ const F=window.__fydpFrame; if(F && F.src && typeof F.src==='object' && F.src.certify===1) fydpProbeReply=certFrameReply; }catch(e){}
@@ -40395,9 +40404,17 @@ function certFydpRun(){
   };
   try{ exportFydpPlan('working'); } finally { fydpGather=real; }
 }
-// A TOTAL ROW IS THE ROWS BETWEEN IT AND ITS HEADER, column by column (verify-file.mjs's crossFoots). A band's roll-up row ("A
-// total", a band with its sub-bands) restates rows above it and is not one of them: counted, it doubled every sub-band.
-function certClose(c, sh, name, first, re){
+// A BAND'S ROLL-UP ROW, known by the shape Decision Bands' summary writes it in (bandSheet): the band's number and " total" -- "0
+// total" -- then the band's name in capitals, "— with its N sub-band(s)". v2.25 review (item 168): it was known by the word "total"
+// anywhere in a row's first cell, on every sheet, so a program office named "Total Life Cycle Support" (the name door takes it) had
+// its PMO Matrix row passed over as a roll-up, the TOTAL row "did not close", and a healthy board failed the exports check. Only
+// Decision Bands writes the row, and a band's number is digits: no requirement, office or band name takes this shape.
+function certBandRollup(row){
+  return /^\d+ total$/.test(certTxt((row||[])[0])) && /— with its \d+ sub-bands?$/.test(certTxt((row||[])[1]));
+}
+// A TOTAL ROW IS THE ROWS BETWEEN IT AND ITS HEADER, column by column (verify-file.mjs's crossFoots), less any row `rollup` names
+// (Decision Bands' roll-up row: counted, it doubled every sub-band).
+function certClose(c, sh, name, first, re, rollup){
   const y=certFy(MS.cur);
   if(!sh){ certFail(c, y+' · the workbook has no '+name+' sheet'); return 0; }
   const rows=sh.rows||[], hi=rows.findIndex(function(r){ return certTxt((r||[])[0])===first; });
@@ -40409,7 +40426,7 @@ function certClose(c, sh, name, first, re){
   tot.forEach(function(cell, ci){
     const t=certNum(cell); if(ci===0 || isNaN(t) || /%/.test(hdr[ci]||'')) return;
     let s=0, n=0;
-    for(let r=hi+1; r<ti; r++){ const row=rows[r]||[]; if(/\btotal\b/i.test(certTxt(row[0]))) continue;
+    for(let r=hi+1; r<ti; r++){ const row=rows[r]||[]; if(rollup && rollup(row)) continue;
       const v=certNum(row[ci]); if(!isNaN(v)){ s+=v; n++; } }
     if(!n && !(Math.abs(t)>0.5)) return;
     cols++;
@@ -40507,7 +40524,7 @@ function certExports(R, cE, cA){
     certFail(cA, y+' · the Excel workbook did not build, so its totals could not be compared'); }
   else {
     const sh=function(n){ return (bk.sheets||[]).filter(function(s){ return s && s.name===n; })[0] || null; };
-    CERT_CLOSE.forEach(function(k){ cols+=certClose(cE, sh(k[0]), k[0], k[1], k[2]); });
+    CERT_CLOSE.forEach(function(k){ cols+=certClose(cE, sh(k[0]), k[0], k[1], k[2], k[3]); });
     bo=certBreakouts(cE, bk.sheets);
     certAgree(cA, sh, TT);
   }
@@ -40594,12 +40611,39 @@ function certifyRun(){
   R.years=certYears();
   try{ R.others=certOthers(); }catch(e){ R.others=[]; }
   const C={}; CERT_IDS.forEach(function(id){ C[id]=certCheck(id); R.checks.push(C[id]); });
+  // v2.25 review (item 168): THE BOARD ON SCREEN IS NOT WHAT WAS OPENED WHEN THE OPENING COULD NOT READ PART OF IT. Check 1 wrote
+  // the plan on screen and read it back, and never asked what the opening had said: a file whose saved state would not parse opened
+  // (on this browser's copy, or on the empty default), the page said "Could not read 1 item on opening … do not save over this
+  // file", and every check held, while verify-file failed the same file. Check 1 fails, saying what was not read in the opening's
+  // own words and what the opening said to do; the reopen still runs, and the other checks still run on what is on screen.
+  const U=certUnread();
+  if(U.lost.length) certFail(C.reopen, 'Could not read '+U.lost.length+' item'+(U.lost.length===1? '' : 's')+' on opening: '
+    +U.lost.join('; ')+'. That data is NOT loaded — do not save over this file until you have checked it, or the unread part will be lost.');
+  if(U.restoreErr) certFail(C.reopen, 'This board could not read its saved state from browser storage on opening — '+U.restoreErr
+    +'. Do not save over anything until you have checked it.');
   const s0=certSnap(), W=certWatch();
   let half=null, x=null;
   try{ half=certReopenStart(C.reopen); if(half) x=fydpFrame(half.html, half.nonce); }
   catch(e){ certFail(C.reopen, 'the file could not be reopened ('+certErr(e)+')'); half=null; x=null; }
-  try{ certIsolated(function(){ certLanes(R, C.lanes, C.budget); certExports(R, C.exports, C.agree); }); }
-  catch(e){ certFail(C.still, 'the board could not be put back as it was after reading it ('+certErr(e)+')'); }
+  // v2.25 review (item 168): A CHECK THAT CANNOT RUN FAILS ITSELF, BY NAME. One try held the lanes and the exports, and its catch
+  // failed only the sixth check: an export that stopped part-way (a sheet whose rows were not a list) left "Every export's totals
+  // add to their rows" and "The workbook's totals agree with the board" holding with nothing said, and put the stop on "Running the
+  // checks changed nothing", which had changed nothing. Each part fails the checks it answers for, saying it stopped and why; the
+  // sixth fails only when the board could not be put back (or, as ever, when something changed). certIsolated puts back what the
+  // reading touched, whatever throws.
+  let reading=false;
+  const part=function(ids, what, fn){
+    try{ fn(); }
+    catch(e){ ids.forEach(function(id){ certFail(C[id], 'this check could not run to its end: '+what+' stopped ('+certErr(e)+')'); }); }
+  };
+  try{ certIsolated(function(){ reading=true;
+    part(['lanes','budget'], 'reading the lanes', function(){ certLanes(R, C.lanes, C.budget); });
+    part(['exports','agree'], 'reading the exports', function(){ certExports(R, C.exports, C.agree); }); }); }
+  catch(e){
+    if(reading) certFail(C.still, 'the board could not be put back as it was after reading it ('+certErr(e)+')');
+    else ['lanes','budget','exports','agree'].forEach(function(id){
+      certFail(C[id], 'this check could not run: the board could not be made ready to read without writing to it ('+certErr(e)+')'); });
+  }
   W.pause();
   let out=null, over=false;
   const end=function(r){
