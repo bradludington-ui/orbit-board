@@ -8039,9 +8039,7 @@ const MUTATIONS = [
   // v212-w1-other-dollars-taken: retired as obsolete in v2.19 -- aceImportGo went with item 150 (a file with no then-year row is not refused for it: it is \"every row left out\", with no word of the types it)
   // v212-w1-report-not-opened: retired as obsolete in v2.19 -- aceImportGo went with item 150 (the Spruills opens after an import, not its report)
   // v212-w1-data-item-gone: retired as obsolete in v2.19 -- its line in syncBtns went with item 150 (the import report is not on the Data card)
-  { id: 'v212-w1-xlsx-row-numbers', area: "xlsxRead", what: "the row a sheet’s titles are on is counted from the rows in the file: Excel leaves empty rows out, and the import names the wrong row",
-    find: "        if(!rno){ const rd=attrs.match(/r=\"[A-Z]+(\\d+)\"/); if(rd) rno=+rd[1]; }\n",
-    repl: "" },
+  // v212-w1-xlsx-row-numbers: retired as obsolete in v2.25 -- xlsxRead's row numbers went with item 176: nothing reads them since the cost estimate import (the row a sheet’s titles are on is counted from the rows in the file: Excel leave)
   // v212-w1-spruills-alert: retired as obsolete in v2.19 -- spBodyDraw went with item 150 (the Spruills’ import button only says the import is staged here again)
   // v212-w1-heal-off: retired as obsolete in v2.19 -- its line in applyStore went with item 150 (a 2026 estimate’s stored {} stays: PSM is read as its own estimate office, at $0)
   // v212-w1-heal-any-year: retired as obsolete in v2.19 -- aceAlignHeal went with item 150 (an older estimate’s alignment is replaced too)

@@ -16575,10 +16575,10 @@ async function xlsxRead(buf){
     if(id&&tg) rmap[id]=relPath(tg);
   }
   // v2.12 (item 132): keyed by the sheet's own name, out of the file -- an object with no prototype, so a sheet named __proto__
-  // is a sheet. rowNo[sheet][i] is the sheet's own row number for rows[i] (Excel leaves empty rows out of the file, so the i-th row
-  // read is not row i+1): the cost estimate import says which row it read its titles from, and names rows by the number a person sees.
+  // is a sheet. v2.25 (item 176): the sheet's own row numbers (rowNo) went: the cost estimate import that named rows by them
+  // went with item 150, and nothing has read them since.
   const sheets=Object.create(null);
-  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc, rowNo:Object.create(null)};
+  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc};
   // <sheet\b keeps this off <sheets> and <sheetPr>. Attributes are read individually so their
   // order does not matter, a closing tag is tolerated, and the relationship id is accepted under
   // any namespace prefix — none of which the old single regex allowed.
@@ -16594,14 +16594,13 @@ async function xlsxRead(buf){
     const xml=await get(part);
     // a part named in the rels but absent from the zip is a broken workbook, not a quiet skip
     if(!xml){ XLSX_LAST.unreadable.push(nm+' ('+part+')'); continue; }
-    const rows=[], rowNo=[];
+    const rows=[];
     for(const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)){
       const cells={};
-      let maxc=0, rno=0;
+      let maxc=0;
       for(const cm of rm[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
         const attrs=cm[1], body=cm[2]||'';
         const ref=(attrs.match(/r="([A-Z]+)\d+"/)||[])[1]; if(!ref) continue;
-        if(!rno){ const rd=attrs.match(/r="[A-Z]+(\d+)"/); if(rd) rno=+rd[1]; }
         let ci=0; for(const ch of ref) ci=ci*26+(ch.charCodeAt(0)-64); ci--;
         const t=(attrs.match(/t="(\w+)"/)||[])[1];
         let v=null;
@@ -16621,10 +16620,8 @@ async function xlsxRead(buf){
       }
       const arr=[]; for(let i=0;i<maxc;i++) arr.push(cells[i]!==undefined? cells[i]:'');
       rows.push(arr);
-      rowNo.push(rno || (rowNo.length? rowNo[rowNo.length-1]+1 : 1));
     }
     sheets[nm]=rows;
-    XLSX_LAST.rowNo[nm]=rowNo;
   }
   return sheets;
 }
