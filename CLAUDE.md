@@ -93,8 +93,9 @@ top-level declaration per function name. Run it before every commit: a nightly t
 
 ### Whole dollars
 - **Money is rounded at the door, not at the glass.** `D$(v)` rounds anything entering the model: `parseAmt` (typed), `money()`
-  (read off a saved board, so an old board heals on open), `askVecOf`, budget authority. There are no cents in the model.
-  (history: "Every dollar the board holds is a whole dollar")
+  (read off a saved board, so an old board heals on open), `askVecOf`, budget authority, and a lock's figures as they are read
+  (`cycProjWhole`, at both doors, `fydpData` and `cycProj`: a copy; the stored lock is never written). There are no cents in the
+  model. (history: "Every dollar the board holds is a whole dollar", v2.25 item 157's review)
 - **Never spread a total across services by hand. Use `apportion(total, weights)`**: whole dollars summing exactly to the
   total, by largest remainder, ties to the lower service, computed exactly (BigInt; `apExact`), not in floating point. Every
   proration goes through it. (history: same, v1.89, v1.99 item 85)
@@ -238,16 +239,20 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   (`cbrSheet`). It reads `cycCmpData`'s year, recomputes no figure and writes nothing (the year and the step pressed are the
   page's, forgotten on closing). Every requirement either side holds is filed under the first step that fits: 1 Added, 2 Removed,
   3 Values changed (by service name), 4 Funding set differently (from each side's year state; a side that keeps only a projection
-  cannot tell it, and the panel says so), 5 Moved in the order (`cbrRun`: not on the longest run both orders agree on; of two as
+  cannot tell it: the panel says so, and every row a full lock could have filed there says *funding as set cannot be told* and
+  names the journal's newest line for it), 5 Moved in the order (`cbrRun`: not on the longest run both orders agree on; of two as
   long, the smaller A-ranks from the top), 6 Paid differently by the lanes. Each carries its own change in TOTAL unfunded; band,
   office or star alone at $0 is OTHER, in no step. A + every step = B and the rows = B − A are computed and printed, ✓ or ✗ with
-  both figures; the pots are a line, not a step. Who and when is the journal's one reading (`jrnlWhoBy`, §7); a move alone is *not
-  recorded*; the lanes name no one. (history: v2.25 item 157)
+  both figures; the pots are a line, not a step. Who and when is the journal's one reading (`jrnlWhoBy`, §7); on a full lock a move
+  alone is *not recorded* and the lanes name no one. (history: v2.25 item 157)
 - **Certify this board is one implementation**, `certifyRun()` (Reports & exports › Working Documents › Certify This Board): the
   box, its one-sheet workbook and `verify:file` draw what it returns; the command line may check more than the button, never less,
   never differently. It reads and never writes: other years from copies, CLIN readers under `clinReadOnly`, workbooks through
   `xlsxCapture` (built in memory, never downloaded), the file reopened in a sealed frame; its sixth check proves nothing changed. A
-  check that cannot run fails by name. A new export with totals joins its exports check. (history: v2.25 item 168)
+  check that cannot run fails by name: each part runs on its own, a part that stops fails its own checks and says why, and the sixth
+  fails only on a failed put-back. The first sets aside the save time alone (`certSettled`) and fails on anything the opening could
+  not read (`certUnread`). A band's roll-up row is known by its shape, on Decision Bands alone (`certBandRollup`; `verify-file` the
+  same). A new export with totals joins its exports check. (history: v2.25 item 168, and its review)
 - **Name and title through the choke points**: `expName()` for every file name, `expTitle()` for every title row; a PMO copy's
   or a locked view's mark goes in front. Never title a sheet off `document.title`. (history: "The PMO copy", v2.05)
 - **The XLSX writer.** `mergeCells` belongs after `sheetData` or Excel refuses the part; every cell a merge covers is emitted in
@@ -457,9 +462,11 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   reversal is journalled; a value larger than `JRNL_BIG` refuses to be undone; a path through a built-in name refuses. Drive it the
   way the board does (`jrnlCapture` records; `jrnlSync` does not). `jrnlWalk` says what it could not record. An added requirement's
   fields are filed by its id. A line that is not a value (`(cycle)`, `(services)`, the Removed list, mandatory switch) is never
-  put back. **Who changed a requirement since a lock is one reading**, `jrnlWhoBy` (the deltas' `cycWho`, the bridge's `cbrWho`):
-  a line names it in its second place, as `jrnlReqHas` reads it, or puts it on the Removed list; newest by time. (history: "The
-  change journal", v1.89 item 26, v2.14 item 124, v2.17, v2.25 item 157)
+  put back. **No line joins across a lock** (`jrnlLockIn`, the lock times read from `CYCDB`, so it holds after reopening). **Who
+  changed a requirement since a lock is one reading**, `jrnlWhoBy` (the deltas' `cycWho`, the bridge's `cbrWho`): a line names it
+  in its second place, as `jrnlReqHas` reads it; the Removed list is read a save at a time (taken off names the return, put on the
+  removal, only moved names no one; one editor's saves inside the journal's minute are read as one, as the journal joins them);
+  newest by time. (history: "The change journal", v1.89 item 26, v2.14 item 124, v2.17, v2.25 item 157 and its review)
 - **A bulk write lands only where the field is offered** (`matBulkRows`, each entry's `applies(it)`); any new record field
   rendering a `<select>` needs a `matBulk()` entry with options read off the same constant. (history: "MIPR type", "A bulk write")
 - **MIPR type** is `'direct'`/`'reimb'`, gated by `destIsOgc(it)` (the destination's KIND, never a name list); `MIPR_LBL` is the
@@ -695,6 +702,8 @@ booted board): an addition trims or raises the budget on purpose. (history: v1.8
   exports")
 - **A test fixture's time must be able to lose**: stamp one copy ahead of the other, or "newer than both" passes for any rule.
   (history: v2.13)
+- **Two saves a check makes in a row can share a millisecond**: where a reading orders saves by their time (`pkgMineSince`), wait
+  for the clock to move between them. (history: v2.25's gate: audit-import failed one run in four, on main alike)
 - **The reconciliation suite asserts arithmetic, never a board helper**: conservation (disc + mand + beyond + trim = ask, per
   requirement and service), capacity (Σ draw ≤ BA per lane and service), cross-foot (every TOTAL is its rows), rows close, and
   agreement across artefacts. The trace matrix's cells are `ok`, `MISMATCH` (fails, naming got and want) or `--` (the surface
