@@ -2442,6 +2442,11 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
   html.certPrint #certPanel h3,html.certPrint #certPanel .certBtns{display:none!important}
   html.certPrint #certDoc,html.certPrint #certDoc *{color:#000!important;background:transparent!important}
   html.certPrint #certDoc .certC,html.certPrint #certDoc .certSum{break-inside:avoid}
+  /* the CUI line at the foot stays the board's own (fixed: printed at the foot of every page); the certificate's end keeps clear of it */
+  html.certPrint #certDoc{padding-bottom:calc(8px + var(--cuiH,20px))}
+  /* the CUI lines reach back over the left menu on screen (a negative margin); printed alone there is no menu and no padding, so
+     that margin would push the top line half a menu off-centre and its left end off the page */
+  html.certPrint .cui{margin-left:0!important}
 }
 </style>
 <style id="v225w3">
@@ -39879,7 +39884,7 @@ function certReopenEnd(c, half, r){
     if(D.length) D.forEach(function(d){ certFail(c, s[1]+' · '+certPathTxt(d, null)); });
     else certFail(c, s[1]+' did not come back as it is on screen');
   });
-  if(c.ok) c.detail='Written by the one assembly 💾 Save uses ('+certBytes(half.bytes)+') and opened in a sealed frame with nothing of '
+  if(c.ok) c.detail='Written exactly as 💾 Save writes it ('+certBytes(half.bytes)+') and opened in a sealed frame with nothing of '
     +'this browser’s storage: every value of the plan, in every year, came back as it is on screen, and so did the six lists the '
     +'file carries beside it ('+certList(CERT_SIDE.map(function(s){ return s[1].replace(/^the /, ''); }))+').';
 }

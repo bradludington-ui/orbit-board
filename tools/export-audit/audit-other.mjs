@@ -1280,7 +1280,12 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
     return JSON.stringify({house:!!(args[2]&&args[2].house), bad:bad, cnt:cnt, sch:sch, ord:ord.slice(0,5), xfs:xfs.slice(0,5), sheets:sheets, names:names, titles:titles,
       same:JSON.stringify(a)===JSON.stringify(b), nvals:JSON.stringify(a).length, parts:Object.keys(parts), types:parts['[Content_Types].xml'],
       chart:parts['xl/charts/chart1.xml']||'', rels:parts['xl/worksheets/_rels/sheet1.xml.rels']||'', read:a}); })()`));
-  const CALLS = ['exportExcel()', 'exportCSV()', 'exportPlans()', 'exportFcView()', 'exportCycCompare()', 'exportFydpPlan()'];
+  // v2.25 W2 (item 168): the board certificate's workbook is a report too, dressed like the rest. It writes what the checks
+  // returned (Reports & exports › Working Documents › Certify This Board), so they are run first; here they answer at once.
+  ev(`CERT_LAST=certifyRun(); 'ok'`);
+  chk(name, 'exportCert()', 'CONTROL: the checks ran here, so there is a certificate of six checks to write',
+    ev(`String(!!(CERT_LAST && Array.isArray(CERT_LAST.checks) && CERT_LAST.checks.length===6))`), 'true');
+  const CALLS = ['exportExcel()', 'exportCSV()', 'exportPlans()', 'exportFcView()', 'exportCycCompare()', 'exportFydpPlan()', 'exportCert()'];
   const R = {};
   for (const c of CALLS) {
     const r = R[c] = await run(c);
@@ -1338,8 +1343,9 @@ for (const [name, sc] of Object.entries(SCENARIOS)) {
   chk(name, 'which reports', 'every report workbook asks for the house style but the Spend Plan Source and the 1A9A, which CCaR and the comptroller read in',
     J(calls.filter(c => c[1] === NOHOUSE.test(c[0])).map(c => c[0])), '[]');
   // v2.24 (item 162): Active Year Execution's workbook (exportExView) went with the view: ten
-  chk(name, 'which reports', 'and the list is the eight reports that write a workbook and the two that do not',
-    calls.length, 10);
+  // v2.25 W2 (item 168): the board certificate's workbook (exportCert) joins the reports that ask: eleven
+  chk(name, 'which reports', 'and the list is the nine reports that write a workbook and the two that do not',
+    calls.length, 11);
   ev(`blLock('PB|'+MS.cur, false); blDelete('PB|'+MS.cur); 'ok'`);
   } catch (e) {
     const msg = String((e && e.message) || e).split('\n')[0].slice(0, 140);
