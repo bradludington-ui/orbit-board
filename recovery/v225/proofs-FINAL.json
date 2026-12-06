@@ -1,0 +1,1014 @@
+[
+ {
+  "id": "v225-w1-precedence-funding-first",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-precedence-move-first",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-rank-by-number",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-run-keeps-larger",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-no-lanes-step",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-value-by-total",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-step-adds-sizes",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-removed-plus",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-other-dropped",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-funding-never-compared",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-allocation-unseen",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-split-disc-unseen",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-who-before-lock",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-who-past-b",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-who-any-year",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-who-older-line",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-who-removed-unread",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-move-named",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-lanes-named",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-submittal-unsaid",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-sheet-level-from",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-sheet-row-size",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-sheet-count-steps",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-sheet-start-is-b",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-tile-was-b",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-tile-bad-any",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-list-sizes",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-bar-from-to-swapped",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-filter-ignored",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-heading-since-always",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-panel-missing",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-sheet-missing",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-year-first-not-on-screen",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-year-buttons-unpressed",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-close-keeps-year",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-step4-note-unsaid",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-working-a-names",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-check-fail-unsaid",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-pots-panel-a-is-b",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-pots-sheet-lanes-swapped",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-year-moves-board",
+  "caughtBy": "other / v2.25 W1 — the change bridge panel"
+ },
+ {
+  "id": "v225-w1-year-saved",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w1-title-unmarked",
+  "caughtBy": "recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-w2-reopen-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-lanes-ask-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-lanes-basis-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-budget-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-close-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-rollup-counted",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-breakout-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-agree-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-still-blind",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-writes-uncounted",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-names-nothing",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-req-unnamed",
+  "caughtBy": "board / v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name"
+ },
+ {
+  "id": "v225-w2-run-saves",
+  "caughtBy": "board / v2.25 W2 — Certify this board changes nothing, and its box shows"
+ },
+ {
+  "id": "v225-w2-whatif-kept",
+  "caughtBy": "board / v2.25 W2 — Certify this board changes nothing, and its box shows"
+ },
+ {
+  "id": "v225-w2-clin-written",
+  "caughtBy": "board / v2.25 W2 — Certify this board changes nothing, and its box shows"
+ },
+ {
+  "id": "v225-w2-others-unnamed",
+  "caughtBy": "board / v2.25 W2 — Certify this board changes nothing, and its box shows"
+ },
+ {
+  "id": "v225-w2-print-everything",
+  "caughtBy": "board / v2.25 W2 — Certify this board changes nothing, and its box shows"
+ },
+ {
+  "id": "v225-w2-title-unmarked",
+  "caughtBy": "board / v2.25 W2 — Certify this board changes nothing, and its box shows"
+ },
+ {
+  "id": "v225-w2-years-in-place",
+  "caughtBy": "board / v2.25 W2 — Certify this board reads every year held, refuses in a locked view"
+ },
+ {
+  "id": "v225-w2-years-current-only",
+  "caughtBy": "board / v2.25 W2 — Certify this board reads every year held, refuses in a locked view"
+ },
+ {
+  "id": "v225-w2-view-not-refused",
+  "caughtBy": "board / v2.25 W2 — Certify this board reads every year held, refuses in a locked view"
+ },
+ {
+  "id": "v225-w2-box-in-view",
+  "caughtBy": "board / v2.25 W2 — Certify this board reads every year held, refuses in a locked view"
+ },
+ {
+  "id": "v225-w2-file-unmarked",
+  "caughtBy": "board / v2.25 W2 — Certify this board reads every year held, refuses in a locked view"
+ },
+ {
+  "id": "merge-before-sheetdata",
+  "caughtBy": "other / the plain build writes every sheet"
+ },
+ {
+  "id": "view-lock-allowed",
+  "caughtBy": "board / a locked view refuses to lock a cycle"
+ },
+ {
+  "id": "pf-shared-control-blocks",
+  "caughtBy": "other / a shared control number is a note"
+ },
+ {
+  "id": "diag-exec-idx-dropped",
+  "caughtBy": "other / a POC name from the execution pull never appears in Save diagnostics"
+ },
+ {
+  "id": "w3-year-unreadable-taken",
+  "caughtBy": "import / a submittal for a fiscal year the board cannot read is refused"
+ },
+ {
+  "id": "w7-office-split-by-weight",
+  "caughtBy": "board / months add up to its share when the month split cannot be rounded"
+ },
+ {
+  "id": "v200-u14-read-writes-marks",
+  "caughtBy": "board / reading the UPL marks of a year writes nothing into it"
+ },
+ {
+  "id": "v200-u41-field-shows-none",
+  "caughtBy": "board / a Navy SI code the list does not hold is offered as itself"
+ },
+ {
+  "id": "v200-u41-view-says-none",
+  "caughtBy": "board / a Navy SI code the list does not hold is offered as itself"
+ },
+ {
+  "id": "v200-u57-option-value-blank",
+  "caughtBy": "board / a Navy SI code the list does not hold is offered as itself"
+ },
+ {
+  "id": "v200-u42-half-first",
+  "caughtBy": "recon / made a sheet name: no half a character"
+ },
+ {
+  "id": "v200-u42-half-repeat",
+  "caughtBy": "recon / made a sheet name: no half a character"
+ },
+ {
+  "id": "v200-u42-wrong-half",
+  "caughtBy": "recon / made a sheet name: no half a character"
+ },
+ {
+  "id": "v200-u42-edge-apostrophe",
+  "caughtBy": "recon / made a sheet name: no half a character"
+ },
+ {
+  "id": "v200-u42-interior-apostrophe",
+  "caughtBy": "recon / made a sheet name: no half a character"
+ },
+ {
+  "id": "v202-d7c-inside-said",
+  "caughtBy": "board / a new year inside the FYDP window is not said to be outside it"
+ },
+ {
+  "id": "v202-89-copy-flow-left",
+  "caughtBy": "board / a locked view refuses to lock a cycle, and reads the prime rules it was locked with"
+ },
+ {
+  "id": "v204-108-desc-overwrites",
+  "caughtBy": "other / number typed keeps a written Description"
+ },
+ {
+  "id": "v207-121-finish-budget-not-prefilled",
+  "caughtBy": "import / finishing a requirement brought from another year fills in its budgets"
+ },
+ {
+  "id": "v207-rv-finnext-case-budget",
+  "caughtBy": "import / finishing a requirement brought from another year fills in its budgets"
+ },
+ {
+  "id": "v209-rv-years-prior-rolled-whole",
+  "caughtBy": "import / since rolled forward whole is said to be there already"
+ },
+ {
+  "id": "v210-rv-a-strict-none-unreadable",
+  "caughtBy": "other / Locks by appropriation reads the shared folder strictly"
+ },
+ {
+  "id": "v210-rv-a-strict-not-a-board-taken",
+  "caughtBy": "other / Locks by appropriation reads the shared folder strictly"
+ },
+ {
+  "id": "v215-w4-bl-no-reread",
+  "caughtBy": "other / Locks by appropriation reads the shared folder strictly"
+ },
+ {
+  "id": "v212-rv5-review-new-no-wbs",
+  "caughtBy": "import / the review names a proposed new requirement"
+ },
+ {
+  "id": "v212-w1-xlsb-unnamed",
+  "caughtBy": "import / a binary workbook named .xlsx is refused by name"
+ },
+ {
+  "id": "v212-rv5-clin-new-ask-unread",
+  "caughtBy": "board / an added CLIN request stored as text"
+ },
+ {
+  "id": "v212-rv6-one-figure-unrounded",
+  "caughtBy": "board / a one-figure position carried with cents is read in whole dollars"
+ },
+ {
+  "id": "v214-rv1-d-other-appn-counts-aside",
+  "caughtBy": "board / its added list damaged, is viewed with each requirement once"
+ },
+ {
+  "id": "v214-rv1-d-other-appn-unread",
+  "caughtBy": "board / its added list damaged, is viewed with each requirement once"
+ },
+ {
+  "id": "v214-rv2-d-itemsof-twice",
+  "caughtBy": "board / its added list damaged, is viewed with each requirement once"
+ },
+ {
+  "id": "v200-u44-door-open",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-repeat",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-adjacent",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-none-only",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-not-text",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-door-leave-sticks",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-full-unsaid",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-refuse-old-words",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-refuse-entry-list-words",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-fold-none-only",
+  "caughtBy": "recon / v2.25 W4 — “destsplit” from the team’s copy takes a key of its own"
+ },
+ {
+  "id": "v200-u44-picks-every-entry",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-copies-strict",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-panel-hides-repeat",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-panel-repeat-unmarked",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-menu-every-entry",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-repeat-clears",
+  "caughtBy": "recon / v2.25 W4 — the Destinations box: ✕ on a repeat, and on the entry it repeats"
+ },
+ {
+  "id": "v200-u44-del-repeat-by-name",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-panel-repeat-by-name",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-same-kept",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-repeat-kept",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-cycle-stays",
+  "caughtBy": "recon / v2.25 W4 — the user’s own board, taken whole, is put right as it comes across"
+ },
+ {
+  "id": "v200-u44-own-pointers-stay",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-out-kept",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-not-text-kept",
+  "caughtBy": "recon / v2.25 W4 — the user’s own board, taken whole, is put right as it comes across"
+ },
+ {
+  "id": "v200-u44-own-lmap-stays",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-conflict-stays",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-say-not-on-opening",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-own-fix-nothing",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-own-say-not-in-panel",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-own-fix-in-pmo",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-keep-shared-none",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-tail-board-only",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-del-first-clears",
+  "caughtBy": "recon / v2.25 W4 — the Destinations box: ✕ on a repeat, and on the entry it repeats"
+ },
+ {
+  "id": "v200-u44-keep-folder-none",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-fix-mix-lifts",
+  "caughtBy": "recon / v2.25 W4 — Put it right puts the destination list right, and only where it may"
+ },
+ {
+  "id": "v200-u44-keep-replaces",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-keep-twice",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-fix-saves-first",
+  "caughtBy": "recon / v2.25 W4 — Put it right puts the destination list right, and only where it may"
+ },
+ {
+  "id": "v200-u44-block-pmo-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-say-no-cycles",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-block-push-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-tail-submittal-false",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-same-name-words",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-same-by-name",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-picks-by-text",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-first-by-name",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-repeat-unkept",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-end-stays",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-copy-not-text-read",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-same-ignores-kind",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-same-ignores-terms",
+  "caughtBy": "recon / v2.25 W4 — the full import puts each shape of a broken list right, and says so"
+ },
+ {
+  "id": "v200-u44-own-plans-unsaid",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-fix-in-view",
+  "caughtBy": "recon / v2.25 W4 — Put it right puts the destination list right, and only where it may"
+ },
+ {
+  "id": "v200-u44-awards-bulk-every",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-copy-number-only",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u44-moved-not-reused",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-both-read",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-file-only",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-seed-any",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-moved-use-unsaid",
+  "caughtBy": "recon / v2.25 W4 — ✕ on the destination a moved key went to sees the plans that still name the old key"
+ },
+ {
+  "id": "v200-u44-block-sendback-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-block-return-open",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-moved-browser-only",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-own-say-no-return",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule says so on every opening and in the Destinations box"
+ },
+ {
+  "id": "v200-u44-moved-browser-first",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-movable-no-bool",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-movable-no-split",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-follow-used-only",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-return-issued-only",
+  "caughtBy": "recon / v2.25 W4 — a board whose destination list breaks the rule hands out nothing a board of this version refuses"
+ },
+ {
+  "id": "v200-u44-gone-moved-unread",
+  "caughtBy": "recon / v2.25 W4 — a key the full import moves stays one destination in every copy of the list"
+ },
+ {
+  "id": "v200-u44-gone-not-moved",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-used",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-none-only",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-text-only",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-own-key-rep-random",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-name-repeat",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-gone-shared-unread",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-diff-raw-keys",
+  "caughtBy": "recon / v2.25 W4 — a merge compares requirements’ destinations as the board reads them, a list put right or not"
+ },
+ {
+  "id": "v200-u44-rep-gone-key-placed",
+  "caughtBy": "recon / v2.25 W4 — a repeat 7ee498a’s ✕ removed keeps no place, and the next repeat is not read as it"
+ },
+ {
+  "id": "v200-u44-rep-removed-unkept",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-key-live-count",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-rep-used-taken",
+  "caughtBy": "recon / v2.25 W4 — the key of its own an entry takes is the same on every board, and one no list of the file uses"
+ },
+ {
+  "id": "v200-u44-gone-shared-used",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-diff-end-raw",
+  "caughtBy": "recon / v2.25 W4 — a merge compares requirements’ destinations as the board reads them, a list put right or not"
+ },
+ {
+  "id": "v200-u44-name-unique-only",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-rep-place-unheld",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-follow-untouched",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-rep-place-ungone",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-del-place-naive",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-del-no-kept-on-no",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-own-gone-placed",
+  "caughtBy": "recon / v2.25 W4 — a repeat 7ee498a’s ✕ removed keeps no place, and the next repeat is not read as it"
+ },
+ {
+  "id": "v200-u44-reset-rep-unkept",
+  "caughtBy": "recon / v2.25 W4 — the words around a repeated key: the pickers, the Destinations box, the menu, and ✕"
+ },
+ {
+  "id": "v200-u44-snap-place-ungone",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u44-snap-place-naive",
+  "caughtBy": "recon / v2.25 W4 — a board not yet put right reads another board’s keys of its own as its own entries"
+ },
+ {
+  "id": "v200-u40-reread-twice-held-key",
+  "caughtBy": "recon / v2.25 W4 — “destsplit” from the team’s copy takes a key of its own"
+ },
+ {
+  "id": "v200-u44-d5-remove-held-gone",
+  "caughtBy": "recon / v2.25 W4 — a repeat’s place when the list is part put right: two managers’ returns land on the right destination"
+ },
+ {
+  "id": "v200-u44-d5-fold-held-gone",
+  "caughtBy": "recon / v2.25 W4 — a repeat’s place when the list is part put right: two managers’ returns land on the right destination"
+ },
+ {
+  "id": "v200-door-dest-open",
+  "caughtBy": "recon / v2.25 W4 — the import door: a destination list that breaks the rule is refused, the team’s own copy read"
+ },
+ {
+  "id": "v200-u10-dest-kind-in-view",
+  "caughtBy": "recon / v2.25 W4 — a destination’s kind, changed with a locked cycle on screen, is refused as its name is"
+ },
+ {
+  "id": "v199-snapmatch-unescaped",
+  "caughtBy": "other / v2.25 W4 — the folder’s earlier copies listed in a locked cycle’s view are that year’s"
+ },
+ {
+  "id": "v212-rv2-quick-esc-unguarded",
+  "caughtBy": "other / v2.25 W4 — the in-app prompt (where the browser has none) asks before Esc"
+ },
+ {
+  "id": "v212-rv2-review-bare",
+  "caughtBy": "import / v2.25 W4 — the PMO review reads a submitted WBS paragraph trimmed"
+ },
+ {
+  "id": "v212-rv5-review-new-bare",
+  "caughtBy": "import / v2.25 W4 — the PMO review reads a submitted WBS paragraph trimmed"
+ },
+ {
+  "id": "v225-w4-copy-ace-reach",
+  "caughtBy": "other / v2.25 W4 — a PMO copy leaves the board’s old cost-estimate key alone"
+ },
+ {
+  "id": "v212-w2-src-blank",
+  "caughtBy": "other / v2.12 W2 — the Spend Plan Source carries"
+ },
+ {
+  "id": "v202-u51-view-deletes",
+  "caughtBy": "other / v2.25 W4 — deleting the locked cycle on screen is refused by the view’s own refusal"
+ },
+ {
+  "id": "v225-int-172-pull-decides",
+  "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"
+ },
+ {
+  "id": "v225-int-172-base-year-forecast",
+  "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"
+ },
+ {
+  "id": "v225-int-172-fydp-forecast",
+  "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"
+ },
+ {
+  "id": "v225-int-171-azure-back",
+  "caughtBy": "audit-other / v2.25 integration — the guide promises no hosted version"
+ },
+ {
+  "id": "v225-int-173-heading",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-h2-rule",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-pin-rule",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-dash",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-row-rule",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-pc-grey",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v224-160-row-total-dollars",
+  "caughtBy": "audit-board / v2.24 — Present prints"
+ },
+ {
+  "id": "v225-int-157-deltas-own-reading",
+  "caughtBy": "audit-board / v2.25 integration — the cycle deltas and the change bridge name the same person"
+ },
+ {
+  "id": "v225-int-157-deltas-count",
+  "caughtBy": "audit-board / v2.25 integration — the cycle deltas and the change bridge name the same person"
+ },
+ {
+  "id": "who-unattributed",
+  "caughtBy": "audit-board / PPBE cycles — the deltas against the reference"
+ },
+ {
+  "id": "v225-w1-who-oldest",
+  "caughtBy": "audit-recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-rv168-settle-rankings",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-settle-editor",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-settle-log",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-settle-journal",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-total-word",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-stop-unsaid",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-stop-budget-holds",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-stop-agree-holds",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-setup-on-still",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-putback-on-four",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-unread-file",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-unread-copy",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-unread-before-render",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv157-untold-never",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-value",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-lanes-said",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-unsaid",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-lanes-unnamed",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-move-unnamed",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-join-across-lock",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-join-lock-window",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-return-unread",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-by-line",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-shift-on",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-split",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-union",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-editor",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-minute",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-unread",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-deltas-unread",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-written",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-reqs-kept",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-pmo-kept",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-pots-kept",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-always-copied",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ }
+]

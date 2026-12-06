@@ -18,6 +18,16 @@
 // Exit code: 0 when every section holds under every build examined; 1 otherwise. MOVED is a report,
 // never a failure: figures move for good reasons, and the question it answers is whether the ones
 // that moved are the ones you meant to move.
+//
+// v2.25 W2 (item 168): THE BOARD CERTIFIES ITSELF, AND THIS PRINTS WHAT IT SAYS. Reports & exports › Working Documents ›
+// Certify This Board runs certifyRun() on the board on screen. For each slot of the file this opens the board and calls that same
+// function, and prints its checks as the CERTIFICATE section, failing when it fails -- one implementation, so the button and
+// the command line cannot disagree. What only a developer's machine can do stays here and is labelled the command line's own:
+// LOADS (a fresh boot with no script error, the saved state adopted, every container counted), a second save-and-reopen trip,
+// the trace harvest, and --with's MOVED. The command line may check more than the button; never less, never differently -- so
+// where the board's checks run, the command line's older copies of the same rules (the first trip, the lane identities, the
+// cross-foots) do not run beside them. A file whose own code predates certifyRun (before v2.25) is judged by those older
+// copies, as it always was.
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, basename } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -109,6 +119,47 @@ function check(sec, ok, what, detail) {
 }
 function note(sec, what) { sec.notes.push(what); say(`      ${what}`); }
 
+// ============================== CERTIFICATE (the board's own checks) ================================
+// certifyRun() answers at once in this harness (the sealed frame it opens is booted here, synchronously); a build whose frame
+// answers later hands back a promise, and that is waited for -- never assumed.
+async function runCert(ev) {
+  const r = ev(`(function(){ window.__certOut=''; var x;
+    try{ x=certifyRun(); }catch(e){ return JSON.stringify({threw:String((e&&e.message)||e)}); }
+    if(x && typeof x.then==='function'){
+      x.then(function(R){ window.__certLast=R; window.__certOut=JSON.stringify(R); },
+             function(e){ window.__certOut=JSON.stringify({threw:String((e&&e.message)||e)}); });
+      return ''; }
+    window.__certLast=x; return JSON.stringify(x); })()`);
+  if (r) return JSON.parse(r);
+  for (let i = 0; i < 1300 && !ev('window.__certOut'); i++) await new Promise(res => setTimeout(res, 100));
+  const o = ev('window.__certOut');
+  return o ? JSON.parse(o) : { threw: 'the board gave no answer in 130 seconds' };
+}
+const CERT_LIST = 12;                                      // findings printed per check; the JSON carries what the board kept
+async function boardChecks(sec, html, slug) {
+  const { ev } = bootAs(html, SLUG_NAME[slug]);
+  const R = await runCert(ev);
+  sec.cert = R;
+  if (R.threw) { check(sec, false, 'the board’s checks ran', R.threw.slice(0, 200)); return R; }
+  if (R.refused) { check(sec, false, 'the board’s checks ran', R.refused); return R; }
+  // an answer with no checks in it, or a verdict its checks do not bear out, is not a certificate
+  if (!Array.isArray(R.checks) || !R.checks.length) { check(sec, false, 'the board’s checks ran', 'it returned no checks'); return R; }
+  if (!!R.ok !== R.checks.every(c => !!c.ok)) check(sec, false, 'the board’s verdict is its checks’', `it says ${R.ok ? 'every check holds' : 'a check fails'}, and its checks say otherwise`);
+  const yrs = (R.years || []).map(y => 'FY' + String(y).slice(-2));
+  note(sec, `${R.ap}${R.copy ? ' (a PMO copy)' : ''} · ${yrs.length ? 'years ' + yrs.join(', ') : 'no year'} · ${R.build} · the same checks as Reports & exports › Working Documents › Certify This Board`);
+  for (const c of R.checks || []) {
+    check(sec, !!c.ok, c.what, c.detail);
+    const F = c.fails || [];
+    F.slice(0, CERT_LIST).forEach(f => say(`        ✗ ${f}`));
+    if ((c.n || F.length) > CERT_LIST) say(`        … ${(c.n || F.length) - CERT_LIST} more (the JSON certificate carries the first ${F.length})`);
+  }
+  // the board's own one line, in its own words
+  let line = ''; try { line = String(ev('certSumTxt(window.__certLast)')); } catch { line = ''; }
+  if (!line) check(sec, false, 'the board said whether its checks hold', 'certSumTxt gave nothing');
+  else note(sec, `the board says: ${line}`);
+  return R;
+}
+
 // ============================== LOADS =============================================================
 function loads(sec, html, saved, slug) {
   const st = saved.state.appns[slug];
@@ -123,6 +174,7 @@ function loads(sec, html, saved, slug) {
     adopted ? `saved ${new Date(st.ts || 0).toISOString()}${st.by ? ' by ' + st.by : ''}` : `board ts ${ev('MS.ts')} vs file ${st.ts}`);
   if (!adopted) return null;
   const facts = JSON.parse(ev(`JSON.stringify({
+    cert:typeof certifyRun==='function',
     years:Object.keys(MS.years).sort(), cur:MS.cur, base:MS.base, cycle:MS.cycle||'', cycleRef:MS.cycleRef||'',
     svc:SVC.slice(), items:DATA.items.length, base_items:BASE_ITEMS.length, order:S.order.length,
     custom:(S.custom||[]).length, removed:(S.removed||[]).length,
@@ -197,17 +249,22 @@ function loads(sec, html, saved, slug) {
 }
 
 // ============================== SURVIVES ==========================================================
-function survives(sec, html, slug) {
+// v2.25 W2 (item 168): where the board certifies itself (board=true), the first trip -- every value back after one save and
+// reopen, the side stores byte for byte -- is the board's own first check, and it is not judged here a second way; the second
+// trip (nothing re-encoded on the next save) is the command line's own.
+function survives(sec, html, slug, board = false) {
   const { ev } = bootAs(html, SLUG_NAME[slug]);
   const before = settledOf(ev), s0 = ev(`JSON.stringify([typeof EXDB!=='undefined'?EXDB:null, typeof RPDB!=='undefined'?RPDB:null, typeof CYCDB!=='undefined'?CYCDB:null])`);
   let html2; try { html2 = ev('buildSavedHtml()'); } catch (e) { check(sec, false, 'the board can be saved from this file', String(e.message).slice(0, 120)); return; }
   const by = ev('String(MS.by)');           // v2.14 RV2-D: the name this check saved under (settledLog)
   const r = bootAs(html2, SLUG_NAME[slug]);
   const B0 = JSON.parse(before), after = JSON.stringify(settledLog(B0, JSON.parse(settledOf(r.ev)), by));
-  const d = diffPaths(B0, JSON.parse(after));
-  check(sec, d.length === 0, 'save → reopen returns every value', d.length ? d.slice(0, 3).map(x => `${x.path}: ${x.a} → ${x.b}`).join(' | ') : 'the settled state is byte for byte');
-  const s1 = r.ev(`JSON.stringify([typeof EXDB!=='undefined'?EXDB:null, typeof RPDB!=='undefined'?RPDB:null, typeof CYCDB!=='undefined'?CYCDB:null])`);
-  check(sec, s0 === s1, 'the three side stores travel byte for byte');   // v2.19: the cost estimates are gone
+  if (!board) {
+    const d = diffPaths(B0, JSON.parse(after));
+    check(sec, d.length === 0, 'save → reopen returns every value', d.length ? d.slice(0, 3).map(x => `${x.path}: ${x.a} → ${x.b}`).join(' | ') : 'the settled state is byte for byte');
+    const s1 = r.ev(`JSON.stringify([typeof EXDB!=='undefined'?EXDB:null, typeof RPDB!=='undefined'?RPDB:null, typeof CYCDB!=='undefined'?CYCDB:null])`);
+    check(sec, s0 === s1, 'the three side stores travel byte for byte');   // v2.19: the cost estimates are gone
+  } else note(sec, 'the first trip is the board’s own first check, above');
   let html3; try { html3 = r.ev('buildSavedHtml()'); } catch (e) { check(sec, false, 'the reopened board can be saved again', String(e.message).slice(0, 120)); return; }
   const again = JSON.stringify(settledLog(B0, JSON.parse(settledOf(bootAs(html3, SLUG_NAME[slug]).ev)), by));
   const d2 = diffPaths(JSON.parse(after), JSON.parse(again));
@@ -215,22 +272,26 @@ function survives(sec, html, slug) {
 }
 
 // ============================== TIES ==============================================================
-function ties(sec, html, slug) {
+// v2.25 W2 (item 168): where the board certifies itself (board=true), the lane identities are its second check, in every year
+// held; the trace harvest -- every surface that states a figure states the engine's -- is the command line's own.
+function ties(sec, html, slug, board = false) {
   const { ev } = bootAs(html, SLUG_NAME[slug]);
-  const eng = JSON.parse(ev(`JSON.stringify((function(){
-    var T=tiers(), o={rows:[], svc:SVC.slice()};
-    S.order.forEach(function(id){ var x=itemById(id), p=T[id]; if(!x||!p) return;
-      o.rows.push({id:id, ask:x.ask.slice(), d:p.d.slice(), m:p.m.slice(), u:p.u.slice(), basis:basisSvcOf(x), beyond:beyondSvcOf(x,p), trim:trimSvcOf(x), unf:unfSvcOf(x,p)}); });
-    return o; })())`));
-  // the identities a comptroller can check by hand on any row
-  let idOk = 0, idBad = [];
-  for (const r of eng.rows) for (let i = 0; i < eng.svc.length; i++) {
-    const a = r.d[i] + r.m[i] + r.u[i], b = r.basis[i];
-    if (Math.abs(a - b) > 0.005) idBad.push(`${r.id}/${eng.svc[i]}: d+m+u ${a} ≠ basis ${b}`); else idOk++;
-    const c = r.beyond[i] + r.trim[i], e = r.unf[i];
-    if (Math.abs(c - e) > 0.005) idBad.push(`${r.id}/${eng.svc[i]}: beyond+trim ${c} ≠ unfunded ${e}`); else idOk++;
+  if (!board) {
+    const eng = JSON.parse(ev(`JSON.stringify((function(){
+      var T=tiers(), o={rows:[], svc:SVC.slice()};
+      S.order.forEach(function(id){ var x=itemById(id), p=T[id]; if(!x||!p) return;
+        o.rows.push({id:id, ask:x.ask.slice(), d:p.d.slice(), m:p.m.slice(), u:p.u.slice(), basis:basisSvcOf(x), beyond:beyondSvcOf(x,p), trim:trimSvcOf(x), unf:unfSvcOf(x,p)}); });
+      return o; })())`));
+    // the identities a comptroller can check by hand on any row
+    let idOk = 0, idBad = [];
+    for (const r of eng.rows) for (let i = 0; i < eng.svc.length; i++) {
+      const a = r.d[i] + r.m[i] + r.u[i], b = r.basis[i];
+      if (Math.abs(a - b) > 0.005) idBad.push(`${r.id}/${eng.svc[i]}: d+m+u ${a} ≠ basis ${b}`); else idOk++;
+      const c = r.beyond[i] + r.trim[i], e = r.unf[i];
+      if (Math.abs(c - e) > 0.005) idBad.push(`${r.id}/${eng.svc[i]}: beyond+trim ${c} ≠ unfunded ${e}`); else idOk++;
+    }
+    check(sec, idBad.length === 0, `the lane identities hold on every requirement, per service (${idOk} checked)`, idBad.slice(0, 3).join(' | '));
   }
-  check(sec, idBad.length === 0, `the lane identities hold on every requirement, per service (${idOk} checked)`, idBad.slice(0, 3).join(' | '));
   const surfaces = harvest(ev, { cyc: 'POM', cycYr: 2999, scratch: true });
   const engine = surfaces.find(s => s.name === 'engine (tiers)');
   check(sec, !!engine, 'the engine could be read');
@@ -263,7 +324,15 @@ function crossFoots(sec, html, slug) {
   const rowsOf = n => { const s = sheets.find(x => x.name === n); return s ? (s.rows || s.data || []) : null; };
   // A TOTAL row equals the rows between it and its header, column by column. Only columns that are
   // numeric on the total row are closed; a header cell naming a percentage is skipped.
-  const closeTotal = (name, hdrFirst, totalRe) => {
+  // v2.25 W2 (item 168): a band's roll-up row ("0 total": a band with its sub-bands, in Decision Bands' summary) restates rows
+  // above it and is not one of them. Counted, it doubled every sub-band, and every board with a sub-band read NOT CERTIFIED
+  // (found writing the board's own check, certClose, which skips it the same way).
+  // v2.25 review (item 168): known by the shape Decision Bands writes it in -- the band's number and " total", then the band's name
+  // "— with its N sub-band(s)" -- on that sheet alone (the board's certBandRollup). It was known by the word "total" in any first
+  // cell, on every sheet: a program office named "Total Life Cycle Support" had its PMO Matrix row passed over, and the TOTAL row
+  // did not close on a healthy board.
+  const bandRollup = row => /^\d+ total$/.test(txt((row || [])[0])) && /— with its \d+ sub-bands?$/.test(txt((row || [])[1]));
+  const closeTotal = (name, hdrFirst, totalRe, rollup = null) => {
     const rows = rowsOf(name);
     if (!rows) { note(sec, `${name}: not in this workbook`); return; }
     const hi = rows.findIndex(r => txt((r || [])[0]) === hdrFirst);
@@ -275,7 +344,8 @@ function crossFoots(sec, html, slug) {
     (rows[ti] || []).forEach((c, ci) => {
       const t = num(c); if (isNaN(t) || ci === 0 || /%/.test(hdr[ci] || '')) return;
       let s = 0, n = 0;
-      for (let r = hi + 1; r < ti; r++) { const v = num((rows[r] || [])[ci]); if (!isNaN(v)) { s += v; n++; } }
+      for (let r = hi + 1; r < ti; r++) { if (rollup && rollup(rows[r] || [])) continue;
+        const v = num((rows[r] || [])[ci]); if (!isNaN(v)) { s += v; n++; } }
       if (!n) return;
       cols++;
       if (Math.abs(s - t) > TOL) bad.push(`${hdr[ci] || 'col#' + ci}: rows ${fm(s)} vs total ${fm(t)}`);
@@ -283,7 +353,7 @@ function crossFoots(sec, html, slug) {
     check(sec, bad.length === 0, `${name}: the ${txt(rows[ti][0])} row is the ${ti - hi - 1} rows above it, in ${cols} column(s)`, bad.slice(0, 3).join(' | '));
   };
   closeTotal('Funding Streams', 'Service', /^TOTAL$/);
-  closeTotal('Decision Bands', 'Band', /^ALL BANDS$/);
+  closeTotal('Decision Bands', 'Band', /^ALL BANDS$/, bandRollup);
   closeTotal('PMO Matrix', 'PMO', /^TOTAL$/);
   closeTotal('Unfunded Requirements', 'Rank', /^TOTAL$/);
   // every breakout: a run of service columns adds back to the figure they break out (the recon's rule)
@@ -376,19 +446,28 @@ function moved(sec, htmlA, htmlB, slug, labelA, labelB) {
 }
 
 // ============================== CERTIFY ONE BUILD ================================================
-function certify(html, saved, label) {
+// v2.25 W2 (item 168): each slot is opened and certified by the board's own checks (CERTIFICATE) where its code has them; the
+// sections marked "the command line's own" are what only this machine does. Code from before v2.25 is judged as it always was.
+async function certify(html, saved, label) {
   const slugs = Object.keys(saved.state.appns || {}).filter(k => saved.state.appns[k] && saved.state.appns[k].years);
   console.log(`\n${'='.repeat(96)}\nUNDER ${label}\n${'='.repeat(96)}`);
-  if (!slugs.length) { const sec = section('LOADS'); check(sec, false, 'the file carries a board with fiscal years in it', 'no appropriation slot holds a plan'); return; }
+  if (!slugs.length) { const sec = section('LOADS'); check(sec, false, 'the file carries a board with fiscal years in it', 'no appropriation slot holds a plan'); return { slugs, T: {} }; }
   const T = {};
   for (const slug of slugs) {
     console.log(`\n  ── ${SLUG_NAME[slug] || slug} ${'─'.repeat(80)}`);
-    const sec1 = section(`LOADS — ${SLUG_NAME[slug]}`);
+    const sec1 = section(`LOADS — ${SLUG_NAME[slug]}  (the command line’s own)`);
     const facts = loads(sec1, html, saved, slug);
     if (!facts) continue;
-    const sec2 = section(`SURVIVES — ${SLUG_NAME[slug]}`); survives(sec2, html, slug);
-    const sec3 = section(`TIES — ${SLUG_NAME[slug]}`); T[slug] = ties(sec3, html, slug);
-    const sec4 = section(`CROSS-FOOTS — ${SLUG_NAME[slug]}`); crossFoots(sec4, html, slug);
+    if (facts.cert) {
+      const sec2 = section(`CERTIFICATE — ${SLUG_NAME[slug]}  (the board’s own checks)`); await boardChecks(sec2, html, slug);
+      const sec3 = section(`SURVIVES — ${SLUG_NAME[slug]}  (the command line’s own: a second trip)`); survives(sec3, html, slug, true);
+      const sec4 = section(`TIES — ${SLUG_NAME[slug]}  (the command line’s own: the trace harvest)`); T[slug] = ties(sec4, html, slug, true);
+    } else {
+      note(sec1, 'this file’s own code predates Certify This Board (v2.25): the command line’s own checks judge it, as before');
+      const sec2 = section(`SURVIVES — ${SLUG_NAME[slug]}`); survives(sec2, html, slug);
+      const sec3 = section(`TIES — ${SLUG_NAME[slug]}`); T[slug] = ties(sec3, html, slug);
+      const sec4 = section(`CROSS-FOOTS — ${SLUG_NAME[slug]}`); crossFoots(sec4, html, slug);
+    }
   }
   return { slugs, T };
 }
@@ -416,9 +495,12 @@ if (flag('--selftest')) {
   const good = join(dir, 'board-good.html'); writeFileSync(good, html);
   const saved = readSaved(html);
   console.log(`SELF-TEST — a synthetic saved board (${saved.build}, ${saved.flavour}) at ${good}`);
-  certify(html, saved, `its own code (${saved.build})`);
-  const clean = report.ok;
-  console.log(`\n${clean ? 'ok  ' : 'FAIL'}  the clean file holds`);
+  await certify(html, saved, `its own code (${saved.build})`);
+  // v2.25 W2 (item 168): and the board's own checks ran on it -- a CERTIFICATE section that never ran would read as a pass
+  const ranCert = report.sections.some(s => /^CERTIFICATE/.test(s.title) && s.cert
+    && ['reopen', 'lanes', 'budget', 'exports', 'agree', 'still'].every(id => (s.cert.checks || []).some(c => c.id === id && c.ok === true)));
+  const clean = report.ok && ranCert;
+  console.log(`\n${clean ? 'ok  ' : 'FAIL'}  the clean file holds${ranCert ? ', the board’s own six checks among what held' : ' — but the board’s own checks did not run'}`);
   // v2.14 RV2-D (verify-file-fails-every-file-saved-over-ten-minutes-ago): THE SAME FILE, LAST SAVED AN HOUR AGO UNDER ANOTHER EDITOR'S
   // NAME -- every file anybody briefs from -- must hold too. The file above is seconds old and saved under the name this check saves
   // as, so the board's save() never added an entry to its log, and the verifier's own save could never be read as a loss there.
@@ -429,7 +511,7 @@ if (flag('--selftest')) {
     if (J.appns) Object.keys(J.appns).forEach(k => each(J.appns[k])); else each(J);
     const txt = JSON.stringify(J).replace(/</g, '\\u003c'); return m.replace(a, () => txt); });
   console.log('\n… the same file, last saved an hour ago under another editor’s name');
-  certify(aged, readSaved(aged), 'saved an hour ago by another editor');
+  await certify(aged, readSaved(aged), 'saved an hour ago by another editor');
   const heldAged = report.ok && aged !== html;
   console.log(`\n${heldAged ? 'ok  ' : 'FAIL'}  a file saved an hour ago under another name holds — the verifier’s own save is not a loss`);
   // planted loss 1: a ghost in the priority order
@@ -437,7 +519,7 @@ if (flag('--selftest')) {
   const ghost = html.replace(/"order":\["A","B","C","D","E"\]/, '"order":["A","B","C","D","E","GHOST"]');
   if (ghost === html) { console.log('FAIL  could not plant the ghost (the order was not found in the file)'); process.exit(1); }
   console.log('\n… planting a ghost id in the priority order');
-  certify(ghost, readSaved(ghost), 'planted ghost');
+  await certify(ghost, readSaved(ghost), 'planted ghost');
   const caught1 = !report.ok;
   console.log(`\n${caught1 ? 'ok  ' : 'FAIL'}  the ghost was noticed`);
   // planted loss 2: the saved state cannot be read
@@ -447,7 +529,7 @@ if (flag('--selftest')) {
   const sv = readSaved(broken);
   let caught2 = false;
   if (sv.stateErr) { console.log(`ok    the file reads as damaged before boot: ${sv.stateErr}`); caught2 = true; }
-  else { certify(broken, sv, 'planted damage'); caught2 = !report.ok; }
+  else { await certify(broken, sv, 'planted damage'); caught2 = !report.ok; }
   console.log(`\n${caught2 ? 'ok  ' : 'FAIL'}  the damage was noticed`);
   // planted damage 3 (v1.95, item 53): an award the board cannot use as it was saved -- one list for the wrong
   // number of services and one award with a date that is not a month. Opening it repairs the first, flags the
@@ -458,10 +540,38 @@ if (flag('--selftest')) {
     const txt = JSON.stringify(J).replace(/</g, '\\u003c'); return m.replace(a, () => txt); });
   console.log('\n… planting a damaged award');
   const lines3 = []; const _log = console.log; console.log = (...a) => { lines3.push(a.join(' ')); _log(...a); };
-  try { certify(dmg, readSaved(dmg), 'planted damaged award'); } finally { console.log = _log; }
+  try { await certify(dmg, readSaved(dmg), 'planted damaged award'); } finally { console.log = _log; }
   const held3 = report.ok && dmg !== html && lines3.some(l => /award\(s\) repaired on opening/.test(l) && /NEED REPAIR/.test(l));
   console.log(`\n${held3 ? 'ok  ' : 'FAIL'}  a repaired award holds, is said, and is not counted as a loss`);
-  const all = clean && heldAged && caught1 && caught2 && held3;
+  // v2.25 W2 (item 168): THE BUTTON AND THE COMMAND LINE AGREE ON A FAULT. The file's own copy of the board's code is changed so
+  // the board's own TOTAL unfunded reads a dollar more than the workbook prints (one line: tierTotals hands back u2Amt + 1). The
+  // certificate, opened from Reports & exports as a person opens it, must fail; the command line must fail too, with exactly the
+  // checks the box fails, in the same words, naming the same first finding.
+  report.ok = true; report.sections.length = 0;
+  const FIND = 'function tierTotals(T){', slug0 = Object.keys(saved.state.appns).find(k => saved.state.appns[k] && saved.state.appns[k].years);
+  const planted = html.split(FIND).length === 2
+    ? html.replace(FIND, () => 'function tierTotals(T){ const r=tierTotalsAsMade(T); r.u2Amt+=1; return r; }\nfunction tierTotalsAsMade(T){') : null;
+  let agree = false;
+  if (!planted) console.log('\nFAIL  could not plant the fault (tierTotals is not declared exactly once in the file)');
+  else {
+    console.log('\n… the board’s own TOTAL unfunded planted a dollar off the workbook’s, in the file’s own code');
+    await certify(planted, readSaved(planted), 'planted: the board and its workbook disagree');
+    const lineFails = report.sections.filter(s => /^CERTIFICATE/.test(s.title))
+      .flatMap(s => ((s.cert && s.cert.checks) || []).filter(c => !c.ok).map(c => [c.what, (c.fails || [])[0] || '']));
+    const P = bootAs(planted, SLUG_NAME[slug0]);
+    P.ev(`toggleCert(); 'ok'`);
+    // the box runs a moment after it opens; wait for its certificate by the clock
+    for (let i = 0; i < 600 && !P.ev(`!!document.querySelector('#certBody .certSum')`); i++) await new Promise(r => setTimeout(r, 100));
+    const boxFails = JSON.parse(P.ev(`JSON.stringify(Array.prototype.map.call(document.querySelectorAll('#certBody li.certC.no'), function(li){
+      var h=li.querySelector('p.certH'), f=li.querySelector('ul.certF > li');
+      return [((h||{}).textContent||'').replace(/^✗ Fails\\s*/, ''), f? f.textContent : '']; }))`));
+    console.log(`  the box fails:          ${boxFails.map(x => x[0]).join(' | ') || 'nothing'}`);
+    console.log(`  the command line fails: ${lineFails.map(x => x[0]).join(' | ') || 'nothing'}`);
+    agree = !report.ok && boxFails.length > 0 && JSON.stringify(boxFails) === JSON.stringify(lineFails)
+      && boxFails.some(x => /agree with the board/.test(x[0]) && /TOTAL unfunded/.test(x[1]));
+  }
+  console.log(`\n${agree ? 'ok  ' : 'FAIL'}  the box and the command line fail the same checks, in the same words, on a planted fault`);
+  const all = clean && heldAged && caught1 && caught2 && held3 && agree;
   console.log(`\n${'='.repeat(96)}\n${all ? 'VERIFIER SELF-TEST PASSED — a clean file holds, and a planted loss is noticed' : 'VERIFIER SELF-TEST FAILED'}`);
   process.exit(all ? 0 : 1);
 }
@@ -479,7 +589,7 @@ if (saved.stateErr) { console.log(`\nFAIL  the saved state in this file cannot b
 if (!saved.state || !saved.state.appns) { console.log('\nFAIL  this is not a saved board: it carries no state'); process.exit(1); }
 report.build = saved.build; report.flavour = saved.flavour;
 
-const own = certify(html, saved, `its own code (${saved.build})`);
+const own = await certify(html, saved, `its own code (${saved.build})`);
 const ownOk = report.ok;
 
 // the build about to ship, holding the same data
@@ -496,7 +606,7 @@ if (withHtml) {
   const m = STATE_RE.exec(html), mm = MODE_RE.exec(html);
   const injected = withHtml.replace(STATE_RE, (x, a) => x.replace(a, m[1])).replace(MODE_RE, (x, a) => x.replace(a, mm ? mm[1] : 'null'));
   const okBefore = report.ok; report.ok = true;
-  certify(injected, readSaved(injected), `the current build — ${withLabel}`);
+  await certify(injected, readSaved(injected), `the current build — ${withLabel}`);
   const curOk = report.ok; report.ok = okBefore && curOk;
   const sec = section(`MOVED — ${withLabel} vs the file’s own code`);
   for (const slug of own.slugs) { say(`  ${SLUG_NAME[slug]}`); moved(sec, html, injected, slug, saved.build, withLabel); }

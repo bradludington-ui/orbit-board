@@ -1113,7 +1113,8 @@ const MUTATIONS = [
     // v2.15 W1 (item 139): retargeted -- the retag now moves every appropriation that has locked the cycle, through cycRetagGo
     find: "function cycRetagNext(){\n  const from=MS.cycleRef||MS.cycle, n=cycNextOf(from);", repl: "function cycRetagNext(){\n  const from=MS.cycleRef||MS.cycle, n=cycNextOf(from); MS.cycleRef='';" },
   { id: 'who-unattributed', area: 'cycWho', what: 'the panel never says who made a change',
-    find: "  const last=es[es.length-1];\n  return esc(last.by||'unknown')", repl: "  const last=es[es.length-1];\n  return ''; esc(last.by||'unknown')" },
+    // v2.25 (item 157): retargeted -- cycWho reads the journal through jrnlWhoBy, the one reading it shares with the change bridge
+    find: "  if(!w) return '';\n  return esc(w.by)+' · '", repl: "  if(!w) return '';\n  return ''; esc(w.by)+' · '" },
   // ---- PPBE cycles: a locked view is read-only and leaves no trace (stage 2, 20 Sep 2026)
   { id: 'view-save-not-refused', area: 'save', what: 'save() proceeds while a locked cycle is on screen',
     find: "  if(CYCVIEW) return cycRefuse('Saving');\n  _saveGen++;", repl: "  _saveGen++;" },
@@ -1144,7 +1145,8 @@ const MUTATIONS = [
     find: "  if(CYCVIEW){\n    const c=blGet(CYCVIEW)||{};\n    h+='<div class=\"cutline\"", repl: "  if(false){\n    const c=blGet(CYCVIEW)||{};\n    h+='<div class=\"cutline\"" },
   { id: 'view-header-unmarked', area: 'blBody', what: 'the header shows the working tag while a lock is on screen',
     find: "    if(t) t.textContent= CYCVIEW? ('VIEWING '+cycApTxt(CYCVIEW)+' (locked)')\n      : (", repl: "    if(t) t.textContent= (" },   // v2.05 (item 116)
-  { id: 'view-delete-on-screen', area: 'blDelete', what: 'the cycle on screen can be deleted from under the view',
+  // v2.25 W4 (item 176; Brad, 6 Dec 2026): marked equivalent with its receipt, and the line stays in the board as a second guard
+  { id: 'view-delete-on-screen', area: 'blDelete', equivalent: 'cycBlock refuses every change while a locked cycle is on screen, one line before this one, so with a cycle on screen key===CYCVIEW is never reached (and an empty key is no cycle: blGet returns first) -- audit-other.mjs\'s "v2.25 W4 — deleting the locked cycle on screen is refused by the view’s own refusal, first" asserts it, so if that refusal ever goes THAT check fails first (it fails on v202-u51-view-deletes) and this stops being equivalent', what: 'the cycle on screen can be deleted from under the view',
     find: "  if(key===CYCVIEW){ setStat('⚠ <b>'+blLbl(key)+'</b> is on screen — leave the view before deleting it.'); return; }\n", repl: "" },
   // ---- PPBE cycles: the lock is the window, frozen (stage 1, 19 Sep 2026)
   { id: 'cycle-proj-funded-is-alloc', area: 'cycProjOf', what: 'a projection calls the allocation Funded — the flow’s old mistake, in the lock',
@@ -2883,9 +2885,9 @@ const MUTATIONS = [
   // Item 76: every list the saved file carries marks the board unsaved; a save acknowledges only what it wrote.
   { id: 'v197w2-side-uncounted', area: 'fileMark', what: 'a change to a list the file carries beside the board is not counted (v1.96: the reprogramming log read as saved)',
     find: "  if(kind==='side') _sideGen++;\n", repl: "  if(kind==='side'){}\n" },
-  { id: 'v197w2-own-key-ungen', area: 'fileMark', what: 'a package taken for the open appropriation does not move the save generation, so a save writing then calls it saved',
+  { id: 'v197w2-own-key-ungen', area: 'fileMark', equivalent: 'fileMark’s board branch is reached only by lsSet of the board’s own key, and the only such write left is the template shell’s import, which reopens the page at once; a package for the board on screen goes through applyStore, and pkgApply marks it itself (loadCounted: the save generation, DIRTY, the record’s dirty mark). audit-board "v2.25 W3 — a package taken for the board on screen marks it unsaved" asserts all three after a return is taken; should the package be written through lsSet again and loadCounted dropped, fileMark’s mark is the only one left and that block fails, so this stops being equivalent', what: 'a package taken for the open appropriation does not move the save generation, so a save writing then calls it saved',
     find: "  else if(kind==='board'){ try{ _saveGen++; DIRTY=true; }catch(e){} }", repl: "  else if(kind==='board'){ try{ DIRTY=true; }catch(e){} }" },
-  { id: 'v197w2-own-key-clean', area: 'fileMark', what: 'a package taken for the open appropriation leaves the board reading saved',
+  { id: 'v197w2-own-key-clean', area: 'fileMark', equivalent: 'fileMark’s board branch is reached only by lsSet of the board’s own key, and the only such write left is the template shell’s import, which reopens the page at once; a package for the board on screen goes through applyStore, and pkgApply marks it itself (loadCounted: the save generation, DIRTY, the record’s dirty mark). audit-board "v2.25 W3 — a package taken for the board on screen marks it unsaved" asserts all three after a return is taken; should the package be written through lsSet again and loadCounted dropped, fileMark’s mark is the only one left and that block fails, so this stops being equivalent', what: 'a package taken for the open appropriation leaves the board reading saved',
     find: "  else if(kind==='board'){ try{ _saveGen++; DIRTY=true; }catch(e){} }", repl: "  else if(kind==='board'){ try{ _saveGen++; }catch(e){} }" },
   { id: 'v197w2-own-key-as-list', area: 'fileKeyOf', what: 'the open board’s own key counts as a list the folder save does not write, so the folder save is not owed it',
     find: "    if(key===_AP.key) return 'board';\n", repl: "" },
@@ -3196,7 +3198,7 @@ const MUTATIONS = [
   { id: "v198-roll-ask-whole", area: "monSheet", what: "each combination a prime rides shows its whole ask, not that CLIN grid\u2019s share of it",
     find: "P.nod+=cn; P.ask+=ca; P.money+=money;",
     repl: "P.nod+=cn; P.ask=ask; P.money+=money;" },
-  { id: "v198-roll-unknown-dropped", area: "monSheet", what: "money on a removed combination is filed under it, and so is in no row and no total",
+  { id: "v198-roll-unknown-dropped", area: "monSheet", equivalent: 'kk is a second guard: the keys monSheet files money under are read first through rcnAt (an RCN/EEIC pointer the list does not hold reads as none) and siOf (an SI code the list does not hold reads as none), so no key outside the list reaches it. audit-recon "v2.25 W3 — money on a combination since removed, or on an SI code the list does not hold, is under none, and every total is its money" asserts the rows and totals for a removed combination on a requirement, on a service override and on an SI code; should either reader hand on the key as stored, kk is all that files that money under none, and this stops being equivalent', what: "money on a removed combination is filed under it, and so is in no row and no total",
     find: "const kk=function(k){ return (k && Object.prototype.hasOwnProperty.call(known, k))? k : NONE; };",
     repl: "const kk=function(k){ return k || NONE; };" },
   { id: "v198-pend-prime-whole", area: "monSheet", what: "a prime funded nothing is listed once under the requirement\u2019s own combination with its whole ask",
@@ -3396,7 +3398,10 @@ const MUTATIONS = [
   // v199-ace-restore-no-reread: retired as obsolete in v2.19 -- aceRestore went with item 150 (an estimate is put back over a copy that changed while the one before was kept)
   // v199-ace-restore-unpinned: retired as obsolete in v2.19 -- aceRestore went with item 150 (the copy put back is read from the list as it stands after the question)
   // v199-ace-restore-any-key: retired as obsolete in v2.19 -- aceRestore went with item 150 (a kept copy holding another estimate is put back under this one's name)
-  { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a name's '.' matches any character, so one estimate's history is listed as another's",
+  // v2.25 W4 (item 176): not marked equivalent, as the item asked -- its receipt does not hold: a locked cycle a file carries keeps
+  // its years as written, and its view puts a year such as 2027.5 on screen. Caught by audit-other.mjs's "v2.25 W4 — the folder’s
+  // earlier copies listed in a locked cycle’s view are that year’s, matched as written". The line stays, as Brad decided.
+  { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a year's '.' matches any character, so in a locked cycle's view another year's earlier copies in the folder are listed as its own",
     find: "const q=function(x){ return String(x).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); };",
     repl: "const q=function(x){ return String(x); };" },
   { id: "v199-mat-clinown-silent", area: "matBody", what: "the Classify grid does not say a prime's CLINs carry their own RCN / EEIC",
@@ -4250,12 +4255,8 @@ const MUTATIONS = [
     repl: "if(CYCVIEW){ render(); return false; }" },
   // v2.00 (U10, fix round 3 of 13 Oct; ledger U49): what a refusal puts back includes the funds flow's partner and FMS money and
   // its year selection, which are kept beside the years (MS.flow).
-  { id: "v200-u10-reapply-keeps-partner-money", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's partner and FMS money: International Partners $3M typed for FY27 in PB27's view says the change was not kept, and the calculation and the Funds Flow export labelled [PB27 LOCKED] carry $503,000,000 (ledger U49)",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const O0=MS.flow&&MS.flow.other; MS=cycCopy(c); MS.cur=y; if(O0) flowCfg().other=O0;" },
-  { id: "v200-u10-reapply-keeps-year-pick", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's funds-flow year selection: FY25 clicked in PB27's view says the change was not kept, and the Funds Flow export labelled [PB27 LOCKED] counts FY25 and FY27 (ledger U49)",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const Y0=MS.flow? MS.flow.fys : null; MS=cycCopy(c); MS.cur=y; flowCfg().fys=Y0;" },
+  // v200-u10-reapply-keeps-partner-money: retired as obsolete in v2.25 -- the funds flow’s partner and FMS money went with item 150 in v2.19 (dropped on opening, nothing types it), so no change to it can be made in a locked view to be refused and put back (it guarded: International Partners money typed in a view kept in the view’s copy made again)
+  // v200-u10-reapply-keeps-year-pick: retired as obsolete in v2.25 -- the funds flow’s year selection went with item 150 in v2.19 (dropped on opening, no button sets it), so no change to it can be made in a locked view to be refused and put back (it guarded: a year clicked in a view kept in the view’s copy made again)
   // v2.00 (U10, fix round 3 of 13 Oct): the shared folder read while a view is put on screen -- Load theirs refused once the folder
   // is read; the refresh's gate after its last wait, and quiet when nobody asked -- and the shared state file's answer at opening.
   { id: "v200-u10-resolve-race", area: "_driveResolveRun", what: "Load theirs started on the working plan, with PB27 put on screen while the shared folder is read, keeps the locked cycle aside as this browser's work and says \"the change was not kept\"; back on the working plan Load theirs is refused (work already kept aside), and \"put it back\" makes PB27's plan the working plan",
@@ -4285,18 +4286,10 @@ const MUTATIONS = [
     repl: "  if(CYCVIEW){ cycRefuse('Loading a board'); render(); return false; }\n" },
   // v2.00 (U10, fix round 4 of 13 Oct; the test review of round 4): what a refusal puts back includes the funds flow's settings -- its
   // appropriation buttons, its pseudo year, its prime rules and its categories -- kept beside the years (MS.flow) with its money.
-  { id: "v200-u10-reapply-keeps-appn-pick", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's funds-flow appropriation selection: O&M clicked out in PB27's view says the change was not kept, and the calculation and the Funds Flow export labelled [PB27 LOCKED] count no O&M money ($0 for $500,000,000)",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const A0=MS.flow? MS.flow.aps : null; MS=cycCopy(c); MS.cur=y; flowCfg().aps=A0;" },
-  { id: "v200-u10-reapply-keeps-pseudo", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's pseudo year: its button pressed in PB27's view says the change was not kept, and the Funds Flow export labelled [PB27 LOCKED] reads FY27 from $7,000,000 carried in from FY25 in place of its $500,000,000 plan",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const P0=MS.flow? MS.flow.pseudo : null; MS=cycCopy(c); MS.cur=y; if(P0) flowCfg().pseudo=P0;" },
-  { id: "v200-u10-reapply-keeps-rules", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's prime-matching rules: F1 typed as the Lockheed Martin token in PB27's view says the change was not kept, and the Funds Flow export labelled [PB27 LOCKED] carries F1's $500,000,000 as a Lockheed Martin line",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const R0=MS.flow? MS.flow.rules : null; MS=cycCopy(c); MS.cur=y; if(R0) flowCfg().rules=R0;" },
-  { id: "v200-u10-reapply-keeps-cats", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's OGC categories: F1 typed as Depot, Repair & Materiel's title words in PB27's view says the change was not kept, and the Funds Flow export labelled [PB27 LOCKED] moves F1's $500,000,000 from Program Operations & Support to Depot",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const K0=MS.flow? MS.flow.cats : null; MS=cycCopy(c); MS.cur=y; if(K0) flowCfg().cats=K0;" },
+  // v200-u10-reapply-keeps-appn-pick: retired as obsolete in v2.25 -- the funds flow’s appropriation selection went with item 150 in v2.19 (dropped on opening, no button sets it), so no change to it can be made in a locked view to be refused and put back (it guarded: an appropriation clicked out in a view kept in the view’s copy made again)
+  // v200-u10-reapply-keeps-pseudo: retired as obsolete in v2.25 -- the funds flow’s pseudo year went with item 150 in v2.19 (dropped on opening, no button sets it), so no change to it can be made in a locked view to be refused and put back (it guarded: the pseudo year pressed in a view kept in the view’s copy made again)
+  // v200-u10-reapply-keeps-rules: retired as obsolete in v2.25 -- the prime-matching rules lost their editor with item 150 in v2.19 (flowCfg writes only the default; siPrime reads them), so no change to them can be made in a locked view to be refused and put back (it guarded: a Lockheed Martin token typed in a view kept in the view’s copy made again)
+  // v200-u10-reapply-keeps-cats: retired as obsolete in v2.25 -- the funds flow’s OGC categories went with item 150 in v2.19 (dropped on opening, nothing types them), so no change to them can be made in a locked view to be refused and put back (it guarded: category title words typed in a view kept in the view’s copy made again)
   // v2.00 (U10, the test review of round 5): Put back refused before its question and in its own words; and where the unfunded list
   // goes, a funds-flow setting that moves money, put back with the rest.
   { id: "v200-u10-journal-gate-after-question", area: "jrnlUndo", what: "the view's gate on Put back stands after its question: in PB27's view the person is asked \"Put note — Ev F1 back to what it was before Colleague C changed it?\", answers OK, and only then is told it is off",
@@ -4305,9 +4298,7 @@ const MUTATIONS = [
   { id: "v200-u10-journal-putback-sync-only", area: "jrnlUndo", what: "no gate: Put back only leaves the journal's shadow alone in a view and runs on to its refused save; the status line then says \"🔒 Not kept — PB27 is a locked view. ↶ Put back: note — Ev F1 — recorded in the journal.\", though nothing was recorded, after asking its question",
     find: "  if(cycBlock('Putting a change back')) return;\n  const e=(MS.jrnl||[])[i];\n  if(!jrnlUndoable(e)){ setStat('⚠ That entry cannot be put back automatically — it is a load, a line saying what could not be recorded, a figure recorded by its service’s place before the service list changed, or the value is too large to have been recorded in full.'); return; }\n  if(!confirm('Put '+diagPlain(jrnlLabel(e))+' back to what it was before '+(e.by||'?')+' changed it?\\n\\nThis is recorded in the journal too.')) return;\n  const fy=e.fy||MS.cur;\n  if(!jrnlSet(fy, e.p, e.a)){ setStat('⚠ That value could not be put back — the shape of the state has moved on since.'); return; }\n  if(fy===MS.cur) applyState(MS.years[MS.cur]);\n  // A reversal is a decision, and BOTH it and the change it reverses must stand. Capturing the\n  // revert first folded it into the original entry and then dropped that entry as a no-op, which\n  // erased the very change being reverted. The revert's own diff is discarded; the reversal is\n  // added as its own line.\n  jrnlSync();\n",
     repl: "  const e=(MS.jrnl||[])[i];\n  if(!jrnlUndoable(e)){ setStat('⚠ That entry cannot be put back automatically — it is a load, a line saying what could not be recorded, a figure recorded by its service’s place before the service list changed, or the value is too large to have been recorded in full.'); return; }\n  if(!confirm('Put '+diagPlain(jrnlLabel(e))+' back to what it was before '+(e.by||'?')+' changed it?\\n\\nThis is recorded in the journal too.')) return;\n  const fy=e.fy||MS.cur;\n  if(!jrnlSet(fy, e.p, e.a)){ setStat('⚠ That value could not be put back — the shape of the state has moved on since.'); return; }\n  if(fy===MS.cur) applyState(MS.years[MS.cur]);\n  // A reversal is a decision, and BOTH it and the change it reverses must stand. Capturing the\n  // revert first folded it into the original entry and then dropped that entry as a no-op, which\n  // erased the very change being reverted. The revert's own diff is discarded; the reversal is\n  // added as its own line.\n  if(!CYCVIEW) jrnlSync();\n" },
-  { id: "v200-u10-reapply-keeps-upl-place", area: "cycReapply", what: "the view's copy is made again but keeps the refused copy's place for the Unfunded Priority List: \"Hold outside the flow\" chosen in PB27's view says the change was not kept, and the Funds Flow export labelled [PB27 LOCKED] reads TOTAL FUNDING $40,000,000 and Lockheed Martin $0 for $43,000,000 and $3,000,000",
-    find: "  MS=cycCopy(c); MS.cur=y;",
-    repl: "  const U0=MS.flow? MS.flow.uplTo : null; MS=cycCopy(c); MS.cur=y; if(U0) flowCfg().uplTo=U0;" },
+  // v200-u10-reapply-keeps-upl-place: retired as obsolete in v2.25 -- the funds flow’s place for the Unfunded Priority List went with item 150 in v2.19 (dropped on opening, no button sets it), so no change to it can be made in a locked view to be refused and put back (it guarded: “Hold outside the flow” chosen in a view kept in the view’s copy made again)
   // v2.00 (U10, the money review of round 5): Save yours over theirs drawn by a Connect in a view is refused in a save's words.
   { id: "v200-u10-resolve-entry-mine-words", area: "driveResolve", what: "Save yours over theirs, pressed in PB27's view where a Connect drew the clash, is refused in Load theirs' words: \"🔒 Loading a board is off while PB27 is on screen\" for a save",
     find: "cycBlock(which==='mine'? 'Writing to the shared folder' : 'Loading a board')) return false;\n  if(impMixedBlock('Choosing between the copies')) return false;     // v2.00 (U3)",
@@ -5374,7 +5365,7 @@ const MUTATIONS = [
     find: "      if(!hit && !used && DESTDB.gone.some(function(g){ return destMovable(g) && destOwnKey(g)===e.k; })) return;\n",
     repl: "" },
   // v2.00 (U44, fix round 5, 18 Oct): never joined by name onto a repeat, one destination under one key on both boards whichever was put right, and the merge question's destinations (verify-money r5, M1, M2, S3)
-  { id: "v200-u44-name-repeat", area: "destByName", what: "a list joined by name may land on an entry that repeats an earlier entry's key: a manager's board still holding dA twice loads a package whose Bravo Yard is a destination of its own, and R2, on Bravo Yard there, reads Alpha Depot here: the workbook Alpha Depot 1,400 (verify-money r5, M1; QN4)",
+  { id: "v200-u44-name-repeat", area: "destByName", what: "a list joined by name may land on an entry that repeats an earlier entry's key: a board still holding dA twice (Alpha Depot, Bravo Yard) takes an O&M plan whose list is its own, as an ORBIT before v1.86 numbered it (x1 Bravo Yard), and R2, on Bravo Yard there, reads Alpha Depot here (verify-money r5, M1; v2.25 QN5 -- a package from a board of this version carries dA, which keeps it off the repeat, so QN4 no longer reaches it)",
     find: "  const x=destName(n); return DESTDB.ents.filter(function(e){ return destName(e.n)===x && destHas(e.k)===e; })[0]||null;\n",
     repl: "  const x=destName(n); return DESTDB.ents.filter(function(e){ return destName(e.n)===x; })[0]||null;\n" },
   { id: "v200-u44-own-key-rep-random", area: "destOwnRight", what: "a repeat takes a key made at random on each board that puts the list right: the consolidated board renames Bravo Yard \"Bravo Yard 2\", and the manager's return puts R2 and its 300 on a second \"Bravo Yard\" (verify-money r5, M2; QR1, QR2)",
@@ -6346,9 +6337,7 @@ const MUTATIONS = [
     repl: "      const L={id:id, rec: g.rec," },
   // ==== end v2.04 (item 112) ====
   // ==== v2.04 (item 113): the house style ====
-  { id: 'v204-113-plain-ignored', area: "buildXlsx", what: "a sheet that must stay as it is (the IDS template) is dressed anyway",
-    find: "    const hp=(house && !s.plain)? _housePlan(s, xtra) : null;",
-    repl: "    const hp=house? _housePlan(s, xtra) : null;" },
+  // v204-113-plain-ignored: retired as obsolete in v2.25 -- the IDS template, the one sheet that asked to stay plain, went with item 150 in v2.19, and buildXlsx reads s.plain no more (it guarded: a sheet that must stay as it is dressed anyway)
   { id: 'v204-113-footer-raw', area: "buildXlsx", what: "the footer is written unescaped, so an & in a name breaks the sheet",
     find: "<oddFooter>'+_xesc(foot)+'</oddFooter>",
     repl: "<oddFooter>'+foot+'</oddFooter>" },
@@ -6782,9 +6771,9 @@ const MUTATIONS = [
     find: "const ao=arEl('arAddOpen'); if(ao && arQueue.length) ao.hidden=true;", repl: "" },
   { id: 'v207-rv-yearhas-blank-title', area: "yearHas", what: "Roll forward copies only the first of two box-made requirements of one plan event and reports the second already there",
     find: "    return (it.title && !other && x.event===it.event && x.title===it.title)", repl: "    return (x.event===it.event && x.title===it.title)" },
-  { id: 'v207-rv-yearhas-same-id-link', area: "yearHas", what: "Roll forward run again copies box-made requirements a second time when their copies took the same ids",
+  { id: 'v207-rv-yearhas-same-id-link', area: "yearHas", equivalent: 'yearLinkOf’s hit and twin, which yearHas reads last, read every requirement this clause reads, of a year’s requirements those on its order (inT). audit-import "v2.25 W3 — a proposal continuing one accepted into a year since rolled forward whole is said to be there already" asserts, after a submittal is taken, a year rolled forward whole and a requirement removed, that every added requirement of every year is on that year’s order; should one be held off its order, this clause is all that sees it, Roll forward run twice adds it again, and this stops being equivalent', what: "Roll forward run again copies box-made requirements a second time when their copies took the same ids",
     find: "|| (x.prior && String(x.prior.id)===String(id) && +x.prior.fy===+MS.cur)", repl: "" },
-  { id: 'v207-rv-yearhas-prior-twin', area: "yearHas", what: "Roll forward run again copies a linked requirement a second time when its copy took the same id",
+  { id: 'v207-rv-yearhas-prior-twin', area: "yearHas", equivalent: 'yearLinkOf’s hit and twin, which yearHas reads last, read every requirement this clause reads, of a year’s requirements those on its order (inT). audit-import "v2.25 W3 — a proposal continuing one accepted into a year since rolled forward whole is said to be there already" asserts, after a submittal is taken, a year rolled forward whole and a requirement removed, that every added requirement of every year is on that year’s order; should one be held off its order, this clause is all that sees it, Roll forward run twice adds it again, and this stops being equivalent', what: "Roll forward run again copies a linked requirement a second time when its copy took the same id",
     find: "|| (it.prior && x.prior && String(x.prior.id)===String(it.prior.id) && +x.prior.fy===+it.prior.fy)", repl: "" },
   { id: 'v207-rv-yearhas-no-name', area: "yearHas", what: "control: a titled requirement the target year already holds by name is copied again",
     find: "(it.title && !other && x.event===it.event && x.title===it.title)", repl: "(false)" },
@@ -7518,9 +7507,10 @@ const MUTATIONS = [
   { id: 'v209-w3-side-ex-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s execution data in a shared browser',
     find: 'EXDB_KEY=\'prio27execdb\'+SIDE_SFX',
     repl: 'EXDB_KEY=\'prio27execdb\'' },
-  { id: 'v209-w3-side-ace-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s cost estimates in a shared browser',
-    find: 'ACEDB_KEY=\'prio27acedb\'+SIDE_SFX',
-    repl: 'ACEDB_KEY=\'prio27acedb\'' },
+  // v209-w3-side-ace-unsealed: retired as obsolete in v2.25 -- ACEDB_KEY, a PMO copy's sealed name for the cost estimates' old key, went with item 176: no copy published since v2.19 wrote one; the board alone removes its own old key on opening (v225-w4-copy-ace-reach holds that a copy leaves it alone)
+  { id: 'v225-w4-copy-ace-reach', area: '(copy keys)', what: 'a PMO copy opened in a browser removes the board\'s old cost-estimate key, which an older board in the same browser may still read',
+    find: 'if(!SANDBOX){ try{ localStorage.removeItem(\'prio27acedb\'); }catch(e){} }',
+    repl: 'try{ localStorage.removeItem(\'prio27acedb\'); }catch(e){}' },
   { id: 'v209-w3-side-rp-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s reprogramming log in a shared browser',
     find: 'RPDB_KEY=\'prio27reprog\'+SIDE_SFX',
     repl: 'RPDB_KEY=\'prio27reprog\'' },
@@ -7954,44 +7944,18 @@ const MUTATIONS = [
   // v210-b-style-off-by-one: retired as obsolete in v2.19 -- fdcSheets went with item 150 (a cell is written in the style after its own)
   // v210-b-sheets-reversed: retired as obsolete in v2.19 -- fdcSheets went with item 150 (the sheets come out last first: USN CV before the Summary)
   // the writer's options for it (buildXlsx, _stylesXml): opt-in, and every other workbook written as before
-  { id: 'v210-b-font-name-ignored', area: '_stylesXml', what: 'a font that names Arial is written as Calibri',
-    find: `<name val="'+_xesc(f.name||'Calibri')+'"/></font>'`,
-    repl: `<name val="Calibri"/></font>'` },
-  { id: 'v210-b-share-fill-ignored', area: '_stylesXml', what: 'a shared style still declares its own fill, so the navy is declared once per style',
-    find: `    if((e.house||e.share) && hFill[c]) return hFill[c];`,
-    repl: `    if(e.house && hFill[c]) return hFill[c];` },
-  { id: 'v210-b-share-fmt-ignored', area: '_stylesXml', what: 'a shared style still declares its own number format, so the money format is declared once per style',
-    find: `    if((e.house||e.share) && hFmt[e.fmt]) return hFmt[e.fmt];`,
-    repl: `    if(e.house && hFmt[e.fmt]) return hFmt[e.fmt];` },
-  { id: 'v210-b-heights-ignored', area: 'buildXlsx', what: 'a sheet’s own row heights are not written',
-    find: `(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')`,
-    repl: `''` },
-  { id: 'v210-b-grid-ignored', area: 'buildXlsx', what: 'a sheet that says grid:false still shows gridlines',
-    find: `      const vw= s.grid!==false? views\n`,
-    repl: `      const vw= true? views\n` },
-  { id: 'v210-b-page-portrait', area: 'buildXlsx', what: 'the page is portrait, not landscape',
-    find: `'<pageSetup orientation="landscape" fitToWidth="'+(+pg.wide||1)`,
-    repl: `'<pageSetup orientation="portrait" fitToWidth="'+(+pg.wide||1)` },
-  { id: 'v210-b-fit-unasked', area: 'buildXlsx', what: 'the sheet does not ask to be fitted to the page, so the page counts are ignored',
-    find: `(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')\n        +vw+cols`,
-    repl: `''\n        +vw+cols` },
-  { id: 'v210-b-sheetpr-late', area: 'buildXlsx', what: 'sheetPr is written after sheetViews, where Excel refuses the part',
-    find: `(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')\n        +vw+cols`,
-    repl: `''\n        +vw+(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')+cols` },
-  { id: 'v210-b-wide-ignored', area: 'buildXlsx', what: 'the page count across is not the sheet’s: it prints across as many pages as it takes',
-    find: `fitToWidth="'+(+pg.wide||1)+'"`,
-    repl: `fitToWidth="0"` },
-  { id: 'v210-b-tall-ignored', area: 'buildXlsx', what: 'the page count down is not the sheet’s',
-    find: `fitToHeight="'+(+pg.tall||0)+'"`,
-    repl: `fitToHeight="0"` },
-  { id: 'v210-b-uncentred', area: 'buildXlsx', what: 'the printed table is not centred on the page',
-    find: `'<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5"`,
-    repl: `'<printOptions/><pageMargins left="0.4" right="0.4" top="0.5"` },
-  { id: 'v210-b-merges-before-data', area: 'buildXlsx', what: 'a page-setting sheet writes mergeCells before sheetData, which makes Excel refuse the sheet',
-    find: `+vw+cols+'<sheetData>'+rows+'</sheetData>'+merges
-`,
-    repl: `+vw+cols+merges+'<sheetData>'+rows+'</sheetData>'
-` },
+  // v210-b-font-name-ignored: retired as obsolete in v2.25 -- _stylesXml's font name went with item 176: no caller names a font (a font that names Arial is written as Calibri)
+  // v210-b-share-fill-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own fill, so the navy is declared once per style)
+  // v210-b-share-fmt-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own number format, so the money format is declare)
+  // v210-b-heights-ignored: retired as obsolete in v2.25 -- buildXlsx's s.heights went with item 176: no sheet gives one (a sheet’s own row heights are not written)
+  // v210-b-grid-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (a sheet that says grid:false still shows gridlines)
+  // v210-b-page-portrait: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page is portrait, not landscape)
+  // v210-b-fit-unasked: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the sheet does not ask to be fitted to the page, so the page counts are ignored)
+  // v210-b-sheetpr-late: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (sheetPr is written after sheetViews, where Excel refuses the part)
+  // v210-b-wide-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page count across is not the sheet’s: it prints across as many pages as it takes)
+  // v210-b-tall-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page count down is not the sheet’s)
+  // v210-b-uncentred: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the printed table is not centred on the page)
+  // v210-b-merges-before-data: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (a page-setting sheet writes mergeCells before sheetData, which makes Excel refuse the sheet)
   // v2.10 review (WB-1): the indented lines are drawn indented (audit-other "v2.10 review — the FYDP Disconnects workbook draws
   // its indented lines indented")
   // v210-rv-b-indent-flush: retired as obsolete in v2.19 -- fdcSheets went with item 150 (an indented line names no horizontal alignment, so Excel does not draw the indent and prints it flush with the)
@@ -8065,9 +8029,7 @@ const MUTATIONS = [
   // v212-w1-other-dollars-taken: retired as obsolete in v2.19 -- aceImportGo went with item 150 (a file with no then-year row is not refused for it: it is \"every row left out\", with no word of the types it)
   // v212-w1-report-not-opened: retired as obsolete in v2.19 -- aceImportGo went with item 150 (the Spruills opens after an import, not its report)
   // v212-w1-data-item-gone: retired as obsolete in v2.19 -- its line in syncBtns went with item 150 (the import report is not on the Data card)
-  { id: 'v212-w1-xlsx-row-numbers', area: "xlsxRead", what: "the row a sheet’s titles are on is counted from the rows in the file: Excel leaves empty rows out, and the import names the wrong row",
-    find: "        if(!rno){ const rd=attrs.match(/r=\"[A-Z]+(\\d+)\"/); if(rd) rno=+rd[1]; }\n",
-    repl: "" },
+  // v212-w1-xlsx-row-numbers: retired as obsolete in v2.25 -- xlsxRead's row numbers went with item 176: nothing reads them since the cost estimate import (the row a sheet’s titles are on is counted from the rows in the file: Excel leave)
   // v212-w1-spruills-alert: retired as obsolete in v2.19 -- spBodyDraw went with item 150 (the Spruills’ import button only says the import is staged here again)
   // v212-w1-heal-off: retired as obsolete in v2.19 -- its line in applyStore went with item 150 (a 2026 estimate’s stored {} stays: PSM is read as its own estimate office, at $0)
   // v212-w1-heal-any-year: retired as obsolete in v2.19 -- aceAlignHeal went with item 150 (an older estimate’s alignment is replaced too)
@@ -8181,21 +8143,17 @@ const MUTATIONS = [
   // v212-w2-suggest-unmarked: retired as obsolete in v2.19 -- wbsListOpts went with item 150 (the suggested paragraphs are not marked as suggested in the list)
   // v212-w2-kept-not-said: retired as obsolete in v2.19 -- its line in wbsFieldSay went with item 150 (a stored paragraph the estimate does not hold reads as a typing mistake, not as kept as stored)
   // v212-w2-field-no-name: retired as obsolete in v2.19 -- its line in wbsFieldSay went with item 150 (the paragraph a field holds is shown without its name)
-  { id: 'v212-w2-ar-unchecked', area: "arWbsTake", what: "the Add box takes any WBS within 40 characters, in or out of the estimate",
-    find: "  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);", repl: "  return codeTake(raw, 'wbs');" },
+  // v212-w2-ar-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (the Add box takes any WBS within 40 characters, in or out of the estimate)
   // v212-w2-ar-list-stale: retired as obsolete in v2.19 -- its line in arUpdate went with item 150 (the Add box’s list is drawn before the CCaR record is typed and never again, so it suggests nothing)
   // v212-w2-ar-no-list: retired as obsolete in v2.19 -- its line in arDraw went with item 150 (the Add box’s WBS field offers no list to pick from)
   // v212-w2-er-raw-stored: retired as obsolete in v2.19 -- its line in erRead went with item 150 (a paragraph picked in the edit box is stored as \"code — path\")
-  { id: 'v212-w2-er-save-unchecked', area: "erSave", what: "the edit box saves a WBS the estimate does not hold",
-    find: "  if(ch.wbs!==undefined && !bad.some(function(b){ return b[0]==='erWbs'; })){ const r=wbsTake(D.wbs); if(r.why) bad.push(['erWbs', r.why]); }", repl: "" },
+  // v212-w2-er-save-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (the edit box saves a WBS the estimate does not hold)
   // v212-w2-er-no-name: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (the edit box shows a paragraph with no name, and a stored one the estimate does not hold unflagged)
   // v212-w2-er-split-unflagged: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (a split line the estimate does not hold is not flagged in the edit box)
   // v212-w2-panel-no-list: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (the WBS lines offer no list to pick from)
   // v212-w2-panel-no-name: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (a WBS line is shown with no name, and one the estimate does not hold unflagged)
-  { id: 'v212-w2-setnum-unchecked', area: "wbsSetNum", what: "a WBS line takes any paragraph typed, in or out of the estimate",
-    find: "  const r=(String(val==null? '' : val).trim()===String(list[i].w==null? '' : list[i].w).trim())? codeTake(val, 'wbs') : wbsTake(val);", repl: "  const r=codeTake(val, 'wbs');" },
-  { id: 'v212-w2-quick-browser-prompt', area: "uiPrompt", what: "the quick box is the browser’s own prompt, which cannot offer the list",
-    find: "  if(!(o && o.list)) try{ v=window.prompt(", repl: "  if(true) try{ v=window.prompt(" },
+  // v212-w2-setnum-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a WBS line takes any paragraph typed, in or out of the estimate)
+  // v212-w2-quick-browser-prompt: retired as obsolete in v2.25 -- uiPrompt's list went with item 176: no caller gives one (the quick box is the browser’s own prompt, which cannot offer the list)
   // v212-w2-quick-unchecked: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box takes any paragraph typed, in or out of the estimate)
   // v212-w2-quick-kept-refused: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box refuses the paragraph a requirement already holds, left as it is, when the estimate does not hol)
   { id: 'v212-w2-att-prime-any-clin', area: "wbsStateOf", what: "a prime with a CLIN carrying money and no WBS is not listed, so long as another CLIN has one",
@@ -8223,10 +8181,10 @@ const MUTATIONS = [
   // v212-w2-bulk-erases-split: retired as obsolete in v2.19 -- its line in matBulk went with item 150 (a bulk WBS lands on a requirement split across paragraphs, erasing the split)
   // v212-w2-bulk-on-primes: retired as obsolete in v2.19 -- its line in matBulk went with item 150 (a bulk WBS lands on primes, whose WBS is per CLIN)
   // v212-w2-mat-no-name: retired as obsolete in v2.19 -- its line in matBody went with item 150 (the Classify grid shows a paragraph with no name)
+  // v2.25 W4: retargeted -- the WBS column's cell is the paragraph's code alone (item 176: srcWbsCell and its names went); the same defect
   { id: 'v212-w2-src-blank', area: "srcRowsOf", what: "the Spend Plan Source’s WBS column is blank on every line again",
-    find: "      r[23]=srcWbsCell(wc||'', WP);", repl: "      r[23]='';" },
-  { id: 'v212-w2-src-no-name', area: "srcWbsCell", what: "the WBS column carries the code with no name",
-    find: "return c+(nm? ' - '+nm : ''); }", repl: "return c; }" },
+    find: "      r[23]=wc||'';", repl: "      r[23]='';" },
+  // v212-w2-src-no-name: retired as obsolete in v2.25 -- srcWbsCell went with item 176: no paragraph has a name since the estimate (the WBS column carries the code with no name)
   // v2.12 RV5: retargeted -- the one-line case now says why a blank line goes out blank (S13); the same defect
   { id: 'v212-w2-src-split-ignored', area: "srcWbsParts", what: "a requirement split across paragraphs goes out as one line on its first paragraph",
     find: "  if(list.length===1){ const c1=wbsCodeIn(list[0].w);", repl: "  if(list.length>=1){ const c1=wbsCodeIn(list[0].w);" },
@@ -8255,11 +8213,16 @@ const MUTATIONS = [
   // v212-rv2-er-rewrites-stored: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (the edit box shortens a stored \"code - name\" paragraph as it opens: dirty with nothing typed, and a Save of )
   // v212-rv2-ar-rewrites-carried: retired as obsolete in v2.19 -- its line in arUpdate went with item 150 (the Add box rewrites a paragraph carried from another year as it opens to finish)
   // v212-rv2-quick-rewrites-stored: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box shortens the stored paragraph as it opens, and OK rewrites it)
+  // v2.25 W4: kept, not retired as item 176 listed it -- the field's data-held is the box rule's (a field a box saves only with its
+  // own button), not the list's: the in-app prompt opens wherever window.prompt throws, list or no list (audit-other "v2.25 W4 —
+  // the in-app prompt")
   { id: 'v212-rv2-quick-esc-unguarded', area: "uipPanel", what: "the WBS quick box drops what was typed on Esc without asking",
     find: "<input id=\"uipVal\" data-held=\"1\" ", repl: "<input id=\"uipVal\" " },
   // v212-rv2-drill-no-name: retired as obsolete in v2.19 -- its line in clinTable went with item 150 (the CLIN drill shows a CLIN's paragraph with no name, and one the estimate does not hold unflagged)
   // v212-rv2-drill-unflagged: retired as obsolete in v2.19 -- wbsClinSay went with item 150 (the CLIN drill does not flag a CLIN's paragraph the estimate does not hold)
   // v212-rv2-draw-clinsay: retired as obsolete in v2.19 -- wbsClinSay went with item 150 (a CLIN's stored paragraph from a file is drawn as markup under its WBS button)
+  // v2.25 W4: kept, not retired as item 176 listed it -- the names went in v2.19; the line still reads a paragraph trimmed and a
+  // blank one as "(unnamed WBS)", which a submittal reaches (audit-import "v2.25 W4 — the PMO review reads a submitted WBS paragraph")
   { id: 'v212-rv2-review-bare', area: "pmoFmtVal", what: "the PMO review and its change report show a proposed paragraph with no name, and one the estimate does not hold unflagged",
     find: "return v.map(function(e){ return wbsReviewTxt(e && e.w); }).join(' · ');", repl: "return v.map(function(e){ return (e&&e.w)||'(unnamed WBS)'; }).join(' · ');" },
   // v212-rv2-review-unflagged: retired as obsolete in v2.19 -- its line in wbsReviewTxt went with item 150 (the PMO review does not flag a proposed paragraph the board's estimate does not hold)
@@ -8293,8 +8256,7 @@ const MUTATIONS = [
     find: "  else if(A && typeof A==='object' && Array.isArray(A[c.key]) && A[c.key].length===SVC.length) v=A[c.key];", repl: "  else if(false) v=A[c.key];" },
   { id: 'v212-rv2-clin-money-array-ignored', area: "wbsClinMoneyRO", what: "a CLIN grid saved in the old array form is ignored: a CLIN allocated nothing reads as carrying its request",
     find: "if(String(c.key).charAt(0)==='b' && Array.isArray(A[i]) && A[i].length===SVC.length) v=A[i]; }", repl: "}" },
-  { id: 'v212-rv2-carried-refused', area: "arWbsTake", what: "a paragraph carried from another year that the estimate does not hold is refused on Add while its field says it is kept as stored",
-    find: "  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);", repl: "  return wbsTake(raw);" },
+  // v212-rv2-carried-refused: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a paragraph carried from another year that the estimate does not hold is refused on Add while its)
   // ---- v2.12 RV5: the second review's W2 findings (S10, S11, S12/S15, S13, S16, S20) ----
   // S10: a CLIN read as the board writes one, or as nothing; and the door refuses the rest by name
   { id: 'v212-rv5-clin-base-ask-unread', area: "clinList", what: "a board file whose data-pack CLIN requests a number opens blank: every draw throws reading it",
@@ -8329,6 +8291,8 @@ const MUTATIONS = [
   // S12, S15: the PMO review shows a proposed requirement's WBS
   { id: 'v212-rv5-review-new-no-wbs', area: "pmoFmtVal", what: "the PMO review and its change report show no WBS for a proposed new requirement, which lands with it",
     find: "    if(wb.length) parts.push(FL('wbs')+' '+pmoFmtVal('wbs', wb));", repl: "" },
+  // v2.25 W4: kept, not retired as item 176 listed it -- a proposed requirement's paragraph is read as an edit's (pmoFmtVal), trimmed,
+  // which a submittal reaches (audit-import "v2.25 W4 — the PMO review reads a submitted WBS paragraph")
   { id: 'v212-rv5-review-new-bare', area: "pmoFmtVal", what: "a proposed new requirement's WBS is shown as a bare code: unnamed, and unflagged where the estimate does not hold it",
     find: "    if(wb.length) parts.push(FL('wbs')+' '+pmoFmtVal('wbs', wb));", repl: "    if(wb.length) parts.push(FL('wbs')+' '+wb.map(function(e){ return e.w; }).join(' · '));" },
   // S13: a CLIN's one blank WBS line names the CLIN
@@ -8621,9 +8585,9 @@ const MUTATIONS = [
     find: "  if(t>0 && a+b>0){ const x=apportion(t, [a, b]); return {d:x[0], m:x[1], t:t, how:'own'}; }",
     repl: "  if(t>0 && a+b>0){ return {d:Math.floor(t*a/(a+b)), m:Math.floor(t*b/(a+b)), t:t, how:'own'}; }" },
   { id: 'v212-rv6-one-figure-unrounded', area: "ppLanesOf", what: "a one-figure position's figure is read with its cents",
-    find: "  const t=D$(c.d+c.m);\n  if(t>0 && (od==null", repl: "  const t=c.d+c.m;\n  if(t>0 && (od==null" },
-  { id: 'v212-rv6-nobase-guessed', area: "ppLanesOf", what: "an own base that cannot be read is read as $0: the figure is printed all Discretionary, as if divided",
-    find: "  if(t>0 && (od==null || om==null)) return {d:null, m:null, t:t, how:'nobase'};\n", repl: "" },
+    // v2.25 W4: retargeted -- item 176 took ppLanesOf's nobase line, which this find ran into; the same t, read with its cents
+    find: "  const t=D$(c.d+c.m);\n  const a=Math.max(0, D$(+od||0))", repl: "  const t=c.d+c.m;\n  const a=Math.max(0, D$(+od||0))" },
+  // v212-rv6-nobase-guessed: retired as obsolete in v2.25 -- ppLanesOf's nobase went with item 176: every caller passes a base, read whole (an own base that cannot be read is read as $0: the figure is printed all Discretionary, as if divid)
   { id: 'v212-rv6-take-all-disc', area: "bmPpVec", what: "Take from a PPBE position reads a one-figure position as all discretionary, and writes the board's own mandatory to $0",
     find: "    const L=ppLanesOf(Q, sv, fy, BD[i]||0, BM[i]||0);\n    d[i]=L.d; m[i]=L.m;",
     repl: "    const L=ppLanesOf(Q, sv, fy, BD[i]||0, BM[i]||0), c0=ppSvcFy(Q, sv, fy);\n    d[i]=D$(c0.d); m[i]=D$(c0.m);" },
@@ -9538,8 +9502,9 @@ const MUTATIONS = [
     find: "if(rv && rv.f && rv.p[0]==='custom') rv.byId=1;", repl: "" },
   { id: 'v214-rv1-d-jrnl-older-unsaid', area: "jrnlBody", what: "the journal shows an older ORBIT's line as a change that happened, with nothing said",
     find: "+(jrnlOlderLine(e)? ' <span class=", repl: "+(false? ' <span class=" },
-  { id: 'v214-rv1-d-cycwho-older', area: "cycWho", what: "the cycle deltas' “who” names the person who pressed Put back in an older ORBIT, which changed nothing",
-    find: "e.p.indexOf(id)>=0 && !jrnlOlderLine(e));", repl: "e.p.indexOf(id)>=0);" },
+  // v214-rv1-d-cycwho-older: retired as obsolete in v2.25 -- cycWho has no filter of its own: it reads the journal through jrnlWhoBy,
+  // the one reading it shares with the change bridge (item 157), and that filter is v225-w1-who-older-line's target, the same mutant
+  // (audit-import's v2.14 RV1-D block, (c) who, catches it there too)
   { id: 'v214-rv1-d-jrnl-older-undo-generic', area: "jrnlUndo", what: "Put back of an older ORBIT's line says only that it cannot be put back automatically, not why",
     find: "if(!CYCVIEW && jrnlOlderLine(g)){", repl: "if(false){" },
   { id: 'v214-rv1-d-custom-unmended', area: "applyStore", what: "a board whose list of added requirements an older ORBIT damaged does not open: the boot throws and the page stops",
@@ -11217,7 +11182,8 @@ const MUTATIONS = [
   { id: 'v224-160-header-dollars', area: 'avDraw', what: "Present still says its figures are whole dollars while it prints $K",
     find: "(AV.present? ' Figures in $K, rounded to the nearest thousand; hover for the exact dollar.' : ' Figures in whole dollars.')", repl: "' Figures in whole dollars.'" },
   { id: 'v224-160-row-total-dollars', area: 'avDraw', what: "a row's totals in Present print whole dollars",
-    find: "h+='<td class=\"tot\">'+avM(ask)+'</td><td class=\"tot\">'+avM(f)+'</td>", repl: "h+='<td class=\"tot\">'+fM(ask)+'</td><td class=\"tot\">'+fM(f)+'</td>" },
+    // v2.25 (item 173): retargeted -- the row's totals cells are marked avsum (on grey) and the first avsum0 (the rule before the totals)
+    find: "h+='<td class=\"tot avsum avsum0\">'+avM(ask)+'</td><td class=\"tot avsum\">'+avM(f)+'</td>", repl: "h+='<td class=\"tot avsum avsum0\">'+fM(ask)+'</td><td class=\"tot avsum\">'+fM(f)+'</td>" },
   { id: 'v224-160-pin-goal-dollars', area: 'avDraw', what: "the pinned Requirement line in Present prints whole dollars",
     find: "return cell(avM(M.tot.ask[i]), {cls:'q'})", repl: "return cell(fM(M.tot.ask[i]), {cls:'q'})" },
   { id: 'v224-160-tile-dollars', area: 'avDraw', what: "the tiles in Present print whole dollars",
@@ -11299,6 +11265,279 @@ const MUTATIONS = [
     find: "        +'<span>Loaded <b>'+esc(liveAge(LIVEDB.last))+'</b></span>'", repl: "        +'<span>Execution data <button class=\"qb\" onclick=\"setStat(1)\">share mine</button></span>'+'<span>Loaded <b>'+esc(liveAge(LIVEDB.last))+'</b></span>'" },
   // ==== end v2.24 item 163 ====
   // ==== end v2.24 ====
+  // ==== v2.25 W1 ====
+  // v2.25 W1 (item 157): the change bridge -- its steps, the moves, who and when, the panel and the Bridge sheet. Each proved against its
+  // own block (recovery/v225/proofs-W1.json, proved-W1.jsonl): audit-recon's for the figures, audit-other's for the panel's behaviour.
+  { id: 'v225-w1-precedence-funding-first', area: "cycBridgeOf", what: "a requirement whose value and funding both changed is filed under Funding set differently, not Values changed",
+    find: "step=val? 3 : (set? 4 : (mv? 5 : (d!==0? 6 : 0)));", repl: "step=set? 4 : (val? 3 : (mv? 5 : (d!==0? 6 : 0)));" },
+  { id: 'v225-w1-precedence-move-first', area: "cycBridgeOf", what: "a move outranks a changed value or funding: VAL1 and SPL are filed as moved",
+    find: "step=val? 3 : (set? 4 :", repl: "step=mv? 5 : val? 3 : (set? 4 :" },
+  { id: 'v225-w1-rank-by-number', area: "cycBridgeOf", what: "moved is read off the rank number, so everything a single move pushes down is called moved",
+    find: "const mv=!stay[id];", repl: "const mv=a.rank!==b.rank;" },
+  { id: 'v225-w1-run-keeps-larger', area: "cbrRun", what: "of two equally long runs the one with the larger A-ranks is kept: of two that swapped, the one that went down is called moved",
+    find: "(pick<0 || seq[j]<seq[pick])", repl: "(pick<0 || seq[j]>seq[pick])" },
+  { id: 'v225-w1-no-lanes-step', area: "cycBridgeOf", what: "step 6 is missing: a requirement the lanes paid differently is in no step and the bridge does not reach B",
+    find: "(mv? 5 : (d!==0? 6 : 0))", repl: "(mv? 5 : 0)" },
+  { id: 'v225-w1-value-by-total', area: "cycBridgeOf", what: "a value is compared by its total, so one spread differently across services is not seen",
+    find: "const val=cbrVecDiff(PA.svc, ra.ask, PB.svc, rb.ask);", repl: "const val=a.ask!==b.ask;" },
+  { id: 'v225-w1-step-adds-sizes', area: "cycBridgeOf", what: "a step adds the size of each change, not its sign",
+    find: "const dk=L.reduce(function(t, x){ return t+x.du; }, 0);", repl: "const dk=L.reduce(function(t, x){ return t+Math.abs(x.du); }, 0);" },
+  { id: 'v225-w1-removed-plus', area: "cycBridgeOf", what: "a removed requirement carries plus its A unfunded, not minus",
+    find: "what:what, du:d, by:by", repl: "what:what, du:(b? d : -d), by:by" },
+  { id: 'v225-w1-other-dropped', area: "cycBridgeOf", what: "a requirement whose only change is its band is not listed",
+    find: "if(!step && !own.length) return;", repl: "if(!step) return;" },
+  { id: 'v225-w1-funding-never-compared', area: "cycBridgeOf", what: "funding as set is never compared: step 4 never fires",
+    find: "const set=canSet? cbrSetDiff(", repl: "const set=false? cbrSetDiff(" },
+  { id: 'v225-w1-allocation-unseen', area: "cbrSetDiff", what: "an allocation set differently is not seen",
+    find: "if(sa.al!==sb.al) return 'allocation '", repl: "if(false) return 'allocation '" },
+  { id: 'v225-w1-split-disc-unseen', area: "cbrSetDiff", what: "a split's discretionary is not compared, only its mandatory",
+    find: "return g(sa.dv, s)===g(sb.dv, s) && g(sa.mv, s)===g(sb.mv, s);", repl: "return g(sa.mv, s)===g(sb.mv, s);" },
+  { id: 'v225-w1-who-before-lock', area: "cbrWho", what: "a journal line from before A's lock names who changed it",
+    find: "if(!(t>lo) || t>hi) return;", repl: "if(t>hi) return;" },
+  { id: 'v225-w1-who-past-b', area: "cbrWho", what: "with B a lock, a journal line after B's lock names who changed it",
+    find: "hi=(D.b==='working')? Infinity : (+D.B.ts||0);", repl: "hi=Infinity;" },
+  { id: 'v225-w1-who-oldest', area: "jrnlWhoBy", what: "the oldest journal line names who changed it, not the newest",
+    // v2.25 integration: retargeted -- cbrWho's reading moved into jrnlWhoBy, which the cycle deltas read too
+    find: "w.n++; if(t>=w.t){ w.by=", repl: "w.n++; if(false){ w.by=" },
+  { id: 'v225-w1-who-any-year', area: "cbrWho", what: "another year's journal line names who changed it",
+    find: "if(!e || !Array.isArray(e.p) || +e.fy!==+y || ", repl: "if(!e || !Array.isArray(e.p) || " },
+  { id: 'v225-w1-who-older-line', area: "cbrWho", what: "an older ORBIT's line that changed nothing names who changed it",
+    find: "|| jrnlOlderLine(e)) return;", repl: ") return;" },
+  { id: 'v225-w1-who-removed-unread', area: "cbrWho", what: "the line that put a requirement on the Removed list is not read: a removed one says not recorded",
+    // v2.25 review: retargeted -- jrnlWhoBy reads one save's Removed-list lines together, place by place (F3); an id put on the list is the
+    // after-values' loop
+    find: "B.forEach(function(id){ if(A.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });", repl: "" },
+  { id: 'v225-w1-move-named', area: "cycBridgeOf", what: "a move alone is given the name of whoever last touched the requirement",
+    // v2.25 review: retargeted -- the line now asks first whether funding as set can be told (F1)
+    find: "else if(!untold && step===5 && !own.length) by='not recorded';", repl: "else if(false) by='not recorded';" },
+  { id: 'v225-w1-lanes-named', area: "cycBridgeOf", what: "a requirement the lanes paid differently is given the name of whoever last touched it",
+    // v2.25 review: retargeted -- the line now asks first whether funding as set can be told (F1)
+    find: "else if(!untold && step===6 && !own.length) by='—';", repl: "else if(false) by='—';" },
+  { id: 'v225-w1-submittal-unsaid', area: "cycBridgeOf", what: "an added requirement accepted from an office's submittal does not name it",
+    find: "from:step===1? cbrFromOf(SB, id) : ''", repl: "from:''" },
+  { id: 'v225-w1-sheet-level-from', area: "cbrSheet", what: "the sheet's Unfunded on a step row is where the step starts, not where it leaves the bridge",
+    find: "{v:s.n, s:0}, {v:s.du, s:st.N}, {v:s.to, s:st.N}", repl: "{v:s.n, s:0}, {v:s.du, s:st.N}, {v:s.from, s:st.N}" },
+  { id: 'v225-w1-sheet-row-size', area: "cbrSheet", what: "the sheet's change rows carry the size of each change, not its sign",
+    find: "{v:r.du, s:st.N}, '', r.by", repl: "{v:Math.abs(r.du), s:st.N}, '', r.by" },
+  { id: 'v225-w1-sheet-count-steps', area: "cbrSheet", what: "Σ ROWS counts the steps, not the requirements listed",
+    find: "{v:M.n, s:0}, {v:M.sumRows, s:st.NB}", repl: "{v:M.steps.length, s:0}, {v:M.sumRows, s:st.NB}" },
+  { id: 'v225-w1-sheet-start-is-b', area: "cbrSheet", what: "the sheet's bridge starts at B's TOTAL unfunded",
+    find: "'where the bridge starts', '', '', {v:M.ua, s:st.NB}", repl: "'where the bridge starts', '', '', {v:M.ub, s:st.NB}" },
+  { id: 'v225-w1-tile-was-b', area: "cbrBody", what: "a tile's was is B's figure, not A's",
+    find: "<div class=\"w\">was '+fM(o.a)+'</div></div>'; };", repl: "<div class=\"w\">was '+fM(o.b)+'</div></div>'; };" },
+  { id: 'v225-w1-tile-bad-any', area: "cbrBody", what: "every tile that went up is marked the bad direction, not TOTAL unfunded alone",
+    find: "(k==='unf' && o.d>0? ' bad' : '')", repl: "(o.d>0? ' bad' : '')" },
+  { id: 'v225-w1-list-sizes', area: "cbrBody", what: "the list prints the size of each change, not its sign",
+    find: "+'\">'+cbrSg(r.du)+'</td><td class=\"who\">'", repl: "+'\">'+cbrSg(Math.abs(r.du))+'</td><td class=\"who\">'" },
+  { id: 'v225-w1-bar-from-to-swapped', area: "cbrBody", what: "a step's bar says it walks from where it ends to where it starts",
+    find: "+fM(s.from)+' to '+fM(s.to)+'. List only these.'", repl: "+fM(s.to)+' to '+fM(s.from)+'. List only these.'" },
+  { id: 'v225-w1-filter-ignored', area: "cbrBody", what: "a step's bar lists every change, not its own",
+    find: "return !cbrStep || String(r.step)===cbrStep;", repl: "return true;" },
+  { id: 'v225-w1-heading-since-always', area: "cbrBody", what: "two locks are headed What changed since A, as if B were the working plan",
+    find: "(D.b==='working'? 'What changed since '+esc(la) : 'What changed from '+esc(la)+' to '+esc(lb))", repl: "('What changed since '+esc(la))" },
+  { id: 'v225-w1-panel-missing', area: "cycCmpBody", what: "the comparison does not open on the bridge",
+    find: "if(D.years.length) h+=cbrBody(D)+'<h4 class=\"cbrh2\">Every year, every figure</h4>';", repl: "" },
+  { id: 'v225-w1-sheet-missing', area: "exportCycCompare", what: "the comparison workbook has no Bridge sheet",
+    find: "sheets.push(cbrSheet(D, title, {H:H, B:B, N:N, NB:NB, SEC:SEC, TI:TI}));", repl: "" },
+  { id: 'v225-w1-year-first-not-on-screen', area: "cbrYearOf", what: "the bridge opens on the first year both hold, not the year on screen",
+    find: "return ys.indexOf(+MS.cur)>=0? +MS.cur : ys[0];", repl: "return ys[0];" },
+  { id: 'v225-w1-year-buttons-unpressed', area: "cbrBody", what: "no year button says which year is shown",
+    find: "aria-pressed=\"'+(v===y? 'true' : 'false')+'\"", repl: "aria-pressed=\"false\"" },
+  { id: 'v225-w1-close-keeps-year', area: "cycCmpBody", what: "closing the comparison keeps the year picked, so it reopens on it rather than the year on screen",
+    find: "if(!cycCmpOpen){ el.innerHTML=''; cbrReset(); return; }", repl: "if(!cycCmpOpen){ el.innerHTML=''; return; }" },
+  { id: 'v225-w1-step4-note-unsaid', area: "cycBridgeOf", what: "a side that keeps only a projection is not said: step 4 silently files under the next step",
+    find: "noSet:canSet? '' : (!SA && !SB? 'both' : (!SA? 'A' : 'B'))", repl: "noSet:''" },
+  { id: 'v225-w1-working-a-names', area: "cbrWho", what: "with A the working plan, the journal names people for changes it never recorded against a lock",
+    find: "if(D.a==='working') return {off:'A is the working plan', by:null};", repl: "" },
+  { id: 'v225-w1-check-fail-unsaid', area: "cbrCheck", what: "a check that fails is printed as passing",
+    find: ": '<span class=\"bad\">✗ '+esc(M.la)+'’s '+fM(M.ua)+' + every step = '+fM(M.ua+M.sumSteps)+', not '", repl: ": '<span class=\"bad\">✓ '+esc(M.la)+'’s '+fM(M.ua)+' + every step = '+fM(M.ua+M.sumSteps)+', not '" },
+  { id: 'v225-w1-pots-panel-a-is-b', area: "cbrBody", what: "the panel's budget authority line prints B's pot where A's belongs",
+    find: "pot=function(l, o){ return l+' '+fM(o.a)+' → '+fM(o.b)", repl: "pot=function(l, o){ return l+' '+fM(o.b)+' → '+fM(o.b)" },
+  { id: 'v225-w1-pots-sheet-lanes-swapped', area: "cbrSheet", what: "the sheet's discretionary budget authority line prints the mandatory pot",
+    find: "'Discretionary BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.disc.a)+' → '+fM(M.pots.disc.b)", repl: "'Discretionary BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.mand.a)+' → '+fM(M.pots.mand.b)" },
+  { id: 'v225-w1-year-moves-board', area: "cbrYearSet", what: "a year button moves the board to that year, not only the panel",
+    find: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; render(); }", repl: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; switchYear(+v); render(); }" },
+  { id: 'v225-w1-year-saved', area: "cbrYearSet", what: "the year picked is written into the board and saved",
+    find: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; render(); }", repl: "function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; MS.cmpYear=cbrYear; save(); render(); }" },
+  { id: 'v225-w1-title-unmarked', area: "exportCycCompare", what: "the comparison's title rows go back around expTitle(): a PMO copy's sheets no longer say they are a copy",
+    find: "const title=expTitle()+' — CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;", repl: "const title='ORBIT CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;" },
+  // ==== end v2.25 W1 ====
+  // ==== v2.25 review: the change bridge ====
+  // v2.25 review (item 157): the four faults the review of the change bridge found -- F1 a side that keeps only a projection, F2 a journal
+  // line joined across a lock, F3 the Removed list read a line at a time (and one editor's quick saves, which the journal can join, read
+  // apart), F4 a lock's projection read with its cents (at both doors, fydpData and cycProj). Each proved against audit-board's
+  // "v2.25 review — the change bridge" block (recovery/v225/proofs-RV157.json, proved-RV157.jsonl).
+  { id: 'v225-rv157-untold-never', area: "cycBridgeOf", what: "where a side keeps only a projection, a funding change is filed under the lanes as no change of its own, naming no one",
+    find: "untold=!canSet && step!==3;", repl: "untold=false;" },
+  { id: 'v225-rv157-untold-value', area: "cycBridgeOf", what: "a value change, whose step stands either way, is also said to have funding that cannot be told",
+    find: "untold=!canSet && step!==3;", repl: "untold=!canSet;" },
+  { id: 'v225-rv157-untold-lanes-said', area: "cycBridgeOf", what: "where funding as set cannot be told, a lanes row still says no change of its own",
+    find: "what.push((untold? CBR_UNTOLD : 'no change of its own')", repl: "what.push(('no change of its own')" },
+  { id: 'v225-rv157-untold-unsaid', area: "cycBridgeOf", what: "a moved row, and one whose only change is its band, office or star, do not say their funding as set cannot be told",
+    find: "else if(untold) what.push(CBR_UNTOLD);", repl: "" },
+  { id: 'v225-rv157-untold-lanes-unnamed', area: "cycBridgeOf", what: "where funding as set cannot be told, a lanes row names no one though the journal names who changed it",
+    find: "else if(!untold && step===6 && !own.length) by='—';", repl: "else if(step===6 && !own.length) by='—';" },
+  { id: 'v225-rv157-untold-move-unnamed', area: "cycBridgeOf", what: "where funding as set cannot be told, a moved row says not recorded though the journal names who changed it",
+    find: "else if(!untold && step===5 && !own.length) by='not recorded';", repl: "else if(step===5 && !own.length) by='not recorded';" },
+  { id: 'v225-rv157-join-across-lock', area: "jrnlAdd", what: "a journal line joins the next edit across a lock: it moves past the lock and the bridge names whoever typed before",
+    find: "&& JSON.stringify(last.p)===JSON.stringify(e.p) && !jrnlLockIn(last.t, e.t)){", repl: "&& JSON.stringify(last.p)===JSON.stringify(e.p)){" },
+  { id: 'v225-rv157-join-lock-window', area: "jrnlAdd", what: "a lock is looked for at the new edit's time, not between the line and it, so a line still joins across one",
+    find: "!jrnlLockIn(last.t, e.t)){", repl: "!jrnlLockIn(e.t, e.t)){" },
+  { id: 'v225-rv157-who-return-unread', area: "jrnlWhoBy", what: "a requirement taken off the Removed list is not read: one restored after the lock says not recorded",
+    find: "A.forEach(function(id){ if(B.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });", repl: "" },
+  { id: 'v225-rv157-who-by-line', area: "jrnlWhoBy", what: "each Removed-list line is read by itself: a requirement that only moved place is named for the save that moved it",
+    find: "const k=t+'|'+who;", repl: "const k=t+'|'+who+'|'+e.p.join('.');" },
+  { id: 'v225-rv157-who-shift-on', area: "jrnlWhoBy", what: "an id on the Removed list both before and after a save is read as put on it by that save",
+    find: "B.forEach(function(id){ if(A.indexOf(id)<0 && !seen[id]){", repl: "B.forEach(function(id){ if(!seen[id]){" },
+  { id: 'v225-rv157-who-join-split', area: "jrnlWhoBy", what: "one editor's saves inside the journal's minute are read apart: the line the journal joined names him for an id it only moved",
+    find: "if(rm[r]) to[k]=r;", repl: "" },
+  { id: 'v225-rv157-who-join-union', area: "jrnlWhoBy", what: "two saves read as one keep every line's values, not each place's first and last: an id one removed and the other moved names nobody",
+    find: "const at=e.p.length===2? String(e.p[1]) : '*';", repl: "const at=String(Object.keys(g.at).length);" },
+  { id: 'v225-rv157-who-join-editor', area: "jrnlWhoBy", what: "two editors' saves inside a minute are read as one, named for the first",
+    find: "isRm(P) && String(P.by||'unknown')===who && ", repl: "isRm(P) && " },
+  { id: 'v225-rv157-who-join-minute', area: "jrnlWhoBy", what: "an editor's saves minutes apart are read as one, named at the later",
+    find: " && t-(+P.t||0)<JRNL_JOIN){", repl: "){" },
+  { id: 'v225-rv157-cents-unread', area: "fydpData", what: "a lock's projection is read with its cents: the bridge lists changes no one made and its exact check fails",
+    find: "out.held.forEach(function(y){ out.proj[y]=cycProjWhole(out.proj[y]); });", repl: "" },
+  { id: 'v225-rv157-cents-deltas-unread', area: "cycProj", what: "the changes since the reference cycle read the lock with its cents: totals a dollar off and their check fails",
+    find: "return (c && c.proj && c.proj[fy])? cycProjWhole(c.proj[fy]) : null;", repl: "return (c && c.proj && c.proj[fy])? c.proj[fy] : null;" },
+  { id: 'v225-rv157-cents-written', area: "cycProjWhole", what: "reading a lock rounds the stored lock itself: a read writes",
+    find: "const W=JSON.parse(JSON.stringify(P));", repl: "const W=P;" },
+  { id: 'v225-rv157-cents-reqs-kept', area: "cycProjWhole", what: "a requirement's figures keep their cents",
+    find: "(Array.isArray(W.reqs)? W.reqs : []).forEach(function(r){ RQ.forEach(function(k){ fix(r, k); }); });", repl: "" },
+  { id: 'v225-rv157-cents-pmo-kept', area: "cycProjWhole", what: "an office's figures keep their cents",
+    find: "if(W.pmo && typeof W.pmo==='object') Object.keys(W.pmo).forEach(function(g){ PM.forEach(function(k){ fix(W.pmo[g], k); }); });", repl: "" },
+  { id: 'v225-rv157-cents-pots-kept', area: "cycProjWhole", what: "the budget authority pots keep their cents",
+    find: "fix(W, 'disc'); fix(W, 'mand');", repl: "" },
+  { id: 'v225-rv157-cents-always-copied', area: "cycProjWhole", what: "a lock with no cents is copied on every read, not read as stored",
+    find: "|| Object.keys(pmo).some(function(g){ return PM.some(function(k){ return has(pmo[g], k); }); }))) return P;", repl: "|| Object.keys(pmo).some(function(g){ return PM.some(function(k){ return has(pmo[g], k); }); }) || true)) return P;" },
+  // ==== end v2.25 review: the change bridge ====
+  // ==== v2.25 W2 ====
+  // Certify this board (item 168): each check made blind, a failure that names nothing, a run that writes, and the box's own lines
+  { id: 'v225-w2-reopen-blind', area: 'certReopenEnd', what: "the reopen check compares the plan with itself: a value the save drops is never found",
+    find: "  certDiff(A, B).forEach(function(d){ certFail(c, certPathTxt(d, A)); });", repl: "  certDiff(A, A).forEach(function(d){ certFail(c, certPathTxt(d, A)); });" },
+  { id: 'v225-w2-lanes-ask-blind', area: 'certLanes', what: "the lanes check never compares discretionary + mandatory + beyond + trim with the requirement",
+    find: "if(certOff(a, ask)) certFail(cL, ", repl: "if(false && certOff(a, ask)) certFail(cL, " },
+  { id: 'v225-w2-lanes-basis-blind', area: 'certLanes', what: "the lanes check never compares discretionary + mandatory + lane short with the allocation",
+    find: "if(certOff(b, basis[i])) certFail(cL, ", repl: "if(false && certOff(b, basis[i])) certFail(cL, " },
+  { id: 'v225-w2-budget-blind', area: 'certLanes', what: "the budget check never compares the discretionary draw with the budget authority",
+    find: "if(!(dS[i]<=B.disc[i]+0.005)) certFail(cB, ", repl: "if(false) certFail(cB, " },
+  { id: 'v225-w2-close-blind', area: 'certClose', what: "a TOTAL row that is not its rows passes the exports check",
+    find: "if(!(Math.abs(s-t)<=0.5)) certFail(c, ", repl: "if(false) certFail(c, " },
+  // v2.25 review (item 168): retargeted -- the roll-up row is known by the shape Decision Bands writes it in (certBandRollup), on
+  // that sheet alone, no longer by the word "total"; proved again in recovery/v225/proved-RV168.jsonl
+  { id: 'v225-w2-rollup-counted', area: 'certClose', what: "a band's roll-up row is counted as a band, so every board with a sub-band fails the exports check",
+    find: "const row=rows[r]||[]; if(rollup && rollup(row)) continue;", repl: "const row=rows[r]||[];" },
+  { id: 'v225-w2-breakout-blind', area: 'certBreakouts', what: "a per-service breakout that does not add back to its figure passes the exports check",
+    find: "if(!(Math.abs(s-tot)<=0.5)) certFail(c, ", repl: "if(false) certFail(c, " },
+  { id: 'v225-w2-agree-blind', area: 'certAgree', what: "a workbook total that disagrees with the board passes the agreement check",
+    find: "if(!(Math.abs(v-f[1])<=0.5)) certFail(cA, ", repl: "if(false) certFail(cA, " },
+  { id: 'v225-w2-still-blind', area: 'certStill', what: "the changed-nothing check always holds",
+    find: "function certStill(c, a, b, W){", repl: "function certStill(c, a, b, W){ return;" },
+  { id: 'v225-w2-writes-uncounted', area: 'certWatch', what: "a write to browser storage while the checks run is not counted",
+    find: "P.setItem=function(k){ W.writes.push(String(k)); return sv.apply(this, arguments); };", repl: "P.setItem=function(k){ return sv.apply(this, arguments); };" },
+  { id: 'v225-w2-names-nothing', area: 'certFail', what: "a failure is counted but its finding is blank: nothing names the year, requirement, service or figure",
+    find: "c.n++; if(c.fails.length<CERT_KEEP) c.fails.push(String(line));", repl: "c.n++; if(c.fails.length<CERT_KEEP) c.fails.push('');" },
+  { id: 'v225-w2-req-unnamed', area: 'certReq', what: "a finding names no requirement",
+    find: "return (it? dispTitle(it) : 'a requirement')+' ('+id+')'; }", repl: "return 'a requirement'; }" },
+  { id: 'v225-w2-run-saves', area: 'certifyRun', what: "running the checks saves the board",
+    find: "const s0=certSnap(), W=certWatch();", repl: "const s0=certSnap(), W=certWatch(); save();" },
+  // (not `if(false) …`: that takes the else, which sets the store to undefined -- a key JSON never writes, so nothing is left)
+  { id: 'v225-w2-whatif-kept', area: 'certIsolated', what: "the empty what-if store Two Spend Plans makes on an O&M board with a prime is left in the plan",
+    find: "    if(!wi.had) delete St.whatif;", repl: "    if(!wi.had) void St.whatif;" },
+  { id: 'v225-w2-clin-written', area: 'certIsolated', what: "the empty CLIN entries the workbook's month sheets make for a prime are left in the plan",
+    find: "  try{ return clinReadOnly(certIdsOf(), fn); }", repl: "  try{ return fn(); }" },
+  { id: 'v225-w2-years-in-place', area: 'certIsolated', what: "another year is read in place, so reading it normalises it (a year from before the absorber floor gains one)",
+    find: "held.push([y, MS.years[y]]); MS.years[y]=JSON.parse(JSON.stringify(MS.years[y])); });", repl: "held.push([y, MS.years[y]]); });" },
+  { id: 'v225-w2-years-current-only', area: 'certYears', what: "only the year on screen is checked",
+    find: "  return Object.keys((MS && MS.years) || {}).filter(function(y){ return /^\\d{4}$/.test(y) && MS.years[y] && typeof MS.years[y]==='object'; })", repl: "  return [String(MS.cur)].filter(function(y){ return /^\\d{4}$/.test(y) && MS.years[y] && typeof MS.years[y]==='object'; })" },
+  { id: 'v225-w2-others-unnamed', area: 'certOthers', what: "another appropriation this browser holds is not named as certified on its own board",
+    find: "  const me=mySlug(), P=pubsFor(MS)||{};", repl: "  const me=mySlug(), P={};" },
+  { id: 'v225-w2-view-not-refused', area: 'certifyRun', what: "a locked cycle on screen is certified as if it were the working board",
+    find: "  if(CYCVIEW){ R.refused='a locked cycle is on screen ('", repl: "  if(false){ R.refused='a locked cycle is on screen ('" },
+  { id: 'v225-w2-box-in-view', area: 'toggleCert', what: "the box opens over a locked view",
+    find: "  if(cycBlock('Certifying the board')) return;", repl: "" },
+  { id: 'v225-w2-print-everything', area: 'certPrint', what: "Print or save as PDF prints the whole page, not the certificate alone",
+    find: "  d.classList.add('certPrint');", repl: "" },
+  { id: 'v225-w2-file-unmarked', area: 'exportCert', what: "the certificate's file name does not go through expName: a PMO copy's carries no mark",
+    find: "a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');",
+    repl: "a.download=('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');" },
+  { id: 'v225-w2-title-unmarked', area: 'exportCert', what: "the certificate workbook's title row is not the board's title: a PMO copy's carries no mark",
+    find: "const rows=[[{v:expTitle()+'  —  ORBIT board certificate', s:TI}], []];", repl: "const rows=[[{v:'ORBIT board certificate', s:TI}], []];" },
+  // ==== end v2.25 W2 ====
+  // ==== v2.25 review: Certify ====
+  // Certify this board, reviewed (item 168); each caught by audit-board's 'v2.25 review — Certify: …'.
+  // F1: check 1 sets the save time alone aside; each of the four it also took out, put back on its own
+  { id: 'v225-rv168-settle-rankings', area: 'certSettled', what: "check 1 takes every year's office rankings out of the comparison: a Save that loses an office's ranking certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd\n  Object.keys(c.years||{}).forEach(function(y){ if(c.years[y] && typeof c.years[y]==='object') delete c.years[y].pmoOrder; });" },
+  { id: 'v225-rv168-settle-editor', area: 'certSettled', what: "check 1 takes the editor out of the comparison: a Save that loses the last editor's name certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0; delete c.by;   // the save time alone: compared on its own, in certReopenEnd" },
+  { id: 'v225-rv168-settle-log', area: 'certSettled', what: "check 1 takes the save log's times out of the comparison: a Save that loses them certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd\n  (Array.isArray(c.log)? c.log : []).forEach(function(e){ if(e && typeof e==='object') e.ts=0; });" },
+  { id: 'v225-rv168-settle-journal', area: 'certSettled', what: "check 1 takes the journal's times out of the comparison: a Save that loses them certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd\n  (Array.isArray(c.jrnl)? c.jrnl : []).forEach(function(e){ if(e && typeof e==='object') e.t=0; });" },
+  // F2: the roll-up row known by a word again
+  { id: 'v225-rv168-total-word', area: 'certClose', what: "a row whose first cell holds the word total is passed over as a band's roll-up, on every sheet: an office named Total Life Cycle Support is left out of the PMO Matrix's TOTAL, and a healthy board fails the exports check",
+    find: "const row=rows[r]||[]; if(rollup && rollup(row)) continue;", repl: "const row=rows[r]||[]; if(/\\btotal\\b/i.test(certTxt(row[0]))) continue;" },
+  // F3: a check that cannot run fails itself, by name
+  { id: 'v225-rv168-stop-unsaid', area: 'certifyRun', what: "a part of the checks that stops is passed over: the checks it answers for hold, with nothing said",
+    find: "    catch(e){ ids.forEach(function(id){ certFail(C[id], 'this check could not run to its end: '", repl: "    catch(e){ [].forEach(function(id){ certFail(C[id], 'this check could not run to its end: '" },
+  { id: 'v225-rv168-stop-budget-holds', area: 'certifyRun', what: "a lanes check that stops fails the lanes check alone: the budget check, which it also answers for, holds",
+    find: "    part(['lanes','budget'], 'reading the lanes', ", repl: "    part(['lanes'], 'reading the lanes', " },
+  { id: 'v225-rv168-stop-agree-holds', area: 'certifyRun', what: "an exports check that stops fails the exports check alone: the agreement check, which it also answers for, holds",
+    find: "    part(['exports','agree'], 'reading the exports', ", repl: "    part(['exports'], 'reading the exports', " },
+  { id: 'v225-rv168-setup-on-still', area: 'certifyRun', what: "a board that cannot be made ready to read fails the sixth check, which changed nothing, and the four checks that read nothing hold",
+    find: "    if(reading) certFail(C.still, ", repl: "    if(true) certFail(C.still, " },
+  { id: 'v225-rv168-putback-on-four', area: 'certifyRun', what: "a put-back that fails is put on the four checks that read the board, which ran to their end, and the sixth check says nothing of it",
+    find: "  try{ certIsolated(function(){ reading=true;", repl: "  try{ certIsolated(function(){" },
+  // F4: what this page's opening could not read
+  { id: 'v225-rv168-unread-file', area: 'certifyRun', what: "a file whose saved state the opening could not read certifies",
+    find: "  if(U.lost.length) certFail(C.reopen, ", repl: "  if(false) certFail(C.reopen, " },
+  { id: 'v225-rv168-unread-copy', area: 'certifyRun', what: "a board whose browser copy the opening could not read certifies",
+    find: "  if(U.restoreErr) certFail(C.reopen, ", repl: "  if(false) certFail(C.reopen, " },
+  { id: 'v225-rv168-unread-before-render', area: 'certUnread', what: "what the opening could not read is looked for only where it waits for the first render: once the board has drawn, a file it could not read certifies",
+    find: "function certUnread(){ return {lost:_bootLost.slice().concat(DIAG.boot||[]), ", repl: "function certUnread(){ return {lost:_bootLost.slice(), " },
+  // ==== end v2.25 review: Certify ====
+  // ==== v2.25 W3 ====
+  // ==== end v2.25 W3 ====
+  // ==== v2.25 W4 ====
+  // ==== end v2.25 W4 ====
+  // ==== v2.25 integration (the lead) ====
+  // v2.25 item 172 (Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source file"); caught by
+  // audit-other's 'v2.25 integration — the Spend Plan Source's Alloc column ...'
+  { id: 'v225-int-172-pull-decides', area: 'srcActiveFy', what: "a carried CCaR pull holding a year turns its Spend Plan Source lines to Forecast allocated again: a board with an old pull answers differently from one without",
+    find: "function srcActiveFy(fy){\n  return fy < (MS.base||BASE_FY_DEFAULT);", repl: "function srcActiveFy(fy){\n  const ex=(typeof EXDB!=='undefined' && EXDB && EXDB.all)? EXDB.all[mySlug()] : null;\n  if(ex && ex.rows && ex.rows[fy]) return true;\n  return fy < (MS.base||BASE_FY_DEFAULT);" },
+  { id: 'v225-int-172-base-year-forecast', area: 'srcActiveFy', what: "the base year's Spend Plan Source lines say Forecast allocated to a Plan Event: money not yet allocated is sent as allocated",
+    find: "  return fy < (MS.base||BASE_FY_DEFAULT);       // anything before the budget year", repl: "  return fy <= (MS.base||BASE_FY_DEFAULT);       // anything before the budget year" },
+  { id: 'v225-int-172-fydp-forecast', area: 'srcActiveFy', what: "a FYDP year's Spend Plan Source lines say Forecast allocated to a Plan Event",
+    find: "  return fy < (MS.base||BASE_FY_DEFAULT);       // anything before the budget year", repl: "  return fy !== (MS.base||BASE_FY_DEFAULT);       // anything before the budget year" },
+  // v2.25 item 171: caught by audit-other's 'v2.25 integration — the guide promises no hosted version ...'
+  { id: 'v225-int-171-azure-back', area: 'helpDoc', what: "the guide promises again that an Azure version will enforce who may lock",
+    find: "who can write to the board’s folder. ", repl: "who can write to the board’s folder. The Azure version will enforce the role. " },
+  // v2.25 item 173 (Brad, 2 Dec 2026: "A with the totals heading from B"): the markup that decides the Allocate sheet's lines; caught
+  // by audit-board's 'v2.25 integration — the Allocate sheet ...'. The lines' paint and contrast are tools/alloc-lines.mjs (Chromium).
+  { id: 'v225-int-173-heading', area: 'avSheet', what: "the totals lose their shared heading: All services prints as Totals",
+    find: "colspan=\"4\">All services</th></tr>'", repl: "colspan=\"4\">Totals</th></tr>'" },
+  { id: 'v225-int-173-h2-rule', area: 'avSheet', what: "the second heading row draws no rule before the totals' Req",
+    find: "+'<th class=\"tot avsum0\">Req</th><th class=\"tot\">Funded</th>", repl: "+'<th class=\"tot\">Req</th><th class=\"tot\">Funded</th>" },
+  { id: 'v225-int-173-pin-rule', area: 'avSheet', what: "the five pinned lines draw no rule before their totals",
+    find: "'<td class=\"avsum'+(k? '' : ' avsum0')+' ')", repl: "'<td class=\"avsum'+(k? '' : '')+' ')" },
+  { id: 'v225-int-173-dash', area: 'avSheet', what: "a service that asks nothing shows a dash in its first cell only and leaves the others blank",
+    find: "'\">—</td><td class=\"none\">—</td>'+(mOn? '<td class=\"none\">—</td>' : '')", repl: "'\">—</td><td class=\"none\"></td>'+(mOn? '<td class=\"none\"></td>' : '')" },
+  { id: 'v225-int-173-row-rule', area: 'avSheet', what: "a requirement row draws no rule before its totals",
+    find: "h+='<td class=\"tot avsum avsum0\">'+avM(ask)", repl: "h+='<td class=\"tot avsum\">'+avM(ask)" },
+  { id: 'v225-int-173-pc-grey', area: 'avSheet', what: "a requirement row's Funded % cell loses the totals' grey",
+    find: "+'<td class=\"tot avsum pc\">", repl: "+'<td class=\"tot pc\">" },
+  // found in the review: caught by tools/alloc-lines.mjs check 9 (Chromium), proved by hand (recovery/v225/proved-int.jsonl)
+  { id: 'v225-int-173-meter-track', area: 'avSheet', what: "the Funded % meter's track is the totals' grey again, and its empty part cannot be seen",
+    find: ".allocview .avs tbody tr td.avsum .avm{background:var(--panel)}\n", repl: "" },
+  // v2.25 item 157, integration: who changed a requirement since the lock is one reading (jrnlWhoBy), read by the cycle deltas and the
+  // change bridge; caught by audit-board's 'v2.25 integration — the cycle deltas and the change bridge name the same person ...'
+  { id: 'v225-int-157-deltas-own-reading', area: 'cycWho', what: "the cycle deltas read the journal their own way again: a requirement taken off the board names nobody, and the deltas and the bridge disagree on who changed it",
+    find: "  const w=cbrOwn(jrnlWhoBy(fy, +sinceTs||0, Infinity), String(id));", repl: "  const w=(function(){ var es=(MS.jrnl||[]).filter(function(e){ return e && (e.t||0)>sinceTs && (+e.fy===+fy) && Array.isArray(e.p) && e.p.indexOf(id)>=0 && !jrnlOlderLine(e); }); var l=es[es.length-1]; return l? {by:String(l.by||'unknown'), t:l.t, n:es.length} : undefined; })();" },
+  { id: 'v225-int-157-deltas-count', area: 'jrnlWhoBy', what: "the cycle deltas stop saying how many earlier lines named a requirement",
+    find: "    w.n++; if(t>=w.t){", repl: "    if(t>=w.t){" },
+  // ==== end v2.25 integration (the lead) ====
 
 ];
 

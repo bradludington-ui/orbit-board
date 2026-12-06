@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.23** (items 156, 158, 159; merged 26 Nov 2026, PR #85); **v2.24** (items 160–164: Allocate's Present in $K, the mandatory box's wording, Budget Year with no CCaR pull taken in, its screens restyled, dead code removed) is built, to merge when its gate passes; items 165–170 (the outside critique, 26 Nov) are logged; the full sweep (item 167) finished 5 Dec 2026 and its survivors are items 174–177; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). **v2.20** (item 151, copy one PPBE cycle's controls into another) merged 24 Nov 2026 (PR #79). **v2.21** (items 152 and 153, ORBIT in APEX's look and cleaner code) merged 25 Nov 2026 (PR #80). Then v2.22 (item 155, the new look, with items 154 and 149.18–149.53 folded in), v2.23 (item 156) and v2.24 (item 157): Brad's go of 25 Nov. Item 133 is withdrawn.
+Current version: **v2.24** (items 160–164; merged 26 Nov 2026, PR #86); **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed) is built, to merge on Brad's word; item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). Earlier: v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -28,26 +28,6 @@ Brad, 3 Nov 2026: *"Let's push all of these. Ask questions to clarify."* His ans
   allocation; the RCN-EEIC tab prorates a split prime's ask by the CLIN allocation; FYDP Disconnects' workbook prints — without
   saying why.
 - **Items 100 and 107 (Azure):** left until hosting is chosen. *(26 Nov 2026: both withdrawn, Brad: "I have no plans to host on SharePoint or azure. I will run locally and own all data and information.")*
-
-#### Brad's go of 25 Nov 2026: ORBIT, modernized, in three versions (items 155-157)
-Brad, 25 Nov 2026, on the concept canvas (https://claude.ai/artifact/72NE2hE19eSaH3rFcjEygq, eight screens, invented figures):
-*"I like it all from your previous screenshots and I like the new items. Let's go"*, and his answers:
-- **Three versions, each gated and merged on his word:** v2.22 = item 155 (and items 154 and 149.18-149.53 folded in);
-  v2.23 = item 156; v2.24 = item 157. *(25 Nov: items 158 and 159 join v2.23, on Brad's "Log it for v2.23". 26 Nov: Brad's "Print
-  Present in $K and fix the wording" became v2.24 (items 160, 161), so item 157 is v2.25.)*
-- **Item 149.18-149.53 is folded into v2.22**: its findings touch the same rows, record and menus the new look redraws.
-- **The requirement page keeps the RECORD card:** a row click still opens the quick record; *Open full page* goes to the page.
-- **Rank by band is view only:** it groups requirements by band; a band is still changed only in the RECORD panel.
-
-#### 157. The change bridge (v2.25)
-**v2.25's scope (Brad, 26 Nov 2026):** this item's change bridge, with items 168, 171 and 172; then item 173, and the sweep's
-survivor items 174-177 (Brad, 6 Dec 2026, asked whether they go into v2.25 or a version of their own: *"Yes"*). The one-page leadership brief is
-dropped from v2.25 ("Leadership brief can be removed"; asked, he answered *drop it from v2.25 only*): the Brief view as it is stays.
-- ~~**One-page leadership brief** (the Brief view): the bottom line in one sentence, four figures, the money bar, funded against
-  requirement by office, the Mission Critical shortfalls; Print / save as PDF and Present full screen.~~ Dropped, 26 Nov.
-- **What changed since a locked cycle:** before-and-after tiles, a bridge of why unfunded moved (added, values changed, rank
-  moves, removed) whose steps add exactly to the change, and the change list with who and when, from cycCmpData and the
-  journal.
 
 #### Brad's word of 26 Nov 2026: the outside critique, logged (items 165-170)
 Brad, 26 Nov 2026, asked for a critique of ORBIT from the outside, then: *"Log all of these as items except #5. I have no plans to
@@ -86,20 +66,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
 - **Needs:** Brad's named go for the run itself (the rule of 20 Oct 2026 stands).
 - **Ran:** on Brad's go of 26 Nov, on `0ce315f`, on four machines from 4 Dec; finished 5 Dec 2026. 3,419 caught, 13
   equivalent, 170 survived; none crashed and none failed to apply (`recovery/v225/sweep/results.jsonl`). The survivors are
-  items 174-177.
-
-#### 168. Certify this board, from inside the board
-- **Why:** the strongest check of a real board (`npm run verify:file`: it loads, it saves and reopens whole, every lane
-  identity holds, every printed total adds up) runs only from a developer's command line. The person briefing a board, or
-  leadership asking whether a figure can be trusted, has no way to run it.
-- **What:** **Certify this board** under Reports & exports: runs the same checks in the page on the board on screen and writes
-  a one-page, dated certificate (a workbook tab and a printable page) naming the file, the build, the appropriations and years
-  checked, and each check with its result: the file reopens with every value, every requirement's lanes add to its value per
-  service, no lane is drawn past its budget, every export's totals add to their rows and agree with the screen. A failure
-  names the requirement and the figure. Nothing is changed by running it.
-- **One implementation:** the checks move out of `verify-file.mjs` into the board, and `verify:file` calls the board's, so the
-  command line and the button cannot disagree.
-- **Fits with item 157** (the leadership brief): the brief can carry the certificate's date and result.
+  items 174-177, built in v2.25 (see `SHIPPED.md`).
 
 #### 169. Watch it used, and count what is used (the count stays on this computer)
 - **Why:** the Help guide is at its 70,000-character limit and many screens carry warnings and questions: signs the tool may be
@@ -118,195 +85,6 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
   extract and the CCaR records list, and what to do when Save refuses or a file will not open. It goes inside the Help guide
   (or beside it, if the guide's size limit is the obstacle), and `npm run menus` checks every path it names.
 - **Proof:** the second person does each step once from the runbook alone, with Brad watching.
-
-#### 171. Help stops promising a hosted version (found logging items 165-170)
-- **Why:** the guide's PPBE cycles section says *"The Azure version will enforce the role."* With no hosted build (items 100
-  and 107 withdrawn) that is no longer true, and a reader would wait for something that is not coming.
-- **What:** the sentence says what is true: who can lock is not checked by the file; the guard is who can write to the
-  board's folder. Two code comments that name the Azure build (the Content-Security-Policy's, and the removed transports')
-  say the same. Wording only; any small version can carry it.
-
-#### 172. The Spend Plan Source's active year is decided by the base year alone (Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source file")
-- **Why:** `srcActiveFy` (it sets the Spend Plan Source's allocation-text column) counts a year as active when it is before the
-  base (budget) year *or* a carried CCaR pull holds data for it. ORBIT takes no pull in since v2.24, so the second test reads a
-  store nothing can update, and a board carrying an old pull answers differently from one that carries none.
-- **What:** the year alone: a year before the base year is active (*Forecast allocated to a Plan Event*); the base year and the
-  FYDP years are *Not Allocated*. The carried pull is still carried, byte for byte; it decides nothing. Its comment says so.
-- **Check:** the same board with and without a carried pull holding the base year prints the same column; the mutation puts
-  the pull's test back.
-
-#### 173. The Allocate sheet's column lines (Brad, 2 Dec 2026: "A with the totals heading from B")
-- **What he sees:** on Allocate's every-requirement sheet (FY28 Full Fund, mandatory off) the lines that tell one column from the
-  next are missing in places. Photographed on his board, v2.24.
-- **Why:** the divider between services is drawn only on each service's Req cells (`.allocview .avs td.q, th.q` and `th.sv`),
-  so a service's Disc column runs straight into the next service. The five pinned rows (Requirement, Budget authority,
-  Allocated, Left in the lane, Still unfunded) have no column lines at all. Nothing separates the last service from the
-  all-services totals, whose heading cell is blank. A service that asks nothing shows `·` under Req and nothing under Disc.
-- **What (mockup "A + B's totals", chosen):** a thin line down every column, header and pinned rows included; a navy rule
-  between services and a heavier one before the totals; every other requirement row lightly shaded. From B: the totals block
-  sits on grey under its own heading, *All services*, and stays grey on the shaded rows. A service that asks nothing shows a
-  dash in both cells. Presentation only: no figure, box or control moves (`npm run controls` unchanged).
-- **Check:** Chromium, every theme and density: each service's first column and the totals' first column carry the rule in the
-  header, pinned and body rows; `npm run standards` stays clean; Present still fits 1920 without sideways scroll
-  (`tools/alloc-view.mjs` B); a photograph of the sheet before and after.
-
-#### The full sweep's survivors, logged (items 174-177; item 167's result, 5 Dec 2026)
-The full sweep (item 167, Brad's named go of 26 Nov) ran every planted mistake, 3,602, on the committed tree `0ce315f`, on
-four machines from 26 Nov to 5 Dec 2026 (results: `recovery/v225/sweep/results.jsonl`). 3,419 were caught; 13 are
-equivalent, each with its receipt; 170 got past every check; none crashed and none failed to apply. A survivor is a line no
-check protects. Each gets the check named here, written to CLAUDE.md §11, proved red on its own mutant (`prove.py`) and green on
-the board; the board changes only where a check finds a live fault. Data loss and money first.
-
-#### 174. Survivors that lose work or move money (the sweep, 5 Dec 2026)
-- **Lose work or data:**
-  - `v197w2-own-key-ungen`, `v197w2-own-key-clean` (`fileMark`): a package taken for the open appropriation leaves the board
-    reading saved, and a Save then calls it saved. Check: take one; the unsaved mark is on and the save generation moved.
-  - `v200-u57-option-value-blank` (`recFields`): the Navy SI code field's kept choice, chosen again, writes none over the saved
-    code. Check: a saved code that is not text, chosen again, is kept.
-  - `v200-u40-reread-twice-held-key` (`destFold`): a destination list holding one key twice gives its second entry the first
-    one's match on reopening; the plan's key moves while its locked cycle stays. Check: reopen such a list; the plan and its
-    locked cycle keep one key.
-  - `v204-108-desc-overwrites` (`ccarDescFill`): typing a CCaR number replaces a written Description (§7: never overwritten
-    without asking). Check: a requirement with a Description keeps it when a number is typed.
-  - `v207-rv-yearhas-same-id-link`, `v207-rv-yearhas-prior-twin` (`yearHas`), `v209-rv-years-prior-rolled-whole`
-    (`pmoPriorHere`): Roll forward run a second time, or an office's accepted proposal in a year rolled forward whole, adds the
-    same requirement twice. Check: Roll forward twice, and the proposal accepted again; one copy each. Settle first whether
-    `v209-rv-years-prior-rolled-whole` is equivalent (the `got=pmoProvIn` path may cover it).
-  - `v210-rv-a-strict-not-a-board-taken`, `v210-rv-a-strict-none-unreadable` (`fydpStoreFolder`): the five-year spend plan,
-    Spruills and Locks by appropriation read another appropriation's copy from the shared folder. Broken, a folder copy that is
-    not a saved board is passed over for this browser's older copy without a word, and a missing one is called unreadable.
-    Check: a folder copy that is not a board is refused by name; a missing one reads this browser's copy and says so.
-  - Eleven from the u44 group (item 175) that lose work or lock a board out of its own files: `fix-in-view`,
-    `block-return-open`, `block-sendback-open`, `return-issued-only`, `del-repeat-clears`, `del-first-clears`,
-    `own-not-text-kept`, `own-cycle-stays`, `own-fix-nothing`, `fix-mix-lifts`, `block-pmo-open` (each `v200-u44-…`).
-- **Money:**
-  - `w7-office-split-by-weight` (`pmoSplit`): an office's parts are spread by the CLIN weights alone and stop adding up to its
-    share. Check: a requirement split across offices whose weights disagree; each office's parts add up to its share, both ways.
-  - `v198-roll-unknown-dropped` (`monSheet`): on RCN/EEIC by Month, money on a code since removed from the list is filed under
-    that code, so it is in no row and no total. Check: such money shows under NONE and the totals add up.
-  - `v202-89-copy-flow-left` (`cycCopy`): partner and FMS money typed after a lock shows in the locked export's TOTAL FUNDING.
-    Check: type after a lock; the locked view's figures do not move. First confirm the line still feeds a figure since v2.19
-    removed the Funds Flow workbook; if not, it moves to item 176.
-  - `v200-u44-d5-remove-held-gone`, `v200-u44-d5-fold-held-gone` (`flowDelEnt`, `destFold`): after two managers' returns, a
-    requirement's money lands on the wrong destination. Their checks come back with item 175's.
-  - `v212-rv6-one-figure-unrounded` (`ppLanesOf`): a PPBE position given as one figure is read with its cents (§2: whole dollars
-    at the door). Check: a one-figure position with cents is read whole.
-  - `v214-rv1-d-other-appn-counts-aside`, `v214-rv2-d-itemsof-twice`, `v214-rv1-d-other-appn-unread` (`itemsOf`): another
-    appropriation's added requirements, as Spruills, the PMO drill and the chart of accounts read them. Broken, an element with
-    no requirement id is counted, an added requirement listed twice is counted twice, and a list an older ORBIT damaged throws
-    instead of being read past. One check on that line covers all three: another appropriation holding each shape; every
-    requirement is counted once and nothing throws.
-- **Needs:** Brad's go. Checks only, unless one finds a live fault.
-
-#### 175. The u44 group: the destination list's repeated and "unassigned" keys, unguarded (96 survivors)
-- **What testing showed:** 96 of v2.00's U44 mutants got past every check. U44 is how a destination list that holds a key twice,
-  or the old key "unassigned", is read at the import door, on opening, by ✕, by Put it right and by the full import's
-  re-keying. The suite blocks that drove it went with Funds Flow in v2.19; the code is still in the board.
-- **What:** first find which of these a person can still reach since v2.19 (the door and the opening can; the destinations
-  panel, ✕ and Put it right may not). Reachable code gets its checks back, the retired blocks pointed at today's board, the
-  eleven named in item 174 first. Code nothing reaches is removed with its mutations, the way v2.19 removed the rest.
-- **The 96** (each `v200-u44-…`), by the function each sits in:
-  - The door: `inShapeWhy` `door-open`, `copy-not-text-read`, `copy-number-only`; `destListOdd` `door-repeat`,
-    `door-adjacent`, `door-none-only`, `door-not-text`; `inboundCheck` `door-leave-sticks`; `inboundCheckOwn` `copies-strict`;
-    `inRefuse` `refuse-old-words`, `refuse-entry-list-words`; `IN_DEST_TAIL` `tail-board-only`, `tail-submittal-false`.
-  - The full import and putting a list right: `fullImportText` `full-unsaid`; `destOwnRight` `own-same-kept`,
-    `own-repeat-kept`, `own-cycle-stays`, `own-pointers-stay`, `own-out-kept`, `own-not-text-kept`, `own-lmap-stays`,
-    `own-conflict-stays`, `own-same-by-name`, `own-end-stays`, `same-ignores-kind`, `same-ignores-terms`, `own-plans-unsaid`,
-    `moved-not-reused`, `moved-both-read`, `moved-file-only`, `moved-seed-any`, `moved-browser-only`, `moved-browser-first`,
-    `gone-not-moved`, `own-key-used`, `own-key-none-only`, `own-key-text-only`, `own-key-rep-random`, `rep-gone-key-placed`,
-    `rep-used-taken`; `destOwnFix` `own-fix-nothing`, `fix-mix-lifts`, `fix-saves-first`, `fix-in-view`; `destOwnSay`
-    `own-fix-in-pmo`, `own-say-no-return`; `destOwnKeep` `keep-replaces`, `keep-twice`; `destOwnLists` `say-no-cycles`;
-    `destMovable` `movable-no-bool`, `movable-no-split`; `destRepAt` `rep-place-unheld`, `rep-place-ungone`.
-  - Reading a list in: `destFold` `fold-none-only`, `follow-used-only`, `gone-moved-unread`, `gone-shared-unread`,
-    `own-key-live-count`, `gone-shared-used`, `follow-untouched`, `own-gone-placed`, `snap-place-ungone`, `snap-place-naive`,
-    `d5-fold-held-gone`; `destByName` `name-repeat`, `name-unique-only`.
-  - What the opening says: `opening` `own-say-not-on-opening`, `keep-folder-none`; `sharedOpened` `keep-shared-none`.
-  - The destinations panel, ✕ and the lists that offer a destination: `flowEntEditor` `panel-hides-repeat`,
-    `panel-repeat-unmarked`, `panel-repeat-by-name`, `own-say-not-in-panel`; `flowDelEnt` `del-repeat-clears`,
-    `del-repeat-by-name`, `del-first-clears`, `same-name-words`, `del-first-by-name`, `del-repeat-unkept`,
-    `rep-removed-unkept`, `del-place-naive`, `del-no-kept-on-no`, `d5-remove-held-gone`; `flowEntUseMap` `moved-use-unsaid`;
-    `flowResetEnts` `reset-rep-unkept`; `flowEntsAZ` `picks-every-entry`, `picks-by-text`; `syncBtns` `menu-every-entry`;
-    `matBulk` `awards-bulk-every`.
-  - Packages and copies: `publishPmoCopy` `block-pmo-open`; `pkgPushAll` `block-push-open`; `pkgSendBack`
-    `block-sendback-open`; `pkgReturn` `block-return-open`, `return-issued-only`; `pkgDiff` `diff-raw-keys`; `pkgDiffDest`
-    `diff-end-raw`.
-- **Needs:** Brad's go.
-
-#### 176. Code nothing reaches since v2.19, found by the sweep (clean-up; nothing on screen changes)
-- **What testing showed:** these survivors sit on lines v2.19's scope-down (item 150) left behind: options no workbook asks for,
-  readers of the cost estimates it removed, and branches that now do what the ordinary path does. Nothing reaches them, so no
-  check can bite.
-- **What:** remove each line and retire its mutation, as v2.19 did for its other removals; the commit names each. `npm run
-  check` and `npm run deadcode` stay clean.
-  - Workbook options no caller sets (`buildXlsx`, `_stylesXml`): `v210-b-font-name-ignored`, `v210-b-share-fmt-ignored`,
-    `v210-b-share-fill-ignored`, `v210-b-heights-ignored`, `v210-b-fit-unasked`, `v210-b-grid-ignored`, `v210-b-wide-ignored`,
-    `v210-b-uncentred`, and the page branch, `v210-b-page-portrait`, `v210-b-sheetpr-late`, `v210-b-tall-ignored`,
-    `v210-b-merges-before-data`. CLAUDE.md §3's list of `buildXlsx` options changes with it.
-  - The workbook reader's row numbers, read by nothing since the cost-estimate import went: `v212-w1-xlsx-row-numbers`.
-  - The WBS boxes' special case, which now does what the length check does: `v212-w2-er-save-unchecked`,
-    `v212-w2-ar-unchecked`, `v212-w2-setnum-unchecked`, `v212-rv2-carried-refused`.
-  - The quick box's list, which nothing gives it since v2.19: `v212-w2-quick-browser-prompt`, `v212-rv2-quick-esc-unguarded`.
-  - Paragraph names from the removed cost estimates: `v212-w2-src-no-name` (the Spend Plan Source's WBS column),
-    `v212-rv2-review-bare`, `v212-rv5-review-new-bare` (the PMO review).
-  - `v212-rv6-nobase-guessed` (`ppLanesOf`): the unreadable-base branch; its only caller, FYDP Disconnects, went with item 150.
-  - `v209-w3-side-ace-unsealed`: a PMO copy's cost-estimate storage key, read by nothing since v2.19.
-- **Marked equivalent, each with its receipt, not removed** (Brad, 6 Dec 2026, asked "mark them equivalent, or remove the
-  line?": *"Yes"*, read as the first): `view-delete-on-screen` (`blDelete`: `cycBlock` refuses first, so the line is never
-  reached; receipt: a check that deleting the cycle on screen is refused by `cycBlock`) and `v199-snapmatch-unescaped`
-  (`snapMatch`: an appropriation's slug and the year never hold a character a pattern reads specially; receipt: a check that
-  every slug and year is letters, digits and hyphens). Both lines stay as a second guard.
-
-#### 177. Survivors on live lines: checks to add (the sweep, 5 Dec 2026)
-- **What testing showed:** each line below still runs; a mistake planted on it gets past every check. None loses work or moves
-  money as far as testing showed; the first two break a file another program reads.
-- **What:** the check named for each.
-  - `merge-before-sheetdata` (`buildXlsx`): the plain build writes the merged cells before the cell data, and Excel refuses the
-    sheet. The part-order check reads only the dressed build; the plain one is what the Spend Plan Source and the 1A9A use.
-    Check: the part-order check on the plain build too.
-  - `v200-u42-half-first`, `v200-u42-half-repeat`, `v200-u42-edge-apostrophe`, `v200-u42-wrong-half`,
-    `v200-u42-interior-apostrophe` (`sheetNamer`, which names the PMO tabs' sheets): an office name cut in half an emoji, or
-    with an apostrophe at either end, makes a sheet name a spreadsheet may refuse; or the apostrophe inside O'Brien goes. Check:
-    office names of each shape; read the sheet names as Excel does.
-  - `v200-u10-reapply-keeps-partner-money`, `v200-u10-reapply-keeps-year-pick`, `v200-u10-reapply-keeps-rules`,
-    `v200-u10-reapply-keeps-pseudo`, `v200-u10-reapply-keeps-upl-place`, `v200-u10-reapply-keeps-appn-pick`,
-    `v200-u10-reapply-keeps-cats` (`cycReapply`) and `v200-u10-dest-kind-in-view` (`flowSetEnt`): a change refused in a locked
-    view is kept anyway while the board says it was not (§4: a cycle view is read-only). Check: make each change in a locked
-    view; the plan is byte for byte what it was. Most of the settings they name are Funds Flow's, dropped on opening since v2.19:
-    any that can no longer be made moves to item 176.
-  - `view-lock-allowed` (`cycLock`): a cycle can be locked from a view of another; the check locks through `blLock`, which has its
-    own copy of the guard. Check: `cycLock` in a view refuses.
-  - `v200-u14-read-writes-marks` (`rlgIsUpl`): asking whether a requirement is on the UPL makes the year's empty mark list (§4: a
-    read never writes). Check: a year with no marks is unchanged after it is read.
-  - `v200-u41-field-shows-none`, `v200-u41-view-says-none` (`recFields`, `setSi`): the Navy SI code field leaves out the kept
-    code, so "— none —" shows as chosen; a locked view that refused a code says the requirement has none while it still holds
-    one. Check: a saved code the list does not hold is offered as itself, marked (§4), and the view says what is kept.
-  - `v200-door-dest-open` (`inShapeWhy`): a destination key named after a built-in is taken at the door (§6: `IN_KEY_BAD`). Check:
-    a file whose destination key is `constructor` is refused by name.
-  - `w3-year-unreadable-taken` (`pmoTake`): a PMO submittal for a year the board cannot read is taken anyway. Check: a submittal
-    for 2026.5 is refused, says why, and nothing on the board changes.
-  - `pf-shared-control-blocks` (Pre-flight): two requirements sharing a control number block the export instead of carrying a
-    note. Check: a note, not a block.
-  - `diag-exec-idx-dropped` (Save diagnostics): names from the carried execution pull (POCs, titles) are not taken out (§6).
-    Check: a POC name from the pull never appears in Save diagnostics.
-  - `v202-d7c-inside-said` (`switchYear`): every new year is said to be outside the window. Check: a new year inside the FYDP
-    window is said to be inside.
-  - `v204-113-plain-ignored` (`buildXlsx`): the IDS template sheet, which another program reads, is dressed anyway (§3). Check:
-    the template's bytes match the plain build's.
-  - `v207-121-finish-budget-not-prefilled`, `v207-rv-finnext-case-budget` (`arFinNext`): finishing a requirement brought from
-    another year, the budgets it carried are not filled in (or one stored in other letter case is not), so Add asks again. No
-    money or data is lost. Check: finish one; its budgets are filled in, whatever their case.
-  - `v212-w2-go-split-hidden` (`openEdit`): Go to it on a split leaves the keyboard on a hidden field. Check: in Chromium, the
-    keyboard lands on a field that is shown.
-  - `v212-w1-xlsb-unnamed` (`xlsxRead`): a binary workbook named .xlsx is refused saying only that it has no workbook part,
-    rather than to save it as .xlsx. Check: the refusal names the binary workbook.
-  - `v212-rv5-clin-new-ask-unread` (`clinList`): an added CLIN line whose request is stored as text is read as text, so the drill's
-    request total is a string. What is shown only. Check: the total is a number.
-  - `v212-rv5-review-new-no-wbs` (`pmoFmtVal`): the PMO review and its change report leave out a proposed new requirement's WBS,
-    which still lands on accept. Check: the review names it.
-  - `v215-w4-bl-no-reread` (`toggleBl`): Cycles & compare's Locks by appropriation reads the shared folder once and never again,
-    so a lock another appropriation took since stays unseen until the page reopens. Check: lock another appropriation's folder
-    copy, reopen the panel; the lock shows.
-- **Needs:** Brad's go.
 
 #### 149. The Requirements page and the RECORD panel: the review of 21 Nov 2026 (Brad, 21 Nov 2026: "Go with recommendations")
 - **149.18–149.53 were built in v2.22** (folded into item 155 on Brad's go of 25 Nov); see Shipped › v2.22.
@@ -630,6 +408,39 @@ Evidence for each: `notes-W4.md` › Known gaps.
 - **`clinFig`'s reads in `clinSvcTot` and `clinSplit` have no mutation**: they are backstops behind `clinVec`, which stores numbers,
   so a mutation would be equivalent. A list walked by place because an element has no id is not stamped `rep` (`customMend` repairs
   those on opening). Evidence: `notes-RV-D.md` › Mutations, D2.
+
+#### 178. Found while building and reviewing v2.25, not built
+Each was found by a v2.25 builder or the lead, reproduced, and left: it is outside what v2.25 was asked to change. Each waits for
+Brad's go.
+- **A saved board loses the CUI line at the foot of the page** (W2). The page keeps its own source as it reads the main script
+  (`SRC0`); the line at the foot (`<div class="cui cui-bottom">`, v2.21 item 152) sits after that script, so it is not in `SRC0`,
+  and every board file the page writes (`savedHtmlOf`: Save, the PMO copy, the work kept aside, the board as it was before a full
+  import) carries the top line only. Seen in jsdom and Chromium; the v2.21 check reads the board as it ships, never a saved one.
+  **Proposed:** move that one line above the main script, beside the top line (once the board opens it is pinned to the window's
+  foot, on screen and in print, so nothing visible moves); a check that a saved and reopened board keeps both lines.
+- **A lock whose year's added list holds a null cannot be viewed** (W3). `cycView` throws in `applyState` (`it.ask` of null) and
+  leaves `CYCVIEW` set, so the page reads as in the view while the view never opened. The opening mends every working year
+  (`customMend`); a lock keeps its years as taken, so a lock an older ORBIT took over a damaged list keeps the damage. **Proposed:**
+  mend each year of the copy the view reads (`cycCopy`), and set `CYCVIEW` only once the view has opened.
+- **Two exports write into the plan while reading it** (W2; §4: a read never writes). The Excel workbook's month sheets read a
+  prime's CLINs through `clinList`, which makes empty CLIN entries the next save writes; Two Spend Plans on an O&M board with a
+  prime reads the what-if dials through `wiCfg`, which makes an empty what-if store. Certify puts both back; the exports from the
+  menu do not. **Proposed:** the month sheets read under `clinReadOnly`; `wiPct` reads the store without making it.
+- **Every export names its file by the UTC date** (W2), so one made after 7 pm Eastern is named for the next day. **Proposed:** name
+  by the local date, in `expName()`, the one place.
+- **A fiscal year that is not a whole year** (W4). Nothing checks a year key a file or browser storage carries: a file's locked
+  cycle can hold "2027.5" and viewing it puts 2027.5 on screen; browser storage whose plan's only year is "2027.5" does not open
+  (`normalizeStore` makes `cur` 2027, which the years do not hold). No ORBIT writes such a key. **Proposed:** the import door
+  refuses a year that is not a whole fiscal year, by name, and the opening mends one it finds (house style: a board that will not
+  open is not recoverable).
+- **Smaller, nothing lost** (W4): `XLSX_LAST.names`, `.missing` and `.unreadable` are worked out and read by nothing; on a board an
+  ORBIT before U44 left with a removed key repeated, taking a return from a board put right adds a second entry of the same name
+  (no requirement on it); `destOf` read first thing after a wholesale load, before the list is read again, can name the old key
+  (no surface reads it then).
+- **W1's question:** a requirement converted to a Split between the two sides (Convert all to Split, or typing into a Disc or Mand
+  box) is filed under step 4, *Funding set differently*, at $0 when the split directs what the lanes drew; after Convert all to
+  Split every converted requirement is listed there. As built, unless Brad would rather list a conversion that moves no dollar as
+  OTHER, in no step (the step's total is the same either way).
 
 ## Later
 

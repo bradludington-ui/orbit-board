@@ -588,6 +588,50 @@ for (const build of BUILDS) {
     if (!fitShown.n) record(build, theme, { sc: 'coverage', key: 'the list of the overs was not on screen whole to measure',
       detail: 'the year’s heading, an over line and its requirement list with Go to was NOT shown' + (fitShown.err ? ' (' + fitShown.err + ')' : ''), n: 1 });
 
+    // v2.25 W1 (item 157): THE CHANGE BRIDGE, measured as drawn -- Compare two cycles with a scratch lock as A (taken under the plan's own
+    // tag, as tools/trace-lib.mjs takes one) and the working plan as B, the plan moved on between them (the first requirement's split cut,
+    // the last one's value raised, the second and third swapped), so the year buttons, the tiles, the bars and the change list are on
+    // screen; then with a step pressed (its bar pressed, the list narrowed, Show every change). Then the plan, its tags, the cycle and the
+    // cycles' list are put back. Both must have been on screen, or the run fails: a surface measured by nothing would pass by being absent.
+    const brSeen = [];
+    for (const st of ['open', 'step']) {
+      const ok = await page.evaluate(st => { try {
+        if (st === 'open') {
+          if (typeof cycBridgeOf !== 'function') return false;
+          window.confirm = function(){ return true; };
+          openMenu = null; rowMenuId = null; syncBtns();
+          const K = 'POM|2998', t0 = MS.cycle || '', ids = S.order.slice(), first = ids[0], last = ids[ids.length - 1];
+          const k = window.__brKeep = { K, t0, ref: MS.cycleRef || '', bl: [blCyc, blYr], order: ids.slice(), asks: JSON.stringify(S.asks || {}), fsrc: JSON.stringify(S.fsrc || {}) };
+          MS.ppbe = MS.ppbe || {}; k.had = Object.prototype.hasOwnProperty.call(MS.ppbe, K) ? JSON.stringify(MS.ppbe[K]) : null;
+          if (t0) { if (MS.ppbe[t0] !== undefined) MS.ppbe[K] = MS.ppbe[t0]; MS.cycle = K; }
+          blCyc = 'POM'; blYr = 2998; cycLock();
+          if (t0) { MS.cycle = t0; if (k.had === null) delete MS.ppbe[K]; else MS.ppbe[K] = JSON.parse(k.had); baLiveAll(); }
+          if (!blGet(K)) return false;
+          const fs = S.fsrc[first];
+          if (fs && fs.m === 'split') S.fsrc[first] = { m: 'split', dv: fs.dv.map(v => Math.round((+v || 0) / 2)), mv: (fs.mv || []).slice() };
+          S.asks = S.asks || {}; S.asks[last] = itemById(last).ask.map(v => (+v || 0) * 2 + 1000000);
+          S.order = [ids[0], ids[2], ids[1]].concat(ids.slice(3));
+          applyState(S); render();
+          cycCmpOpenWith(K, 'working');
+          return !!document.querySelector('#cycCmpPanel.open section.cbr .cbrtiles') && document.querySelectorAll('#cycCmpPanel section.cbr button.cbrbar[aria-pressed]').length >= 2
+            && !!document.querySelector('#cycCmpPanel section.cbr table.cbrlist tbody tr') && !!document.querySelector('#cycCmpPanel section.cbr .cbryr button');
+        }
+        const b = document.querySelector('#cycCmpPanel section.cbr button.cbrbar[aria-pressed]'); b.click();
+        return !!document.querySelector('#cycCmpPanel section.cbr button.cbrbar[aria-pressed="true"]') && !!document.querySelector('#cycCmpPanel section.cbr .cbrf button');
+      } catch (e) { return false; } }, st);
+      await page.waitForTimeout(150);
+      for (const f of await page.evaluate(PROBE)) record(build, theme, f);
+      if (ok) brSeen.push(st);
+    }
+    await page.evaluate(() => { try { const k = window.__brKeep; if (!k) return;
+      if (cycCmpOpen) toggleCycCmp();
+      S.order = k.order; S.asks = JSON.parse(k.asks); S.fsrc = JSON.parse(k.fsrc);
+      if (blGet(k.K)) { blLock(k.K, false); blDelete(k.K); }
+      MS.cycle = k.t0; MS.cycleRef = k.ref; blCyc = k.bl[0]; blYr = k.bl[1];
+      applyState(S); baLiveAll(); save(); render(); window.__brKeep = null; } catch (e) {} });
+    if (brSeen.length !== 2) record(build, theme, { sc: 'coverage', key: 'the change bridge was not on screen to measure',
+      detail: 'measured: ' + (brSeen.join(', ') || 'nothing') + ' -- of Compare two cycles opened on its bridge, and with a step pressed', n: 1 });
+
     // 1.4.10 Reflow — the standard's own number is 320 CSS px. Measured once per build, on the
     // default theme only: a palette cannot change a layout width.
     if (theme === THEMES[0]) {

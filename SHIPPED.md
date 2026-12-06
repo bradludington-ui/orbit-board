@@ -1,5 +1,176 @@
 ## Shipped
 
+### v2.25 — 6 Dec 2026: what changed since a locked cycle, the change bridge (item 157); Certify this board (item 168); Help promises no hosted version (item 171); the Spend Plan Source's active year by the base year alone (item 172); the Allocate sheet ruled like a ledger (item 173); the sweep's survivors given checks, and the code v2.19 left behind removed (items 174–177) -- built on Brad's "Merge then go" of 6 Dec; it merges on his word
+Built as v2.22–v2.24 were (`recovery/v225/HANDOFF.md` §6): the lead's slot commit `1811d0d` and contract
+(`recovery/v225/contract.md`), four builders in parallel (W1 item 157, W2 item 168, W3 items 174 and 177, W4 items 175 and 176,
+each with its notes in `recovery/v225/notes-W*.md`), the lead's items 171–173, integration, a review by area, and the gate. This
+is the last of Brad's go of 25 Nov 2026 (items 155–157); the one-page leadership brief was dropped from it (26 Nov).
+
+##### 157. The change bridge
+- **Asked** (Brad's go of 25 Nov, the concept canvas): what changed since a locked cycle: before-and-after tiles, a bridge of why
+  unfunded moved whose steps add exactly to the change, and the change list with who and when.
+- **Built:** Compare two cycles opens on it, once A and B are chosen. A heading (*What changed since PB27*); one button per year
+  both sides hold (the page's own choice, forgotten on closing); four tiles (Requirement, Funded, TOTAL unfunded, Requirements:
+  B's figure, the change with its sign and a word, A's); the bridge, from A's TOTAL unfunded through one bar per step that has a
+  requirement to B's, each bar a button that lists only its step, a step that added unfunded solid and one that took it away
+  hatched, the sign always printed, and the axis saying where it starts; budget authority as a line under it, not a step; and the
+  change list, each requirement with every change of its own, its change in TOTAL unfunded, and who and when. Every requirement
+  either side holds is filed under the first step that fits: 1 Added, 2 Removed, 3 Values changed (by service name), 4 Funding set
+  differently, 5 Moved in the order (not on the longest run both orders agree on), 6 Paid differently by the lanes. A change of
+  band, office or star alone, at $0, is OTHER, in no step. A + every step = B and the rows = B − A are worked out and printed every
+  time, ✓, or ✗ with both figures, in whole dollars. One model, `cycBridgeOf(D, y)`, reads `cycCmpData` and writes nothing; the
+  panel (`cbrBody`) and a new **Bridge** sheet in the comparison workbook (after Changes, `cbrSheet`) draw it. Every year's tables
+  follow, unchanged. A move alone says *not recorded* (the order is not journalled); a side that keeps only a projection cannot
+  tell step 4 and says so.
+- **Who and when is one reading** (found at integration): `jrnlWhoBy`, read by the bridge (`cbrWho`) and the cycle deltas
+  (`cycWho`). The deltas had their own: any line holding the id anywhere in its path, last in the list, and never the line that
+  put a requirement on the Removed list, so a removed requirement named whoever last edited it, or nobody. Both now name the same
+  person for every requirement, the one who removed it included.
+- **Decided, Brad's to reverse** (W1's notes list ten): the comparison workbook's sheet titles now start with the board's title,
+  through `expTitle()` (they read *ORBIT CYCLE COMPARISON — …*, so a PMO copy's comparison said it was a copy only in its file
+  name; every figure in those sheets is unchanged, checked cell by cell); the tile is named *TOTAL unfunded*; a requirement the
+  lanes paid differently with nothing of its own changed names no one; the bars print short figures ($5.3M), the tiles, list,
+  check and sheet every dollar; the chips are neutral (the word carries the kind).
+- **Checks:** audit-recon's v2.25 W1 block (45 checks, arithmetic only, from a fixture worked by hand) and audit-board's
+  integration block (the deltas and the bridge name the same person, the remover included; fails on `7a14c5f`); `npm run bridge`
+  (`tools/cmp-bridge.mjs`, Chromium, Harbor and Midnight at 1440 and 1024). Registered on money coverage, the money map and the
+  trace matrix (the Bridge sheet's two ends).
+- **Found in the review and fixed** (`recovery/v225/notes-RV157.md`): in a PMO copy, which keeps PB27 as a projection only, a
+  requirement whose split was cut after the lock went under the lanes as *no change of its own*, naming no one, though the journal
+  named who cut it (where either side is a projection, such a row now says *funding as set cannot be told* and names the journal's
+  newest line for it); a figure typed, then a lock, then corrected inside the journal's minute was joined into one line dated after
+  the lock, so the bridge named the wrong person (a line no longer joins across a lock, read from the cycles the file keeps, so it
+  holds after reopening); a requirement put back from the Removed list read *not recorded* (the list is now read a save at a time:
+  taken off names who put it back, put on names who removed it); and a lock from before whole dollars was read with its cents, so the
+  bridge printed ✗ beside changes no one made and Changes since PB27 printed *Funded $1,301 → $1,300 −$1* with ✗ (both places a lock
+  is read now read it in whole dollars, in a copy; the stored lock is never written; in the defect register). **Decided in the fix,
+  Brad's to reverse:** one editor's Removed-list saves inside the journal's minute are read as one save (the journal joins them), so
+  a requirement changed in the first is dated up to a minute late. **Checks:** audit-board "v2.25 review — the change bridge" (15
+  fail on the board before the fix); 25 mutations (22 new, three of W1's retargeted), 25 of 25 caught.
+
+##### 168. Certify this board, from inside the board
+- **Built:** Reports & exports › Working Documents › Certify This Board (the section's first item, its only home) opens *Certify
+  this board*, which runs six checks on the board on screen and shows the certificate (the board, the file, the build, when and by
+  whom, the appropriation, the years, each check ✓ Holds or ✗ Fails with what failed, and one line: *Every check holds* or *N
+  checks fail*): 1 the file reopens with every value (the bytes Save would write, opened in a sealed frame, every value of every
+  year and the six lists the file carries); 2 every requirement's lanes add to its value, per service, in every year; 3 no lane
+  is drawn past its budget; 4 every export's totals add to their rows; 5 the workbook's totals agree with the board, to the
+  dollar; 6 running the checks changed nothing (the plan, the journal, browser storage, the unsaved mark, the save state, the pen,
+  the lists and the file; nothing downloaded). Print or save as PDF prints the certificate alone, with the CUI marking; Download
+  the certificate writes a one-sheet workbook. A locked cycle on screen refuses; a PMO copy certifies itself and says so.
+- **One implementation:** `certifyRun()`; the box, its workbook and `npm run verify:file` draw what it returns. The command line
+  may check more (a fresh boot with no script error, a second save-and-reopen, the trace harvest), never less or differently.
+- **Decided, Brad's to reverse:** who ran it is the name kept on the computer (`whoIs()`), so running it never asks a question;
+  the box runs the checks every time it opens; the file name carries the UTC date, as every export's does (queued, item 178).
+- **Found and fixed in the build:** `verify:file` failed every board with a sub-band (it counted Decision Bands' "0 total" row as a
+  band).
+- **Checks:** the v2.25 W2 blocks in audit-board and audit-other; `npm run certify` (`tools/certify.mjs`, Chromium: the box, the
+  print and the download).
+- **Found in the review and fixed** (`recovery/v225/notes-RV168.md`): check 1 passed a Save that lost an office's ranking, the
+  editor's name, or the save log's or the journal's times (it set them aside as `verify-file`'s own round trip must, but Certify's
+  copy stamps nothing: now only the save time is set aside); an office named "Total Life Cycle Support" failed a healthy board (a
+  band's roll-up row was known by the word *total* on any sheet; now by the shape Decision Bands writes it in, on that sheet alone,
+  and `verify-file` the same); a part that stopped half-way read as holding, and the stop was put on check 6 (each part now fails its
+  own checks, saying it stopped and why); a file whose saved board the opening could not read certified (check 1 now fails, in the
+  opening's own words). **Decided in the fix, Brad's to reverse:** check 1 also fails when this browser's own copy of the board
+  would not read, since the opening says not to save over anything until it is checked. **Checks:** audit-board "v2.25 review —
+  Certify" (35 checks; the 21 that are not controls fail on the board before the fix); 14 mutations, 14 of 14 caught.
+
+##### 171. Help stops promising a hosted version (found logging items 165–170)
+- **Built:** the guide's PPBE cycles section said *"The Azure version will enforce the role."* It now says what is so: the file
+  cannot check who someone is, so it does not check who may lock; the name is the one typed under Audit › My editor name, and what
+  stops anyone else is who can write to the board's folder. The Content-Security-Policy's comment and the removed transports'
+  comment say no hosted build is planned (items 100 and 107 withdrawn), with Brad's words of 26 Nov. Wording only.
+- **Checks:** audit-other "v2.25 integration — the guide promises no hosted version …" (fails on the slot commit 1811d0d);
+  `v225-int-171-azure-back` (the sentence put back) caught.
+
+##### 172. The Spend Plan Source's active year is decided by the base year alone (Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source file")
+- **Built:** `srcActiveFy` reads the year alone: a year before the base year is active (*Forecast allocated to a Plan Event*); the
+  base year and the FYDP years are *Not Allocated*. A carried CCaR pull (`EXDB`) is still carried byte for byte and decides
+  nothing; the comment says so. This closes v2.24's open question (item 162).
+- **Checks:** audit-other "v2.25 integration — the Spend Plan Source's Alloc column …" exports one board with and without a carried
+  pull holding the base year and reads the Alloc column out of the workbook's own sheet XML (unzipped, parsed by a real XML parser,
+  the column found by its heading): the sheet is the same bytes either way; a year before the base reads Forecast allocated with or
+  without a pull; a FYDP year with a pull reads Not Allocated; the export leaves the pull as it was. 5 checks fail on 1811d0d.
+  Mutations `v225-int-172-pull-decides` (the pull's test put back), `-base-year-forecast` (`<` to `<=`), `-fydp-forecast`
+  (`<` to `!==`): 3 of 3 caught.
+
+##### 173. The Allocate sheet's column lines (Brad, 2 Dec 2026: "A with the totals heading from B")
+- **What he saw** (his FY28 Full Fund board, v2.24, mandatory off): the lines that tell one column from the next were missing in
+  places; the pinned lines had none; nothing parted the last service from the totals, whose heading was blank; a service that asked
+  nothing showed `·` and a blank.
+- **Built** (mock-up A, with B's totals heading): a thin line down every column, headings and pinned lines included; a 2px rule on
+  each service's first column (Req) and a 3px rule before the totals; every other requirement row lightly shaded. The four totals
+  sit under their own heading, **All services**, on grey on every requirement row. A service that asks nothing shows a dash in each
+  of its cells and says "<service> asks nothing" on hover. Presentation only: no figure, box or control moves (`npm run controls`
+  unchanged).
+- **Decided, Brad's to reverse:** the column lines are the board's own `--line` (the mock-up's were softer, and his complaint was
+  lines missing); the rule is navy on the light themes and a steel (#6f8aa6) on the dark ones, which clears 3:1 against the dark
+  panel and the light pinned lines, and light (#c9d6e3) in the navy heading; the pinned lines keep their own ground across the totals
+  (the mock-up had grey there: on the dark themes, grey under Still unfunded put its total at 1.1:1, found by `npm run standards`).
+- **Found in the build:** the class first given the totals, `tt`, was already the row title's, and gave them its type (12.5px beside
+  15.5px figures in Present; `npm run alloc` B caught it). They are `avsum` and `avsum0`.
+- **Checks:** `npm run lines` (`tools/alloc-lines.mjs`, new), Chromium, on alloc-view's 50-requirement, six-service board with
+  mandatory on and off, every theme and density, Sheet and Present (32 views), 8 checks on what was painted: a line between every two
+  neighbouring cells; the rules by position (2px, 3px); every rule 3:1 against both its cells; the All services heading over Req,
+  Funded, Unfunded, Funded %; the stripe and the totals' one ground; the dash where the fixture's asks say, and only there; the totals
+  in the type of the cells beside them; each pinned line one ground. On 1811d0d checks 1–6 fail in all 32 views (192 failures);
+  7 and 8 fail in all 32 on their own mutants. audit-board "v2.25 integration — the Allocate sheet …" (jsdom) holds the markup:
+  9 failures on 1811d0d. Six `v225-int-173-*` mutations and `v224-160-row-total-dollars` retargeted to the new row line: 7 of 7
+  caught. `npm run alloc` (Present still fits 1920), `controls`, `panels` and `standards` (no findings) pass.
+  Photographs: `recovery/v225/shots-173/` (Harbor and Midnight at 1440, before and after).
+- **Found in the review, fixed:** on the grey totals the Funded % meter's track was the cell's own colour, so its empty part
+  could not be seen; it takes the row's ground there. `npm run lines` check 9 (the track against its cell, in every theme,
+  density and view); `v225-int-173-meter-track` proved by hand in Chromium (32 of 337 fail on the mutant, every one check 9).
+
+##### 174 and 177. The sweep's survivors on live lines: checks
+- **Built** (W3, 45 survivors): 31 checks that fail on their mutants, in audit-board, -other, -import and -recon; one Chromium
+  check, `npm run gosplit` (`tools/go-split-focus.mjs`: Go to it on a split puts the keyboard on a field that is shown); five
+  marked equivalent, each with a receipt that is itself a check; seven retired with the Funds Flow settings they named (v2.19
+  dropped them on opening). W4 took `v200-u40-reread-twice-held-key`, `v200-door-dest-open` and `v200-u10-dest-kind-in-view`
+  (destination-list lines) with item 175. No check failed on the board: nothing on screen changes.
+- **Decided:** `v209-rv-years-prior-rolled-whole` and `v202-89-copy-flow-left` are not equivalent (each still decides something;
+  each has its check).
+
+##### 175. The destination list's repeated and "unassigned" keys (the u44 group)
+- **Built** (W4, 96 survivors): nothing is removed. Every function the item names is still reached (Setup › Who and where ›
+  Destinations…, every picker, the opening, the imports), so each check comes back, pointed at today's board: seventeen blocks in
+  audit-recon, a board an earlier ORBIT left made with this version's own writers, two of them booting the last ORBIT before U44
+  (`7ee498a`) from the repository's history.
+
+##### 176. Code nothing reaches since v2.19 (clean-up; nothing on screen changes)
+- **Removed**, one commit each: a workbook font's own name; the styles' `e.share`; a sheet's own row heights, printed page and
+  gridlines; `buildXlsx`'s per-sheet `plain` (the IDS template's, gone since v2.19); the workbook reader's row numbers; the WBS
+  boxes' own case for a stored paragraph; the list a prompt could offer; `ppLanesOf`'s `nobase` answer; the Spend Plan Source's
+  WBS paragraph names; a PMO copy's sealed name for the old cost-estimate key. 26 mutations retired with them, two retargeted.
+- **Kept, and why** (departures from the item as written): the PMO review's reading of a submitted WBS paragraph (a file ORBIT
+  did not write still reaches it); the in-app prompt's Esc hold (the box rule's, not the list's); `v199-snapmatch-unescaped` has a
+  check rather than an equivalent mark (Brad's answer of 6 Dec was the mark; its receipt cannot be asserted: a year key a file
+  carries is not checked, so a cycle viewed for "2027.5" lists the copies kept for 202705 without the escape); a PMO copy no
+  longer removes `prio27acedb` (it would have removed the board's own key; the board still removes it when it opens).
+- **Not one byte of any workbook moved:** `recovery/v225/bin/w4-xlsx-same.mjs` builds every caller of `buildXlsx` on one fixture
+  against the slot commit; on the merged board every workbook is the same but the cycle comparison, whose difference is item
+  157's (its Bridge sheet and its title rows; every other cell the same).
+
+- **The review** (three reviewers by area, 157; 168; 171–173 and 176, each finding re-run by a skeptic): eight faults, four in the
+  change bridge and four in Certify, each fixed by a fixer with its own checks and mutations (the bullets under 157 and 168), and the
+  meter track under 173, fixed by the lead. Five more found while building and reviewing, outside what this version was asked to
+  change, are queued for Brad's go (item 178), with W1's question on a converted Split.
+
+- **The gate** (6 Dec, on `e01aefec`; every commit after it changes notes only): the 253 mutations v2.25 wrote or gave a check
+  (115 new `v225-*`, 138 older ones given checks or retargeted) proved together on the final tree, **253 of 253 caught by a failed
+  check** (`recovery/v225/proved-FINAL.jsonl`; one, `v225-w1-sheet-missing`, also stops its block with a throw after its check has
+  failed), and the two that only a browser check catches proved by hand in Chromium on mutants of the final tree
+  (`v225-int-173-meter-track`: `npm run lines` fails 32 of 337, every one the meter check; `v212-w2-go-split-hidden`: `npm run
+  gosplit` fails 16 of 53, every one Go to it's); `npm run validate:nightly`: every stage holds but the browser stage, which fails on
+  layout's carried D ×8 alone, as on main (defect register 16 known, 46 mutations; coverage 20/20; money map 273 cells, 102 proven,
+  171 n/a, 0 open; trace matrix 76 cells; suites 65.3 min, 8 banners + the legacy line; fuzz seed 563115884; verify-file self-test
+  held); and the browser checks it does not reach, all passing: keys, dropdowns, dialogs, leftmenu, pmosave, savetarget,
+  fileimport, pmoyears, pointer, storagefull, standards (0 findings, nothing new), lines, bridge, certify, gosplit. `npm run check`
+  holds; mcount 3,688 targets, each once. **Fixed for the gate:** audit-import's 240-edit check made its two saves inside one
+  millisecond in one run in four (on main alike), and the edits' save read as older than the one before it; the check now waits
+  for the clock to move (a person cannot edit inside the millisecond of a save). No sweep (Brad's rule of 20 Oct).
+
 ### v2.24 — 26 Nov 2026: Allocate's Present prints $K; the mandatory box's wording; Budget Year, with no CCaR pull taken in; the Budget Year screens restyled; dead code and repeated work removed (items 160–164) -- built on Brad's words of 26 Nov (each item names its own); merged on his "merge v2.24 when it passes" once the gate passed
 ##### 160. Allocate's Present prints $K (Brad, 26 Nov 2026: "Print Present in $K")
 - **What he saw** (the v2.23 screens of 26 Nov): Present at 1920 with six services and mandatory on ran past the sheet's frame in whole

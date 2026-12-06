@@ -3595,7 +3595,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     // v2.19 (item 150): Reports & exports 9 -- the IDS file, the chart of accounts, the ACE tie-out and the AI review's three are gone;
     // Data 5 -- the Annual Cost Estimate card's three went with it
     // v2.24 (item 162): Data 3 -- the Execution — CCaR QPE card's import and WBS from execution data went with the pull
-    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['9', '6', '2', '9', '3', '4', '4', '3', '5']));
+    // v2.25 W2: Reports & exports 10 -- Certify This Board, Working Documents' first item (item 168)
+    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['10', '6', '2', '9', '3', '4', '4', '3', '5']));
   const heads = k => JSON.parse(ev(`(function(){ openMenu=${J(k)}; syncBtns();
       return JSON.stringify([].slice.call(document.querySelectorAll('#dd_'+${J(k)}+' .gh')).map(function(h){
         return h.querySelector('span:nth-child(2)').textContent; })); })()`));
@@ -3627,8 +3628,9 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   // companion tool is a link at the foot, and changing it is a setting, under Setup › Who and where
   chk(name, 'contents', 'Working Documents, Five Years & PPBE, CCaR & Accounting Files; no Execution & reprogramming section and no Companion tools section',
     J(['brief', 'fydp', 'exec', 'ccar', 'tools'].map(g => callsIn(`#dd_reports .uiRs[data-g="${g}"] .mi`))),
-    J([['exportExcel', 'exportCSV'], ['fydpPickExport', 'exportCycCompare'],
+    J([['toggleCert', 'exportExcel', 'exportCSV'], ['fydpPickExport', 'exportCycCompare'],
        [], ['exportSrc'], []]));   // v2.19 (item 150): the IDS file, the chart of accounts and the ACE tie-out are gone
+  // v2.25 W2: Certify This Board opens Working Documents (item 168)
   chk(name, 'contents', 'the companion tool is the link at the box’s foot, and Linked tool… is under Setup › Who and where',
     J([callsIn('#dd_reports .uiRfoot button'), calls('setup', 'who').includes('linkSet')]), J([['linkOpen'], true]));
   chk(name, 'contents', 'the sections, in order: Working Documents, Spend Plan & Cash (the year beside it), Five Years & PPBE, CCaR Files (v2.19)',
@@ -3650,8 +3652,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     ev(`(function(){ syncBtns(); return [].slice.call(document.querySelectorAll('#dd_reports .mi.ri')).map(function(b){
       var t=[].slice.call(b.childNodes).filter(function(n){ return n.nodeType===3; }).map(function(n){ return n.textContent; }).join('').trim();
       return t+' ['+((b.querySelector('.fmt')||{}).textContent||'')+']'; }).join(' | '); })()`),
-    'Excel Workbook [XLSX] | Priority Drill By Band… [XLSX] | Two Spend Plans… [VIEW] | CR Cash Return (1A9A) [XLSX] | FYDP Spend Plan… [XLSX] | Cycle Comparison [XLSX] | '
-    + 'Spend Plan Source [XLSX]');   // v2.19 (item 150)
+    'Certify This Board [VIEW] | Excel Workbook [XLSX] | Priority Drill By Band… [XLSX] | Two Spend Plans… [VIEW] | CR Cash Return (1A9A) [XLSX] | FYDP Spend Plan… [XLSX] | Cycle Comparison [XLSX] | '
+    + 'Spend Plan Source [XLSX]');   // v2.19 (item 150); v2.25 W2: Certify This Board, first (item 168)
   // v2.10 A: FYDP Disconnects is a FYDP view, beside the Spruills (item 130)
   // v2.12 W3: Fit to the PPBE position (item 134) is a FYDP view, after PPBE Budget Positions
   // v2.24 (item 162): the section is Budget Year; Active Year Execution, QPE coverage and ORBIT vs CCaR are gone
@@ -12709,6 +12711,1163 @@ await (async () => {
   await _v223Settle();
 })();
 // ==== end v2.24 item 162 ====
+// ==== v2.25 W1 ====
+// ==== end v2.25 W1 ====
+// ==== v2.25 review: the change bridge ====
+// THE REVIEW OF THE CHANGE BRIDGE (item 157): four faults, each on a board where the wrong reading and the right one disagree, every
+// expected figure worked from the fixture.
+// F1 A SIDE THAT KEEPS ONLY A PROJECTION (a PMO copy's reference, a migrated baseline) cannot tell funding as set, and every row a full
+//    lock could have filed under step 4 went under the next step that fits, saying "no change of its own" and naming no one, though the
+//    journal named who changed it. After PB27 is locked: Lee raises A1 from $1,000 to $1,100; P Diaz cuts A2's split from $800 to $500;
+//    Kim puts A3 on a split of $350 (ANG) and moves it to the top; Pat stars A4. USAF's $2,200 walks the order, ANG's $400 too: at the
+//    lock A5 is $100 short (A1 1,000, A2 800, A4 300 leave it 100); after, A2 is $300 short, A3 $50, and A5 is paid in full (1,100 +
+//    500 + 300 leave it 300). On the full lock A2 and A3 are FUNDING, A5 LANES naming no one, A4 OTHER. With PB27 a projection only --
+//    set in place, then in a real PMO copy -- A3 is RANK, A2 and A5 LANES, A4 OTHER, each saying its funding as set cannot be told; A2,
+//    A3 and A4 name the journal's line, A5 none recorded. A1's value change keeps its step and its words either way.
+// F2 NO JOURNAL LINE JOINS ACROSS A LOCK. A join moves a line's time to the newer edit's. Kim types $1,200 for A2, BES28 is locked ten
+//    seconds later, and twenty seconds after that she types $1,250: joined, her line went past the lock, and the bridge from PB27 to
+//    BES28 named Lee, who typed $900 before her. The same with the page reopened between (A3, PB28): the lock is read where it is kept.
+//    With no lock between, her next figure inside the minute still joins.
+// F3 THE REMOVED LIST IS READ A SAVE AT A TIME. It is journalled by place, and taking one id off moves every id after it up. Lee removes
+//    A3 before PB27 is locked; after it Kim removes A5, Pat restores A3 (her one save moves A5 up a place), Lee removes A4. A3 read
+//    ADDED and "not recorded", and the deltas named nobody; A5 stays Kim's, not Pat's. USAF $150, ANG $30: PB27 leaves A2 $30, A4 $50
+//    and A5 $30 short; the working plan A2 $30 and A3 $10 (ANG pays 30 of its 40).
+//    One editor's quick saves: the journal joins a line to the one before it when the same editor writes the same place inside its
+//    minute, and a place on this list is the same place for two saves. Kim removes A5; half a minute on, Lee restores A3 and, twenty
+//    seconds later, removes A2: his second line joins his first, A5 → A2. Read a save at a time, Lee was named for A5. Pat removes A6
+//    and, twenty seconds later, restores A2 (no line joins; read as one, her two saves name her for A6 at the second); two minutes on
+//    she removes A7, at the same place, read on its own. Kim and Lee, inside one minute, are two editors and never read as one.
+// F4 A LOCK IS READ IN WHOLE DOLLARS. A one-year baseline from before whole dollars, migrated on opening, carried cents into the
+//    comparison: three VALUE rows where one value changed ($400 → $400 among them), and the bridge's exact check failed. Rounded at the
+//    door, A2's $800 → $900 is the one change, TOTAL unfunded $900 → $1,000 (A1 1,000 less 900 funded, A2 800; then A1 100, A2 900).
+//    The changes since the reference cycle read the lock at its other door: $2,201 → $2,300 and "✗ the rows account for the totals".
+//    Two checks hold what the fix must not do -- write the stored lock, or copy a lock that has no cents -- and pass before it too.
+// FAILS ON 9126e3c3 (v2.25 as built): F1's rows say "no change of its own" and name no one, F2's bridge names Lee for Kim's figures and
+// her lines are joined, F3 names no one for A3 (in both parts) and dates A6 at Pat's first save, F4 reads cents, lists three changes
+// and fails its check, and the changes since PB27 fail theirs.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 review — the change bridge: a projection-only side says its funding as set cannot be told and names the journal’s line, no journal line joins across a lock, the Removed list is read a save at a time, a lock is read in whole dollars (item 157)';
+  try {
+    const J = JSON.stringify;
+    const errs = [];
+    // every key this browser holds, to open the same board again (boot({ls}))
+    const store = B => JSON.parse(B.ev(`(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); } return JSON.stringify(o); })()`));
+    // the clock the block moves, set before a board's first save so every journal line is in the order the block wrote it
+    const clock = (ev, tk) => ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      window.__rn=Date.now; window.__tk=${tk}; Date.now=function(){ return window.__rn.call(Date)+window.__tk; }; 'ok'`);
+    const board = sc => { const B = boot(); seed(B.ev, sc); clock(B.ev, -3600000); W3base(B.ev); return B; };
+    // ms later, as who: run js; answers the clock as it was just before js ran
+    const at = (B, ms, who, js) => +B.ev(`window.__tk+=${ms}; localStorage.setItem('prio27who', ${J(who)}); window.__at=Date.now(); ${js}; window.__at`);
+    const bridge = (ev, a, b, y) => JSON.parse(ev(`JSON.stringify(cycBridgeOf(cycCmpData(${J(a)}, ${J(b)}), ${y}))`));
+    // the journal's lines naming one requirement in their second place, as {t, by, p, a, b}
+    const linesOf = (ev, id) => JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(x){ return x && Array.isArray(x.p) && x.p[1]===${J(id)}; }).map(function(x){ return {t:x.t, by:x.by, p:x.p, a:x.a, b:x.b}; }))`));
+    const lastLine = ev => JSON.parse(ev(`JSON.stringify((function(e){ return e? [e.by, e.p, e.a, e.b] : null; })((MS.jrnl||[])[(MS.jrnl||[]).length-1]))`));
+    const untold = 'funding as set cannot be told';
+
+    // ── F1: a side that keeps only a projection ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [1000, 0]), it('A2', 'PSM', [800, 0]), it('A3', 'PSM', [0, 400]), it('A4', 'PSM', [300, 0]), it('A5', 'PSM', [200, 0])],
+        disc: [2200, 400], mand: [0, 0], order: ['A1', 'A2', 'A3', 'A4', 'A5'], fsrc: { A2: { m: 'split', dv: [800, 0], mv: [0, 0] } } }), ev = B.ev;
+      at(B, 60000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), k = 'PB|' + fy, t0 = +ev(`blGet(${J(k)}).ts`);
+      at(B, 60000, 'Lee', `setAsk('A1', 0, '1100')`);
+      at(B, 60000, 'P Diaz', `setFsrcSvc('A2', 'd', 0, '500')`);
+      at(B, 60000, 'Kim', `setFsrcSvc('A3', 'd', 1, '350')`);
+      at(B, 60000, 'Kim', `setRank('A3', 1)`);
+      at(B, 60000, 'Pat', `S.mc['A4']=!S.mc['A4']; save(); render()`);     // the ★ button's own handler
+      const after = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && e.t>${t0}; }).map(function(e){ return [e.by, e.p, shortTs(e.t)]; }))`));
+      chk(name, 'F1 fixture', 'CONTROL: after the lock the journal holds one line each from Lee, P Diaz, Kim and Pat (the order is not journalled), and A3 is first',
+        J([after.map(l => [l[0], l[1]]), ev(`JSON.stringify(S.order)`)]),
+        J([[['Lee', ['asks', 'A1']], ['P Diaz', ['fsrc', 'A2', 'dv', 0]], ['Kim', ['fsrc', 'A3']], ['Pat', ['mc', 'A4']]], J(['A3', 'A1', 'A2', 'A4', 'A5'])]));
+      const when = {}; after.forEach(l => { when[l[1][1]] = l[2]; });
+      const rowsOf = M => M.rows.map(r => [r.id, r.chip, r.what, r.du, r.by, r.when]);
+      chk(name, 'F1 full lock', 'CONTROL: on the full lock A2 and A3 are FUNDING and named, A5 LANES with no change of its own naming no one, A4 OTHER, A1 VALUE',
+        J(rowsOf(bridge(ev, k, 'working', fy))),
+        J([['A1', 'VALUE', ['$1,000 → $1,100'], 0, 'Lee', when.A1],
+           ['A2', 'FUNDING', ['split changed · directed $800 → $500'], 300, 'P Diaz', when.A2],
+           ['A3', 'FUNDING', ['funding auto (lanes) → Split D/M/UFR', 'moved #3 → #1'], 50, 'Kim', when.A3],
+           ['A5', 'LANES', ['no change of its own'], -100, '—', ''],
+           ['A4', 'OTHER', ['starred'], 0, 'Pat', when.A4]]));
+      // PB27 as a PMO copy carries it: its projection alone (cycRefOnlyDb, what the copy's own store holds)
+      ev(`window.__full=CYCDB.cycles[${J(k)}]; CYCDB.cycles[${J(k)}]=cycRefOnlyDb().byAp[_AP.slug].cycles[${J(k)}]; 'ok'`);
+      const P = bridge(ev, k, 'working', fy);
+      chk(name, 'F1 projection', 'CONTROL: PB27 now keeps no year state, so funding as set cannot be compared on A’s side',
+        J([ev(`String(!!blGet(${J(k)}).refOnly)`), ev(`JSON.stringify(Object.keys(blGet(${J(k)}).years||{}))`), P.noSet]), J(['true', '[]', 'A']));
+      chk(name, 'F1 projection', 'each row a full lock could have filed under step 4 says its funding as set cannot be told and names the journal’s newest line (A3 Kim, A2 P Diaz, A4 Pat, A5 none recorded); A1’s value change is as it was',
+        J(rowsOf(P)),
+        J([['A1', 'VALUE', ['$1,000 → $1,100'], 0, 'Lee', when.A1],
+           ['A3', 'RANK', ['moved #3 → #1', untold], 50, 'Kim', when.A3],
+           ['A2', 'LANES', [untold + ' · #2 → #3'], 300, 'P Diaz', when.A2],
+           ['A5', 'LANES', [untold], -100, 'not recorded', ''],
+           ['A4', 'OTHER', ['starred', untold], 0, 'Pat', when.A4]]));
+      ev(`CYCDB.cycles[${J(k)}]=window.__full; 'ok'`);
+      // a real PMO copy: PB27 travels as the copy's reference, a projection only, with the journal; its panel lists the same
+      const C = boot({ html: ev(`pmoCopyHtml({sandbox:true, by:'BLL', ts:Date.now(), fy:MS.cur, ap:APPN, base:pmoBaseline()})`) }), cev = C.ev;
+      chk(name, 'F1 PMO copy', 'CONTROL: the copy reads against PB27 and keeps it as a projection only',
+        J([cev('String(SANDBOX)'), cev('MS.cycleRef'), cev(`String(!!(blGet(${J(k)})||{}).refOnly)`), cev(`JSON.stringify(Object.keys((blGet(${J(k)})||{}).years||{}))`)]), J(['true', k, 'true', '[]']));
+      cev(`cycCmpA=${J(k)}; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+      chk(name, 'F1 PMO copy', 'the copy’s change list says the same: funding as set cannot be told on RANK, LANES and OTHER, who and when from the journal it carries',
+        J(JSON.parse(cev(`JSON.stringify([].map.call(document.querySelectorAll('#cycCmpBody section.cbr table.cbrlist tbody tr'), function(r){ return [].map.call(r.children, function(c){ return c.textContent; }); }))`))),
+        J([['VALUE', '#2 A1 event', '$1,000 → $1,100', '$0', 'Lee · ' + when.A1],
+           ['RANK', '#1 A3 event', 'moved #3 → #1 · ' + untold, '+$50', 'Kim · ' + when.A3],
+           ['LANES', '#3 A2 event', untold + ' · #2 → #3', '+$300', 'P Diaz · ' + when.A2],
+           ['LANES', '#5 A5 event', untold, '−$100', 'not recorded'],
+           ['OTHER', '#4 A4 event', 'starred · ' + untold, '$0', 'Pat · ' + when.A4]]));
+      errs.push(...B.errors, ...C.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F2: no journal line joins across a lock ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [1000, 0]), it('A2', 'ATL', [800, 0]), it('A3', 'TSS', [0, 400])],
+        disc: [3000, 1000], mand: [0, 0], order: ['A1', 'A2', 'A3'] }), ev = B.ev;
+      const JOIN = +ev('JRNL_JOIN');
+      at(B, 60000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), kA = 'PB|' + fy;
+      at(B, 60000, 'Board Tester', `cycSetWorking('BES', 2028)`);
+      at(B, 60000, 'Lee', `setAsk('A2', 0, '900')`);
+      const k1 = at(B, 120000, 'Kim', `setAsk('A2', 0, '1200')`);
+      at(B, 10000, 'Kim', `blCyc='BES'; blYr=2028; cycLock()`);
+      const tB = +ev(`blGet('BES|2028').ts`);
+      const k2 = at(B, 20000, 'Kim', `setAsk('A2', 0, '1250')`);
+      chk(name, 'F2 fixture', 'CONTROL: BES28 holds A2 at $1,200 as Kim typed it before the lock; her $1,250 came after the lock, inside the journal’s minute',
+        J([JSON.parse(ev(`JSON.stringify(blGet('BES|2028').proj[${fy}].reqs.filter(function(r){ return r.id==='A2'; })[0].ask)`)), k1 < tB, tB < k2, k2 - k1 < JOIN, ev('MS.cycle')]),
+        J([[1200, 0], true, true, true, 'BES|2028']));
+      const kim2 = () => linesOf(ev, 'A2').filter(l => l.by === 'Kim');
+      chk(name, 'F2 same page', 'the journal keeps Kim’s $1,200 at its own time, before BES28’s lock, and starts a new line for her $1,250',
+        J(kim2().map(l => [l.a, l.b, l.t <= tB])), J([[900, 1200, true], [1200, 1250, false]]));
+      const n0 = +ev('(MS.jrnl||[]).length');
+      at(B, 5000, 'Kim', `setAsk('A2', 0, '1300')`);
+      const l0 = lastLine(ev);
+      chk(name, 'F2 same page', 'CONTROL: with no lock between, her $1,300 five seconds later still joins her line: no new line, and it reads $1,300',
+        J([+ev('(MS.jrnl||[]).length') - n0, l0 && [l0[0], l0[1], l0[3]]]), J([0, ['Kim', ['asks', 'A2', 0], 1300]]));
+      const w1 = (kim2().find(l => l.b === 1200) || {}).t;
+      chk(name, 'F2 same page', 'the bridge from PB27 to BES28 names Kim, who typed the $1,200 BES28 holds, at the time she typed it',
+        J(bridge(ev, kA, 'BES|2028', fy).rows.filter(r => r.id === 'A2').map(r => [r.chip, r.what, r.by, r.when])),
+        J([['VALUE', ['$800 → $1,200'], 'Kim', ev(`shortTs(${w1 || k1})`)]]));
+      // the page reopened between: the lock is read where it is kept
+      at(B, 60000, 'Lee', `setAsk('A3', 1, '420')`);
+      at(B, 60000, 'Board Tester', `cycSetWorking('PB', 2028)`);
+      const k3 = at(B, 60000, 'Kim', `setAsk('A3', 1, '450')`);
+      at(B, 10000, 'Kim', `blCyc='PB'; blYr=2028; cycLock()`);
+      const tC = +ev(`blGet('PB|2028').ts`), tk = +ev('window.__tk');
+      const R = boot({ ls: store(B) }), rv = R.ev;
+      clock(rv, tk + 5000);
+      chk(name, 'F2 reopened', 'CONTROL: reopened, the board holds the three locks, Kim is the editor, and the journal ends on her $450 for A3, typed before PB28’s lock',
+        J([JSON.parse(rv(`JSON.stringify(Object.keys(CYCDB.cycles).sort())`)), rv('whoAmI()'), lastLine(rv)]),
+        J([['BES|2028', 'PB|2027', 'PB|2028'], 'Kim', ['Kim', ['asks', 'A3', 1], 420, 450]]));
+      const k4 = +rv(`window.__at=Date.now(); setAsk('A3', 1, '475'); window.__at`);
+      chk(name, 'F2 reopened', 'CONTROL: her $475 came after PB28’s lock, inside the journal’s minute of her $450', J([k3 < tC, tC < k4, k4 - k3 < JOIN]), J([true, true, true]));
+      const kim3 = linesOf(rv, 'A3').filter(l => l.by === 'Kim');
+      chk(name, 'F2 reopened', 'the journal keeps Kim’s $450 at its own time, before PB28’s lock, and starts a new line for her $475',
+        J(kim3.map(l => [l.a, l.b, l.t <= tC])), J([[420, 450, true], [450, 475, false]]));
+      const w3 = (kim3.find(l => l.b === 450) || {}).t;
+      chk(name, 'F2 reopened', 'the bridge from BES28 to PB28 names Kim for the $450 PB28 holds, at the time she typed it',
+        J(bridge(rv, 'BES|2028', 'PB|2028', fy).rows.filter(r => r.id === 'A3').map(r => [r.chip, r.what, r.by, r.when])),
+        J([['VALUE', ['$400 → $450'], 'Kim', rv(`shortTs(${w3 || k3})`)]]));
+      errs.push(...B.errors, ...R.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F3: the Removed list, a save at a time ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [100, 0]), it('A2', 'ATL', [80, 0]), it('A3', 'TSS', [0, 40]), it('A4', 'AV', [50, 0]), it('A5', 'PSM', [30, 0])],
+        disc: [150, 30], mand: [0, 0], order: ['A1', 'A2', 'A3', 'A4', 'A5'] }), ev = B.ev;
+      at(B, 60000, 'Lee', `removeReq('A3')`);
+      at(B, 60000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), k = 'PB|' + fy, t0 = +ev(`blGet(${J(k)}).ts`);
+      at(B, 60000, 'Kim', `removeReq('A5')`);
+      at(B, 60000, 'Pat', `restoreReq('A3')`);
+      at(B, 60000, 'Lee', `removeReq('A4')`);
+      const rm = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && e.t>${t0} && Array.isArray(e.p) && e.p[0]==='removed'; }).map(function(e){ return [e.by, e.p, e.a==null? null : e.a, e.b==null? null : e.b, e.t]; }))`));
+      chk(name, 'F3 fixture', 'CONTROL: after the lock the Removed list is journalled by place -- Kim puts A5 on, Pat’s one save takes A3 off and moves A5 up, Lee puts A4 on -- and ends A5, A4',
+        J([rm.map(l => l.slice(0, 4)), rm.length === 4 && rm[1][4] === rm[2][4], ev('JSON.stringify(S.removed)')]),
+        J([[['Kim', ['removed', 1], null, 'A5'], ['Pat', ['removed', 0], 'A3', 'A5'], ['Pat', ['removed', 1], 'A5', null], ['Lee', ['removed', 1], null, 'A4']], true, J(['A5', 'A4'])]));
+      const whenAt = i => (rm[i] ? ev(`shortTs(${rm[i][4]})`) : '(no line)');
+      chk(name, 'F3 bridge', 'the bridge names Pat for A3, which she put back, Kim for A5 and Lee for A4, who removed them; Pat’s save only moved A5 up a place',
+        J(bridge(ev, k, 'working', fy).rows.map(r => [r.id, r.chip, r.du, r.by, r.when])),
+        J([['A3', 'ADDED', 10, 'Pat', whenAt(1)], ['A4', 'REMOVED', -50, 'Lee', whenAt(3)], ['A5', 'REMOVED', -30, 'Kim', whenAt(0)]]));
+      chk(name, 'F3 deltas', 'the cycle deltas name the same: Pat for A3, Kim for A5, Lee for A4, and nobody for A1',
+        J(['A3', 'A5', 'A4', 'A1'].map(id => String(ev(`cycWho(${J(id)}, ${t0}, ${fy})`)).split(' · ')[0])), J(['Pat', 'Kim', 'Lee', '']));
+      errs.push(...B.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F3: one editor's quick saves -- the line the journal joined, and two saves read as one ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [100, 0]), it('A2', 'ATL', [80, 0]), it('A3', 'TSS', [0, 40]), it('A4', 'AV', [50, 0]),
+          it('A5', 'PSM', [30, 0]), it('A6', 'ATL', [20, 0]), it('A7', 'TSS', [10, 0])],
+        disc: [400, 100], mand: [0, 0], order: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'] }), ev = B.ev;
+      const JOIN = +ev('JRNL_JOIN');
+      at(B, 60000, 'Lee', `removeReq('A3')`);
+      at(B, 120000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), k = 'PB|' + fy, t0 = +ev(`blGet(${J(k)}).ts`);
+      at(B, 120000, 'Kim', `removeReq('A5')`);
+      at(B, 30000, 'Lee', `restoreReq('A3')`);
+      at(B, 20000, 'Lee', `removeReq('A2')`);
+      at(B, 120000, 'Pat', `removeReq('A6')`);
+      at(B, 20000, 'Pat', `restoreReq('A2')`);
+      at(B, 120000, 'Pat', `removeReq('A7')`);
+      const rm = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && e.t>${t0} && Array.isArray(e.p) && e.p[0]==='removed'; }).map(function(e){ return [e.by, e.p, e.a==null? null : e.a, e.b==null? null : e.b, e.t]; }))`));
+      const tt = i => (rm[i] ? rm[i][4] : NaN);
+      chk(name, 'F3 quick saves', 'CONTROL: Lee’s second line joined his first, half a minute after Kim’s -- one line reads A5 → A2 at his second time --; Pat’s second save, twenty seconds after her first, did not join it, nor did her third, two minutes on, at the same place',
+        J([rm.map(l => l.slice(0, 4)), [tt(1) - tt(0) < JOIN, tt(1) < tt(2), tt(2) - tt(1) < JOIN, tt(4) === tt(5), tt(4) - tt(3) < JOIN, tt(6) - tt(5) >= JOIN], ev('JSON.stringify(S.removed)')]),
+        J([[['Kim', ['removed', 1], null, 'A5'], ['Lee', ['removed', 0], 'A3', 'A5'], ['Lee', ['removed', 1], 'A5', 'A2'], ['Pat', ['removed', 2], null, 'A6'],
+            ['Pat', ['removed', 1], 'A2', 'A6'], ['Pat', ['removed', 2], 'A6', null], ['Pat', ['removed', 2], null, 'A7']], [true, true, true, true, true, true], J(['A5', 'A6', 'A7'])]));
+      const who = JSON.parse(ev(`JSON.stringify(jrnlWhoBy(${fy}, ${t0}, Infinity))`));
+      chk(name, 'F3 quick saves', 'one editor’s saves inside the journal’s minute are read as one, at the later time: Lee for A3 at his second save; Kim for A5, which she removed, not Lee, whose joined line moved it up; Pat for A6 at her second save, and for A7 at her third',
+        J(['A3', 'A5', 'A6', 'A7'].map(id => (who[id] ? [who[id].by, who[id].t] : null))), J([['Lee', tt(2)], ['Kim', tt(0)], ['Pat', tt(4)], ['Pat', tt(6)]]));
+      const whenAt = i => (rm[i] ? ev(`shortTs(${rm[i][4]})`) : '(no line)');
+      chk(name, 'F3 quick saves', 'the bridge and the cycle deltas name the same',
+        J([bridge(ev, k, 'working', fy).rows.filter(r => r.chip === 'ADDED' || r.chip === 'REMOVED').map(r => [r.id, r.chip, r.by, r.when]),
+           ['A3', 'A5', 'A6', 'A7'].map(id => String(ev(`cycWho(${J(id)}, ${t0}, ${fy})`)).split(' · ')[0])]),
+        J([[['A3', 'ADDED', 'Lee', whenAt(2)], ['A5', 'REMOVED', 'Kim', whenAt(0)], ['A6', 'REMOVED', 'Pat', whenAt(4)], ['A7', 'REMOVED', 'Pat', whenAt(6)]],
+           ['Lee', 'Kim', 'Pat', 'Pat']]));
+      errs.push(...B.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F4: a lock read in whole dollars ──
+    {
+      const m = _v223Mark();
+      const B = boot(), ev = B.ev;
+      seed(ev, { services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [1000, 0]), it('A2', 'ATL', [900, 0]), it('A3', 'TSS', [0, 400])], disc: [900, 400], mand: [0, 0], order: ['A1', 'A2', 'A3'] });
+      ev(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`); W3base(ev);
+      // a one-year baseline as a build before whole dollars kept it (MS.baselines), cents and all
+      const OLD = { fy: 2027, by: 'Old', locked: true, svc: ['USAF', 'ANG'], disc: [900.4, 400.2], mand: [0, 0], bands: [],
+        reqs: [{ id: 'A1', title: 'A1 event', grp: 'PSM', ccar: '', pid: '', band: '', mc: false, ask: [1000.4, 0], alloc: [1000.4, 0], d: [900.2, 0], m: [0, 0], fund: [900.2, 0] },
+               { id: 'A2', title: 'A2 event', grp: 'ATL', ccar: '', pid: '', band: '', mc: false, ask: [800.2, 0], alloc: [800.2, 0], d: [0.3, 0], m: [0, 0], fund: [0.3, 0] },
+               { id: 'A3', title: 'A3 event', grp: 'TSS', ccar: '', pid: '', band: '', mc: false, ask: [0, 400.3], alloc: [0, 400.3], d: [0, 400], m: [0, 0], fund: [0, 400] }],
+        pmo: { PSM: { ask: [1000.4, 0], alloc: [1000.4, 0], fund: [900.2, 0], n: 1 }, ATL: { ask: [800.2, 0], alloc: [800.2, 0], fund: [0.3, 0], n: 1 },
+               TSS: { ask: [0, 400.3], alloc: [0, 400.3], fund: [0, 400], n: 1 } } };
+      ev(`MS.baselines={'PB|2027': Object.assign(${J(OLD)}, {ts:Date.now()-86400000})}; save(); 'ok'`);
+      const R = boot({ ls: store(B) }), rv = R.ev;      // opening migrates it (cycMigrateLegacy)
+      rv(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`);
+      chk(name, 'F4 fixture', 'CONTROL: reopened, the old baseline is a partial cycle, PB27, whose stored projection keeps its cents',
+        J([JSON.parse(rv(`JSON.stringify(cycReportable())`)), rv(`String(blGet('PB|2027').partial)`), JSON.parse(rv(`JSON.stringify(blGet('PB|2027').proj[2027].reqs.map(function(r){ return r.ask; }))`)), rv(`String(MS.baselines===undefined)`)]),
+        J([['PB|2027'], 'true', [[1000.4, 0], [800.2, 0], [0, 400.3]], 'true']));
+      const stored = rv(`JSON.stringify(blGet('PB|2027'))`), kept = rv(`localStorage.getItem(CYC_KEY)`);
+      const whole = v => v.map(Math.round);
+      const figs = p => [p.disc, p.mand, p.reqs.map(r => [r.id, r.ask, r.alloc, r.d, r.m, r.fund]), Object.keys(p.pmo).sort().map(g => [g, p.pmo[g].ask, p.pmo[g].alloc, p.pmo[g].fund])];
+      chk(name, 'F4 read', 'the lock is read with every figure a whole dollar, the stored figure rounded: the pots, each requirement’s ask, allocation, lanes and funded, each office’s',
+        J(figs(JSON.parse(rv(`JSON.stringify(fydpData('PB|2027').proj[2027])`)))),
+        J([whole(OLD.disc), whole(OLD.mand), OLD.reqs.map(r => [r.id, whole(r.ask), whole(r.alloc), whole(r.d), whole(r.m), whole(r.fund)]),
+           Object.keys(OLD.pmo).sort().map(g => [g, whole(OLD.pmo[g].ask), whole(OLD.pmo[g].alloc), whole(OLD.pmo[g].fund)])]));
+      const D = JSON.parse(rv(`JSON.stringify(cycCmpData('PB|2027', 'working'))`));
+      chk(name, 'F4 comparison', 'TOTAL unfunded: PB27 $900 (A1 $100, A2 $800 short), the working plan $1,000 (A1 $100, A2 $900), B less A $100',
+        J([D.fy[2027].tot.unf, D.fy[2027].closes]), J([{ a: 900, b: 1000, d: 100 }, true]));
+      const M = bridge(rv, 'PB|2027', 'working', 2027);
+      chk(name, 'F4 bridge', 'one change, A2’s value $800 → $900, adding $100; both checks hold exactly',
+        J([M.steps.map(s => [s.k, s.n, s.du]), M.rows.map(r => [r.id, r.chip, r.what, r.du]), M.ua, M.ub, M.ok1, M.ok2]),
+        J([[[3, 1, 100]], [['A2', 'VALUE', ['$800 → $900'], 100]], 900, 1000, true, true]));
+      rv(`cycCmpA='PB|2027'; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+      chk(name, 'F4 panel', 'the panel’s line under the heading says one change and both checks ✓',
+        rv(`(document.querySelector('#cycCmpBody .cbrsub')||{}).textContent||''`),
+        'FY27 · O&M · 1 change · ✓ PB27’s $900 + every step = the working plan’s $1,000; ✓ the rows add to +$100, B less A');
+      rv(`cycCmpOpen=false; render(); fydpSrc='PB|2027'; fydpOpen=true; render(); fydpOpen=false; render(); 'ok'`);
+      // the other door: the changes since the reference cycle. Was: the same lock rounded per service, then summed (A1 1,000, A2 800,
+      // A3 400; funded 900, 0, 400; the pots 900 + 400); now: the seeded asks (1,000, 900, 400), USAF's 900 to A1 and ANG's 400 to A3.
+      rv(`window.__ref0=MS.cycleRef; MS.cycleRef='PB|2027'; cycChgOpen=true; render(); 'ok'`);
+      const DL = JSON.parse(rv(`JSON.stringify(cycDelta(2027))`)) || { tot: {}, pots: {} };
+      const sumW = k => OLD.reqs.reduce((a, r) => a + whole(r[k]).reduce((x, y) => x + y, 0), 0);
+      chk(name, 'F4 deltas', 'Changes since PB27 read the lock in whole dollars too: requirement $2,200 → $2,300, funded $1,300 → $1,300, the pots $1,300 → $1,300, and the rows account for the totals ✓',
+        J([DL.tot.askWas, DL.tot.allocWas, DL.tot.fundWas, DL.pots.discWas, DL.pots.mandWas, DL.tot.askNow, DL.tot.fundNow, DL.tot.ask, DL.tot.fund,
+           String(rv(`(function(){ var b=document.getElementById('cycChgBody'), d=[].slice.call(b? b.querySelectorAll('div') : []).filter(function(x){ return /the rows account for the totals/.test(x.textContent||''); })[0]; return d? d.textContent : ''; })()`)).charAt(0)]),
+        J([sumW('ask'), sumW('alloc'), sumW('fund'), whole(OLD.disc).reduce((x, y) => x + y, 0), 0, 1000 + 900 + 400, 900 + 400, 1000 + 900 + 400 - sumW('ask'), 900 + 400 - sumW('fund'), '✓']));
+      rv(`cycChgOpen=false; MS.cycleRef=window.__ref0; render(); 'ok'`);
+      chk(name, 'F4 read', 'reading it in the comparison, the five-year spend plan and the changes since it wrote nothing: the stored lock and browser storage’s copy keep their cents',
+        J([rv(`JSON.stringify(blGet('PB|2027'))`) === stored, rv(`localStorage.getItem(CYC_KEY)`) === kept]), J([true, true]));
+      rv(`blCyc='BES'; blYr=2028; cycLock(); 'ok'`);
+      chk(name, 'F4 read', 'a lock with no cents is read as stored, the very object, at both doors',
+        J([rv(`String(fydpData('BES|2028').proj[2027]===blGet('BES|2028').proj[2027])`), rv(`String(cycProj('BES|2028', 2027)===blGet('BES|2028').proj[2027])`),
+           JSON.parse(rv(`JSON.stringify(Object.keys(blGet('BES|2028').proj))`))]), J(['true', 'true', ['2027']]));
+      errs.push(...B.errors, ...R.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+    chk(name, 'errors', 'no page error on any board the block opened', J(errs), J([]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// ==== end v2.25 review: the change bridge ====
+// ==== v2.25 W2 ====
+// CERTIFY THIS BOARD (item 168; Brad said go on v2.25, 6 Dec 2026). Reports & exports › Working Documents › Certify This Board
+// runs certifyRun() on the board on screen -- the one implementation the box, its one-sheet workbook and tools/verify-file.mjs
+// all read -- and shows the certificate: the file reopens with every value, every requirement's lanes add up in every year held,
+// no lane draws past its budget, every export's totals add to their rows, the workbook's totals agree with the board, and the
+// run changed nothing. The fixture is verify-file's self-test board -- six services, a trimmed allocation (B), a split (C), a
+// minimum increment (E), a dated award, a note holding </script>, a locked cycle (so the cycle comparison is built) -- with a
+// sub-band (PDM under Net Available), so Decision Bands carries a band's roll-up row the totals must not count twice. Every
+// expected figure is the fixture's: the requirements add to $34,258,334 and the budget authority to $23,300,000, all of it
+// drawn, so TOTAL unfunded is their difference.
+// FAILS ON 1811d0df (the v2.25 slot commit, before item 168) except the checks marked CONTROL.
+const { bootMark: _w2Mark, bootRelease: _w2Release, settleBoards: _w2Settle } = await import('./boot.mjs');
+const w2It = (id, grp, ask) => ({ id, grp, team: grp, sect: '', custom: false, title: 'Req ' + id, event: 'Ev ' + id, ccar: 'CC' + id,
+  fy26: ask.map(() => 0), ask, alloc: null });
+const W2SC = { services: ['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC-C', 'USN'],
+  items: [w2It('A', 'PSM', [9000000, 2000000, 1000000, 4000000, 1500000, 2500001]), w2It('B', 'ATL', [3000000, 500000, 250000, 1000000, 0, 750000]),
+          w2It('C', 'TSS', [1200000, 300000, 150000, 333333, 200000, 100000]), w2It('D', 'SE', [750000, 125000, 62500, 400000, 175000, 87500]),
+          w2It('E', 'LOG', [2400000, 600000, 300000, 900000, 450000, 225000])],
+  disc: [8000000, 1500000, 600000, 3000000, 1400000, 1600000], mand: [3000000, 600000, 400000, 1500000, 800000, 900000],
+  order: ['A', 'B', 'C', 'D', 'E'], mc: { A: true, C: true } };
+const W2ASK = W2SC.items.reduce((a, i) => a + i.ask.reduce((x, y) => x + y, 0), 0);                 // 34,258,334
+const W2BA = W2SC.disc.reduce((x, y) => x + y, 0) + W2SC.mand.reduce((x, y) => x + y, 0);            // 23,300,000
+const w2D = v => '$' + Math.round(v).toLocaleString('en-US');
+const W2IDS = ['reopen', 'lanes', 'budget', 'exports', 'agree', 'still'];
+// the board as the self-test makes it, saved; `extra` runs before the save
+const w2Board = (extra = '', opts = {}) => { const b = boot(opts); seed(b.ev, W2SC);
+  b.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+    S.alloc['B']={m:'t', v:3900001}; seedSplit('C'); S.minInc['E']=250000;
+    S.awards['A']={mode:'single', d:FYMON[2][0], day:7}; S.notes['D']='a note with a literal </script> in it';
+    applyState(S); MS.years[MS.cur]=S; BANDS_LIST(); MS.bands.find(function(x){ return x.id==='pdm'; }).of='netavail';
+    S.band['A']='pdm'; S.band['B']='netavail';
+    ${extra}; save(); window.__w2fh=FH; 'ok'`);
+  return b; };
+// certifyRun() in the board's window; the harness's sealed frame answers at once, so a promise here is a fault, said
+const w2Run = b => { const r = b.ev(`(function(){ var x=certifyRun(); return (x && typeof x.then==='function')? 'PROMISE' : JSON.stringify(x); })()`);
+  if (r === 'PROMISE') throw new Error('certifyRun answered with a promise in the harness'); return JSON.parse(r); };
+const w2Bad = R => (R.checks || []).filter(c => !c.ok).map(c => c.id).join(',');
+const w2C = (R, id) => (R.checks || []).find(c => c.id === id) || { fails: [], detail: '', ok: null };
+// a fault planted in the window and taken off after: `on` saves what it replaces in window.__w2keep, `off` puts it back
+const w2Plant = (b, on, off) => { b.ev(on); try { return w2Run(b); } finally { b.ev(off); } };
+// what this test reads to say nothing changed -- its own reading, not certifyRun's
+const W2SNAP = `JSON.stringify({plan:JSON.stringify(MS), cur:[+MS.cur, MS.years[MS.cur]===S], items:JSON.stringify(DATA.items),
+  ls:(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); } return o; })(),
+  mark:[DIRTY, _baseDirty, _dlOnly], saved:[LASTKNOWN, _saveGen, _sideGen], pen:JSON.stringify(WRITER), jrnl:JSON.stringify(_jrnlShadow),
+  lists:JSON.stringify([EXDB, RPDB, CYCDB, BUDDB, DESTDB, PUBS]), fh:FH===window.__w2fh, title:document.title})`;
+// storage writes and downloads, counted by this test through the prototypes, for as long as it watches
+const W2WATCH = `(function(){ var P=Object.getPrototypeOf(localStorage), A=HTMLAnchorElement.prototype; window.__w2w={writes:[], dl:[], P:P,
+  s:P.setItem, r:P.removeItem, c:P.clear, k:A.click};
+  P.setItem=function(k){ window.__w2w.writes.push(String(k)); return window.__w2w.s.apply(this, arguments); };
+  P.removeItem=function(k){ window.__w2w.writes.push(String(k)); return window.__w2w.r.apply(this, arguments); };
+  P.clear=function(){ window.__w2w.writes.push('(all)'); return window.__w2w.c.apply(this, arguments); };
+  A.click=function(){ window.__w2w.dl.push(String(this.download||'')); }; return 'ok'; })()`;
+const W2UNWATCH = `(function(){ var w=window.__w2w, A=HTMLAnchorElement.prototype; w.P.setItem=w.s; w.P.removeItem=w.r; w.P.clear=w.c; A.click=w.k;
+  return JSON.stringify({writes:w.writes, dl:w.dl}); })()`;
+// the board's own work after opening (a timer that clears the unsaved mark, one that adopts a band ladder pushed from another
+// appropriation and clears its note) runs on the first turns of the loop: let it finish before this test reads anything
+const w2Settle = () => new Promise(r => setTimeout(r, 400));
+const w2Wait = async (b, test, ms = 60000) => { for (let t = 0; t < ms && !b.ev(test); t += 50) await new Promise(r => setTimeout(r, 50)); return !!b.ev(test); };
+
+await (async () => {
+  const __bm = _w2Mark();
+  const name = 'v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name, on a board made to break it (item 168)';
+  try {
+    const J = JSON.stringify;
+    const B = w2Board(`blCyc='PB'; blYr=MS.cur; cycLock()`), ev = B.ev;
+    const fx = JSON.parse(ev(`JSON.stringify({cyc:cycReportable().length, split:!!(S.fsrc.C), trim:S.alloc.B, note:S.notes.D,
+      sub:(MS.bands.find(function(x){ return x.id==='pdm'; })||{}).of, yrs:Object.keys(MS.years)})`));
+    chk(name, 'fixture', 'CONTROL: the board holds a locked cycle, a split, a trimmed allocation, a note holding </script> and a sub-band, in one year',
+      J(fx), J({ cyc: 1, split: true, trim: { m: 't', v: 3900001 }, note: 'a note with a literal </script> in it', sub: 'netavail', yrs: ['2027'] }));
+    // 1. healthy
+    const R = w2Run(B);
+    chk(name, 'healthy', 'CONTROL: a healthy board certifies -- the six checks, in order, every one holding',
+      J([R.ok, R.checks.map(c => c.id), R.checks.map(c => c.ok), R.refused]), J([true, W2IDS, W2IDS.map(() => true), '']));
+    chk(name, 'healthy', 'the certificate names the build, the appropriation, the year checked and the year on screen',
+      J([R.build === ev('BUILD'), R.ap, R.years, R.fy, R.copy, R.others]), J([true, 'O&M', [2027], 2027, false, []]));
+    chk(name, 'healthy', 'every requirement and service was summed both ways: 5 requirements × 6 services × 2 identities',
+      J([/5 requirements/.test(w2C(R, 'lanes').detail), /60 sums/.test(w2C(R, 'lanes').detail), /12 in all/.test(w2C(R, 'budget').detail)]), J([true, true, true]));
+    chk(name, 'healthy', 'the exports check built every workbook it names, the cycle comparison among them',
+      J(['Priority Drill', 'Spend Plan Source', 'Two Spend Plans', 'five-year spend plan', 'cycle comparison'].map(w => w2C(R, 'exports').detail.indexOf(w) >= 0)),
+      J([true, true, true, true, true]));
+    chk(name, 'healthy', 'the agreement it reports is the fixture’s: TOTAL unfunded is the requirements less the budget authority, all of it drawn',
+      J([w2C(R, 'agree').detail.indexOf('funded ' + w2D(W2BA)) >= 0, w2C(R, 'agree').detail.indexOf('TOTAL unfunded ' + w2D(W2ASK - W2BA)) >= 0]), J([true, true]));
+    const rollup = ev(`(function(){ var sh=null, ox=buildXlsx; buildXlsx=function(s,e,o){ sh=s; return null; };
+      try{ exportExcel(); } finally { buildXlsx=ox; }
+      var d=(sh||[]).filter(function(s){ return s.name==='Decision Bands'; })[0];
+      return d? d.rows.filter(function(r){ var c=r&&r[0], t=(c&&typeof c==='object')? c.v : c; return /^0 total$/.test(String(t)); }).length : -1; })()`);
+    chk(name, 'healthy', 'CONTROL: Decision Bands carries band 0’s roll-up row (PDM is under Net Available), which the totals must not count twice', rollup, 1);
+    chk(name, 'healthy', 'and the roll-up row is left out of ALL BANDS’ sum: Decision Bands closes, so the exports check holds', w2C(R, 'exports').ok, true);
+    // 2. each check alone, by name
+    let P = w2Plant(B, `window.__w2keep=savedHtmlOf; savedHtmlOf=function(appns, cyc, lists){ var A=JSON.parse(JSON.stringify(appns));
+        delete A[mySlug()].years[MS.cur].notes.D; return window.__w2keep(A, cyc, lists); }; 'ok'`, `savedHtmlOf=window.__w2keep; 'ok'`);
+    chk(name, 'reopen', 'a save that drops D’s note fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'reopen', 'and names the year, the requirement, the field and the value lost',
+      /^FY27 · .+ \(D\) · notes: “a note with a literal <\/script> in it” on screen, missing after reopening$/.test(w2C(P, 'reopen').fails[0] || ''), true);
+    P = w2Plant(B, `window.__w2keep=itemById('B').ask[1]; itemById('B').ask[1]=-5; 'ok'`, `itemById('B').ask[1]=window.__w2keep; 'ok'`);
+    chk(name, 'lanes', 'a requirement value of −$5 the lanes cannot draw fails the lanes check and no other', w2Bad(P), 'lanes');
+    chk(name, 'lanes', 'and names the year, the requirement, the service and the figure',
+      /^FY27 · .+ \(B\) · ANG: discretionary \$0 \+ mandatory \$0 \+ beyond both lanes \$0 \+ trim \$0 = \$0, but the requirement is −\$5$/.test(w2C(P, 'lanes').fails[0] || ''), true);
+    P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s); if(T.A) T.A.u[2]+=1; return T; }; 'ok'`, `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'lanes', 'a lane short a dollar more than the allocation leaves fails the lanes check and no other', w2Bad(P), 'lanes');
+    chk(name, 'lanes', 'and names the year, the requirement, the service and the allocation it should add to',
+      /^FY27 · .+ \(A\) · AFRC: discretionary \$[\d,]+ \+ mandatory \$[\d,]+ \+ lane short \$1 = \$[\d,]+, but the allocation the lanes drew on is \$[\d,]+$/.test(w2C(P, 'lanes').fails[0] || ''), true);
+    P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s);
+        var id=(o||S.order).filter(function(k){ return T[k] && T[k].u[0]>0; })[0]; if(id){ T[id].d[0]+=1; T[id].dT+=1; T[id].u[0]-=1; T[id].uT-=1; } return T; }; 'ok'`,
+      `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'budget', 'a dollar drawn past USAF’s discretionary budget fails the budget check and no other', w2Bad(P), 'budget');
+    chk(name, 'budget', 'and names the year, the service, the lane, the draw and the budget authority',
+      w2C(P, 'budget').fails[0] || '', `FY27 · USAF · discretionary: drawn ${w2D(W2SC.disc[0] + 1)}, budget authority ${w2D(W2SC.disc[0])} — $1 past it`);
+    P = w2Plant(B, `window.__w2keep=buildXlsx; buildXlsx=function(sh, x, o){ sh.forEach(function(s){ if(s.name!=='Funding Streams') return;
+        var hi=s.rows.findIndex(function(r){ return r&&r[0]&&(r[0].v||r[0])==='Service'; });
+        var ci=s.rows[hi].findIndex(function(c){ return c&&c.v==='Disc Remaining'; });
+        var t=s.rows.find(function(r,i){ return i>hi && r&&r[0]&&r[0].v==='TOTAL'; }); t[ci].v+=1; });
+        return window.__w2keep(sh, x, o); }; 'ok'`, `buildXlsx=window.__w2keep; 'ok'`);
+    chk(name, 'exports', 'a TOTAL row a dollar off its rows fails the exports check and no other', w2Bad(P), 'exports');
+    chk(name, 'exports', 'and names the year, the sheet, the column and both figures',
+      w2C(P, 'exports').fails[0] || '', 'FY27 · Funding Streams · Disc Remaining: the TOTAL row says $1; the rows above it add to $0');
+    // the first run of USAF … USN, by name, beside a figure the breakout rule reads (not a PID, CCaR, Plan Event, PMO, Rank, Status
+    // or Band column), in the main workbook; the first service's cell on the row under it is a dollar too many
+    P = w2Plant(B, `window.__w2where=''; window.__w2keep=buildXlsx; buildXlsx=function(sh, x, o){
+        if(!sh.some(function(s){ return s.name==='Funding Streams'; })) return window.__w2keep(sh, x, o);
+        var SV=SVC.slice(), skip=/^(PID|CCaR|Plan Event|PMO|Rank|Status|Band)/i, done='';
+        var v=function(c){ return (c && typeof c==='object')? c.v : c; }, t=function(c){ var x=v(c); return String(x==null? '' : x).trim(); };
+        sh.forEach(function(s){ (s.rows||[]).forEach(function(r, h){ if(done) return; var hd=(r||[]).map(t);
+          for(var k=1; k<hd.length && !done; k++){
+            if(!SV.every(function(n, j){ return hd[k+j]===n; }) || !hd[k-1] || skip.test(hd[k-1])) continue;
+            var row=s.rows[h+1]; if(!row || !t(row[0]) || /^(Rank|Service)$/i.test(t(row[0]))) continue;
+            var num=true; for(var j=-1; j<SV.length; j++) if(typeof v(row[k+j])!=='number') num=false;
+            if(!num) continue;
+            if(row[k] && typeof row[k]==='object') row[k].v+=1; else row[k]+=1;
+            done=s.name+' · '+hd[k-1]+' · '+t(row[0]); } }); });
+        window.__w2where=done; return window.__w2keep(sh, x, o); }; 'ok'`, `buildXlsx=window.__w2keep; 'ok'`);
+    const where = String(ev(`window.__w2where||''`));
+    chk(name, 'exports', 'CONTROL: the workbook has a per-service breakout to plant in (USAF … USN beside its figure)', where.length > 0, true);
+    chk(name, 'exports', 'a service a dollar off the figure it breaks out fails the exports check and no other', w2Bad(P), 'exports');
+    chk(name, 'exports', 'and names the year, the sheet, the figure, the row and both sums',
+      (w2C(P, 'exports').fails || []).some(f => f.indexOf('FY27 · ' + where.split(' · ').slice(0, 2).join(' · ')) === 0 && /USAF, ANG, AFRC, STOVL, USMC-C and USN add to \$[\d,]+; the figure is \$[\d,]+$/.test(f)), true);
+    P = w2Plant(B, `window.__w2keep=tierTotals; tierTotals=function(T){ var r=window.__w2keep(T); r.u2Amt+=1; return r; }; 'ok'`, `tierTotals=window.__w2keep; 'ok'`);
+    chk(name, 'agree', 'a board whose TOTAL unfunded is a dollar off the workbook’s fails the agreement check and no other', w2Bad(P), 'agree');
+    chk(name, 'agree', 'and names the year, the sheet, the row, the column and both figures',
+      w2C(P, 'agree').fails[0] || '', `FY27 · Funding Streams · TOTAL · TOTAL UNFUNDED: the workbook says ${w2D(W2ASK - W2BA)}; the board’s TOTAL unfunded is ${w2D(W2ASK - W2BA + 1)}`);
+    chk(name, 'agree', 'every sheet that prints TOTAL unfunded is named: Funding Streams, Decision Bands and Unfunded Requirements',
+      J((w2C(P, 'agree').fails || []).map(f => f.split(' · ')[1])), J(['Funding Streams', 'Decision Bands', 'Unfunded Requirements']));
+    P = w2Plant(B, `window.__w2keep=exportCSV; exportCSV=function(){ save(); return window.__w2keep.apply(this, arguments); }; 'ok'`, `exportCSV=window.__w2keep; 'ok'`);
+    chk(name, 'still', 'an export that saves while the checks run fails the changed-nothing check and no other', w2Bad(P), 'still');
+    chk(name, 'still', 'and says what changed: the plan’s save time, and browser storage written',
+      J([(w2C(P, 'still').fails || []).some(f => /^the plan · ts: /.test(f)), (w2C(P, 'still').fails || []).some(f => /^browser storage was written \d+ times? \(.*prio27om/.test(f))]), J([true, true]));
+    chk(name, 'summary', 'one check failing is said once, in the board’s own words', ev(`certSumTxt(${J(P)})`), '1 check fails');
+    const R2 = w2Run(B);
+    chk(name, 'healthy', 'CONTROL: with every plant taken off, the board certifies again', J([R2.ok, w2Bad(R2)]), J([true, '']));
+    chk(name, 'errors', 'CONTROL: no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _w2Release(__bm, []);
+  await _w2Settle();
+})();
+
+await (async () => {
+  const __bm = _w2Mark();
+  const name = 'v2.25 W2 — Certify this board changes nothing, and its box shows, prints and downloads the certificate (item 168)';
+  try {
+    const J = JSON.stringify;
+    // another appropriation's plan in this browser (Full Fund, a copy of this one) and an editor named on this computer
+    const B = w2Board(), ev = B.ev;
+    await w2Settle();
+    ev(`localStorage.setItem(_SLUGMAP.ff.key, localStorage.getItem(_SLUGMAP.om.key)); localStorage.setItem('prio27who', 'Pat Certifier'); 'ok'`);
+    chk(name, 'fixture', 'CONTROL: Full Fund holds a plan in this browser, and the editor is named',
+      J([!!JSON.parse(ev(`localStorage.getItem(_SLUGMAP.ff.key)||'null'`)), ev(`whoIs()`)]), J([true, 'Pat Certifier']));
+    // 1. certifyRun() alone changes nothing this test can see
+    const s0 = ev(W2SNAP); ev(W2WATCH);
+    let R;
+    try { R = w2Run(B); } finally { var W = JSON.parse(ev(W2UNWATCH)); }
+    const s1 = ev(W2SNAP);
+    chk(name, 'run', 'CONTROL: it certifies, run by the editor named, and names Full Fund as not checked here',
+      J([R.ok, R.by, R.others]), J([true, 'Pat Certifier', ['Full Fund']]));
+    chk(name, 'nothing', 'running the checks leaves the store, every year, the requirements, browser storage, the unsaved mark, the save state, the pen, the journal, the lists and the file as they were',
+      s1 === s0, true);
+    if (s1 !== s0) { const a = JSON.parse(s0), b = JSON.parse(s1); chk(name, 'nothing', 'what changed', Object.keys(a).filter(k => J(a[k]) !== J(b[k])).join(','), ''); }
+    chk(name, 'nothing', 'and nothing was written to browser storage or downloaded while it ran', J(W), J({ writes: [], dl: [] }));
+    // 2. the box, as a person opens it
+    const t0 = ev(W2SNAP); ev(W2WATCH);
+    ev(`toggleCert(); 'ok'`);
+    const drawn = await w2Wait(B, `!!document.querySelector('#certBody .certSum')`);
+    const box = JSON.parse(ev(`JSON.stringify((function(){ var b=document.getElementById('certBody')||{}, q=function(s){ return Array.prototype.map.call(b.querySelectorAll? b.querySelectorAll(s) : [], function(e){ return e.textContent; }); };
+      return {open:document.getElementById('certPanel').classList.contains('open'), h:q('h4.certT'), meta:q('.certMeta dd'), sum:q('.certSum'),
+        ok:q('li.certC.ok').length, no:q('li.certC.no').length, note:q('.certNote'), mark:q('.certMark'), btns:q('.certBtns button'),
+        say:(document.getElementById('certSay')||{}).textContent||''}; })())`));
+    chk(name, 'box', 'Reports & exports › Working Documents › Certify This Board opens the box and draws the certificate', J([drawn, box.open, box.h]), J([true, true, ['ORBIT board certificate']]));
+    chk(name, 'box', 'it names the file, the build, who ran it, the appropriation and the years checked',
+      J([box.meta.length, box.meta[1] === ev('BUILD'), /by Pat Certifier$/.test(box.meta[2] || ''), box.meta[3], /^FY27/.test(box.meta[4] || '')]), J([5, true, true, 'O&M', true]));
+    chk(name, 'box', 'six checks hold, one line says so, and Full Fund is named as certified on its own board',
+      J([box.ok, box.no, box.sum, box.note]), J([6, 0, ['✓ Every check holds'], ['Not checked here: Full Fund. Each appropriation is certified on its own board.']]));
+    chk(name, 'box', 'the certificate carries the board’s title mark, and the status line says the verdict for a screen reader',
+      J([box.mark[0] === ev('expTitle()'), box.say]), J([true, 'Certificate: Every check holds.']));
+    chk(name, 'box', 'it offers Print or save as PDF, Download the certificate and Run again', J(box.btns), J(['Print or save as PDF', 'Download the certificate', 'Run again']));
+    // 3. printed alone: print() runs while html carries certPrint (the print stylesheet's switch), and afterprint takes it off
+    const pr = JSON.parse(ev(`(function(){ var seen=null, op=window.print; window.print=function(){ seen=document.documentElement.classList.contains('certPrint'); };
+      try{ certPrint(); } finally { window.print=op; } var during=document.documentElement.classList.contains('certPrint');
+      window.dispatchEvent(new window.Event('afterprint')); return JSON.stringify([seen, during, document.documentElement.classList.contains('certPrint')]); })()`));
+    chk(name, 'print', 'Print or save as PDF prints with only the certificate showing, and the page is itself again after', J(pr), J([true, true, false]));
+    const css = ev(`(document.getElementById('v225w2')||{}).textContent||''`);
+    chk(name, 'print', 'the print stylesheet hides everything in the page but the certificate box (and the CUI marking), and the box’s own heading and buttons',
+      J([/@media print/.test(css), /html\.certPrint body > \*:not\(#certPanel\):not\(\.cui\)\{display:none!important\}/.test(css), /html\.certPrint #certPanel h3,html\.certPrint #certPanel \.certBtns\{display:none!important\}/.test(css)]), J([true, true, true]));
+    // 4. downloaded as a one-sheet workbook through the export choke points
+    const dl = JSON.parse(ev(`(function(){ var got=null, ox=buildXlsx; buildXlsx=function(s,e,o){ got={s:s, o:o}; return ox(s,e,o); };
+      try{ exportCert(); } finally { buildXlsx=ox; }
+      var v=function(c){ return c&&typeof c==='object'? c.v : c; };
+      return JSON.stringify({sheets:got&&got.s.map(function(x){ return x.name; }), house:!!(got&&got.o&&got.o.house), title:got&&v(got.s[0].rows[0][0]),
+        rows:got&&got.s[0].rows.map(function(r){ return (r||[]).map(v); })}); })()`));
+    const W2 = JSON.parse(ev(W2UNWATCH));
+    const today = ev(`new Date(CERT_LAST.at).toISOString().slice(0, 10)`);   // the run's own day, as every export dates its file
+    chk(name, 'download', 'Download the certificate writes one sheet, Certificate, in the house style', J([dl.sheets, dl.house]), J([['Certificate'], true]));
+    chk(name, 'download', 'its title row is the board’s title and the certificate’s name', dl.title, ev('expTitle()') + '  —  ORBIT board certificate');
+    chk(name, 'download', 'it carries each check with whether it holds, and the one line', J(W2IDS.map(id => dl.rows.some(r => r[0] === ev(`CERT_WHAT[${J(id)}]`) && r[1] === 'holds ✓')).concat([dl.rows.some(r => r[0] === 'Every check holds')])),
+      J(W2IDS.map(() => true).concat([true])));
+    chk(name, 'download', 'the file is named through expName: ORBIT Board Certificate — O&M FY27 — today', J(W2.dl), J([`ORBIT Board Certificate — O&M FY27 — ${today}.xlsx`]));
+    chk(name, 'nothing', 'opening the box, running, printing and downloading wrote nothing to browser storage', J(W2.writes), J([]));
+    ev(`toggleCert(); 'ok'`);
+    const t1 = ev(W2SNAP);
+    chk(name, 'nothing', 'and, closed again, left the board as it was', t1 === t0, true);
+    chk(name, 'box', 'closing the box closes it', ev(`document.getElementById('certPanel').classList.contains('open')`), false);
+    // 5. a prime with CLINs on an O&M board: two of the exports' reads make what they read (CLIN entries, the what-if store);
+    //    certify puts both back, so the run still changes nothing
+    ev(`S.ptype=S.ptype||{}; S.ptype['A']='PRIME'; S.clinNew=S.clinNew||{}; S.clinNew['A']=[{key:'n1', clin:'0001', desc:'line', ccar:'', ask:[100000,200000,300000,0,0,0]}];
+      save(); 'ok'`);
+    const p0 = ev(W2SNAP);
+    const RP = w2Run(B);
+    const p1 = ev(W2SNAP);
+    chk(name, 'prime', 'CONTROL: the board now has a prime with a CLIN and no what-if store or CLIN entries of its own',
+      J([ev(`ptypeOf('A')`), ev(`JSON.stringify([S.whatif||null, S.clinMeta||null, S.clinRm||null])`)]), J(['PRIME', '[null,null,null]']));
+    chk(name, 'prime', 'it certifies, and the run leaves the board exactly as it was -- no what-if store, no empty CLIN entries',
+      J([RP.ok, w2Bad(RP), p1 === p0]), J([true, '', true]));
+    chk(name, 'errors', 'CONTROL: no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _w2Release(__bm, []);
+  await _w2Settle();
+})();
+
+await (async () => {
+  const __bm = _w2Mark();
+  const name = 'v2.25 W2 — Certify this board reads every year held, refuses in a locked view, and a PMO copy certifies itself (item 168)';
+  try {
+    const J = JSON.stringify;
+    // 1. a second year held: FY28 has A and B, and a budget of its own (its bm, as the board keeps one)
+    const B = w2Board(`yearCopy('A', MS.cur+1, 'c'); yearCopy('B', MS.cur+1, 'c'); blCyc='PB'; blYr=MS.cur; cycLock()`), ev = B.ev;
+    await w2Settle();
+    ev(`switchYear(MS.cur+1); S.bm={disc:[5000000,5000000,5000000,5000000,5000000,5000000], mand:[1000000,1000000,1000000,1000000,1000000,1000000], adds:[]};
+      applyBudget(); switchYear(MS.cur-1); delete MS.years[2028].absorbFloor; save(); window.__w2y=MS.years[2028]; 'ok'`);
+    // FY28 as a file from before the absorber floor keeps it: applying the year would add absorbFloor:0, so a read that applied it in
+    // place would change it
+    chk(name, 'years', 'CONTROL: FY28 holds no absorber floor, as a year saved before it existed', ev(`'absorbFloor' in MS.years[2028]`), false);
+    chk(name, 'years', 'CONTROL: the board holds FY27 (on screen) and FY28, with A and B in FY28', J([ev('MS.cur'), Object.keys(JSON.parse(ev('JSON.stringify(MS.years)'))), JSON.parse(ev('JSON.stringify(MS.years[2028].order)'))]),
+      J([2027, ['2027', '2028'], ['A', 'B']]));
+    const y0 = ev(`JSON.stringify(MS.years[2028])`);
+    const R = w2Run(B);
+    chk(name, 'years', 'a healthy two-year board certifies, and the certificate says both years', J([R.ok, R.years, /^In FY27 and FY28, 7 requirements/.test(w2C(R, 'lanes').detail)]), J([true, [2027, 2028], true]));
+    chk(name, 'years', 'FY28 was read from a copy: the year on screen is FY27 again, and FY28 is the same object, unchanged',
+      J([ev('MS.cur'), ev('MS.years[MS.cur]===S'), ev('MS.years[2028]===window.__w2y'), ev(`JSON.stringify(MS.years[2028])`) === y0]), J([2027, true, true, true]));
+    let P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s); if(+MS.cur===2028 && T.A) T.A.u[0]+=1; return T; }; 'ok'`, `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'years', 'a lane short planted only in FY28 fails the lanes check, and every finding is FY28’s',
+      J([w2Bad(P), (w2C(P, 'lanes').fails || []).length > 0 && w2C(P, 'lanes').fails.every(f => /^FY28 · .+ \(A\) · USAF: /.test(f))]), J(['lanes', true]));
+    P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s); if(+MS.cur===2028 && T.A && T.A.u[0]>0){ T.A.d[0]+=1; T.A.dT+=1; T.A.u[0]-=1; T.A.uT-=1; } return T; }; 'ok'`,
+      `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'years', 'a dollar drawn past FY28’s USAF budget fails the budget check, named under FY28',
+      J([w2Bad(P), w2C(P, 'budget').fails[0] || '']), J(['budget', 'FY28 · USAF · discretionary: drawn $5,000,001, budget authority $5,000,000 — $1 past it']));
+    // 2. a locked cycle on screen: certified is the working board, never a view
+    ev(`cycView('PB|'+MS.cur); 'ok'`);
+    chk(name, 'view', 'CONTROL: PB27 is on screen as a locked view', ev('CYCVIEW'), 'PB|2027');
+    const v0 = ev(W2SNAP); ev(W2WATCH);
+    const RV = w2Run(B);
+    ev(`document.getElementById('shareStat').innerHTML=''; toggleCert(); 'ok'`);
+    const vs = JSON.parse(ev(`JSON.stringify([document.getElementById('certPanel').classList.contains('open'), (document.getElementById('shareStat')||{}).textContent||''])`));
+    ev(`exportCert(); 'ok'`);
+    const VW = JSON.parse(ev(W2UNWATCH));
+    chk(name, 'view', 'certifyRun() refuses in the view, naming it and saying to certify the working board, and runs no check',
+      J([RV.ok, RV.refused, RV.checks.length]), J([false, 'a locked cycle is on screen (O&M PB27); leave the view and certify the working board', 0]));
+    chk(name, 'view', 'the box does not open; the status line gives the view’s line', J([vs[0], /^🔒 Certifying the board is off while PB27 is on screen\./.test(vs[1])]), J([false, true]));
+    chk(name, 'view', 'Download the certificate is refused too, and nothing is written or downloaded', J([VW, ev(W2SNAP) === v0]), J([{ writes: [], dl: [] }, true]));
+    ev(`cycLeave(); 'ok'`);
+    // 3. a PMO copy certifies itself, and what leaves it carries the copy's mark
+    const html = ev(`(function(){ var cap=null, _B=window.Blob; window.Blob=function(pt,o){ if(!cap && o && o.type==='text/html') cap=String(pt[0]); return new _B(pt,o); };
+      window.confirm=function(){ return true; }; try{ publishPmoCopy(); }catch(e){} window.Blob=_B; return cap||''; })()`);
+    chk(name, 'copy', 'CONTROL: a PMO copy was published', html.length > 100000, true);
+    const C = boot({ html });
+    const RC = w2Run(C);
+    chk(name, 'copy', 'the copy certifies itself, every year it carries, says it is a copy, and names no other appropriation',
+      J([RC.ok, RC.copy, RC.others, RC.years]), J([true, true, [], [2027, 2028]]));
+    C.ev(`toggleCert(); 'ok'`);
+    await w2Wait(C, `!!document.querySelector('#certBody .certSum')`);
+    const cm = JSON.parse(C.ev(`(function(){ var n=null, k=HTMLAnchorElement.prototype.click, t=null, ox=buildXlsx; HTMLAnchorElement.prototype.click=function(){ n=this.download; };
+      buildXlsx=function(s,e,o){ t=s[0].rows[0][0].v; return ox(s,e,o); };
+      try{ exportCert(); } finally { HTMLAnchorElement.prototype.click=k; buildXlsx=ox; }
+      return JSON.stringify([((document.querySelector('#certBody .certMark')||{}).textContent||''), String(n||''), String(t||''),
+        (document.querySelector('#certBody .certMeta')||{}).textContent||'']); })()`));
+    chk(name, 'copy', 'its certificate, on screen and downloaded, carries the copy’s mark, and its file name the copy’s',
+      J([/^◨ PMO COPY/.test(cm[0]), /\[PMO COPY \d{4}-\d{2}-\d{2}\]\.xlsx$/.test(cm[1]), /^◨ PMO COPY/.test(cm[2]), /O&M \(a PMO copy\)/.test(cm[3])]), J([true, true, true, true]));
+    chk(name, 'errors', 'CONTROL: no page error', J([B.errors.length, C.errors.length]), J([0, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _w2Release(__bm, []);
+  await _w2Settle();
+})();
+// ==== end v2.25 W2 ====
+// ==== v2.25 review: Certify ====
+// CERTIFY THIS BOARD, REVIEWED (item 168). Four faults a reviewer found in W2's Certify, each checked here on W2's board (w2Board):
+//  F1  check 1 compared the plan with every year's office rankings, the editor, the save log's times and the journal's times taken
+//      out (certSettled, copied from verify-file's own trip, which runs a real save that stamps them), so a Save that lost any of
+//      them certified. Each is lost alone, from a board holding one worth losing: PSM ranks B before A, the board's order is A, B.
+//  F2  a row whose first cell held the word "total" was passed over as a band's roll-up, on every sheet: an office named "Total
+//      Life Cycle Support", holding B, was left out of the PMO Matrix's TOTAL, and a healthy board failed the exports check.
+//  F3  the lanes and the exports ran in one try whose catch failed only the sixth check: an export that stopped part-way left its
+//      two checks holding with nothing said, and the stop was put on "Running the checks changed nothing".
+//  F4  check 1 never read what the opening could not read: a file whose saved state would not parse certified.
+// FAILS ON 9126e3c3 (the v2.25 branch before this review) except the checks marked CONTROL.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 review — Certify: a Save that loses office rankings, the editor, the save log or the journal fails check 1; an office named Total closes; a check that cannot run fails itself by name; a board whose opening could not read part of it is not certified (item 168)';
+  try {
+    const J = JSON.stringify;
+    const F = (R, id) => w2C(R, id).fails || [];
+    // ---- the board: B moved into PSM, PSM ranked B before A (the board's order is A, B), an edit journalled by a named editor ----
+    const B = w2Board(`grpMove('B','PSM')`), ev = B.ev;
+    await w2Settle();
+    ev(`_whoMem='Pat Reviewer'; pmoApplyRank({office:'PSM', prop:['B','A']}); setAsk('D', 0, '800000'); save(); 'ok'`);
+    const fx = JSON.parse(ev(`JSON.stringify({order:S.order.slice(0, 2), psm:S.pmoOrder.PSM, by:MS.by, log:MS.log.map(function(e){ return [e.by, e.ts>0]; }),
+      jrnl:MS.jrnl.length, jrnlT:MS.jrnl.every(function(e){ return e.t>0; })})`));
+    chk(name, 'F1 fixture', 'CONTROL: PSM ranks B before A while the board’s order is A, B; Pat Reviewer saved last; the save log and the journal (under 40 entries) carry their times',
+      J([fx.order, fx.psm, fx.by, (fx.log[fx.log.length - 1] || [])[0], fx.log.every(e => e[1]), fx.jrnl > 0 && fx.jrnl < 40 && fx.jrnlT]),
+      J([['A', 'B'], ['B', 'A'], 'Pat Reviewer', 'Pat Reviewer', true, true]));
+    const R0 = w2Run(B);
+    chk(name, 'F1 healthy', 'CONTROL: that board certifies: its rankings, editor, save log and journal come back from the file as they are', J([R0.ok, w2Bad(R0)]), J([true, '']));
+    // a Save that loses one thing: savedHtmlOf, the one assembly Certify writes through, with `drop` run on this appropriation's plan
+    // first; what `saw` read there before the drop is kept, so each check knows the Save it judged held what was lost
+    const lose = (saw, drop) => w2Plant(B, `window.__rvSaw=null; window.__w2keep=savedHtmlOf; savedHtmlOf=function(appns, cyc, lists){
+        var A=JSON.parse(JSON.stringify(appns)), P=A[mySlug()]; window.__rvSaw=JSON.stringify(${saw}); ${drop}
+        return window.__w2keep(A, cyc, lists); }; 'ok'`, `savedHtmlOf=window.__w2keep; 'ok'`);
+    // 1. the office rankings
+    let P = lose(`P.years[MS.cur].pmoOrder.PSM`, `Object.keys(P.years).forEach(function(y){ delete P.years[y].pmoOrder; });`);
+    chk(name, 'F1 rankings', 'CONTROL: the Save it judged held PSM’s ranking, B before A, before it lost every office’s ranking', ev(`window.__rvSaw`), J(['B', 'A']));
+    chk(name, 'F1 rankings', 'a Save that loses the office rankings fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 rankings', 'and every finding is PSM’s ranking: the other offices, in the board’s order, read back the same',
+      F(P, 'reopen').length > 0 && F(P, 'reopen').every(f => f.indexOf('pmoOrder') >= 0 && f.indexOf('PSM') >= 0), true);
+    // 2. the editor
+    P = lose(`P.by`, `delete P.by;`);
+    chk(name, 'F1 editor', 'CONTROL: the Save it judged named Pat Reviewer as its editor before it lost the name', ev(`window.__rvSaw`), J('Pat Reviewer'));
+    chk(name, 'F1 editor', 'a Save that loses the editor’s name fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 editor', 'and the finding names the editor lost', F(P, 'reopen').some(f => /^by: /.test(f) && f.indexOf('Pat Reviewer') >= 0), true);
+    // 3. the save log's times
+    P = lose(`P.log.map(function(e){ return e.ts; })`, `(P.log||[]).forEach(function(e){ e.ts=0; });`);
+    const logTs = JSON.parse(ev(`window.__rvSaw`));
+    chk(name, 'F1 save log', 'CONTROL: the Save it judged held every save log time, each past 0, before it set them to 0', J([logTs.length, logTs.every(t => t > 0)]), J([fx.log.length, true]));
+    chk(name, 'F1 save log', 'a Save that loses the save log’s times fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 save log', 'and there is one finding for each entry’s time, from its time on screen to 0',
+      J([F(P, 'reopen').length, F(P, 'reopen').every(f => /^log · .+ · ts: [\d,]+ on screen, 0 after reopening$/.test(f))]), J([logTs.length, true]));
+    // 4. the journal's times
+    P = lose(`P.jrnl.map(function(e){ return e.t; })`, `(P.jrnl||[]).forEach(function(e){ e.t=0; });`);
+    const jT = JSON.parse(ev(`window.__rvSaw`));
+    chk(name, 'F1 journal', 'CONTROL: the Save it judged held every journal time, each past 0, before it set them to 0', J([jT.length, jT.every(t => t > 0)]), J([fx.jrnl, true]));
+    chk(name, 'F1 journal', 'a Save that loses the journal’s times fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 journal', 'and there is one finding for each entry’s time, from its time on screen to 0',
+      J([F(P, 'reopen').length, F(P, 'reopen').every(f => /^jrnl · .+ · t: [\d,]+ on screen, 0 after reopening$/.test(f))]), J([jT.length, true]));
+    // ---- F3: a part that stops ----
+    const s0 = ev(W2SNAP);
+    P = w2Plant(B, `window.__rvBad=0; window.__w2keep=buildXlsx; buildXlsx=function(sh, x, o){ var r=window.__w2keep(sh, x, o);
+        sh.forEach(function(s){ if(s.name==='Funding Streams'){ s.rows={length:3}; window.__rvBad++; } }); return r; }; 'ok'`, `buildXlsx=window.__w2keep; 'ok'`);
+    chk(name, 'F3 exports', 'CONTROL: the Excel workbook the exports check read handed back its Funding Streams sheet with rows that are not a list', ev(`window.__rvBad`) > 0, true);
+    chk(name, 'F3 exports', 'an exports check that stops part-way fails the two checks the exports answer for, and no other', w2Bad(P), 'exports,agree');
+    chk(name, 'F3 exports', 'each says it could not run to its end, and why: the rows could not be searched',
+      J(['exports', 'agree'].map(id => F(P, id).some(f => /could not run to its end/.test(f) && /findIndex is not a function/.test(f)))), J([true, true]));
+    chk(name, 'F3 exports', 'and the sixth check holds: this test sees the board as it was', J([w2C(P, 'still').ok, ev(W2SNAP) === s0]), J([true, true]));
+    P = w2Plant(B, `window.__w2keep=certLanes; certLanes=function(){ throw new Error('planted: the lanes stopped'); }; 'ok'`, `certLanes=window.__w2keep; 'ok'`);
+    chk(name, 'F3 lanes', 'a lanes check that stops fails the two checks the lanes answer for, and no other', w2Bad(P), 'lanes,budget');
+    chk(name, 'F3 lanes', 'each says it could not run to its end, and why',
+      J(['lanes', 'budget'].map(id => F(P, id).some(f => /could not run to its end/.test(f) && f.indexOf('planted: the lanes stopped') >= 0))), J([true, true]));
+    P = w2Plant(B, `window.__w2keep=certIdsOf; certIdsOf=function(){ throw new Error('planted: the CLIN lists could not be held'); }; 'ok'`, `certIdsOf=window.__w2keep; 'ok'`);
+    chk(name, 'F3 not ready', 'a board that cannot be made ready to read fails the four checks that read it, and not the sixth', w2Bad(P), 'lanes,budget,exports,agree');
+    chk(name, 'F3 not ready', 'each says it could not run, and why',
+      J(['lanes', 'budget', 'exports', 'agree'].map(id => F(P, id).some(f => /could not run/.test(f) && f.indexOf('planted: the CLIN lists could not be held') >= 0))), J([true, true, true, true]));
+    // the outermost hold on the CLIN lists (certIsolated's) puts them back, then fails as a put-back that could not finish would
+    P = w2Plant(B, `window.__rvDepth=0; window.__w2keep=clinReadOnly; clinReadOnly=function(ids, fn){ var r; window.__rvDepth++;
+        try{ r=window.__w2keep(ids, fn); } finally { window.__rvDepth--; }
+        if(!window.__rvDepth) throw new Error('planted: the board could not be put back'); return r; }; 'ok'`, `clinReadOnly=window.__w2keep; 'ok'`);
+    chk(name, 'F3 put back', 'CONTROL: a put-back that fails fails the sixth check, saying so and why, and no other',
+      J([w2Bad(P), F(P, 'still').some(f => /could not be put back/.test(f) && f.indexOf('planted: the board could not be put back') >= 0)]), J(['still', true]));
+    // ---- F2: an office named "Total Life Cycle Support", holding B ----
+    ev(`window.__rvP=window.prompt; window.prompt=function(){ return 'Total Life Cycle Support'; }; try{ pmoAdd(); } finally { window.prompt=window.__rvP; }
+      setGrp('B','Total Life Cycle Support'); 'ok'`);
+    chk(name, 'F2 office', 'CONTROL: the name door takes “Total Life Cycle Support”, it is on the office list, and B is in it',
+      J([ev(`inNameWhy('Total Life Cycle Support', 'The office name')||''`), ev(`GROUPS.indexOf('Total Life Cycle Support')>=0`), ev(`grpOf(itemById('B'))`)]),
+      J(['', true, 'Total Life Cycle Support']));
+    const row = JSON.parse(ev(`(function(){ var sh=null, ox=buildXlsx; buildXlsx=function(s,e,o){ sh=s; return null; };
+      try{ exportExcel(); } finally { buildXlsx=ox; }
+      var v=function(c){ return (c&&typeof c==='object')? c.v : c; }, m=(sh||[]).filter(function(s){ return s.name==='PMO Matrix'; })[0];
+      var r=m? m.rows.filter(function(r){ return String(v((r||[])[0])).trim()==='Total Life Cycle Support'; })[0] : null;
+      return JSON.stringify(r? r.map(v) : null); })()`));
+    chk(name, 'F2 office', 'CONTROL: the PMO Matrix carries the office’s row, with money in it for its TOTAL row to add',
+      J([Array.isArray(row), (row || []).slice(1).some(x => typeof x === 'number' && x > 0.5)]), J([true, true]));
+    P = w2Run(B);
+    chk(name, 'F2 office', 'that healthy board certifies: the office’s row is one of the rows the PMO Matrix’s TOTAL adds',
+      J([w2Bad(P), F(P, 'exports').filter(f => f.indexOf('PMO Matrix') >= 0).length]), J(['', 0]));
+    // ---- F4: a board whose opening could not read part of what it opened ----
+    const good = ev(`buildSavedHtml()`);
+    const ls = JSON.parse(ev(`(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); } return JSON.stringify(o); })()`));
+    const ST = /(<script type="application\/json" id="pubState">)([\s\S]*?)(<\/script>)/;
+    const dmg = good.replace(ST, (m, a, j, c) => a + j.slice(0, Math.floor(j.length / 2)) + c);
+    chk(name, 'F4 fixture', 'CONTROL: the file’s saved state, cut in half as a failed copy leaves it, is no longer JSON',
+      (() => { try { JSON.parse(ST.exec(dmg)[2]); return false; } catch { return true; } })(), true);
+    // 1. the file, opened in the browser that holds this board's own copy
+    const D = boot({ html: dmg, ls });
+    await w2Settle();
+    const dSaid = JSON.parse(D.ev(`JSON.stringify([(document.getElementById('shareStat')||{}).textContent||'', S.order.slice()])`));
+    const dWords = (/Could not read \d+ items? on opening: [^.]+/.exec(dSaid[0]) || [''])[0];
+    chk(name, 'F4 file', 'CONTROL: the page says it could not read the file’s saved state, and shows this browser’s copy of the work',
+      J([dWords, dSaid[1]]), J(['Could not read 1 item on opening: the saved board state in this file', ['A', 'B', 'C', 'D', 'E']]));
+    const RD = w2Run(D);
+    chk(name, 'F4 file', 'that file is not certified: the reopen check fails, and no other', w2Bad(RD), 'reopen');
+    chk(name, 'F4 file', 'its finding is what the opening said it could not read, in the opening’s words',
+      dWords.length > 0 && (F(RD, 'reopen')[0] || '').indexOf(dWords + '.') === 0, true);
+    chk(name, 'F4 file', 'the other checks still ran, on the board on screen: each holds and says what it read',
+      J(['lanes', 'budget', 'exports', 'agree', 'still'].map(id => w2C(RD, id).ok === true && w2C(RD, id).detail.length > 0)), J([true, true, true, true, true]));
+    // 2. the file whole, opened in a browser whose copy of this board would not read
+    const E = boot({ html: good, ls: Object.assign({}, ls, { [ev(`_AP.key`)]: '{"years":' }) });
+    await w2Settle();
+    const eErr = String(E.ev(`_bootRestoreErr`)), eSaid = String(E.ev(`(document.getElementById('shareStat')||{}).textContent||''`));
+    chk(name, 'F4 copy', 'CONTROL: the page says it could not read its saved state from browser storage, and why',
+      J([eErr.length > 0, eSaid.indexOf('could not read its saved state from browser storage') >= 0 && eSaid.indexOf(eErr) >= 0]), J([true, true]));
+    const RC = w2Run(E);
+    chk(name, 'F4 copy', 'that board is not certified either: the reopen check fails, and no other', w2Bad(RC), 'reopen');
+    chk(name, 'F4 copy', 'its finding says what the opening could not read, and why',
+      F(RC, 'reopen').some(f => f.indexOf('could not read its saved state from browser storage') >= 0 && f.indexOf(eErr) >= 0), true);
+    chk(name, 'errors', 'CONTROL: no page error', J([B.errors.length, D.errors.length, E.errors.length]), J([0, 0, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// ==== end v2.25 review: Certify ====
+// ==== v2.25 W3 ====
+// v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each block names the mutations it was written for;
+// each check fails on its own mutant unless it is labelled CONTROL, and every expectation is worked out from the fixture.
+
+// ═══ v2.25 W3 — A LOCKED VIEW REFUSES A LOCK, AND READS THE PRIME RULES IT WAS LOCKED WITH ═════════════════════════════════════════
+// view-lock-allowed (cycLock): a cycle could be locked from a view of another. The existing check locks through blLock, which has its
+// own copy of the guard, and locks PB first, so the plan carries PB's tag and the second lock is refused for that reason too. Here
+// the plan is untagged before the view opens, and cycLock is called itself: only its own guard can refuse.
+// v202-89-copy-flow-left (cycCopy), settled: the line still feeds a figure. The prime rules (MS.flow.rules, which v2.19's retiredDrop
+// keeps) decide which Prime requirement is LA by default (siPrime, siDefault), and so SI by Month's percentages. They have had no
+// editor since v2.19, but a board saved by v2.18 can hold rules changed after its lock, and its view reads the rules the lock kept.
+// Broken, the view reads the plan's rules: A, a Widget Corp prime, loses its LA code and SI by Month's LA row falls to 0.0%.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a locked view refuses to lock a cycle, and reads the prime rules it was locked with';
+  try {
+    const J = JSON.stringify;
+    const sc = { services: ['USAF', 'ANG', 'STOVL'],
+      items: [it('A', 'PSM', [100, 50, 20], { event: 'Widget Corp air vehicle sustainment' }), it('B', 'AV', [80, 40, 10])],
+      disc: [150, 60, 30], mand: [40, 20, 10], order: ['A', 'B'] };
+    const stat = ev => ev(`(document.getElementById('shareStat')||{}).textContent||''`);
+    // ---- (a) the prime rules the lock kept, read in its view
+    const P = boot(); seed(P.ev, sc);
+    P.ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; S.ptype=S.ptype||{}; S.ptype.A='PRIME';
+      flowCfg().rules={lm:'WIDGET', pw:'PW', where:'both'}; save(); 'ok'`);
+    chk(name, '(a) the fixture', 'CONTROL: on O&M, A (a Widget Corp prime) is LA under the rules the plan holds when PB is locked',
+      J([P.ev('mySlug()'), P.ev(`siOf(itemById('A'))`)]), J(['om', 'LA']));
+    P.ev(`blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    // as a v2.18 board could hold it: the rules changed after the lock (here, back to the board's own)
+    P.ev(`MS.flow.rules=flowDefRules(); save(); 'ok'`);
+    chk(name, '(a) the fixture', 'CONTROL: PB is locked, and the plan now reads A as having no code',
+      J([P.ev(`String(!!blGet('PB|'+MS.cur))`), P.ev(`siOf(itemById('A'))`)]), J(['true', '']));
+    P.ev(`cycView('PB|'+MS.cur); siOpen=true; siShown=true; render(); 'ok'`);
+    chk(name, '(a) in the view', 'PB’s view reads the rules PB was locked with: A is LA', J([/^PB\|/.test(P.ev('String(CYCVIEW)')), P.ev(`siOf(itemById('A'))`)]), J([true, 'LA']));
+    // SI by Month: STOVL is the one Navy service here; A's $20 of the $30 funded there (A 20, B 10, all paid) is LA
+    const laRow = P.ev(`(function(){ var r=[].filter.call(document.querySelectorAll('#siBody tr'), function(tr){ return /^LA\\b/.test((tr.children[0]||{}).textContent||''); })[0];
+      return r? (r.children[r.children.length-1].textContent||'').trim() : '(no LA row)'; })()`);
+    chk(name, '(a) in the view', 'SI by Month’s LA row is A’s share of STOVL’s funded dollars: 66.7%', laRow, '66.7%');
+    // ---- (b) a lock taken from a view of another
+    const L = boot(); seed(L.ev, sc);
+    L.ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      MS.years[MS.cur]=S; MS.base=MS.cur; save(); blCyc='PB'; blYr=MS.cur; cycLock(); cycSetWorking('', null); 'ok'`);
+    chk(name, '(b) the fixture', 'CONTROL: PB is locked, and the plan carries no cycle tag (so nothing but the view can refuse)',
+      J([L.ev(`String(!!blGet('PB|'+MS.cur))`), L.ev(`String(MS.cycle||'')`)]), J(['true', '']));
+    const db0 = L.ev('JSON.stringify(CYCDB)'), ls0 = L.ev('String(localStorage.getItem(CYC_KEY))');
+    L.ev(`cycView('PB|'+MS.cur); blCyc='BES'; blYr=MS.cur; cycLock(); 'ok'`);
+    chk(name, '(b) in the view', 'cycLock in PB’s view locks nothing: no BES cycle, the cycles and their storage as they were',
+      J([L.ev(`String(!!blGet('BES|'+MS.cur))`), L.ev('JSON.stringify(CYCDB)') === db0, L.ev('String(localStorage.getItem(CYC_KEY))') === ls0]), J(['false', true, true]));
+    chk(name, '(b) in the view', 'and the line says why: locking is off while PB is on screen', stat(L.ev).indexOf('Locking a cycle is off while PB') >= 0, true);
+    L.ev(`cycLeave(); 'ok'`);
+    chk(name, '(b) after the view', 'CONTROL: back on the plan, still no BES cycle and no tag', J([L.ev(`String(!!blGet('BES|'+MS.cur))`), L.ev(`String(MS.cycle||'')`)]), J(['false', '']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A NAVY SI CODE THE LIST DOES NOT HOLD IS OFFERED AS ITSELF, KEPT WHEN CHOSEN AGAIN, AND SAID IN A LOCKED VIEW ═══════════
+// v200-u41-field-shows-none (recFields): the record matrix's SI field left a kept code out, so "— none —" read as chosen.
+// v200-u57-option-value-blank (recFields): the kept choice of a code that is not text ({code:7}, as a hand-edited or damaged file
+// holds it) carried a blank value, so choosing it again wrote none over the saved code. v200-u41-view-says-none (setSi): a locked
+// view that refused a code said the requirement had none while it held one. CLAUDE.md §4: a stored value a list does not hold is
+// offered as itself, marked, and left alone.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a Navy SI code the list does not hold is offered as itself, kept when chosen again, and said in a locked view';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'STOVL', 'USN'], items: [it('R1', 'AV', [100, 50, 20]), it('R2', 'AV', [80, 40, 10]), it('R3', 'MxS', [10, 40, 10])],
+      disc: [150, 60, 30], mand: [40, 20, 10], order: ['R1', 'R2', 'R3'] });
+    ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; S.si={R1:'at', R2:{code:7}}; save(); 'ok'`);
+    // the field as the record matrix draws it, found by the handler that writes it
+    const SEL = id => `[].filter.call(document.querySelectorAll('#matBody select'), function(e){ return (e.getAttribute('onchange')||'').indexOf(${J('setSi(' + J(id) + ',')})===0; })[0]`;
+    const field = id => JSON.parse(ev(`(function(){ matOpen=true; matPmo='ALL'; matMissing=''; render(); var s=${SEL(id)};
+      if(!s) return JSON.stringify(null); var o=s.options[s.selectedIndex]||{};
+      return JSON.stringify({value:s.value, chosen:(o.textContent||'').trim()}); })()`));
+    const f1 = field('R1'), f2 = field('R2');
+    chk(name, 'the field', 'R1’s field shows its kept code “at” as chosen, marked as not one of the five', J(f1 && [f1.value, f1.chosen]), J(['at', '“at” — not one of the five, kept as saved']));
+    chk(name, 'the field', 'R2’s field shows its kept {code:7} as chosen, marked, and the choice has a value of its own',
+      J(f2 && [f2.chosen, f2.value !== '']), J(['“{"code":7}” — not one of the five, kept as saved', true]));
+    // chosen again, as a person picks the line already showing
+    ev(`(function(){ matOpen=true; render(); var s=${SEL('R2')}; if(!s) return 'none';
+      s.value=s.options[s.selectedIndex].value; s.dispatchEvent(new Event('change', {bubbles:true})); return 'ok'; })()`);
+    chk(name, 'chosen again', 'R2 still holds its saved code, and R1 its own', ev('JSON.stringify(S.si)'), J({ R1: 'at', R2: { code: 7 } }));
+    // a locked view refuses a code, and says what the requirement keeps
+    ev(`matOpen=false; render(); blCyc='PB'; blYr=MS.cur; cycLock(); cycView('PB|'+MS.cur); setSi('R1','AT'); 'ok'`);
+    const said = ev(`(document.getElementById('shareStat')||{}).textContent||''`);
+    chk(name, 'a locked view', 'refusing AT, the line says R1 keeps SI “at” as saved, never that it has no code',
+      J([said.indexOf('keeps SI “at” as saved') >= 0, said.indexOf('has no SI code') >= 0]), J([true, false]));
+    chk(name, 'a locked view', 'CONTROL: and the view holds both codes as they were saved', ev('JSON.stringify(S.si)'), J({ R1: 'at', R2: { code: 7 } }));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — READING A YEAR’S UPL MARKS WRITES NOTHING INTO IT ═════════════════════════════════════════════════════════════════
+// v200-u14-read-writes-marks (rlgIsUpl): asking whether a requirement is on the UPL made the year's empty mark list (CLAUDE.md §4: a
+// read never writes). The realignment panel reads another year's marks when that year is its source; the year read is left as it was.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — reading the UPL marks of a year writes nothing into it';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG', 'STOVL'], items: [it('A', 'PSM', [100000, 50000, 20000]), it('B', 'AV', [80000, 40000, 10000])],
+      disc: [150000, 60000, 30000], mand: [40000, 20000, 10000], order: ['A', 'B'] });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; delete S.upl; var y1=JSON.parse(JSON.stringify(S)); delete y1.upl; MS.years[MS.cur+1]=y1; save(); 'ok'`);
+    const cur = +ev('MS.cur');
+    const has = y => ev(`String(Object.prototype.hasOwnProperty.call(MS.years[${y}], 'upl'))`);
+    // a year as held, the office orderings set aside (derived: applyState rebuilds them from the order whenever a year is read)
+    const yr = y => ev(`(function(){ var o=JSON.parse(JSON.stringify(MS.years[${y}])); delete o.pmoOrder; return JSON.stringify(o); })()`);
+    chk(name, 'the fixture', 'CONTROL: neither year holds a UPL mark list', J([has(cur), has(cur + 1)]), J(['false', 'false']));
+    const next0 = yr(cur + 1);
+    ev(`rlgOpen=true; rlgSrc=String(MS.cur+1); render(); 'ok'`);
+    chk(name, 'the next year, read', 'CONTROL: the realignment offers both of its requirements', ev(`String(rlgPool(MS.cur+1).pieces.length)`), '2');
+    chk(name, 'the next year, read', 'it holds no mark list afterwards, and is otherwise as it was', J([has(cur + 1), yr(cur + 1) === next0]), J(['false', true]));
+    ev(`rlgPool(MS.cur); rlgOpen=false; render(); 'ok'`);
+    chk(name, 'this year, read', 'nor does the year on screen', has(cur), 'false');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — EACH OFFICE’S MONTHS ADD UP TO ITS SHARE WHEN THE MONTH SPLIT CANNOT BE ROUNDED ═════════════════════════════════════
+// w7-office-split-by-weight (pmoSplit): where no rounding within $1 fits a month split (pmoRound answers null), pmoSplit spreads each
+// part against what each office still has to take; broken, by the CLIN weights alone, and an office's months stop adding up to its
+// share. Only PRIME-3's CLINs split a requirement among offices (pmoSharesOf). Here four offices' CLINs ask 3:3:9:8 ($23); the lanes
+// hold $6 discretionary and $13 mandatory; one award of $1 takes the first discretionary dollar, so discretionary is $1 in the
+// award's month and $5 UNSCHEDULED. Where the offices' discretionary shares leave two offices $3 each and the others $0, the $5 part
+// can put at most $2 in each within $1 of its exact share -- no rounding fits, and the second way runs (asserted below).
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — each office’s months add up to its share when the month split cannot be rounded';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF'], items: [it('PRIME-3', 'MxS', [23]), it('B', 'AV', [1]), it('C', 'TSS', [1])], disc: [6], mand: [13], order: ['PRIME-3', 'B', 'C'] });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      DATA.clins={'PRIME-3':[{clin:'0010', ask:[3]}, {clin:'0002', ask:[3]}, {clin:'0008', ask:[9]}, {clin:'0001', ask:[8]}]};
+      S.awards={'PRIME-3':{mode:'inc', inc:[{d:FYMON[0][0], day:5, sv:[1]}]}}; applyState(S); save(); 'ok'`);
+    const R = JSON.parse(ev(`(function(){ var T=tiers(), p=T['PRIME-3'], aw=S.awards['PRIME-3'];
+      var L=landSvc(aw, 0, p.d[0], p.m[0], true), P=pmoPartsOf(itemById('PRIME-3'), p), F=forecast().byPMO;
+      return JSON.stringify({lanes:[p.d[0], p.m[0]], whole:[L.at.map(function(x){ return x.dv; }), L.ud],
+        offices:P.map(function(o){ var l=o.land(aw, 0, true); return {g:o.g, d:o.d[0], m:o.m[0], at:l.at.reduce(function(a, x){ return a+x.dv; }, 0), ud:l.ud}; }),
+        fc:Object.keys(F).map(function(k){ return [k, F[k].tot]; }),
+        rounds:pmoRound([3,3,9,8], [L.at[0].dv, L.ud], P.map(function(o){ return o.d[0]; }))}); })()`));
+    chk(name, 'the fixture', 'CONTROL: PRIME-3 draws $6 and $13; discretionary is $1 in the award’s month and $5 UNSCHEDULED', J([R.lanes, R.whole]), J([[6, 13], [[1], 5]]));
+    chk(name, 'the fixture', 'CONTROL: four offices, in the order of their CLINs', J(R.offices.map(o => o.g)), J(['MxS', 'AV', 'TSS', 'PRIMES']));
+    chk(name, 'the fixture', 'CONTROL: no rounding within $1 fits the discretionary months (pmoRound answers null), so the second way runs', J(R.rounds), 'null');
+    chk(name, 'each office', 'each office’s discretionary months and UNSCHEDULED add up to its discretionary share',
+      J(R.offices.map(o => [o.g, o.at + o.ud])), J(R.offices.map(o => [o.g, o.d])));
+    chk(name, 'each month', 'and the offices add up to the requirement: $1 in the award’s month, $5 UNSCHEDULED',
+      J([R.offices.reduce((a, o) => a + o.at, 0), R.offices.reduce((a, o) => a + o.ud, 0)]), J([1, 5]));
+    chk(name, 'the forecast', 'the forecast by office gives each office its share of both lanes',
+      J(R.fc), J(R.offices.map(o => [o.g, o.d + o.m])));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A NEW YEAR INSIDE THE FYDP WINDOW IS NOT SAID TO BE OUTSIDE IT ═════════════════════════════════════════════════════
+// v202-d7c-inside-said (switchYear): every new year was said to be outside the window. D7c's own CONTROL switches to a year the board
+// already holds, where nothing is worked out; here the year is new, and inside the window.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a new year inside the FYDP window is not said to be outside it';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: [it('A', 'PSM', [100, 50]), it('B', 'AV', [80, 40])], disc: [150, 60], mand: [40, 20], order: ['A', 'B'] });
+    ev(`MS.years[MS.cur]=S; MS.base=MS.cur; save(); 'ok'`);
+    const b = +ev('String(+MS.base||+MS.cur)'), stat = () => ev(`(document.getElementById('shareStat')||{}).textContent||''`);
+    // v2.17 (item 149.4): Cancel to roll forward, then OK to start it empty -- as D7c starts its year
+    const start = y => ev(`window.__cfA=[false,true]; window.confirm=function(){ return window.__cfA.length? window.__cfA.shift() : false; }; switchYear(${y}); 'ok'`);
+    chk(name, 'the fixture', 'CONTROL: the board holds no plan for the window’s third year', ev(`String(!!MS.years[${b + 2}])`), 'false');
+    start(b + 2);
+    const said = stat();
+    chk(name, 'inside', 'CONTROL: that year is started, and on screen', J([ev(`String(!!MS.years[${b + 2}])`), ev('String(MS.cur)')]), J(['true', String(b + 2)]));
+    chk(name, 'inside', 'and its line says nothing of the window', /outside the FYDP window/.test(said), false);
+    start(b + 5);
+    chk(name, 'outside', 'CONTROL: a year past the window, started the same way, is still said to be outside it', /outside the FYDP window/.test(stat()), true);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A PACKAGE TAKEN FOR THE BOARD ON SCREEN MARKS IT UNSAVED ═════════════════════════════════════════════════════════════
+// The receipt for v197w2-own-key-ungen and v197w2-own-key-clean (fileMark), marked equivalent in v2.25. fileMark('board') is reached
+// only by lsSet of the board's own key, and the only such write left is the template shell's import, which reopens the page at once;
+// a package for the board on screen goes through applyStore, and pkgApply marks it itself (loadCounted: the save generation, DIRTY,
+// the record's dirty mark). Should that give way -- the package written through lsSet again and loadCounted dropped -- fileMark's
+// mark is the only one left, and these checks are what the two mutations would then fail. All CONTROLs on today's board.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a package taken for the board on screen marks it unsaved';
+  try {
+    const J = JSON.stringify;
+    const B = await w3sFreshAsk();
+    B.ev(`window.__blob=null; window.__B0=window.Blob; window.Blob=function(p,o){ window.__blob=String(p&&p[0]); return new window.__B0(p,o); };
+      window.confirm=function(){ return true; }; window.alert=function(){}; localStorage.setItem('prio27who','BL'); pkgIssue('om', true); window.Blob=window.__B0; 'ok'`);
+    const pkg = JSON.parse(B.ev('window.__blob'));
+    pkg.dir = 'return'; pkg.by = 'O&M Lead'; pkg.ts = Date.now() + 1000;
+    const y = pkg.ms.years[pkg.ms.cur]; y.notes = Object.assign({}, y.notes || {}, { A: 'From the return' });
+    await w3sSleep(5);
+    B.ev(`DIRTY=false; _persistFail=false; lsSet(_AP.key+'.base', JSON.stringify(Object.assign(baseGet(), {dirty:false})), 'the record'); render(); 'ok'`);
+    const rec = () => B.ev(`String(((JSON.parse(localStorage.getItem(_AP.key+'.base')||'{}'))||{}).dirty)`);
+    const g0 = +B.ev('String(_saveGen)');
+    chk(name, 'before', 'CONTROL: the board reads saved: not unsaved, the record not dirty', J([B.ev('String(DIRTY)'), rec()]), J(['false', 'false']));
+    chk(name, 'taken', 'CONTROL: the return is merged into the board on screen', J([B.ev(`String(pkgApply(${J(pkg)}, 'om-return.json'))`), B.ev(`String((S.notes||{}).A)`)]), J(['true', 'From the return']));
+    chk(name, 'taken', 'CONTROL: and the board is unsaved: DIRTY, the save generation moved, the record marked dirty',
+      J([B.ev('String(DIRTY)'), +B.ev('String(_saveGen)') > g0, rec()]), J(['true', true, 'true']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — AN ADDED CLIN REQUEST STORED AS TEXT IS READ AS FIGURES BY THE LIST AND SHOWN IN THE DRILL ═══════════════════════════
+// v212-rv5-clin-new-ask-unread (clinList): an added CLIN line's request stored as text ('1,000': the door takes it, an older ORBIT or
+// a hand edit leaves it) was handed on as text, so the list's request total was a string and the drill's Request box, which shows a
+// figure, showed '1,000' as blank. RV-D's fixture reads only the totals, which clinFig reads again.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — an added CLIN request stored as text is read as figures by the list and shown in the drill';
+  try {
+    const J = JSON.stringify;
+    const mk = (id, ask) => ({ id, grp: 'AV', team: 'AV', sect: '', custom: false, title: 'Rec ' + id, event: 'EV-' + id, ccar: '', fy26: [0, 0], ask, alloc: null });
+    const B = boot();
+    seed(B.ev, { services: ['USAF', 'ANG'], items: [mk('A', [500, 500])], disc: [20000, 20000], mand: [0, 0], order: ['A'] });
+    B.ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      S.ptype={A:'PRIME'};
+      S.clinNew={A:[{key:'n1', clin:'0001', desc:'Text', ccar:'', ask:['5','7']}, {key:'n2', clin:'0002', desc:'Commas', ccar:'', ask:['10','1,000']}]};
+      applyState(S); save(); render(); 'ok'`);
+    chk(name, 'the fixture', 'CONTROL: the door takes these requests', B.ev(`String(inboundCheck(JSON.stringify({clinNew:S.clinNew}))||'(accepted)')`), '(accepted)');
+    chk(name, 'the list', 'each added line’s request is figures: 5 and 7; 10 and 1,000', B.ev(`JSON.stringify(clinList('A').map(function(c){ return c.ask; }))`), J([[5, 7], [10, 1000]]));
+    chk(name, 'the list', 'and each line’s request total is a number', B.ev(`JSON.stringify(clinList('A').map(function(c){ var t=c.ask.reduce(function(a, b){ return a+b; }, 0); return [typeof t, t]; }))`),
+      J([['number', 12], ['number', 1010]]));
+    const boxes = B.ev(`(function(){ var d=document.createElement('div'); d.innerHTML=clinTable(itemById('A'));
+      return JSON.stringify([].map.call(d.querySelectorAll('input.reqin'), function(e){ return e.value; })); })()`);
+    chk(name, 'the drill', 'each Request box shows its request -- 5, 7, 10 and 1,000 -- none blank', boxes, J(['5', '7', '10', '1,000']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A ONE-FIGURE POSITION CARRIED WITH CENTS IS READ IN WHOLE DOLLARS ═══════════════════════════════════════════════════
+// v212-rv6-one-figure-unrounded (ppLanesOf): a position logged one figure per line was read with the cents a file carried (CLAUDE.md
+// §2: money is rounded at the door). D5c carries cents on a split position only. RV6's board, its figures carried as a file can carry
+// them: USAF $1,800.40 and ANG $20.60 divided by the board's own base, AFRC $50.40 with none, so read as discretionary. Broken, the
+// live budget still reads whole dollars (it rounds again downstream), but Take from a PPBE position writes AFRC's $50.40 into the
+// board's own base: cents in the model.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a one-figure position carried with cents is read in whole dollars';
+  try {
+    const J = JSON.stringify;
+    const cents = `(function(){ var V=MS.ppbe['BES|2028'].val; V.USAF._all[2027].d=1800.4; V.ANG._all[2027].d=20.6; V.AFRC._all[2027].d=50.4; })(); 'ok'`;
+    // 1,800.40 is $1,800 (1,500 / 300 by the base 1,000 / 200); 20.60 is $21 (11 / 10 by 10 / 10, the tie to the first lane); 50.40 is
+    // $50, all discretionary (AFRC's own base is $0 in both lanes); USN's 1,801 is 901 / 900 as RV6 has it
+    const WANT = [[1500, 11, 50, 901], [300, 10, 0, 900]];
+    const A = rv6Board(); A.ev(cents);
+    chk(name, 'the fixture', 'CONTROL: the position is in one-figure mode and carries the cents',
+      A.ev(`JSON.stringify([!!MS.ppbe['BES|2028'].split, ['USAF','ANG','AFRC','USN'].map(function(s){ return ppSvcFy(MS.ppbe['BES|2028'], s, 2027).t; })])`), J([false, [1800.4, 20.6, 50.4, 1801]]));
+    A.ev(`cycSetWorking('BES', 2028); 'ok'`);
+    const live = JSON.parse(w3Cache(A, 2027));
+    chk(name, 'the live budget', 'CONTROL: tagged BES28, each figure is taken whole, then divided as the board’s own base divides it', J(live), J(WANT));
+    // Take from a PPBE position, on a board not tagged: what it writes into the board's own base
+    const T = rv6Board(); T.ev(cents);
+    T.ev(`bmSeedFromPp('BES|2028'); 'ok'`);
+    const bm = JSON.parse(T.ev(`JSON.stringify([S.bm.disc, S.bm.mand])`));
+    chk(name, 'Take from a PPBE position', 'the base it writes is the figures taken whole, divided as the base divided them', J(bm), J(WANT));
+    chk(name, 'Take from a PPBE position', 'every lane a whole dollar', bm[0].concat(bm[1]).every(Number.isInteger), true);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A LOCK AN OLDER ORBIT TOOK, ITS ADDED LIST DAMAGED, IS VIEWED WITH EACH REQUIREMENT ONCE ═════════════════════════════
+// v214-rv1-d-other-appn-counts-aside, v214-rv2-d-itemsof-twice, v214-rv1-d-other-appn-unread (itemsOf): an added requirement listed
+// twice was counted twice, and an entry with no id was read as a requirement. The opening mends every year it holds (customMend), so
+// itemsOf meets such a list where a list is read raw: a locked cycle keeps the years as they were when it was taken, and v2.13's Put
+// back could leave NEW-1 twice and an entry with no id in them. The Spruills, the PMO drill and the chart of accounts that item 174
+// names went with v2.19; the view of the lock is where the line is read today.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a lock an older ORBIT took, its added list damaged, is viewed with each requirement once';
+  try {
+    const J = JSON.stringify;
+    const { ev, errors } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: [it('A', 'PSM', [100, 50]), it('B', 'AV', [80, 40])], disc: [1000, 600], mand: [0, 0], order: ['A', 'B'] });
+    ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; reqCreate('PSM', {title:'Added one', event:'Added event', ask:[300, 0]}); save();
+      blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    // the lock's year as v2.13's Put back could leave it: NEW-1 twice, and an entry with no id
+    const ids = ev(`(function(){ var Y=blGet('PB|'+MS.cur).years[MS.cur], a=Y.custom[0];
+      Y.custom=[a, JSON.parse(JSON.stringify(a)), {title:'No id', grp:'PSM', team:'PSM', ask:[7, 0]}]; return JSON.stringify(Y.custom.map(function(x){ return x.id||null; })); })()`);
+    chk(name, 'the fixture', 'CONTROL: the lock’s list holds NEW-1 twice and an entry with no id', ids, J(['NEW-1', 'NEW-1', null]));
+    const v = ev(`(function(){ try{ cycView('PB|'+MS.cur); }catch(e){ return JSON.stringify('threw: '+e.message); }
+      return JSON.stringify([/^PB\\|/.test(String(CYCVIEW)), DATA.items.map(function(i){ return i && i.id; }),
+        DATA.items.reduce(function(a, i){ return a+((i && i.ask)||[]).reduce(function(x, y){ return x+y; }, 0); }, 0)]); })()`);
+    chk(name, 'the view', 'the view opens, and lists A, B and NEW-1 once each, its value $570 (100 + 50 + 80 + 40 + 300)', v, J([true, ['A', 'B', 'NEW-1'], 570]));
+    chk(name, 'the view', 'no page error', errors.length ? errors.slice(0, 2).join(' | ') : '', '');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// ==== end v2.25 W3 ====
+// ==== v2.25 W4 ====
+// ==== end v2.25 W4 ====
+// ==== v2.25 integration (the lead) ====
+// THE ALLOCATE SHEET, RULED LIKE A LEDGER (item 173, Brad, 2 Dec 2026: "A with the totals heading from B"). The lines and their
+// contrast are a browser property (npm run lines: tools/alloc-lines.mjs, every theme and density, Sheet and Present); this holds the
+// markup that decides them. The fixture is v2.24's V224: A asks for USAF and ANG, B for USAF only, so B's ANG is the one place on
+// the board where a service asks nothing, and the one place a dash belongs.
+// FAILS ON 1811d0d (the slot commit): Req, Funded, Unfunded and Funded % each spanned both heading rows under no shared heading,
+// nothing marked the totals' cells, and a service that asked nothing printed a dot and two blanks.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 integration — the Allocate sheet: All services over its four totals, the totals marked and ruled, a dash where a service asks nothing (item 173)';
+  try {
+    const J = JSON.stringify;
+    const B = boot(), ev = B.ev;
+    seed(ev, V224); W3base(ev);
+    ev(`window.confirm=function(){ return true; }; uiGo('alloc'); 'ok'`);
+    // each cell of a row: T = the totals' first cell (avsum0), t = another totals cell (avsum), . = any other
+    const marks = sel => JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll(${J(sel)}), function(r){ return [].map.call(r.cells, function(c){ return /(^|\\s)avsum0(\\s|$)/.test(c.className)? 'T' : (/(^|\\s)avsum(\\s|$)/.test(c.className)? 't' : '.'); }).join(''); }))`));
+    const texts = sel => JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll(${J(sel)}), function(c){ return c.textContent.trim(); }))`));
+    // a body row's cells for one service: the three fixed cells, then nc per service
+    const svcCells = (id, i, nc) => JSON.parse(ev(`(function(){ var r=document.querySelector('#allocView .avs tbody tr[data-id="${id}"]'); if(!r) return 'null';
+      return JSON.stringify([].slice.call(r.cells, 3+${i}*${nc}, 3+${i}*${nc}+${nc}).map(function(c){ return [c.textContent.trim(), c.getAttribute('title')||'']; })); })()`));
+    const h1 = JSON.parse(ev(`(function(){ var r=document.querySelector('#allocView .avs thead tr.h1'); return JSON.stringify(r? [].map.call(r.cells, function(c){ return [c.textContent.trim(), c.getAttribute('colspan')||'', /(^|\\s)avsum0(\\s|$)/.test(c.className)]; }) : null); })()`));
+    chk(name, 'heading', 'CONTROL: the sheet is drawn: #, Requirement, PMO, USAF, ANG and one more heading', J((h1||[]).map(c => c[0]).slice(0, 5)), J(['#', 'Requirement', 'PMO', 'USAF', 'ANG']));
+    chk(name, 'heading', 'the totals have one heading, All services, four columns wide, ruled off from ANG', J((h1||[]).slice(5)), J([['All services', '4', true]]));
+    chk(name, 'heading', 'under it Req, Funded, Unfunded and Funded %, after each service’s Req, Disc and Mand',
+      J(texts('#allocView .avs thead tr.h2 th')), J(['Req', 'Disc', 'Mand', 'Req', 'Disc', 'Mand', 'Req', 'Funded', 'Unfunded', 'Funded %']));
+    chk(name, 'heading', 'the second heading row rules the totals off at their Req', J(marks('#allocView .avs thead tr.h2')), J(['......T...']));
+    chk(name, 'marked', 'each of the five pinned lines marks its four totals cells, the first ruled off, and nothing else',
+      J(marks('#allocView .avs thead tr.pin')), J(Array(5).fill('........Tttt')));
+    chk(name, 'marked', 'each requirement row marks its four totals cells, the first ruled off, and nothing else',
+      J(marks('#allocView .avs tbody tr[data-id]')), J(['.........Tttt', '.........Tttt']));
+    chk(name, 'dash', 'B’s ANG asks nothing: a dash in each of its three cells, and the first says so on hover',
+      J(svcCells('B', 1, 3)), J([['—', 'ANG asks nothing'], ['—', ''], ['—', '']]));
+    chk(name, 'dash', 'and only there: A’s ANG (asks $400) and both USAF columns print their figures, no dash',
+      J([svcCells('A', 1, 3)[0][0], svcCells('A', 0, 3)[0][0], svcCells('B', 0, 3)[0][0]]), J(['$400', '$8,073,450', '$17,941,000']));
+    chk(name, 'figures', 'CONTROL: the row totals are as v2.24 printed them: A asks $8,073,850, funded $8,000,300, short $73,550',
+      J(texts('#allocView .avs tbody tr[data-id="A"] td.tot')), J(['$8,073,850', '$8,000,300', '$73,550', '99%']));
+    // mandatory off: two cells a service, so two dashes
+    ev(`S.mandOff=true; save(); render(); avDraw(); 'ok'`);
+    chk(name, 'mandatory off', 'CONTROL: no Mandatory column', J(texts('#allocView .avs thead tr.h2 th')), J(['Req', 'Disc', 'Req', 'Disc', 'Req', 'Funded', 'Unfunded', 'Funded %']));
+    chk(name, 'mandatory off', 'B’s ANG: a dash in each of its two cells', J(svcCells('B', 1, 2)), J([['—', 'ANG asks nothing'], ['—', '']]));
+    chk(name, 'mandatory off', 'the totals keep their heading and their marks', J([(JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll('#allocView .avs thead tr.h1 th'), function(c){ return c.textContent.trim()+'|'+(c.getAttribute('colspan')||''); }))`))).pop(),
+      marks('#allocView .avs tbody tr[data-id]')]), J(['All services|4', ['.......Tttt', '.......Tttt']]));
+    chk(name, 'errors', 'no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// WHO CHANGED A REQUIREMENT SINCE THE LOCK IS ONE READING (item 157, the lead's integration of W1's note): the cycle deltas and the
+// change bridge each read the journal their own way, and the deltas' way (the id anywhere in a line's path, the last line in the
+// list) never read the line that puts a requirement on the Removed list, which the journal files by its place in the list. The
+// fixture: after the lock Pat changes A twice, Lee removes B, Kim changes C; D is untouched. The deltas must name Lee for B, Pat for
+// A with one line earlier, Kim for C, nobody for D, and say the same as the bridge for every requirement.
+// FAILS ON 7a14c5f4 (the merge of W1, before the two readings were made one): B's REMOVED row names nobody.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 integration — the cycle deltas and the change bridge name the same person for every requirement, the one who removed it included (item 157)';
+  try {
+    const J = JSON.stringify;
+    const B = boot(), ev = B.ev;
+    seed(ev, { services: ['USAF', 'ANG'], items: [it('A', 'PSM', [100, 50]), it('B', 'AV', [80, 40]), it('C', 'PSM', [60, 30]), it('D', 'AV', [40, 20])],
+      disc: [1000, 500], mand: [100, 50], order: ['A', 'B', 'C', 'D'] });
+    W3base(ev);
+    ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      window.__rn=Date.now; window.__tk=-3600000; Date.now=function(){ return window.__rn.call(Date)+window.__tk; };
+      MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    const step = (who, js) => ev(`window.__tk+=60000; localStorage.setItem('prio27who', ${J(who)}); ${js}; 'ok'`);
+    step('Pat', `setAsk('A', 0, '150')`);
+    step('Pat', `setAsk('A', 1, '70')`);
+    step('Lee', `removeReq('B')`);
+    step('Kim', `setAsk('C', 0, '65')`);
+    const ts = +ev(`cycDelta(MS.cur).ts`), fy = +ev('MS.cur');
+    chk(name, 'fixture', 'CONTROL: the lock is the reference, B is on the Removed list, and the journal holds the removal as a place in the list',
+      J([ev('MS.cycleRef') === 'PB|' + fy, ev(`JSON.stringify(S.removed)`), ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && Array.isArray(e.p) && e.p[0]==='removed'; }).map(function(e){ return [e.by, e.p, e.a==null, e.b]; }))`)]),
+      J([true, '["B"]', J([['Lee', ['removed', 0], true, 'B']])]));
+    // each requirement's "who": the name before its time, and how many earlier lines it counts
+    const who = id => { const h = ev(`cycWho(${J(id)}, ${ts}, ${fy})`); return h ? [h.split(' · ')[0], +((/\(\+(\d+) earlier\)/.exec(h) || [])[1] || 0)] : ''; };
+    chk(name, 'the deltas', 'Lee removed B; Pat changed A, one line earlier; Kim changed C; nobody changed D',
+      J(['B', 'A', 'C', 'D'].map(who)), J([['Lee', 0], ['Pat', 1], ['Kim', 0], '']));
+    ev(`cycChgOpen=true; render(); 'ok'`);
+    const removedRows = JSON.parse(ev(`JSON.stringify([].filter.call(document.querySelectorAll('#cycChgBody tr'), function(tr){ return /REMOVED/.test(tr.textContent); }).map(function(tr){ return [].map.call(tr.cells, function(c){ return c.textContent.trim(); }); }))`));
+    chk(name, 'the panel', 'one REMOVED row, B’s, and its last cell names Lee',
+      J(removedRows.map(r => [r[1], r[r.length - 1].split(' · ')[0]])), J([['B event', 'Lee']]));
+    ev(`cycChgOpen=false; 'ok'`);
+    // the bridge reads the same: PB against the working plan, this year
+    const bridge = JSON.parse(ev(`(function(){ var D=cycCmpData('PB|'+MS.cur, 'working'), W=cbrWho(D, MS.cur); return JSON.stringify(['A','B','C','D'].map(function(id){ var w=W.by && Object.prototype.hasOwnProperty.call(W.by, id)? W.by[id] : null; return w? w.by : ''; })); })()`));
+    chk(name, 'one reading', 'the bridge names the same person for each requirement as the deltas', J(bridge), J(['Pat', 'Lee', 'Kim', '']));
+    chk(name, 'errors', 'no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// ==== end v2.25 integration (the lead) ====
 
 {
   const src = _selfRead(_selfPath(import.meta.url), 'utf8');

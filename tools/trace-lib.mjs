@@ -279,6 +279,15 @@ if (hasCycles) {
       funded: cellAt(cs, /^PMO$/, FY + ' WORKING Funded', /^TOTAL$/),
       ufr2:   cellAt(cs, /^PMO$/, FY + ' WORKING Unfunded', /^TOTAL$/),
     });
+    // v2.25 W1 (item 157): THE BRIDGE'S TWO ENDS, on the same workbook's Bridge sheet -- A's TOTAL unfunded (read out of the lock) and
+    //     B's (the working plan), each row found by its year and its words, each figure by its column's name. Against the lock just
+    //     taken nothing moved, so both ends are the engine's. A board from before v2.25 has no Bridge sheet: silence, not a throw.
+    const br = rowsOf(sheets.find(s => s.name === 'Bridge')), bh = br.findIndex(r => txt((r || [])[0]) === 'FY' && txt((r || [])[1]) === 'Step');
+    const bc = h => bh < 0 ? -1 : (br[bh] || []).findIndex(c => txt(c) === h);
+    const bEnd = w => { const r = bh < 0 ? null : br.find((x, i) => i > bh && txt((x || [])[bc('FY')]) === FY && txt((x || [])[bc('What')]) === w);
+      const v = r && bc('Unfunded') >= 0 ? num(r[bc('Unfunded')]) : NaN; return isNaN(v) ? undefined : v; };
+    add('xl · Cycle Bridge, A’s end', 'Excel', 0.5, { ufr2: bEnd('where the bridge starts') });
+    add('xl · Cycle Bridge, B’s end', 'Excel', 0.5, { ufr2: bEnd('where it ends') });
   }
   // 1g. v2.19 (item 150): the Spruills and its PMO drill were removed from ORBIT, and their surface here with them
   // A SCRATCH LOCK, when asked for: the verifier runs this on a real file, where 'PB|<year>' may

@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <!-- v2.04 (item 106; Brad, 22 Oct 2026: "Yes for now"): THE BROWSER REFUSES ANY CONNECTION TO ANOTHER HOST. The board
      makes none since items 110-111; this makes sure one added by mistake cannot. connect-src keeps the file beside the board
-     (the legacy shared state file) and the page's own data and blob URLs; nothing http(s). The Azure build replaces this
-     with the server's own policy (item 107). npm run check holds the line; npm run csp proves it in Chromium. -->
+     (the legacy shared state file) and the page's own data and blob URLs; nothing http(s). v2.25 (item 171): no hosted
+     build is planned (items 100 and 107 are withdrawn; ORBIT runs locally), so nothing replaces this policy. npm run check
+     holds the line; npm run csp proves it in Chromium. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' file: data: blob:; frame-src 'self' about: data: blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Prioritization Board SHELL (grid)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cmask id='f' maskUnits='userSpaceOnUse' x='1' y='1' width='98' height='98'%3E%3Crect x='1' y='1' width='98' height='98' fill='%23fff'/%3E%3Ccircle cx='80.21' cy='26.4' r='16.3' fill='%23000'/%3E%3C/mask%3E%3Ccircle cx='50' cy='50' r='38.33' fill='none' stroke='%230f5a91' stroke-width='17.34' mask='url(%23f)'/%3E%3Ccircle cx='50' cy='50' r='8.32' fill='%230f5a91'/%3E%3Ccircle cx='80.21' cy='26.4' r='10.75' fill='%23d4a24e'/%3E%3C/svg%3E">
@@ -2409,6 +2410,127 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 .byhow summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:24px;line-height:24px}
 .byhow p{margin:4px 0 0;max-width:110ch}
 </style>
+<style id="v225w1">
+/* v2.25 W1 (item 157, Brad's concept "what changed since PB27"): the change bridge, the first section of ⇄ Compare two cycles.
+   The board's tokens only: unfunded is --unf / --unfD (one token, one job); lines and surfaces are the panel's own. A bar says what
+   it means in its figure and its words; its fill says it a second time (solid: added unfunded; hatched: took it away), never alone. */
+#cycCmpPanel .cbr{margin:0 0 16px;font-size:12.5px;color:var(--ink)}
+#cycCmpPanel .cbr h4{margin:0;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none}
+#cycCmpPanel .cbrsub{margin:2px 0 10px;font-size:12px;color:var(--mut);line-height:1.5}
+#cycCmpPanel .cbrsub b{color:var(--ink)}
+#cycCmpPanel .cbrsub .bad{color:var(--unf);font-weight:700}
+#cycCmpPanel .cbryr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:12px;color:var(--mut)}
+#cycCmpPanel .cbrtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
+#cycCmpPanel .cbrt{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#cycCmpPanel .cbrt .l{font-size:11.5px;font-weight:600;color:var(--mut)}
+#cycCmpPanel .cbrt .v{font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#cycCmpPanel .cbrt .d{font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+#cycCmpPanel .cbrt .d.bad{color:var(--unf)}
+#cycCmpPanel .cbrt .w{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+#cycCmpPanel .cbrch{border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;margin:0 0 10px}
+#cycCmpPanel .cbrcht{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink)}
+#cycCmpPanel .cbrcht span{font-size:11.5px;font-weight:400;color:var(--mut)}
+#cycCmpPanel .cbrbars{display:grid;align-items:stretch}
+#cycCmpPanel button.cbrbar{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:24px;margin:0;padding:0 4px 6px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+#cycCmpPanel button.cbrbar:hover{background:var(--panel2)}
+#cycCmpPanel button.cbrbar[aria-pressed="true"]{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--edge)}
+#cycCmpPanel .cbrplot{display:flex;flex-direction:column;justify-content:flex-end;height:176px;margin:0 -4px;padding:0 12%;border-bottom:1px solid var(--line2)}
+#cycCmpPanel .cbrv{margin:0 0 3px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cycCmpPanel .cbrbx{display:block;flex:none;border-radius:3px 3px 0 0}
+#cycCmpPanel .cbrbx.e{background:var(--unfD);border:1px solid var(--unf);border-bottom:0}
+#cycCmpPanel .cbrbx.u{background:var(--unf)}
+#cycCmpPanel .cbrbx.dn{background:repeating-linear-gradient(135deg,var(--unf) 0 2px,transparent 2px 6px);border:1px solid var(--unf);border-bottom:0}
+#cycCmpPanel .cbrbx.z{border-top:2px dashed var(--mut);border-radius:0}
+#cycCmpPanel .cbrl1{margin-top:6px;font-size:11.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#cycCmpPanel .cbrl2{font-size:11px;color:var(--mut);line-height:1.3}
+#cycCmpPanel .cbrleg,#cycCmpPanel .cbrnote{margin:6px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+#cycCmpPanel .cbrnote b{color:var(--ink)}
+#cycCmpPanel table.cbrlist{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 0;font-size:12px}
+#cycCmpPanel table.cbrlist th{text-align:left;font-size:11px;font-weight:700;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line2);background:var(--panel2)}
+#cycCmpPanel table.cbrlist td{padding:7px 8px;border-bottom:1px solid var(--lineSoft);vertical-align:top;overflow-wrap:anywhere;color:var(--ink)}
+#cycCmpPanel table.cbrlist .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#cycCmpPanel table.cbrlist td.n.bad{color:var(--unf)}
+#cycCmpPanel table.cbrlist td.who{color:var(--mut)}
+#cycCmpPanel .cbrk{display:inline-block;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);color:var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+#cycCmpPanel .cbrf{margin:8px 0 0;font-size:12px;color:var(--mut)}
+/* 2.5.8 and 1.4.11, found when npm run standards first drew the comparison with a bridge in it: the chooser row's Export the
+   workbook (10px type, 4px padding) stood 21px high, and Show every change drew the --line edge .nb gives a link button. The one
+   grows to 24px; the other takes the controls' edge, as the message line's link buttons do. */
+#cycCmpBody .fr > button.btn{min-height:24px;box-sizing:border-box}
+#cycCmpPanel .cbrf button.nb.lnk{border-color:var(--edge)}
+#cycCmpPanel .cbrh2{margin:18px 0 4px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:0;text-transform:none}
+</style>
+<style id="v225w2">
+/* v2.25 W2 (item 168): Certify this board -- the box, and the certificate alone when it is printed (html.certPrint) */
+#certPanel .modal.certM{width:880px;max-width:96vw;max-height:88vh}
+.certDoc{font-size:12px;line-height:1.45;color:var(--ink)}
+.certDoc .certMark{margin:0 0 4px;color:var(--dim);font-size:11px}
+.certDoc .certT{margin:0 0 8px;font-size:16px;color:var(--ink)}
+.certDoc .certMeta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;margin:0 0 10px}
+.certDoc .certMeta dt{color:var(--dim);font-weight:600}
+.certDoc .certMeta dd{margin:0;overflow-wrap:anywhere}
+.certDoc .certSum{margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:6px;font-weight:700;font-size:13px}
+.certDoc .certSum.certYes,.certDoc .certC.ok{border-left-color:var(--green)}
+.certDoc .certSum.certNo,.certDoc .certC.no{border-left-color:var(--red)}
+.certDoc .certList{margin:0;padding:0;list-style:none}
+.certDoc .certC{margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:6px}
+.certDoc .certH,.certDoc .certD{margin:0}
+.certDoc .certD{margin-top:2px;color:var(--dim)}
+.certDoc .certF{margin:4px 0 0;padding-left:18px;overflow-wrap:anywhere}
+.certDoc .certF li{margin:1px 0}
+.certDoc .certNote{margin:8px 0 0;color:var(--dim)}
+.certWait{margin:6px 0;color:var(--dim)}
+.certBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.certBtns .btn{min-height:28px}
+@media print{
+  html.certPrint body{padding:0!important;background:#fff!important}
+  html.certPrint body > *:not(#certPanel):not(.cui){display:none!important}
+  html.certPrint #certPanel.open{position:static!important;display:block!important;inset:auto!important;padding:0!important;background:none!important;overflow:visible!important}
+  html.certPrint #certPanel .modal{position:static!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:0!important}
+  html.certPrint #certPanel h3,html.certPrint #certPanel .certBtns{display:none!important}
+  html.certPrint #certDoc,html.certPrint #certDoc *{color:#000!important;background:transparent!important}
+  html.certPrint #certDoc .certC,html.certPrint #certDoc .certSum{break-inside:avoid}
+  /* the CUI line at the foot stays the board's own (fixed: printed at the foot of every page); the certificate's end keeps clear of it */
+  html.certPrint #certDoc{padding-bottom:calc(8px + var(--cuiH,20px))}
+  /* the CUI lines reach back over the left menu on screen (a negative margin); printed alone there is no menu and no padding, so
+     that margin would push the top line half a menu off-centre and its left end off the page */
+  html.certPrint .cui{margin-left:0!important}
+}
+</style>
+<style id="v225w3">
+/* v2.25 W3 */
+</style>
+<style id="v225w4">
+/* v2.25 W4 */
+</style>
+<style id="v225int">
+/* v2.25 integration (the lead) */
+/* v2.25 (item 173; Brad, 2 Dec 2026: "A with the totals heading from B"): Allocate's every-requirement sheet, ruled like a ledger. A
+   thin line down every column, the heading and the five pinned lines included; a rule between services (on each service's first
+   column, Req) and a heavier one before the totals; every other requirement row lightly shaded. From B: the totals under their own
+   heading, All services, on grey, and grey on the shaded rows too; the pinned lines keep their own ground across the totals (Left in
+   the lane and Still unfunded are light in every theme, and their dark figures are drawn for it: on the dark themes' grey the
+   unfunded total read at 1.1:1). Presentation only: no figure, box or control moves.
+   --avRule is the rule's own token (one token, one job): navy on the light themes; on the dark ones a steel that clears 3:1 against
+   the dark panel AND the light pinned lines (Left in the lane, Still unfunded), which keep their light ground in every theme. The
+   heading is APEX navy in every theme, so its rule is --avRuleH, light on navy. */
+:root{--avRule:#6f8aa6;--avRuleH:#c9d6e3;--avTotH:#34506b}
+html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbor"]{--avRule:#25394d}
+.allocview .avs th,.allocview .avs td{border-right:1px solid var(--line)}
+.allocview .avs thead tr.h1 th,.allocview .avs thead tr.h2 th{border-right-color:rgba(255,255,255,.3)}
+.allocview .avs thead tr.h2 th{border-top:1px solid rgba(255,255,255,.3)}
+.allocview .avs th.sv,.allocview .avs th.q,.allocview .avs td.q{border-left:2px solid var(--avRule)}
+.allocview .avs .avsum0{border-left:3px solid var(--avRule)}
+.allocview .avs thead tr.h1 th.sv,.allocview .avs thead tr.h2 th.q,.allocview .avs thead tr.h1 th.avsum0,.allocview .avs thead tr.h2 th.avsum0{border-left-color:var(--avRuleH)}
+.allocview .avs thead th.avsumh{text-align:center}
+.allocview .avs thead tr.h1 th.tot,.allocview .avs thead tr.h2 th.tot{background:var(--avTotH)}
+.allocview .avs tbody tr:nth-child(even) td{background-color:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
+.allocview .avs tbody tr:nth-child(even) td.q{background-color:var(--panel2)}
+.allocview .avs tbody tr td.avsum,.allocview .avs tbody tr:nth-child(even) td.avsum{background-color:var(--panel2)}
+/* v2.25 (item 173, found in the review): on the totals' grey the Funded % meter's track was the cell's own colour (both --panel2), so
+   its empty part could not be seen; it takes the row's ground there, the pair it had on a plain row before the totals went grey */
+.allocview .avs tbody tr td.avsum .avm{background:var(--panel)}
+</style>
 <style id="v223rvd">
 /* v2.23 review RV-D */
 </style>
@@ -2882,8 +3004,9 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 <section data-part="team" data-id="t-fydp" data-t="The five-year plan by PMO">
 <p class="fydp-help"><span class="mp" data-m="fydp">FYDP › Five-year spend plan…</span> shows the base year and the next four for the working plan or a locked cycle, one view at a time. <b>📊 Export the workbook</b> prints that plan for every appropriation: a Summary with a chart, then a tab for each appropriation, each service and each PMO, each a roll-up by appropriation and then each appropriation’s block — the requirements in 1-N order under their CCaR record, printed once, and Requirement and Funded (what discretionary and mandatory pay) for each year in $M, with totals at the right and the bottom. The other appropriations are read from their own boards, so every block ties to what that board prints; a year a plan does not hold prints —. Each year’s money is under the PMO that year assigns: a requirement moved to another office is listed under each, for the years that office held it. The service tabs and the PMO tabs each add up to the appropriation tab.</p>
 <p class="v212-h132s">On the workbook’s service tabs Full Fund’s USMC-B is the STOVL tab’s, whichever board is open, so STOVL carries every appropriation’s F-35B money and the service tabs still add up to each appropriation’s tab.</p>
-<p class="cyc-ap">Each appropriation is locked on its own board: <b>🔒 Lock</b> under PPBE cycles locks the appropriation on screen and no other, and its lock is named for it (<i>O&amp;M PB27</i>). <b>Locks by appropriation</b>, at the top of that panel, shows every appropriation’s locks and working tag side by side, says when one is behind the calendar the others are on, and its <b>Go to</b> opens that appropriation’s board with the panel open. An appropriation lead, or the portfolio lead, locks and reopens it there; every lock and reopen is stamped with the editor name and the date. This file cannot check who someone is: the name is the one typed under Audit › My editor name, and what stops anyone else is who can write to the shared folder. The Azure version will enforce the role. A lock refuses a plan tagged with another cycle; <b>Retag</b> moves every appropriation that has locked the cycle being left and names any that has not. A package, or one appropriation taken from a file, comes in under the cycle this board has for it, with only that cycle’s position.</p>
+<p class="cyc-ap">Each appropriation is locked on its own board: <b>🔒 Lock</b> under PPBE cycles locks the appropriation on screen and no other, and its lock is named for it (<i>O&amp;M PB27</i>). <b>Locks by appropriation</b>, at the top of that panel, shows every appropriation’s locks and working tag side by side, says when one is behind the calendar the others are on, and its <b>Go to</b> opens that appropriation’s board with the panel open. An appropriation lead, or the portfolio lead, locks and reopens it there; every lock and reopen is stamped with the editor name and the date. This file cannot check who someone is, so it does not check who may lock: the name is the one typed under Audit › My editor name, and what stops anyone else is who can write to the board’s folder. A lock refuses a plan tagged with another cycle; <b>Retag</b> moves every appropriation that has locked the cycle being left and names any that has not. A package, or one appropriation taken from a file, comes in under the cycle this board has for it, with only that cycle’s position.</p>
 <p class="cyc-keeps">What a <b>locked PPBE cycle</b> keeps: every year’s plan in its window, its projection, from v1.99 its RCN / EEIC list, and from v2.02 every other list it is read through — the <b>destination list</b>, the <b>decision bands</b>, the <b>BAE budget list</b>, the <b>PMO list</b>, the <b>requirement data</b> its plan never changed and the <b>destination rules</b>. Its view and every report taken from it read them as they were locked: rename a destination, re-colour a band, retire a BAE name or delete an office afterwards, and the cycle still shows them as they were. A cycle locked before v2.02 kept none of these and reads them as they are now; its line under PPBE cycles and its view say so. For every cycle, execution data, the PPBE positions and the other appropriations’ plans are read as they are now, and the services it holds keep their names and places on the board while it is kept. From v2.12 a lock also keeps a copy of the PPBE position its budget authority was read from, and its view reads that copy.</p>
+<p class="v225-h157"><b>Compare two cycles</b> opens on <b>What changed since PB27</b> (<i>from PB27 to BES28</i> when both are locks), one year at a time: Requirement, Funded, TOTAL unfunded and the count of requirements, each with what it was, then a bridge from A’s TOTAL unfunded to B’s. Each requirement is filed under the first step that fits: added, removed, its value changed, its funding set differently (its split or its own allocation), moved in the order, or paid differently by the lanes (nothing of its own changed, but the budget or the requirements above it did). Each carries its own change in TOTAL unfunded, and the line under the heading checks that A plus every step is B. Press a step to list only its requirements. <i>Who and when</i> is the newest change-journal line since A was locked; a move alone says <i>not recorded</i>, because the order is not journalled. The workbook’s Bridge sheet carries the same. Every year’s full tables follow, under <b>Every year, every figure</b>.</p>
 </section>
 <section data-part="team" data-id="t-ppbe" data-t="Budget authority from the PPBE position">
 <p class="v213-h136">The <b>PPBE cycle</b> box at the top of the board, beside the fiscal year, says which cycle the board works in. Choose one there (BES28, say) and every appropriation that holds a plan is put on it at once, each change in its own change journal; the cycles offered are the ones any appropriation is on or has controls entered for, and the next. It reads <i>Mixed</i> while the appropriations disagree, and opening the board then offers to put them on one. Beside it, what the budget authority BES28 gives (its controls, with any funding added or withheld) leaves <b>unallocated</b> in the year on screen, or is <b>over</b> by, service by service and lane by lane, never netted; it opens the list of what is over. Working out of the shared folder, it moves the board on screen, and each other board offers the cycle when it opens. Deltas read against a locked cycle do not change with it.</p>
@@ -2899,6 +3022,9 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 <p class="v212-h132">Every requirement carries the <b><span data-fl="wbs"></span></b> paragraph its money rolls up under: the product or outcome. A requirement on 1.2.2.1 rolls up to 1.2.2, then 1.2, then 1. A prime contract’s is logged per CLIN, in its 🧾 CLIN drill.</p>
 <p>A paragraph is <b>typed</b>, code first (1.2.2.1, or 1.2.2.1 - its name), in the edit box, the Add box and a requirement’s WBS lines. <b>Needs attention</b> lists <b>▦ without a WBS</b> (funded money sent with no paragraph, and why); <b>Go to it</b> opens the record at its WBS (a prime: its CLIN drill).</p>
 <p>The <b>Spend Plan Source</b> carries each line’s paragraph code in its WBS column (the code only, as it did with no estimate loaded), so CCaR’s plan events take ORBIT’s WBS. A requirement split across paragraphs goes out a line per paragraph, its dollars split as the office typed them, with any part not yet assigned on a line of its own; the lines add up to the line they replace, to the dollar. A line with no paragraph goes out with the column blank; the export names them, as ▦ without a WBS lists them.</p>
+</section>
+<section data-part="team" data-id="t-cert" data-t="Certify this board">
+<p><span class="mp" data-m="rep">Reports &amp; exports › Working Documents › Certify This Board</span> checks the board on screen and shows the answer as a certificate: the file 💾 Save would write reopens with every value; every requirement’s lanes add to its value, per service, in every year; no lane is drawn past its budget; the exports’ totals add to their rows; and the workbook’s totals agree with the board. A failure names the year, the requirement, the service and the figure. Running it changes nothing. <b>Print or save as PDF</b> prints the certificate alone; <b>Download the certificate</b> keeps it as a workbook. Each appropriation is certified on its own board, and a PMO copy certifies itself.</p>
 </section>
 </template>
 
@@ -3011,8 +3137,7 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 <div class="modal-bg" id="uipPanel">
   <div class="modal" style="width:560px;max-width:94vw">
     <h3 id="uipMsg" style="font-size:13px;line-height:1.5"></h3>
-    <input id="uipVal" data-held="1" style="width:100%;box-sizing:border-box;margin-top:6px" autocomplete="off" oninput="uipSay()" onkeydown="if(event.key==='Enter'){event.preventDefault();uipDone(true);} if(event.key==='Escape'){event.preventDefault();uipDone(false);}">
-    <datalist id="uipList"></datalist><div id="uipNote" class="hint" style="margin-top:6px;overflow-wrap:anywhere" hidden></div>
+    <input id="uipVal" data-held="1" style="width:100%;box-sizing:border-box;margin-top:6px" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();uipDone(true);} if(event.key==='Escape'){event.preventDefault();uipDone(false);}">
     <div style="margin-top:12px;text-align:right"><button class="btn" onclick="uipDone(true)">OK</button> <button class="btn" onclick="uipDone(false)">Cancel</button></div>
   </div>
 </div>
@@ -3163,6 +3288,15 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
     <h3>Data <button type="button" class="x" onclick="uiDataClose()">✕ Close</button></h3>
     <p class="lead">What the board reads from outside it. Each is checked as it comes in, and kept in the board when you save.</p>
     <div id="dd_data"></div>
+  </div>
+</div>
+<!-- v2.25 W2 (item 168): Certify this board, from Reports & exports › Working Documents › Certify This Board. certifyRun() answers;
+     this box draws it (certDraw), prints it alone (certPrint) and downloads it (exportCert). -->
+<div class="modal-bg" id="certPanel" onclick="if(event.target===this)toggleCert()">
+  <div class="modal certM">
+    <h3>Certify this board <button type="button" class="x" onclick="toggleCert()">✕ Close</button></h3>
+    <p class="vh" role="status" id="certSay"></p>
+    <div id="certBody"></div>
   </div>
 </div>
 <!-- several submittals picked together: each is handed, one at a time, to the same loader as ⬅ Load a submittal file -->
@@ -3410,8 +3544,7 @@ const SANDBOX = !!(PMODE && PMODE.sandbox);
 // change the next time the board opened. Sealed to the publish stamp, a first open reads what the copy file carries, and
 // nothing a copy does can reach the board's lists or another copy's.
 const SIDE_SFX=SANDBOX? '-pmo'+(PMODE.ts||0) : '';
-// v2.19 (item 150): ACEDB_KEY names the cost estimates' old browser-storage key, read by nothing and removed on opening
-const EXDB_KEY='prio27execdb'+SIDE_SFX, ACEDB_KEY='prio27acedb'+SIDE_SFX, BUDDB_KEY='prio27buddb'+SIDE_SFX, RPDB_KEY='prio27reprog'+SIDE_SFX;
+const EXDB_KEY='prio27execdb'+SIDE_SFX, BUDDB_KEY='prio27buddb'+SIDE_SFX, RPDB_KEY='prio27reprog'+SIDE_SFX;
 // v2.14 (item 141): THE NOTE THAT SAYS WHICH FILE HOLDS AN IMPORTED BOARD. A full import too big for browser storage is written
 // into a new board file instead, and this note -- that file's id and name, the keys the import clears and what each held -- is
 // what the next page reads: the import's own file clears this browser's old copies before anything reads them (_impOpen), and
@@ -3816,7 +3949,10 @@ function persistExdb(){ return lsSet(EXDB_KEY, JSON.stringify(EXDB), 'The import
 // ESTIMATE IS GONE FROM ORBIT. A file that carries one (aceDb) is read past -- nothing reads it -- and the next Save writes the file
 // without it (saveDrops names it first, as removed on purpose). The copy this browser kept is removed here, once: cost estimates were
 // large, and storage room is what item 141 is about.
-try{ localStorage.removeItem(ACEDB_KEY); }catch(e){}
+// v2.25 (item 176): only the board removes it, by its own old name. A PMO copy's sealed name for it (ACEDB_KEY) went: no copy
+// published since v2.19 ever wrote one, so it named a key that cannot exist, and nothing a copy does reaches the board's storage --
+// this old key included, which a board of an older version in the same browser may still read.
+if(!SANDBOX){ try{ localStorage.removeItem('prio27acedb'); }catch(e){} }
 // ---- The BAE budget list: ONE list for the whole board, in its own store (v1.83) ------------
 // It used to live inside the open appropriation's store (MS.budgets). Switching appropriation
 // reloads the board with a different store, so a list imported on O&M was simply absent on Full
@@ -4170,7 +4306,7 @@ if(DATA.buys){
 }
 const BASE_ITEMS = DATA.items.slice();
 const BASE_ASK = {}; BASE_ITEMS.forEach(i=>BASE_ASK[i.id]=i.ask.slice());
-const BUILD='v2.24 (26 Nov 2026)';
+const BUILD='v2.25 (6 Dec 2026)';
 function dataPackOf(){
   // complete data payload so a SHELL template can rehydrate from any saved board
   return JSON.parse(JSON.stringify({
@@ -7870,7 +8006,7 @@ function jrnlAdd(e){
   // recorded -- is a statement of its own, never the start of a join: an edit just after a put-back
   // rewrote the put-back into an ordinary edit. And a clock set back is not "inside the minute".
   if(!e.f && last && !last.f && last.by===e.by && last.fy===e.fy && e.t>=last.t && (e.t-last.t)<JRNL_JOIN
-     && JSON.stringify(last.p)===JSON.stringify(e.p)){
+     && JSON.stringify(last.p)===JSON.stringify(e.p) && !jrnlLockIn(last.t, e.t)){
     last.b=e.b; last.t=e.t; if(e.rep) last.rep=1;
     // Typed to a value and back again inside the minute: nothing decided, nothing to record.
     if(JSON.stringify(last.a)===JSON.stringify(last.b)) MS.jrnl.pop();
@@ -7878,6 +8014,16 @@ function jrnlAdd(e){
   }
   MS.jrnl.push(e);
   if(MS.jrnl.length>JRNL_MAX) MS.jrnl=MS.jrnl.slice(-JRNL_MAX);
+}
+// v2.25 review (item 157, F2): NO LINE JOINS ACROSS A LOCK. A join moves the line's time to the newer edit's, and a lock is a moment the
+// journal is read against: who changed a requirement since A's lock, and no later than B's (jrnlWhoBy). Kim typed $1,200,000, BES28 was
+// locked ten seconds later, and twenty seconds after that she corrected it to $1,250,000: joined, her line moved past BES28's lock, and
+// the bridge from PB27 to BES28 named Lee for the $1,200,000 she typed. Is a cycle's time (the one the bridge reads, its ts) at or after
+// the line's time and before the new edit's? Read where the lock is kept, CYCDB, so the rule holds after a reload as on the page that
+// locked, and no line is added to the journal to mark it. Nothing else about joining changes.
+function jrnlLockIn(t0, t1){
+  const C=(CYCDB && CYCDB.cycles && typeof CYCDB.cycles==='object')? CYCDB.cycles : null;
+  return !!C && Object.keys(C).some(function(k){ const c=C[k], T=(c && typeof c==='object')? +c.ts : NaN; return T>=t0 && T<t1; });
 }
 // A structural walk. Objects and arrays are descended; anything else is compared as a value.
 // PAST JRNL_PER_SAVE THE WALK COUNTS INSTEAD OF RECORDING (v1.89): it stopped there, blind, and every
@@ -8327,34 +8473,27 @@ function showLog(){
   setStat('🕘 <b>Save history</b> (this file): '+(lg.length? lg.map(e=>esc(e.by||'?')+' — '+fmtTs(e.ts)).join('  ·  ') : 'no stamped saves yet')+
     '  <span style="color:var(--dim)">(Teams: file → ⋯ → Version history shows every saved version by author)</span>');
 }
-let _uipCb=null, _uipO=null;
-// v2.12 (item 132): a prompt that offers a list -- `o.list`, the options of a datalist, and `o.say(text)`, the line under the
-// field -- is always the in-app box: the browser's own prompt cannot offer one, and a WBS paragraph is picked, not typed.
-function uiPrompt(msg, def, cb, o){
+let _uipCb=null;
+// The browser's own prompt; the in-app box only where the browser has none (Electron throws on window.prompt).
+// v2.25 (item 176): the list a prompt could offer (o.list, o.say, o.pick; v2.12, item 132) went -- only the WBS quick box gave
+// one, picked from the cost estimate, and nothing has since item 150. The box's field stays data-held: it is saved only with
+// its own OK, so Esc asks first while it holds typing (the rule every box keeps), list or no list.
+function uiPrompt(msg, def, cb){
   let ok=false, v=null;
-  if(!(o && o.list)) try{ v=window.prompt(msg, def==null?'':def); ok=true; }catch(e){ /* Electron throws on window.prompt; the in-app modal below is the intended path */ }
+  try{ v=window.prompt(msg, def==null?'':def); ok=true; }catch(e){ /* Electron throws on window.prompt; the in-app modal below is the intended path */ }
   if(ok){ cb(v); return; }
-  _uipCb=cb; _uipO=(o && o.list)? o : null;
-  const m=document.getElementById('uipMsg'), inp=document.getElementById('uipVal'), dl=document.getElementById('uipList');
-  if(!m||!inp){ _uipO=null; cb(null); return; }
+  _uipCb=cb;
+  const m=document.getElementById('uipMsg'), inp=document.getElementById('uipVal');
+  if(!m||!inp){ cb(null); return; }
   m.textContent=msg; inp.value=(def==null?'':def);
-  if(dl) dl.innerHTML=_uipO? _uipO.list : '';
-  if(_uipO && dl) inp.setAttribute('list', 'uipList'); else inp.removeAttribute('list');
-  uipSay();
   document.getElementById('uipPanel').className='modal-bg open';
   setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 60);
-}
-function uipSay(){
-  const nt=document.getElementById('uipNote'), inp=document.getElementById('uipVal'); if(!nt) return;
-  let t=''; try{ if(_uipO && _uipO.pick && inp) _uipO.pick(inp); t=(_uipO && _uipO.say && inp)? String(_uipO.say(inp.value)||'') : ''; }catch(e){ t=''; }
-  nt.textContent=t; nt.hidden=!t;
 }
 function uipDone(ok){
   const inp=document.getElementById('uipVal');
   const v=ok? inp.value : null;
   document.getElementById('uipPanel').className='modal-bg';
-  const cb=_uipCb; _uipCb=null; _uipO=null;
-  try{ const dl=document.getElementById('uipList'); if(dl) dl.innerHTML=''; inp.removeAttribute('list'); uipSay(); }catch(e){}
+  const cb=_uipCb; _uipCb=null;
   if(cb) cb(v);
 }
 // v1.97 (item 79): every message counts, so the autosave can tell whether its save said anything (liveTick).
@@ -16560,10 +16699,10 @@ async function xlsxRead(buf){
     if(id&&tg) rmap[id]=relPath(tg);
   }
   // v2.12 (item 132): keyed by the sheet's own name, out of the file -- an object with no prototype, so a sheet named __proto__
-  // is a sheet. rowNo[sheet][i] is the sheet's own row number for rows[i] (Excel leaves empty rows out of the file, so the i-th row
-  // read is not row i+1): the cost estimate import says which row it read its titles from, and names rows by the number a person sees.
+  // is a sheet. v2.25 (item 176): the sheet's own row numbers (rowNo) went: the cost estimate import that named rows by them
+  // went with item 150, and nothing has read them since.
   const sheets=Object.create(null);
-  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc, rowNo:Object.create(null)};
+  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc};
   // <sheet\b keeps this off <sheets> and <sheetPr>. Attributes are read individually so their
   // order does not matter, a closing tag is tolerated, and the relationship id is accepted under
   // any namespace prefix — none of which the old single regex allowed.
@@ -16579,14 +16718,13 @@ async function xlsxRead(buf){
     const xml=await get(part);
     // a part named in the rels but absent from the zip is a broken workbook, not a quiet skip
     if(!xml){ XLSX_LAST.unreadable.push(nm+' ('+part+')'); continue; }
-    const rows=[], rowNo=[];
+    const rows=[];
     for(const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)){
       const cells={};
-      let maxc=0, rno=0;
+      let maxc=0;
       for(const cm of rm[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
         const attrs=cm[1], body=cm[2]||'';
         const ref=(attrs.match(/r="([A-Z]+)\d+"/)||[])[1]; if(!ref) continue;
-        if(!rno){ const rd=attrs.match(/r="[A-Z]+(\d+)"/); if(rd) rno=+rd[1]; }
         let ci=0; for(const ch of ref) ci=ci*26+(ch.charCodeAt(0)-64); ci--;
         const t=(attrs.match(/t="(\w+)"/)||[])[1];
         let v=null;
@@ -16606,10 +16744,8 @@ async function xlsxRead(buf){
       }
       const arr=[]; for(let i=0;i<maxc;i++) arr.push(cells[i]!==undefined? cells[i]:'');
       rows.push(arr);
-      rowNo.push(rno || (rowNo.length? rowNo[rowNo.length-1]+1 : 1));
     }
     sheets[nm]=rows;
-    XLSX_LAST.rowNo[nm]=rowNo;
   }
   return sheets;
 }
@@ -16703,16 +16839,18 @@ const SRC_ALLOC_FORECAST='Forecast allocated to a Plan Event';
 const SRC_ALLOC_NONE='Not Allocated';
 // The owner's rule, in their words: "I can't obligate future funding that I don't have."
 //
-// So the ACTIVE year -- one the board holds imported EXECUTION data for -- keeps the forecast
-// wording, and SPWB goes on drawing its obligation curve for it. The budget year and the FYDP say
-// Not Allocated, plainly, because nothing has been allocated yet.
+// So a year BEHIND the budget year keeps the forecast wording, and SPWB goes on drawing its
+// obligation curve for it. The budget year and the FYDP say Not Allocated, plainly, because nothing
+// has been allocated yet.
 //
-// "Active" is decided by EVIDENCE, not by a fixed year: a year with execution data is being
-// executed. A hard-coded year would quietly become wrong the moment the fiscal year rolled, and
-// the file would still look right.
+// v2.25 (item 172; Brad, 26 Nov 2026: "Budget Year/Base Year is the source for the spend plan source
+// file"): THE YEAR ALONE DECIDES, against the board's own base (budget) year, which rolls with the
+// board -- never a fixed year, which would quietly go wrong the moment the fiscal year rolled. Until
+// v2.25 a year also counted as active when a carried CCaR pull held data for it. ORBIT takes no pull
+// in since v2.24 (item 162), so that test read a store nothing can update, and a board carrying an
+// old pull answered differently from one carrying none. The pull is still carried, byte for byte
+// (EXDB); it decides nothing here.
 function srcActiveFy(fy){
-  const ex=(typeof EXDB!=='undefined' && EXDB && EXDB.all)? EXDB.all[mySlug()] : null;
-  if(ex && ex.rows && ex.rows[fy]) return true;
   return fy < (MS.base||BASE_FY_DEFAULT);       // anything before the budget year is behind us
 }
 // What is still missing, said out loud at export time. A blank Budget column is a prompt, not a
@@ -19277,7 +19415,8 @@ function exClip(t){ t=''+t; return t.length>EX_CAP? t.slice(0,EX_CAP)+'\u2026' :
 // service (wbsResolve: the split as the office typed it), and what they leave unassigned goes on a line with the column blank,
 // so the lines add up to the line they replace, to the dollar, and every other cell is that line's own. No other column moves:
 // CCaR reads the file by position. A line with no paragraph goes out blank, and the export names those requirements.
-function srcWbsCell(c, P){ if(!c) return ''; const nm=(P && P.has[c])? P.name[c] : ''; return c+(nm? ' - '+nm : ''); }
+// v2.25 (item 176): the WBS column carries the paragraph's code alone. v2.12 printed the cost estimate's name beside it (" - " and
+// the name, srcWbsCell); the estimate went with item 150 and no code has had a name since.
 // v2.12 RV2 (K01, K05, K09, K14): each part says, when its column goes out blank, WHY (a third element): 'none' no paragraph,
 // 'clin' a CLIN with no paragraph, 'rest' the part of a WBS split not yet assigned, 'line' a split's line with no paragraph,
 // 'noclin' a prime's money none of its CLINs carries -- what Needs attention lists, with what to fix (wbsBlankWhy).
@@ -19334,7 +19473,6 @@ function srcWbsSpread(St, id, it, i, pcs){
 function srcRowsOf(fy, St, T, rec, only){
   const out=[];
   const order=(St.order||[]).slice();
-  const WP=wbsPick();      // v2.12 (item 132): the names the WBS column prints beside each code
   order.forEach(id=>{
     const it=itemById(id); if(!it) return;
     const ask=it.ask||[], alc=(St.fsrc&&St.fsrc[id])? null : null;
@@ -19419,7 +19557,7 @@ function srcRowsOf(fy, St, T, rec, only){
         if(e){ r[26]=e.eeic||''; r[27]=e.rcn||''; }
       }
       r[18]=grpOf(it)||'';
-      r[23]=srcWbsCell(wc||'', WP);           // v2.12 (item 132): the line's WBS paragraph, or blank
+      r[23]=wc||'';           // v2.12 (item 132): the line's WBS paragraph, or blank -- its code alone (v2.25, item 176: no name)
       out.push(r);
     };
     // v2.12 (item 132): one line becomes a line per WBS paragraph, adding up to it exactly -- and (RV2, K06) each paragraph's
@@ -21003,7 +21141,11 @@ function cycAp(key, slug){ return esc(cycApTxt(key, slug)); }
 function blList(){ return Object.keys(blStore()).sort(); }
 function blGet(key){ const c=blStore(); return Object.prototype.hasOwnProperty.call(c, key)? c[key]||null : null; }
 // The projection a cycle holds for one fiscal year, or null when it never captured that year.
-function cycProj(key, fy){ const c=blGet(key); return (c && c.proj && c.proj[fy])? c.proj[fy] : null; }
+// v2.25 review (item 157, F4): the other door a lock's projection comes in by -- the changes since the reference cycle (cycDelta) and
+// the list of cycles held read it here -- so it is read in whole dollars too (cycProjWhole). Against a lock that kept its cents,
+// Changes since PB27 printed "Funded $1,301 → $1,300 −$1" beside no changed row, and "✗ the rows account for the totals … against a
+// total change of −$1".
+function cycProj(key, fy){ const c=blGet(key); return (c && c.proj && c.proj[fy])? cycProjWhole(c.proj[fy]) : null; }
 // THE YEARS A LOCK TAKES: the FYDP window, and the year on screen when it sits outside it (FY27
 // once the base has rolled to FY28), each only where a plan exists. A year nobody has planned is
 // not captured as an empty plan: the cycle says it held no plan for that year, which is the truth.
@@ -22060,9 +22202,36 @@ function fydpData(src){
     Object.keys(c.proj||{}).map(Number).forEach(function(y){ if(out.years.indexOf(y)<0) out.years.push(y); });
     out.years.sort(function(a,b){ return a-b; });
     out.years.forEach(function(y){ if(c.proj && c.proj[y]){ out.proj[y]=c.proj[y]; out.held.push(y); } });
+    out.held.forEach(function(y){ out.proj[y]=cycProjWhole(out.proj[y]); });     // v2.25 review (item 157, F4): in whole dollars
     if(out.held.length && out.proj[out.held[0]].svc) out.svc=out.proj[out.held[0]].svc.slice();
   }
   return out;
+}
+// v2.25 review (item 157, F4): A LOCK'S PROJECTION IS READ IN WHOLE DOLLARS, AT THE TWO DOORS EVERY REPORT OF A LOCK COMES IN BY (fydpData:
+// the comparison, its change bridge and workbook, the five-year spend plan, another appropriation's answer for it; cycProj: the changes
+// since the reference cycle, and the list of cycles held). A one-year baseline
+// from before whole dollars, migrated on opening (cycMigrateLegacy), carried 900000.3; its figures came in as stored, and the bridge's
+// exact check printed "✗ the rows add to −$0, not B less A, −$0" beside "3 changes" no one made ($400 → $400), while the comparison's
+// own table read "Σ rows … −$1 requirement". Money is rounded at the door, as a saved year's is on opening (stMoney): each figure a
+// projection of that age can carry -- the pots, each requirement's ask, allocation, lanes and funded, each office's -- is rounded to the
+// dollar (D$) where it carries cents, and nothing else moves (UPL came in v2.12, whole from the start). What is read is a copy; the
+// stored lock keeps what was locked (a read never writes). A projection with no cents -- every lock taken since whole dollars -- comes
+// back as it is, the very object stored.
+function cycProjWhole(P){
+  if(!P || typeof P!=='object') return P;
+  const RQ=['ask','alloc','d','m','fund'], PM=['ask','alloc','fund'];     // the money cycProjOf writes, per service: a requirement's, an office's
+  const cents=function(v){ return typeof v==='number' && isFinite(v) && !Number.isInteger(v); };
+  const has=function(o, k){ return !!(o && typeof o==='object' && Array.isArray(o[k]) && o[k].some(cents)); };
+  const fix=function(o, k){ if(has(o, k)) o[k]=o[k].map(function(v){ return cents(v)? D$(v) : v; }); };
+  const reqs=Array.isArray(P.reqs)? P.reqs : [], pmo=(P.pmo && typeof P.pmo==='object')? P.pmo : {};
+  if(!(has(P, 'disc') || has(P, 'mand')
+       || reqs.some(function(r){ return RQ.some(function(k){ return has(r, k); }); })
+       || Object.keys(pmo).some(function(g){ return PM.some(function(k){ return has(pmo[g], k); }); }))) return P;
+  const W=JSON.parse(JSON.stringify(P));
+  fix(W, 'disc'); fix(W, 'mand');
+  (Array.isArray(W.reqs)? W.reqs : []).forEach(function(r){ RQ.forEach(function(k){ fix(r, k); }); });
+  if(W.pmo && typeof W.pmo==='object') Object.keys(W.pmo).forEach(function(g){ PM.forEach(function(k){ fix(W.pmo[g], k); }); });
+  return W;
 }
 const fydpSum=a=>(a||[]).reduce(function(x,y){ return x+(+y||0); },0);
 // Unfunded, per requirement: Σ[svc] max(0, ask − funded). The floor is per service so a service
@@ -22747,7 +22916,9 @@ function exportCycCompare(){
   const la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
   const allY=D.years.concat(D.onlyA, D.onlyB).sort((x,y)=>x-y);
   const span=allY.length? fyl(allY[0])+'–'+fyl(allY[allY.length-1]) : 'no years';
-  const title='ORBIT CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;
+  // v2.25 W1 (item 157): the title row goes through expTitle(), as every other report's does. A PMO copy's comparison said it was a copy
+  // in its file name only, never on its sheets; now every sheet opens with the copy's mark, and the board's own title leads on every board.
+  const title=expTitle()+' — CYCLE COMPARISON — '+la+' ⇄ '+lb+' — '+span;
   const note={v:'A is '+cycCmpLong(D.a)+'; B is '+cycCmpLong(D.b)+'. Δ is B less A. Per year both hold, one row per requirement: Requirement, Allocated, Funded (the lane draw) and Unfunded (requirement less funded, floored per service), each as A, B, Δ. A requirement in B and not in A is ADDED; one in A and not in B is REMOVED; each carries its whole figure as Δ, so the rows account for the totals — the CHECK row says whether they do. Years compared: '+(D.years.map(fyl).join(', ')||'none')+'.'
     +(D.onlyA.length? ' Only in '+la+': '+D.onlyA.map(fyl).join(', ')+'.' : '')+(D.onlyB.length? ' Only in '+lb+': '+D.onlyB.map(fyl).join(', ')+'.' : ''), s:0};
   const dash={v:'—', s:0};
@@ -22815,6 +22986,8 @@ function exportCycCompare(){
     D.onlyB.forEach(y=>rows.push([fyl(y), {v:'not in '+la,s:0}, '', '', '', lb+' holds this year; '+la+' does not, so nothing is compared']));
     sheets.push({name:'Changes', cols:[8,12,10,44,16,30, 14,14,14, 14,14,14, 14,14,14, 14,14,14, 8,8,10,10,10,10,6,6], freeze:4, rows:rows});
   }
+  // ---------- 2b. v2.25 W1 (item 157): the bridge -- why TOTAL unfunded moved, step by step, and the requirements it is made of
+  sheets.push(cbrSheet(D, title, {H:H, B:B, N:N, NB:NB, SEC:SEC, TI:TI}));
   // ---------- 3. by PMO: the same per year, rolled up
   {
     const hdr=['PMO','Requirements'];
@@ -22840,7 +23013,7 @@ function cycCmpBody(){
   const bg=document.getElementById('cycCmpPanel'), el=document.getElementById('cycCmpBody');
   if(!bg||!el) return;
   bg.className='modal-bg'+(cycCmpOpen?' open':'');
-  if(!cycCmpOpen){ el.innerHTML=''; return; }
+  if(!cycCmpOpen){ el.innerHTML=''; cbrReset(); return; }
   const fyl=y=>'FY'+(y%100);
   const held=cycReportable();
   if(cycCmpA && cycCmpA!=='working' && held.indexOf(cycCmpA)<0) cycCmpA='';
@@ -22858,6 +23031,8 @@ function cycCmpBody(){
   const D=cycCmpData(cycCmpA, cycCmpB);
   if(!D){ h+='<div class="hint">A source is no longer held.</div>'; el.innerHTML=h; return; }
   const la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
+  // v2.25 W1 (item 157): what changed, and why TOTAL unfunded moved, first; every year's tables follow under their own heading
+  if(D.years.length) h+=cbrBody(D)+'<h4 class="cbrh2">Every year, every figure</h4>';
   h+='<div class="hint" style="margin-bottom:8px">Years compared: <b>'+(D.years.map(fyl).join(', ')||'none')+'</b>'
     +(D.onlyA.length? ' · '+D.onlyA.map(fyl).join(', ')+' not in '+esc(lb) : '')+(D.onlyB.length? ' · '+D.onlyB.map(fyl).join(', ')+' not in '+esc(la) : '')+'</div>';
   if(!D.years.length){ h+='<div class="hint">The two sources hold no year in common, so there is nothing to compare.</div>'; el.innerHTML=h; return; }
@@ -22975,14 +23150,70 @@ function cycDeltaInsp(id){
   if(!r.isNew && r.mcWas!==r.mcNow) L.push(r.mcNow? '★ starred since' : '★ unstarred since');
   return inspField('Since '+esc(lbl), '<div class="dchip" style="margin:0">'+L.join('</div><div class="dchip" style="margin:2px 0 0">')+'</div>');
 }
-// WHO, AND WHEN, from the journal: the last entry since the lock that names this requirement.
+// WHO, AND WHEN, from the journal: the newest entry since the lock that names this requirement (jrnlWhoBy, the one reading).
 // Order edits are not journaled (JRNL_SKIP), so a rank change carries no name and says so.
 function cycWho(id, sinceTs, fy){
-  // v2.14 RV1-D (d28-writes-false-journal-line): a line an older ORBIT wrote changing nothing names nobody who changed it
-  const es=(MS.jrnl||[]).filter(e=> e && (e.t||0)>sinceTs && (+e.fy===+fy) && Array.isArray(e.p) && e.p.indexOf(id)>=0 && !jrnlOlderLine(e));
-  if(!es.length) return '';
-  const last=es[es.length-1];
-  return esc(last.by||'unknown')+' · '+esc(shortTs(last.t))+(es.length>1? ' <span style="color:var(--dim)">(+'+(es.length-1)+' earlier)</span>' : '');
+  const w=cbrOwn(jrnlWhoBy(fy, +sinceTs||0, Infinity), String(id));
+  if(!w) return '';
+  return esc(w.by)+' · '+esc(shortTs(w.t))+(w.n>1? ' <span style="color:var(--dim)">(+'+(w.n-1)+' earlier)</span>' : '');
+}
+// v2.25 (item 157): WHO CHANGED A REQUIREMENT, AND WHEN, is one reading of the change journal, read by the cycle deltas (cycWho) and
+// the change bridge (cbrWho). Each kept its own until the bridge came: the deltas took any line holding the id anywhere in its path,
+// last in the list, and never read the line that put a requirement on the Removed list, so a removed one named whoever last edited
+// it, or nobody. A line names a requirement where the journal itself reads it (its second place, as jrnlReqHas reads it), or, for
+// one taken off the board, the line that put it on the Removed list; only that year's lines, newer than lo and no newer than hi.
+// v2.14 RV1-D (d28-writes-false-journal-line): a line an older ORBIT wrote changing nothing names nobody who changed it.
+// Each requirement keeps its newest line (by its time, not its place in the list) and how many lines named it.
+// v2.25 review (item 157, F3): ONE SAVE'S LINES ON THE REMOVED LIST ARE READ TOGETHER. The list is journalled by place, ['removed', i],
+// and only a line that added an id at the end (nothing before, an id after) was read: A3, removed before PB27 was locked and put back by
+// Kim after it, read ADDED and "not recorded", and the deltas said nothing, though the journal held ["removed",0] "A3" → nothing. Taking
+// one id off shifts every id after it up a place, so a line by itself cannot say which. One save's lines share its time and its editor:
+// an id among their before-values and not their after-values was taken off the list (named for its return), one among the after-values
+// and not the before-values was put on (named for its removal), and one on both sides only moved place, and names nobody.
+// The journal joins a line to the one before it when the same editor writes the same place within its minute (jrnlAdd), and a place on
+// this list is the same place for two different saves: Kim removed A5 after PB27 was locked, Lee put A3 back and, twenty seconds later,
+// removed A2; his second line joined his first, so one line read A5 → A2 at his second time, and read a save at a time the bridge named
+// Lee for A5, which Kim removed. A line right after one of the same editor's on the list, in the same year and within that minute, may
+// be such a line, spanning both saves: the saves are read as one, place by place -- each place's value before the first and after the
+// last -- and named at the later time, as the joined line is. A save that only moved place within them still names nobody.
+function jrnlWhoBy(y, lo, hi){
+  const by=Object.create(null), rm=Object.create(null), rmAt=[], to=Object.create(null);
+  const ids=function(v){ return (Array.isArray(v)? v : [v]).filter(function(x){ return typeof x==='string'; }); };
+  const put=function(id, who, t){
+    const w=cbrOwn(by, id);
+    if(!w){ by[id]={by:who, t:t, n:1}; return; }
+    w.n++; if(t>=w.t){ w.by=who; w.t=t; }
+  };
+  const isRm=function(e){ return !!e && Array.isArray(e.p) && String(e.p[0])==='removed' && (e.p.length===1 || (e.p.length===2 && typeof e.p[1]==='number')); };
+  let pv=null;
+  (MS.jrnl||[]).forEach(function(e){
+    const P=pv; pv=e;                    // the line before this one, any year: the only line jrnlAdd joins a new one to
+    if(!e || !Array.isArray(e.p) || +e.fy!==+y || jrnlOlderLine(e)) return;
+    const t=+e.t||0; if(!(t>lo) || t>hi) return;
+    const who=String(e.by||'unknown');
+    if(isRm(e)){
+      const k=t+'|'+who;
+      if(!rm[k] && !to[k] && isRm(P) && String(P.by||'unknown')===who && t>(+P.t||0) && t-(+P.t||0)<JRNL_JOIN){
+        const pk=(+P.t||0)+'|'+String(P.by||'unknown'), r=to[pk]||pk;     // the line before's own reading: its time, its editor
+        if(rm[r]) to[k]=r;
+      }
+      let g=rm[to[k]||k];
+      if(!g){ g=rm[k]={t:t, by:who, at:Object.create(null)}; rmAt.push(k); }
+      if(t>g.t) g.t=t;
+      const at=e.p.length===2? String(e.p[1]) : '*';
+      if(!cbrOwn(g.at, at)) g.at[at]={a:e.a};
+      g.at[at].b=e.b;
+      return;
+    }
+    if(e.p.length>1 && typeof e.p[1]==='string') put(e.p[1], who, t);
+  });
+  rmAt.forEach(function(k){
+    const g=rm[k], A=[], B=[], seen=Object.create(null);
+    Object.keys(g.at).forEach(function(p){ A.push.apply(A, ids(g.at[p].a)); B.push.apply(B, ids(g.at[p].b)); });
+    B.forEach(function(id){ if(A.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });     // put on the list: its removal
+    A.forEach(function(id){ if(B.indexOf(id)<0 && !seen[id]){ seen[id]=1; put(id, g.by, g.t); } });     // taken off it: its return
+  });
+  return by;
 }
 // THE NEXT CYCLE after a lock: PB27 is followed by BES28, POM28 by BES28, BES28 by PB28.
 function cycNextOf(key){
@@ -23187,8 +23418,9 @@ function cycCopy(c){
   // its pointers are read against today's list, and the view, the cycle's line and the RCN-EEIC tab say so.
   const kept=cycRcnOf(c);
   if(kept) V.rcn=kept;
-  // v2.02 (item 89): the lists it kept that live on the plan -- the bands, the PMO list and the funds-flow settings, its partner
-  // and FMS money and its year selection among them -- with the destination list cycSwapIn put on the page for the view
+  // v2.02 (item 89): the lists it kept that live on the plan -- the bands, the PMO list and the funds-flow settings (since v2.19 the
+  // prime rules alone: the partner and FMS money and the year selection went with the funds flow) -- with the destination list
+  // cycSwapIn put on the page for the view
   const K=cycKeepOf(c);
   if(K.bands){ V.bands=K.bands; V.stdVer=STD_VER; }     // as locked: no standard band is added to a fixed point
   if(K.pmos) V.pmos=K.pmos;
@@ -23627,12 +23859,12 @@ function ppSvcFy(Praw, sv, fy){
 //   own     one figure per line: the service's total t, divided as the own base divides (apportion: whole dollars adding to t)
 //   disc    one figure per line and no own base to divide by ($0 in both lanes): the figure is discretionary. A reader says it only
 //           where there is a figure to say it of (a figure of $0 or less is that figure, whatever the base)
-//   nobase  one figure per line and the own base could not be read (od or om null): d and m are null -- said, never guessed
+// v2.25 (item 176): `nobase` (an own base that could not be read, od or om null: d and m null, said) went. FYDP Disconnects, its
+// only caller that passed one, went with item 150; the budget (baOf) and Take (bmPpVec) always pass a base, read whole.
 function ppLanesOf(Q, sv, fy, od, om){
   const c=ppSvcFy(Q, sv, fy);
   if(Q && Q.split){ const sd=D$(c.d), sm=D$(c.m); return {d:sd, m:sm, t:sd+sm, how:'split'}; }
   const t=D$(c.d+c.m);
-  if(t>0 && (od==null || om==null)) return {d:null, m:null, t:t, how:'nobase'};
   const a=Math.max(0, D$(+od||0)), b=Math.max(0, D$(+om||0));
   if(t>0 && a+b>0){ const x=apportion(t, [a, b]); return {d:x[0], m:x[1], t:t, how:'own'}; }
   return {d:t, m:0, t:t, how:'disc'};
@@ -26782,9 +27014,10 @@ function wbsDel(kind,a,b,i){
 function wbsSetNum(kind,a,b,i,val,el){
   const list=wbsListOf(kind,a,b).map(function(e){ return {w:e.w, v:(e.v||[]).slice()}; });
   if(!list[i]) return;
-  // v1.99 (item 91): refused, never cut; the field keeps what was typed, marked. v2.12 (item 132): and picked from the estimate's
-  // paragraphs (wbsTake) -- the paragraph the line holds, typed again, is kept as stored even where the list does not hold it.
-  const r=(String(val==null? '' : val).trim()===String(list[i].w==null? '' : list[i].w).trim())? codeTake(val, 'wbs') : wbsTake(val);
+  // v1.99 (item 91): refused, never cut; the field keeps what was typed, marked. v2.25 (item 176): by the one rule (wbsTake), the
+  // paragraph the line holds as any other -- v2.12 kept it as stored where the cost estimate did not hold it; with no estimate
+  // (item 150) that was the length check again
+  const r=wbsTake(val);
   if(r.why){ codeRefusedIn(el, 'WBS not changed', r.why); return; }
   list[i].w=r.v;
   wbsStore(kind,a,b,list);
@@ -26804,12 +27037,13 @@ function wbsSetVal(kind,a,b,i,j,val){
 function wbsQuick(id, typed){
   const cur=wbsReq(id);
   if(cur.length>1){ toggleWbs('req',id,''); return; }
-  // v2.19 (item 150): typed, checked for length only (wbsTake); the paragraph the record holds, unchanged, is kept as stored
+  // v2.19 (item 150): typed, checked for length only (wbsTake). v2.25 (item 176): the paragraph the record holds by the same rule
+  // -- its own case (kept as stored) did what the length check does once the estimate went
   const was=String((cur[0]&&cur[0].w)||'');
   uiPrompt('WBS paragraph number for this requirement', typed!=null? typed : was, function(v){
     if(v===null) return;
     // v1.99 (item 91): refused, never cut; the box opens again holding the text
-    const r=(String(v).trim()===was.trim())? codeTake(v, 'wbs') : wbsTake(v);
+    const r=wbsTake(v);
     if(r.why){ setStat('\u26a0 <b>WBS not changed.</b> '+esc(r.why)+'.'); wbsQuick(id, v); return; }
     const t=r.v;
     wbsStore('req',id,'', t? [{w:t, v:[]}] : []);
@@ -26830,11 +27064,11 @@ function wbsReviewTxt(w){
 // v2.12 (item 132) offered the paragraphs of an imported cost estimate and refused any other. v2.19 (item 150; Brad, 24 Nov 2026:
 // "remove the building and importing of the ACE", and the WBS "typed freely"): there is no estimate, so a paragraph is typed, its
 // code first, and checked for length only (codeTake), as before v2.12. These keep their names and shapes so every field, list and
-// export that reads a paragraph reads it as it did: the picker is always the empty one, nothing is unlisted and nothing suggested.
+// export that reads a paragraph reads it as it did: nothing is unlisted and nothing suggested. v2.25 (item 176): the empty picker
+// (wbsPick) went with the names the Spend Plan Source printed from it, its last reader.
 // What an entry names: the text before a spaced dash -- "P6.2 - Depot Standup", as the Spend Plan Source writes it -- written as a
 // code is written (capitals, no spaces), as srcWbsPara reads it.
 function wbsNorm(v){ return String(v||'').trim().toUpperCase().replace(/\s+/g,''); }
-function wbsPick(ap){ return {k:'', ap:ap||mySlug(), codes:[], has:Object.create(null), path:Object.create(null), name:Object.create(null)}; }
 function wbsCodeIn(t){ return wbsNorm(String(t==null? '' : t).split(/\s+[-–—]\s+/)[0]); }
 // THE ONE RULE: {v} to store, or {why}. A blank clears; anything else is taken as typed, within the length a code may have.
 function wbsTake(val){
@@ -28026,24 +28260,24 @@ function _stylesXml(extra){
   let nfill=5, fills='';
   // v2.04 (item 113): a HOUSE entry (e.house) shares a fill, a format, a font and a border with every house entry that
   // asks for the same one; every other entry gets its own fill, at the index it always had.
-  // v2.10 (item 130): an entry that says e.share shares them the same way without being the house's -- FYDP Disconnects
-  // asks one style per look, and its navy, its money format and its percent are then declared once, not once per style.
+  // v2.25 (item 176): only the house shares. e.share (v2.10, item 130) let FYDP Disconnects share them without being the
+  // house's; that workbook went with item 150 and no entry has said e.share since.
   const hFill=Object.create(null), hFmt=Object.create(null), hFont=Object.create(null), hBord=Object.create(null);
   const fillOf=extra.map(e=>{
     if(e.fill===false) return 0;
     const c=String(e.fill||'D9DDE5').replace('#','').toUpperCase();
-    if((e.house||e.share) && hFill[c]) return hFill[c];
+    if(e.house && hFill[c]) return hFill[c];
     fills+='<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/></patternFill></fill>';
-    if(e.house||e.share) hFill[c]=nfill;
+    if(e.house) hFill[c]=nfill;
     return nfill++;
   });
   let nfont=8, fonts='';
   const fontOf=extra.map(e=>{
     const f=e.fontSpec; if(!f) return null;
     const k=JSON.stringify(f); if(hFont[k]!==undefined) return hFont[k];
-    // f.name (v2.10, item 130): FYDP Disconnects is Arial, as Brad's slides are; a font that names none is Calibri, as every
-    // font written before it was
-    fonts+='<font>'+(f.b?'<b/>':'')+(f.i?'<i/>':'')+'<sz val="'+(+f.sz||10)+'"/><color rgb="FF'+String(f.color||'1A1A1A').toUpperCase()+'"/><name val="'+_xesc(f.name||'Calibri')+'"/></font>';
+    // v2.25 (item 176): every font is Calibri. A font could name its own face (v2.10, item 130) for FYDP Disconnects alone,
+    // which went with item 150; nothing has named one since
+    fonts+='<font>'+(f.b?'<b/>':'')+(f.i?'<i/>':'')+'<sz val="'+(+f.sz||10)+'"/><color rgb="FF'+String(f.color||'1A1A1A').toUpperCase()+'"/><name val="Calibri"/></font>';
     return (hFont[k]=nfont++);
   });
   let nbord=2, bords='';
@@ -28059,9 +28293,9 @@ function _stylesXml(extra){
   let nfmt=167, numfmts='';
   const fmtOf=extra.map(e=>{
     if(!e.fmt) return 0;
-    if((e.house||e.share) && hFmt[e.fmt]) return hFmt[e.fmt];
+    if(e.house && hFmt[e.fmt]) return hFmt[e.fmt];
     numfmts+='<numFmt numFmtId="'+nfmt+'" formatCode="'+_xesc(e.fmt)+'"/>';
-    if(e.house||e.share) hFmt[e.fmt]=nfmt;
+    if(e.house) hFmt[e.fmt]=nfmt;
     return nfmt++;
   });
   const xfs=extra.map((e,i)=>{
@@ -28407,7 +28641,10 @@ function buildXlsx(sheets, extra, opts){
   // v2.04 (items 112-113): the house style, when asked for. Nothing below changes for a workbook that does not ask.
   const house=!!(opts && opts.house), defs=[], charts=[];
   sheets.forEach((s,i)=>{
-    const hp=(house && !s.plain)? _housePlan(s, xtra) : null;
+    // v2.25 (item 176): a workbook that asks for the house dresses every sheet in it. s.plain (v2.04, item 113) kept one sheet
+    // as it was -- the IDS template, which another program read in -- and went with the IDS file in item 150 (v2.19); no sheet
+    // has asked since. A workbook another program reads in stays plain by not asking (the Spend Plan Source, the 1A9A).
+    const hp=house? _housePlan(s, xtra) : null;
     let cols='';
     if(s.cols) cols='<cols>'+s.cols.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>';
     // sheetViews must precede cols in the schema, or Excel rejects the part.
@@ -28469,8 +28706,9 @@ function buildXlsx(sheets, extra, opts){
         parts.sort((a,b)=>a[0]-b[0]);
         return '<row r="'+(ri+1)+'"'+(hp.ht[ri]? ' ht="'+hp.ht[ri]+'" customHeight="1"' : '')+'>'+parts.map(p=>p[1]).join('')+'</row>';
       }
-      // s.heights (v2.10, item 130): a row's own height in points, {row: points}; a sheet without it is as it was
-      return '<row r="'+(ri+1)+'"'+(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')+'>'+cells+'</row>';
+      // v2.25 (item 176): a row outside the house keeps Excel's height. s.heights (v2.10, item 130) set a row's own height for
+      // FYDP Disconnects alone, which went with item 150; no sheet has given one since
+      return '<row r="'+(ri+1)+'">'+cells+'</row>';
     }).join('');
     // A HEADING BANDED ACROSS A GROUP OF COLUMNS. sheet.merges is a list of {r, c, cs} -- the row,
     // the first column and how many columns wide, zero-based like the rows themselves. The label
@@ -28501,23 +28739,9 @@ function buildXlsx(sheets, extra, opts){
         +pre+views+cols+'<sheetData>'+rows+'</sheetData>'+merges+post+'</worksheet>')]);
       return;
     }
-    // v2.10 (item 130): A SHEET WITH A PRINTED PAGE OF ITS OWN, AND NO HOUSE. FYDP Disconnects prints as Brad's slides do --
-    // no gridlines (s.grid===false), landscape, s.page.wide pages across and s.page.tall down (0: as many as it takes). The
-    // house would repaint the slides' colours, so this sheet says what it needs instead. sheetPr goes first and the page
-    // after mergeCells, where the schema puts them (Excel refuses a part that has them elsewhere). A sheet that asks for
-    // neither is written by the line after this one, as every workbook before it was.
-    if(!hp && (s.page || s.grid===false)){
-      const pg=s.page;
-      const vw= s.grid!==false? views
-        : (views? views.replace('<sheetView ', '<sheetView showGridLines="0" ') : '<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>');
-      sheetFiles.push(['xl/worksheets/sheet'+(i+1)+'.xml',_utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
-        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')
-        +vw+cols+'<sheetData>'+rows+'</sheetData>'+merges
-        +(pg? '<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
-          +'<pageSetup orientation="landscape" fitToWidth="'+(+pg.wide||1)+'" fitToHeight="'+(+pg.tall||0)+'"/>' : '')
-        +'</worksheet>')]);
-      return;
-    }
+    // v2.25 (item 176): a sheet outside the house says nothing of its page or its gridlines. v2.10 (item 130) let one ask for a
+    // printed page of its own and no gridlines (s.page, s.grid===false) for FYDP Disconnects alone, which went with item 150;
+    // no sheet has asked since. The house prints its own page, above.
     sheetFiles.push(['xl/worksheets/sheet'+(i+1)+'.xml',_utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+views+cols+'<sheetData>'+rows+'</sheetData>'+merges+'</worksheet>')]);
   });
@@ -29539,6 +29763,8 @@ function syncBtns(){
     // what goes out
     // what goes out: the Reports & exports box (v2.05, item 114 -- ri: title case, no icon, the format on a tag)
     pf: '<button type="button" class="mi uiPf" onclick="mRun(togglePf)"><span class="chk"></span>Pre-Flight Check<span class="sub">run before exporting</span></button>',
+    // v2.25 W2 (item 168): the checks on the board on screen, as a certificate to print or keep (one home: Working Documents, first)
+    cert: ri('Certify This Board',"mRun(toggleCert)",'VIEW','Check the board on screen; print or keep the certificate'),
     xl: ri('Excel Workbook',"mRun(exportExcel)",'XLSX','Every breakout: streams, forecast, CR, PMOs'+(DATA.costElems?', cost elements':'')),
     fydpx: ri('FYDP Spend Plan\u2026',"mRun(fydpPickExport)",'XLSX','Pick the plan; a tab per appropriation, service and PMO'),
     cycx: ri('Cycle Comparison',"mRun(exportCycCompare)",'XLSX',cycCmpA? esc(cycCmpLbl(cycCmpA)+' ⇄ '+cycCmpLbl(cycCmpB)) : 'Pick A and B in Compare two cycles first'),
@@ -29621,7 +29847,7 @@ function syncBtns(){
     '<div class="uiRtop"><input type="search" id="mFind" class="mfind" placeholder="Find a report or export\u2026" aria-label="Find a report or export" '
       +'autocomplete="off" oninput="menuFind(this.value)" value="'+esc(menuFindQ)+'">'+I.pf+'</div>'
     +'<div class="uiRg"><div class="uiRcol">'
-    +sec('brief','Working Documents', I.xl+I.drill)
+    +sec('brief','Working Documents', I.cert+I.xl+I.drill)
     +sec('spend','Spend Plan &amp; Cash', I.plans+I.r1a9a, esc(FYL()))
     +sec('fydp','Five Years &amp; PPBE', I.fydpx+I.cycx)
     +'</div><div class="uiRcol">'
@@ -30825,6 +31051,8 @@ function rpMerge(theirs){
 // page and a document library over fetch, from a page opened as a file. The JSON endpoint went the same day (item 111: "remove
 // for now until we get closer to actually going live with azure"), and with it liveNet, the Live view key and the last fetch
 // to another host. The shared folder remains.
+// v2.25 (item 171): no hosted build is planned. Brad, 26 Nov 2026: "I have no plans to host on SharePoint or azure. I will run
+// locally and own all data and information." Items 100 and 107 are withdrawn; the shared folder is how boards are shared.
 // A machine set up for either opens on the shared folder, off, and says so (liveCfg, liveBody). Nothing in a board file
 // named either transport, so no saved board changes.
 // NOTHING IS SILENT. A feed that fails quietly is a board showing yesterday's numbers as today's.
@@ -32086,11 +32314,11 @@ function arUpdate(){
   [['arCcar','ccar'],['arPid','pid']].forEach(function(c){ const e=arEl(c[0]); if(e && !codeTake(e.value, c[1]).why) unmark(e); });
 }
 function arShort(l){ return String(l).replace(/\s*\([^)]*\)\s*$/,''); }
-// v2.12 (item 132): the Add box's WBS by the one rule (wbsTake) -- except the paragraph a requirement brought in from another
-// year stored, left as it is, which is kept as stored even where the estimate does not hold it (flagged under the field)
+// v2.12 (item 132): the Add box's WBS by the one rule (wbsTake). v2.25 (item 176): the paragraph a requirement brought in from
+// another year stored too -- v2.12 kept it as stored where the cost estimate did not hold it; with no estimate (item 150) that
+// was the length check again
 function arWbsTake(){
-  const raw=arVal('arWbs');
-  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);
+  return wbsTake(arVal('arWbs'));
 }
 // the reference a requirement added now would get, worked out without spending the number (newReqSeq() keeps it)
 function newReqSeqPeek(T){
@@ -32229,9 +32457,8 @@ function arFinNext(){
     const carried=AR_CARRIED.filter(function(k){ const v=pick(k); return v!==undefined && v!==null && v!=='' && !(typeof v==='object' && !Object.keys(v).length); })
       .map(function(k){ return FL(k); });
     if((T.awards||{})[q.id]) carried.push('the award dates, moved forward');
-    // v2.12 (item 132): wbsFrom, the one paragraph that year stored -- kept as stored if it is left as it is, as the edit box keeps
-    // a stored paragraph the estimate does not hold
-    arFin={y:q.y, id:q.id, title:src.title||'', recName:pick('recNames')||'', wbsFrom:one? String(wl[0].w||'') : '', wbsKeep:wl.length>0 && !one,
+    // v2.25 (item 176): wbsFrom, the one paragraph that year stored, went -- arWbsTake reads it by the one rule like any other
+    arFin={y:q.y, id:q.id, title:src.title||'', recName:pick('recNames')||'', wbsKeep:wl.length>0 && !one,
       wbsTxt:wl.map(function(x){ return x && x.w; }).filter(Boolean).join(', '), carried:carried, name:dispTitle(src, T)};
     arReset();
     const dst=pick('dest')||{}, A=pick('budgetAsg')||{};
@@ -33063,8 +33290,8 @@ function erSave(){
   if(ch.titles!==undefined && !String(D.titles).trim()) bad.push(['erEvent', 'The plan event cannot be empty']);
   [['ccar','erCcar'],['pid','erPid'],['wbs','erWbs']].forEach(function(c){
     if(ch[c[0]]===undefined) return; const r=codeTake(D[c[0]], c[0]); if(r.why) bad.push([c[1], r.why]); });
-  // v2.12 (item 132): a WBS changed here is a paragraph of the estimate, or it is refused with the box keeping the text
-  if(ch.wbs!==undefined && !bad.some(function(b){ return b[0]==='erWbs'; })){ const r=wbsTake(D.wbs); if(r.why) bad.push(['erWbs', r.why]); }
+  // v2.25 (item 176): a WBS changed here is checked by the line above alone -- v2.12 checked it against the cost estimate here
+  // too; with no estimate (item 150) that was the same length check again
   // the record the file carries is read whenever none is typed, so clearing the box cannot clear it (it never could). One
   // typed over it can be: clearing it puts the file's back (v2.08 second review: refused, the override could not be removed)
   if(ch.ccar!==undefined && !String(D.ccar).trim() && it.ccar && !((S.ccar||{})[id]))
@@ -39000,23 +39227,27 @@ function avSheet(M){
   let h='<div class="avscroll" id="avScroll"><table class="avs'+(mOn? '' : ' nomand')+'"><thead>'
     +'<tr class="h1"><th class="n" rowspan="2">#</th><th class="t" rowspan="2">Requirement</th><th class="o" rowspan="2">PMO</th>'
     +SVC.map(function(sv){ return '<th class="sv" colspan="'+nc+'">'+esc(sv)+'</th>'; }).join('')
-    +'<th class="tot" rowspan="2">Req</th><th class="tot" rowspan="2">Funded</th><th class="tot" rowspan="2">Unfunded</th><th class="tot" rowspan="2">Funded %</th></tr>'
-    +'<tr class="h2">'+SVC.map(function(){ return '<th class="q">Req</th><th>Disc</th>'+(mOn? '<th>Mand</th>' : ''); }).join('')+'</tr>';
+    +'<th class="tot avsum0 avsumh" colspan="4">All services</th></tr>'
+    +'<tr class="h2">'+SVC.map(function(){ return '<th class="q">Req</th><th>Disc</th>'+(mOn? '<th>Mand</th>' : ''); }).join('')
+    +'<th class="tot avsum0">Req</th><th class="tot">Funded</th><th class="tot">Unfunded</th><th class="tot">Funded %</th></tr>';
   const pin=function(cls, lbl, cells, tot){ return '<tr class="pin '+cls+'"><th class="n"></th><th class="t" colspan="2">'+lbl+'</th>'+cells+tot+'</tr>'; };
   const cell=function(v, o){ o=o||{}; return '<td class="'+(o.cls||'')+'">'+(v===null? '' : v)+'</td>'; };
   const leftTxt=function(v){ return v<-0.5? '<b class="over">over '+avM(-v)+'</b>' : avM(v); };
+  // v2.25 (item 173): a line's four All services cells, each marked (avsum, on grey) and the first ruled off from the last service (avsum0).
+  // Not tt: .tt is the row title's class (12.5px, bold), and the totals took its type
+  const sumTd=function(cells){ return cells.map(function(c, k){ return c.replace('<td class="', '<td class="avsum'+(k? '' : ' avsum0')+' '); }).join(''); };
   const askT=avSum(M.tot.ask), fT=avSum(M.tot.d)+avSum(M.tot.m);
   h+=pin('goal', 'Requirement (the goal)', SVC.map(function(_, i){ return cell(avM(M.tot.ask[i]), {cls:'q'})+cell('')+(mOn? cell('') : ''); }).join(''),
-       cell(avM(askT), {cls:'tot'})+cell('')+cell('')+cell(''));
+       sumTd([cell(avM(askT), {cls:'tot'}), cell(''), cell(''), cell('')]));
   h+=pin('ba', 'Budget authority', SVC.map(function(_, i){ return cell('', {cls:'q'})+cell(avM(M.ba.d[i]))+(mOn? cell(avM(M.ba.m[i])) : ''); }).join(''),
-       cell('')+cell(avM(avSum(M.ba.d)+avSum(M.ba.m)), {cls:'tot'})+cell('')+cell(''));
+       sumTd([cell(''), cell(avM(avSum(M.ba.d)+avSum(M.ba.m)), {cls:'tot'}), cell(''), cell('')]));
   h+=pin('alloc', 'Allocated <span class="avh">(Req: share met)</span>', SVC.map(function(_, i){
        return cell(Math.round(avPct(M.tot.d[i]+M.tot.m[i], M.tot.ask[i]))+'%', {cls:'q'})+cell(avM(M.tot.dD[i]))+(mOn? cell(avM(M.tot.dM[i])) : ''); }).join(''),
-       cell('')+cell(avM(avSum(M.tot.dD)+avSum(M.tot.dM)), {cls:'tot'})+cell('')+cell(''));
+       sumTd([cell(''), cell(avM(avSum(M.tot.dD)+avSum(M.tot.dM)), {cls:'tot'}), cell(''), cell('')]));
   h+=pin('left', 'Left in the lane', SVC.map(function(_, i){
-       return cell('', {cls:'q'})+cell(leftTxt(M.ba.d[i]-M.tot.dD[i]))+(mOn? cell(leftTxt(M.ba.m[i]-M.tot.dM[i])) : ''); }).join(''), cell('')+cell('')+cell('')+cell(''));
+       return cell('', {cls:'q'})+cell(leftTxt(M.ba.d[i]-M.tot.dD[i]))+(mOn? cell(leftTxt(M.ba.m[i]-M.tot.dM[i])) : ''); }).join(''), sumTd([cell(''), cell(''), cell(''), cell('')]));
   h+=pin('unf', 'Still unfunded', SVC.map(function(_, i){ return cell(avM(M.tot.u[i]), {cls:'q uf'})+cell('')+(mOn? cell('') : ''); }).join(''),
-       cell('')+cell('')+cell(avM(avSum(M.tot.u)), {cls:'tot uf'})+cell(''));
+       sumTd([cell(''), cell(''), cell(avM(avSum(M.tot.u)), {cls:'tot uf'}), cell('')]));
   h+='</thead><tbody>';
   if(M.narrowed) h+='<tr class="avnote"><td colspan="'+(3+SVC.length*nc+4)+'">The lines above are the whole board’s: '+M.shown.length+' of '+M.order.length
     +' requirements are shown here (the list’s filters and search apply).</td></tr>';
@@ -39025,14 +39256,15 @@ function avSheet(M){
     h+='<tr data-id="'+esc(id)+'"><td class="n">'+M.rank[id]+'</td><td class="t" title="'+esc(ttl)+'">'+esc(ttl)+'</td><td class="o">'+esc(grpOf(x.it))+'</td>';
     SVC.forEach(function(sv, i){
       const ask=x.ask[i], has=ask>0 || x.dir.d[i]>0 || x.dir.m[i]>0;
-      if(!has){ h+='<td class="q none">·</td><td class="none"></td>'+(mOn? '<td class="none"></td>' : ''); return; }
+      // v2.25 (item 173): a service that asks nothing shows a dash in each of its cells
+      if(!has){ h+='<td class="q none" title="'+esc(sv+' asks nothing')+'">—</td><td class="none">—</td>'+(mOn? '<td class="none">—</td>' : ''); return; }
       const met=x.u[i]<=0.5;
       h+='<td class="q '+(ask>0? (met? 'met' : 'short') : '')+'" title="'+esc(sv+' requirement '+fM(ask)+(met? ', met' : ', short '+fM(x.u[i])))+'">'+avM(ask)+'</td>'
         +'<td>'+avBox(M, id, 'd', i, r, i*2, ttl)+'</td>'+(mOn? '<td>'+avBox(M, id, 'm', i, r, i*2+1, ttl)+'</td>' : '');
     });
     const ask=avSum(x.ask), f=avSum(x.p.d)+avSum(x.p.m), u=avSum(x.u), pc=avPct(f, ask);
-    h+='<td class="tot">'+avM(ask)+'</td><td class="tot">'+avM(f)+'</td><td class="tot'+(u>0.5? ' uf' : '')+'">'+(u>0.5? avM(u) : '—')+'</td>'
-      +'<td class="tot pc"><span class="avm" aria-hidden="true"><i style="width:'+pc.toFixed(2)+'%"></i></span>'+Math.round(pc)+'%</td></tr>';
+    h+='<td class="tot avsum avsum0">'+avM(ask)+'</td><td class="tot avsum">'+avM(f)+'</td><td class="tot avsum'+(u>0.5? ' uf' : '')+'">'+(u>0.5? avM(u) : '—')+'</td>'
+      +'<td class="tot avsum pc"><span class="avm" aria-hidden="true"><i style="width:'+pc.toFixed(2)+'%"></i></span>'+Math.round(pc)+'%</td></tr>';
   });
   if(!M.shown.length) h+='<tr class="avnote"><td colspan="'+(3+SVC.length*nc+4)+'">'+(M.order.length? 'No requirement is shown: the list’s filters hide them all.' : 'This year holds no requirements.')+'</td></tr>';
   h+='</tbody></table></div>'
@@ -39641,6 +39873,981 @@ function lanesLeftRow(T){
 }
 // ==== end v2.23 review RV-D ====
 // ==== end v2.23 integration (the lead) ====
+// ==== v2.25 W1 ====
+// ---- v2.25 W1 (item 157; Brad's concept "what changed since PB27", built on his go of 6 Dec 2026): THE CHANGE BRIDGE ----------------
+// The comparison's tables say WHAT moved -- A, B and Δ for every requirement and every figure. The question put to them is WHY TOTAL
+// unfunded moved, and a reader worked that out row by row. The bridge files every requirement either side holds in a year under exactly
+// one step, the first rule that fits, each carrying its own unfunded change (B's less A's; an added one its whole B unfunded, a removed
+// one minus its whole A unfunded). The steps then walk A's TOTAL unfunded to B's, and the panel and the Bridge sheet print the check that
+// they do -- A + every step = B, and Σ every listed row = B − A -- computed, never assumed. ONE model, cycBridgeOf(), read by the panel
+// (cbrBody) and the sheet (cbrSheet). It reads cycCmpData()'s year as it is, so the bridge and the tables cannot disagree about a
+// requirement's figures; for step 4 alone it reads the year state each side keeps (a projection holds neither the split nor the
+// allocation as set). It writes nothing: no save, no storage, no state of the board. The year and the step a bar picks are this page's.
+var cbrYear=null, cbrStep='', cbrKey='';
+var CBR_STEP=[null,
+  {k:1, name:'Added', chip:'ADDED'},
+  {k:2, name:'Removed', chip:'REMOVED'},
+  {k:3, name:'Values changed', chip:'VALUE'},
+  {k:4, name:'Funding set differently', chip:'FUNDING'},
+  {k:5, name:'Moved in the order', chip:'RANK'},
+  {k:6, name:'Paid differently by the lanes', chip:'LANES'}];
+// the names the workbooks' Source column gives a funding source
+var CBR_SRC={split:'Split D/M/UFR', splitT:'whole-requirement split', disc:'Force DISC', mand:'Force MAND', ufr:'Force UFR', lanes:'auto (lanes)'};
+// v2.25 review (item 157, F1): what a row says where a side keeps only a projection and its funding as set was not compared (cycBridgeOf)
+var CBR_UNTOLD='funding as set cannot be told';
+function cbrOwn(o, k){ return (o && typeof o==='object' && Object.prototype.hasOwnProperty.call(o, k))? o[k] : undefined; }
+function cbrSg(v){ return v>0? '+'+fM(v) : (v<0? '−'+fM(-v) : '$0'); }
+function cbrLbl(src){ return src==='working'? 'the working plan' : blLblTxt(src); }
+function cbrReset(){ cbrYear=null; cbrStep=''; cbrKey=''; }
+// the year on screen when both sides hold it, else the first they both hold, until a year button picks another
+function cbrYearOf(D){
+  const ys=D.years;
+  if(cbrYear!==null && ys.indexOf(+cbrYear)>=0) return +cbrYear;
+  return ys.indexOf(+MS.cur)>=0? +MS.cur : ys[0];
+}
+function cbrYearSet(v){ cbrYear=+v||null; cbrStep=''; render(); }
+// a step's bar lists only its requirements; pressed again, or an end bar, lists every change
+function cbrStepSet(v){ v=String(v||''); cbrStep=(v && cbrStep!==v)? v : ''; render(); }
+
+// THE REQUIREMENTS THAT MOVED IN THE ORDER, of those both sides hold: each one not on the longest run A's order and B's agree on -- the
+// fewest moves that turn A's order into B's. Where two runs are equally long the one kept is the one whose A-ranks, read in order, are
+// smallest (compared from the top), so of two that swapped places the one that went up is the one that moved. Comparing each one's rank
+// number instead calls everything below a single move "moved". seq is A's rank of each requirement both hold, in B's order; the answer
+// is the places in seq that are kept. L[i] is the longest rising run starting at i; the walk then takes, at each length still needed,
+// the smallest A-rank that can still finish a run that long.
+function cbrRun(seq){
+  const n=seq.length, L=new Array(n);
+  for(let i=n-1;i>=0;i--){ let b=1; for(let j=i+1;j<n;j++) if(seq[j]>seq[i] && L[j]+1>b) b=L[j]+1; L[i]=b; }
+  let need=0; for(let i=0;i<n;i++) if(L[i]>need) need=L[i];
+  const keep=[]; let from=0, last=-Infinity;
+  while(need>0){
+    let pick=-1;
+    for(let j=from;j<n;j++) if(L[j]===need && seq[j]>last && (pick<0 || seq[j]<seq[pick])) pick=j;
+    if(pick<0) break;
+    keep.push(pick); last=seq[pick]; from=pick+1; need--;
+  }
+  return keep;
+}
+// The whole year state a side keeps: the working plan's year, or a full lock's years[y]. A PMO copy's reference and a migrated baseline
+// keep only the projection: null, and step 4 cannot be told.
+function cbrStateOf(src, y){
+  if(src==='working') return (+y===+MS.cur)? S : (cbrOwn(MS.years, y)||null);
+  const c=blGet(src), st=c? cbrOwn(c.years, y) : undefined;
+  return (st && typeof st==='object')? st : null;
+}
+// ONE REQUIREMENT'S FUNDING AS SET in one year state: the split it directs, per service by name, or its source and its own allocation
+// (none is the ask). Whole dollars, as the board reads them (D$); an allocation below zero counts as zero, as it does in svcAlloc().
+function cbrSetOf(st, id, svc){
+  const f=cbrOwn(st.fsrc, id), a=cbrOwn(st.alloc, id), names=svc||[];
+  if(f && f.m==='split' && Array.isArray(f.dv)){
+    const dv=Object.create(null), mv=Object.create(null);
+    names.forEach(function(s, i){ dv[s]=D$(f.dv[i]); mv[s]=D$((f.mv||[])[i]); });
+    return {k:'split', dv:dv, mv:mv};
+  }
+  let al='ask', at=null;
+  if(a && a.m==='t'){ at=Math.max(0, D$(a.v)); al='t:'+at; }
+  else if(a && a.m==='s' && Array.isArray(a.v)){
+    const p=names.map(function(s, i){ return [s, Math.max(0, D$(a.v[i]))]; }).filter(function(x){ return x[1]!==0; });
+    al='s:'+p.map(function(x){ return x[0]+'='+x[1]; }).sort().join(',');
+    at=p.reduce(function(t, x){ return t+x[1]; }, 0);
+  }
+  return {k:!f? 'lanes' : (f.m==='split'? 'splitT' : String(f.m)), d:f? D$(f.d) : 0, mnd:f? D$(f.mnd) : 0, al:al, at:at};
+}
+// how one requirement's funding was set differently, in words, or '' where it was not
+function cbrSetDiff(sa, sb){
+  if(sa.k!==sb.k) return 'funding '+(cbrOwn(CBR_SRC, sa.k)||sa.k)+' → '+(cbrOwn(CBR_SRC, sb.k)||sb.k);
+  if(sa.k==='split'){
+    const seen=Object.create(null), names=[];
+    [sa.dv, sb.dv].forEach(function(m){ Object.keys(m).forEach(function(s){ if(!seen[s]){ seen[s]=1; names.push(s); } }); });
+    const g=function(m, s){ return cbrOwn(m, s)||0; };
+    if(names.every(function(s){ return g(sa.dv, s)===g(sb.dv, s) && g(sa.mv, s)===g(sb.mv, s); })) return '';
+    const tot=function(x){ return names.reduce(function(t, s){ return t+g(x.dv, s)+g(x.mv, s); }, 0); }, ta=tot(sa), tb=tot(sb);
+    return 'split changed'+(ta!==tb? ' · directed '+fM(ta)+' → '+fM(tb) : '');
+  }
+  if(sa.d!==sb.d || sa.mnd!==sb.mnd) return 'split changed';
+  if(sa.al!==sb.al) return 'allocation '+(sa.at===null? 'as asked' : fM(sa.at))+' → '+(sb.at===null? 'as asked' : fM(sb.at));
+  return '';
+}
+// Does a requirement's value differ in any service? Read by service NAME where both sides name theirs, so a service list edited between
+// A and B is not read as every value changing; by place where either does not (an older projection).
+function cbrVecDiff(sa, va, sb, vb){
+  va=va||[]; vb=vb||[];
+  if(!Array.isArray(sa) || !Array.isArray(sb)){
+    for(let i=0;i<Math.max(va.length, vb.length);i++) if((+va[i]||0)!==(+vb[i]||0)) return true;
+    return false;
+  }
+  const m=Object.create(null), o=Object.create(null);
+  sa.forEach(function(s, i){ m[s]=(m[s]||0)+(+va[i]||0); });
+  sb.forEach(function(s, i){ o[s]=(o[s]||0)+(+vb[i]||0); });
+  return Object.keys(m).concat(Object.keys(o)).some(function(s){ return (m[s]||0)!==(o[s]||0); });
+}
+// WHO, AND WHEN: the newest change-journal line naming the requirement in that year (jrnlWhoBy, the one reading, which the cycle
+// deltas read too), newer than A's lock and, when B is a lock, no newer than B's. The journal runs forward from a lock, so with A the
+// working plan, or A locked after B, it names no one.
+function cbrWho(D, y){
+  if(D.a==='working') return {off:'A is the working plan', by:null};
+  const lo=+D.A.ts||0, hi=(D.b==='working')? Infinity : (+D.B.ts||0);
+  if(hi<lo) return {off:'A was locked after B', by:null};
+  return {off:'', by:jrnlWhoBy(y, lo, hi)};
+}
+// an added requirement accepted from an office's submittal carries the office it came from (from.pmo, as reqCreate wrote it)
+function cbrFromOf(st, id){
+  const L=(st && Array.isArray(st.custom))? st.custom : [];
+  for(let i=0;i<L.length;i++){ const c=L[i]; if(c && c.id===id && c.from && typeof c.from==='object' && c.from.pmo) return String(c.from.pmo); }
+  return '';
+}
+// THE BRIDGE FOR ONE YEAR both sides hold. Every requirement either side holds is filed under the first step that fits:
+//   1 added (in B, not in A) · 2 removed (in A, not in B) · 3 values changed (its requirement value, in any service) · 4 funding set
+//   differently (its split, or its own allocation, read from each side's year state; where either keeps only a projection this cannot
+//   be told, and the panel says so) · 5 moved in the order (cbrRun) · 6 paid differently by the lanes (nothing of its own changed, or
+//   only its band, office or star, and its unfunded moved: budget authority, mandatory on or off, or what moved above it).
+// One whose only changes are band, office or star, with no change in unfunded, is listed as OTHER, $0, in no step; one with nothing of
+// its own and no change in unfunded is not a change. Each carries r.d.unf, the figure the comparison's own tables print for it.
+function cycBridgeOf(D, y){
+  const Y=(D && D.fy)? cbrOwn(D.fy, y) : null; if(!Y) return null;
+  const PA=D.A.proj[y], PB=D.B.proj[y], SA=cbrStateOf(D.a, y), SB=cbrStateOf(D.b, y), canSet=!!(SA && SB);
+  const byId=function(P){ const m=Object.create(null); (P.reqs||[]).forEach(function(r){ if(r && !cbrOwn(m, r.id)) m[r.id]=r; }); return m; };
+  const mA=byId(PA), mB=byId(PB);
+  const both=Y.ids.filter(function(id){ return Y.rows[id].a && Y.rows[id].b; });       // in B's order: cycCmpData lists B's first
+  const stay=Object.create(null);
+  cbrRun(both.map(function(id){ return Y.rows[id].a.rank; })).forEach(function(i){ stay[both[i]]=1; });
+  const band=function(P, b){ if(!b) return 'none'; const x=(P.bands||[]).filter(function(z){ return z && z.id===b; })[0]; return (x && x.n)? String(x.n) : String(b); };
+  const W=cbrWho(D, y), rows=[];
+  Y.ids.forEach(function(id){
+    const r=Y.rows[id], a=r.a, b=r.b, d=r.d.unf, what=[], own=[];
+    let step, untold=false;
+    if(!a){ step=1; what.push('new · '+fM(b.ask)); }
+    else if(!b){ step=2; what.push(a.unf>0? 'removed · was '+fM(a.unf)+' short' : 'removed · was funded in full'); }
+    else {
+      const ra=mA[id], rb=mB[id];
+      const val=cbrVecDiff(PA.svc, ra.ask, PB.svc, rb.ask);
+      const set=canSet? cbrSetDiff(cbrSetOf(SA, id, PA.svc||D.A.svc), cbrSetOf(SB, id, PB.svc||D.B.svc)) : '';
+      const mv=!stay[id];
+      if(val) what.push(a.ask!==b.ask? fM(a.ask)+' → '+fM(b.ask) : 'same total, spread across services differently');
+      if(set) what.push(set);
+      if(mv) what.push('moved #'+a.rank+' → #'+b.rank);
+      if(a.band!==b.band) own.push('band '+band(PA, a.band)+' → '+band(PB, b.band));
+      if(a.grp!==b.grp) own.push('office '+(a.grp||'none')+' → '+(b.grp||'none'));
+      if(a.mc!==b.mc) own.push(b.mc? 'starred' : 'unstarred');
+      what.push.apply(what, own);
+      step=val? 3 : (set? 4 : (mv? 5 : (d!==0? 6 : 0)));
+      if(!step && !own.length) return;
+      // v2.25 review (item 157, F1): WHERE FUNDING AS SET CANNOT BE TOLD, A ROW THAT MIGHT BE STEP 4 SAYS SO AND NAMES THE JOURNAL'S LINE. P Diaz cut
+      // A2's split after PB27 was locked; compared in a PMO copy, which carries PB27 as a projection only, the bridge filed A2 under the
+      // lanes as "no change of its own" and named no one, though the copy's journal held her line: the row stated what the bridge cannot
+      // know. With either side a projection, every row a full lock could have filed under step 4 -- moved, paid differently by the lanes,
+      // or OTHER -- says its funding as set cannot be told, and its who and when are the newest journal line naming it, as for a value or
+      // a funding change; a value change keeps its step either way (step 3 is decided before funding is asked). On a full lock nothing
+      // changes: a move alone is not recorded, and a requirement the lanes alone paid differently names no one.
+      untold=!canSet && step!==3;
+      if(step===6 && !own.length) what.push((untold? CBR_UNTOLD : 'no change of its own')+(a.rank!==b.rank? ' · #'+a.rank+' → #'+b.rank : ''));
+      else if(untold) what.push(CBR_UNTOLD);
+    }
+    const w=W.off? null : (cbrOwn(W.by, id)||null);
+    let by, when='';
+    if(W.off) by='—';
+    else if(!untold && step===5 && !own.length) by='not recorded';          // the order is not journalled (JRNL_SKIP): no name is invented
+    else if(!untold && step===6 && !own.length) by='—';                // nothing of its own changed: the lanes paid it differently
+    else if(w){ by=w.by; when=shortTs(w.t); }
+    else by='not recorded';
+    rows.push({id:id, step:step, chip:step? CBR_STEP[step].chip : 'OTHER', rank:b? b.rank : a.rank, num:b? '#'+b.rank : 'was #'+a.rank,
+      title:r.title||id, ccar:r.ccar||'', grp:r.grp||'', what:what, du:d, by:by, when:when, from:step===1? cbrFromOf(SB, id) : ''});
+  });
+  rows.sort(function(p, q){ return ((p.step||7)-(q.step||7)) || (Math.abs(q.du)-Math.abs(p.du)) || (p.rank-q.rank); });
+  const ua=Y.tot.unf.a, ub=Y.tot.unf.b, steps=[];
+  let lvl=ua, sumSteps=0, sumRows=0;
+  for(let k=1;k<=6;k++){
+    const L=rows.filter(function(x){ return x.step===k; }); if(!L.length) continue;
+    const dk=L.reduce(function(t, x){ return t+x.du; }, 0);
+    steps.push({k:k, name:CBR_STEP[k].name, n:L.length, du:dk, from:lvl, to:lvl+dk}); lvl+=dk; sumSteps+=dk;
+  }
+  rows.forEach(function(x){ sumRows+=x.du; });
+  return {y:+y, a:D.a, b:D.b, la:cbrLbl(D.a), lb:cbrLbl(D.b), ua:ua, ub:ub, steps:steps, rows:rows, n:rows.length,
+    sumSteps:sumSteps, sumRows:sumRows, ok1:ua+sumSteps===ub, ok2:sumRows===ub-ua,
+    noSet:canSet? '' : (!SA && !SB? 'both' : (!SA? 'A' : 'B')), whoOff:W.off, pots:Y.pots};
+}
+function cbrWhoTxt(r){ return r.by+(r.when? ' · '+r.when : '')+(r.from? ' · from '+r.from+'’s submittal' : ''); }
+// the check, as the panel prints it: both identities, each with both figures when it fails
+function cbrCheck(M){
+  const one=M.ok1? '✓ '+esc(M.la)+'’s '+fM(M.ua)+' + every step = '+esc(M.lb)+'’s '+fM(M.ub)
+    : '<span class="bad">✗ '+esc(M.la)+'’s '+fM(M.ua)+' + every step = '+fM(M.ua+M.sumSteps)+', not '+esc(M.lb)+'’s '+fM(M.ub)+'</span>';
+  const two=M.ok2? '✓ the rows add to '+cbrSg(M.sumRows)+', B less A'
+    : '<span class="bad">✗ the rows add to '+cbrSg(M.sumRows)+', not B less A, '+cbrSg(M.ub-M.ua)+'</span>';
+  return '<b class="cbrchk">'+one+'; '+two+'</b>';
+}
+// The axis starts at $0 unless every level stands well clear of it; then at a round figure below the lowest, and the chart says so.
+function cbrFloor(lo, hi){
+  if(!(hi>0) || lo<=hi*0.6) return 0;
+  const want=lo-(hi-lo)*0.5; if(want<=0) return 0;
+  const p=Math.pow(10, Math.floor(Math.log10(want))), m=want/p;
+  return (m>=5? 5 : (m>=2? 2 : 1))*p;
+}
+// THE PANEL'S FIRST SECTION (cycCmpBody draws it above every year's tables)
+function cbrBody(D){
+  if(!D || !D.years || !D.years.length) return '';
+  const y=cbrYearOf(D), M=cycBridgeOf(D, y); if(!M) return '';
+  const key=D.a+'\u0000'+D.b+'\u0000'+y; if(cbrKey!==key){ cbrKey=key; cbrStep=''; }
+  const Y=D.fy[y], fyl=function(v){ return 'FY'+(v%100); }, la=M.la, lb=M.lb;
+  const nA=Y.ids.filter(function(id){ return Y.rows[id].a; }).length, nB=Y.ids.filter(function(id){ return Y.rows[id].b; }).length;
+  let h='<section class="cbr" aria-labelledby="cbrH">'
+    +'<h4 id="cbrH">'+(D.b==='working'? 'What changed since '+esc(la) : 'What changed from '+esc(la)+' to '+esc(lb))+'</h4>'
+    +'<div class="cbrsub">'+fyl(y)+' · '+esc(appnName(mySlug()))+' · '+M.n+' change'+(M.n===1? '' : 's')+' · '+cbrCheck(M)+'</div>'
+    +'<div class="cbryr"><span id="cbrYl">Year</span><span class="bysw" role="group" aria-labelledby="cbrYl">'
+    +D.years.map(function(v){ return '<button type="button" id="cbrY-'+v+'" aria-pressed="'+(v===y? 'true' : 'false')+'" onclick="cbrYearSet('+jsa(String(v))+')">'+fyl(v)+'</button>'; }).join('')
+    +'</span></div>';
+  // the four tiles: B's figure, B − A in a sign and a word, and what A had. More unfunded is the bad direction, and says so in words too.
+  const more=function(v){ return v>0? '+'+fM(v)+' more' : (v<0? '−'+fM(-v)+' less' : 'no change'); };
+  const tile=function(k, l, o){ return '<div class="cbrt" data-k="'+k+'"><div class="l">'+l+'</div><div class="v">'+fM(o.b)+'</div>'
+    +'<div class="d'+(k==='unf' && o.d>0? ' bad' : '')+'">'+more(o.d)+'</div><div class="w">was '+fM(o.a)+'</div></div>'; };
+  h+='<div class="cbrtiles">'+tile('ask', 'Requirement', Y.tot.ask)+tile('fund', 'Funded', Y.tot.fund)+tile('unf', 'TOTAL unfunded', Y.tot.unf)
+    +'<div class="cbrt" data-k="n"><div class="l">Requirements</div><div class="v">'+nB+'</div><div class="d">+'+Y.nAdded+' added, '+Y.nRemoved+' removed</div>'
+    +'<div class="w">was '+nA+'</div></div></div>';
+  // the bridge: A's TOTAL unfunded, each step that has a requirement, B's; every bar a button, its figure above it in words
+  const lv=[M.ua, M.ub]; M.steps.forEach(function(s){ lv.push(s.from, s.to); });
+  const hi=Math.max.apply(null, lv), lo=Math.min.apply(null, lv), floor=M.steps.length? cbrFloor(lo, hi) : 0;
+  const span=Math.max(1, hi-floor), H=150, px=function(v){ return Math.round((Math.max(floor, v)-floor)/span*H); };
+  const nreq=function(n){ return n+' requirement'+(n===1? '' : 's'); };
+  const bar=function(id, from, to, cls, fig, l1, l2, step, tip){
+    const b=px(Math.min(from, to)), h=cls==='z'? 0 : Math.max(2, px(Math.max(from, to))-b);
+    return '<button type="button" class="nb cbrbar" id="cbrB-'+id+'"'+(step? ' aria-pressed="'+(cbrStep===step? 'true' : 'false')+'"' : '')
+      +' onclick="cbrStepSet('+jsa(step)+')" aria-label="'+esc(tip)+'">'
+      +'<span class="cbrplot"><span class="cbrv">'+esc(fig)+'</span><span class="cbrbx '+cls+'" style="height:'+h+'px"></span>'
+      +'<span style="display:block;flex:none;height:'+b+'px"></span></span>'
+      +'<span class="cbrl1">'+esc(l1)+'</span><span class="cbrl2">'+esc(l2)+'</span></button>';
+  };
+  const bars=[bar('a', floor, M.ua, 'e', fMc(M.ua), la, 'TOTAL unfunded', '', la+'’s TOTAL unfunded, '+fM(M.ua)+'. Show every change.')];
+  M.steps.forEach(function(s){
+    bars.push(bar(String(s.k), s.from, s.to, s.du>0? 'u' : (s.du<0? 'dn' : 'z'), (s.du>0? '+' : (s.du<0? '−' : ''))+fMc(Math.abs(s.du)),
+      s.name, nreq(s.n), String(s.k), 'Step '+s.k+', '+s.name+': '+nreq(s.n)+', '+cbrSg(s.du)+' TOTAL unfunded, '+fM(s.from)+' to '+fM(s.to)+'. List only these.'));
+  });
+  bars.push(bar('b', floor, M.ub, 'e', fMc(M.ub), lb, 'TOTAL unfunded', '', lb+'’s TOTAL unfunded, '+fM(M.ub)+'. Show every change.'));
+  const p=M.pots, pot=function(l, o){ return l+' '+fM(o.a)+' → '+fM(o.b)+(o.d? ' ('+cbrSg(o.d)+')' : ' (no change)'); };
+  h+='<div class="cbrch"><div class="cbrcht">Why TOTAL unfunded moved from '+fM(M.ua)+' to '+fM(M.ub)+'<span>axis starts at '+fM(floor)+'</span></div>'
+    +'<div class="cbrbars" role="group" aria-label="The bridge, step by step" style="grid-template-columns:repeat('+bars.length+',minmax(0,1fr))">'+bars.join('')+'</div>'
+    +'<div class="cbrleg">Each figure is printed above its bar. A solid bar added TOTAL unfunded and a hatched one took it away; the end bars are each '
+    +'side’s whole TOTAL unfunded. Press a step to list only its requirements.</div>'
+    +'<div class="cbrnote">Budget authority, a line and not a step: '+pot('Discretionary BA', p.disc)+' · '+pot('Mandatory BA', p.mand)+'</div>'
+    +(M.noSet? '<div class="cbrnote"><b>Step 4 cannot be told for '+fyl(y)+'.</b> '
+      +(M.noSet==='both'? esc(la)+' and '+esc(lb)+' each keep' : esc(M.noSet==='A'? la : lb)+' keeps')
+      +' only a projection of the year (a PMO copy’s reference or a migrated baseline), not its splits and allocations, so a requirement whose '
+      +'funding alone was set differently is filed under the next step that fits.</div>' : '')
+    +(M.whoOff? '<div class="cbrnote">Who and when come from the change journal, which runs forward from A’s lock; here '+esc(M.whoOff)
+      +', so the list names no one.</div>' : '')
+    +'</div>';
+  // the change list: in step order, then by size of change; a bar narrows it to its step
+  const show=M.rows.filter(function(r){ return !cbrStep || String(r.step)===cbrStep; }), st=cbrStep? CBR_STEP[+cbrStep] : null;
+  if(cbrStep) h+='<div class="cbrf">Showing step '+(+cbrStep)+(st? ', '+esc(st.name) : '')+', only: '+show.length+' of '+M.n+'. '
+    +'<button type="button" class="nb lnk" onclick="cbrStepSet('+jsa('')+')">Show every change</button></div>';
+  if(!M.n) h+='<div class="cbrnote">Nothing changed between '+esc(la)+' and '+esc(lb)+' in '+fyl(y)+'.</div>';
+  else h+='<table class="cbrlist"><colgroup><col style="width:12%"><col style="width:29%"><col style="width:28%"><col style="width:12%"><col style="width:19%"></colgroup>'
+    +'<thead><tr><th scope="col">Change</th><th scope="col">Requirement</th><th scope="col">What</th><th scope="col" class="n">Unfunded Δ</th><th scope="col">Who and when</th></tr></thead><tbody>'
+    +show.map(function(r){ return '<tr data-step="'+r.step+'"><td><span class="cbrk">'+r.chip+'</span></td><td><b>'+esc(r.num)+'</b> '+esc(r.title)+'</td>'
+      +'<td>'+esc(r.what.join(' · '))+'</td><td class="n'+(r.du>0? ' bad' : '')+'">'+cbrSg(r.du)+'</td><td class="who">'+esc(cbrWhoTxt(r))+'</td></tr>'; }).join('')
+    +'</tbody></table><div class="cbrleg">Unfunded Δ is the requirement’s own TOTAL unfunded, B less A. The priority order is not journalled, so a '
+    +'move alone says <i>not recorded</i>; a requirement the lanes paid differently, with nothing of its own changed, names no one.</div>';
+  return h+'</section>';
+}
+// THE BRIDGE SHEET, after Changes in the comparison workbook: per year both hold, A's TOTAL unfunded, each step (its count, its change, the
+// level it leaves), B's, the CHECK; then every listed requirement with each column the panel shows, Σ ROWS, TOTAL Δ and the CHECK.
+function cbrSheet(D, title, st){
+  const fyl=function(v){ return 'FY'+(v%100); }, la=cycCmpLbl(D.a), lb=cycCmpLbl(D.b);
+  const hdr=['FY', 'Step', 'Kind', 'Number', 'Requirement', 'CCaR', 'What', 'Requirements', 'Unfunded Δ', 'Unfunded', 'Who', 'When'];
+  const note={v:'Why TOTAL unfunded moved, per year both hold. A is '+cycCmpLong(D.a)+'; B is '+cycCmpLong(D.b)+'. Every requirement either side '
+    +'holds is filed under the first step that fits: 1 Added, 2 Removed, 3 Values changed (its requirement value, in any service), 4 Funding set '
+    +'differently (its split or its own allocation), 5 Moved in the order (not on the longest run the two orders agree on), 6 Paid differently by '
+    +'the lanes (nothing of its own changed, and its unfunded moved). Each carries its own TOTAL unfunded change, B less A: an added one its whole '
+    +'B unfunded, a removed one minus its whole A unfunded. One whose only change is its band, office or star, with no change in unfunded, is '
+    +'OTHER, $0, in no step. TOTAL unfunded is requirement less funded, floored per service. The CHECK rows say whether A and every step make '
+    +'B, and whether the rows make B less A. Who and When are the newest change-journal line for the requirement after A was locked (and, '
+    +'when B is a lock, no later than B).', s:0};
+  const rows=[[{v:title+' — BRIDGE', s:st.TI}], [note], [], hdr.map(function(v){ return {v:v, s:st.H}; })];
+  D.years.forEach(function(y){
+    const M=cycBridgeOf(D, y); if(!M) return;
+    const F=fyl(y);
+    rows.push([{v:F+' — TOTAL unfunded '+fM(M.ua)+' → '+fM(M.ub)+' · '+M.n+' change'+(M.n===1? '' : 's'), s:st.SEC}]);
+    rows.push([F, {v:la+' TOTAL unfunded', s:st.B}, '', '', '', '', 'where the bridge starts', '', '', {v:M.ua, s:st.NB}]);
+    M.steps.forEach(function(s){ rows.push([F, s.k+'. '+s.name, '', '', '', '', '', {v:s.n, s:0}, {v:s.du, s:st.N}, {v:s.to, s:st.N}]); });
+    rows.push([F, {v:lb+' TOTAL unfunded', s:st.B}, '', '', '', '', 'where it ends', '', '', {v:M.ub, s:st.NB}]);
+    rows.push([F, {v:'CHECK — the steps', s:st.B}, '', '', '', '', {v:M.ok1? '✓ '+la+'’s TOTAL unfunded + every step = '+lb+'’s'
+      : '✗ '+fM(M.ua)+' + every step = '+fM(M.ua+M.sumSteps)+', not '+fM(M.ub), s:0}]);
+    if(M.noSet) rows.push([F, 'NOTE', '', '', '', '', 'Step 4 cannot be told: '+(M.noSet==='both'? la+' and '+lb+' each keep' : (M.noSet==='A'? la : lb)+' keeps')
+      +' only a projection of the year, not its splits and allocations, so a requirement whose funding alone was set differently is filed under the next step that fits.']);
+    if(M.whoOff) rows.push([F, 'NOTE', '', '', '', '', 'Who and When name no one: '+M.whoOff+', and the change journal runs forward from A’s lock.']);
+    M.rows.forEach(function(r){
+      rows.push([F, r.step? r.step+'. '+CBR_STEP[r.step].name : 'OTHER — in no step', r.chip, r.num, r.title, r.ccar, r.what.join('; '), '',
+        {v:r.du, s:st.N}, '', r.by+(r.from? ' · from '+r.from+'’s submittal' : ''), r.when]);
+    });
+    if(!M.n) rows.push([F, {v:'nothing changed', s:0}]);
+    rows.push([F, {v:'Σ ROWS', s:st.B}, '', '', '', '', 'every listed requirement', {v:M.n, s:0}, {v:M.sumRows, s:st.NB}]);
+    rows.push([F, {v:'TOTAL Δ', s:st.B}, '', '', '', '', lb+'’s TOTAL unfunded less '+la+'’s', '', {v:M.ub-M.ua, s:st.NB}]);
+    rows.push([F, {v:'CHECK — the rows', s:st.B}, '', '', '', '', {v:M.ok2? '✓ Σ rows = TOTAL Δ'
+      : '✗ Σ rows '+fM(M.sumRows)+' vs TOTAL Δ '+fM(M.ub-M.ua), s:0}]);
+    rows.push([F, 'Discretionary BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.disc.a)+' → '+fM(M.pots.disc.b)]);
+    rows.push([F, 'Mandatory BA', '', '', '', '', 'budget authority, not a step: '+fM(M.pots.mand.a)+' → '+fM(M.pots.mand.b)]);
+    rows.push([]);
+  });
+  D.onlyA.forEach(function(y){ rows.push([fyl(y), 'not in '+lb, '', '', '', '', la+' holds this year; '+lb+' does not, so there is no bridge']); });
+  D.onlyB.forEach(function(y){ rows.push([fyl(y), 'not in '+la, '', '', '', '', lb+' holds this year; '+la+' does not, so there is no bridge']); });
+  return {name:'Bridge', cols:[8,30,10,9,40,14,48,13,14,14,24,16], freeze:4, rows:rows};
+}
+// ==== end v2.25 W1 ====
+// ==== v2.25 W2 ====
+// v2.25 W2 (item 168): CERTIFY THIS BOARD -- Reports & exports › Working Documents › Certify This Board (recovery/v225/contract.md
+// §1.2). The certificate for the file a person briefs from was a developer's command (tools/verify-file.mjs); the board now runs
+// the same checks on the board on screen, and the person sees, prints and keeps the answer. ONE IMPLEMENTATION: certifyRun()
+// answers, and the box, its workbook and the command line (verify-file.mjs, through ev) all draw what it returns, so the button
+// and the command line cannot disagree. The command line may check more than the button -- a fresh boot with no script error,
+// the saved state adopted, another build's delta, the trace harvest -- never less, and never differently.
+// IT READS AND NEVER WRITES. Other years are read from copies (certIsolated), the CLIN readers under clinReadOnly, the workbooks
+// through the capture seam (xlsxCapture: built in memory, never downloaded), and the file is reopened in a sealed frame that is
+// handed the bytes and nothing of this page's storage. The sixth check proves it: the plan, every year, the journal, browser
+// storage, the unsaved mark, the save state, the pen and the file are taken before and after, and every storage write and every
+// download is counted. A check that cannot run fails by name; it never reads as a pass.
+const CERT_IDS=['reopen','lanes','budget','exports','agree','still'];
+const CERT_WHAT={reopen:'The file reopens with every value',
+  lanes:'Every requirement’s lanes add to its value, per service, in every year held',
+  budget:'No lane is drawn past its budget',
+  exports:'Every export’s totals add to their rows',
+  agree:'The workbook’s totals agree with the board',
+  still:'Running the checks changed nothing'};
+// the lists the file carries beside the plan, each compared byte for byte after reopening
+const CERT_SIDE=[['ex','the execution data'],['rp','the reprogramming log'],['cyc','the locked PPBE cycles'],
+  ['bud','the budget list'],['dest','the destination list'],['writer','the board file’s writer']];
+// the sheets whose TOTAL row must be the rows above it: [sheet, first cell of its header row, its total row, and -- Decision Bands
+// alone -- the roll-up row it writes between them, which restates rows above it (certBandRollup)]
+const CERT_CLOSE=[['Funding Streams','Service',/^TOTAL$/],['Decision Bands','Band',/^ALL BANDS$/,certBandRollup],
+  ['PMO Matrix','PMO',/^TOTAL$/],['Unfunded Requirements','Rank',/^TOTAL$/]];
+const CERT_KEEP=200, CERT_SHOW=50;      // findings kept per check (the workbook lists them), and shown in the box
+let CERT_LAST=null, _certBusy=false, _certTm=0;
+
+// ---- words and figures ----
+function certErr(e){ return (e && e.message) || String(e); }
+function certFy(fy){ return 'FY'+String(fy).slice(-2); }
+function certM(v){
+  if(typeof v!=='number' || !isFinite(v)) return 'no figure ('+String(v)+')';
+  const a=Math.abs(v);
+  return (v<0? '−$' : '$')+(Number.isInteger(a)? a.toLocaleString('en-US') : a.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}));
+}
+function certOff(a, b){ return !(Math.abs(a-b)<=0.005); }          // the suites' epsilon; NaN is always off
+function certCv(c){ return (c!==null && typeof c==='object' && !Array.isArray(c))? c.v : c; }
+function certTxt(c){ const v=certCv(c); return (v===null || v===undefined)? '' : String(v).trim(); }
+function certNum(c){ const v=certCv(c); return (typeof v==='number')? v : NaN; }
+function certReq(id){ let it=null; try{ it=itemById(id); }catch(e){ it=null; } return (it? dispTitle(it) : 'a requirement')+' ('+id+')'; }
+function certList(a){ a=(a||[]).slice(); return a.length<2? (a[0]||'') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function certCap(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
+function certBytes(n){ return n>=1048576? (n/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(n/1024))+' KB'; }
+function certVal(v){
+  if(v===undefined) return 'missing';
+  if(v===null) return 'empty';
+  if(typeof v==='number') return isFinite(v)? v.toLocaleString('en-US', {maximumFractionDigits:6}) : String(v);
+  if(typeof v==='boolean') return v? 'yes' : 'no';
+  if(typeof v==='string') return '“'+(v.length>60? v.slice(0,60)+'…' : v)+'”';
+  let s=''; try{ s=JSON.stringify(v); }catch(e){ s='a value'; }
+  return s.length>60? s.slice(0,60)+'…' : s;
+}
+function certCheck(id){ return {id:id, what:CERT_WHAT[id], ok:true, detail:'', fails:[], n:0}; }
+function certFail(c, line){ c.ok=false; c.n++; if(c.fails.length<CERT_KEEP) c.fails.push(String(line)); }
+function certSum(c){ if(c.ok) return;
+  c.detail=c.n+' finding'+(c.n===1? '' : 's')+(c.n>c.fails.length? ' (the first '+c.fails.length+' are listed)' : '')+'.'; }
+function certSumTxt(R){
+  if(R.refused) return 'Not run: '+R.refused;
+  const bad=(R.checks||[]).filter(function(c){ return !c.ok; }).length;
+  return bad? (bad+' check'+(bad===1? ' fails' : 's fail')) : 'Every check holds';
+}
+
+// ---- what is checked ----
+function certYears(){
+  return Object.keys((MS && MS.years) || {}).filter(function(y){ return /^\d{4}$/.test(y) && MS.years[y] && typeof MS.years[y]==='object'; })
+    .map(Number).sort(function(a, b){ return a-b; });
+}
+// the other appropriations the file carries: certified on their own boards (each is locked and opened on its own board), so the
+// certificate names them as not checked here. A PMO copy carries one appropriation.
+function certOthers(){
+  if(SANDBOX) return [];
+  const me=mySlug(), P=pubsFor(MS)||{};
+  return APPN_SLUGS.filter(function(k){ const st=P[k]; return k!==me && !!st && typeof st==='object' && (!!st.years || Array.isArray(st.order)); })
+    .map(appnName);
+}
+// THE STORE AS THE REOPENED FILE MUST HOLD IT, with only the save time set aside: certReopenEnd compares that on its own, first
+// (the reopened file opened the saved state written, or it says it did not). v2.25 review (item 168): this also took out every
+// year's PMO orderings, the editor, the save log's times and the journal's times, copied from tools/verify-file.mjs's settledOf,
+// whose trip runs a real save() that stamps them. This check writes a copy through savedHtmlOf and stamps nothing, so a healthy
+// round trip brings every one of them back exactly (measured), and with them taken out a Save that lost an office's ranking, the
+// last editor's name, the save log's times or the journal's times certified. The reason it gave -- "pmoSync builds them again on
+// opening" -- was wrong: pmoSync builds the list of offices, and applyState keeps each office's stored ranking.
+function certSettled(m){
+  const c=JSON.parse(JSON.stringify(m===undefined? null : m));
+  if(!c || typeof c!=='object') return c;
+  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd
+  return c;
+}
+// WHERE TWO VALUES DIFFER: a path and the two values, never "they differ" (verify-file.mjs's diffPaths, with nothing past its
+// depth passed over: a difference deeper than it is still one difference, at that depth).
+function certDiff(a, b, path, out, depth){
+  out=out||[]; path=path||''; depth=depth||0;
+  if(out.length>=40 || a===b) return out;
+  const ty=function(x){ return x===null? 'null' : Array.isArray(x)? 'array' : typeof x; };
+  const ta=ty(a), tb=ty(b), own=Object.prototype.hasOwnProperty;
+  if(ta!==tb){ out.push({path:path, a:a, b:b}); return out; }
+  if((ta==='object' || ta==='array') && depth<14){
+    const seen=Object.create(null), keys=[];
+    Object.keys(a).concat(Object.keys(b)).forEach(function(k){ if(!seen[k]){ seen[k]=1; keys.push(k); } });
+    keys.forEach(function(k){ certDiff(own.call(a, k)? a[k] : undefined, own.call(b, k)? b[k] : undefined, path? path+'.'+k : k, out, depth+1); });
+    return out;
+  }
+  if(JSON.stringify(a)!==JSON.stringify(b)) out.push({path:path, a:a, b:b});
+  return out;
+}
+// A path in words: the year, the requirement and the field it is filed under, the service a per-service figure is for.
+function certPathTxt(d, root, when){
+  const p=String(d.path||'').split('.').filter(function(x){ return x!==''; }), out=[], own=Object.prototype.hasOwnProperty;
+  let node=root, i=0;
+  const step=function(k){ node=(node && typeof node==='object' && own.call(node, k))? node[k] : undefined; };
+  if(p[0]==='years' && p.length>1){
+    out.push(certFy(p[1])); step('years'); step(p[1]); i=2;
+    if(p.length>i+1 && REQ_MAPS.indexOf(p[i])>=0){ out.push(certReq(p[i+1]), p[i]); step(p[i]); step(p[i+1]); i+=2; }
+  }
+  for(; i<p.length; i++){
+    const k=p[i];
+    out.push((Array.isArray(node) && node.length===SVC.length && /^\d+$/.test(k) && +k<SVC.length)? SVC[+k] : k);
+    step(k);
+  }
+  const w=when || ['on screen', 'after reopening'];
+  return (out.join(' · ') || 'all of it')+': '+certVal(d.a)+' '+w[0]+', '+certVal(d.b)+' '+w[1];
+}
+
+// ---- check 1: the file reopens with every value ----
+function certSide(){
+  const J=function(v){ try{ return JSON.stringify(v===undefined? null : v); }catch(e){ return 'unreadable ('+certErr(e)+')'; } };
+  return {ex:J(EXDB), rp:J(RPDB), cyc:J(CYCDB), bud:J(BUDDB), dest:J(DESTDB), writer:J(WRITER)};
+}
+// WHAT THIS PAGE'S OPENING COULD NOT READ, in the opening's own words: the items its warning names ("Could not read 1 item on
+// opening: the saved board state in this file" -- on _bootLost until the first render draws the warning, on DIAG.boot from then
+// on) and this browser's copy of the board, when it would not read (_bootRestoreErr). One reading, for this page's own check 1
+// (certifyRun) and for the frame's answer.
+function certUnread(){ return {lost:_bootLost.slice().concat(DIAG.boot||[]), restoreErr:String(_bootRestoreErr||'')}; }
+// IN THE FRAME, when it was opened to certify: its plan with the save time set aside (certSettled), what its opening could not
+// read, and the lists the file carries. Bound in place of the five-year plan's answer (fydpProbeReply) only in a frame this check
+// opened, so nothing else ever answers this way.
+function certFrameReply(src){
+  const U=certUnread();
+  return {certify:1, ap:mySlug(), build:BUILD, ts:+(MS.ts||0), shell:!!IS_SHELL, lost:U.lost, restoreErr:U.restoreErr,
+          settled:JSON.stringify(certSettled(MS)), side:certSide()};
+}
+try{ const F=window.__fydpFrame; if(F && F.src && typeof F.src==='object' && F.src.certify===1) fydpProbeReply=certFrameReply; }catch(e){}
+// THE BYTES 💾 SAVE WOULD WRITE -- savedHtmlOf, the one assembly, never a second -- opened the way the board opens another
+// appropriation's file for the five-year plan: in a sealed frame (sandbox "allow-scripts"), handed those bytes and a storage of its
+// own holding only which appropriation to open, so nothing of this page's storage can stand in for a value the file lost. The plan
+// is the page's own as save() and a PMO copy's Save put it in the file (its data pack, the office it is saved for), in a copy:
+// nothing here stamps, journals or writes. The frame's first script goes in front of the bytes' first script, as the five-year
+// plan's does; the bytes themselves are the file's, character for character.
+function certReopenStart(c){
+  try{
+    const own=JSON.parse(JSON.stringify(MS));
+    own.years[MS.cur]=JSON.parse(JSON.stringify(S));
+    if(DATA.items && DATA.items.length) own.dataPack=JSON.parse(JSON.stringify(dataPackOf()));
+    if(SANDBOX){ const off=myPmo(); if(off) own.pmoFor={pmo:off}; }
+    const bytes=savedHtmlOf(pubsFor(own), {ts:CYCDB.ts||0, byAp:cycByAp()});
+    const m=/<script type="application\/json" id="pubState">([\s\S]*?)<\/script>/.exec(bytes);
+    if(!m){ certFail(c, 'the file 💾 Save would write could not be built: it holds no saved state'); return null; }
+    const nonce='cert-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    const M={}; M['prio27appn']=APPN_LBL[mySlug()];
+    const made=fydpFrameHtml({certify:1}, M, JSON.parse(m[1]), nonce);
+    const at=bytes.search(/<script\b/i), end=made? made.indexOf('<\/script>', at) : -1;
+    if(!made || at<0 || end<0 || made.slice(0, at)!==bytes.slice(0, at)){
+      certFail(c, 'the sealed frame could not be given the bytes 💾 Save writes, so the file was not reopened'); return null; }
+    const html=bytes.slice(0, at)+made.slice(at, end+9)+bytes.slice(at);
+    return {own:own, want:+(own.ts||0), html:html, nonce:nonce, bytes:bytes.length, side:certSide()};
+  }catch(e){ certFail(c, 'the file 💾 Save would write could not be built ('+certErr(e)+')'); return null; }
+}
+function certReopenEnd(c, half, r){
+  if(!r || typeof r!=='object'){ certFail(c, 'the reopened file did not answer'); return; }
+  if(r.err){ certFail(c, 'the file could not be reopened ('+r.err+')'); return; }
+  if(r.certify!==1){ certFail(c, 'the reopened file answered, but not to this check'); return; }
+  if(r.ap!==mySlug()){ certFail(c, 'the reopened file opened '+appnName(r.ap)+', not '+appnName(mySlug())); return; }
+  if(r.build!==BUILD){ certFail(c, 'the reopened file ran another build ('+r.build+')'); return; }
+  if((r.lost||[]).length || r.restoreErr){ certFail(c, 'the reopened file could not read '+(((r.lost||[]).join('; '))||r.restoreErr)); return; }
+  if(+r.ts!==half.want){ certFail(c, 'the reopened file opened another saved state than the one written'); return; }
+  let A=null, B=null;
+  try{ A=certSettled(half.own); B=JSON.parse(r.settled); }catch(e){ certFail(c, 'the reopened plan could not be read ('+certErr(e)+')'); return; }
+  certDiff(A, B).forEach(function(d){ certFail(c, certPathTxt(d, A)); });
+  CERT_SIDE.forEach(function(s){
+    const a=half.side[s[0]], b=(r.side||{})[s[0]];
+    if(a===b) return;
+    let D=[]; try{ D=certDiff(JSON.parse(a), JSON.parse(b)); }catch(e){ D=[]; }
+    if(D.length) D.forEach(function(d){ certFail(c, s[1]+' · '+certPathTxt(d, null)); });
+    else certFail(c, s[1]+' did not come back as it is on screen');
+  });
+  if(c.ok) c.detail='Written exactly as 💾 Save writes it ('+certBytes(half.bytes)+') and opened in a sealed frame with nothing of '
+    +'this browser’s storage: every value of the plan, in every year, came back as it is on screen, and so did the six lists the '
+    +'file carries beside it ('+certList(CERT_SIDE.map(function(s){ return s[1].replace(/^the /, ''); }))+').';
+}
+
+// ---- reading every year, and the exports, without writing ----
+// The ids whose CLIN containers a reader may make (clinReadOnly puts back what it made): every requirement on the board, in the
+// order and in the data, and every id a container is already kept under.
+function certIdsOf(){
+  const seen=Object.create(null), out=[];
+  const add=function(id){ if(typeof id==='string' && id && !seen[id]){ seen[id]=1; out.push(id); } };
+  (S.order||[]).forEach(add);
+  (DATA.items||[]).forEach(function(it){ add(it && it.id); });
+  ['clinMeta','clinNew','clinRm','clinAlloc'].forEach(function(n){ const o=S[n]; if(o && typeof o==='object') Object.keys(o).forEach(add); });
+  return out;
+}
+// OTHER YEARS ARE READ FROM COPIES. aceWithYear applies a year in place, and applying a year normalises it; the copy is read and
+// dropped, so a year nobody opened is left exactly as the file holds it. The views' own choices the exports set (the five-year
+// plan's source, the comparison's A and B) are put back too.
+// Two reads on the year on screen make what they read (found by this check, v2.25): the Excel workbook's month sheets read a
+// prime's CLINs through clinList, which makes empty CLIN entries (clinReadOnly puts them back), and Two Spend Plans reads the
+// what-if dials through wiCfg, which makes an empty what-if store on an O&M board with a prime. The store is put back as it was
+// found here; the exports themselves still make it when run from the menu (said in the v2.25 notes for whoever owns them).
+function certIsolated(fn){
+  const keep=String(MS.cur), held=[];
+  Object.keys(MS.years||{}).forEach(function(y){ if(y===keep) return;
+    held.push([y, MS.years[y]]); MS.years[y]=JSON.parse(JSON.stringify(MS.years[y])); });
+  const ui=[fydpSrc, cycCmpA, cycCmpB], St=S, own=function(o, k){ return !!(o && typeof o==='object' && Object.prototype.hasOwnProperty.call(o, k)); };
+  const wi={had:own(St, 'whatif'), v:St.whatif, p:[]};
+  ['a','b'].forEach(function(k){ wi.p.push([k, own(wi.v, k), own(wi.v, k)? wi.v[k] : undefined]); });
+  try{ return clinReadOnly(certIdsOf(), fn); }
+  finally{ held.forEach(function(h){ MS.years[h[0]]=h[1]; }); fydpSrc=ui[0]; cycCmpA=ui[1]; cycCmpB=ui[2];
+    if(!wi.had) delete St.whatif;
+    else { St.whatif=wi.v; if(wi.v && typeof wi.v==='object') wi.p.forEach(function(p){ if(p[1]) wi.v[p[0]]=p[2]; else delete wi.v[p[0]]; }); } }
+}
+
+// ---- checks 2 and 3: the lanes, and the budget they draw on ----
+function certLanes(R, cL, cB){
+  let reqs=0, sums=0, lanes=0;
+  R.years.forEach(function(fy){
+    const y=certFy(fy);
+    try{
+      aceWithYear(fy, function(){
+        const T=tiers(), dS=SVC.map(function(){ return 0; }), mS=SVC.map(function(){ return 0; });
+        (S.order||[]).forEach(function(id){
+          const it=itemById(id), p=T[id]; if(!it || !p) return;
+          reqs++;
+          const basis=basisSvcOf(it), by=beyondSvcOf(it, p), tr=trimSvcOf(it);
+          SVC.forEach(function(sv, i){
+            const d=+p.d[i], m=+p.m[i], u=+p.u[i], ask=+((it.ask||[])[i])||0, who=y+' · '+certReq(id)+' · '+sv+': ';
+            const a=d+m+by[i]+tr[i], b=d+m+u;
+            sums+=2;
+            if(certOff(a, ask)) certFail(cL, who+'discretionary '+certM(d)+' + mandatory '+certM(m)+' + beyond both lanes '+certM(by[i])
+              +' + trim '+certM(tr[i])+' = '+certM(a)+', but the requirement is '+certM(ask));
+            if(certOff(b, basis[i])) certFail(cL, who+'discretionary '+certM(d)+' + mandatory '+certM(m)+' + lane short '+certM(u)
+              +' = '+certM(b)+', but the allocation the lanes drew on is '+certM(basis[i]));
+            dS[i]+=d; mS[i]+=m;
+          });
+        });
+        const B=baOf(S, fy);
+        SVC.forEach(function(sv, i){
+          lanes+=2;
+          if(!(dS[i]<=B.disc[i]+0.005)) certFail(cB, y+' · '+sv+' · discretionary: drawn '+certM(dS[i])+', budget authority '
+            +certM(B.disc[i])+' — '+certM(dS[i]-B.disc[i])+' past it');
+          if(!(mS[i]<=B.mand[i]+0.005)) certFail(cB, y+' · '+sv+' · mandatory: drawn '+certM(mS[i])+', budget authority '
+            +certM(B.mand[i])+' — '+certM(mS[i]-B.mand[i])+' past it');
+        });
+      });
+    }catch(e){ certFail(cL, y+': the lanes could not be read ('+certErr(e)+')'); certFail(cB, y+': the lanes could not be read ('+certErr(e)+')'); }
+  });
+  const yrs=certList(R.years.map(certFy));
+  if(cL.ok) cL.detail='In '+yrs+', '+reqs+' requirement'+(reqs===1? '' : 's')+' (counted once a year) for each of '+SVC.length+' service'
+    +(SVC.length===1? '' : 's')+': discretionary + mandatory + beyond both lanes + trim = the requirement, and discretionary + mandatory'
+    +' + lane short = the allocation the lanes drew on — '+sums.toLocaleString('en-US')+' sums, each to the dollar.';
+  if(cB.ok) cB.detail='In '+yrs+', each service’s discretionary and mandatory lane ('+lanes+' in all) drew no more than the year’s budget authority.';
+}
+
+// ---- checks 4 and 5: the exports ----
+// THE CAPTURE SEAM THE EXPORTS SHARE: run an export as it is, with the workbook writer it calls built in full and handed back
+// here instead of downloaded (every caller returns on null), and what it says, alerts or asks taken down instead of shown -- a
+// question is answered yes, so an export that asks first is still built (in memory). Nothing of any export is copied.
+function xlsxCapture(run){
+  const X={books:[], said:[], asked:[], err:''};
+  const realX=buildXlsx, realStat=setStat, w=window, realA=w.alert, realC=w.confirm, realP=w.prompt;
+  buildXlsx=function(sheets, extra, opts){
+    let bytes=null, err='';
+    try{ bytes=realX.call(this, sheets, extra, opts); }catch(e){ err=certErr(e); }
+    X.books.push({sheets:sheets, opts:opts||null, built:!!bytes, err:err});
+    return null;
+  };
+  setStat=function(h){ let t=''; try{ t=diagPlain(String(h==null? '' : h)); }catch(e){ t=String(h); } X.said.push(t); };
+  w.alert=function(m){ X.said.push(String(m)); };
+  w.confirm=function(m){ X.asked.push(String(m)); return true; };
+  w.prompt=function(m){ X.asked.push(String(m)); return null; };
+  try{ run(); }catch(e){ X.err=certErr(e); }
+  finally{ buildXlsx=realX; setStat=realStat; w.alert=realA; w.confirm=realC; w.prompt=realP; }
+  return X;
+}
+function certBook(X){ return X.books.filter(function(b){ return b.built; })[0] || null; }
+function certWhy(X){
+  if(X.err) return 'it stopped ('+X.err+')';
+  const bad=X.books.filter(function(b){ return b.err; })[0];
+  if(bad) return 'the workbook writer stopped ('+bad.err+')';
+  const said=X.said.map(function(s){ return String(s||'').trim(); }).filter(Boolean);
+  if(said.length) return said.join(' ').slice(0, 400);
+  return X.books.length? 'the workbook writer refused it' : 'it built no workbook';
+}
+// THE FIVE-YEAR SPEND PLAN for this appropriation, as a PMO copy builds it: the others are certified on their own boards, so no
+// frame is opened for them here (fydpGather's answer for a board that carries one appropriation).
+function certFydpRun(){
+  const real=fydpGather, me=mySlug();
+  fydpGather=function(D, done){
+    done(APPN_SLUGS.map(function(k){ return {k:k, D:k===me? D : null, why:'', none:false, own:k===me, skip:k!==me,
+      cycle:k===me? (MS.cycle||'') : '', ts:0, by:''}; }));
+    return [];
+  };
+  try{ exportFydpPlan('working'); } finally { fydpGather=real; }
+}
+// A BAND'S ROLL-UP ROW, known by the shape Decision Bands' summary writes it in (bandSheet): the band's number and " total" -- "0
+// total" -- then the band's name in capitals, "— with its N sub-band(s)". v2.25 review (item 168): it was known by the word "total"
+// anywhere in a row's first cell, on every sheet, so a program office named "Total Life Cycle Support" (the name door takes it) had
+// its PMO Matrix row passed over as a roll-up, the TOTAL row "did not close", and a healthy board failed the exports check. Only
+// Decision Bands writes the row, and a band's number is digits: no requirement, office or band name takes this shape.
+function certBandRollup(row){
+  return /^\d+ total$/.test(certTxt((row||[])[0])) && /— with its \d+ sub-bands?$/.test(certTxt((row||[])[1]));
+}
+// A TOTAL ROW IS THE ROWS BETWEEN IT AND ITS HEADER, column by column (verify-file.mjs's crossFoots), less any row `rollup` names
+// (Decision Bands' roll-up row: counted, it doubled every sub-band).
+function certClose(c, sh, name, first, re, rollup){
+  const y=certFy(MS.cur);
+  if(!sh){ certFail(c, y+' · the workbook has no '+name+' sheet'); return 0; }
+  const rows=sh.rows||[], hi=rows.findIndex(function(r){ return certTxt((r||[])[0])===first; });
+  if(hi<0){ certFail(c, y+' · '+name+': no heading row “'+first+'”'); return 0; }
+  const ti=rows.findIndex(function(r, i){ return i>hi && re.test(certTxt((r||[])[0])); });
+  if(ti<0){ certFail(c, y+' · '+name+': no total row'); return 0; }
+  const hdr=(rows[hi]||[]).map(certTxt), tot=rows[ti]||[];
+  let cols=0;
+  tot.forEach(function(cell, ci){
+    const t=certNum(cell); if(ci===0 || isNaN(t) || /%/.test(hdr[ci]||'')) return;
+    let s=0, n=0;
+    for(let r=hi+1; r<ti; r++){ const row=rows[r]||[]; if(rollup && rollup(row)) continue;
+      const v=certNum(row[ci]); if(!isNaN(v)){ s+=v; n++; } }
+    if(!n && !(Math.abs(t)>0.5)) return;
+    cols++;
+    if(!(Math.abs(s-t)<=0.5)) certFail(c, y+' · '+name+' · '+(hdr[ci]||'column '+(ci+1))+': the '+certTxt(tot[0])+' row says '+certM(t)
+      +'; the rows above it add to '+certM(s));
+  });
+  return cols;
+}
+// EVERY PER-SERVICE BREAKOUT ADDS BACK TO ITS FIGURE: a run of columns headed by the services, in order, beside the figure they
+// break out (the column before them, or the one their shared suffix names) -- the recon suite's rule, read off any sheet.
+function certBreakouts(c, sheets){
+  const sv=SVC.slice(), y=certFy(MS.cur), out={rows:0, blocks:0};
+  if(!sv.length) return out;
+  (sheets||[]).forEach(function(sh){
+    const R=(sh && sh.rows) || [];
+    R.forEach(function(hdrRow, h){
+      const hdr=(hdrRow||[]).map(certTxt);
+      const runAt=function(k0){ const c0=hdr[k0]||''; if(c0.indexOf(sv[0])!==0) return null;
+        const sfx=c0.slice(sv[0].length); return sv.every(function(s, k){ return (hdr[k0+k]||'')===s+sfx; })? sfx : null; };
+      for(let k=1; k<hdr.length; k++){
+        const sfx=runAt(k); if(sfx===null) continue;
+        let tc=k-1;
+        if(sfx.trim()){ const want=sfx.trim().toLowerCase(), re=new RegExp('^'+want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')+'\\b', 'i');
+          let named=hdr.findIndex(function(x, j){ return j<k && x.toLowerCase()===want; });
+          if(named<0) named=hdr.findIndex(function(x, j){ return j<k && re.test(x); });
+          if(named<0){ k+=sv.length-1; continue; } tc=named; }
+        if(!hdr[tc] || /^(PID|CCaR|Plan Event|PMO|Rank|Status|Band)/i.test(hdr[tc])){ k+=sv.length-1; continue; }
+        out.blocks++;
+        for(let r=h+1; r<R.length; r++){
+          const row=R[r]||[], label=certTxt(row[0]);
+          if(!label || /^(Rank|Service)$/i.test(label)) break;
+          const tot=certNum(row[tc]), parts=sv.map(function(_, j){ return certNum(row[k+j]); });
+          if(isNaN(tot) || parts.some(isNaN)) continue;
+          out.rows++;
+          const s=parts.reduce(function(a, b){ return a+b; }, 0);
+          if(!(Math.abs(s-tot)<=0.5)) certFail(c, y+' · '+sh.name+' · '+hdr[tc]+' · “'+label.slice(0, 40)+'”: '+certList(sv)+' add to '
+            +certM(s)+'; the figure is '+certM(tot));
+        }
+        k+=sv.length-1;
+      }
+    });
+  });
+  return out;
+}
+// THE WORKBOOK'S TOTALS ARE THE BOARD'S OWN, to the dollar: tierTotals (funded, both unfunded readings, beyond both lanes,
+// Mission Critical) and the pots, read from the board -- the funded plan, as the workbook prints it whatever the ◨ view shows.
+function certAgree(cA, sh, TT){
+  const y=certFy(MS.cur), dBA=discTot(), mBA=mandTot(), fund=TT.dUsed+TT.mUsed;
+  const W=[
+    ['Funding Streams','Service',/^TOTAL$/,[['Disc BA',dBA,'discretionary budget authority'],['Mand BA',mBA,'mandatory budget authority'],
+      ['Disc Funded',TT.dUsed,'discretionary funded'],['Mand Funded',TT.mUsed,'mandatory funded'],['Funded Total',fund,'funded'],
+      ['Beyond Both Lanes',TT.uAmt,'beyond both lanes'],['Unfunded vs DISC',TT.u1Amt,'unfunded vs discretionary'],
+      ['TOTAL UNFUNDED',TT.u2Amt,'TOTAL unfunded']]],
+    ['Decision Bands','Band',/^ALL BANDS$/,[['Disc',TT.dUsed,'discretionary funded'],['Mand',TT.mUsed,'mandatory funded'],
+      ['Funded',fund,'funded'],['Unfunded',TT.u2Amt,'TOTAL unfunded'],['Unfunded vs DISC',TT.u1Amt,'unfunded vs discretionary']]],
+    ['PMO Matrix','PMO',/^TOTAL$/,[['TOTAL Disc',TT.dUsed,'discretionary funded'],['TOTAL Mand',TT.mUsed,'mandatory funded'],
+      ['★ MC requirement (memo)',TT.mcTot,'Mission Critical requirement'],['★ MC short vs Disc',TT.mcNeed,'Mission Critical short of discretionary']]],
+    ['Unfunded Requirements','Rank',/^TOTAL$/,[['Beyond Both Lanes',TT.uAmt,'beyond both lanes'],
+      ['Unfunded vs DISC',TT.u1Amt,'unfunded vs discretionary'],['TOTAL Unfunded',TT.u2Amt,'TOTAL unfunded']]]];
+  let n=0;
+  W.forEach(function(w){
+    const s=sh(w[0]);
+    if(!s){ certFail(cA, y+' · the workbook has no '+w[0]+' sheet'); return; }
+    const rows=s.rows||[], hi=rows.findIndex(function(r){ return certTxt((r||[])[0])===w[1]; });
+    if(hi<0){ certFail(cA, y+' · '+w[0]+': no heading row “'+w[1]+'”'); return; }
+    const ti=rows.findIndex(function(r, i){ return i>hi && w[2].test(certTxt((r||[])[0])); });
+    if(ti<0){ certFail(cA, y+' · '+w[0]+': no total row'); return; }
+    const hdr=(rows[hi]||[]).map(certTxt), tot=rows[ti]||[];
+    w[3].forEach(function(f){
+      const ci=hdr.indexOf(f[0]);
+      if(ci<0){ certFail(cA, y+' · '+w[0]+' has no “'+f[0]+'” column'); return; }
+      const v=certNum(tot[ci]); n++;
+      if(!(Math.abs(v-f[1])<=0.5)) certFail(cA, y+' · '+w[0]+' · '+certTxt(tot[0])+' · '+f[0]+': the workbook says '+certM(v)
+        +'; the board’s '+f[2]+' is '+certM(f[1]));
+    });
+  });
+  if(cA.ok) cA.detail=n+' totals on the Funding Streams, Decision Bands, PMO Matrix and Unfunded Requirements sheets equal the board’s '
+    +'own, to the dollar: funded '+certM(fund)+' (discretionary '+certM(TT.dUsed)+', mandatory '+certM(TT.mUsed)+'), TOTAL unfunded '
+    +certM(TT.u2Amt)+', unfunded vs discretionary '+certM(TT.u1Amt)+', beyond both lanes '+certM(TT.uAmt)+', Mission Critical '
+    +certM(TT.mcTot)+' (short of discretionary '+certM(TT.mcNeed)+'); budget authority '+certM(dBA)+' discretionary and '+certM(mBA)+' mandatory.';
+}
+function certExports(R, cE, cA){
+  const y=certFy(MS.cur);
+  if(!(S.order||[]).some(function(id){ return !!itemById(id); })){
+    cE.detail='No requirement is on the board in '+y+', so there is nothing to export.';
+    cA.detail='No requirement is on the board in '+y+', so there is no workbook to compare.';
+    return;
+  }
+  let TT=null;
+  try{ TT=tierTotals(tiers()); }
+  catch(e){ certFail(cE, y+' · the lanes could not be read ('+certErr(e)+')'); certFail(cA, y+' · the lanes could not be read ('+certErr(e)+')'); return; }
+  const X=xlsxCapture(function(){ exportExcel(); }), bk=certBook(X);
+  let cols=0, bo={rows:0, blocks:0};
+  if(!bk){ certFail(cE, y+' · the Excel workbook did not build: '+certWhy(X));
+    certFail(cA, y+' · the Excel workbook did not build, so its totals could not be compared'); }
+  else {
+    const sh=function(n){ return (bk.sheets||[]).filter(function(s){ return s && s.name===n; })[0] || null; };
+    CERT_CLOSE.forEach(function(k){ cols+=certClose(cE, sh(k[0]), k[0], k[1], k[2], k[3]); });
+    bo=certBreakouts(cE, bk.sheets);
+    certAgree(cA, sh, TT);
+  }
+  const built=[];
+  const run=function(name, fn){ const Xn=xlsxCapture(fn); if(certBook(Xn)) built.push(name); else certFail(cE, y+' · '+name+' did not build: '+certWhy(Xn)); };
+  run('the Priority Drill', function(){ exportCSV(); });
+  // it sends what was FUNDED, a line per service and lane: with nothing funded there is no line to send, and it says so
+  if(TT.dUsed+TT.mUsed>0.5) run('the Spend Plan Source', function(){ exportSrc(); });
+  run('the Two Spend Plans', function(){ exportPlans(); });
+  run('the five-year spend plan', certFydpRun);
+  const ks=cycReportable();
+  if(ks.length){ const a=(MS.cycleRef && ks.indexOf(MS.cycleRef)>=0)? MS.cycleRef : ks[0];
+    run('the cycle comparison ('+blLblTxt(a)+' ⇄ the working plan)', function(){ cycCmpA=a; cycCmpB='working'; exportCycCompare(); }); }
+  if(cE.ok) cE.detail='The Excel workbook’s Funding Streams, Decision Bands, PMO Matrix and Unfunded Requirements sheets close their '
+    +'totals ('+cols+' columns), and every per-service breakout in it adds back to its figure ('+bo.rows+' rows in '+bo.blocks+' blocks). '
+    +certCap(certList(built))+' build'+(built.length===1? 's' : '')+'.'
+    +(TT.dUsed+TT.mUsed>0.5? '' : ' Nothing is funded, so the Spend Plan Source has no line to send.')
+    +(ks.length? '' : ' No locked cycle is held, so there is no cycle comparison to build.');
+}
+
+// ---- check 6: running the checks changed nothing ----
+function certSnap(){
+  const J=function(f){ try{ const v=f(); return JSON.stringify(v===undefined? null : v); }catch(e){ return 'unreadable ('+certErr(e)+')'; } };
+  const ls=Object.create(null);
+  try{ for(let i=0; i<localStorage.length; i++){ const k=localStorage.key(i); if(k!==null) ls[k]=localStorage.getItem(k); } }
+  catch(e){ ls['(browser storage)']='could not be read ('+certErr(e)+')'; }
+  return {plan:J(function(){ return MS; }), cur:J(function(){ return [+MS.cur, MS.years[MS.cur]===S]; }),
+    items:J(function(){ return DATA.items; }), shadow:J(function(){ return _jrnlShadow; }), ls:ls,
+    mark:J(function(){ return [DIRTY, _baseDirty, _dlOnly]; }), saved:J(function(){ return [LASTKNOWN, _saveGen, _sideGen]; }),
+    pen:J(function(){ return WRITER; }), file:[FH, _pfh], lists:J(function(){ return [EXDB, RPDB, CYCDB, BUDDB, DESTDB, PUBS]; }),
+    view:J(function(){ return CYCVIEW; })};
+}
+// Every write to browser storage and every download while the checks run is counted. A write goes through (counted, and seen in
+// the storage compared after); a download is never followed.
+function certWatch(){
+  const W={writes:[], downloads:0, on:false};
+  let P=null, sv=null, rv=null, cl=null, ck=null;
+  try{ P=Object.getPrototypeOf(localStorage); }catch(e){ P=null; }
+  const A=HTMLAnchorElement.prototype;
+  const on=function(){ if(W.on) return; W.on=true;
+    if(P){ sv=P.setItem; rv=P.removeItem; cl=P.clear;
+      P.setItem=function(k){ W.writes.push(String(k)); return sv.apply(this, arguments); };
+      P.removeItem=function(k){ W.writes.push(String(k)); return rv.apply(this, arguments); };
+      P.clear=function(){ W.writes.push('(all of it)'); return cl.apply(this, arguments); }; }
+    ck=A.click; A.click=function(){ W.downloads++; }; };
+  const off=function(){ if(!W.on) return; W.on=false;
+    if(P){ P.setItem=sv; P.removeItem=rv; P.clear=cl; }
+    A.click=ck; };
+  W.pause=off; W.resume=on; W.stop=off;
+  on();
+  return W;
+}
+function certStill(c, a, b, W){
+  if(a.plan!==b.plan){
+    let D=[], A=null; try{ A=JSON.parse(a.plan); D=certDiff(A, JSON.parse(b.plan)); }catch(e){ D=[]; }
+    if(D.length) D.forEach(function(d){ certFail(c, 'the plan · '+certPathTxt(d, A, ['before', 'after'])); });
+    else certFail(c, 'the plan changed while the checks ran');
+  }
+  [['cur','the year on screen'],['items','the requirements on the board'],['shadow','the change journal'],['mark','the unsaved mark'],
+   ['saved','the save state'],['pen','the board file’s writer'],['lists','the lists the file carries'],['view','the view on screen']]
+    .forEach(function(p){ if(a[p[0]]!==b[p[0]]) certFail(c, p[1]+' changed while the checks ran'); });
+  if(a.file[0]!==b.file[0] || a.file[1]!==b.file[1]) certFail(c, 'the file this board saves to changed while the checks ran');
+  const ks=Object.keys(a.ls).concat(Object.keys(b.ls).filter(function(k){ return !(k in a.ls); }));
+  ks.forEach(function(k){
+    if(!(k in b.ls)) certFail(c, 'browser storage · '+k+': taken out while the checks ran');
+    else if(!(k in a.ls)) certFail(c, 'browser storage · '+k+': written while the checks ran');
+    else if(a.ls[k]!==b.ls[k]) certFail(c, 'browser storage · '+k+': changed while the checks ran');
+  });
+  if(W.writes.length){ const seen=Object.create(null), keys=W.writes.filter(function(k){ if(seen[k]) return false; seen[k]=1; return true; });
+    certFail(c, 'browser storage was written '+W.writes.length+' time'+(W.writes.length===1? '' : 's')+' ('+keys.slice(0, 8).join(', ')+')'); }
+  if(W.downloads) certFail(c, W.downloads+' download'+(W.downloads===1? ' was' : 's were')+' started');
+  if(c.ok) c.detail='The plan in every year, the requirements, the change journal, browser storage (not written once), the unsaved mark, '
+    +'the save state, the board file’s writer, the lists the file carries and the file this board saves to are as they were; nothing was downloaded.';
+}
+
+// ---- the one run ----
+// {ok, at, build, file, by, ap, copy, fy, years, others, refused, checks:[{id, what, ok, detail, fails, n}]}: at once when the
+// reopened file answers at once (the harness), or a promise of it (a browser, whose frame answers when its board has opened).
+function certifyRun(){
+  const R={ok:false, at:Date.now(), build:BUILD, file:fhOwnName(), by:'', ap:appnName(mySlug()), copy:!!SANDBOX, fy:+MS.cur,
+           years:[], others:[], refused:'', checks:[]};
+  try{ R.by=whoIs()||''; }catch(e){ R.by=''; }
+  if(CYCVIEW){ R.refused='a locked cycle is on screen ('+cycApTxt(CYCVIEW)+'); leave the view and certify the working board'; return R; }
+  R.years=certYears();
+  try{ R.others=certOthers(); }catch(e){ R.others=[]; }
+  const C={}; CERT_IDS.forEach(function(id){ C[id]=certCheck(id); R.checks.push(C[id]); });
+  // v2.25 review (item 168): THE BOARD ON SCREEN IS NOT WHAT WAS OPENED WHEN THE OPENING COULD NOT READ PART OF IT. Check 1 wrote
+  // the plan on screen and read it back, and never asked what the opening had said: a file whose saved state would not parse opened
+  // (on this browser's copy, or on the empty default), the page said "Could not read 1 item on opening … do not save over this
+  // file", and every check held, while verify-file failed the same file. Check 1 fails, saying what was not read in the opening's
+  // own words and what the opening said to do; the reopen still runs, and the other checks still run on what is on screen.
+  const U=certUnread();
+  if(U.lost.length) certFail(C.reopen, 'Could not read '+U.lost.length+' item'+(U.lost.length===1? '' : 's')+' on opening: '
+    +U.lost.join('; ')+'. That data is NOT loaded — do not save over this file until you have checked it, or the unread part will be lost.');
+  if(U.restoreErr) certFail(C.reopen, 'This board could not read its saved state from browser storage on opening — '+U.restoreErr
+    +'. Do not save over anything until you have checked it.');
+  const s0=certSnap(), W=certWatch();
+  let half=null, x=null;
+  try{ half=certReopenStart(C.reopen); if(half) x=fydpFrame(half.html, half.nonce); }
+  catch(e){ certFail(C.reopen, 'the file could not be reopened ('+certErr(e)+')'); half=null; x=null; }
+  // v2.25 review (item 168): A CHECK THAT CANNOT RUN FAILS ITSELF, BY NAME. One try held the lanes and the exports, and its catch
+  // failed only the sixth check: an export that stopped part-way (a sheet whose rows were not a list) left "Every export's totals
+  // add to their rows" and "The workbook's totals agree with the board" holding with nothing said, and put the stop on "Running the
+  // checks changed nothing", which had changed nothing. Each part fails the checks it answers for, saying it stopped and why; the
+  // sixth fails only when the board could not be put back (or, as ever, when something changed). certIsolated puts back what the
+  // reading touched, whatever throws.
+  let reading=false;
+  const part=function(ids, what, fn){
+    try{ fn(); }
+    catch(e){ ids.forEach(function(id){ certFail(C[id], 'this check could not run to its end: '+what+' stopped ('+certErr(e)+')'); }); }
+  };
+  try{ certIsolated(function(){ reading=true;
+    part(['lanes','budget'], 'reading the lanes', function(){ certLanes(R, C.lanes, C.budget); });
+    part(['exports','agree'], 'reading the exports', function(){ certExports(R, C.exports, C.agree); }); }); }
+  catch(e){
+    if(reading) certFail(C.still, 'the board could not be put back as it was after reading it ('+certErr(e)+')');
+    else ['lanes','budget','exports','agree'].forEach(function(id){
+      certFail(C[id], 'this check could not run: the board could not be made ready to read without writing to it ('+certErr(e)+')'); });
+  }
+  W.pause();
+  let out=null, over=false;
+  const end=function(r){
+    if(over) return out; over=true;
+    W.resume();
+    try{ if(half) certReopenEnd(C.reopen, half, r); }catch(e){ certFail(C.reopen, 'the reopened file could not be compared ('+certErr(e)+')'); }
+    W.stop();
+    try{ certStill(C.still, s0, certSnap(), W); }catch(e){ certFail(C.still, 'the board could not be compared with itself ('+certErr(e)+')'); }
+    R.checks.forEach(certSum);
+    R.ok=R.checks.every(function(c){ return c.ok; });
+    out=R; return out;
+  };
+  if(!half) return end(null);
+  const P=new Promise(function(res){ fydpWhen(x, function(r){ res(end(r)); }, function(e){ res(end({err:certErr(e)})); }); });
+  return over? out : P;
+}
+
+// ---- the box, its print and its workbook ----
+function toggleCert(){
+  const bg=document.getElementById('certPanel'); if(!bg) return;
+  if(bg.classList.contains('open')){ bg.classList.remove('open'); document.documentElement.classList.remove('certPrint'); return; }
+  if(cycBlock('Certifying the board')) return;
+  bg.classList.add('open');
+  certGo();
+}
+function certGo(){
+  const el=document.getElementById('certBody'), say=document.getElementById('certSay');
+  if(!el || _certBusy) return;
+  el.innerHTML='<p class="certWait">Checking this board. The file is opened again in a sealed frame, which can take a minute on a large '
+    +'board. Nothing on the board is changed.</p>';
+  if(say) say.textContent='Checking this board.';
+  clearTimeout(_certTm); _certTm=setTimeout(certGoNow, 40);
+}
+function certGoNow(){
+  clearTimeout(_certTm); _certTm=0;
+  if(_certBusy) return;
+  _certBusy=true;
+  const fail=function(e){ _certBusy=false; CERT_LAST=null;
+    const el=document.getElementById('certBody');
+    if(el) el.innerHTML='<p class="certWait">The checks could not be run: '+esc(certErr(e))+'.</p>'
+      +'<div class="certBtns"><button type="button" class="btn" onclick="certGo()">Run again</button></div>'; };
+  let x;
+  try{ x=certifyRun(); }catch(e){ fail(e); return; }
+  fydpWhen(x, function(R){ _certBusy=false; CERT_LAST=R; certDraw(R); }, fail);
+}
+function certMetaRows(R){
+  return [['File', R.file], ['Build', R.build], ['Run', fmtTs(R.at)+' by '+(R.by || 'an editor not named on this computer')],
+    ['Appropriation', R.ap+(R.copy? ' (a PMO copy)' : '')],
+    ['Years checked', (R.years||[]).length? certList(R.years.map(certFy))+' ('+certFy(R.fy)+' on screen)' : 'none']];
+}
+function certDraw(R){
+  const el=document.getElementById('certBody'), say=document.getElementById('certSay'); if(!el) return;
+  const sum=certSumTxt(R), bad=(R.checks||[]).some(function(c){ return !c.ok; }) || !!R.refused;
+  let h='<div id="certDoc" class="certDoc"><p class="certMark">'+esc(expTitle())+'</p><h4 class="certT">ORBIT board certificate</h4>'
+    +'<dl class="certMeta">'+certMetaRows(R).map(function(m){ return '<dt>'+esc(m[0])+'</dt><dd>'+esc(m[1])+'</dd>'; }).join('')+'</dl>'
+    +'<p class="certSum '+(bad? 'certNo' : 'certYes')+'">'+(bad? '✗ ' : '✓ ')+esc(sum)+'</p>';
+  if(!R.refused) h+='<ol class="certList">'+(R.checks||[]).map(function(c){
+    return '<li class="certC '+(c.ok? 'ok' : 'no')+'"><p class="certH"><b>'+(c.ok? '✓ Holds' : '✗ Fails')+'</b> '+esc(c.what)+'</p>'
+      +(c.detail? '<p class="certD">'+esc(c.detail)+'</p>' : '')
+      +(c.fails.length? '<ul class="certF">'+c.fails.slice(0, CERT_SHOW).map(function(f){ return '<li>'+esc(f)+'</li>'; }).join('')
+        +(c.n>CERT_SHOW? '<li class="certMore">and '+(c.n-CERT_SHOW)+' more'+(c.fails.length>CERT_SHOW? ', listed in the downloaded certificate' : '')+'</li>' : '')
+        +'</ul>' : '')+'</li>'; }).join('')+'</ol>';
+  if((R.others||[]).length) h+='<p class="certNote">Not checked here: '+esc(certList(R.others))+'. Each appropriation is certified on its own board.</p>';
+  h+='</div><div class="certBtns"><button type="button" class="btn" onclick="certPrint()">Print or save as PDF</button>'
+    +'<button type="button" class="btn" onclick="exportCert()">Download the certificate</button>'
+    +'<button type="button" class="btn" onclick="certGo()">Run again</button></div>';
+  el.innerHTML=h;
+  if(say) say.textContent='Certificate: '+sum+'.';
+}
+// PRINTED ALONE: the print stylesheet shows only the certificate (and the CUI marking) while html carries certPrint.
+function certPrint(){
+  if(!document.getElementById('certDoc')) return;
+  const d=document.documentElement;
+  const off=function(){ d.classList.remove('certPrint'); window.removeEventListener('afterprint', off); };
+  d.classList.add('certPrint');
+  window.addEventListener('afterprint', off);
+  try{ window.print(); }catch(e){ off(); }
+}
+// THE CERTIFICATE AS A ONE-SHEET WORKBOOK, through the choke points every export goes through (expName, expTitle, xlsxHouse): a
+// PMO copy's carries the copy's mark.
+function exportCert(){
+  if(cycBlock('Downloading the certificate')) return;
+  const R=CERT_LAST;
+  if(!R || !Array.isArray(R.checks)){ setStat('Run the checks first: <b>Reports &amp; exports › Working Documents › Certify This Board</b>.'); return; }
+  const H=2, B=1, SEC=6, TI=7;
+  const rows=[[{v:expTitle()+'  —  ORBIT board certificate', s:TI}], []];
+  certMetaRows(R).forEach(function(m){ rows.push([{v:m[0], s:B}, {v:m[1], s:0}]); });
+  rows.push([], [{v:certSumTxt(R), s:SEC}], []);
+  if(!R.refused){
+    rows.push([{v:'Check', s:H}, {v:'Result', s:H}, {v:'Detail', s:H}]);
+    R.checks.forEach(function(c){
+      rows.push([{v:c.what, s:B}, {v:c.ok? 'holds ✓' : 'fails ✗', s:B}, {v:c.detail||'', s:0}]);
+      c.fails.forEach(function(f){ rows.push(['', '', {v:f, s:0}]); });
+      if(c.n>c.fails.length) rows.push(['', '', {v:'and '+(c.n-c.fails.length)+' more', s:0}]);
+    });
+  }
+  if((R.others||[]).length) rows.push([], [{v:'Not checked here: '+certList(R.others)+'. Each appropriation is certified on its own board.', s:0}]);
+  const bytes=buildXlsx([{name:'Certificate', cols:[58, 12, 120], rows:rows}], null, xlsxHouse('Board Certificate'));
+  if(!bytes) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');
+  a.click();
+  setStat('⬇ Board certificate downloaded — '+esc(certSumTxt(R))+'.');
+}
+// ==== end v2.25 W2 ====
+// ==== v2.25 W3 ====
+// ==== end v2.25 W3 ====
+// ==== v2.25 W4 ====
+// ==== end v2.25 W4 ====
+// ==== v2.25 integration (the lead) ====
+// ==== end v2.25 integration (the lead) ====
 uiBoot();
 </script>
 <div class="cui cui-bottom" role="note">CUI//REL TO US DoW</div>

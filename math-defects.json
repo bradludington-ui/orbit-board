@@ -297,6 +297,29 @@
    "mutations": [
     "v214-rv2-d-byband-ghost"
    ]
+  },
+  {
+   "id": "a-lock-read-with-its-cents",
+   "found": "2026-12-06",
+   "foundBy": "the v2.25 review of item 157 (the change bridge), reproduced and fixed by RV157",
+   "build": "v2.24 (pre-existing: every build that reads a lock read its figures as stored)",
+   "surface": "Cycles & compare (the comparison, its change bridge and workbook) and Changes since a cycle, against a lock whose figures kept cents",
+   "symptom": "Against a one-year baseline from before whole dollars, the bridge printed \"\u2717 the rows add to \u2212$0, not B less A, \u2212$0\" beside 3 changes no one made ($400 \u2192 $400), the comparison's table read \"\u03a3 rows \u2026 \u2212$1\", and Changes since PB27 printed \"Funded $1,301 \u2192 $1,300 \u2212$1\" beside no changed row and \"\u2717 the rows account for the totals\".",
+   "cause": "Money is rounded at the door for a saved year (stMoney) but a lock's projection was read as stored, at both doors every report of a lock comes in by (fydpData and cycProj), so a lock taken or migrated before whole dollars carried its cents into every figure read from it.",
+   "fix": "v2.25 RV157: cycProjWhole rounds each figure a lock's projection carries to the dollar (D$), in a copy, at fydpData and cycProj; a lock with no cents is read as stored, and the stored lock is never written.",
+   "guarded": true,
+   "checks": [
+    "the lock is read with every figure a whole dollar, the stored figure rounded",
+    "adding $100; both checks hold exactly",
+    "Changes since PB27 read the lock in whole dollars too"
+   ],
+   "mutations": [
+    "v225-rv157-cents-unread",
+    "v225-rv157-cents-deltas-unread",
+    "v225-rv157-cents-reqs-kept",
+    "v225-rv157-cents-pmo-kept",
+    "v225-rv157-cents-pots-kept"
+   ]
   }
  ],
  "retired": [
