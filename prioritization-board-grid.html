@@ -28056,9 +28056,9 @@ function _stylesXml(extra){
   const fontOf=extra.map(e=>{
     const f=e.fontSpec; if(!f) return null;
     const k=JSON.stringify(f); if(hFont[k]!==undefined) return hFont[k];
-    // f.name (v2.10, item 130): FYDP Disconnects is Arial, as Brad's slides are; a font that names none is Calibri, as every
-    // font written before it was
-    fonts+='<font>'+(f.b?'<b/>':'')+(f.i?'<i/>':'')+'<sz val="'+(+f.sz||10)+'"/><color rgb="FF'+String(f.color||'1A1A1A').toUpperCase()+'"/><name val="'+_xesc(f.name||'Calibri')+'"/></font>';
+    // v2.25 (item 176): every font is Calibri. A font could name its own face (v2.10, item 130) for FYDP Disconnects alone,
+    // which went with item 150; nothing has named one since
+    fonts+='<font>'+(f.b?'<b/>':'')+(f.i?'<i/>':'')+'<sz val="'+(+f.sz||10)+'"/><color rgb="FF'+String(f.color||'1A1A1A').toUpperCase()+'"/><name val="Calibri"/></font>';
     return (hFont[k]=nfont++);
   });
   let nbord=2, bords='';

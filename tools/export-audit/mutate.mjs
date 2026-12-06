@@ -7954,9 +7954,7 @@ const MUTATIONS = [
   // v210-b-style-off-by-one: retired as obsolete in v2.19 -- fdcSheets went with item 150 (a cell is written in the style after its own)
   // v210-b-sheets-reversed: retired as obsolete in v2.19 -- fdcSheets went with item 150 (the sheets come out last first: USN CV before the Summary)
   // the writer's options for it (buildXlsx, _stylesXml): opt-in, and every other workbook written as before
-  { id: 'v210-b-font-name-ignored', area: '_stylesXml', what: 'a font that names Arial is written as Calibri',
-    find: `<name val="'+_xesc(f.name||'Calibri')+'"/></font>'`,
-    repl: `<name val="Calibri"/></font>'` },
+  // v210-b-font-name-ignored: retired as obsolete in v2.25 -- _stylesXml's font name went with item 176: no caller names a font (a font that names Arial is written as Calibri)
   { id: 'v210-b-share-fill-ignored', area: '_stylesXml', what: 'a shared style still declares its own fill, so the navy is declared once per style',
     find: `    if((e.house||e.share) && hFill[c]) return hFill[c];`,
     repl: `    if(e.house && hFill[c]) return hFill[c];` },
