@@ -109,7 +109,7 @@ XML another program reads, landscape with the footer; and the report count is 11
 `tools/left-menu.mjs` (`toggleCert: 1`, 55 calls); `tools/money-coverage.mjs` (`exportCert` registered as no-money: it writes
 what `certifyRun()` returned); `tools/money-map.json`/`.md` (regenerated).
 
-**Run whole on the final tree** (6 Dec 2026, about 7:20–8:45 am Eastern), each through `heavy.sh`:
+**Run whole on the final tree** (6 Dec 2026, about 7:20–8:55 am Eastern), each through `heavy.sh`:
 
 - `npm run check`: all checks passed.
 - audit-board (HEAP 8192): ALL CHECKS PASSED. Before its v1.96 menu block was changed, the same whole run failed those three
@@ -124,7 +124,12 @@ what `certifyRun()` returned); `tools/money-map.json`/`.md` (regenerated).
   new): each exit 0.
 - coverage:money (19 of 19 surfaces), money-map (252 cells, none open, report current), defects (15 of 15 guarded), deadcode
   (nothing unreachable, no CSS rule matching nothing): each holds.
+- On a hostile board, every box opened, the certificate's among them: `npm run hostile` (40 boxes, 13 menus; nothing a file can
+  carry runs when the board draws it), audit-hostile and audit-inject: ALL CHECKS PASSED.
 - `mcount`: 3,625 of 3,625 targets match once.
+- Not run here: audit (the export suite), audit-recon, audit-legacy and boot-same. The exports' own code is unchanged: the
+  capture seam swaps the workbook writer, the message line and the browser's questions only while the checks run, and puts them
+  back. The lead runs every suite whole on the merged tree.
 
 ## Mutations
 
