@@ -8153,19 +8153,16 @@ const MUTATIONS = [
   // v212-w2-suggest-unmarked: retired as obsolete in v2.19 -- wbsListOpts went with item 150 (the suggested paragraphs are not marked as suggested in the list)
   // v212-w2-kept-not-said: retired as obsolete in v2.19 -- its line in wbsFieldSay went with item 150 (a stored paragraph the estimate does not hold reads as a typing mistake, not as kept as stored)
   // v212-w2-field-no-name: retired as obsolete in v2.19 -- its line in wbsFieldSay went with item 150 (the paragraph a field holds is shown without its name)
-  { id: 'v212-w2-ar-unchecked', area: "arWbsTake", what: "the Add box takes any WBS within 40 characters, in or out of the estimate",
-    find: "  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);", repl: "  return codeTake(raw, 'wbs');" },
+  // v212-w2-ar-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (the Add box takes any WBS within 40 characters, in or out of the estimate)
   // v212-w2-ar-list-stale: retired as obsolete in v2.19 -- its line in arUpdate went with item 150 (the Add box’s list is drawn before the CCaR record is typed and never again, so it suggests nothing)
   // v212-w2-ar-no-list: retired as obsolete in v2.19 -- its line in arDraw went with item 150 (the Add box’s WBS field offers no list to pick from)
   // v212-w2-er-raw-stored: retired as obsolete in v2.19 -- its line in erRead went with item 150 (a paragraph picked in the edit box is stored as \"code — path\")
-  { id: 'v212-w2-er-save-unchecked', area: "erSave", what: "the edit box saves a WBS the estimate does not hold",
-    find: "  if(ch.wbs!==undefined && !bad.some(function(b){ return b[0]==='erWbs'; })){ const r=wbsTake(D.wbs); if(r.why) bad.push(['erWbs', r.why]); }", repl: "" },
+  // v212-w2-er-save-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (the edit box saves a WBS the estimate does not hold)
   // v212-w2-er-no-name: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (the edit box shows a paragraph with no name, and a stored one the estimate does not hold unflagged)
   // v212-w2-er-split-unflagged: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (a split line the estimate does not hold is not flagged in the edit box)
   // v212-w2-panel-no-list: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (the WBS lines offer no list to pick from)
   // v212-w2-panel-no-name: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (a WBS line is shown with no name, and one the estimate does not hold unflagged)
-  { id: 'v212-w2-setnum-unchecked', area: "wbsSetNum", what: "a WBS line takes any paragraph typed, in or out of the estimate",
-    find: "  const r=(String(val==null? '' : val).trim()===String(list[i].w==null? '' : list[i].w).trim())? codeTake(val, 'wbs') : wbsTake(val);", repl: "  const r=codeTake(val, 'wbs');" },
+  // v212-w2-setnum-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a WBS line takes any paragraph typed, in or out of the estimate)
   { id: 'v212-w2-quick-browser-prompt', area: "uiPrompt", what: "the quick box is the browser’s own prompt, which cannot offer the list",
     find: "  if(!(o && o.list)) try{ v=window.prompt(", repl: "  if(true) try{ v=window.prompt(" },
   // v212-w2-quick-unchecked: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box takes any paragraph typed, in or out of the estimate)
@@ -8265,8 +8262,7 @@ const MUTATIONS = [
     find: "  else if(A && typeof A==='object' && Array.isArray(A[c.key]) && A[c.key].length===SVC.length) v=A[c.key];", repl: "  else if(false) v=A[c.key];" },
   { id: 'v212-rv2-clin-money-array-ignored', area: "wbsClinMoneyRO", what: "a CLIN grid saved in the old array form is ignored: a CLIN allocated nothing reads as carrying its request",
     find: "if(String(c.key).charAt(0)==='b' && Array.isArray(A[i]) && A[i].length===SVC.length) v=A[i]; }", repl: "}" },
-  { id: 'v212-rv2-carried-refused', area: "arWbsTake", what: "a paragraph carried from another year that the estimate does not hold is refused on Add while its field says it is kept as stored",
-    find: "  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);", repl: "  return wbsTake(raw);" },
+  // v212-rv2-carried-refused: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a paragraph carried from another year that the estimate does not hold is refused on Add while its)
   // ---- v2.12 RV5: the second review's W2 findings (S10, S11, S12/S15, S13, S16, S20) ----
   // S10: a CLIN read as the board writes one, or as nothing; and the door refuses the rest by name
   { id: 'v212-rv5-clin-base-ask-unread', area: "clinList", what: "a board file whose data-pack CLIN requests a number opens blank: every draw throws reading it",

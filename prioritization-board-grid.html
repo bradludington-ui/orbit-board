@@ -26794,9 +26794,10 @@ function wbsDel(kind,a,b,i){
 function wbsSetNum(kind,a,b,i,val,el){
   const list=wbsListOf(kind,a,b).map(function(e){ return {w:e.w, v:(e.v||[]).slice()}; });
   if(!list[i]) return;
-  // v1.99 (item 91): refused, never cut; the field keeps what was typed, marked. v2.12 (item 132): and picked from the estimate's
-  // paragraphs (wbsTake) -- the paragraph the line holds, typed again, is kept as stored even where the list does not hold it.
-  const r=(String(val==null? '' : val).trim()===String(list[i].w==null? '' : list[i].w).trim())? codeTake(val, 'wbs') : wbsTake(val);
+  // v1.99 (item 91): refused, never cut; the field keeps what was typed, marked. v2.25 (item 176): by the one rule (wbsTake), the
+  // paragraph the line holds as any other -- v2.12 kept it as stored where the cost estimate did not hold it; with no estimate
+  // (item 150) that was the length check again
+  const r=wbsTake(val);
   if(r.why){ codeRefusedIn(el, 'WBS not changed', r.why); return; }
   list[i].w=r.v;
   wbsStore(kind,a,b,list);
@@ -26816,12 +26817,13 @@ function wbsSetVal(kind,a,b,i,j,val){
 function wbsQuick(id, typed){
   const cur=wbsReq(id);
   if(cur.length>1){ toggleWbs('req',id,''); return; }
-  // v2.19 (item 150): typed, checked for length only (wbsTake); the paragraph the record holds, unchanged, is kept as stored
+  // v2.19 (item 150): typed, checked for length only (wbsTake). v2.25 (item 176): the paragraph the record holds by the same rule
+  // -- its own case (kept as stored) did what the length check does once the estimate went
   const was=String((cur[0]&&cur[0].w)||'');
   uiPrompt('WBS paragraph number for this requirement', typed!=null? typed : was, function(v){
     if(v===null) return;
     // v1.99 (item 91): refused, never cut; the box opens again holding the text
-    const r=(String(v).trim()===was.trim())? codeTake(v, 'wbs') : wbsTake(v);
+    const r=wbsTake(v);
     if(r.why){ setStat('\u26a0 <b>WBS not changed.</b> '+esc(r.why)+'.'); wbsQuick(id, v); return; }
     const t=r.v;
     wbsStore('req',id,'', t? [{w:t, v:[]}] : []);
@@ -32085,11 +32087,11 @@ function arUpdate(){
   [['arCcar','ccar'],['arPid','pid']].forEach(function(c){ const e=arEl(c[0]); if(e && !codeTake(e.value, c[1]).why) unmark(e); });
 }
 function arShort(l){ return String(l).replace(/\s*\([^)]*\)\s*$/,''); }
-// v2.12 (item 132): the Add box's WBS by the one rule (wbsTake) -- except the paragraph a requirement brought in from another
-// year stored, left as it is, which is kept as stored even where the estimate does not hold it (flagged under the field)
+// v2.12 (item 132): the Add box's WBS by the one rule (wbsTake). v2.25 (item 176): the paragraph a requirement brought in from
+// another year stored too -- v2.12 kept it as stored where the cost estimate did not hold it; with no estimate (item 150) that
+// was the length check again
 function arWbsTake(){
-  const raw=arVal('arWbs');
-  return (arFin && arFin.wbsFrom && raw.trim()===String(arFin.wbsFrom).trim())? codeTake(raw, 'wbs') : wbsTake(raw);
+  return wbsTake(arVal('arWbs'));
 }
 // the reference a requirement added now would get, worked out without spending the number (newReqSeq() keeps it)
 function newReqSeqPeek(T){
@@ -32228,9 +32230,8 @@ function arFinNext(){
     const carried=AR_CARRIED.filter(function(k){ const v=pick(k); return v!==undefined && v!==null && v!=='' && !(typeof v==='object' && !Object.keys(v).length); })
       .map(function(k){ return FL(k); });
     if((T.awards||{})[q.id]) carried.push('the award dates, moved forward');
-    // v2.12 (item 132): wbsFrom, the one paragraph that year stored -- kept as stored if it is left as it is, as the edit box keeps
-    // a stored paragraph the estimate does not hold
-    arFin={y:q.y, id:q.id, title:src.title||'', recName:pick('recNames')||'', wbsFrom:one? String(wl[0].w||'') : '', wbsKeep:wl.length>0 && !one,
+    // v2.25 (item 176): wbsFrom, the one paragraph that year stored, went -- arWbsTake reads it by the one rule like any other
+    arFin={y:q.y, id:q.id, title:src.title||'', recName:pick('recNames')||'', wbsKeep:wl.length>0 && !one,
       wbsTxt:wl.map(function(x){ return x && x.w; }).filter(Boolean).join(', '), carried:carried, name:dispTitle(src, T)};
     arReset();
     const dst=pick('dest')||{}, A=pick('budgetAsg')||{};
@@ -33062,8 +33063,8 @@ function erSave(){
   if(ch.titles!==undefined && !String(D.titles).trim()) bad.push(['erEvent', 'The plan event cannot be empty']);
   [['ccar','erCcar'],['pid','erPid'],['wbs','erWbs']].forEach(function(c){
     if(ch[c[0]]===undefined) return; const r=codeTake(D[c[0]], c[0]); if(r.why) bad.push([c[1], r.why]); });
-  // v2.12 (item 132): a WBS changed here is a paragraph of the estimate, or it is refused with the box keeping the text
-  if(ch.wbs!==undefined && !bad.some(function(b){ return b[0]==='erWbs'; })){ const r=wbsTake(D.wbs); if(r.why) bad.push(['erWbs', r.why]); }
+  // v2.25 (item 176): a WBS changed here is checked by the line above alone -- v2.12 checked it against the cost estimate here
+  // too; with no estimate (item 150) that was the same length check again
   // the record the file carries is read whenever none is typed, so clearing the box cannot clear it (it never could). One
   // typed over it can be: clearing it puts the file's back (v2.08 second review: refused, the override could not be removed)
   if(ch.ccar!==undefined && !String(D.ccar).trim() && it.ccar && !((S.ccar||{})[id]))
