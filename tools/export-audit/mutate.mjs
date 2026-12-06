@@ -8191,10 +8191,10 @@ const MUTATIONS = [
   // v212-w2-bulk-erases-split: retired as obsolete in v2.19 -- its line in matBulk went with item 150 (a bulk WBS lands on a requirement split across paragraphs, erasing the split)
   // v212-w2-bulk-on-primes: retired as obsolete in v2.19 -- its line in matBulk went with item 150 (a bulk WBS lands on primes, whose WBS is per CLIN)
   // v212-w2-mat-no-name: retired as obsolete in v2.19 -- its line in matBody went with item 150 (the Classify grid shows a paragraph with no name)
+  // v2.25 W4: retargeted -- the WBS column's cell is the paragraph's code alone (item 176: srcWbsCell and its names went); the same defect
   { id: 'v212-w2-src-blank', area: "srcRowsOf", what: "the Spend Plan Source’s WBS column is blank on every line again",
-    find: "      r[23]=srcWbsCell(wc||'', WP);", repl: "      r[23]='';" },
-  { id: 'v212-w2-src-no-name', area: "srcWbsCell", what: "the WBS column carries the code with no name",
-    find: "return c+(nm? ' - '+nm : ''); }", repl: "return c; }" },
+    find: "      r[23]=wc||'';", repl: "      r[23]='';" },
+  // v212-w2-src-no-name: retired as obsolete in v2.25 -- srcWbsCell went with item 176: no paragraph has a name since the estimate (the WBS column carries the code with no name)
   // v2.12 RV5: retargeted -- the one-line case now says why a blank line goes out blank (S13); the same defect
   { id: 'v212-w2-src-split-ignored', area: "srcWbsParts", what: "a requirement split across paragraphs goes out as one line on its first paragraph",
     find: "  if(list.length===1){ const c1=wbsCodeIn(list[0].w);", repl: "  if(list.length>=1){ const c1=wbsCodeIn(list[0].w);" },

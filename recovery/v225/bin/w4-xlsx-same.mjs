@@ -43,7 +43,8 @@ function build(html) {
   seed(ev, FIX);
   ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S);
     S.awards['A']={mode:'single',d:FYMON[1][0],day:1}; S.awards['B']={mode:'single',d:FYMON[2][0],day:1}; S.awards['C']={mode:'single',d:FYMON[3][0],day:1};
-    if(!S.notes) S.notes={}; S.notes.A='a note'; save();
+    if(!S.notes) S.notes={}; S.notes.A='a note';
+    S.wbs={A:[{w:'P6.2 - Depot Standup', v:[]}], B:[{w:'1.2.3', v:[]}], D:[{w:'P7', v:[]}, {w:'P8.1', v:[]}]}; save();
     MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock(); cycCmpA='PB|'+MS.cur; cycCmpB='working';
     rlgSrc=''; rlgTarget=0.2;
     pmoTake({spmtPkg:1,dir:'submit',ap:'',fy:MS.cur,ts:Date.now(),by:'PMO Lead',fromTs:1, svc:SVC.slice(), items:{A:{cons:'Their wording.'}}, base:{A:{cons:null}}},'s.json');

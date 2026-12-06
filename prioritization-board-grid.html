@@ -19281,7 +19281,8 @@ function exClip(t){ t=''+t; return t.length>EX_CAP? t.slice(0,EX_CAP)+'\u2026' :
 // service (wbsResolve: the split as the office typed it), and what they leave unassigned goes on a line with the column blank,
 // so the lines add up to the line they replace, to the dollar, and every other cell is that line's own. No other column moves:
 // CCaR reads the file by position. A line with no paragraph goes out blank, and the export names those requirements.
-function srcWbsCell(c, P){ if(!c) return ''; const nm=(P && P.has[c])? P.name[c] : ''; return c+(nm? ' - '+nm : ''); }
+// v2.25 (item 176): the WBS column carries the paragraph's code alone. v2.12 printed the cost estimate's name beside it (" - " and
+// the name, srcWbsCell); the estimate went with item 150 and no code has had a name since.
 // v2.12 RV2 (K01, K05, K09, K14): each part says, when its column goes out blank, WHY (a third element): 'none' no paragraph,
 // 'clin' a CLIN with no paragraph, 'rest' the part of a WBS split not yet assigned, 'line' a split's line with no paragraph,
 // 'noclin' a prime's money none of its CLINs carries -- what Needs attention lists, with what to fix (wbsBlankWhy).
@@ -19338,7 +19339,6 @@ function srcWbsSpread(St, id, it, i, pcs){
 function srcRowsOf(fy, St, T, rec, only){
   const out=[];
   const order=(St.order||[]).slice();
-  const WP=wbsPick();      // v2.12 (item 132): the names the WBS column prints beside each code
   order.forEach(id=>{
     const it=itemById(id); if(!it) return;
     const ask=it.ask||[], alc=(St.fsrc&&St.fsrc[id])? null : null;
@@ -19423,7 +19423,7 @@ function srcRowsOf(fy, St, T, rec, only){
         if(e){ r[26]=e.eeic||''; r[27]=e.rcn||''; }
       }
       r[18]=grpOf(it)||'';
-      r[23]=srcWbsCell(wc||'', WP);           // v2.12 (item 132): the line's WBS paragraph, or blank
+      r[23]=wc||'';           // v2.12 (item 132): the line's WBS paragraph, or blank -- its code alone (v2.25, item 176: no name)
       out.push(r);
     };
     // v2.12 (item 132): one line becomes a line per WBS paragraph, adding up to it exactly -- and (RV2, K06) each paragraph's
@@ -26836,11 +26836,11 @@ function wbsReviewTxt(w){
 // v2.12 (item 132) offered the paragraphs of an imported cost estimate and refused any other. v2.19 (item 150; Brad, 24 Nov 2026:
 // "remove the building and importing of the ACE", and the WBS "typed freely"): there is no estimate, so a paragraph is typed, its
 // code first, and checked for length only (codeTake), as before v2.12. These keep their names and shapes so every field, list and
-// export that reads a paragraph reads it as it did: the picker is always the empty one, nothing is unlisted and nothing suggested.
+// export that reads a paragraph reads it as it did: nothing is unlisted and nothing suggested. v2.25 (item 176): the empty picker
+// (wbsPick) went with the names the Spend Plan Source printed from it, its last reader.
 // What an entry names: the text before a spaced dash -- "P6.2 - Depot Standup", as the Spend Plan Source writes it -- written as a
 // code is written (capitals, no spaces), as srcWbsPara reads it.
 function wbsNorm(v){ return String(v||'').trim().toUpperCase().replace(/\s+/g,''); }
-function wbsPick(ap){ return {k:'', ap:ap||mySlug(), codes:[], has:Object.create(null), path:Object.create(null), name:Object.create(null)}; }
 function wbsCodeIn(t){ return wbsNorm(String(t==null? '' : t).split(/\s+[-–—]\s+/)[0]); }
 // THE ONE RULE: {v} to store, or {why}. A blank clears; anything else is taken as typed, within the length a code may have.
 function wbsTake(val){
