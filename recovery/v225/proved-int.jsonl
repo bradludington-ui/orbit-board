@@ -9,3 +9,7 @@
 {"id": "v225-int-173-row-rule", "verdict": "CAUGHT", "fails": ["2"], "threw": 0, "suite": "_slim-prove-1454a2ba.mjs", "detail": ""}
 {"id": "v225-int-173-pc-grey", "verdict": "CAUGHT", "fails": ["2"], "threw": 0, "suite": "_slim-prove-1454a2ba.mjs", "detail": ""}
 {"id": "v224-160-row-total-dollars", "verdict": "CAUGHT", "fails": ["2"], "threw": 0, "suite": "_slim-prove-be1559ae.mjs", "detail": ""}
+{"id": "v225-int-157-deltas-own-reading", "verdict": "CAUGHT", "fails": ["2"], "threw": 0, "suite": "_slim-prove-fc989e23.mjs", "detail": ""}
+{"id": "v225-int-157-deltas-count", "verdict": "CAUGHT", "fails": ["1"], "threw": 0, "suite": "_slim-prove-fc989e23.mjs", "detail": ""}
+{"id": "who-unattributed", "verdict": "CAUGHT", "fails": ["1"], "threw": 0, "suite": "_slim-prove-6556e969.mjs", "detail": ""}
+{"id": "v225-w1-who-oldest", "verdict": "CAUGHT", "fails": ["5"], "threw": 0, "suite": "_slim-prove-162d5029.mjs", "detail": ""}
