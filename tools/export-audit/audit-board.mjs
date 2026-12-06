@@ -12798,6 +12798,7 @@ await (async () => {
       var d=(sh||[]).filter(function(s){ return s.name==='Decision Bands'; })[0];
       return d? d.rows.filter(function(r){ var c=r&&r[0], t=(c&&typeof c==='object')? c.v : c; return /^0 total$/.test(String(t)); }).length : -1; })()`);
     chk(name, 'healthy', 'CONTROL: Decision Bands carries band 0’s roll-up row (PDM is under Net Available), which the totals must not count twice', rollup, 1);
+    chk(name, 'healthy', 'and the roll-up row is left out of ALL BANDS’ sum: Decision Bands closes, so the exports check holds', w2C(R, 'exports').ok, true);
     // 2. each check alone, by name
     let P = w2Plant(B, `window.__w2keep=savedHtmlOf; savedHtmlOf=function(appns, cyc, lists){ var A=JSON.parse(JSON.stringify(appns));
         delete A[mySlug()].years[MS.cur].notes.D; return window.__w2keep(A, cyc, lists); }; 'ok'`, `savedHtmlOf=window.__w2keep; 'ok'`);
@@ -12959,7 +12960,10 @@ await (async () => {
     const B = w2Board(`yearCopy('A', MS.cur+1, 'c'); yearCopy('B', MS.cur+1, 'c'); blCyc='PB'; blYr=MS.cur; cycLock()`), ev = B.ev;
     await w2Settle();
     ev(`switchYear(MS.cur+1); S.bm={disc:[5000000,5000000,5000000,5000000,5000000,5000000], mand:[1000000,1000000,1000000,1000000,1000000,1000000], adds:[]};
-      applyBudget(); save(); switchYear(MS.cur-1); window.__w2y=MS.years[2028]; 'ok'`);
+      applyBudget(); switchYear(MS.cur-1); delete MS.years[2028].absorbFloor; save(); window.__w2y=MS.years[2028]; 'ok'`);
+    // FY28 as a file from before the absorber floor keeps it: applying the year would add absorbFloor:0, so a read that applied it in
+    // place would change it
+    chk(name, 'years', 'CONTROL: FY28 holds no absorber floor, as a year saved before it existed', ev(`'absorbFloor' in MS.years[2028]`), false);
     chk(name, 'years', 'CONTROL: the board holds FY27 (on screen) and FY28, with A and B in FY28', J([ev('MS.cur'), Object.keys(JSON.parse(ev('JSON.stringify(MS.years)'))), JSON.parse(ev('JSON.stringify(MS.years[2028].order)'))]),
       J([2027, ['2027', '2028'], ['A', 'B']]));
     const y0 = ev(`JSON.stringify(MS.years[2028])`);
