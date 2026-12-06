@@ -8597,7 +8597,8 @@ const MUTATIONS = [
     find: "  if(t>0 && a+b>0){ const x=apportion(t, [a, b]); return {d:x[0], m:x[1], t:t, how:'own'}; }",
     repl: "  if(t>0 && a+b>0){ return {d:Math.floor(t*a/(a+b)), m:Math.floor(t*b/(a+b)), t:t, how:'own'}; }" },
   { id: 'v212-rv6-one-figure-unrounded', area: "ppLanesOf", what: "a one-figure position's figure is read with its cents",
-    find: "  const t=D$(c.d+c.m);\n  if(t>0 && (od==null", repl: "  const t=c.d+c.m;\n  if(t>0 && (od==null" },
+    // v2.25 W4: retargeted -- item 176 took ppLanesOf's nobase line, which this find ran into; the same t, read with its cents
+    find: "  const t=D$(c.d+c.m);\n  const a=Math.max(0, D$(+od||0))", repl: "  const t=c.d+c.m;\n  const a=Math.max(0, D$(+od||0))" },
   // v212-rv6-nobase-guessed: retired as obsolete in v2.25 -- ppLanesOf's nobase went with item 176: every caller passes a base, read whole (an own base that cannot be read is read as $0: the figure is printed all Discretionary, as if divid)
   { id: 'v212-rv6-take-all-disc', area: "bmPpVec", what: "Take from a PPBE position reads a one-figure position as all discretionary, and writes the board's own mandatory to $0",
     find: "    const L=ppLanesOf(Q, sv, fy, BD[i]||0, BM[i]||0);\n    d[i]=L.d; m[i]=L.m;",
