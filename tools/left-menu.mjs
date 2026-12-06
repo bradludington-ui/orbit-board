@@ -82,6 +82,7 @@ const WANT = {
   togglePf: 1, togglePlans: 1, crExport: 1, exportExcel: 1, exportCSV: 1,   // v2.05 (item 114): the deck, the synopsis and Executive Decision are gone
   fydpPickExport: 1, exportCycCompare: 1,   // v2.04 (item 112): 📊 FYDP Spend Plan (Excel) opens the plan picker first
   exportSrc: 1,   // v2.19 (item 150): toggleIds, exportCoa and exportAceTieout removed with their features
+  toggleCert: 1,  // v2.25 W2 (item 168): Reports & exports › Working Documents › Certify This Board
   linkOpen: 1, linkSet: 1,
   // v2.19 (item 150): aiExport, '#aiFile' and aiOpen removed with the AI review
   // FYDP ▸ (views only)
@@ -173,7 +174,8 @@ process.on('exit', () => { try { rmSync(dir, { recursive: true, force: true }); 
       // v2.19 (item 150): 59 -- 14 calls removed with the cost estimate, the Spruills, FYDP Disconnects, Fit to the PPBE position,
       // the Funds Flow, the Chart of Accounts, the IDS export, the ACE tie-out and the AI review
       // v2.24 (item 162): 54 -- the CCaR QPE import, WBS from execution data, Active Year Execution, QPE coverage and ORBIT vs CCaR
-      off.length === 0 && Object.keys(WANT).length === 54, off.slice(0, 12).join(' | '));
+      // v2.25 W2 (item 168): 55 -- Reports & exports › Working Documents › Certify This Board
+      off.length === 0 && Object.keys(WANT).length === 55, off.slice(0, 12).join(' | '));
     chk('A · nothing threw', errs.length === 0, errs.slice(0, 2).join(' | '));
   } catch (e) { chk('A · the section ran on this board', false, String(e.message || e).split('\n')[0].slice(0, 160)); }
   await ctx.close();

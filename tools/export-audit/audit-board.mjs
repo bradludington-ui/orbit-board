@@ -3595,7 +3595,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     // v2.19 (item 150): Reports & exports 9 -- the IDS file, the chart of accounts, the ACE tie-out and the AI review's three are gone;
     // Data 5 -- the Annual Cost Estimate card's three went with it
     // v2.24 (item 162): Data 3 -- the Execution — CCaR QPE card's import and WBS from execution data went with the pull
-    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['9', '6', '2', '9', '3', '4', '4', '3', '5']));
+    // v2.25 W2: Reports & exports 10 -- Certify This Board, Working Documents' first item (item 168)
+    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['10', '6', '2', '9', '3', '4', '4', '3', '5']));
   const heads = k => JSON.parse(ev(`(function(){ openMenu=${J(k)}; syncBtns();
       return JSON.stringify([].slice.call(document.querySelectorAll('#dd_'+${J(k)}+' .gh')).map(function(h){
         return h.querySelector('span:nth-child(2)').textContent; })); })()`));
@@ -3627,8 +3628,9 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   // companion tool is a link at the foot, and changing it is a setting, under Setup › Who and where
   chk(name, 'contents', 'Working Documents, Five Years & PPBE, CCaR & Accounting Files; no Execution & reprogramming section and no Companion tools section',
     J(['brief', 'fydp', 'exec', 'ccar', 'tools'].map(g => callsIn(`#dd_reports .uiRs[data-g="${g}"] .mi`))),
-    J([['exportExcel', 'exportCSV'], ['fydpPickExport', 'exportCycCompare'],
+    J([['toggleCert', 'exportExcel', 'exportCSV'], ['fydpPickExport', 'exportCycCompare'],
        [], ['exportSrc'], []]));   // v2.19 (item 150): the IDS file, the chart of accounts and the ACE tie-out are gone
+  // v2.25 W2: Certify This Board opens Working Documents (item 168)
   chk(name, 'contents', 'the companion tool is the link at the box’s foot, and Linked tool… is under Setup › Who and where',
     J([callsIn('#dd_reports .uiRfoot button'), calls('setup', 'who').includes('linkSet')]), J([['linkOpen'], true]));
   chk(name, 'contents', 'the sections, in order: Working Documents, Spend Plan & Cash (the year beside it), Five Years & PPBE, CCaR Files (v2.19)',
@@ -3650,8 +3652,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     ev(`(function(){ syncBtns(); return [].slice.call(document.querySelectorAll('#dd_reports .mi.ri')).map(function(b){
       var t=[].slice.call(b.childNodes).filter(function(n){ return n.nodeType===3; }).map(function(n){ return n.textContent; }).join('').trim();
       return t+' ['+((b.querySelector('.fmt')||{}).textContent||'')+']'; }).join(' | '); })()`),
-    'Excel Workbook [XLSX] | Priority Drill By Band… [XLSX] | Two Spend Plans… [VIEW] | CR Cash Return (1A9A) [XLSX] | FYDP Spend Plan… [XLSX] | Cycle Comparison [XLSX] | '
-    + 'Spend Plan Source [XLSX]');   // v2.19 (item 150)
+    'Certify This Board [VIEW] | Excel Workbook [XLSX] | Priority Drill By Band… [XLSX] | Two Spend Plans… [VIEW] | CR Cash Return (1A9A) [XLSX] | FYDP Spend Plan… [XLSX] | Cycle Comparison [XLSX] | '
+    + 'Spend Plan Source [XLSX]');   // v2.19 (item 150); v2.25 W2: Certify This Board, first (item 168)
   // v2.10 A: FYDP Disconnects is a FYDP view, beside the Spruills (item 130)
   // v2.12 W3: Fit to the PPBE position (item 134) is a FYDP view, after PPBE Budget Positions
   // v2.24 (item 162): the section is Budget Year; Active Year Execution, QPE coverage and ORBIT vs CCaR are gone
@@ -12712,6 +12714,310 @@ await (async () => {
 // ==== v2.25 W1 ====
 // ==== end v2.25 W1 ====
 // ==== v2.25 W2 ====
+// CERTIFY THIS BOARD (item 168; Brad said go on v2.25, 6 Dec 2026). Reports & exports › Working Documents › Certify This Board
+// runs certifyRun() on the board on screen -- the one implementation the box, its one-sheet workbook and tools/verify-file.mjs
+// all read -- and shows the certificate: the file reopens with every value, every requirement's lanes add up in every year held,
+// no lane draws past its budget, every export's totals add to their rows, the workbook's totals agree with the board, and the
+// run changed nothing. The fixture is verify-file's self-test board -- six services, a trimmed allocation (B), a split (C), a
+// minimum increment (E), a dated award, a note holding </script>, a locked cycle (so the cycle comparison is built) -- with a
+// sub-band (PDM under Net Available), so Decision Bands carries a band's roll-up row the totals must not count twice. Every
+// expected figure is the fixture's: the requirements add to $34,258,334 and the budget authority to $23,300,000, all of it
+// drawn, so TOTAL unfunded is their difference.
+// FAILS ON 1811d0df (the v2.25 slot commit, before item 168) except the checks marked CONTROL.
+const { bootMark: _w2Mark, bootRelease: _w2Release, settleBoards: _w2Settle } = await import('./boot.mjs');
+const w2It = (id, grp, ask) => ({ id, grp, team: grp, sect: '', custom: false, title: 'Req ' + id, event: 'Ev ' + id, ccar: 'CC' + id,
+  fy26: ask.map(() => 0), ask, alloc: null });
+const W2SC = { services: ['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC-C', 'USN'],
+  items: [w2It('A', 'PSM', [9000000, 2000000, 1000000, 4000000, 1500000, 2500001]), w2It('B', 'ATL', [3000000, 500000, 250000, 1000000, 0, 750000]),
+          w2It('C', 'TSS', [1200000, 300000, 150000, 333333, 200000, 100000]), w2It('D', 'SE', [750000, 125000, 62500, 400000, 175000, 87500]),
+          w2It('E', 'LOG', [2400000, 600000, 300000, 900000, 450000, 225000])],
+  disc: [8000000, 1500000, 600000, 3000000, 1400000, 1600000], mand: [3000000, 600000, 400000, 1500000, 800000, 900000],
+  order: ['A', 'B', 'C', 'D', 'E'], mc: { A: true, C: true } };
+const W2ASK = W2SC.items.reduce((a, i) => a + i.ask.reduce((x, y) => x + y, 0), 0);                 // 34,258,334
+const W2BA = W2SC.disc.reduce((x, y) => x + y, 0) + W2SC.mand.reduce((x, y) => x + y, 0);            // 23,300,000
+const w2D = v => '$' + Math.round(v).toLocaleString('en-US');
+const W2IDS = ['reopen', 'lanes', 'budget', 'exports', 'agree', 'still'];
+// the board as the self-test makes it, saved; `extra` runs before the save
+const w2Board = (extra = '', opts = {}) => { const b = boot(opts); seed(b.ev, W2SC);
+  b.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+    S.alloc['B']={m:'t', v:3900001}; seedSplit('C'); S.minInc['E']=250000;
+    S.awards['A']={mode:'single', d:FYMON[2][0], day:7}; S.notes['D']='a note with a literal </script> in it';
+    applyState(S); MS.years[MS.cur]=S; BANDS_LIST(); MS.bands.find(function(x){ return x.id==='pdm'; }).of='netavail';
+    S.band['A']='pdm'; S.band['B']='netavail';
+    ${extra}; save(); window.__w2fh=FH; 'ok'`);
+  return b; };
+// certifyRun() in the board's window; the harness's sealed frame answers at once, so a promise here is a fault, said
+const w2Run = b => { const r = b.ev(`(function(){ var x=certifyRun(); return (x && typeof x.then==='function')? 'PROMISE' : JSON.stringify(x); })()`);
+  if (r === 'PROMISE') throw new Error('certifyRun answered with a promise in the harness'); return JSON.parse(r); };
+const w2Bad = R => (R.checks || []).filter(c => !c.ok).map(c => c.id).join(',');
+const w2C = (R, id) => (R.checks || []).find(c => c.id === id) || { fails: [], detail: '', ok: null };
+// a fault planted in the window and taken off after: `on` saves what it replaces in window.__w2keep, `off` puts it back
+const w2Plant = (b, on, off) => { b.ev(on); try { return w2Run(b); } finally { b.ev(off); } };
+// what this test reads to say nothing changed -- its own reading, not certifyRun's
+const W2SNAP = `JSON.stringify({plan:JSON.stringify(MS), cur:[+MS.cur, MS.years[MS.cur]===S], items:JSON.stringify(DATA.items),
+  ls:(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); } return o; })(),
+  mark:[DIRTY, _baseDirty, _dlOnly], saved:[LASTKNOWN, _saveGen, _sideGen], pen:JSON.stringify(WRITER), jrnl:JSON.stringify(_jrnlShadow),
+  lists:JSON.stringify([EXDB, RPDB, CYCDB, BUDDB, DESTDB, PUBS]), fh:FH===window.__w2fh, title:document.title})`;
+// storage writes and downloads, counted by this test through the prototypes, for as long as it watches
+const W2WATCH = `(function(){ var P=Object.getPrototypeOf(localStorage), A=HTMLAnchorElement.prototype; window.__w2w={writes:[], dl:[], P:P,
+  s:P.setItem, r:P.removeItem, c:P.clear, k:A.click};
+  P.setItem=function(k){ window.__w2w.writes.push(String(k)); return window.__w2w.s.apply(this, arguments); };
+  P.removeItem=function(k){ window.__w2w.writes.push(String(k)); return window.__w2w.r.apply(this, arguments); };
+  P.clear=function(){ window.__w2w.writes.push('(all)'); return window.__w2w.c.apply(this, arguments); };
+  A.click=function(){ window.__w2w.dl.push(String(this.download||'')); }; return 'ok'; })()`;
+const W2UNWATCH = `(function(){ var w=window.__w2w, A=HTMLAnchorElement.prototype; w.P.setItem=w.s; w.P.removeItem=w.r; w.P.clear=w.c; A.click=w.k;
+  return JSON.stringify({writes:w.writes, dl:w.dl}); })()`;
+// the board's own work after opening (a timer that clears the unsaved mark, one that adopts a band ladder pushed from another
+// appropriation and clears its note) runs on the first turns of the loop: let it finish before this test reads anything
+const w2Settle = () => new Promise(r => setTimeout(r, 400));
+const w2Wait = async (b, test, ms = 60000) => { for (let t = 0; t < ms && !b.ev(test); t += 50) await new Promise(r => setTimeout(r, 50)); return !!b.ev(test); };
+
+await (async () => {
+  const __bm = _w2Mark();
+  const name = 'v2.25 W2 — Certify this board: a healthy board certifies, and each check fails alone, by name, on a board made to break it (item 168)';
+  try {
+    const J = JSON.stringify;
+    const B = w2Board(`blCyc='PB'; blYr=MS.cur; cycLock()`), ev = B.ev;
+    const fx = JSON.parse(ev(`JSON.stringify({cyc:cycReportable().length, split:!!(S.fsrc.C), trim:S.alloc.B, note:S.notes.D,
+      sub:(MS.bands.find(function(x){ return x.id==='pdm'; })||{}).of, yrs:Object.keys(MS.years)})`));
+    chk(name, 'fixture', 'CONTROL: the board holds a locked cycle, a split, a trimmed allocation, a note holding </script> and a sub-band, in one year',
+      J(fx), J({ cyc: 1, split: true, trim: { m: 't', v: 3900001 }, note: 'a note with a literal </script> in it', sub: 'netavail', yrs: ['2027'] }));
+    // 1. healthy
+    const R = w2Run(B);
+    chk(name, 'healthy', 'CONTROL: a healthy board certifies -- the six checks, in order, every one holding',
+      J([R.ok, R.checks.map(c => c.id), R.checks.map(c => c.ok), R.refused]), J([true, W2IDS, W2IDS.map(() => true), '']));
+    chk(name, 'healthy', 'the certificate names the build, the appropriation, the year checked and the year on screen',
+      J([R.build === ev('BUILD'), R.ap, R.years, R.fy, R.copy, R.others]), J([true, 'O&M', [2027], 2027, false, []]));
+    chk(name, 'healthy', 'every requirement and service was summed both ways: 5 requirements × 6 services × 2 identities',
+      J([/5 requirements/.test(w2C(R, 'lanes').detail), /60 sums/.test(w2C(R, 'lanes').detail), /12 in all/.test(w2C(R, 'budget').detail)]), J([true, true, true]));
+    chk(name, 'healthy', 'the exports check built every workbook it names, the cycle comparison among them',
+      J(['Priority Drill', 'Spend Plan Source', 'Two Spend Plans', 'five-year spend plan', 'cycle comparison'].map(w => w2C(R, 'exports').detail.indexOf(w) >= 0)),
+      J([true, true, true, true, true]));
+    chk(name, 'healthy', 'the agreement it reports is the fixture’s: TOTAL unfunded is the requirements less the budget authority, all of it drawn',
+      J([w2C(R, 'agree').detail.indexOf('funded ' + w2D(W2BA)) >= 0, w2C(R, 'agree').detail.indexOf('TOTAL unfunded ' + w2D(W2ASK - W2BA)) >= 0]), J([true, true]));
+    const rollup = ev(`(function(){ var sh=null, ox=buildXlsx; buildXlsx=function(s,e,o){ sh=s; return null; };
+      try{ exportExcel(); } finally { buildXlsx=ox; }
+      var d=(sh||[]).filter(function(s){ return s.name==='Decision Bands'; })[0];
+      return d? d.rows.filter(function(r){ var c=r&&r[0], t=(c&&typeof c==='object')? c.v : c; return /^0 total$/.test(String(t)); }).length : -1; })()`);
+    chk(name, 'healthy', 'CONTROL: Decision Bands carries band 0’s roll-up row (PDM is under Net Available), which the totals must not count twice', rollup, 1);
+    chk(name, 'healthy', 'and the roll-up row is left out of ALL BANDS’ sum: Decision Bands closes, so the exports check holds', w2C(R, 'exports').ok, true);
+    // 2. each check alone, by name
+    let P = w2Plant(B, `window.__w2keep=savedHtmlOf; savedHtmlOf=function(appns, cyc, lists){ var A=JSON.parse(JSON.stringify(appns));
+        delete A[mySlug()].years[MS.cur].notes.D; return window.__w2keep(A, cyc, lists); }; 'ok'`, `savedHtmlOf=window.__w2keep; 'ok'`);
+    chk(name, 'reopen', 'a save that drops D’s note fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'reopen', 'and names the year, the requirement, the field and the value lost',
+      /^FY27 · .+ \(D\) · notes: “a note with a literal <\/script> in it” on screen, missing after reopening$/.test(w2C(P, 'reopen').fails[0] || ''), true);
+    P = w2Plant(B, `window.__w2keep=itemById('B').ask[1]; itemById('B').ask[1]=-5; 'ok'`, `itemById('B').ask[1]=window.__w2keep; 'ok'`);
+    chk(name, 'lanes', 'a requirement value of −$5 the lanes cannot draw fails the lanes check and no other', w2Bad(P), 'lanes');
+    chk(name, 'lanes', 'and names the year, the requirement, the service and the figure',
+      /^FY27 · .+ \(B\) · ANG: discretionary \$0 \+ mandatory \$0 \+ beyond both lanes \$0 \+ trim \$0 = \$0, but the requirement is −\$5$/.test(w2C(P, 'lanes').fails[0] || ''), true);
+    P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s); if(T.A) T.A.u[2]+=1; return T; }; 'ok'`, `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'lanes', 'a lane short a dollar more than the allocation leaves fails the lanes check and no other', w2Bad(P), 'lanes');
+    chk(name, 'lanes', 'and names the year, the requirement, the service and the allocation it should add to',
+      /^FY27 · .+ \(A\) · AFRC: discretionary \$[\d,]+ \+ mandatory \$[\d,]+ \+ lane short \$1 = \$[\d,]+, but the allocation the lanes drew on is \$[\d,]+$/.test(w2C(P, 'lanes').fails[0] || ''), true);
+    P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s);
+        var id=(o||S.order).filter(function(k){ return T[k] && T[k].u[0]>0; })[0]; if(id){ T[id].d[0]+=1; T[id].dT+=1; T[id].u[0]-=1; T[id].uT-=1; } return T; }; 'ok'`,
+      `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'budget', 'a dollar drawn past USAF’s discretionary budget fails the budget check and no other', w2Bad(P), 'budget');
+    chk(name, 'budget', 'and names the year, the service, the lane, the draw and the budget authority',
+      w2C(P, 'budget').fails[0] || '', `FY27 · USAF · discretionary: drawn ${w2D(W2SC.disc[0] + 1)}, budget authority ${w2D(W2SC.disc[0])} — $1 past it`);
+    P = w2Plant(B, `window.__w2keep=buildXlsx; buildXlsx=function(sh, x, o){ sh.forEach(function(s){ if(s.name!=='Funding Streams') return;
+        var hi=s.rows.findIndex(function(r){ return r&&r[0]&&(r[0].v||r[0])==='Service'; });
+        var ci=s.rows[hi].findIndex(function(c){ return c&&c.v==='Disc Remaining'; });
+        var t=s.rows.find(function(r,i){ return i>hi && r&&r[0]&&r[0].v==='TOTAL'; }); t[ci].v+=1; });
+        return window.__w2keep(sh, x, o); }; 'ok'`, `buildXlsx=window.__w2keep; 'ok'`);
+    chk(name, 'exports', 'a TOTAL row a dollar off its rows fails the exports check and no other', w2Bad(P), 'exports');
+    chk(name, 'exports', 'and names the year, the sheet, the column and both figures',
+      w2C(P, 'exports').fails[0] || '', 'FY27 · Funding Streams · Disc Remaining: the TOTAL row says $1; the rows above it add to $0');
+    // the first run of USAF … USN, by name, beside a figure the breakout rule reads (not a PID, CCaR, Plan Event, PMO, Rank, Status
+    // or Band column), in the main workbook; the first service's cell on the row under it is a dollar too many
+    P = w2Plant(B, `window.__w2where=''; window.__w2keep=buildXlsx; buildXlsx=function(sh, x, o){
+        if(!sh.some(function(s){ return s.name==='Funding Streams'; })) return window.__w2keep(sh, x, o);
+        var SV=SVC.slice(), skip=/^(PID|CCaR|Plan Event|PMO|Rank|Status|Band)/i, done='';
+        var v=function(c){ return (c && typeof c==='object')? c.v : c; }, t=function(c){ var x=v(c); return String(x==null? '' : x).trim(); };
+        sh.forEach(function(s){ (s.rows||[]).forEach(function(r, h){ if(done) return; var hd=(r||[]).map(t);
+          for(var k=1; k<hd.length && !done; k++){
+            if(!SV.every(function(n, j){ return hd[k+j]===n; }) || !hd[k-1] || skip.test(hd[k-1])) continue;
+            var row=s.rows[h+1]; if(!row || !t(row[0]) || /^(Rank|Service)$/i.test(t(row[0]))) continue;
+            var num=true; for(var j=-1; j<SV.length; j++) if(typeof v(row[k+j])!=='number') num=false;
+            if(!num) continue;
+            if(row[k] && typeof row[k]==='object') row[k].v+=1; else row[k]+=1;
+            done=s.name+' · '+hd[k-1]+' · '+t(row[0]); } }); });
+        window.__w2where=done; return window.__w2keep(sh, x, o); }; 'ok'`, `buildXlsx=window.__w2keep; 'ok'`);
+    const where = String(ev(`window.__w2where||''`));
+    chk(name, 'exports', 'CONTROL: the workbook has a per-service breakout to plant in (USAF … USN beside its figure)', where.length > 0, true);
+    chk(name, 'exports', 'a service a dollar off the figure it breaks out fails the exports check and no other', w2Bad(P), 'exports');
+    chk(name, 'exports', 'and names the year, the sheet, the figure, the row and both sums',
+      (w2C(P, 'exports').fails || []).some(f => f.indexOf('FY27 · ' + where.split(' · ').slice(0, 2).join(' · ')) === 0 && /USAF, ANG, AFRC, STOVL, USMC-C and USN add to \$[\d,]+; the figure is \$[\d,]+$/.test(f)), true);
+    P = w2Plant(B, `window.__w2keep=tierTotals; tierTotals=function(T){ var r=window.__w2keep(T); r.u2Amt+=1; return r; }; 'ok'`, `tierTotals=window.__w2keep; 'ok'`);
+    chk(name, 'agree', 'a board whose TOTAL unfunded is a dollar off the workbook’s fails the agreement check and no other', w2Bad(P), 'agree');
+    chk(name, 'agree', 'and names the year, the sheet, the row, the column and both figures',
+      w2C(P, 'agree').fails[0] || '', `FY27 · Funding Streams · TOTAL · TOTAL UNFUNDED: the workbook says ${w2D(W2ASK - W2BA)}; the board’s TOTAL unfunded is ${w2D(W2ASK - W2BA + 1)}`);
+    chk(name, 'agree', 'every sheet that prints TOTAL unfunded is named: Funding Streams, Decision Bands and Unfunded Requirements',
+      J((w2C(P, 'agree').fails || []).map(f => f.split(' · ')[1])), J(['Funding Streams', 'Decision Bands', 'Unfunded Requirements']));
+    P = w2Plant(B, `window.__w2keep=exportCSV; exportCSV=function(){ save(); return window.__w2keep.apply(this, arguments); }; 'ok'`, `exportCSV=window.__w2keep; 'ok'`);
+    chk(name, 'still', 'an export that saves while the checks run fails the changed-nothing check and no other', w2Bad(P), 'still');
+    chk(name, 'still', 'and says what changed: the plan’s save time, and browser storage written',
+      J([(w2C(P, 'still').fails || []).some(f => /^the plan · ts: /.test(f)), (w2C(P, 'still').fails || []).some(f => /^browser storage was written \d+ times? \(.*prio27om/.test(f))]), J([true, true]));
+    chk(name, 'summary', 'one check failing is said once, in the board’s own words', ev(`certSumTxt(${J(P)})`), '1 check fails');
+    const R2 = w2Run(B);
+    chk(name, 'healthy', 'CONTROL: with every plant taken off, the board certifies again', J([R2.ok, w2Bad(R2)]), J([true, '']));
+    chk(name, 'errors', 'CONTROL: no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _w2Release(__bm, []);
+  await _w2Settle();
+})();
+
+await (async () => {
+  const __bm = _w2Mark();
+  const name = 'v2.25 W2 — Certify this board changes nothing, and its box shows, prints and downloads the certificate (item 168)';
+  try {
+    const J = JSON.stringify;
+    // another appropriation's plan in this browser (Full Fund, a copy of this one) and an editor named on this computer
+    const B = w2Board(), ev = B.ev;
+    await w2Settle();
+    ev(`localStorage.setItem(_SLUGMAP.ff.key, localStorage.getItem(_SLUGMAP.om.key)); localStorage.setItem('prio27who', 'Pat Certifier'); 'ok'`);
+    chk(name, 'fixture', 'CONTROL: Full Fund holds a plan in this browser, and the editor is named',
+      J([!!JSON.parse(ev(`localStorage.getItem(_SLUGMAP.ff.key)||'null'`)), ev(`whoIs()`)]), J([true, 'Pat Certifier']));
+    // 1. certifyRun() alone changes nothing this test can see
+    const s0 = ev(W2SNAP); ev(W2WATCH);
+    let R;
+    try { R = w2Run(B); } finally { var W = JSON.parse(ev(W2UNWATCH)); }
+    const s1 = ev(W2SNAP);
+    chk(name, 'run', 'CONTROL: it certifies, run by the editor named, and names Full Fund as not checked here',
+      J([R.ok, R.by, R.others]), J([true, 'Pat Certifier', ['Full Fund']]));
+    chk(name, 'nothing', 'running the checks leaves the store, every year, the requirements, browser storage, the unsaved mark, the save state, the pen, the journal, the lists and the file as they were',
+      s1 === s0, true);
+    if (s1 !== s0) { const a = JSON.parse(s0), b = JSON.parse(s1); chk(name, 'nothing', 'what changed', Object.keys(a).filter(k => J(a[k]) !== J(b[k])).join(','), ''); }
+    chk(name, 'nothing', 'and nothing was written to browser storage or downloaded while it ran', J(W), J({ writes: [], dl: [] }));
+    // 2. the box, as a person opens it
+    const t0 = ev(W2SNAP); ev(W2WATCH);
+    ev(`toggleCert(); 'ok'`);
+    const drawn = await w2Wait(B, `!!document.querySelector('#certBody .certSum')`);
+    const box = JSON.parse(ev(`JSON.stringify((function(){ var b=document.getElementById('certBody')||{}, q=function(s){ return Array.prototype.map.call(b.querySelectorAll? b.querySelectorAll(s) : [], function(e){ return e.textContent; }); };
+      return {open:document.getElementById('certPanel').classList.contains('open'), h:q('h4.certT'), meta:q('.certMeta dd'), sum:q('.certSum'),
+        ok:q('li.certC.ok').length, no:q('li.certC.no').length, note:q('.certNote'), mark:q('.certMark'), btns:q('.certBtns button'),
+        say:(document.getElementById('certSay')||{}).textContent||''}; })())`));
+    chk(name, 'box', 'Reports & exports › Working Documents › Certify This Board opens the box and draws the certificate', J([drawn, box.open, box.h]), J([true, true, ['ORBIT board certificate']]));
+    chk(name, 'box', 'it names the file, the build, who ran it, the appropriation and the years checked',
+      J([box.meta.length, box.meta[1] === ev('BUILD'), /by Pat Certifier$/.test(box.meta[2] || ''), box.meta[3], /^FY27/.test(box.meta[4] || '')]), J([5, true, true, 'O&M', true]));
+    chk(name, 'box', 'six checks hold, one line says so, and Full Fund is named as certified on its own board',
+      J([box.ok, box.no, box.sum, box.note]), J([6, 0, ['✓ Every check holds'], ['Not checked here: Full Fund. Each appropriation is certified on its own board.']]));
+    chk(name, 'box', 'the certificate carries the board’s title mark, and the status line says the verdict for a screen reader',
+      J([box.mark[0] === ev('expTitle()'), box.say]), J([true, 'Certificate: Every check holds.']));
+    chk(name, 'box', 'it offers Print or save as PDF, Download the certificate and Run again', J(box.btns), J(['Print or save as PDF', 'Download the certificate', 'Run again']));
+    // 3. printed alone: print() runs while html carries certPrint (the print stylesheet's switch), and afterprint takes it off
+    const pr = JSON.parse(ev(`(function(){ var seen=null, op=window.print; window.print=function(){ seen=document.documentElement.classList.contains('certPrint'); };
+      try{ certPrint(); } finally { window.print=op; } var during=document.documentElement.classList.contains('certPrint');
+      window.dispatchEvent(new window.Event('afterprint')); return JSON.stringify([seen, during, document.documentElement.classList.contains('certPrint')]); })()`));
+    chk(name, 'print', 'Print or save as PDF prints with only the certificate showing, and the page is itself again after', J(pr), J([true, true, false]));
+    const css = ev(`(document.getElementById('v225w2')||{}).textContent||''`);
+    chk(name, 'print', 'the print stylesheet hides everything in the page but the certificate box (and the CUI marking), and the box’s own heading and buttons',
+      J([/@media print/.test(css), /html\.certPrint body > \*:not\(#certPanel\):not\(\.cui\)\{display:none!important\}/.test(css), /html\.certPrint #certPanel h3,html\.certPrint #certPanel \.certBtns\{display:none!important\}/.test(css)]), J([true, true, true]));
+    // 4. downloaded as a one-sheet workbook through the export choke points
+    const dl = JSON.parse(ev(`(function(){ var got=null, ox=buildXlsx; buildXlsx=function(s,e,o){ got={s:s, o:o}; return ox(s,e,o); };
+      try{ exportCert(); } finally { buildXlsx=ox; }
+      var v=function(c){ return c&&typeof c==='object'? c.v : c; };
+      return JSON.stringify({sheets:got&&got.s.map(function(x){ return x.name; }), house:!!(got&&got.o&&got.o.house), title:got&&v(got.s[0].rows[0][0]),
+        rows:got&&got.s[0].rows.map(function(r){ return (r||[]).map(v); })}); })()`));
+    const W2 = JSON.parse(ev(W2UNWATCH));
+    const today = ev(`new Date(CERT_LAST.at).toISOString().slice(0, 10)`);   // the run's own day, as every export dates its file
+    chk(name, 'download', 'Download the certificate writes one sheet, Certificate, in the house style', J([dl.sheets, dl.house]), J([['Certificate'], true]));
+    chk(name, 'download', 'its title row is the board’s title and the certificate’s name', dl.title, ev('expTitle()') + '  —  ORBIT board certificate');
+    chk(name, 'download', 'it carries each check with whether it holds, and the one line', J(W2IDS.map(id => dl.rows.some(r => r[0] === ev(`CERT_WHAT[${J(id)}]`) && r[1] === 'holds ✓')).concat([dl.rows.some(r => r[0] === 'Every check holds')])),
+      J(W2IDS.map(() => true).concat([true])));
+    chk(name, 'download', 'the file is named through expName: ORBIT Board Certificate — O&M FY27 — today', J(W2.dl), J([`ORBIT Board Certificate — O&M FY27 — ${today}.xlsx`]));
+    chk(name, 'nothing', 'opening the box, running, printing and downloading wrote nothing to browser storage', J(W2.writes), J([]));
+    ev(`toggleCert(); 'ok'`);
+    const t1 = ev(W2SNAP);
+    chk(name, 'nothing', 'and, closed again, left the board as it was', t1 === t0, true);
+    chk(name, 'box', 'closing the box closes it', ev(`document.getElementById('certPanel').classList.contains('open')`), false);
+    // 5. a prime with CLINs on an O&M board: two of the exports' reads make what they read (CLIN entries, the what-if store);
+    //    certify puts both back, so the run still changes nothing
+    ev(`S.ptype=S.ptype||{}; S.ptype['A']='PRIME'; S.clinNew=S.clinNew||{}; S.clinNew['A']=[{key:'n1', clin:'0001', desc:'line', ccar:'', ask:[100000,200000,300000,0,0,0]}];
+      save(); 'ok'`);
+    const p0 = ev(W2SNAP);
+    const RP = w2Run(B);
+    const p1 = ev(W2SNAP);
+    chk(name, 'prime', 'CONTROL: the board now has a prime with a CLIN and no what-if store or CLIN entries of its own',
+      J([ev(`ptypeOf('A')`), ev(`JSON.stringify([S.whatif||null, S.clinMeta||null, S.clinRm||null])`)]), J(['PRIME', '[null,null,null]']));
+    chk(name, 'prime', 'it certifies, and the run leaves the board exactly as it was -- no what-if store, no empty CLIN entries',
+      J([RP.ok, w2Bad(RP), p1 === p0]), J([true, '', true]));
+    chk(name, 'errors', 'CONTROL: no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _w2Release(__bm, []);
+  await _w2Settle();
+})();
+
+await (async () => {
+  const __bm = _w2Mark();
+  const name = 'v2.25 W2 — Certify this board reads every year held, refuses in a locked view, and a PMO copy certifies itself (item 168)';
+  try {
+    const J = JSON.stringify;
+    // 1. a second year held: FY28 has A and B, and a budget of its own (its bm, as the board keeps one)
+    const B = w2Board(`yearCopy('A', MS.cur+1, 'c'); yearCopy('B', MS.cur+1, 'c'); blCyc='PB'; blYr=MS.cur; cycLock()`), ev = B.ev;
+    await w2Settle();
+    ev(`switchYear(MS.cur+1); S.bm={disc:[5000000,5000000,5000000,5000000,5000000,5000000], mand:[1000000,1000000,1000000,1000000,1000000,1000000], adds:[]};
+      applyBudget(); switchYear(MS.cur-1); delete MS.years[2028].absorbFloor; save(); window.__w2y=MS.years[2028]; 'ok'`);
+    // FY28 as a file from before the absorber floor keeps it: applying the year would add absorbFloor:0, so a read that applied it in
+    // place would change it
+    chk(name, 'years', 'CONTROL: FY28 holds no absorber floor, as a year saved before it existed', ev(`'absorbFloor' in MS.years[2028]`), false);
+    chk(name, 'years', 'CONTROL: the board holds FY27 (on screen) and FY28, with A and B in FY28', J([ev('MS.cur'), Object.keys(JSON.parse(ev('JSON.stringify(MS.years)'))), JSON.parse(ev('JSON.stringify(MS.years[2028].order)'))]),
+      J([2027, ['2027', '2028'], ['A', 'B']]));
+    const y0 = ev(`JSON.stringify(MS.years[2028])`);
+    const R = w2Run(B);
+    chk(name, 'years', 'a healthy two-year board certifies, and the certificate says both years', J([R.ok, R.years, /^In FY27 and FY28, 7 requirements/.test(w2C(R, 'lanes').detail)]), J([true, [2027, 2028], true]));
+    chk(name, 'years', 'FY28 was read from a copy: the year on screen is FY27 again, and FY28 is the same object, unchanged',
+      J([ev('MS.cur'), ev('MS.years[MS.cur]===S'), ev('MS.years[2028]===window.__w2y'), ev(`JSON.stringify(MS.years[2028])`) === y0]), J([2027, true, true, true]));
+    let P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s); if(+MS.cur===2028 && T.A) T.A.u[0]+=1; return T; }; 'ok'`, `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'years', 'a lane short planted only in FY28 fails the lanes check, and every finding is FY28’s',
+      J([w2Bad(P), (w2C(P, 'lanes').fails || []).length > 0 && w2C(P, 'lanes').fails.every(f => /^FY28 · .+ \(A\) · USAF: /.test(f))]), J(['lanes', true]));
+    P = w2Plant(B, `window.__w2keep=tiers; tiers=function(o,s){ var T=window.__w2keep(o,s); if(+MS.cur===2028 && T.A && T.A.u[0]>0){ T.A.d[0]+=1; T.A.dT+=1; T.A.u[0]-=1; T.A.uT-=1; } return T; }; 'ok'`,
+      `tiers=window.__w2keep; 'ok'`);
+    chk(name, 'years', 'a dollar drawn past FY28’s USAF budget fails the budget check, named under FY28',
+      J([w2Bad(P), w2C(P, 'budget').fails[0] || '']), J(['budget', 'FY28 · USAF · discretionary: drawn $5,000,001, budget authority $5,000,000 — $1 past it']));
+    // 2. a locked cycle on screen: certified is the working board, never a view
+    ev(`cycView('PB|'+MS.cur); 'ok'`);
+    chk(name, 'view', 'CONTROL: PB27 is on screen as a locked view', ev('CYCVIEW'), 'PB|2027');
+    const v0 = ev(W2SNAP); ev(W2WATCH);
+    const RV = w2Run(B);
+    ev(`document.getElementById('shareStat').innerHTML=''; toggleCert(); 'ok'`);
+    const vs = JSON.parse(ev(`JSON.stringify([document.getElementById('certPanel').classList.contains('open'), (document.getElementById('shareStat')||{}).textContent||''])`));
+    ev(`exportCert(); 'ok'`);
+    const VW = JSON.parse(ev(W2UNWATCH));
+    chk(name, 'view', 'certifyRun() refuses in the view, naming it and saying to certify the working board, and runs no check',
+      J([RV.ok, RV.refused, RV.checks.length]), J([false, 'a locked cycle is on screen (O&M PB27); leave the view and certify the working board', 0]));
+    chk(name, 'view', 'the box does not open; the status line gives the view’s line', J([vs[0], /^🔒 Certifying the board is off while PB27 is on screen\./.test(vs[1])]), J([false, true]));
+    chk(name, 'view', 'Download the certificate is refused too, and nothing is written or downloaded', J([VW, ev(W2SNAP) === v0]), J([{ writes: [], dl: [] }, true]));
+    ev(`cycLeave(); 'ok'`);
+    // 3. a PMO copy certifies itself, and what leaves it carries the copy's mark
+    const html = ev(`(function(){ var cap=null, _B=window.Blob; window.Blob=function(pt,o){ if(!cap && o && o.type==='text/html') cap=String(pt[0]); return new _B(pt,o); };
+      window.confirm=function(){ return true; }; try{ publishPmoCopy(); }catch(e){} window.Blob=_B; return cap||''; })()`);
+    chk(name, 'copy', 'CONTROL: a PMO copy was published', html.length > 100000, true);
+    const C = boot({ html });
+    const RC = w2Run(C);
+    chk(name, 'copy', 'the copy certifies itself, every year it carries, says it is a copy, and names no other appropriation',
+      J([RC.ok, RC.copy, RC.others, RC.years]), J([true, true, [], [2027, 2028]]));
+    C.ev(`toggleCert(); 'ok'`);
+    await w2Wait(C, `!!document.querySelector('#certBody .certSum')`);
+    const cm = JSON.parse(C.ev(`(function(){ var n=null, k=HTMLAnchorElement.prototype.click, t=null, ox=buildXlsx; HTMLAnchorElement.prototype.click=function(){ n=this.download; };
+      buildXlsx=function(s,e,o){ t=s[0].rows[0][0].v; return ox(s,e,o); };
+      try{ exportCert(); } finally { HTMLAnchorElement.prototype.click=k; buildXlsx=ox; }
+      return JSON.stringify([((document.querySelector('#certBody .certMark')||{}).textContent||''), String(n||''), String(t||''),
+        (document.querySelector('#certBody .certMeta')||{}).textContent||'']); })()`));
+    chk(name, 'copy', 'its certificate, on screen and downloaded, carries the copy’s mark, and its file name the copy’s',
+      J([/^◨ PMO COPY/.test(cm[0]), /\[PMO COPY \d{4}-\d{2}-\d{2}\]\.xlsx$/.test(cm[1]), /^◨ PMO COPY/.test(cm[2]), /O&M \(a PMO copy\)/.test(cm[3])]), J([true, true, true, true]));
+    chk(name, 'errors', 'CONTROL: no page error', J([B.errors.length, C.errors.length]), J([0, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _w2Release(__bm, []);
+  await _w2Settle();
+})();
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
 // v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each block names the mutations it was written for;

@@ -2414,7 +2414,41 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 /* v2.25 W1 */
 </style>
 <style id="v225w2">
-/* v2.25 W2 */
+/* v2.25 W2 (item 168): Certify this board -- the box, and the certificate alone when it is printed (html.certPrint) */
+#certPanel .modal.certM{width:880px;max-width:96vw;max-height:88vh}
+.certDoc{font-size:12px;line-height:1.45;color:var(--ink)}
+.certDoc .certMark{margin:0 0 4px;color:var(--dim);font-size:11px}
+.certDoc .certT{margin:0 0 8px;font-size:16px;color:var(--ink)}
+.certDoc .certMeta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;margin:0 0 10px}
+.certDoc .certMeta dt{color:var(--dim);font-weight:600}
+.certDoc .certMeta dd{margin:0;overflow-wrap:anywhere}
+.certDoc .certSum{margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:6px;font-weight:700;font-size:13px}
+.certDoc .certSum.certYes,.certDoc .certC.ok{border-left-color:var(--green)}
+.certDoc .certSum.certNo,.certDoc .certC.no{border-left-color:var(--red)}
+.certDoc .certList{margin:0;padding:0;list-style:none}
+.certDoc .certC{margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-left-width:4px;border-radius:6px}
+.certDoc .certH,.certDoc .certD{margin:0}
+.certDoc .certD{margin-top:2px;color:var(--dim)}
+.certDoc .certF{margin:4px 0 0;padding-left:18px;overflow-wrap:anywhere}
+.certDoc .certF li{margin:1px 0}
+.certDoc .certNote{margin:8px 0 0;color:var(--dim)}
+.certWait{margin:6px 0;color:var(--dim)}
+.certBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.certBtns .btn{min-height:28px}
+@media print{
+  html.certPrint body{padding:0!important;background:#fff!important}
+  html.certPrint body > *:not(#certPanel):not(.cui){display:none!important}
+  html.certPrint #certPanel.open{position:static!important;display:block!important;inset:auto!important;padding:0!important;background:none!important;overflow:visible!important}
+  html.certPrint #certPanel .modal{position:static!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:0!important}
+  html.certPrint #certPanel h3,html.certPrint #certPanel .certBtns{display:none!important}
+  html.certPrint #certDoc,html.certPrint #certDoc *{color:#000!important;background:transparent!important}
+  html.certPrint #certDoc .certC,html.certPrint #certDoc .certSum{break-inside:avoid}
+  /* the CUI line at the foot stays the board's own (fixed: printed at the foot of every page); the certificate's end keeps clear of it */
+  html.certPrint #certDoc{padding-bottom:calc(8px + var(--cuiH,20px))}
+  /* the CUI lines reach back over the left menu on screen (a negative margin); printed alone there is no menu and no padding, so
+     that margin would push the top line half a menu off-centre and its left end off the page */
+  html.certPrint .cui{margin-left:0!important}
+}
 </style>
 <style id="v225w3">
 /* v2.25 W3 */
@@ -2938,6 +2972,9 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <p>A paragraph is <b>typed</b>, code first (1.2.2.1, or 1.2.2.1 - its name), in the edit box, the Add box and a requirement’s WBS lines. <b>Needs attention</b> lists <b>▦ without a WBS</b> (funded money sent with no paragraph, and why); <b>Go to it</b> opens the record at its WBS (a prime: its CLIN drill).</p>
 <p>The <b>Spend Plan Source</b> carries each line’s paragraph code in its WBS column (the code only, as it did with no estimate loaded), so CCaR’s plan events take ORBIT’s WBS. A requirement split across paragraphs goes out a line per paragraph, its dollars split as the office typed them, with any part not yet assigned on a line of its own; the lines add up to the line they replace, to the dollar. A line with no paragraph goes out with the column blank; the export names them, as ▦ without a WBS lists them.</p>
 </section>
+<section data-part="team" data-id="t-cert" data-t="Certify this board">
+<p><span class="mp" data-m="rep">Reports &amp; exports › Working Documents › Certify This Board</span> checks the board on screen and shows the answer as a certificate: the file 💾 Save would write reopens with every value; every requirement’s lanes add to its value, per service, in every year; no lane is drawn past its budget; the exports’ totals add to their rows; and the workbook’s totals agree with the board. A failure names the year, the requirement, the service and the figure. Running it changes nothing. <b>Print or save as PDF</b> prints the certificate alone; <b>Download the certificate</b> keeps it as a workbook. Each appropriation is certified on its own board, and a PMO copy certifies itself.</p>
+</section>
 </template>
 
 
@@ -3201,6 +3238,15 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
     <h3>Data <button type="button" class="x" onclick="uiDataClose()">✕ Close</button></h3>
     <p class="lead">What the board reads from outside it. Each is checked as it comes in, and kept in the board when you save.</p>
     <div id="dd_data"></div>
+  </div>
+</div>
+<!-- v2.25 W2 (item 168): Certify this board, from Reports & exports › Working Documents › Certify This Board. certifyRun() answers;
+     this box draws it (certDraw), prints it alone (certPrint) and downloads it (exportCert). -->
+<div class="modal-bg" id="certPanel" onclick="if(event.target===this)toggleCert()">
+  <div class="modal certM">
+    <h3>Certify this board <button type="button" class="x" onclick="toggleCert()">✕ Close</button></h3>
+    <p class="vh" role="status" id="certSay"></p>
+    <div id="certBody"></div>
   </div>
 </div>
 <!-- several submittals picked together: each is handed, one at a time, to the same loader as ⬅ Load a submittal file -->
@@ -29579,6 +29625,8 @@ function syncBtns(){
     // what goes out
     // what goes out: the Reports & exports box (v2.05, item 114 -- ri: title case, no icon, the format on a tag)
     pf: '<button type="button" class="mi uiPf" onclick="mRun(togglePf)"><span class="chk"></span>Pre-Flight Check<span class="sub">run before exporting</span></button>',
+    // v2.25 W2 (item 168): the checks on the board on screen, as a certificate to print or keep (one home: Working Documents, first)
+    cert: ri('Certify This Board',"mRun(toggleCert)",'VIEW','Check the board on screen; print or keep the certificate'),
     xl: ri('Excel Workbook',"mRun(exportExcel)",'XLSX','Every breakout: streams, forecast, CR, PMOs'+(DATA.costElems?', cost elements':'')),
     fydpx: ri('FYDP Spend Plan\u2026',"mRun(fydpPickExport)",'XLSX','Pick the plan; a tab per appropriation, service and PMO'),
     cycx: ri('Cycle Comparison',"mRun(exportCycCompare)",'XLSX',cycCmpA? esc(cycCmpLbl(cycCmpA)+' ⇄ '+cycCmpLbl(cycCmpB)) : 'Pick A and B in Compare two cycles first'),
@@ -29661,7 +29709,7 @@ function syncBtns(){
     '<div class="uiRtop"><input type="search" id="mFind" class="mfind" placeholder="Find a report or export\u2026" aria-label="Find a report or export" '
       +'autocomplete="off" oninput="menuFind(this.value)" value="'+esc(menuFindQ)+'">'+I.pf+'</div>'
     +'<div class="uiRg"><div class="uiRcol">'
-    +sec('brief','Working Documents', I.xl+I.drill)
+    +sec('brief','Working Documents', I.cert+I.xl+I.drill)
     +sec('spend','Spend Plan &amp; Cash', I.plans+I.r1a9a, esc(FYL()))
     +sec('fydp','Five Years &amp; PPBE', I.fydpx+I.cycx)
     +'</div><div class="uiRcol">'
@@ -39691,6 +39739,611 @@ function lanesLeftRow(T){
 // ==== v2.25 W1 ====
 // ==== end v2.25 W1 ====
 // ==== v2.25 W2 ====
+// v2.25 W2 (item 168): CERTIFY THIS BOARD -- Reports & exports › Working Documents › Certify This Board (recovery/v225/contract.md
+// §1.2). The certificate for the file a person briefs from was a developer's command (tools/verify-file.mjs); the board now runs
+// the same checks on the board on screen, and the person sees, prints and keeps the answer. ONE IMPLEMENTATION: certifyRun()
+// answers, and the box, its workbook and the command line (verify-file.mjs, through ev) all draw what it returns, so the button
+// and the command line cannot disagree. The command line may check more than the button -- a fresh boot with no script error,
+// the saved state adopted, another build's delta, the trace harvest -- never less, and never differently.
+// IT READS AND NEVER WRITES. Other years are read from copies (certIsolated), the CLIN readers under clinReadOnly, the workbooks
+// through the capture seam (xlsxCapture: built in memory, never downloaded), and the file is reopened in a sealed frame that is
+// handed the bytes and nothing of this page's storage. The sixth check proves it: the plan, every year, the journal, browser
+// storage, the unsaved mark, the save state, the pen and the file are taken before and after, and every storage write and every
+// download is counted. A check that cannot run fails by name; it never reads as a pass.
+const CERT_IDS=['reopen','lanes','budget','exports','agree','still'];
+const CERT_WHAT={reopen:'The file reopens with every value',
+  lanes:'Every requirement’s lanes add to its value, per service, in every year held',
+  budget:'No lane is drawn past its budget',
+  exports:'Every export’s totals add to their rows',
+  agree:'The workbook’s totals agree with the board',
+  still:'Running the checks changed nothing'};
+// the lists the file carries beside the plan, each compared byte for byte after reopening
+const CERT_SIDE=[['ex','the execution data'],['rp','the reprogramming log'],['cyc','the locked PPBE cycles'],
+  ['bud','the budget list'],['dest','the destination list'],['writer','the board file’s writer']];
+// the sheets whose TOTAL row must be the rows above it: [sheet, first cell of its header row, its total row]
+const CERT_CLOSE=[['Funding Streams','Service',/^TOTAL$/],['Decision Bands','Band',/^ALL BANDS$/],
+  ['PMO Matrix','PMO',/^TOTAL$/],['Unfunded Requirements','Rank',/^TOTAL$/]];
+const CERT_KEEP=200, CERT_SHOW=50;      // findings kept per check (the workbook lists them), and shown in the box
+let CERT_LAST=null, _certBusy=false, _certTm=0;
+
+// ---- words and figures ----
+function certErr(e){ return (e && e.message) || String(e); }
+function certFy(fy){ return 'FY'+String(fy).slice(-2); }
+function certM(v){
+  if(typeof v!=='number' || !isFinite(v)) return 'no figure ('+String(v)+')';
+  const a=Math.abs(v);
+  return (v<0? '−$' : '$')+(Number.isInteger(a)? a.toLocaleString('en-US') : a.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}));
+}
+function certOff(a, b){ return !(Math.abs(a-b)<=0.005); }          // the suites' epsilon; NaN is always off
+function certCv(c){ return (c!==null && typeof c==='object' && !Array.isArray(c))? c.v : c; }
+function certTxt(c){ const v=certCv(c); return (v===null || v===undefined)? '' : String(v).trim(); }
+function certNum(c){ const v=certCv(c); return (typeof v==='number')? v : NaN; }
+function certReq(id){ let it=null; try{ it=itemById(id); }catch(e){ it=null; } return (it? dispTitle(it) : 'a requirement')+' ('+id+')'; }
+function certList(a){ a=(a||[]).slice(); return a.length<2? (a[0]||'') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function certCap(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
+function certBytes(n){ return n>=1048576? (n/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(n/1024))+' KB'; }
+function certVal(v){
+  if(v===undefined) return 'missing';
+  if(v===null) return 'empty';
+  if(typeof v==='number') return isFinite(v)? v.toLocaleString('en-US', {maximumFractionDigits:6}) : String(v);
+  if(typeof v==='boolean') return v? 'yes' : 'no';
+  if(typeof v==='string') return '“'+(v.length>60? v.slice(0,60)+'…' : v)+'”';
+  let s=''; try{ s=JSON.stringify(v); }catch(e){ s='a value'; }
+  return s.length>60? s.slice(0,60)+'…' : s;
+}
+function certCheck(id){ return {id:id, what:CERT_WHAT[id], ok:true, detail:'', fails:[], n:0}; }
+function certFail(c, line){ c.ok=false; c.n++; if(c.fails.length<CERT_KEEP) c.fails.push(String(line)); }
+function certSum(c){ if(c.ok) return;
+  c.detail=c.n+' finding'+(c.n===1? '' : 's')+(c.n>c.fails.length? ' (the first '+c.fails.length+' are listed)' : '')+'.'; }
+function certSumTxt(R){
+  if(R.refused) return 'Not run: '+R.refused;
+  const bad=(R.checks||[]).filter(function(c){ return !c.ok; }).length;
+  return bad? (bad+' check'+(bad===1? ' fails' : 's fail')) : 'Every check holds';
+}
+
+// ---- what is checked ----
+function certYears(){
+  return Object.keys((MS && MS.years) || {}).filter(function(y){ return /^\d{4}$/.test(y) && MS.years[y] && typeof MS.years[y]==='object'; })
+    .map(Number).sort(function(a, b){ return a-b; });
+}
+// the other appropriations the file carries: certified on their own boards (each is locked and opened on its own board), so the
+// certificate names them as not checked here. A PMO copy carries one appropriation.
+function certOthers(){
+  if(SANDBOX) return [];
+  const me=mySlug(), P=pubsFor(MS)||{};
+  return APPN_SLUGS.filter(function(k){ const st=P[k]; return k!==me && !!st && typeof st==='object' && (!!st.years || Array.isArray(st.order)); })
+    .map(appnName);
+}
+// THE STORE WITH THE STAMPS THAT MOVE ON EVERY SAVE ZEROED, as tools/verify-file.mjs's settledOf has always judged a round trip:
+// no year's PMO orderings (pmoSync builds them again on opening), no save time or editor, the save log's and journal's times.
+function certSettled(m){
+  const c=JSON.parse(JSON.stringify(m===undefined? null : m));
+  if(!c || typeof c!=='object') return c;
+  Object.keys(c.years||{}).forEach(function(y){ if(c.years[y] && typeof c.years[y]==='object') delete c.years[y].pmoOrder; });
+  c.ts=0; delete c.by;
+  (Array.isArray(c.log)? c.log : []).forEach(function(e){ if(e && typeof e==='object') e.ts=0; });
+  (Array.isArray(c.jrnl)? c.jrnl : []).forEach(function(e){ if(e && typeof e==='object') e.t=0; });
+  return c;
+}
+// WHERE TWO VALUES DIFFER: a path and the two values, never "they differ" (verify-file.mjs's diffPaths, with nothing past its
+// depth passed over: a difference deeper than it is still one difference, at that depth).
+function certDiff(a, b, path, out, depth){
+  out=out||[]; path=path||''; depth=depth||0;
+  if(out.length>=40 || a===b) return out;
+  const ty=function(x){ return x===null? 'null' : Array.isArray(x)? 'array' : typeof x; };
+  const ta=ty(a), tb=ty(b), own=Object.prototype.hasOwnProperty;
+  if(ta!==tb){ out.push({path:path, a:a, b:b}); return out; }
+  if((ta==='object' || ta==='array') && depth<14){
+    const seen=Object.create(null), keys=[];
+    Object.keys(a).concat(Object.keys(b)).forEach(function(k){ if(!seen[k]){ seen[k]=1; keys.push(k); } });
+    keys.forEach(function(k){ certDiff(own.call(a, k)? a[k] : undefined, own.call(b, k)? b[k] : undefined, path? path+'.'+k : k, out, depth+1); });
+    return out;
+  }
+  if(JSON.stringify(a)!==JSON.stringify(b)) out.push({path:path, a:a, b:b});
+  return out;
+}
+// A path in words: the year, the requirement and the field it is filed under, the service a per-service figure is for.
+function certPathTxt(d, root, when){
+  const p=String(d.path||'').split('.').filter(function(x){ return x!==''; }), out=[], own=Object.prototype.hasOwnProperty;
+  let node=root, i=0;
+  const step=function(k){ node=(node && typeof node==='object' && own.call(node, k))? node[k] : undefined; };
+  if(p[0]==='years' && p.length>1){
+    out.push(certFy(p[1])); step('years'); step(p[1]); i=2;
+    if(p.length>i+1 && REQ_MAPS.indexOf(p[i])>=0){ out.push(certReq(p[i+1]), p[i]); step(p[i]); step(p[i+1]); i+=2; }
+  }
+  for(; i<p.length; i++){
+    const k=p[i];
+    out.push((Array.isArray(node) && node.length===SVC.length && /^\d+$/.test(k) && +k<SVC.length)? SVC[+k] : k);
+    step(k);
+  }
+  const w=when || ['on screen', 'after reopening'];
+  return (out.join(' · ') || 'all of it')+': '+certVal(d.a)+' '+w[0]+', '+certVal(d.b)+' '+w[1];
+}
+
+// ---- check 1: the file reopens with every value ----
+function certSide(){
+  const J=function(v){ try{ return JSON.stringify(v===undefined? null : v); }catch(e){ return 'unreadable ('+certErr(e)+')'; } };
+  return {ex:J(EXDB), rp:J(RPDB), cyc:J(CYCDB), bud:J(BUDDB), dest:J(DESTDB), writer:J(WRITER)};
+}
+// IN THE FRAME, when it was opened to certify: its plan as the command line settles it, and the lists the file carries. Bound in
+// place of the five-year plan's answer (fydpProbeReply) only in a frame this check opened, so nothing else ever answers this way.
+function certFrameReply(src){
+  return {certify:1, ap:mySlug(), build:BUILD, ts:+(MS.ts||0), shell:!!IS_SHELL,
+          lost:_bootLost.slice().concat(DIAG.boot||[]), restoreErr:_bootRestoreErr||'',
+          settled:JSON.stringify(certSettled(MS)), side:certSide()};
+}
+try{ const F=window.__fydpFrame; if(F && F.src && typeof F.src==='object' && F.src.certify===1) fydpProbeReply=certFrameReply; }catch(e){}
+// THE BYTES 💾 SAVE WOULD WRITE -- savedHtmlOf, the one assembly, never a second -- opened the way the board opens another
+// appropriation's file for the five-year plan: in a sealed frame (sandbox "allow-scripts"), handed those bytes and a storage of its
+// own holding only which appropriation to open, so nothing of this page's storage can stand in for a value the file lost. The plan
+// is the page's own as save() and a PMO copy's Save put it in the file (its data pack, the office it is saved for), in a copy:
+// nothing here stamps, journals or writes. The frame's first script goes in front of the bytes' first script, as the five-year
+// plan's does; the bytes themselves are the file's, character for character.
+function certReopenStart(c){
+  try{
+    const own=JSON.parse(JSON.stringify(MS));
+    own.years[MS.cur]=JSON.parse(JSON.stringify(S));
+    if(DATA.items && DATA.items.length) own.dataPack=JSON.parse(JSON.stringify(dataPackOf()));
+    if(SANDBOX){ const off=myPmo(); if(off) own.pmoFor={pmo:off}; }
+    const bytes=savedHtmlOf(pubsFor(own), {ts:CYCDB.ts||0, byAp:cycByAp()});
+    const m=/<script type="application\/json" id="pubState">([\s\S]*?)<\/script>/.exec(bytes);
+    if(!m){ certFail(c, 'the file 💾 Save would write could not be built: it holds no saved state'); return null; }
+    const nonce='cert-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    const M={}; M['prio27appn']=APPN_LBL[mySlug()];
+    const made=fydpFrameHtml({certify:1}, M, JSON.parse(m[1]), nonce);
+    const at=bytes.search(/<script\b/i), end=made? made.indexOf('<\/script>', at) : -1;
+    if(!made || at<0 || end<0 || made.slice(0, at)!==bytes.slice(0, at)){
+      certFail(c, 'the sealed frame could not be given the bytes 💾 Save writes, so the file was not reopened'); return null; }
+    const html=bytes.slice(0, at)+made.slice(at, end+9)+bytes.slice(at);
+    return {own:own, want:+(own.ts||0), html:html, nonce:nonce, bytes:bytes.length, side:certSide()};
+  }catch(e){ certFail(c, 'the file 💾 Save would write could not be built ('+certErr(e)+')'); return null; }
+}
+function certReopenEnd(c, half, r){
+  if(!r || typeof r!=='object'){ certFail(c, 'the reopened file did not answer'); return; }
+  if(r.err){ certFail(c, 'the file could not be reopened ('+r.err+')'); return; }
+  if(r.certify!==1){ certFail(c, 'the reopened file answered, but not to this check'); return; }
+  if(r.ap!==mySlug()){ certFail(c, 'the reopened file opened '+appnName(r.ap)+', not '+appnName(mySlug())); return; }
+  if(r.build!==BUILD){ certFail(c, 'the reopened file ran another build ('+r.build+')'); return; }
+  if((r.lost||[]).length || r.restoreErr){ certFail(c, 'the reopened file could not read '+(((r.lost||[]).join('; '))||r.restoreErr)); return; }
+  if(+r.ts!==half.want){ certFail(c, 'the reopened file opened another saved state than the one written'); return; }
+  let A=null, B=null;
+  try{ A=certSettled(half.own); B=JSON.parse(r.settled); }catch(e){ certFail(c, 'the reopened plan could not be read ('+certErr(e)+')'); return; }
+  certDiff(A, B).forEach(function(d){ certFail(c, certPathTxt(d, A)); });
+  CERT_SIDE.forEach(function(s){
+    const a=half.side[s[0]], b=(r.side||{})[s[0]];
+    if(a===b) return;
+    let D=[]; try{ D=certDiff(JSON.parse(a), JSON.parse(b)); }catch(e){ D=[]; }
+    if(D.length) D.forEach(function(d){ certFail(c, s[1]+' · '+certPathTxt(d, null)); });
+    else certFail(c, s[1]+' did not come back as it is on screen');
+  });
+  if(c.ok) c.detail='Written exactly as 💾 Save writes it ('+certBytes(half.bytes)+') and opened in a sealed frame with nothing of '
+    +'this browser’s storage: every value of the plan, in every year, came back as it is on screen, and so did the six lists the '
+    +'file carries beside it ('+certList(CERT_SIDE.map(function(s){ return s[1].replace(/^the /, ''); }))+').';
+}
+
+// ---- reading every year, and the exports, without writing ----
+// The ids whose CLIN containers a reader may make (clinReadOnly puts back what it made): every requirement on the board, in the
+// order and in the data, and every id a container is already kept under.
+function certIdsOf(){
+  const seen=Object.create(null), out=[];
+  const add=function(id){ if(typeof id==='string' && id && !seen[id]){ seen[id]=1; out.push(id); } };
+  (S.order||[]).forEach(add);
+  (DATA.items||[]).forEach(function(it){ add(it && it.id); });
+  ['clinMeta','clinNew','clinRm','clinAlloc'].forEach(function(n){ const o=S[n]; if(o && typeof o==='object') Object.keys(o).forEach(add); });
+  return out;
+}
+// OTHER YEARS ARE READ FROM COPIES. aceWithYear applies a year in place, and applying a year normalises it; the copy is read and
+// dropped, so a year nobody opened is left exactly as the file holds it. The views' own choices the exports set (the five-year
+// plan's source, the comparison's A and B) are put back too.
+// Two reads on the year on screen make what they read (found by this check, v2.25): the Excel workbook's month sheets read a
+// prime's CLINs through clinList, which makes empty CLIN entries (clinReadOnly puts them back), and Two Spend Plans reads the
+// what-if dials through wiCfg, which makes an empty what-if store on an O&M board with a prime. The store is put back as it was
+// found here; the exports themselves still make it when run from the menu (said in the v2.25 notes for whoever owns them).
+function certIsolated(fn){
+  const keep=String(MS.cur), held=[];
+  Object.keys(MS.years||{}).forEach(function(y){ if(y===keep) return;
+    held.push([y, MS.years[y]]); MS.years[y]=JSON.parse(JSON.stringify(MS.years[y])); });
+  const ui=[fydpSrc, cycCmpA, cycCmpB], St=S, own=function(o, k){ return !!(o && typeof o==='object' && Object.prototype.hasOwnProperty.call(o, k)); };
+  const wi={had:own(St, 'whatif'), v:St.whatif, p:[]};
+  ['a','b'].forEach(function(k){ wi.p.push([k, own(wi.v, k), own(wi.v, k)? wi.v[k] : undefined]); });
+  try{ return clinReadOnly(certIdsOf(), fn); }
+  finally{ held.forEach(function(h){ MS.years[h[0]]=h[1]; }); fydpSrc=ui[0]; cycCmpA=ui[1]; cycCmpB=ui[2];
+    if(!wi.had) delete St.whatif;
+    else { St.whatif=wi.v; if(wi.v && typeof wi.v==='object') wi.p.forEach(function(p){ if(p[1]) wi.v[p[0]]=p[2]; else delete wi.v[p[0]]; }); } }
+}
+
+// ---- checks 2 and 3: the lanes, and the budget they draw on ----
+function certLanes(R, cL, cB){
+  let reqs=0, sums=0, lanes=0;
+  R.years.forEach(function(fy){
+    const y=certFy(fy);
+    try{
+      aceWithYear(fy, function(){
+        const T=tiers(), dS=SVC.map(function(){ return 0; }), mS=SVC.map(function(){ return 0; });
+        (S.order||[]).forEach(function(id){
+          const it=itemById(id), p=T[id]; if(!it || !p) return;
+          reqs++;
+          const basis=basisSvcOf(it), by=beyondSvcOf(it, p), tr=trimSvcOf(it);
+          SVC.forEach(function(sv, i){
+            const d=+p.d[i], m=+p.m[i], u=+p.u[i], ask=+((it.ask||[])[i])||0, who=y+' · '+certReq(id)+' · '+sv+': ';
+            const a=d+m+by[i]+tr[i], b=d+m+u;
+            sums+=2;
+            if(certOff(a, ask)) certFail(cL, who+'discretionary '+certM(d)+' + mandatory '+certM(m)+' + beyond both lanes '+certM(by[i])
+              +' + trim '+certM(tr[i])+' = '+certM(a)+', but the requirement is '+certM(ask));
+            if(certOff(b, basis[i])) certFail(cL, who+'discretionary '+certM(d)+' + mandatory '+certM(m)+' + lane short '+certM(u)
+              +' = '+certM(b)+', but the allocation the lanes drew on is '+certM(basis[i]));
+            dS[i]+=d; mS[i]+=m;
+          });
+        });
+        const B=baOf(S, fy);
+        SVC.forEach(function(sv, i){
+          lanes+=2;
+          if(!(dS[i]<=B.disc[i]+0.005)) certFail(cB, y+' · '+sv+' · discretionary: drawn '+certM(dS[i])+', budget authority '
+            +certM(B.disc[i])+' — '+certM(dS[i]-B.disc[i])+' past it');
+          if(!(mS[i]<=B.mand[i]+0.005)) certFail(cB, y+' · '+sv+' · mandatory: drawn '+certM(mS[i])+', budget authority '
+            +certM(B.mand[i])+' — '+certM(mS[i]-B.mand[i])+' past it');
+        });
+      });
+    }catch(e){ certFail(cL, y+': the lanes could not be read ('+certErr(e)+')'); certFail(cB, y+': the lanes could not be read ('+certErr(e)+')'); }
+  });
+  const yrs=certList(R.years.map(certFy));
+  if(cL.ok) cL.detail='In '+yrs+', '+reqs+' requirement'+(reqs===1? '' : 's')+' (counted once a year) for each of '+SVC.length+' service'
+    +(SVC.length===1? '' : 's')+': discretionary + mandatory + beyond both lanes + trim = the requirement, and discretionary + mandatory'
+    +' + lane short = the allocation the lanes drew on — '+sums.toLocaleString('en-US')+' sums, each to the dollar.';
+  if(cB.ok) cB.detail='In '+yrs+', each service’s discretionary and mandatory lane ('+lanes+' in all) drew no more than the year’s budget authority.';
+}
+
+// ---- checks 4 and 5: the exports ----
+// THE CAPTURE SEAM THE EXPORTS SHARE: run an export as it is, with the workbook writer it calls built in full and handed back
+// here instead of downloaded (every caller returns on null), and what it says, alerts or asks taken down instead of shown -- a
+// question is answered yes, so an export that asks first is still built (in memory). Nothing of any export is copied.
+function xlsxCapture(run){
+  const X={books:[], said:[], asked:[], err:''};
+  const realX=buildXlsx, realStat=setStat, w=window, realA=w.alert, realC=w.confirm, realP=w.prompt;
+  buildXlsx=function(sheets, extra, opts){
+    let bytes=null, err='';
+    try{ bytes=realX.call(this, sheets, extra, opts); }catch(e){ err=certErr(e); }
+    X.books.push({sheets:sheets, opts:opts||null, built:!!bytes, err:err});
+    return null;
+  };
+  setStat=function(h){ let t=''; try{ t=diagPlain(String(h==null? '' : h)); }catch(e){ t=String(h); } X.said.push(t); };
+  w.alert=function(m){ X.said.push(String(m)); };
+  w.confirm=function(m){ X.asked.push(String(m)); return true; };
+  w.prompt=function(m){ X.asked.push(String(m)); return null; };
+  try{ run(); }catch(e){ X.err=certErr(e); }
+  finally{ buildXlsx=realX; setStat=realStat; w.alert=realA; w.confirm=realC; w.prompt=realP; }
+  return X;
+}
+function certBook(X){ return X.books.filter(function(b){ return b.built; })[0] || null; }
+function certWhy(X){
+  if(X.err) return 'it stopped ('+X.err+')';
+  const bad=X.books.filter(function(b){ return b.err; })[0];
+  if(bad) return 'the workbook writer stopped ('+bad.err+')';
+  const said=X.said.map(function(s){ return String(s||'').trim(); }).filter(Boolean);
+  if(said.length) return said.join(' ').slice(0, 400);
+  return X.books.length? 'the workbook writer refused it' : 'it built no workbook';
+}
+// THE FIVE-YEAR SPEND PLAN for this appropriation, as a PMO copy builds it: the others are certified on their own boards, so no
+// frame is opened for them here (fydpGather's answer for a board that carries one appropriation).
+function certFydpRun(){
+  const real=fydpGather, me=mySlug();
+  fydpGather=function(D, done){
+    done(APPN_SLUGS.map(function(k){ return {k:k, D:k===me? D : null, why:'', none:false, own:k===me, skip:k!==me,
+      cycle:k===me? (MS.cycle||'') : '', ts:0, by:''}; }));
+    return [];
+  };
+  try{ exportFydpPlan('working'); } finally { fydpGather=real; }
+}
+// A TOTAL ROW IS THE ROWS BETWEEN IT AND ITS HEADER, column by column (verify-file.mjs's crossFoots). A band's roll-up row ("A
+// total", a band with its sub-bands) restates rows above it and is not one of them: counted, it doubled every sub-band.
+function certClose(c, sh, name, first, re){
+  const y=certFy(MS.cur);
+  if(!sh){ certFail(c, y+' · the workbook has no '+name+' sheet'); return 0; }
+  const rows=sh.rows||[], hi=rows.findIndex(function(r){ return certTxt((r||[])[0])===first; });
+  if(hi<0){ certFail(c, y+' · '+name+': no heading row “'+first+'”'); return 0; }
+  const ti=rows.findIndex(function(r, i){ return i>hi && re.test(certTxt((r||[])[0])); });
+  if(ti<0){ certFail(c, y+' · '+name+': no total row'); return 0; }
+  const hdr=(rows[hi]||[]).map(certTxt), tot=rows[ti]||[];
+  let cols=0;
+  tot.forEach(function(cell, ci){
+    const t=certNum(cell); if(ci===0 || isNaN(t) || /%/.test(hdr[ci]||'')) return;
+    let s=0, n=0;
+    for(let r=hi+1; r<ti; r++){ const row=rows[r]||[]; if(/\btotal\b/i.test(certTxt(row[0]))) continue;
+      const v=certNum(row[ci]); if(!isNaN(v)){ s+=v; n++; } }
+    if(!n && !(Math.abs(t)>0.5)) return;
+    cols++;
+    if(!(Math.abs(s-t)<=0.5)) certFail(c, y+' · '+name+' · '+(hdr[ci]||'column '+(ci+1))+': the '+certTxt(tot[0])+' row says '+certM(t)
+      +'; the rows above it add to '+certM(s));
+  });
+  return cols;
+}
+// EVERY PER-SERVICE BREAKOUT ADDS BACK TO ITS FIGURE: a run of columns headed by the services, in order, beside the figure they
+// break out (the column before them, or the one their shared suffix names) -- the recon suite's rule, read off any sheet.
+function certBreakouts(c, sheets){
+  const sv=SVC.slice(), y=certFy(MS.cur), out={rows:0, blocks:0};
+  if(!sv.length) return out;
+  (sheets||[]).forEach(function(sh){
+    const R=(sh && sh.rows) || [];
+    R.forEach(function(hdrRow, h){
+      const hdr=(hdrRow||[]).map(certTxt);
+      const runAt=function(k0){ const c0=hdr[k0]||''; if(c0.indexOf(sv[0])!==0) return null;
+        const sfx=c0.slice(sv[0].length); return sv.every(function(s, k){ return (hdr[k0+k]||'')===s+sfx; })? sfx : null; };
+      for(let k=1; k<hdr.length; k++){
+        const sfx=runAt(k); if(sfx===null) continue;
+        let tc=k-1;
+        if(sfx.trim()){ const want=sfx.trim().toLowerCase(), re=new RegExp('^'+want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')+'\\b', 'i');
+          let named=hdr.findIndex(function(x, j){ return j<k && x.toLowerCase()===want; });
+          if(named<0) named=hdr.findIndex(function(x, j){ return j<k && re.test(x); });
+          if(named<0){ k+=sv.length-1; continue; } tc=named; }
+        if(!hdr[tc] || /^(PID|CCaR|Plan Event|PMO|Rank|Status|Band)/i.test(hdr[tc])){ k+=sv.length-1; continue; }
+        out.blocks++;
+        for(let r=h+1; r<R.length; r++){
+          const row=R[r]||[], label=certTxt(row[0]);
+          if(!label || /^(Rank|Service)$/i.test(label)) break;
+          const tot=certNum(row[tc]), parts=sv.map(function(_, j){ return certNum(row[k+j]); });
+          if(isNaN(tot) || parts.some(isNaN)) continue;
+          out.rows++;
+          const s=parts.reduce(function(a, b){ return a+b; }, 0);
+          if(!(Math.abs(s-tot)<=0.5)) certFail(c, y+' · '+sh.name+' · '+hdr[tc]+' · “'+label.slice(0, 40)+'”: '+certList(sv)+' add to '
+            +certM(s)+'; the figure is '+certM(tot));
+        }
+        k+=sv.length-1;
+      }
+    });
+  });
+  return out;
+}
+// THE WORKBOOK'S TOTALS ARE THE BOARD'S OWN, to the dollar: tierTotals (funded, both unfunded readings, beyond both lanes,
+// Mission Critical) and the pots, read from the board -- the funded plan, as the workbook prints it whatever the ◨ view shows.
+function certAgree(cA, sh, TT){
+  const y=certFy(MS.cur), dBA=discTot(), mBA=mandTot(), fund=TT.dUsed+TT.mUsed;
+  const W=[
+    ['Funding Streams','Service',/^TOTAL$/,[['Disc BA',dBA,'discretionary budget authority'],['Mand BA',mBA,'mandatory budget authority'],
+      ['Disc Funded',TT.dUsed,'discretionary funded'],['Mand Funded',TT.mUsed,'mandatory funded'],['Funded Total',fund,'funded'],
+      ['Beyond Both Lanes',TT.uAmt,'beyond both lanes'],['Unfunded vs DISC',TT.u1Amt,'unfunded vs discretionary'],
+      ['TOTAL UNFUNDED',TT.u2Amt,'TOTAL unfunded']]],
+    ['Decision Bands','Band',/^ALL BANDS$/,[['Disc',TT.dUsed,'discretionary funded'],['Mand',TT.mUsed,'mandatory funded'],
+      ['Funded',fund,'funded'],['Unfunded',TT.u2Amt,'TOTAL unfunded'],['Unfunded vs DISC',TT.u1Amt,'unfunded vs discretionary']]],
+    ['PMO Matrix','PMO',/^TOTAL$/,[['TOTAL Disc',TT.dUsed,'discretionary funded'],['TOTAL Mand',TT.mUsed,'mandatory funded'],
+      ['★ MC requirement (memo)',TT.mcTot,'Mission Critical requirement'],['★ MC short vs Disc',TT.mcNeed,'Mission Critical short of discretionary']]],
+    ['Unfunded Requirements','Rank',/^TOTAL$/,[['Beyond Both Lanes',TT.uAmt,'beyond both lanes'],
+      ['Unfunded vs DISC',TT.u1Amt,'unfunded vs discretionary'],['TOTAL Unfunded',TT.u2Amt,'TOTAL unfunded']]]];
+  let n=0;
+  W.forEach(function(w){
+    const s=sh(w[0]);
+    if(!s){ certFail(cA, y+' · the workbook has no '+w[0]+' sheet'); return; }
+    const rows=s.rows||[], hi=rows.findIndex(function(r){ return certTxt((r||[])[0])===w[1]; });
+    if(hi<0){ certFail(cA, y+' · '+w[0]+': no heading row “'+w[1]+'”'); return; }
+    const ti=rows.findIndex(function(r, i){ return i>hi && w[2].test(certTxt((r||[])[0])); });
+    if(ti<0){ certFail(cA, y+' · '+w[0]+': no total row'); return; }
+    const hdr=(rows[hi]||[]).map(certTxt), tot=rows[ti]||[];
+    w[3].forEach(function(f){
+      const ci=hdr.indexOf(f[0]);
+      if(ci<0){ certFail(cA, y+' · '+w[0]+' has no “'+f[0]+'” column'); return; }
+      const v=certNum(tot[ci]); n++;
+      if(!(Math.abs(v-f[1])<=0.5)) certFail(cA, y+' · '+w[0]+' · '+certTxt(tot[0])+' · '+f[0]+': the workbook says '+certM(v)
+        +'; the board’s '+f[2]+' is '+certM(f[1]));
+    });
+  });
+  if(cA.ok) cA.detail=n+' totals on the Funding Streams, Decision Bands, PMO Matrix and Unfunded Requirements sheets equal the board’s '
+    +'own, to the dollar: funded '+certM(fund)+' (discretionary '+certM(TT.dUsed)+', mandatory '+certM(TT.mUsed)+'), TOTAL unfunded '
+    +certM(TT.u2Amt)+', unfunded vs discretionary '+certM(TT.u1Amt)+', beyond both lanes '+certM(TT.uAmt)+', Mission Critical '
+    +certM(TT.mcTot)+' (short of discretionary '+certM(TT.mcNeed)+'); budget authority '+certM(dBA)+' discretionary and '+certM(mBA)+' mandatory.';
+}
+function certExports(R, cE, cA){
+  const y=certFy(MS.cur);
+  if(!(S.order||[]).some(function(id){ return !!itemById(id); })){
+    cE.detail='No requirement is on the board in '+y+', so there is nothing to export.';
+    cA.detail='No requirement is on the board in '+y+', so there is no workbook to compare.';
+    return;
+  }
+  let TT=null;
+  try{ TT=tierTotals(tiers()); }
+  catch(e){ certFail(cE, y+' · the lanes could not be read ('+certErr(e)+')'); certFail(cA, y+' · the lanes could not be read ('+certErr(e)+')'); return; }
+  const X=xlsxCapture(function(){ exportExcel(); }), bk=certBook(X);
+  let cols=0, bo={rows:0, blocks:0};
+  if(!bk){ certFail(cE, y+' · the Excel workbook did not build: '+certWhy(X));
+    certFail(cA, y+' · the Excel workbook did not build, so its totals could not be compared'); }
+  else {
+    const sh=function(n){ return (bk.sheets||[]).filter(function(s){ return s && s.name===n; })[0] || null; };
+    CERT_CLOSE.forEach(function(k){ cols+=certClose(cE, sh(k[0]), k[0], k[1], k[2]); });
+    bo=certBreakouts(cE, bk.sheets);
+    certAgree(cA, sh, TT);
+  }
+  const built=[];
+  const run=function(name, fn){ const Xn=xlsxCapture(fn); if(certBook(Xn)) built.push(name); else certFail(cE, y+' · '+name+' did not build: '+certWhy(Xn)); };
+  run('the Priority Drill', function(){ exportCSV(); });
+  // it sends what was FUNDED, a line per service and lane: with nothing funded there is no line to send, and it says so
+  if(TT.dUsed+TT.mUsed>0.5) run('the Spend Plan Source', function(){ exportSrc(); });
+  run('the Two Spend Plans', function(){ exportPlans(); });
+  run('the five-year spend plan', certFydpRun);
+  const ks=cycReportable();
+  if(ks.length){ const a=(MS.cycleRef && ks.indexOf(MS.cycleRef)>=0)? MS.cycleRef : ks[0];
+    run('the cycle comparison ('+blLblTxt(a)+' ⇄ the working plan)', function(){ cycCmpA=a; cycCmpB='working'; exportCycCompare(); }); }
+  if(cE.ok) cE.detail='The Excel workbook’s Funding Streams, Decision Bands, PMO Matrix and Unfunded Requirements sheets close their '
+    +'totals ('+cols+' columns), and every per-service breakout in it adds back to its figure ('+bo.rows+' rows in '+bo.blocks+' blocks). '
+    +certCap(certList(built))+' build'+(built.length===1? 's' : '')+'.'
+    +(TT.dUsed+TT.mUsed>0.5? '' : ' Nothing is funded, so the Spend Plan Source has no line to send.')
+    +(ks.length? '' : ' No locked cycle is held, so there is no cycle comparison to build.');
+}
+
+// ---- check 6: running the checks changed nothing ----
+function certSnap(){
+  const J=function(f){ try{ const v=f(); return JSON.stringify(v===undefined? null : v); }catch(e){ return 'unreadable ('+certErr(e)+')'; } };
+  const ls=Object.create(null);
+  try{ for(let i=0; i<localStorage.length; i++){ const k=localStorage.key(i); if(k!==null) ls[k]=localStorage.getItem(k); } }
+  catch(e){ ls['(browser storage)']='could not be read ('+certErr(e)+')'; }
+  return {plan:J(function(){ return MS; }), cur:J(function(){ return [+MS.cur, MS.years[MS.cur]===S]; }),
+    items:J(function(){ return DATA.items; }), shadow:J(function(){ return _jrnlShadow; }), ls:ls,
+    mark:J(function(){ return [DIRTY, _baseDirty, _dlOnly]; }), saved:J(function(){ return [LASTKNOWN, _saveGen, _sideGen]; }),
+    pen:J(function(){ return WRITER; }), file:[FH, _pfh], lists:J(function(){ return [EXDB, RPDB, CYCDB, BUDDB, DESTDB, PUBS]; }),
+    view:J(function(){ return CYCVIEW; })};
+}
+// Every write to browser storage and every download while the checks run is counted. A write goes through (counted, and seen in
+// the storage compared after); a download is never followed.
+function certWatch(){
+  const W={writes:[], downloads:0, on:false};
+  let P=null, sv=null, rv=null, cl=null, ck=null;
+  try{ P=Object.getPrototypeOf(localStorage); }catch(e){ P=null; }
+  const A=HTMLAnchorElement.prototype;
+  const on=function(){ if(W.on) return; W.on=true;
+    if(P){ sv=P.setItem; rv=P.removeItem; cl=P.clear;
+      P.setItem=function(k){ W.writes.push(String(k)); return sv.apply(this, arguments); };
+      P.removeItem=function(k){ W.writes.push(String(k)); return rv.apply(this, arguments); };
+      P.clear=function(){ W.writes.push('(all of it)'); return cl.apply(this, arguments); }; }
+    ck=A.click; A.click=function(){ W.downloads++; }; };
+  const off=function(){ if(!W.on) return; W.on=false;
+    if(P){ P.setItem=sv; P.removeItem=rv; P.clear=cl; }
+    A.click=ck; };
+  W.pause=off; W.resume=on; W.stop=off;
+  on();
+  return W;
+}
+function certStill(c, a, b, W){
+  if(a.plan!==b.plan){
+    let D=[], A=null; try{ A=JSON.parse(a.plan); D=certDiff(A, JSON.parse(b.plan)); }catch(e){ D=[]; }
+    if(D.length) D.forEach(function(d){ certFail(c, 'the plan · '+certPathTxt(d, A, ['before', 'after'])); });
+    else certFail(c, 'the plan changed while the checks ran');
+  }
+  [['cur','the year on screen'],['items','the requirements on the board'],['shadow','the change journal'],['mark','the unsaved mark'],
+   ['saved','the save state'],['pen','the board file’s writer'],['lists','the lists the file carries'],['view','the view on screen']]
+    .forEach(function(p){ if(a[p[0]]!==b[p[0]]) certFail(c, p[1]+' changed while the checks ran'); });
+  if(a.file[0]!==b.file[0] || a.file[1]!==b.file[1]) certFail(c, 'the file this board saves to changed while the checks ran');
+  const ks=Object.keys(a.ls).concat(Object.keys(b.ls).filter(function(k){ return !(k in a.ls); }));
+  ks.forEach(function(k){
+    if(!(k in b.ls)) certFail(c, 'browser storage · '+k+': taken out while the checks ran');
+    else if(!(k in a.ls)) certFail(c, 'browser storage · '+k+': written while the checks ran');
+    else if(a.ls[k]!==b.ls[k]) certFail(c, 'browser storage · '+k+': changed while the checks ran');
+  });
+  if(W.writes.length){ const seen=Object.create(null), keys=W.writes.filter(function(k){ if(seen[k]) return false; seen[k]=1; return true; });
+    certFail(c, 'browser storage was written '+W.writes.length+' time'+(W.writes.length===1? '' : 's')+' ('+keys.slice(0, 8).join(', ')+')'); }
+  if(W.downloads) certFail(c, W.downloads+' download'+(W.downloads===1? ' was' : 's were')+' started');
+  if(c.ok) c.detail='The plan in every year, the requirements, the change journal, browser storage (not written once), the unsaved mark, '
+    +'the save state, the board file’s writer, the lists the file carries and the file this board saves to are as they were; nothing was downloaded.';
+}
+
+// ---- the one run ----
+// {ok, at, build, file, by, ap, copy, fy, years, others, refused, checks:[{id, what, ok, detail, fails, n}]}: at once when the
+// reopened file answers at once (the harness), or a promise of it (a browser, whose frame answers when its board has opened).
+function certifyRun(){
+  const R={ok:false, at:Date.now(), build:BUILD, file:fhOwnName(), by:'', ap:appnName(mySlug()), copy:!!SANDBOX, fy:+MS.cur,
+           years:[], others:[], refused:'', checks:[]};
+  try{ R.by=whoIs()||''; }catch(e){ R.by=''; }
+  if(CYCVIEW){ R.refused='a locked cycle is on screen ('+cycApTxt(CYCVIEW)+'); leave the view and certify the working board'; return R; }
+  R.years=certYears();
+  try{ R.others=certOthers(); }catch(e){ R.others=[]; }
+  const C={}; CERT_IDS.forEach(function(id){ C[id]=certCheck(id); R.checks.push(C[id]); });
+  const s0=certSnap(), W=certWatch();
+  let half=null, x=null;
+  try{ half=certReopenStart(C.reopen); if(half) x=fydpFrame(half.html, half.nonce); }
+  catch(e){ certFail(C.reopen, 'the file could not be reopened ('+certErr(e)+')'); half=null; x=null; }
+  try{ certIsolated(function(){ certLanes(R, C.lanes, C.budget); certExports(R, C.exports, C.agree); }); }
+  catch(e){ certFail(C.still, 'the board could not be put back as it was after reading it ('+certErr(e)+')'); }
+  W.pause();
+  let out=null, over=false;
+  const end=function(r){
+    if(over) return out; over=true;
+    W.resume();
+    try{ if(half) certReopenEnd(C.reopen, half, r); }catch(e){ certFail(C.reopen, 'the reopened file could not be compared ('+certErr(e)+')'); }
+    W.stop();
+    try{ certStill(C.still, s0, certSnap(), W); }catch(e){ certFail(C.still, 'the board could not be compared with itself ('+certErr(e)+')'); }
+    R.checks.forEach(certSum);
+    R.ok=R.checks.every(function(c){ return c.ok; });
+    out=R; return out;
+  };
+  if(!half) return end(null);
+  const P=new Promise(function(res){ fydpWhen(x, function(r){ res(end(r)); }, function(e){ res(end({err:certErr(e)})); }); });
+  return over? out : P;
+}
+
+// ---- the box, its print and its workbook ----
+function toggleCert(){
+  const bg=document.getElementById('certPanel'); if(!bg) return;
+  if(bg.classList.contains('open')){ bg.classList.remove('open'); document.documentElement.classList.remove('certPrint'); return; }
+  if(cycBlock('Certifying the board')) return;
+  bg.classList.add('open');
+  certGo();
+}
+function certGo(){
+  const el=document.getElementById('certBody'), say=document.getElementById('certSay');
+  if(!el || _certBusy) return;
+  el.innerHTML='<p class="certWait">Checking this board. The file is opened again in a sealed frame, which can take a minute on a large '
+    +'board. Nothing on the board is changed.</p>';
+  if(say) say.textContent='Checking this board.';
+  clearTimeout(_certTm); _certTm=setTimeout(certGoNow, 40);
+}
+function certGoNow(){
+  clearTimeout(_certTm); _certTm=0;
+  if(_certBusy) return;
+  _certBusy=true;
+  const fail=function(e){ _certBusy=false; CERT_LAST=null;
+    const el=document.getElementById('certBody');
+    if(el) el.innerHTML='<p class="certWait">The checks could not be run: '+esc(certErr(e))+'.</p>'
+      +'<div class="certBtns"><button type="button" class="btn" onclick="certGo()">Run again</button></div>'; };
+  let x;
+  try{ x=certifyRun(); }catch(e){ fail(e); return; }
+  fydpWhen(x, function(R){ _certBusy=false; CERT_LAST=R; certDraw(R); }, fail);
+}
+function certMetaRows(R){
+  return [['File', R.file], ['Build', R.build], ['Run', fmtTs(R.at)+' by '+(R.by || 'an editor not named on this computer')],
+    ['Appropriation', R.ap+(R.copy? ' (a PMO copy)' : '')],
+    ['Years checked', (R.years||[]).length? certList(R.years.map(certFy))+' ('+certFy(R.fy)+' on screen)' : 'none']];
+}
+function certDraw(R){
+  const el=document.getElementById('certBody'), say=document.getElementById('certSay'); if(!el) return;
+  const sum=certSumTxt(R), bad=(R.checks||[]).some(function(c){ return !c.ok; }) || !!R.refused;
+  let h='<div id="certDoc" class="certDoc"><p class="certMark">'+esc(expTitle())+'</p><h4 class="certT">ORBIT board certificate</h4>'
+    +'<dl class="certMeta">'+certMetaRows(R).map(function(m){ return '<dt>'+esc(m[0])+'</dt><dd>'+esc(m[1])+'</dd>'; }).join('')+'</dl>'
+    +'<p class="certSum '+(bad? 'certNo' : 'certYes')+'">'+(bad? '✗ ' : '✓ ')+esc(sum)+'</p>';
+  if(!R.refused) h+='<ol class="certList">'+(R.checks||[]).map(function(c){
+    return '<li class="certC '+(c.ok? 'ok' : 'no')+'"><p class="certH"><b>'+(c.ok? '✓ Holds' : '✗ Fails')+'</b> '+esc(c.what)+'</p>'
+      +(c.detail? '<p class="certD">'+esc(c.detail)+'</p>' : '')
+      +(c.fails.length? '<ul class="certF">'+c.fails.slice(0, CERT_SHOW).map(function(f){ return '<li>'+esc(f)+'</li>'; }).join('')
+        +(c.n>CERT_SHOW? '<li class="certMore">and '+(c.n-CERT_SHOW)+' more'+(c.fails.length>CERT_SHOW? ', listed in the downloaded certificate' : '')+'</li>' : '')
+        +'</ul>' : '')+'</li>'; }).join('')+'</ol>';
+  if((R.others||[]).length) h+='<p class="certNote">Not checked here: '+esc(certList(R.others))+'. Each appropriation is certified on its own board.</p>';
+  h+='</div><div class="certBtns"><button type="button" class="btn" onclick="certPrint()">Print or save as PDF</button>'
+    +'<button type="button" class="btn" onclick="exportCert()">Download the certificate</button>'
+    +'<button type="button" class="btn" onclick="certGo()">Run again</button></div>';
+  el.innerHTML=h;
+  if(say) say.textContent='Certificate: '+sum+'.';
+}
+// PRINTED ALONE: the print stylesheet shows only the certificate (and the CUI marking) while html carries certPrint.
+function certPrint(){
+  if(!document.getElementById('certDoc')) return;
+  const d=document.documentElement;
+  const off=function(){ d.classList.remove('certPrint'); window.removeEventListener('afterprint', off); };
+  d.classList.add('certPrint');
+  window.addEventListener('afterprint', off);
+  try{ window.print(); }catch(e){ off(); }
+}
+// THE CERTIFICATE AS A ONE-SHEET WORKBOOK, through the choke points every export goes through (expName, expTitle, xlsxHouse): a
+// PMO copy's carries the copy's mark.
+function exportCert(){
+  if(cycBlock('Downloading the certificate')) return;
+  const R=CERT_LAST;
+  if(!R || !Array.isArray(R.checks)){ setStat('Run the checks first: <b>Reports &amp; exports › Working Documents › Certify This Board</b>.'); return; }
+  const H=2, B=1, SEC=6, TI=7;
+  const rows=[[{v:expTitle()+'  —  ORBIT board certificate', s:TI}], []];
+  certMetaRows(R).forEach(function(m){ rows.push([{v:m[0], s:B}, {v:m[1], s:0}]); });
+  rows.push([], [{v:certSumTxt(R), s:SEC}], []);
+  if(!R.refused){
+    rows.push([{v:'Check', s:H}, {v:'Result', s:H}, {v:'Detail', s:H}]);
+    R.checks.forEach(function(c){
+      rows.push([{v:c.what, s:B}, {v:c.ok? 'holds ✓' : 'fails ✗', s:B}, {v:c.detail||'', s:0}]);
+      c.fails.forEach(function(f){ rows.push(['', '', {v:f, s:0}]); });
+      if(c.n>c.fails.length) rows.push(['', '', {v:'and '+(c.n-c.fails.length)+' more', s:0}]);
+    });
+  }
+  if((R.others||[]).length) rows.push([], [{v:'Not checked here: '+certList(R.others)+'. Each appropriation is certified on its own board.', s:0}]);
+  const bytes=buildXlsx([{name:'Certificate', cols:[58, 12, 120], rows:rows}], null, xlsxHouse('Board Certificate'));
+  if(!bytes) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');
+  a.click();
+  setStat('⬇ Board certificate downloaded — '+esc(certSumTxt(R))+'.');
+}
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
 // ==== end v2.25 W3 ====

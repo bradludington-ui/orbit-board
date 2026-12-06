@@ -1540,6 +1540,41 @@
     }
    }
   },
+  "exportCert": {
+   "registry": "money-coverage",
+   "money": false,
+   "what": "The board certificate: each check certifyRun() ran on the board on screen, whether it holds, and the sentence that says so. It computes no figure of its own; a dollar figure appears only inside a check's sentence, read off the board's own helpers.",
+   "cells": {
+    "appropriation": {
+     "status": "n/a",
+     "why": "@notMoney"
+    },
+    "fiscalYear": {
+     "status": "n/a",
+     "why": "@notMoney"
+    },
+    "service": {
+     "status": "n/a",
+     "why": "@notMoney"
+    },
+    "requirement": {
+     "status": "n/a",
+     "why": "@notMoney"
+    },
+    "month": {
+     "status": "n/a",
+     "why": "@notMoney"
+    },
+    "crHalf": {
+     "status": "n/a",
+     "why": "@notMoney"
+    },
+    "lane": {
+     "status": "n/a",
+     "why": "@notMoney"
+    }
+   }
+  },
   "engine (tiers)": {
    "registry": "trace",
    "parent": "tiers",
