@@ -11217,7 +11217,8 @@ const MUTATIONS = [
   { id: 'v224-160-header-dollars', area: 'avDraw', what: "Present still says its figures are whole dollars while it prints $K",
     find: "(AV.present? ' Figures in $K, rounded to the nearest thousand; hover for the exact dollar.' : ' Figures in whole dollars.')", repl: "' Figures in whole dollars.'" },
   { id: 'v224-160-row-total-dollars', area: 'avDraw', what: "a row's totals in Present print whole dollars",
-    find: "h+='<td class=\"tot\">'+avM(ask)+'</td><td class=\"tot\">'+avM(f)+'</td>", repl: "h+='<td class=\"tot\">'+fM(ask)+'</td><td class=\"tot\">'+fM(f)+'</td>" },
+    // v2.25 (item 173): retargeted -- the row's totals cells are marked avsum (on grey) and the first avsum0 (the rule before the totals)
+    find: "h+='<td class=\"tot avsum avsum0\">'+avM(ask)+'</td><td class=\"tot avsum\">'+avM(f)+'</td>", repl: "h+='<td class=\"tot avsum avsum0\">'+fM(ask)+'</td><td class=\"tot avsum\">'+fM(f)+'</td>" },
   { id: 'v224-160-pin-goal-dollars', area: 'avDraw', what: "the pinned Requirement line in Present prints whole dollars",
     find: "return cell(avM(M.tot.ask[i]), {cls:'q'})", repl: "return cell(fM(M.tot.ask[i]), {cls:'q'})" },
   { id: 'v224-160-tile-dollars', area: 'avDraw', what: "the tiles in Present print whole dollars",
@@ -11319,6 +11320,20 @@ const MUTATIONS = [
   // v2.25 item 171: caught by audit-other's 'v2.25 integration — the guide promises no hosted version ...'
   { id: 'v225-int-171-azure-back', area: 'helpDoc', what: "the guide promises again that an Azure version will enforce who may lock",
     find: "who can write to the board’s folder. ", repl: "who can write to the board’s folder. The Azure version will enforce the role. " },
+  // v2.25 item 173 (Brad, 2 Dec 2026: "A with the totals heading from B"): the markup that decides the Allocate sheet's lines; caught
+  // by audit-board's 'v2.25 integration — the Allocate sheet ...'. The lines' paint and contrast are tools/alloc-lines.mjs (Chromium).
+  { id: 'v225-int-173-heading', area: 'avSheet', what: "the totals lose their shared heading: All services prints as Totals",
+    find: "colspan=\"4\">All services</th></tr>'", repl: "colspan=\"4\">Totals</th></tr>'" },
+  { id: 'v225-int-173-h2-rule', area: 'avSheet', what: "the second heading row draws no rule before the totals' Req",
+    find: "+'<th class=\"tot avsum0\">Req</th><th class=\"tot\">Funded</th>", repl: "+'<th class=\"tot\">Req</th><th class=\"tot\">Funded</th>" },
+  { id: 'v225-int-173-pin-rule', area: 'avSheet', what: "the five pinned lines draw no rule before their totals",
+    find: "'<td class=\"avsum'+(k? '' : ' avsum0')+' ')", repl: "'<td class=\"avsum'+(k? '' : '')+' ')" },
+  { id: 'v225-int-173-dash', area: 'avSheet', what: "a service that asks nothing shows a dash in its first cell only and leaves the others blank",
+    find: "'\">—</td><td class=\"none\">—</td>'+(mOn? '<td class=\"none\">—</td>' : '')", repl: "'\">—</td><td class=\"none\"></td>'+(mOn? '<td class=\"none\"></td>' : '')" },
+  { id: 'v225-int-173-row-rule', area: 'avSheet', what: "a requirement row draws no rule before its totals",
+    find: "h+='<td class=\"tot avsum avsum0\">'+avM(ask)", repl: "h+='<td class=\"tot avsum\">'+avM(ask)" },
+  { id: 'v225-int-173-pc-grey', area: 'avSheet', what: "a requirement row's Funded % cell loses the totals' grey",
+    find: "+'<td class=\"tot avsum pc\">", repl: "+'<td class=\"tot pc\">" },
   // ==== end v2.25 integration (the lead) ====
 
 ];

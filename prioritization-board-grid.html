@@ -2424,6 +2424,28 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 </style>
 <style id="v225int">
 /* v2.25 integration (the lead) */
+/* v2.25 (item 173; Brad, 2 Dec 2026: "A with the totals heading from B"): Allocate's every-requirement sheet, ruled like a ledger. A
+   thin line down every column, the heading and the five pinned lines included; a rule between services (on each service's first
+   column, Req) and a heavier one before the totals; every other requirement row lightly shaded. From B: the totals under their own
+   heading, All services, on grey, and grey on the shaded rows too; the pinned lines keep their own ground across the totals (Left in
+   the lane and Still unfunded are light in every theme, and their dark figures are drawn for it: on the dark themes' grey the
+   unfunded total read at 1.1:1). Presentation only: no figure, box or control moves.
+   --avRule is the rule's own token (one token, one job): navy on the light themes; on the dark ones a steel that clears 3:1 against
+   the dark panel AND the light pinned lines (Left in the lane, Still unfunded), which keep their light ground in every theme. The
+   heading is APEX navy in every theme, so its rule is --avRuleH, light on navy. */
+:root{--avRule:#6f8aa6;--avRuleH:#c9d6e3;--avTotH:#34506b}
+html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbor"]{--avRule:#25394d}
+.allocview .avs th,.allocview .avs td{border-right:1px solid var(--line)}
+.allocview .avs thead tr.h1 th,.allocview .avs thead tr.h2 th{border-right-color:rgba(255,255,255,.3)}
+.allocview .avs thead tr.h2 th{border-top:1px solid rgba(255,255,255,.3)}
+.allocview .avs th.sv,.allocview .avs th.q,.allocview .avs td.q{border-left:2px solid var(--avRule)}
+.allocview .avs .avsum0{border-left:3px solid var(--avRule)}
+.allocview .avs thead tr.h1 th.sv,.allocview .avs thead tr.h2 th.q,.allocview .avs thead tr.h1 th.avsum0,.allocview .avs thead tr.h2 th.avsum0{border-left-color:var(--avRuleH)}
+.allocview .avs thead th.avsumh{text-align:center}
+.allocview .avs thead tr.h1 th.tot,.allocview .avs thead tr.h2 th.tot{background:var(--avTotH)}
+.allocview .avs tbody tr:nth-child(even) td{background-color:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
+.allocview .avs tbody tr:nth-child(even) td.q{background-color:var(--panel2)}
+.allocview .avs tbody tr td.avsum,.allocview .avs tbody tr:nth-child(even) td.avsum{background-color:var(--panel2)}
 </style>
 <style id="v223rvd">
 /* v2.23 review RV-D */
@@ -39020,23 +39042,27 @@ function avSheet(M){
   let h='<div class="avscroll" id="avScroll"><table class="avs'+(mOn? '' : ' nomand')+'"><thead>'
     +'<tr class="h1"><th class="n" rowspan="2">#</th><th class="t" rowspan="2">Requirement</th><th class="o" rowspan="2">PMO</th>'
     +SVC.map(function(sv){ return '<th class="sv" colspan="'+nc+'">'+esc(sv)+'</th>'; }).join('')
-    +'<th class="tot" rowspan="2">Req</th><th class="tot" rowspan="2">Funded</th><th class="tot" rowspan="2">Unfunded</th><th class="tot" rowspan="2">Funded %</th></tr>'
-    +'<tr class="h2">'+SVC.map(function(){ return '<th class="q">Req</th><th>Disc</th>'+(mOn? '<th>Mand</th>' : ''); }).join('')+'</tr>';
+    +'<th class="tot avsum0 avsumh" colspan="4">All services</th></tr>'
+    +'<tr class="h2">'+SVC.map(function(){ return '<th class="q">Req</th><th>Disc</th>'+(mOn? '<th>Mand</th>' : ''); }).join('')
+    +'<th class="tot avsum0">Req</th><th class="tot">Funded</th><th class="tot">Unfunded</th><th class="tot">Funded %</th></tr>';
   const pin=function(cls, lbl, cells, tot){ return '<tr class="pin '+cls+'"><th class="n"></th><th class="t" colspan="2">'+lbl+'</th>'+cells+tot+'</tr>'; };
   const cell=function(v, o){ o=o||{}; return '<td class="'+(o.cls||'')+'">'+(v===null? '' : v)+'</td>'; };
   const leftTxt=function(v){ return v<-0.5? '<b class="over">over '+avM(-v)+'</b>' : avM(v); };
+  // v2.25 (item 173): a line's four All services cells, each marked (avsum, on grey) and the first ruled off from the last service (avsum0).
+  // Not tt: .tt is the row title's class (12.5px, bold), and the totals took its type
+  const sumTd=function(cells){ return cells.map(function(c, k){ return c.replace('<td class="', '<td class="avsum'+(k? '' : ' avsum0')+' '); }).join(''); };
   const askT=avSum(M.tot.ask), fT=avSum(M.tot.d)+avSum(M.tot.m);
   h+=pin('goal', 'Requirement (the goal)', SVC.map(function(_, i){ return cell(avM(M.tot.ask[i]), {cls:'q'})+cell('')+(mOn? cell('') : ''); }).join(''),
-       cell(avM(askT), {cls:'tot'})+cell('')+cell('')+cell(''));
+       sumTd([cell(avM(askT), {cls:'tot'}), cell(''), cell(''), cell('')]));
   h+=pin('ba', 'Budget authority', SVC.map(function(_, i){ return cell('', {cls:'q'})+cell(avM(M.ba.d[i]))+(mOn? cell(avM(M.ba.m[i])) : ''); }).join(''),
-       cell('')+cell(avM(avSum(M.ba.d)+avSum(M.ba.m)), {cls:'tot'})+cell('')+cell(''));
+       sumTd([cell(''), cell(avM(avSum(M.ba.d)+avSum(M.ba.m)), {cls:'tot'}), cell(''), cell('')]));
   h+=pin('alloc', 'Allocated <span class="avh">(Req: share met)</span>', SVC.map(function(_, i){
        return cell(Math.round(avPct(M.tot.d[i]+M.tot.m[i], M.tot.ask[i]))+'%', {cls:'q'})+cell(avM(M.tot.dD[i]))+(mOn? cell(avM(M.tot.dM[i])) : ''); }).join(''),
-       cell('')+cell(avM(avSum(M.tot.dD)+avSum(M.tot.dM)), {cls:'tot'})+cell('')+cell(''));
+       sumTd([cell(''), cell(avM(avSum(M.tot.dD)+avSum(M.tot.dM)), {cls:'tot'}), cell(''), cell('')]));
   h+=pin('left', 'Left in the lane', SVC.map(function(_, i){
-       return cell('', {cls:'q'})+cell(leftTxt(M.ba.d[i]-M.tot.dD[i]))+(mOn? cell(leftTxt(M.ba.m[i]-M.tot.dM[i])) : ''); }).join(''), cell('')+cell('')+cell('')+cell(''));
+       return cell('', {cls:'q'})+cell(leftTxt(M.ba.d[i]-M.tot.dD[i]))+(mOn? cell(leftTxt(M.ba.m[i]-M.tot.dM[i])) : ''); }).join(''), sumTd([cell(''), cell(''), cell(''), cell('')]));
   h+=pin('unf', 'Still unfunded', SVC.map(function(_, i){ return cell(avM(M.tot.u[i]), {cls:'q uf'})+cell('')+(mOn? cell('') : ''); }).join(''),
-       cell('')+cell('')+cell(avM(avSum(M.tot.u)), {cls:'tot uf'})+cell(''));
+       sumTd([cell(''), cell(''), cell(avM(avSum(M.tot.u)), {cls:'tot uf'}), cell('')]));
   h+='</thead><tbody>';
   if(M.narrowed) h+='<tr class="avnote"><td colspan="'+(3+SVC.length*nc+4)+'">The lines above are the whole board’s: '+M.shown.length+' of '+M.order.length
     +' requirements are shown here (the list’s filters and search apply).</td></tr>';
@@ -39045,14 +39071,15 @@ function avSheet(M){
     h+='<tr data-id="'+esc(id)+'"><td class="n">'+M.rank[id]+'</td><td class="t" title="'+esc(ttl)+'">'+esc(ttl)+'</td><td class="o">'+esc(grpOf(x.it))+'</td>';
     SVC.forEach(function(sv, i){
       const ask=x.ask[i], has=ask>0 || x.dir.d[i]>0 || x.dir.m[i]>0;
-      if(!has){ h+='<td class="q none">·</td><td class="none"></td>'+(mOn? '<td class="none"></td>' : ''); return; }
+      // v2.25 (item 173): a service that asks nothing shows a dash in each of its cells
+      if(!has){ h+='<td class="q none" title="'+esc(sv+' asks nothing')+'">—</td><td class="none">—</td>'+(mOn? '<td class="none">—</td>' : ''); return; }
       const met=x.u[i]<=0.5;
       h+='<td class="q '+(ask>0? (met? 'met' : 'short') : '')+'" title="'+esc(sv+' requirement '+fM(ask)+(met? ', met' : ', short '+fM(x.u[i])))+'">'+avM(ask)+'</td>'
         +'<td>'+avBox(M, id, 'd', i, r, i*2, ttl)+'</td>'+(mOn? '<td>'+avBox(M, id, 'm', i, r, i*2+1, ttl)+'</td>' : '');
     });
     const ask=avSum(x.ask), f=avSum(x.p.d)+avSum(x.p.m), u=avSum(x.u), pc=avPct(f, ask);
-    h+='<td class="tot">'+avM(ask)+'</td><td class="tot">'+avM(f)+'</td><td class="tot'+(u>0.5? ' uf' : '')+'">'+(u>0.5? avM(u) : '—')+'</td>'
-      +'<td class="tot pc"><span class="avm" aria-hidden="true"><i style="width:'+pc.toFixed(2)+'%"></i></span>'+Math.round(pc)+'%</td></tr>';
+    h+='<td class="tot avsum avsum0">'+avM(ask)+'</td><td class="tot avsum">'+avM(f)+'</td><td class="tot avsum'+(u>0.5? ' uf' : '')+'">'+(u>0.5? avM(u) : '—')+'</td>'
+      +'<td class="tot avsum pc"><span class="avm" aria-hidden="true"><i style="width:'+pc.toFixed(2)+'%"></i></span>'+Math.round(pc)+'%</td></tr>';
   });
   if(!M.shown.length) h+='<tr class="avnote"><td colspan="'+(3+SVC.length*nc+4)+'">'+(M.order.length? 'No requirement is shown: the list’s filters hide them all.' : 'This year holds no requirements.')+'</td></tr>';
   h+='</tbody></table></div>'

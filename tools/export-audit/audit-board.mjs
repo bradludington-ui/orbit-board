@@ -12718,6 +12718,55 @@ await (async () => {
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
+// THE ALLOCATE SHEET, RULED LIKE A LEDGER (item 173, Brad, 2 Dec 2026: "A with the totals heading from B"). The lines and their
+// contrast are a browser property (npm run lines: tools/alloc-lines.mjs, every theme and density, Sheet and Present); this holds the
+// markup that decides them. The fixture is v2.24's V224: A asks for USAF and ANG, B for USAF only, so B's ANG is the one place on
+// the board where a service asks nothing, and the one place a dash belongs.
+// FAILS ON 1811d0d (the slot commit): Req, Funded, Unfunded and Funded % each spanned both heading rows under no shared heading,
+// nothing marked the totals' cells, and a service that asked nothing printed a dot and two blanks.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 integration — the Allocate sheet: All services over its four totals, the totals marked and ruled, a dash where a service asks nothing (item 173)';
+  try {
+    const J = JSON.stringify;
+    const B = boot(), ev = B.ev;
+    seed(ev, V224); W3base(ev);
+    ev(`window.confirm=function(){ return true; }; uiGo('alloc'); 'ok'`);
+    // each cell of a row: T = the totals' first cell (avsum0), t = another totals cell (avsum), . = any other
+    const marks = sel => JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll(${J(sel)}), function(r){ return [].map.call(r.cells, function(c){ return /(^|\\s)avsum0(\\s|$)/.test(c.className)? 'T' : (/(^|\\s)avsum(\\s|$)/.test(c.className)? 't' : '.'); }).join(''); }))`));
+    const texts = sel => JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll(${J(sel)}), function(c){ return c.textContent.trim(); }))`));
+    // a body row's cells for one service: the three fixed cells, then nc per service
+    const svcCells = (id, i, nc) => JSON.parse(ev(`(function(){ var r=document.querySelector('#allocView .avs tbody tr[data-id="${id}"]'); if(!r) return 'null';
+      return JSON.stringify([].slice.call(r.cells, 3+${i}*${nc}, 3+${i}*${nc}+${nc}).map(function(c){ return [c.textContent.trim(), c.getAttribute('title')||'']; })); })()`));
+    const h1 = JSON.parse(ev(`(function(){ var r=document.querySelector('#allocView .avs thead tr.h1'); return JSON.stringify(r? [].map.call(r.cells, function(c){ return [c.textContent.trim(), c.getAttribute('colspan')||'', /(^|\\s)avsum0(\\s|$)/.test(c.className)]; }) : null); })()`));
+    chk(name, 'heading', 'CONTROL: the sheet is drawn: #, Requirement, PMO, USAF, ANG and one more heading', J((h1||[]).map(c => c[0]).slice(0, 5)), J(['#', 'Requirement', 'PMO', 'USAF', 'ANG']));
+    chk(name, 'heading', 'the totals have one heading, All services, four columns wide, ruled off from ANG', J((h1||[]).slice(5)), J([['All services', '4', true]]));
+    chk(name, 'heading', 'under it Req, Funded, Unfunded and Funded %, after each service’s Req, Disc and Mand',
+      J(texts('#allocView .avs thead tr.h2 th')), J(['Req', 'Disc', 'Mand', 'Req', 'Disc', 'Mand', 'Req', 'Funded', 'Unfunded', 'Funded %']));
+    chk(name, 'heading', 'the second heading row rules the totals off at their Req', J(marks('#allocView .avs thead tr.h2')), J(['......T...']));
+    chk(name, 'marked', 'each of the five pinned lines marks its four totals cells, the first ruled off, and nothing else',
+      J(marks('#allocView .avs thead tr.pin')), J(Array(5).fill('........Tttt')));
+    chk(name, 'marked', 'each requirement row marks its four totals cells, the first ruled off, and nothing else',
+      J(marks('#allocView .avs tbody tr[data-id]')), J(['.........Tttt', '.........Tttt']));
+    chk(name, 'dash', 'B’s ANG asks nothing: a dash in each of its three cells, and the first says so on hover',
+      J(svcCells('B', 1, 3)), J([['—', 'ANG asks nothing'], ['—', ''], ['—', '']]));
+    chk(name, 'dash', 'and only there: A’s ANG (asks $400) and both USAF columns print their figures, no dash',
+      J([svcCells('A', 1, 3)[0][0], svcCells('A', 0, 3)[0][0], svcCells('B', 0, 3)[0][0]]), J(['$400', '$8,073,450', '$17,941,000']));
+    chk(name, 'figures', 'CONTROL: the row totals are as v2.24 printed them: A asks $8,073,850, funded $8,000,300, short $73,550',
+      J(texts('#allocView .avs tbody tr[data-id="A"] td.tot')), J(['$8,073,850', '$8,000,300', '$73,550', '99%']));
+    // mandatory off: two cells a service, so two dashes
+    ev(`S.mandOff=true; save(); render(); avDraw(); 'ok'`);
+    chk(name, 'mandatory off', 'CONTROL: no Mandatory column', J(texts('#allocView .avs thead tr.h2 th')), J(['Req', 'Disc', 'Req', 'Disc', 'Req', 'Funded', 'Unfunded', 'Funded %']));
+    chk(name, 'mandatory off', 'B’s ANG: a dash in each of its two cells', J(svcCells('B', 1, 2)), J([['—', 'ANG asks nothing'], ['—', '']]));
+    chk(name, 'mandatory off', 'the totals keep their heading and their marks', J([(JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll('#allocView .avs thead tr.h1 th'), function(c){ return c.textContent.trim()+'|'+(c.getAttribute('colspan')||''); }))`))).pop(),
+      marks('#allocView .avs tbody tr[data-id]')]), J(['All services|4', ['.......Tttt', '.......Tttt']]));
+    chk(name, 'errors', 'no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
 // ==== end v2.25 integration (the lead) ====
 
 {

@@ -1,6 +1,46 @@
 [
-  {"id": "v225-int-172-pull-decides", "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"},
-  {"id": "v225-int-172-base-year-forecast", "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"},
-  {"id": "v225-int-172-fydp-forecast", "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"},
-  {"id": "v225-int-171-azure-back", "caughtBy": "audit-other / v2.25 integration — the guide promises no hosted version"}
+ {
+  "id": "v225-int-172-pull-decides",
+  "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"
+ },
+ {
+  "id": "v225-int-172-base-year-forecast",
+  "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"
+ },
+ {
+  "id": "v225-int-172-fydp-forecast",
+  "caughtBy": "audit-other / v2.25 integration — the Spend Plan Source’s Alloc column"
+ },
+ {
+  "id": "v225-int-171-azure-back",
+  "caughtBy": "audit-other / v2.25 integration — the guide promises no hosted version"
+ },
+ {
+  "id": "v225-int-173-heading",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-h2-rule",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-pin-rule",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-dash",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-row-rule",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v225-int-173-pc-grey",
+  "caughtBy": "audit-board / v2.25 integration — the Allocate sheet"
+ },
+ {
+  "id": "v224-160-row-total-dollars",
+  "caughtBy": "audit-board / v2.24 — Present prints"
+ }
 ]
