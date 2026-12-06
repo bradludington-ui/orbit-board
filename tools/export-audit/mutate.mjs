@@ -8163,8 +8163,7 @@ const MUTATIONS = [
   // v212-w2-panel-no-list: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (the WBS lines offer no list to pick from)
   // v212-w2-panel-no-name: retired as obsolete in v2.19 -- its line in wbsBody went with item 150 (a WBS line is shown with no name, and one the estimate does not hold unflagged)
   // v212-w2-setnum-unchecked: retired as obsolete in v2.25 -- the WBS boxes' own case went with item 176: it did what the length check does (a WBS line takes any paragraph typed, in or out of the estimate)
-  { id: 'v212-w2-quick-browser-prompt', area: "uiPrompt", what: "the quick box is the browser’s own prompt, which cannot offer the list",
-    find: "  if(!(o && o.list)) try{ v=window.prompt(", repl: "  if(true) try{ v=window.prompt(" },
+  // v212-w2-quick-browser-prompt: retired as obsolete in v2.25 -- uiPrompt's list went with item 176: no caller gives one (the quick box is the browser’s own prompt, which cannot offer the list)
   // v212-w2-quick-unchecked: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box takes any paragraph typed, in or out of the estimate)
   // v212-w2-quick-kept-refused: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box refuses the paragraph a requirement already holds, left as it is, when the estimate does not hol)
   { id: 'v212-w2-att-prime-any-clin', area: "wbsStateOf", what: "a prime with a CLIN carrying money and no WBS is not listed, so long as another CLIN has one",
@@ -8224,6 +8223,9 @@ const MUTATIONS = [
   // v212-rv2-er-rewrites-stored: retired as obsolete in v2.19 -- its line in erUpdate went with item 150 (the edit box shortens a stored \"code - name\" paragraph as it opens: dirty with nothing typed, and a Save of )
   // v212-rv2-ar-rewrites-carried: retired as obsolete in v2.19 -- its line in arUpdate went with item 150 (the Add box rewrites a paragraph carried from another year as it opens to finish)
   // v212-rv2-quick-rewrites-stored: retired as obsolete in v2.19 -- its line in wbsQuick went with item 150 (the quick box shortens the stored paragraph as it opens, and OK rewrites it)
+  // v2.25 W4: kept, not retired as item 176 listed it -- the field's data-held is the box rule's (a field a box saves only with its
+  // own button), not the list's: the in-app prompt opens wherever window.prompt throws, list or no list (audit-other "v2.25 W4 —
+  // the in-app prompt")
   { id: 'v212-rv2-quick-esc-unguarded', area: "uipPanel", what: "the WBS quick box drops what was typed on Esc without asking",
     find: "<input id=\"uipVal\" data-held=\"1\" ", repl: "<input id=\"uipVal\" " },
   // v212-rv2-drill-no-name: retired as obsolete in v2.19 -- its line in clinTable went with item 150 (the CLIN drill shows a CLIN's paragraph with no name, and one the estimate does not hold unflagged)

@@ -4019,6 +4019,40 @@ await (async () => {
 // ==== v2.25 W3 ====
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
+// v2.25 W4 (item 176): THE IN-APP PROMPT KEEPS WHAT WAS TYPED. Item 176 took away the list a prompt could offer (only the WBS
+// quick box gave one, and nothing has since item 150) and listed the prompt field's data-held with it. The field keeps it: it is
+// the box rule's, not the list's -- a field a box saves only with its own button asks before Esc drops what it holds -- and the
+// in-app prompt still opens wherever window.prompt throws, list or no list. Fails on v212-rv2-quick-esc-unguarded.
+await (async () => {
+  const name = 'v2.25 W4 — the in-app prompt (where the browser has none) asks before Esc drops what was typed';
+  try {
+    const J = JSON.stringify;
+    const { w } = boot();
+    // window.prompt throws, as it does where the browser has none: the box opens; typed (an input event), left (a change event,
+    // as leaving the field fires), then Esc, the confirm answered as given
+    const esc = async (typed, left, answer) => JSON.parse(await w.eval(`(async function(){
+      var asked=0, got='unset'; window.prompt=function(){ throw new Error('no prompt here'); };
+      window.confirm=function(){ asked++; return ${answer}; };
+      uiPrompt('WBS paragraph number for this requirement', 'P6.1', function(v){ got=v; }); dlgSync();
+      await new Promise(function(r){ setTimeout(r, 120); });
+      var inp=document.getElementById('uipVal'), open0=document.getElementById('uipPanel').className.indexOf('open')>=0;
+      if(${typed}){ inp.value='P6.2 Depot'; inp.dispatchEvent(new Event('input', {bubbles:true})); }
+      if(${left}) inp.dispatchEvent(new Event('change', {bubbles:true}));
+      inp.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}));
+      await new Promise(function(r){ setTimeout(r, 50); });
+      var open=document.getElementById('uipPanel').className.indexOf('open')>=0, kept=inp.value;
+      if(open) uipDone(true);
+      return JSON.stringify({open0:open0, asked:asked, open:open, kept:kept, got:got}); })()`));
+    chk(name, 'CONTROL · nothing typed', 'the box opens, and Esc closes it at once, asks nothing, and the prompt answers nothing',
+      J(await esc(false, false, true)), J({ open0: true, asked: 0, open: false, kept: 'P6.1', got: null }));
+    chk(name, 'typed, Esc answered Cancel', 'the box asks first and stays open with the text; OK then answers it',
+      J(await esc(true, false, false)), J({ open0: true, asked: 1, open: true, kept: 'P6.2 Depot', got: 'P6.2 Depot' }));
+    chk(name, 'typed and the field left, Esc answered Cancel', 'leaving the field does not take what was typed: Esc still asks first, and OK then answers it',
+      J(await esc(true, true, false)), J({ open0: true, asked: 1, open: true, kept: 'P6.2 Depot', got: 'P6.2 Depot' }));
+    chk(name, 'typed, Esc answered OK', 'what was typed is dropped only when the answer says so, and the prompt answers nothing',
+      J(await esc(true, true, true)), J({ open0: true, asked: 1, open: false, kept: 'P6.2 Depot', got: null }));
+  } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
+})();
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
 // ==== end v2.25 integration (the lead) ====

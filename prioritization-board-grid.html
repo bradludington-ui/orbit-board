@@ -3026,8 +3026,7 @@ html.ui-on .fctab.bytab tr.bysub td:first-child{padding-left:28px;font-weight:40
 <div class="modal-bg" id="uipPanel">
   <div class="modal" style="width:560px;max-width:94vw">
     <h3 id="uipMsg" style="font-size:13px;line-height:1.5"></h3>
-    <input id="uipVal" data-held="1" style="width:100%;box-sizing:border-box;margin-top:6px" autocomplete="off" oninput="uipSay()" onkeydown="if(event.key==='Enter'){event.preventDefault();uipDone(true);} if(event.key==='Escape'){event.preventDefault();uipDone(false);}">
-    <datalist id="uipList"></datalist><div id="uipNote" class="hint" style="margin-top:6px;overflow-wrap:anywhere" hidden></div>
+    <input id="uipVal" data-held="1" style="width:100%;box-sizing:border-box;margin-top:6px" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();uipDone(true);} if(event.key==='Escape'){event.preventDefault();uipDone(false);}">
     <div style="margin-top:12px;text-align:right"><button class="btn" onclick="uipDone(true)">OK</button> <button class="btn" onclick="uipDone(false)">Cancel</button></div>
   </div>
 </div>
@@ -8342,34 +8341,27 @@ function showLog(){
   setStat('🕘 <b>Save history</b> (this file): '+(lg.length? lg.map(e=>esc(e.by||'?')+' — '+fmtTs(e.ts)).join('  ·  ') : 'no stamped saves yet')+
     '  <span style="color:var(--dim)">(Teams: file → ⋯ → Version history shows every saved version by author)</span>');
 }
-let _uipCb=null, _uipO=null;
-// v2.12 (item 132): a prompt that offers a list -- `o.list`, the options of a datalist, and `o.say(text)`, the line under the
-// field -- is always the in-app box: the browser's own prompt cannot offer one, and a WBS paragraph is picked, not typed.
-function uiPrompt(msg, def, cb, o){
+let _uipCb=null;
+// The browser's own prompt; the in-app box only where the browser has none (Electron throws on window.prompt).
+// v2.25 (item 176): the list a prompt could offer (o.list, o.say, o.pick; v2.12, item 132) went -- only the WBS quick box gave
+// one, picked from the cost estimate, and nothing has since item 150. The box's field stays data-held: it is saved only with
+// its own OK, so Esc asks first while it holds typing (the rule every box keeps), list or no list.
+function uiPrompt(msg, def, cb){
   let ok=false, v=null;
-  if(!(o && o.list)) try{ v=window.prompt(msg, def==null?'':def); ok=true; }catch(e){ /* Electron throws on window.prompt; the in-app modal below is the intended path */ }
+  try{ v=window.prompt(msg, def==null?'':def); ok=true; }catch(e){ /* Electron throws on window.prompt; the in-app modal below is the intended path */ }
   if(ok){ cb(v); return; }
-  _uipCb=cb; _uipO=(o && o.list)? o : null;
-  const m=document.getElementById('uipMsg'), inp=document.getElementById('uipVal'), dl=document.getElementById('uipList');
-  if(!m||!inp){ _uipO=null; cb(null); return; }
+  _uipCb=cb;
+  const m=document.getElementById('uipMsg'), inp=document.getElementById('uipVal');
+  if(!m||!inp){ cb(null); return; }
   m.textContent=msg; inp.value=(def==null?'':def);
-  if(dl) dl.innerHTML=_uipO? _uipO.list : '';
-  if(_uipO && dl) inp.setAttribute('list', 'uipList'); else inp.removeAttribute('list');
-  uipSay();
   document.getElementById('uipPanel').className='modal-bg open';
   setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} }, 60);
-}
-function uipSay(){
-  const nt=document.getElementById('uipNote'), inp=document.getElementById('uipVal'); if(!nt) return;
-  let t=''; try{ if(_uipO && _uipO.pick && inp) _uipO.pick(inp); t=(_uipO && _uipO.say && inp)? String(_uipO.say(inp.value)||'') : ''; }catch(e){ t=''; }
-  nt.textContent=t; nt.hidden=!t;
 }
 function uipDone(ok){
   const inp=document.getElementById('uipVal');
   const v=ok? inp.value : null;
   document.getElementById('uipPanel').className='modal-bg';
-  const cb=_uipCb; _uipCb=null; _uipO=null;
-  try{ const dl=document.getElementById('uipList'); if(dl) dl.innerHTML=''; inp.removeAttribute('list'); uipSay(); }catch(e){}
+  const cb=_uipCb; _uipCb=null;
   if(cb) cb(v);
 }
 // v1.97 (item 79): every message counts, so the autosave can tell whether its save said anything (liveTick).
