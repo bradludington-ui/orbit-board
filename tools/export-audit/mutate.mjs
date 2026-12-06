@@ -7958,32 +7958,14 @@ const MUTATIONS = [
   // v210-b-share-fill-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own fill, so the navy is declared once per style)
   // v210-b-share-fmt-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own number format, so the money format is declare)
   // v210-b-heights-ignored: retired as obsolete in v2.25 -- buildXlsx's s.heights went with item 176: no sheet gives one (a sheet’s own row heights are not written)
-  { id: 'v210-b-grid-ignored', area: 'buildXlsx', what: 'a sheet that says grid:false still shows gridlines',
-    find: `      const vw= s.grid!==false? views\n`,
-    repl: `      const vw= true? views\n` },
-  { id: 'v210-b-page-portrait', area: 'buildXlsx', what: 'the page is portrait, not landscape',
-    find: `'<pageSetup orientation="landscape" fitToWidth="'+(+pg.wide||1)`,
-    repl: `'<pageSetup orientation="portrait" fitToWidth="'+(+pg.wide||1)` },
-  { id: 'v210-b-fit-unasked', area: 'buildXlsx', what: 'the sheet does not ask to be fitted to the page, so the page counts are ignored',
-    find: `(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')\n        +vw+cols`,
-    repl: `''\n        +vw+cols` },
-  { id: 'v210-b-sheetpr-late', area: 'buildXlsx', what: 'sheetPr is written after sheetViews, where Excel refuses the part',
-    find: `(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')\n        +vw+cols`,
-    repl: `''\n        +vw+(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')+cols` },
-  { id: 'v210-b-wide-ignored', area: 'buildXlsx', what: 'the page count across is not the sheet’s: it prints across as many pages as it takes',
-    find: `fitToWidth="'+(+pg.wide||1)+'"`,
-    repl: `fitToWidth="0"` },
-  { id: 'v210-b-tall-ignored', area: 'buildXlsx', what: 'the page count down is not the sheet’s',
-    find: `fitToHeight="'+(+pg.tall||0)+'"`,
-    repl: `fitToHeight="0"` },
-  { id: 'v210-b-uncentred', area: 'buildXlsx', what: 'the printed table is not centred on the page',
-    find: `'<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5"`,
-    repl: `'<printOptions/><pageMargins left="0.4" right="0.4" top="0.5"` },
-  { id: 'v210-b-merges-before-data', area: 'buildXlsx', what: 'a page-setting sheet writes mergeCells before sheetData, which makes Excel refuse the sheet',
-    find: `+vw+cols+'<sheetData>'+rows+'</sheetData>'+merges
-`,
-    repl: `+vw+cols+merges+'<sheetData>'+rows+'</sheetData>'
-` },
+  // v210-b-grid-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (a sheet that says grid:false still shows gridlines)
+  // v210-b-page-portrait: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page is portrait, not landscape)
+  // v210-b-fit-unasked: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the sheet does not ask to be fitted to the page, so the page counts are ignored)
+  // v210-b-sheetpr-late: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (sheetPr is written after sheetViews, where Excel refuses the part)
+  // v210-b-wide-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page count across is not the sheet’s: it prints across as many pages as it takes)
+  // v210-b-tall-ignored: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the page count down is not the sheet’s)
+  // v210-b-uncentred: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (the printed table is not centred on the page)
+  // v210-b-merges-before-data: retired as obsolete in v2.25 -- buildXlsx's page branch went with item 176: no sheet asks for its own page (a page-setting sheet writes mergeCells before sheetData, which makes Excel refuse the sheet)
   // v2.10 review (WB-1): the indented lines are drawn indented (audit-other "v2.10 review — the FYDP Disconnects workbook draws
   // its indented lines indented")
   // v210-rv-b-indent-flush: retired as obsolete in v2.19 -- fdcSheets went with item 150 (an indented line names no horizontal alignment, so Excel does not draw the indent and prints it flush with the)

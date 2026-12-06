@@ -28517,23 +28517,9 @@ function buildXlsx(sheets, extra, opts){
         +pre+views+cols+'<sheetData>'+rows+'</sheetData>'+merges+post+'</worksheet>')]);
       return;
     }
-    // v2.10 (item 130): A SHEET WITH A PRINTED PAGE OF ITS OWN, AND NO HOUSE. FYDP Disconnects prints as Brad's slides do --
-    // no gridlines (s.grid===false), landscape, s.page.wide pages across and s.page.tall down (0: as many as it takes). The
-    // house would repaint the slides' colours, so this sheet says what it needs instead. sheetPr goes first and the page
-    // after mergeCells, where the schema puts them (Excel refuses a part that has them elsewhere). A sheet that asks for
-    // neither is written by the line after this one, as every workbook before it was.
-    if(!hp && (s.page || s.grid===false)){
-      const pg=s.page;
-      const vw= s.grid!==false? views
-        : (views? views.replace('<sheetView ', '<sheetView showGridLines="0" ') : '<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews>');
-      sheetFiles.push(['xl/worksheets/sheet'+(i+1)+'.xml',_utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
-        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+(pg? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '')
-        +vw+cols+'<sheetData>'+rows+'</sheetData>'+merges
-        +(pg? '<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
-          +'<pageSetup orientation="landscape" fitToWidth="'+(+pg.wide||1)+'" fitToHeight="'+(+pg.tall||0)+'"/>' : '')
-        +'</worksheet>')]);
-      return;
-    }
+    // v2.25 (item 176): a sheet outside the house says nothing of its page or its gridlines. v2.10 (item 130) let one ask for a
+    // printed page of its own and no gridlines (s.page, s.grid===false) for FYDP Disconnects alone, which went with item 150;
+    // no sheet has asked since. The house prints its own page, above.
     sheetFiles.push(['xl/worksheets/sheet'+(i+1)+'.xml',_utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+views+cols+'<sheetData>'+rows+'</sheetData>'+merges+'</worksheet>')]);
   });
