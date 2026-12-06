@@ -15,6 +15,32 @@ Brad controls assignments and release scope. Read this file and AGENTS.md before
 
 ## Current implementation assignment
 
+- Task and approved scope: v2.25 -- items 157 (the change bridge; the leadership brief is dropped from v2.25), 168, 171, 172,
+  173 and 174–177, on Brad's "Merge then go" of 6 Dec 2026, after PR #87 (the full sweep's results) merged. His answers of 6 Dec:
+  "Yes for 1 and 2" (the two survivors marked equivalent with receipts, lines kept; 174–177 built now) and "Leave it as is" (the
+  Spend Plan Source keeps ignoring the ◨ view). The decisions are `recovery/v225/contract.md`. v2.19–v2.24 shipped without an
+  entry here; `SHIPPED.md` records them.
+- Owner and outgoing owner's explicit stopped status: Claude (Claude Code session on ccr-d04818fa-1edv6r), the lead and only
+  integrator, with four helpers it starts and stops: builders W1–W4, each in its own git worktree on its own branch from the slot
+  commit, editing only its own slots and the functions the contract gives it (the method that shipped v2.22–v2.24,
+  `recovery/v225/HANDOFF.md` §6). No other session edits.
+- Allowed files and excluded scope: the board; `tools/export-audit/` suites and `mutate.mjs` (text only); `tools/verify-file.mjs`;
+  the registers (money map, money coverage, trace, menu and left-menu maps); new browser checks under `tools/`; `package.json`
+  scripts; `recovery/v225/`; `NEXT-VERSION.md`, `SHIPPED.md`, `CLAUDE.md`, this entry. Excluded: the leadership brief, every
+  other open item. No sweep.
+- Isolated branch and base commit SHA: ccr-d04818fa-1edv6r, from main 956b197 (PR #87 merged); the builders branch from the slot
+  commit (the commit that adds this entry).
+- Status: editing.
+- Required bounded checks and designated gate owner: `npm run check` before every commit; mcount; each new check failing on the
+  slot commit or on its own mutant; every v2.25 mutation proved together on the merged board (`recovery/v225/proved-FINAL.jsonl`);
+  every suite whole; `validate:nightly` and the browser checks it does not reach. Gate owner Claude (the lead).
+- Handoff commit SHA and changed files: at handoff.
+- Commands, seeds, durations, exit statuses and results: at handoff.
+- Known risks, blocked checks and reviewer findings: at handoff.
+- Brad's integration/merge/publication authorization, if given: not given for v2.25. It merges on Brad's word.
+
+### The v2.18 assignment (merged, PR #76)
+
 - Task and approved scope: v2.18 -- item 149.7–149.17 on Brad's "Go with recommendations" of 21 Nov 2026 and "ORBIT v2.18" of
   24 Nov (labels that print the wrong thing). v2.19 (149.18–149.53) and v2.20 (item 133) follow, each on Brad's word.
 - Owner: Claude (Claude Code session on ccr-1b6a4ab3-wntonn), no helpers. Base: main 1d88e3c (v2.17 merged, PR #58).

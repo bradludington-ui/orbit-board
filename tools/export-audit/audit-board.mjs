@@ -12709,6 +12709,16 @@ await (async () => {
   await _v223Settle();
 })();
 // ==== end v2.24 item 162 ====
+// ==== v2.25 W1 ====
+// ==== end v2.25 W1 ====
+// ==== v2.25 W2 ====
+// ==== end v2.25 W2 ====
+// ==== v2.25 W3 ====
+// ==== end v2.25 W3 ====
+// ==== v2.25 W4 ====
+// ==== end v2.25 W4 ====
+// ==== v2.25 integration (the lead) ====
+// ==== end v2.25 integration (the lead) ====
 
 {
   const src = _selfRead(_selfPath(import.meta.url), 'utf8');

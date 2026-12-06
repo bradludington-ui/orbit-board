@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ORBIT what changed since PB27</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEF1F5}
+a{color:#1F5FA8}a:hover{color:#163F70}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1000px; font-family: Inter, system-ui, sans-serif; color: #172331; background: #EEF1F5; display: flex; flex-direction: column">
+<div style="background: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-align: center; padding: 3px 0; border-bottom: 1px solid #D5DCE5">CUI//REL TO US DoW</div>
+<header style="background: #FFFFFF; border-bottom: 1px solid #D5DCE5; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px; margin-right: 8px"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9.5" fill="none" stroke="#1F3A57" stroke-width="4"></circle><circle cx="13" cy="13" r="2.4" fill="#1F3A57"></circle><circle cx="20.5" cy="6" r="3" fill="#C98A1B"></circle></svg><span style="font-weight: 700; font-size: 18px; letter-spacing: 0.04em">ORBIT</span></div>
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← Requirements</a>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+<button type="button" style="font: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #C9D2DD; background: #FFFFFF; color: #172331">A: PB27 locked 2 Oct ▾</button>
+<span style="font-size: 13px; color: #5A6878">against</span>
+<button type="button" style="font: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #C9D2DD; background: #FFFFFF; color: #172331">B: working plan ▾</button>
+<button type="button" style="font: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D2DD; background: #FFFFFF; color: #172331">Export</button>
+</div>
+</header>
+<main style="padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+<div><h1 style="margin: 0; font-size: 26px">What changed since PB27</h1><div style="font-size: 13px; color: #5A6878; margin-top: 2px">FY2027 O&amp;M · 6 changes · every row below adds up to the totals (✓)</div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #D5DCE5; border-radius: 12px; padding: 14px 16px">
+<div style="font-size: 12px; font-weight: 600; color: #5A6878">{{t.l}}</div>
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 24px; font-weight: 700">{{t.v}}</span><span style="font-size: 14px; font-weight: 700; color: {{t.dc}}">{{t.d}}</span></div>
+<div style="font-size: 12px; color: #5A6878">was {{t.was}}</div>
+</div>
+</sc-for>
+</div>
+
+<section aria-label="Unfunded bridge" style="background: #FFFFFF; border: 1px solid #D5DCE5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><div style="font-size: 14px; font-weight: 700">Why unfunded moved from $45.5M to $50.6M</div><div style="font-size: 12px; color: #5A6878">axis starts at $40M</div></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: end; height: 220px; border-bottom: 1px solid #C9D2DD; padding: 0 8px">
+<sc-for list="{{bridge}}" as="b" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%">
+<div style="font-size: 12px; font-weight: 700; text-align: center; margin-bottom: 4px; color: {{b.ink}}">{{b.v}}</div>
+<div style="height: {{b.h}}; background: {{b.c}}; border-radius: 4px 4px 0 0"></div>
+<div style="height: {{b.base}}"></div>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; padding: 0 8px; font-size: 12px; text-align: center; color: #33414F">
+<sc-for list="{{bridge}}" as="b" hint-placeholder-count="6"><div>{{b.l}}</div></sc-for>
+</div>
+</section>
+
+<section aria-label="Changes" style="background: #FFFFFF; border: 1px solid #D5DCE5; border-radius: 12px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 180px 120px 180px; padding: 8px 16px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #5A6878; background: #F6F8FA"><div>CHANGE</div><div>REQUIREMENT</div><div>WHAT</div><div style="text-align: right">UNFUNDED Δ</div><div style="padding-left: 16px">WHO</div></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 180px 120px 180px; align-items: center; padding: 10px 16px; border-top: 1px solid #EEF1F4; font-size: 13px">
+<div><span style="font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: {{r.bg}}; color: {{r.ink}}">{{r.k}}</span></div>
+<div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.t}}</div>
+<div style="color: #33414F">{{r.w}}</div>
+<div style="text-align: right; font-weight: 700; color: {{r.dc}}">{{r.d}}</div>
+<div style="padding-left: 16px; color: #5A6878">{{r.who}}</div>
+</div>
+</sc-for>
+</section>
+</main>
+<div style="margin-top: auto; background: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-align: center; padding: 3px 0; border-top: 1px solid #D5DCE5">CUI//REL TO US DoW</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const up = '#A3001B', dn = '#0B6B2E';
+    const floor = 40, sc = 180 / (53 - floor);
+    const bar = (l, v, from, to, c, ink) => { const lo = Math.max(floor, Math.min(from, to)), hi = Math.max(from, to);
+      return { l: l, v: v, c: c, ink: ink, h: Math.max(3, Math.round((hi - lo) * sc)) + 'px', base: Math.round((lo - floor) * sc) + 'px' }; };
+    return {
+      tiles: [
+        { l: 'Requirement', v: '$124.8M', d: '+$6.3M', dc: up, was: '$118.5M' },
+        { l: 'Funded', v: '$74.1M', d: '+$1.2M', dc: dn, was: '$72.9M' },
+        { l: 'Unfunded', v: '$50.6M', d: '+$5.1M', dc: up, was: '$45.5M' },
+        { l: 'Requirements', v: '36', d: '+2 added, 1 removed', dc: '#33414F', was: '35' }
+      ],
+      bridge: [
+        bar('PB27 unfunded', '$45.5M', 0, 45.5, '#8A96A3', '#172331'),
+        bar('2 added', '+$4.8M', 45.5, 50.3, '#C00000', up),
+        bar('Values raised', '+$2.1M', 50.3, 52.4, '#C00000', up),
+        bar('Moved up into funding', '−$1.3M', 52.4, 51.1, '#00B050', dn),
+        bar('1 removed', '−$0.5M', 51.1, 50.6, '#00B050', dn),
+        bar('Working plan', '$50.6M', 0, 50.6, '#1F3A57', '#172331')
+      ],
+      rows: [
+        { k: 'ADDED', bg: '#E1ECF8', ink: '#163F70', t: '#35 OGC Data Center Migration', w: 'new · $2.6M', d: '+$2.6M', dc: up, who: 'PSM submittal · 20 Nov' },
+        { k: 'ADDED', bg: '#E1ECF8', ink: '#163F70', t: '#36 OGC Cyber Hardening Phase 2', w: 'new · $2.2M', d: '+$2.2M', dc: up, who: 'AV submittal · 21 Nov' },
+        { k: 'VALUE', bg: '#FFF2B8', ink: '#4A3A00', t: '#3 OGC ALIS/ODIN Infrastructure Refresh', w: '$2.70M → $2.85M', d: '$0', dc: '#33414F', who: 'PSM submittal · 20 Nov' },
+        { k: 'VALUE', bg: '#FFF2B8', ink: '#4A3A00', t: '#18 OGC Training Range Upgrades', w: '$3.00M → $5.10M', d: '+$2.1M', dc: up, who: 'K Jones · 22 Nov' },
+        { k: 'RANK', bg: '#EEF1F5', ink: '#33414F', t: '#10 OGC Depot Field Team Travel', w: 'moved #14 → #10', d: '−$1.3M', dc: dn, who: 'Portfolio team · 22 Nov' },
+        { k: 'REMOVED', bg: '#F7E0D3', ink: '#6B2E12', t: 'OGC Legacy Tooling Disposal', w: 'removed · was $0.5M short', d: '−$0.5M', dc: dn, who: 'Portfolio team · 23 Nov' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
