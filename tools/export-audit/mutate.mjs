@@ -11439,6 +11439,9 @@ const MUTATIONS = [
     find: "h+='<td class=\"tot avsum avsum0\">'+avM(ask)", repl: "h+='<td class=\"tot avsum\">'+avM(ask)" },
   { id: 'v225-int-173-pc-grey', area: 'avSheet', what: "a requirement row's Funded % cell loses the totals' grey",
     find: "+'<td class=\"tot avsum pc\">", repl: "+'<td class=\"tot pc\">" },
+  // found in the review: caught by tools/alloc-lines.mjs check 9 (Chromium), proved by hand (recovery/v225/proved-int.jsonl)
+  { id: 'v225-int-173-meter-track', area: 'avSheet', what: "the Funded % meter's track is the totals' grey again, and its empty part cannot be seen",
+    find: ".allocview .avs tbody tr td.avsum .avm{background:var(--panel)}\n", repl: "" },
   // v2.25 item 157, integration: who changed a requirement since the lock is one reading (jrnlWhoBy), read by the cycle deltas and the
   // change bridge; caught by audit-board's 'v2.25 integration — the cycle deltas and the change bridge name the same person ...'
   { id: 'v225-int-157-deltas-own-reading', area: 'cycWho', what: "the cycle deltas read the journal their own way again: a requirement taken off the board names nobody, and the deltas and the bridge disagree on who changed it",

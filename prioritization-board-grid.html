@@ -2527,6 +2527,9 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 .allocview .avs tbody tr:nth-child(even) td{background-color:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
 .allocview .avs tbody tr:nth-child(even) td.q{background-color:var(--panel2)}
 .allocview .avs tbody tr td.avsum,.allocview .avs tbody tr:nth-child(even) td.avsum{background-color:var(--panel2)}
+/* v2.25 (item 173, found in the review): on the totals' grey the Funded % meter's track was the cell's own colour (both --panel2), so
+   its empty part could not be seen; it takes the row's ground there, the pair it had on a plain row before the totals went grey */
+.allocview .avs tbody tr td.avsum .avm{background:var(--panel)}
 </style>
 <style id="v223rvd">
 /* v2.23 review RV-D */

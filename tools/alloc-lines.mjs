@@ -17,8 +17,12 @@
 //      title's, and printed them at 12.5px beside 15.5px figures in Present.
 //   8. Each pinned line keeps one ground across its figures and its totals (Left in the lane and Still unfunded are light in every
 //      theme, and their dark figures are drawn for that ground).
+//   9. The Funded % meter's track can be told from its cell on every requirement row (1.05:1 or more; the two panel colours are
+//      1.11:1 to 1.20:1 apart in the five themes): on the totals' grey the track was first the cell's own colour, and the meter's
+//      empty part could not be seen (found in the review).
 // On the board before v2.25 (1811d0d) checks 1 to 6 fail in every theme, density and view (192 failures); 7 fails on a mutant that
-// gives the totals the row title's class again; 8 on one that paints the pinned lines' totals grey (as first built).
+// gives the totals the row title's class again; 8 on one that paints the pinned lines' totals grey (as first built); 9 on the
+// board as first built (6e491a6) and on v225-int-173-meter-track.
 //   --shots DIR writes the Sheet at 1440 and 1920 in Harbor and Midnight, at the start and scrolled to the totals.
 //
 //   node tools/alloc-lines.mjs [--board FILE] [--shots DIR]
@@ -98,7 +102,7 @@ const MEASURE = ([nSvc, nc, NONE, ROWS]) => {
   const rowsOf = sel => [...T.querySelectorAll(sel)];
   const h1 = T.querySelector('thead tr.h1'), h2 = T.querySelector('thead tr.h2');
   const pins = rowsOf('thead tr.pin'), body = rowsOf('tbody tr[data-id]').slice(0, ROWS);
-  const out = { lines: [], rules: [], ruleSeen: [], tot: [], heading: null, stripe: null, dash: [], type: [], pinG: [], counts: { pins: pins.length, body: body.length, h1: !!h1, h2: !!h2 } };
+  const out = { lines: [], rules: [], ruleSeen: [], tot: [], heading: null, stripe: null, dash: [], type: [], pinG: [], meter: [], counts: { pins: pins.length, body: body.length, h1: !!h1, h2: !!h2 } };
   if (!h1 || !h2 || pins.length !== 5 || body.length < ROWS) return Object.assign(out, { err: 'the sheet is not the shape the fixture makes' });
   const label = (r, k) => (r.className || r.parentElement.tagName) + '#' + k;
   // 1. a painted line between every two neighbouring cells of a row
@@ -143,6 +147,12 @@ const MEASURE = ([nSvc, nc, NONE, ROWS]) => {
   //    every theme and their dark figures are drawn for it (grey totals on them read at 1.1:1 on the dark themes)
   pins.forEach((r, n) => { const g = [...r.children].filter(c => c.tagName === 'TD').map(c => key(ground(c)));
     if (new Set(g).size !== 1) out.pinG.push('pinned ' + n + ': ' + [...new Set(g)].join(' / ')); });
+  // 9. the Funded % meter's track can be told from its cell: on the totals' grey it was first the cell's own colour
+  body.forEach((r, n) => { const c = r.children[r.children.length - 1], m = c && c.querySelector('.avm');
+    if (!m) { out.meter.push('row ' + n + ': no meter in the last cell'); return; }
+    const t = col(getComputedStyle(m).backgroundColor), g = ground(c);
+    if (!t || t[3] <= 0.5) out.meter.push('row ' + n + ': the track is not painted (' + getComputedStyle(m).backgroundColor + ')');
+    else if (ratio(t, g) < 1.05) out.meter.push('row ' + n + ': track ' + key(t) + ' on ' + key(g) + ', ' + ratio(t, g).toFixed(2) + ':1'); });
   return out;
 };
 const ROWS = 12;
@@ -160,6 +170,7 @@ const judge = async (p, tag, nc) => {
   chk(`${tag}: a service that asks nothing shows a dash in each of its cells, and only there`, m.dash.length === 0, m.dash.slice(0, 3).join(' · '));
   chk(`${tag}: the totals print in the type of the cells beside them (size and line height)`, m.type.length === 0, m.type.slice(0, 3).join(' · '));
   chk(`${tag}: each pinned line keeps one ground across its figures and its totals`, m.pinG.length === 0, m.pinG.slice(0, 3).join(' · '));
+  chk(`${tag}: the Funded % meter's track can be told from its cell on every requirement row`, m.meter.length === 0, m.meter.slice(0, 3).join(' · '));
 };
 
 const THEMES = [['', 'Midnight'], ['navy', 'Navy'], ['parchment', 'Parchment'], ['blueprint', 'Blueprint'], ['harbor', 'Harbor']];
