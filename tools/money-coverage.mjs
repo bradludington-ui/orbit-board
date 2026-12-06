@@ -88,6 +88,10 @@ const REGISTRY = {
   exportOneAppn: { money: false, reason: 'writes a working board holding one appropriation: its saved state copied '
     + 'verbatim, computing nothing. That the figures survive is checked by reopening the file and comparing '
     + 'every total (audit-import, v1.86).' },
+  // v2.25 W2 (item 168)
+  exportCert: { money: false, reason: 'writes the certificate certifyRun() returned: each check, whether it holds, and the '
+    + 'sentence that says so. It computes no figure; a dollar figure appears only inside a check\'s sentence, read off the '
+    + 'board\'s own helpers by the check that prints it (the v2.25 W2 blocks in audit-board hold each one).' },
 };
 
 // ---- each top-level function's body span ---------------------------------------------------------
