@@ -4101,6 +4101,45 @@ await (async () => {
       J([o.on, o.asked, o.kept]), J([false, 1, false]));
   } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
 })();
+// v2.25 W4 (item 176): A LOCKED CYCLE'S YEAR IS MATCHED AS WRITTEN IN THE FOLDER'S HISTORY. Item 176 asked for snapMatch's escaping
+// (v199-snapmatch-unescaped) to be marked equivalent, on the receipt that an appropriation's slug and the year never hold a
+// character a pattern reads specially. One year can: a locked cycle a file carries keeps its years as the file wrote them, and its
+// view puts that year on screen -- a hand-made file's cycle year '2027.5' opens and is viewed (measured on this build). History &
+// recovery's list of the folder's earlier copies is read for the year on screen, and only the escaping keeps its '.' a dot:
+// unescaped, another year's copy (202705, also a hand-made file's year) is listed as this year's. So the line keeps a check, not a
+// mark. Fails on v199-snapmatch-unescaped.
+await (async () => {
+  const name = 'v2.25 W4 — the folder’s earlier copies listed in a locked cycle’s view are that year’s, matched as written';
+  try {
+    const J = JSON.stringify;
+    const RE = /(<script type="application\/json" id="pubState">)([\s\S]*?)(<\/script>)/;
+    const B = boot(); seed(B.ev, { services: ['USAF', 'ANG'], items: [mk('A', 'AV', [100, 20])], disc: [120, 20], mand: [30, 10], order: ['A'] });
+    B.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S); save();
+      window.confirm=function(){ return true; }; window.alert=function(){}; MS.base=MS.cur; MS.years[MS.cur]=S; save(); blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    const FILE = B.ev('buildSavedHtml()'), P = JSON.parse(FILE.match(RE)[2]), cy = P.cycDb.byAp.om.cycles, ck = Object.keys(cy);
+    const yk = Object.keys(cy[ck[0]].years || {});
+    chk(name, 'the fixture', 'CONTROL: the file carries one locked O&M cycle, holding the year 2027', J([ck.length, yk]), J([1, ['2027']]));
+    cy[ck[0]].years['2027.5'] = cy[ck[0]].years['2027']; delete cy[ck[0]].years['2027'];
+    const ODD = FILE.replace(RE, (_, a, b, c) => a + J(P).replace(/</g, '\\u003c') + c);
+    const { w, ev, errors } = boot({ html: ODD });
+    // the team's folder as the board reads it: a history of earlier copies, by name -- this year's, a year 202705's (the same digits
+    // with a 0 where the dot is), the working year 2027's, and Full Fund's for 2027.5
+    ev(`window.__hist=['spmt-2027.5-om-20261201-120000.json','spmt-202705-om-20261202-120000.json','spmt-2027-om-20261203-120000.json',
+        'spmt-2027.5-ff-20261204-120000.json'];
+      driveDir=function(){ var H={values:function(){ var i=0; return {next:function(){ return Promise.resolve(i<__hist.length? {value:{kind:'file', name:__hist[i++]}, done:false} : {value:undefined, done:true}); },
+        [Symbol.asyncIterator]:function(){ return this; }}; }};
+        return Promise.resolve({getDirectoryHandle:function(n){ return n==='history'? Promise.resolve(H) : Promise.reject(Object.assign(new Error('none'), {name:'NotFoundError'})); }}); }; 'ok'`);
+    const list = async () => JSON.parse(await w.eval(`(async function(){ await driveHistShow(); return JSON.stringify([MS.cur, _driveHist.map(function(x){ return x.name; })]); })()`));
+    const v = JSON.parse(ev(`(function(){ var k=Object.keys(blStore())[0]; cycView(k); return JSON.stringify([k, CYCVIEW===k, MS.cur]); })()`));
+    chk(name, 'the file opened, its cycle viewed', 'CONTROL: the cycle opened from the file and is on screen, at the year the file wrote, 2027.5', J([v[1], v[2]]), J([true, 2027.5]));
+    chk(name, 'History & recovery, the folder’s earlier copies, in the view', 'only 2027.5’s own O&M copy is listed -- not 202705’s, not 2027’s, not Full Fund’s',
+      J(await list()), J([2027.5, ['spmt-2027.5-om-20261201-120000.json']]));
+    ev(`cycLeave(); 'ok'`);
+    chk(name, 'CONTROL · the same, out of the view', 'the working year 2027 lists its own copy alone: the folder stand-in is read',
+      J(await list()), J([2027, ['spmt-2027-om-20261203-120000.json']]));
+    chk(name, 'CONTROL · the opening', 'the file opened without a page error', J(errors.map(e => String(e).slice(0, 80))), J([]));
+  } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
+})();
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
 // ==== end v2.25 integration (the lead) ====

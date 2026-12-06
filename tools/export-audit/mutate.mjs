@@ -3397,7 +3397,10 @@ const MUTATIONS = [
   // v199-ace-restore-no-reread: retired as obsolete in v2.19 -- aceRestore went with item 150 (an estimate is put back over a copy that changed while the one before was kept)
   // v199-ace-restore-unpinned: retired as obsolete in v2.19 -- aceRestore went with item 150 (the copy put back is read from the list as it stands after the question)
   // v199-ace-restore-any-key: retired as obsolete in v2.19 -- aceRestore went with item 150 (a kept copy holding another estimate is put back under this one's name)
-  { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a name's '.' matches any character, so one estimate's history is listed as another's",
+  // v2.25 W4 (item 176): not marked equivalent, as the item asked -- its receipt does not hold: a locked cycle a file carries keeps
+  // its years as written, and its view puts a year such as 2027.5 on screen. Caught by audit-other.mjs's "v2.25 W4 — the folder’s
+  // earlier copies listed in a locked cycle’s view are that year’s, matched as written". The line stays, as Brad decided.
+  { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a year's '.' matches any character, so in a locked cycle's view another year's earlier copies in the folder are listed as its own",
     find: "const q=function(x){ return String(x).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); };",
     repl: "const q=function(x){ return String(x); };" },
   { id: "v199-mat-clinown-silent", area: "matBody", what: "the Classify grid does not say a prime's CLINs carry their own RCN / EEIC",
