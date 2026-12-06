@@ -136,8 +136,9 @@ keeps the keyboard there; Esc closes; C. a real pointer presses a bar and Show e
 the slot commit: there is no bridge to find.
 
 **tools/standards-check.mjs:** now opens Compare two cycles on a bridge, and with a step pressed, in every theme, and measures
-what it draws; if either could not be drawn the run fails, naming it. It found two things, both fixed (Live faults). Fails on
-the slot commit: the bridge is not there to measure, and the run says so.
+what it draws; if either could not be drawn the run fails, naming it. It found two things, both fixed (Live faults). Not run on
+the slot commit (a whole run holds a slot for many minutes): there it finds no bridge and records *the change bridge was not on
+screen to measure*, the same guard every other box's block in that file keeps.
 
 **Registers:** `tools/trace-lib.mjs` reads the Bridge sheet's two ends by their year and words and each figure by its column's name
 (a board from before v2.25 has no Bridge sheet: silence, not a throw); `tools/trace-stated.json` pins them.
@@ -181,7 +182,12 @@ equivalent.
    passed on this branch (15 surfaces, 65 cells); run it again after W2 merges.
 4. **The capture seam (W2's):** the recon block takes the comparison workbook by catching the `Blob` the export makes
    (`cbr225Book`). If the seam changes how an export hands over its bytes, that helper follows it.
-5. **CLAUDE.md rule text proposed:**
+5. **Where a merge may meet another builder's lines** (outside the W1 slots): `tools/standards-check.mjs` (one block, after the
+   overs list's block and before 1.4.10 Reflow); `tools/trace-lib.mjs` (two surfaces after *xl · Cycle Comparison*) and
+   `tools/trace-stated.json`; `tools/money-coverage.mjs` (one entry, `cycBridgeOf`); `tools/money-map.json` and `money-map.md`
+   (write the report again with `npm run money-map` after the merge, then `--check`); audit-recon's *comparing two cycles* (the
+   three title lines); the board's `cycCmpBody`, `exportCycCompare` and the guide's paragraph on comparing two cycles.
+6. **CLAUDE.md rule text proposed:**
    - §3 Exports and workbooks, a new bullet: **The change bridge** is one model, `cycBridgeOf(D, y)`, read by the comparison's
      first section (`cbrBody`) and its Bridge sheet (`cbrSheet`). It reads `cycCmpData`'s year and recomputes no figure; it writes
      nothing (the year and the step pressed are the page's, forgotten on closing). Every requirement either side holds is filed
