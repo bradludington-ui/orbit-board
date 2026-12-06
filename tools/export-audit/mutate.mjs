@@ -1113,7 +1113,8 @@ const MUTATIONS = [
     // v2.15 W1 (item 139): retargeted -- the retag now moves every appropriation that has locked the cycle, through cycRetagGo
     find: "function cycRetagNext(){\n  const from=MS.cycleRef||MS.cycle, n=cycNextOf(from);", repl: "function cycRetagNext(){\n  const from=MS.cycleRef||MS.cycle, n=cycNextOf(from); MS.cycleRef='';" },
   { id: 'who-unattributed', area: 'cycWho', what: 'the panel never says who made a change',
-    find: "  const last=es[es.length-1];\n  return esc(last.by||'unknown')", repl: "  const last=es[es.length-1];\n  return ''; esc(last.by||'unknown')" },
+    // v2.25 (item 157): retargeted -- cycWho reads the journal through jrnlWhoBy, the one reading it shares with the change bridge
+    find: "  if(!w) return '';\n  return esc(w.by)+' · '", repl: "  if(!w) return '';\n  return ''; esc(w.by)+' · '" },
   // ---- PPBE cycles: a locked view is read-only and leaves no trace (stage 2, 20 Sep 2026)
   { id: 'view-save-not-refused', area: 'save', what: 'save() proceeds while a locked cycle is on screen',
     find: "  if(CYCVIEW) return cycRefuse('Saving');\n  _saveGen++;", repl: "  _saveGen++;" },
@@ -9524,8 +9525,9 @@ const MUTATIONS = [
     find: "if(rv && rv.f && rv.p[0]==='custom') rv.byId=1;", repl: "" },
   { id: 'v214-rv1-d-jrnl-older-unsaid', area: "jrnlBody", what: "the journal shows an older ORBIT's line as a change that happened, with nothing said",
     find: "+(jrnlOlderLine(e)? ' <span class=", repl: "+(false? ' <span class=" },
-  { id: 'v214-rv1-d-cycwho-older', area: "cycWho", what: "the cycle deltas' “who” names the person who pressed Put back in an older ORBIT, which changed nothing",
-    find: "e.p.indexOf(id)>=0 && !jrnlOlderLine(e));", repl: "e.p.indexOf(id)>=0);" },
+  // v214-rv1-d-cycwho-older: retired as obsolete in v2.25 -- cycWho has no filter of its own: it reads the journal through jrnlWhoBy,
+  // the one reading it shares with the change bridge (item 157), and that filter is v225-w1-who-older-line's target, the same mutant
+  // (audit-import's v2.14 RV1-D block, (c) who, catches it there too)
   { id: 'v214-rv1-d-jrnl-older-undo-generic', area: "jrnlUndo", what: "Put back of an older ORBIT's line says only that it cannot be put back automatically, not why",
     find: "if(!CYCVIEW && jrnlOlderLine(g)){", repl: "if(false){" },
   { id: 'v214-rv1-d-custom-unmended', area: "applyStore", what: "a board whose list of added requirements an older ORBIT damaged does not open: the boot throws and the page stops",
@@ -11317,8 +11319,9 @@ const MUTATIONS = [
     find: "if(!(t>lo) || t>hi) return;", repl: "if(t>hi) return;" },
   { id: 'v225-w1-who-past-b', area: "cbrWho", what: "with B a lock, a journal line after B's lock names who changed it",
     find: "hi=(D.b==='working')? Infinity : (+D.B.ts||0);", repl: "hi=Infinity;" },
-  { id: 'v225-w1-who-oldest', area: "cbrWho", what: "the oldest journal line names who changed it, not the newest",
-    find: "if(!w || t>=w.t) by[id]=", repl: "if(!w) by[id]=" },
+  { id: 'v225-w1-who-oldest', area: "jrnlWhoBy", what: "the oldest journal line names who changed it, not the newest",
+    // v2.25 integration: retargeted -- cbrWho's reading moved into jrnlWhoBy, which the cycle deltas read too
+    find: "w.n++; if(t>=w.t){ w.by=", repl: "w.n++; if(false){ w.by=" },
   { id: 'v225-w1-who-any-year', area: "cbrWho", what: "another year's journal line names who changed it",
     find: "if(!e || !Array.isArray(e.p) || +e.fy!==+y || ", repl: "if(!e || !Array.isArray(e.p) || " },
   { id: 'v225-w1-who-older-line', area: "cbrWho", what: "an older ORBIT's line that changed nothing names who changed it",
@@ -11459,6 +11462,12 @@ const MUTATIONS = [
     find: "h+='<td class=\"tot avsum avsum0\">'+avM(ask)", repl: "h+='<td class=\"tot avsum\">'+avM(ask)" },
   { id: 'v225-int-173-pc-grey', area: 'avSheet', what: "a requirement row's Funded % cell loses the totals' grey",
     find: "+'<td class=\"tot avsum pc\">", repl: "+'<td class=\"tot pc\">" },
+  // v2.25 item 157, integration: who changed a requirement since the lock is one reading (jrnlWhoBy), read by the cycle deltas and the
+  // change bridge; caught by audit-board's 'v2.25 integration — the cycle deltas and the change bridge name the same person ...'
+  { id: 'v225-int-157-deltas-own-reading', area: 'cycWho', what: "the cycle deltas read the journal their own way again: a requirement taken off the board names nobody, and the deltas and the bridge disagree on who changed it",
+    find: "  const w=cbrOwn(jrnlWhoBy(fy, +sinceTs||0, Infinity), String(id));", repl: "  const w=(function(){ var es=(MS.jrnl||[]).filter(function(e){ return e && (e.t||0)>sinceTs && (+e.fy===+fy) && Array.isArray(e.p) && e.p.indexOf(id)>=0 && !jrnlOlderLine(e); }); var l=es[es.length-1]; return l? {by:String(l.by||'unknown'), t:l.t, n:es.length} : undefined; })();" },
+  { id: 'v225-int-157-deltas-count', area: 'jrnlWhoBy', what: "the cycle deltas stop saying how many earlier lines named a requirement",
+    find: "    w.n++; if(t>=w.t){", repl: "    if(t>=w.t){" },
   // ==== end v2.25 integration (the lead) ====
 
 ];

@@ -23115,14 +23115,33 @@ function cycDeltaInsp(id){
   if(!r.isNew && r.mcWas!==r.mcNow) L.push(r.mcNow? '★ starred since' : '★ unstarred since');
   return inspField('Since '+esc(lbl), '<div class="dchip" style="margin:0">'+L.join('</div><div class="dchip" style="margin:2px 0 0">')+'</div>');
 }
-// WHO, AND WHEN, from the journal: the last entry since the lock that names this requirement.
+// WHO, AND WHEN, from the journal: the newest entry since the lock that names this requirement (jrnlWhoBy, the one reading).
 // Order edits are not journaled (JRNL_SKIP), so a rank change carries no name and says so.
 function cycWho(id, sinceTs, fy){
-  // v2.14 RV1-D (d28-writes-false-journal-line): a line an older ORBIT wrote changing nothing names nobody who changed it
-  const es=(MS.jrnl||[]).filter(e=> e && (e.t||0)>sinceTs && (+e.fy===+fy) && Array.isArray(e.p) && e.p.indexOf(id)>=0 && !jrnlOlderLine(e));
-  if(!es.length) return '';
-  const last=es[es.length-1];
-  return esc(last.by||'unknown')+' · '+esc(shortTs(last.t))+(es.length>1? ' <span style="color:var(--dim)">(+'+(es.length-1)+' earlier)</span>' : '');
+  const w=cbrOwn(jrnlWhoBy(fy, +sinceTs||0, Infinity), String(id));
+  if(!w) return '';
+  return esc(w.by)+' · '+esc(shortTs(w.t))+(w.n>1? ' <span style="color:var(--dim)">(+'+(w.n-1)+' earlier)</span>' : '');
+}
+// v2.25 (item 157): WHO CHANGED A REQUIREMENT, AND WHEN, is one reading of the change journal, read by the cycle deltas (cycWho) and
+// the change bridge (cbrWho). Each kept its own until the bridge came: the deltas took any line holding the id anywhere in its path,
+// last in the list, and never read the line that put a requirement on the Removed list, so a removed one named whoever last edited
+// it, or nobody. A line names a requirement where the journal itself reads it (its second place, as jrnlReqHas reads it), or, for
+// one taken off the board, the line that put it on the Removed list; only that year's lines, newer than lo and no newer than hi.
+// v2.14 RV1-D (d28-writes-false-journal-line): a line an older ORBIT wrote changing nothing names nobody who changed it.
+// Each requirement keeps its newest line (by its time, not its place in the list) and how many lines named it.
+function jrnlWhoBy(y, lo, hi){
+  const by=Object.create(null);
+  (MS.jrnl||[]).forEach(function(e){
+    if(!e || !Array.isArray(e.p) || +e.fy!==+y || jrnlOlderLine(e)) return;
+    const t=+e.t||0; if(!(t>lo) || t>hi) return;
+    const id=(e.p.length>1 && typeof e.p[1]==='string')? e.p[1]
+      : ((String(e.p[0])==='removed' && e.a==null && typeof e.b==='string')? e.b : null);
+    if(id===null) return;
+    const w=cbrOwn(by, id);
+    if(!w){ by[id]={by:String(e.by||'unknown'), t:t, n:1}; return; }
+    w.n++; if(t>=w.t){ w.by=String(e.by||'unknown'); w.t=t; }
+  });
+  return by;
 }
 // THE NEXT CYCLE after a lock: PB27 is followed by BES28, POM28 by BES28, BES28 by PB28.
 function cycNextOf(key){
@@ -39896,24 +39915,14 @@ function cbrVecDiff(sa, va, sb, vb){
   sb.forEach(function(s, i){ o[s]=(o[s]||0)+(+vb[i]||0); });
   return Object.keys(m).concat(Object.keys(o)).some(function(s){ return (m[s]||0)!==(o[s]||0); });
 }
-// WHO, AND WHEN: the newest change-journal line naming the requirement in that year -- named as the journal itself reads a line's
-// requirement (its second place, as jrnlReqHas reads it), or, for one taken off the board, the line that put it on the Removed list --
-// newer than A's lock and, when B is a lock, no newer than B's. A line an older ORBIT wrote changing nothing names nobody
-// (jrnlOlderLine). The journal runs forward from a lock, so with A the working plan, or A locked after B, it names no one.
+// WHO, AND WHEN: the newest change-journal line naming the requirement in that year (jrnlWhoBy, the one reading, which the cycle
+// deltas read too), newer than A's lock and, when B is a lock, no newer than B's. The journal runs forward from a lock, so with A the
+// working plan, or A locked after B, it names no one.
 function cbrWho(D, y){
   if(D.a==='working') return {off:'A is the working plan', by:null};
   const lo=+D.A.ts||0, hi=(D.b==='working')? Infinity : (+D.B.ts||0);
   if(hi<lo) return {off:'A was locked after B', by:null};
-  const by=Object.create(null);
-  (MS.jrnl||[]).forEach(function(e){
-    if(!e || !Array.isArray(e.p) || +e.fy!==+y || jrnlOlderLine(e)) return;
-    const t=+e.t||0; if(!(t>lo) || t>hi) return;
-    const id=(e.p.length>1 && typeof e.p[1]==='string')? e.p[1]
-      : ((String(e.p[0])==='removed' && e.a==null && typeof e.b==='string')? e.b : null);
-    if(id===null) return;
-    const w=cbrOwn(by, id); if(!w || t>=w.t) by[id]={by:String(e.by||'unknown'), t:t};
-  });
-  return {off:'', by:by};
+  return {off:'', by:jrnlWhoBy(y, lo, hi)};
 }
 // an added requirement accepted from an office's submittal carries the office it came from (from.pmo, as reqCreate wrote it)
 function cbrFromOf(st, id){

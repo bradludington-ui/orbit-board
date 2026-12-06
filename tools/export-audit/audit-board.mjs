@@ -13402,6 +13402,52 @@ await (async () => {
   _v223Release(__bm, []);
   await _v223Settle();
 })();
+// WHO CHANGED A REQUIREMENT SINCE THE LOCK IS ONE READING (item 157, the lead's integration of W1's note): the cycle deltas and the
+// change bridge each read the journal their own way, and the deltas' way (the id anywhere in a line's path, the last line in the
+// list) never read the line that puts a requirement on the Removed list, which the journal files by its place in the list. The
+// fixture: after the lock Pat changes A twice, Lee removes B, Kim changes C; D is untouched. The deltas must name Lee for B, Pat for
+// A with one line earlier, Kim for C, nobody for D, and say the same as the bridge for every requirement.
+// FAILS ON 7a14c5f4 (the merge of W1, before the two readings were made one): B's REMOVED row names nobody.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 integration — the cycle deltas and the change bridge name the same person for every requirement, the one who removed it included (item 157)';
+  try {
+    const J = JSON.stringify;
+    const B = boot(), ev = B.ev;
+    seed(ev, { services: ['USAF', 'ANG'], items: [it('A', 'PSM', [100, 50]), it('B', 'AV', [80, 40]), it('C', 'PSM', [60, 30]), it('D', 'AV', [40, 20])],
+      disc: [1000, 500], mand: [100, 50], order: ['A', 'B', 'C', 'D'] });
+    W3base(ev);
+    ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      window.__rn=Date.now; window.__tk=-3600000; Date.now=function(){ return window.__rn.call(Date)+window.__tk; };
+      MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    const step = (who, js) => ev(`window.__tk+=60000; localStorage.setItem('prio27who', ${J(who)}); ${js}; 'ok'`);
+    step('Pat', `setAsk('A', 0, '150')`);
+    step('Pat', `setAsk('A', 1, '70')`);
+    step('Lee', `removeReq('B')`);
+    step('Kim', `setAsk('C', 0, '65')`);
+    const ts = +ev(`cycDelta(MS.cur).ts`), fy = +ev('MS.cur');
+    chk(name, 'fixture', 'CONTROL: the lock is the reference, B is on the Removed list, and the journal holds the removal as a place in the list',
+      J([ev('MS.cycleRef') === 'PB|' + fy, ev(`JSON.stringify(S.removed)`), ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && Array.isArray(e.p) && e.p[0]==='removed'; }).map(function(e){ return [e.by, e.p, e.a==null, e.b]; }))`)]),
+      J([true, '["B"]', J([['Lee', ['removed', 0], true, 'B']])]));
+    // each requirement's "who": the name before its time, and how many earlier lines it counts
+    const who = id => { const h = ev(`cycWho(${J(id)}, ${ts}, ${fy})`); return h ? [h.split(' · ')[0], +((/\(\+(\d+) earlier\)/.exec(h) || [])[1] || 0)] : ''; };
+    chk(name, 'the deltas', 'Lee removed B; Pat changed A, one line earlier; Kim changed C; nobody changed D',
+      J(['B', 'A', 'C', 'D'].map(who)), J([['Lee', 0], ['Pat', 1], ['Kim', 0], '']));
+    ev(`cycChgOpen=true; render(); 'ok'`);
+    const removedRows = JSON.parse(ev(`JSON.stringify([].filter.call(document.querySelectorAll('#cycChgBody tr'), function(tr){ return /REMOVED/.test(tr.textContent); }).map(function(tr){ return [].map.call(tr.cells, function(c){ return c.textContent.trim(); }); }))`));
+    chk(name, 'the panel', 'one REMOVED row, B’s, and its last cell names Lee',
+      J(removedRows.map(r => [r[1], r[r.length - 1].split(' · ')[0]])), J([['B event', 'Lee']]));
+    ev(`cycChgOpen=false; 'ok'`);
+    // the bridge reads the same: PB against the working plan, this year
+    const bridge = JSON.parse(ev(`(function(){ var D=cycCmpData('PB|'+MS.cur, 'working'), W=cbrWho(D, MS.cur); return JSON.stringify(['A','B','C','D'].map(function(id){ var w=W.by && Object.prototype.hasOwnProperty.call(W.by, id)? W.by[id] : null; return w? w.by : ''; })); })()`));
+    chk(name, 'one reading', 'the bridge names the same person for each requirement as the deltas', J(bridge), J(['Pat', 'Lee', 'Kim', '']));
+    chk(name, 'errors', 'no page error', B.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
 // ==== end v2.25 integration (the lead) ====
 
 {

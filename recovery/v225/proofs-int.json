@@ -42,5 +42,21 @@
  {
   "id": "v224-160-row-total-dollars",
   "caughtBy": "audit-board / v2.24 — Present prints"
+ },
+ {
+  "id": "v225-int-157-deltas-own-reading",
+  "caughtBy": "audit-board / v2.25 integration — the cycle deltas and the change bridge name the same person"
+ },
+ {
+  "id": "v225-int-157-deltas-count",
+  "caughtBy": "audit-board / v2.25 integration — the cycle deltas and the change bridge name the same person"
+ },
+ {
+  "id": "who-unattributed",
+  "caughtBy": "audit-board / PPBE cycles — the deltas against the reference"
+ },
+ {
+  "id": "v225-w1-who-oldest",
+  "caughtBy": "audit-recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
  }
 ]
