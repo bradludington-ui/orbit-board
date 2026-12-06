@@ -6350,9 +6350,7 @@ const MUTATIONS = [
     repl: "      const L={id:id, rec: g.rec," },
   // ==== end v2.04 (item 112) ====
   // ==== v2.04 (item 113): the house style ====
-  { id: 'v204-113-plain-ignored', area: "buildXlsx", what: "a sheet that must stay as it is (the IDS template) is dressed anyway",
-    find: "    const hp=(house && !s.plain)? _housePlan(s, xtra) : null;",
-    repl: "    const hp=house? _housePlan(s, xtra) : null;" },
+  // v204-113-plain-ignored: retired as obsolete in v2.25 -- the IDS template, the one sheet that asked to stay plain, went with item 150 in v2.19, and buildXlsx reads s.plain no more (it guarded: a sheet that must stay as it is dressed anyway)
   { id: 'v204-113-footer-raw', area: "buildXlsx", what: "the footer is written unescaped, so an & in a name breaks the sheet",
     find: "<oddFooter>'+_xesc(foot)+'</oddFooter>",
     repl: "<oddFooter>'+foot+'</oddFooter>" },

@@ -28415,7 +28415,10 @@ function buildXlsx(sheets, extra, opts){
   // v2.04 (items 112-113): the house style, when asked for. Nothing below changes for a workbook that does not ask.
   const house=!!(opts && opts.house), defs=[], charts=[];
   sheets.forEach((s,i)=>{
-    const hp=(house && !s.plain)? _housePlan(s, xtra) : null;
+    // v2.25 (item 176): a workbook that asks for the house dresses every sheet in it. s.plain (v2.04, item 113) kept one sheet
+    // as it was -- the IDS template, which another program read in -- and went with the IDS file in item 150 (v2.19); no sheet
+    // has asked since. A workbook another program reads in stays plain by not asking (the Spend Plan Source, the 1A9A).
+    const hp=house? _housePlan(s, xtra) : null;
     let cols='';
     if(s.cols) cols='<cols>'+s.cols.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>';
     // sheetViews must precede cols in the schema, or Excel rejects the part.
