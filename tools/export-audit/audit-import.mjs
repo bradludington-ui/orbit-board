@@ -20872,6 +20872,176 @@ await (async () => {
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
+// v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each check fails on its own mutant unless it is
+// labelled CONTROL; every expectation is the fixture's.
+
+// ═══ v2.25 W3 — A PROPOSAL CONTINUING ONE ACCEPTED INTO A YEAR SINCE ROLLED FORWARD WHOLE IS SAID TO BE THERE ALREADY ═══════════════════
+// v209-rv-years-prior-rolled-whole (pmoPriorHere), settled: not equivalent. The proposal the link names is looked for first in the
+// year it would go into, filed there under its provenance (a year rolled forward whole carries `from`), and only then in the year the
+// link names (got=pmoProvIn). The second covers the first while the year the link names still holds what the proposal became; once
+// that one is deleted -- the team rolled FY30 forward from FY29, then took the requirement out of FY29 -- only the first finds FY30's
+// copy, and without it L is offered for FY30 with no word, and accepted is there twice.
+// The last check is the receipt for v207-rv-yearhas-same-id-link and v207-rv-yearhas-prior-twin (yearHas), marked equivalent:
+// yearLinkOf's hit and twin read every requirement those two clauses read, of a year's requirements those on its order (inT). Should
+// an added requirement be held off its year's order, the two clauses would be all that saw it, and Roll forward run twice would add it
+// again (the v2.07 review's "Roll forward twice" checks).
+await (async () => {
+  const __bm = bootMark();
+  const name = 'v2.25 W3 — a proposal continuing one accepted into a year since rolled forward whole is said to be there already';
+  try {
+    const J = JSON.stringify;
+    const B = boot({ html: w209board([2030]) });
+    B.ev(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`);
+    chk(name, 'the fixture', 'CONTROL: the board holds FY28, FY29, FY31 and FY32; FY30 is not started', J(w209years(B.ev)), J([2028, 2029, 2031, 2032]));
+    const P = w209rvCopy(v184Publish(B.ev));
+    const from = (y, src) => JSON.parse(w209ev(P, `(function(){ toggleAdd(); naFromPick(${y}); naFromTick(${J(src)}, true); naFromAdd();
+      var c=S.custom[S.custom.length-1]||{}, o=arOn(); if(o) arHide(); return JSON.stringify({id:c.id||'', prior:c.prior||null}); })()`) || '{}');
+    w209ev(P, `switchYear(2029); 'ok'`); const O = w209add(P, 'PSM original FY29', [400, 0, 0]);
+    w209ev(P, `switchYear(2030); 'ok'`); const L = from(2029, O.id);
+    w209ev(P, `switchYear(2028); 'ok'`);
+    chk(name, 'the copy', 'CONTROL: the copy proposes O in FY29, and L in FY30 continuing it', J([!!O.id, L.prior]), J([true, { fy: 2029, id: O.id }]));
+    const pkg = v184Submit(P, 'PSM').pkg || {};
+    w3dlg(B.ev); w209ev(B, `PMOSUBS=[]; PMOPICK={}; pmoTake(${J(pkg)}, 'psm.json'); 'ok'`); w3said(B.ev);
+    // O alone is accepted, into FY29
+    w3dlg(B.ev); w209ev(B, `PMOPICK={}; pmoRows().forEach(function(r){ if(r.key==='__new' && r.id===${J(O.id)}) PMOPICK[pickKey(r)]=true; }); pmoApply(); 'ok'`); w3said(B.ev);
+    const o29 = JSON.parse(w209ev(B, `JSON.stringify(((MS.years[2029].custom||[]).filter(function(c){ return c.from && c.from.nid===${J(O.id)}; })[0])||null)`) || 'null') || {};
+    chk(name, 'accepted', 'CONTROL: O is accepted into FY29', !!o29.id, true);
+    // the team rolls FY30 forward from FY29, whole (OK to the first question), then takes the requirement out of FY29
+    w3dlg(B.ev); w209ev(B, `switchYear(2029); switchYear(2030); save(); 'ok'`); w3said(B.ev);
+    const in30 = () => JSON.parse(w209ev(B, `JSON.stringify(((MS.years[2030]||{}).custom||[]).filter(function(c){ return c.id===${J(o29.id)}; }).map(function(c){ return [c.id, !!(c.from && c.from.nid===${J(O.id)})]; }))`) || '[]');
+    chk(name, 'rolled forward', 'CONTROL: FY30, rolled forward whole, holds O’s requirement under its FY29 id, its provenance carried', J(in30()), J([[o29.id, true]]));
+    w3dlg(B.ev); w209ev(B, `switchYear(2029); removeReq(${J(o29.id)}); switchYear(2028); save(); 'ok'`); w3said(B.ev);
+    chk(name, 'deleted in FY29', 'CONTROL: FY29 no longer holds it; FY30 still does',
+      J([w209ev(B, `String(((MS.years[2029].custom||[]).filter(function(c){ return c.id===${J(o29.id)}; })).length)`), in30().length]), J(['0', 1]));
+    // the review of L: FY30 already holds what L continues
+    const here = w209ev(B, `(function(){ subOpen=true; subBody(); var t=[].slice.call(document.querySelectorAll('#subBody tr')).filter(function(r){ return /PSM original FY29/.test(r.textContent)
+      && r.querySelector('.subprior') && /FY30/.test(r.textContent); })[0]; var e=t && t.querySelector('.subhere'); return e? e.textContent : ''; })()`);
+    chk(name, 'review', 'L is offered for FY30 with the warning that FY30 already holds the requirement it continues', here, 'FY30 ALREADY HOLDS ' + o29.id + ' — accepting adds it again');
+    chk(name, 'every year', 'CONTROL: every added requirement of every year is on that year’s order (the yearHas receipt)',
+      w209ev(B, `JSON.stringify(Object.keys(MS.years).filter(function(y){ var T=MS.years[y]; return (T.custom||[]).some(function(c){ return c && (T.order||[]).indexOf(c.id)<0; }); }))`), '[]');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, keepBoards());
+  await settleBoards();
+})();
+
+// ═══ v2.25 W3 — A SUBMITTAL FOR A FISCAL YEAR THE BOARD CANNOT READ IS REFUSED, AND NOTHING ON THE BOARD CHANGES ════════════════════════
+// w3-year-unreadable-taken (pmoTake): a package naming a year that is not a whole year was held anyway, for that "year". The earlier
+// check names its year as text ('FY27'); here it is a number the door takes, 2026.5, from a copy published before v2.09 (one year).
+await (async () => {
+  const __bm = bootMark();
+  const name = 'v2.25 W3 — a submittal for a fiscal year the board cannot read is refused, and nothing on the board changes';
+  try {
+    const J = JSON.stringify;
+    const B = boot({ html: w209board() });
+    B.ev(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`);
+    const P = w209rvCopy(v184Publish(B.ev));
+    w209ev(P, `switchYear(2028); 'ok'`); const N = w209add(P, 'PSM proposal, its year damaged', [100, 0, 0]);
+    const pkg = v184Submit(P, 'PSM').pkg || {};
+    chk(name, 'the fixture', 'CONTROL: the copy sends a package for FY28', J([pkg.fy, !!N.id]), J([2028, true]));
+    const bad = JSON.parse(J(pkg)); bad.fy = 2026.5; delete bad.fys; delete bad.byYear;
+    chk(name, 'the fixture', 'CONTROL: the import door takes it (a number within its limits)', B.ev(`String(inboundCheck(${J(J(bad))})||'(accepted)')`), '(accepted)');
+    const before = B.ev(`JSON.stringify(MS)`);
+    w3dlg(B.ev); w209ev(B, `PMOSUBS=[]; PMOPICK={}; pmoTake(${J(bad)}, 'psm.json'); 'ok'`);
+    const said = w3said(B.ev);
+    chk(name, 'refused', 'it is refused, saying the year 2026.5 cannot be read and nothing was loaded; nothing is asked',
+      J(said.map(d => [d[0], /names a fiscal year this board cannot read \(“2026\.5”\)/.test(d[1]) && /Nothing was loaded/.test(d[1])])), J([['alert', true]]));
+    chk(name, 'refused', 'nothing is held for review, and the board is as it was', J([w209ev(B, 'String(PMOSUBS.length)'), B.ev(`JSON.stringify(MS)`) === before]), J(['0', true]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, keepBoards());
+  await settleBoards();
+})();
+
+// ═══ v2.25 W3 — THE REVIEW NAMES A PROPOSED NEW REQUIREMENT’S WBS ═══════════════════════════════════════════════════════════════════════
+// v212-rv5-review-new-no-wbs (pmoFmtVal's caller, the new requirement's line): the review and its change report left out the WBS of a
+// proposed requirement, which accepting it still stores. The proposal is through an OGC: the Add box takes a typed WBS for one, and
+// none for a prime contract, whose WBS is its CLINs'.
+await (async () => {
+  const __bm = bootMark();
+  const name = 'v2.25 W3 — the review names a proposed new requirement’s WBS';
+  try {
+    const J = JSON.stringify;
+    const B = boot({ html: w209board() });
+    B.ev(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`);
+    const P = w209rvCopy(v184Publish(B.ev));
+    w209ev(P, `switchYear(2028); 'ok'`);
+    const N = JSON.parse(w209ev(P, `(function(){ var n0=S.custom.length; toggleAdd(); if(!arOn()) return JSON.stringify({id:'', wbs:null});
+      __arFill({event:'PSM proposal with a WBS', pt:'OGC', v:[200,0,0], ob:OB_CATS[0], wbs:'4.5.6', to:'pax', end:'dla', mipr:'direct', desc:'Proposed with a WBS', cons:'Stops without it.'});
+      document.getElementById('arAddBtn').click(); var c=(S.custom.length>n0)? S.custom[S.custom.length-1] : null;
+      return JSON.stringify({id:c? c.id : '', wbs:c? JSON.stringify((S.wbs||{})[c.id]||null) : null}); })()`) || '{}');
+    chk(name, 'the copy', 'CONTROL: the copy’s proposal holds WBS 4.5.6', J([!!N.id, /4\.5\.6/.test(N.wbs || '')]), J([true, true]));
+    const pkg = v184Submit(P, 'PSM').pkg || {};
+    w3dlg(B.ev); w209ev(B, `PMOSUBS=[]; PMOPICK={}; pmoTake(${J(pkg)}, 'psm.json'); 'ok'`); w3said(B.ev);
+    const row = w209ev(B, `(function(){ subOpen=true; subBody(); var t=[].slice.call(document.querySelectorAll('#subBody tr')).filter(function(r){ return /PSM proposal with a WBS/.test(r.textContent); })[0];
+      return t? t.textContent : ''; })()`);
+    chk(name, 'review', 'CONTROL: the review lists the proposed requirement', /PSM proposal with a WBS/.test(row), true);
+    chk(name, 'review', 'and names its WBS, 4.5.6', /4\.5\.6/.test(row), true);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, keepBoards());
+  await settleBoards();
+})();
+
+// ═══ v2.25 W3 — FINISHING A REQUIREMENT BROUGHT FROM ANOTHER YEAR FILLS IN ITS BUDGETS, WHATEVER THEIR CASE ══════════════════════════════
+// v207-121-finish-budget-not-prefilled, v207-rv-finnext-case-budget (arFinNext): the budgets the year carried were not filled in, or
+// one stored in other letters than the list's was not, so Add asked again. Item 117's block has one PSM name a service, which the box
+// picks for being the only one (v2.22 W2); here USAF's PSM discretionary line has two names, so only what FY27 stored can fill it --
+// stored as an older list spelled it, in other letters.
+await (async () => {
+  const __bm = bootMark();
+  const name = 'v2.25 W3 — finishing a requirement brought from another year fills in its budgets, whatever their case';
+  try {
+    const J = JSON.stringify;
+    const BUD1 = 'USAF O&M- CAM Discretionary PSM', BUD2 = 'USAF O&M- DEPOT Discretionary PSM';
+    const sc = { services: MINE, items: [it('A', 'PSM', [900, 0, 0]), it('B', 'PSM', [300, 0, 0])], disc: [2000, 600, 300], mand: [500, 150, 80], order: ['A', 'B'] };
+    const { ev } = boot(); seed(ev, sc); asBooted(ev, sc);
+    ev(AR_FILL);
+    ev(`window.confirm=function(){ return false; }; window.alert=function(){};
+      BUDDB={ts:1700000000051, files:[], rows:${J([BUD1, BUD2])}.map(function(n){ return {n:n}; })}; _budRegCache=null;
+      S.budgetAsg={A:{'USAF|disc':${J(BUD2.toLowerCase())}}}; save(); yearCopy('B', 2028, 'c'); save(); switchYear(2028); 'ok'`);
+    chk(name, 'the fixture', 'CONTROL: FY28 holds B alone; FY27’s A stores its USAF budget in other letters than the list’s',
+      J([ev(`S.order.join()`), ev(`String(((MS.years[2027].budgetAsg||{}).A||{})['USAF|disc'])`)]), J(['B', BUD2.toLowerCase()]));
+    ev(`if(arOn()) toggleAdd(); setPmoFilter('PSM'); toggleAdd(); document.getElementById('arTabYr').click(); naFromPick(2027);
+      var b=document.querySelector('#naFromWrap tr[data-id="A"] input'); b.checked=true; b.dispatchEvent(new Event('change'));
+      document.getElementById('naFromBtn').click(); 'ok'`);
+    const f = JSON.parse(ev(`(function(){ var bar=document.getElementById('arFinBar'), s=document.getElementById('arB0');
+      return JSON.stringify({bar:(bar && !bar.hidden)? bar.textContent : '', b0:s? s.value : '(no box)', opts:s? [].map.call(s.options, function(o){ return o.value; }).filter(Boolean) : []}); })()`));
+    chk(name, 'finishing', 'CONTROL: A opens to be finished, and USAF’s line offers both PSM names (neither is picked for being the only one)',
+      J([/^Finishing FY27 A/.test(f.bar), [BUD1, BUD2].every(n => f.opts.includes(n))]), J([true, true]));
+    chk(name, 'finishing', 'USAF’s budget is filled in with the name FY27 stored, as the list spells it', f.b0, BUD2);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, keepBoards());
+  await settleBoards();
+})();
+
+// ═══ v2.25 W3 — A BINARY WORKBOOK NAMED .XLSX IS REFUSED BY NAME ═════════════════════════════════════════════════════════════════════════
+// v212-w1-xlsb-unnamed (xlsxRead): an Excel Binary Workbook is a zip too, its workbook in xl/workbook.bin. Refused saying only that it
+// has no workbook part, the person was not told what the file is or what to do.
+await (async () => {
+  const __bm = bootMark();
+  const name = 'v2.25 W3 — a binary workbook named .xlsx is refused by name';
+  try {
+    const { w } = boot();
+    const read = files => w.eval(`(async function(){ var P='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'; var z=_zipStore(${files});
+      try{ await xlsxRead(z.buffer.slice(z.byteOffset, z.byteOffset+z.byteLength)); return 'read'; }catch(e){ return String((e && e.message) || e); } })()`);
+    const xlsb = await read(`[['[Content_Types].xml', _utf8(P+'<Types/>')], ['xl/workbook.bin', new Uint8Array([0x83,0x01,0x00,0x84,0x01,0x00])], ['xl/_rels/workbook.bin.rels', _utf8(P+'<Relationships/>')]]`);
+    chk(name, 'refused', 'it is refused as an Excel Binary Workbook, saying to save it as an Excel Workbook (.xlsx)',
+      /Excel Binary Workbook \(\.xlsb\)/.test(xlsb) && /save it as an Excel Workbook \(\.xlsx\)/.test(xlsb), true);
+    chk(name, 'refused', 'and not as a zip that has no workbook part', /no workbook part/.test(xlsb), false);
+    const plain = await read(`[['hello.txt', _utf8('this is not a workbook')]]`);
+    chk(name, 'refused', 'CONTROL: a zip that is no workbook at all still says it has no workbook part', /no workbook part/.test(plain), true);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, keepBoards());
+  await settleBoards();
+})();
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
