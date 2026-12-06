@@ -12714,6 +12714,335 @@ await (async () => {
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
+// v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each block names the mutations it was written for;
+// each check fails on its own mutant unless it is labelled CONTROL, and every expectation is worked out from the fixture.
+
+// ═══ v2.25 W3 — A LOCKED VIEW REFUSES A LOCK, AND READS THE PRIME RULES IT WAS LOCKED WITH ═════════════════════════════════════════
+// view-lock-allowed (cycLock): a cycle could be locked from a view of another. The existing check locks through blLock, which has its
+// own copy of the guard, and locks PB first, so the plan carries PB's tag and the second lock is refused for that reason too. Here
+// the plan is untagged before the view opens, and cycLock is called itself: only its own guard can refuse.
+// v202-89-copy-flow-left (cycCopy), settled: the line still feeds a figure. The prime rules (MS.flow.rules, which v2.19's retiredDrop
+// keeps) decide which Prime requirement is LA by default (siPrime, siDefault), and so SI by Month's percentages. They have had no
+// editor since v2.19, but a board saved by v2.18 can hold rules changed after its lock, and its view reads the rules the lock kept.
+// Broken, the view reads the plan's rules: A, a Widget Corp prime, loses its LA code and SI by Month's LA row falls to 0.0%.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a locked view refuses to lock a cycle, and reads the prime rules it was locked with';
+  try {
+    const J = JSON.stringify;
+    const sc = { services: ['USAF', 'ANG', 'STOVL'],
+      items: [it('A', 'PSM', [100, 50, 20], { event: 'Widget Corp air vehicle sustainment' }), it('B', 'AV', [80, 40, 10])],
+      disc: [150, 60, 30], mand: [40, 20, 10], order: ['A', 'B'] };
+    const stat = ev => ev(`(document.getElementById('shareStat')||{}).textContent||''`);
+    // ---- (a) the prime rules the lock kept, read in its view
+    const P = boot(); seed(P.ev, sc);
+    P.ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; S.ptype=S.ptype||{}; S.ptype.A='PRIME';
+      flowCfg().rules={lm:'WIDGET', pw:'PW', where:'both'}; save(); 'ok'`);
+    chk(name, '(a) the fixture', 'CONTROL: on O&M, A (a Widget Corp prime) is LA under the rules the plan holds when PB is locked',
+      J([P.ev('mySlug()'), P.ev(`siOf(itemById('A'))`)]), J(['om', 'LA']));
+    P.ev(`blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    // as a v2.18 board could hold it: the rules changed after the lock (here, back to the board's own)
+    P.ev(`MS.flow.rules=flowDefRules(); save(); 'ok'`);
+    chk(name, '(a) the fixture', 'CONTROL: PB is locked, and the plan now reads A as having no code',
+      J([P.ev(`String(!!blGet('PB|'+MS.cur))`), P.ev(`siOf(itemById('A'))`)]), J(['true', '']));
+    P.ev(`cycView('PB|'+MS.cur); siOpen=true; siShown=true; render(); 'ok'`);
+    chk(name, '(a) in the view', 'PB’s view reads the rules PB was locked with: A is LA', J([/^PB\|/.test(P.ev('String(CYCVIEW)')), P.ev(`siOf(itemById('A'))`)]), J([true, 'LA']));
+    // SI by Month: STOVL is the one Navy service here; A's $20 of the $30 funded there (A 20, B 10, all paid) is LA
+    const laRow = P.ev(`(function(){ var r=[].filter.call(document.querySelectorAll('#siBody tr'), function(tr){ return /^LA\\b/.test((tr.children[0]||{}).textContent||''); })[0];
+      return r? (r.children[r.children.length-1].textContent||'').trim() : '(no LA row)'; })()`);
+    chk(name, '(a) in the view', 'SI by Month’s LA row is A’s share of STOVL’s funded dollars: 66.7%', laRow, '66.7%');
+    // ---- (b) a lock taken from a view of another
+    const L = boot(); seed(L.ev, sc);
+    L.ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      MS.years[MS.cur]=S; MS.base=MS.cur; save(); blCyc='PB'; blYr=MS.cur; cycLock(); cycSetWorking('', null); 'ok'`);
+    chk(name, '(b) the fixture', 'CONTROL: PB is locked, and the plan carries no cycle tag (so nothing but the view can refuse)',
+      J([L.ev(`String(!!blGet('PB|'+MS.cur))`), L.ev(`String(MS.cycle||'')`)]), J(['true', '']));
+    const db0 = L.ev('JSON.stringify(CYCDB)'), ls0 = L.ev('String(localStorage.getItem(CYC_KEY))');
+    L.ev(`cycView('PB|'+MS.cur); blCyc='BES'; blYr=MS.cur; cycLock(); 'ok'`);
+    chk(name, '(b) in the view', 'cycLock in PB’s view locks nothing: no BES cycle, the cycles and their storage as they were',
+      J([L.ev(`String(!!blGet('BES|'+MS.cur))`), L.ev('JSON.stringify(CYCDB)') === db0, L.ev('String(localStorage.getItem(CYC_KEY))') === ls0]), J(['false', true, true]));
+    chk(name, '(b) in the view', 'and the line says why: locking is off while PB is on screen', stat(L.ev).indexOf('Locking a cycle is off while PB') >= 0, true);
+    L.ev(`cycLeave(); 'ok'`);
+    chk(name, '(b) after the view', 'CONTROL: back on the plan, still no BES cycle and no tag', J([L.ev(`String(!!blGet('BES|'+MS.cur))`), L.ev(`String(MS.cycle||'')`)]), J(['false', '']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A NAVY SI CODE THE LIST DOES NOT HOLD IS OFFERED AS ITSELF, KEPT WHEN CHOSEN AGAIN, AND SAID IN A LOCKED VIEW ═══════════
+// v200-u41-field-shows-none (recFields): the record matrix's SI field left a kept code out, so "— none —" read as chosen.
+// v200-u57-option-value-blank (recFields): the kept choice of a code that is not text ({code:7}, as a hand-edited or damaged file
+// holds it) carried a blank value, so choosing it again wrote none over the saved code. v200-u41-view-says-none (setSi): a locked
+// view that refused a code said the requirement had none while it held one. CLAUDE.md §4: a stored value a list does not hold is
+// offered as itself, marked, and left alone.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a Navy SI code the list does not hold is offered as itself, kept when chosen again, and said in a locked view';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'STOVL', 'USN'], items: [it('R1', 'AV', [100, 50, 20]), it('R2', 'AV', [80, 40, 10]), it('R3', 'MxS', [10, 40, 10])],
+      disc: [150, 60, 30], mand: [40, 20, 10], order: ['R1', 'R2', 'R3'] });
+    ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; S.si={R1:'at', R2:{code:7}}; save(); 'ok'`);
+    // the field as the record matrix draws it, found by the handler that writes it
+    const SEL = id => `[].filter.call(document.querySelectorAll('#matBody select'), function(e){ return (e.getAttribute('onchange')||'').indexOf(${J('setSi(' + J(id) + ',')})===0; })[0]`;
+    const field = id => JSON.parse(ev(`(function(){ matOpen=true; matPmo='ALL'; matMissing=''; render(); var s=${SEL(id)};
+      if(!s) return JSON.stringify(null); var o=s.options[s.selectedIndex]||{};
+      return JSON.stringify({value:s.value, chosen:(o.textContent||'').trim()}); })()`));
+    const f1 = field('R1'), f2 = field('R2');
+    chk(name, 'the field', 'R1’s field shows its kept code “at” as chosen, marked as not one of the five', J(f1 && [f1.value, f1.chosen]), J(['at', '“at” — not one of the five, kept as saved']));
+    chk(name, 'the field', 'R2’s field shows its kept {code:7} as chosen, marked, and the choice has a value of its own',
+      J(f2 && [f2.chosen, f2.value !== '']), J(['“{"code":7}” — not one of the five, kept as saved', true]));
+    // chosen again, as a person picks the line already showing
+    ev(`(function(){ matOpen=true; render(); var s=${SEL('R2')}; if(!s) return 'none';
+      s.value=s.options[s.selectedIndex].value; s.dispatchEvent(new Event('change', {bubbles:true})); return 'ok'; })()`);
+    chk(name, 'chosen again', 'R2 still holds its saved code, and R1 its own', ev('JSON.stringify(S.si)'), J({ R1: 'at', R2: { code: 7 } }));
+    // a locked view refuses a code, and says what the requirement keeps
+    ev(`matOpen=false; render(); blCyc='PB'; blYr=MS.cur; cycLock(); cycView('PB|'+MS.cur); setSi('R1','AT'); 'ok'`);
+    const said = ev(`(document.getElementById('shareStat')||{}).textContent||''`);
+    chk(name, 'a locked view', 'refusing AT, the line says R1 keeps SI “at” as saved, never that it has no code',
+      J([said.indexOf('keeps SI “at” as saved') >= 0, said.indexOf('has no SI code') >= 0]), J([true, false]));
+    chk(name, 'a locked view', 'CONTROL: and the view holds both codes as they were saved', ev('JSON.stringify(S.si)'), J({ R1: 'at', R2: { code: 7 } }));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — READING A YEAR’S UPL MARKS WRITES NOTHING INTO IT ═════════════════════════════════════════════════════════════════
+// v200-u14-read-writes-marks (rlgIsUpl): asking whether a requirement is on the UPL made the year's empty mark list (CLAUDE.md §4: a
+// read never writes). The realignment panel reads another year's marks when that year is its source; the year read is left as it was.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — reading the UPL marks of a year writes nothing into it';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG', 'STOVL'], items: [it('A', 'PSM', [100000, 50000, 20000]), it('B', 'AV', [80000, 40000, 10000])],
+      disc: [150000, 60000, 30000], mand: [40000, 20000, 10000], order: ['A', 'B'] });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; delete S.upl; var y1=JSON.parse(JSON.stringify(S)); delete y1.upl; MS.years[MS.cur+1]=y1; save(); 'ok'`);
+    const cur = +ev('MS.cur');
+    const has = y => ev(`String(Object.prototype.hasOwnProperty.call(MS.years[${y}], 'upl'))`);
+    // a year as held, the office orderings set aside (derived: applyState rebuilds them from the order whenever a year is read)
+    const yr = y => ev(`(function(){ var o=JSON.parse(JSON.stringify(MS.years[${y}])); delete o.pmoOrder; return JSON.stringify(o); })()`);
+    chk(name, 'the fixture', 'CONTROL: neither year holds a UPL mark list', J([has(cur), has(cur + 1)]), J(['false', 'false']));
+    const next0 = yr(cur + 1);
+    ev(`rlgOpen=true; rlgSrc=String(MS.cur+1); render(); 'ok'`);
+    chk(name, 'the next year, read', 'CONTROL: the realignment offers both of its requirements', ev(`String(rlgPool(MS.cur+1).pieces.length)`), '2');
+    chk(name, 'the next year, read', 'it holds no mark list afterwards, and is otherwise as it was', J([has(cur + 1), yr(cur + 1) === next0]), J(['false', true]));
+    ev(`rlgPool(MS.cur); rlgOpen=false; render(); 'ok'`);
+    chk(name, 'this year, read', 'nor does the year on screen', has(cur), 'false');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — EACH OFFICE’S MONTHS ADD UP TO ITS SHARE WHEN THE MONTH SPLIT CANNOT BE ROUNDED ═════════════════════════════════════
+// w7-office-split-by-weight (pmoSplit): where no rounding within $1 fits a month split (pmoRound answers null), pmoSplit spreads each
+// part against what each office still has to take; broken, by the CLIN weights alone, and an office's months stop adding up to its
+// share. Only PRIME-3's CLINs split a requirement among offices (pmoSharesOf). Here four offices' CLINs ask 3:3:9:8 ($23); the lanes
+// hold $6 discretionary and $13 mandatory; one award of $1 takes the first discretionary dollar, so discretionary is $1 in the
+// award's month and $5 UNSCHEDULED. Where the offices' discretionary shares leave two offices $3 each and the others $0, the $5 part
+// can put at most $2 in each within $1 of its exact share -- no rounding fits, and the second way runs (asserted below).
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — each office’s months add up to its share when the month split cannot be rounded';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF'], items: [it('PRIME-3', 'MxS', [23]), it('B', 'AV', [1]), it('C', 'TSS', [1])], disc: [6], mand: [13], order: ['PRIME-3', 'B', 'C'] });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      DATA.clins={'PRIME-3':[{clin:'0010', ask:[3]}, {clin:'0002', ask:[3]}, {clin:'0008', ask:[9]}, {clin:'0001', ask:[8]}]};
+      S.awards={'PRIME-3':{mode:'inc', inc:[{d:FYMON[0][0], day:5, sv:[1]}]}}; applyState(S); save(); 'ok'`);
+    const R = JSON.parse(ev(`(function(){ var T=tiers(), p=T['PRIME-3'], aw=S.awards['PRIME-3'];
+      var L=landSvc(aw, 0, p.d[0], p.m[0], true), P=pmoPartsOf(itemById('PRIME-3'), p), F=forecast().byPMO;
+      return JSON.stringify({lanes:[p.d[0], p.m[0]], whole:[L.at.map(function(x){ return x.dv; }), L.ud],
+        offices:P.map(function(o){ var l=o.land(aw, 0, true); return {g:o.g, d:o.d[0], m:o.m[0], at:l.at.reduce(function(a, x){ return a+x.dv; }, 0), ud:l.ud}; }),
+        fc:Object.keys(F).map(function(k){ return [k, F[k].tot]; }),
+        rounds:pmoRound([3,3,9,8], [L.at[0].dv, L.ud], P.map(function(o){ return o.d[0]; }))}); })()`));
+    chk(name, 'the fixture', 'CONTROL: PRIME-3 draws $6 and $13; discretionary is $1 in the award’s month and $5 UNSCHEDULED', J([R.lanes, R.whole]), J([[6, 13], [[1], 5]]));
+    chk(name, 'the fixture', 'CONTROL: four offices, in the order of their CLINs', J(R.offices.map(o => o.g)), J(['MxS', 'AV', 'TSS', 'PRIMES']));
+    chk(name, 'the fixture', 'CONTROL: no rounding within $1 fits the discretionary months (pmoRound answers null), so the second way runs', J(R.rounds), 'null');
+    chk(name, 'each office', 'each office’s discretionary months and UNSCHEDULED add up to its discretionary share',
+      J(R.offices.map(o => [o.g, o.at + o.ud])), J(R.offices.map(o => [o.g, o.d])));
+    chk(name, 'each month', 'and the offices add up to the requirement: $1 in the award’s month, $5 UNSCHEDULED',
+      J([R.offices.reduce((a, o) => a + o.at, 0), R.offices.reduce((a, o) => a + o.ud, 0)]), J([1, 5]));
+    chk(name, 'the forecast', 'the forecast by office gives each office its share of both lanes',
+      J(R.fc), J(R.offices.map(o => [o.g, o.d + o.m])));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A NEW YEAR INSIDE THE FYDP WINDOW IS NOT SAID TO BE OUTSIDE IT ═════════════════════════════════════════════════════
+// v202-d7c-inside-said (switchYear): every new year was said to be outside the window. D7c's own CONTROL switches to a year the board
+// already holds, where nothing is worked out; here the year is new, and inside the window.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a new year inside the FYDP window is not said to be outside it';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: [it('A', 'PSM', [100, 50]), it('B', 'AV', [80, 40])], disc: [150, 60], mand: [40, 20], order: ['A', 'B'] });
+    ev(`MS.years[MS.cur]=S; MS.base=MS.cur; save(); 'ok'`);
+    const b = +ev('String(+MS.base||+MS.cur)'), stat = () => ev(`(document.getElementById('shareStat')||{}).textContent||''`);
+    // v2.17 (item 149.4): Cancel to roll forward, then OK to start it empty -- as D7c starts its year
+    const start = y => ev(`window.__cfA=[false,true]; window.confirm=function(){ return window.__cfA.length? window.__cfA.shift() : false; }; switchYear(${y}); 'ok'`);
+    chk(name, 'the fixture', 'CONTROL: the board holds no plan for the window’s third year', ev(`String(!!MS.years[${b + 2}])`), 'false');
+    start(b + 2);
+    const said = stat();
+    chk(name, 'inside', 'CONTROL: that year is started, and on screen', J([ev(`String(!!MS.years[${b + 2}])`), ev('String(MS.cur)')]), J(['true', String(b + 2)]));
+    chk(name, 'inside', 'and its line says nothing of the window', /outside the FYDP window/.test(said), false);
+    start(b + 5);
+    chk(name, 'outside', 'CONTROL: a year past the window, started the same way, is still said to be outside it', /outside the FYDP window/.test(stat()), true);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A PACKAGE TAKEN FOR THE BOARD ON SCREEN MARKS IT UNSAVED ═════════════════════════════════════════════════════════════
+// The receipt for v197w2-own-key-ungen and v197w2-own-key-clean (fileMark), marked equivalent in v2.25. fileMark('board') is reached
+// only by lsSet of the board's own key, and the only such write left is the template shell's import, which reopens the page at once;
+// a package for the board on screen goes through applyStore, and pkgApply marks it itself (loadCounted: the save generation, DIRTY,
+// the record's dirty mark). Should that give way -- the package written through lsSet again and loadCounted dropped -- fileMark's
+// mark is the only one left, and these checks are what the two mutations would then fail. All CONTROLs on today's board.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a package taken for the board on screen marks it unsaved';
+  try {
+    const J = JSON.stringify;
+    const B = await w3sFreshAsk();
+    B.ev(`window.__blob=null; window.__B0=window.Blob; window.Blob=function(p,o){ window.__blob=String(p&&p[0]); return new window.__B0(p,o); };
+      window.confirm=function(){ return true; }; window.alert=function(){}; localStorage.setItem('prio27who','BL'); pkgIssue('om', true); window.Blob=window.__B0; 'ok'`);
+    const pkg = JSON.parse(B.ev('window.__blob'));
+    pkg.dir = 'return'; pkg.by = 'O&M Lead'; pkg.ts = Date.now() + 1000;
+    const y = pkg.ms.years[pkg.ms.cur]; y.notes = Object.assign({}, y.notes || {}, { A: 'From the return' });
+    await w3sSleep(5);
+    B.ev(`DIRTY=false; _persistFail=false; lsSet(_AP.key+'.base', JSON.stringify(Object.assign(baseGet(), {dirty:false})), 'the record'); render(); 'ok'`);
+    const rec = () => B.ev(`String(((JSON.parse(localStorage.getItem(_AP.key+'.base')||'{}'))||{}).dirty)`);
+    const g0 = +B.ev('String(_saveGen)');
+    chk(name, 'before', 'CONTROL: the board reads saved: not unsaved, the record not dirty', J([B.ev('String(DIRTY)'), rec()]), J(['false', 'false']));
+    chk(name, 'taken', 'CONTROL: the return is merged into the board on screen', J([B.ev(`String(pkgApply(${J(pkg)}, 'om-return.json'))`), B.ev(`String((S.notes||{}).A)`)]), J(['true', 'From the return']));
+    chk(name, 'taken', 'CONTROL: and the board is unsaved: DIRTY, the save generation moved, the record marked dirty',
+      J([B.ev('String(DIRTY)'), +B.ev('String(_saveGen)') > g0, rec()]), J(['true', true, 'true']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — AN ADDED CLIN REQUEST STORED AS TEXT IS READ AS FIGURES BY THE LIST AND SHOWN IN THE DRILL ═══════════════════════════
+// v212-rv5-clin-new-ask-unread (clinList): an added CLIN line's request stored as text ('1,000': the door takes it, an older ORBIT or
+// a hand edit leaves it) was handed on as text, so the list's request total was a string and the drill's Request box, which shows a
+// figure, showed '1,000' as blank. RV-D's fixture reads only the totals, which clinFig reads again.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — an added CLIN request stored as text is read as figures by the list and shown in the drill';
+  try {
+    const J = JSON.stringify;
+    const mk = (id, ask) => ({ id, grp: 'AV', team: 'AV', sect: '', custom: false, title: 'Rec ' + id, event: 'EV-' + id, ccar: '', fy26: [0, 0], ask, alloc: null });
+    const B = boot();
+    seed(B.ev, { services: ['USAF', 'ANG'], items: [mk('A', [500, 500])], disc: [20000, 20000], mand: [0, 0], order: ['A'] });
+    B.ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      S.ptype={A:'PRIME'};
+      S.clinNew={A:[{key:'n1', clin:'0001', desc:'Text', ccar:'', ask:['5','7']}, {key:'n2', clin:'0002', desc:'Commas', ccar:'', ask:['10','1,000']}]};
+      applyState(S); save(); render(); 'ok'`);
+    chk(name, 'the fixture', 'CONTROL: the door takes these requests', B.ev(`String(inboundCheck(JSON.stringify({clinNew:S.clinNew}))||'(accepted)')`), '(accepted)');
+    chk(name, 'the list', 'each added line’s request is figures: 5 and 7; 10 and 1,000', B.ev(`JSON.stringify(clinList('A').map(function(c){ return c.ask; }))`), J([[5, 7], [10, 1000]]));
+    chk(name, 'the list', 'and each line’s request total is a number', B.ev(`JSON.stringify(clinList('A').map(function(c){ var t=c.ask.reduce(function(a, b){ return a+b; }, 0); return [typeof t, t]; }))`),
+      J([['number', 12], ['number', 1010]]));
+    const boxes = B.ev(`(function(){ var d=document.createElement('div'); d.innerHTML=clinTable(itemById('A'));
+      return JSON.stringify([].map.call(d.querySelectorAll('input.reqin'), function(e){ return e.value; })); })()`);
+    chk(name, 'the drill', 'each Request box shows its request -- 5, 7, 10 and 1,000 -- none blank', boxes, J(['5', '7', '10', '1,000']));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A ONE-FIGURE POSITION CARRIED WITH CENTS IS READ IN WHOLE DOLLARS ═══════════════════════════════════════════════════
+// v212-rv6-one-figure-unrounded (ppLanesOf): a position logged one figure per line was read with the cents a file carried (CLAUDE.md
+// §2: money is rounded at the door). D5c carries cents on a split position only. RV6's board, its figures carried as a file can carry
+// them: USAF $1,800.40 and ANG $20.60 divided by the board's own base, AFRC $50.40 with none, so read as discretionary. Broken, the
+// live budget still reads whole dollars (it rounds again downstream), but Take from a PPBE position writes AFRC's $50.40 into the
+// board's own base: cents in the model.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a one-figure position carried with cents is read in whole dollars';
+  try {
+    const J = JSON.stringify;
+    const cents = `(function(){ var V=MS.ppbe['BES|2028'].val; V.USAF._all[2027].d=1800.4; V.ANG._all[2027].d=20.6; V.AFRC._all[2027].d=50.4; })(); 'ok'`;
+    // 1,800.40 is $1,800 (1,500 / 300 by the base 1,000 / 200); 20.60 is $21 (11 / 10 by 10 / 10, the tie to the first lane); 50.40 is
+    // $50, all discretionary (AFRC's own base is $0 in both lanes); USN's 1,801 is 901 / 900 as RV6 has it
+    const WANT = [[1500, 11, 50, 901], [300, 10, 0, 900]];
+    const A = rv6Board(); A.ev(cents);
+    chk(name, 'the fixture', 'CONTROL: the position is in one-figure mode and carries the cents',
+      A.ev(`JSON.stringify([!!MS.ppbe['BES|2028'].split, ['USAF','ANG','AFRC','USN'].map(function(s){ return ppSvcFy(MS.ppbe['BES|2028'], s, 2027).t; })])`), J([false, [1800.4, 20.6, 50.4, 1801]]));
+    A.ev(`cycSetWorking('BES', 2028); 'ok'`);
+    const live = JSON.parse(w3Cache(A, 2027));
+    chk(name, 'the live budget', 'CONTROL: tagged BES28, each figure is taken whole, then divided as the board’s own base divides it', J(live), J(WANT));
+    // Take from a PPBE position, on a board not tagged: what it writes into the board's own base
+    const T = rv6Board(); T.ev(cents);
+    T.ev(`bmSeedFromPp('BES|2028'); 'ok'`);
+    const bm = JSON.parse(T.ev(`JSON.stringify([S.bm.disc, S.bm.mand])`));
+    chk(name, 'Take from a PPBE position', 'the base it writes is the figures taken whole, divided as the base divided them', J(bm), J(WANT));
+    chk(name, 'Take from a PPBE position', 'every lane a whole dollar', bm[0].concat(bm[1]).every(Number.isInteger), true);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+
+// ═══ v2.25 W3 — A LOCK AN OLDER ORBIT TOOK, ITS ADDED LIST DAMAGED, IS VIEWED WITH EACH REQUIREMENT ONCE ═════════════════════════════
+// v214-rv1-d-other-appn-counts-aside, v214-rv2-d-itemsof-twice, v214-rv1-d-other-appn-unread (itemsOf): an added requirement listed
+// twice was counted twice, and an entry with no id was read as a requirement. The opening mends every year it holds (customMend), so
+// itemsOf meets such a list where a list is read raw: a locked cycle keeps the years as they were when it was taken, and v2.13's Put
+// back could leave NEW-1 twice and an entry with no id in them. The Spruills, the PMO drill and the chart of accounts that item 174
+// names went with v2.19; the view of the lock is where the line is read today.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 W3 — a lock an older ORBIT took, its added list damaged, is viewed with each requirement once';
+  try {
+    const J = JSON.stringify;
+    const { ev, errors } = boot();
+    seed(ev, { services: ['USAF', 'ANG'], items: [it('A', 'PSM', [100, 50]), it('B', 'AV', [80, 40])], disc: [1000, 600], mand: [0, 0], order: ['A', 'B'] });
+    ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+      MS.years[MS.cur]=S; MS.base=MS.cur; reqCreate('PSM', {title:'Added one', event:'Added event', ask:[300, 0]}); save();
+      blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+    // the lock's year as v2.13's Put back could leave it: NEW-1 twice, and an entry with no id
+    const ids = ev(`(function(){ var Y=blGet('PB|'+MS.cur).years[MS.cur], a=Y.custom[0];
+      Y.custom=[a, JSON.parse(JSON.stringify(a)), {title:'No id', grp:'PSM', team:'PSM', ask:[7, 0]}]; return JSON.stringify(Y.custom.map(function(x){ return x.id||null; })); })()`);
+    chk(name, 'the fixture', 'CONTROL: the lock’s list holds NEW-1 twice and an entry with no id', ids, J(['NEW-1', 'NEW-1', null]));
+    const v = ev(`(function(){ try{ cycView('PB|'+MS.cur); }catch(e){ return JSON.stringify('threw: '+e.message); }
+      return JSON.stringify([/^PB\\|/.test(String(CYCVIEW)), DATA.items.map(function(i){ return i && i.id; }),
+        DATA.items.reduce(function(a, i){ return a+((i && i.ask)||[]).reduce(function(x, y){ return x+y; }, 0); }, 0)]); })()`);
+    chk(name, 'the view', 'the view opens, and lists A, B and NEW-1 once each, its value $570 (100 + 50 + 80 + 40 + 300)', v, J([true, ['A', 'B', 'NEW-1'], 570]));
+    chk(name, 'the view', 'no page error', errors.length ? errors.slice(0, 2).join(' | ') : '', '');
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
