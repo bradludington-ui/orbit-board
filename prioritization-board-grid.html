@@ -28041,15 +28041,15 @@ function _stylesXml(extra){
   let nfill=5, fills='';
   // v2.04 (item 113): a HOUSE entry (e.house) shares a fill, a format, a font and a border with every house entry that
   // asks for the same one; every other entry gets its own fill, at the index it always had.
-  // v2.10 (item 130): an entry that says e.share shares them the same way without being the house's -- FYDP Disconnects
-  // asks one style per look, and its navy, its money format and its percent are then declared once, not once per style.
+  // v2.25 (item 176): only the house shares. e.share (v2.10, item 130) let FYDP Disconnects share them without being the
+  // house's; that workbook went with item 150 and no entry has said e.share since.
   const hFill=Object.create(null), hFmt=Object.create(null), hFont=Object.create(null), hBord=Object.create(null);
   const fillOf=extra.map(e=>{
     if(e.fill===false) return 0;
     const c=String(e.fill||'D9DDE5').replace('#','').toUpperCase();
-    if((e.house||e.share) && hFill[c]) return hFill[c];
+    if(e.house && hFill[c]) return hFill[c];
     fills+='<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/></patternFill></fill>';
-    if(e.house||e.share) hFill[c]=nfill;
+    if(e.house) hFill[c]=nfill;
     return nfill++;
   });
   let nfont=8, fonts='';
@@ -28074,9 +28074,9 @@ function _stylesXml(extra){
   let nfmt=167, numfmts='';
   const fmtOf=extra.map(e=>{
     if(!e.fmt) return 0;
-    if((e.house||e.share) && hFmt[e.fmt]) return hFmt[e.fmt];
+    if(e.house && hFmt[e.fmt]) return hFmt[e.fmt];
     numfmts+='<numFmt numFmtId="'+nfmt+'" formatCode="'+_xesc(e.fmt)+'"/>';
-    if(e.house||e.share) hFmt[e.fmt]=nfmt;
+    if(e.house) hFmt[e.fmt]=nfmt;
     return nfmt++;
   });
   const xfs=extra.map((e,i)=>{

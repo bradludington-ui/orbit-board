@@ -7955,12 +7955,8 @@ const MUTATIONS = [
   // v210-b-sheets-reversed: retired as obsolete in v2.19 -- fdcSheets went with item 150 (the sheets come out last first: USN CV before the Summary)
   // the writer's options for it (buildXlsx, _stylesXml): opt-in, and every other workbook written as before
   // v210-b-font-name-ignored: retired as obsolete in v2.25 -- _stylesXml's font name went with item 176: no caller names a font (a font that names Arial is written as Calibri)
-  { id: 'v210-b-share-fill-ignored', area: '_stylesXml', what: 'a shared style still declares its own fill, so the navy is declared once per style',
-    find: `    if((e.house||e.share) && hFill[c]) return hFill[c];`,
-    repl: `    if(e.house && hFill[c]) return hFill[c];` },
-  { id: 'v210-b-share-fmt-ignored', area: '_stylesXml', what: 'a shared style still declares its own number format, so the money format is declared once per style',
-    find: `    if((e.house||e.share) && hFmt[e.fmt]) return hFmt[e.fmt];`,
-    repl: `    if(e.house && hFmt[e.fmt]) return hFmt[e.fmt];` },
+  // v210-b-share-fill-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own fill, so the navy is declared once per style)
+  // v210-b-share-fmt-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own number format, so the money format is declare)
   { id: 'v210-b-heights-ignored', area: 'buildXlsx', what: 'a sheet’s own row heights are not written',
     find: `(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')`,
     repl: `''` },
