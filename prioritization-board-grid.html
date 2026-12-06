@@ -3424,8 +3424,7 @@ const SANDBOX = !!(PMODE && PMODE.sandbox);
 // change the next time the board opened. Sealed to the publish stamp, a first open reads what the copy file carries, and
 // nothing a copy does can reach the board's lists or another copy's.
 const SIDE_SFX=SANDBOX? '-pmo'+(PMODE.ts||0) : '';
-// v2.19 (item 150): ACEDB_KEY names the cost estimates' old browser-storage key, read by nothing and removed on opening
-const EXDB_KEY='prio27execdb'+SIDE_SFX, ACEDB_KEY='prio27acedb'+SIDE_SFX, BUDDB_KEY='prio27buddb'+SIDE_SFX, RPDB_KEY='prio27reprog'+SIDE_SFX;
+const EXDB_KEY='prio27execdb'+SIDE_SFX, BUDDB_KEY='prio27buddb'+SIDE_SFX, RPDB_KEY='prio27reprog'+SIDE_SFX;
 // v2.14 (item 141): THE NOTE THAT SAYS WHICH FILE HOLDS AN IMPORTED BOARD. A full import too big for browser storage is written
 // into a new board file instead, and this note -- that file's id and name, the keys the import clears and what each held -- is
 // what the next page reads: the import's own file clears this browser's old copies before anything reads them (_impOpen), and
@@ -3830,7 +3829,10 @@ function persistExdb(){ return lsSet(EXDB_KEY, JSON.stringify(EXDB), 'The import
 // ESTIMATE IS GONE FROM ORBIT. A file that carries one (aceDb) is read past -- nothing reads it -- and the next Save writes the file
 // without it (saveDrops names it first, as removed on purpose). The copy this browser kept is removed here, once: cost estimates were
 // large, and storage room is what item 141 is about.
-try{ localStorage.removeItem(ACEDB_KEY); }catch(e){}
+// v2.25 (item 176): only the board removes it, by its own old name. A PMO copy's sealed name for it (ACEDB_KEY) went: no copy
+// published since v2.19 ever wrote one, so it named a key that cannot exist, and nothing a copy does reaches the board's storage --
+// this old key included, which a board of an older version in the same browser may still read.
+if(!SANDBOX){ try{ localStorage.removeItem('prio27acedb'); }catch(e){} }
 // ---- The BAE budget list: ONE list for the whole board, in its own store (v1.83) ------------
 // It used to live inside the open appropriation's store (MS.budgets). Switching appropriation
 // reloads the board with a different store, so a list imported on O&M was simply absent on Full

@@ -7518,9 +7518,10 @@ const MUTATIONS = [
   { id: 'v209-w3-side-ex-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s execution data in a shared browser',
     find: 'EXDB_KEY=\'prio27execdb\'+SIDE_SFX',
     repl: 'EXDB_KEY=\'prio27execdb\'' },
-  { id: 'v209-w3-side-ace-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s cost estimates in a shared browser',
-    find: 'ACEDB_KEY=\'prio27acedb\'+SIDE_SFX',
-    repl: 'ACEDB_KEY=\'prio27acedb\'' },
+  // v209-w3-side-ace-unsealed: retired as obsolete in v2.25 -- ACEDB_KEY, a PMO copy's sealed name for the cost estimates' old key, went with item 176: no copy published since v2.19 wrote one; the board alone removes its own old key on opening (v225-w4-copy-ace-reach holds that a copy leaves it alone)
+  { id: 'v225-w4-copy-ace-reach', area: '(copy keys)', what: 'a PMO copy opened in a browser removes the board\'s old cost-estimate key, which an older board in the same browser may still read',
+    find: 'if(!SANDBOX){ try{ localStorage.removeItem(\'prio27acedb\'); }catch(e){} }',
+    repl: 'try{ localStorage.removeItem(\'prio27acedb\'); }catch(e){}' },
   { id: 'v209-w3-side-rp-unsealed', area: '(copy keys)', what: 'a copy reads and writes the board\'s reprogramming log in a shared browser',
     find: 'RPDB_KEY=\'prio27reprog\'+SIDE_SFX',
     repl: 'RPDB_KEY=\'prio27reprog\'' },

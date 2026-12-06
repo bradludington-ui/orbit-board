@@ -4053,6 +4053,28 @@ await (async () => {
       J(await esc(true, true, true)), J({ open0: true, asked: 1, open: false, kept: 'P6.2 Depot', got: null }));
   } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
 })();
+// v2.25 W4 (item 176): A COPY LEAVES THE BOARD'S OLD COST-ESTIMATE KEY ALONE. Item 176 took away ACEDB_KEY, a PMO copy's sealed
+// name for the cost estimates' old browser-storage key: no copy published since v2.19 wrote one. The board still removes its own
+// old key ('prio27acedb') on opening; a copy removes nothing, since nothing a copy does reaches the board's storage, and a board of
+// an older version in the same browser may still read that key. Fails on v225-w4-copy-ace-reach.
+await (async () => {
+  const name = 'v2.25 W4 — a PMO copy leaves the board’s old cost-estimate key alone; the board removes it on opening';
+  try {
+    const J = JSON.stringify;
+    const OLD = 'the cost estimates a board of v2.18 kept in this browser';
+    const B = boot(); seed(B.ev, { services: ['USAF', 'ANG'], items: [mk('A', 'AV', [100, 20])], disc: [120, 20], mand: [30, 10], order: ['A'] });
+    B.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S); save(); 'ok'`);
+    const FILE = B.ev('buildSavedHtml()');
+    const COPY = B.ev(`pmoCopyHtml({sandbox:true, by:'AV Lead', ts:1790000000000, fy:MS.cur, ap:APPN, base:pmoBaseline(), pv:PMO_PV, ord:{}})`);
+    const keyIn = (P) => P.ev(`JSON.stringify([SANDBOX, localStorage.getItem('prio27acedb')])`);
+    chk(name, 'CONTROL · the board', 'the board opened in a browser that holds the old key is no copy, and removes the key',
+      keyIn(boot({ html: FILE, ls: { prio27acedb: OLD } })), J([false, null]));
+    const C = boot({ html: COPY, ls: { prio27acedb: OLD, prio27pmo: 'AV' } });
+    chk(name, 'a PMO copy', 'a copy opened in the same browser is a copy (a CONTROL), and the board’s old key is still there, as it was',
+      keyIn(C), J([true, OLD]));
+    chk(name, 'a PMO copy', 'CONTROL: the copy opened without a page error', J(C.errors.map(e => String(e).slice(0, 80))), J([]));
+  } catch (e) { failures.push({ scenario: name, where: 'block', what: 'the block threw: ' + ((e && e.message) || e), got: 'threw', want: 'ran' }); }
+})();
 // ==== end v2.25 W4 ====
 // ==== v2.25 integration (the lead) ====
 // ==== end v2.25 integration (the lead) ====
