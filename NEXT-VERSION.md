@@ -40,7 +40,8 @@ Brad, 25 Nov 2026, on the concept canvas (https://claude.ai/artifact/72NE2hE19eS
 - **Rank by band is view only:** it groups requirements by band; a band is still changed only in the RECORD panel.
 
 #### 157. The change bridge (v2.25)
-**v2.25's scope (Brad, 26 Nov 2026):** this item's change bridge, with items 168, 171 and 172. The one-page leadership brief is
+**v2.25's scope (Brad, 26 Nov 2026):** this item's change bridge, with items 168, 171 and 172; then item 173, and the sweep's
+survivor items 174-177 (Brad, 6 Dec 2026, asked whether they go into v2.25 or a version of their own: *"Yes"*). The one-page leadership brief is
 dropped from v2.25 ("Leadership brief can be removed"; asked, he answered *drop it from v2.25 only*): the Brief view as it is stays.
 - ~~**One-page leadership brief** (the Brief view): the bottom line in one sentence, four figures, the money bar, funded against
   requirement by office, the Mission Critical shortfalls; Print / save as PDF and Present full screen.~~ Dropped, 26 Nov.
@@ -249,9 +250,11 @@ the board; the board changes only where a check finds a live fault. Data loss an
     `v212-rv2-review-bare`, `v212-rv5-review-new-bare` (the PMO review).
   - `v212-rv6-nobase-guessed` (`ppLanesOf`): the unreadable-base branch; its only caller, FYDP Disconnects, went with item 150.
   - `v209-w3-side-ace-unsealed`: a PMO copy's cost-estimate storage key, read by nothing since v2.19.
-- **Needs Brad's word (mark equivalent, with the receipt, or remove the line):** `view-delete-on-screen` (`blDelete`: `cycBlock`
-  refuses first, so the line is never reached) and `v199-snapmatch-unescaped` (`snapMatch`: an appropriation's slug and the year
-  never hold a character a pattern reads specially).
+- **Marked equivalent, each with its receipt, not removed** (Brad, 6 Dec 2026, asked "mark them equivalent, or remove the
+  line?": *"Yes"*, read as the first): `view-delete-on-screen` (`blDelete`: `cycBlock` refuses first, so the line is never
+  reached; receipt: a check that deleting the cycle on screen is refused by `cycBlock`) and `v199-snapmatch-unescaped`
+  (`snapMatch`: an appropriation's slug and the year never hold a character a pattern reads specially; receipt: a check that
+  every slug and year is letters, digits and hyphens). Both lines stay as a second guard.
 
 #### 177. Survivors on live lines: checks to add (the sweep, 5 Dec 2026)
 - **What testing showed:** each line below still runs; a mistake planted on it gets past every check. None loses work or moves
