@@ -4156,6 +4156,60 @@ await (async () => {
     failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
   }
 }
+
+// ═══ v2.25 W3 — THE PLAIN BUILD WRITES EVERY SHEET’S PARTS IN THE SCHEMA’S ORDER, A BANDED HEADING AFTER THE CELLS ════════════════
+// merge-before-sheetdata (buildXlsx): the part-order check of v2.04 reads the dressed build only. The plain build -- the one the
+// Spend Plan Source and the 1A9A are written by -- wrote mergeCells before sheetData on the mutant, and Excel refuses such a part.
+// Neither of those two carries a banded heading, so the plain build is read here of the sheets two reports that carry them hand the
+// writer (the Breakouts workbook's PMO tabs, every sheet of the five-year spend plan), built with no options, as another program
+// reads it: each worksheet part parsed as XML, its children's order against the schema's. The two formats are read as they are
+// written (CONTROL: no merged cells in them).
+{
+  const name = 'v2.25 W3 — the plain build writes every sheet’s parts in the schema’s order, a banded heading after the cells';
+  try {
+    const J = JSON.stringify;
+    const { ev } = boot();
+    seed(ev, { services: ['USAF', 'STOVL', 'USMC-C', 'USN'], items: [mk('A', 'ATL', [500, 300, 100, 200]), mk('B', 'PSM', [400, 0, 50, 0]), mk('C', 'AV', [100, 100, 0, 0])],
+      disc: [800, 300, 100, 200], mand: [200, 100, 50, 0], order: ['A', 'B', 'C'] });
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); });
+        window.confirm=function(){ return true; }; window.alert=function(){}; HTMLAnchorElement.prototype.click=function(){};
+        S.awards={A:{mode:'single', d:FYMON[2][0], day:3}}; applyState(S); MS.years[MS.cur]=S; MS.base=MS.cur; save(); fydpSrc='working'; 'ok'`);
+    // one export through the writer: its own build, and -- for a dressed one -- the same sheets built plain (no options); every
+    // worksheet part read as XML: its children in order, and how many cells it merges
+    const ORDER = ['sheetPr', 'dimension', 'sheetViews', 'sheetFormatPr', 'cols', 'sheetData', 'mergeCells', 'printOptions', 'pageMargins', 'pageSetup', 'headerFooter', 'drawing'];
+    const parts = (call) => JSON.parse(ev(`(function(){
+      var o=buildXlsx, args=null, got=null;
+      buildXlsx=function(sh, ex, op){ args=[JSON.parse(JSON.stringify(sh)), ex? JSON.parse(JSON.stringify(ex)) : ex, op]; got=o(sh, ex, op); return got; };
+      try{ ${call}; }catch(e){ buildXlsx=o; return JSON.stringify({err:String((e&&e.message)||e)}); }
+      buildXlsx=o;
+      if(!got) return JSON.stringify({err:'no workbook'});
+      var house=!!(args[2] && args[2].house), b=house? o(args[0], args[1], null) : got;
+      if(!b) return JSON.stringify({err:'no plain build'});
+      var u=new Uint8Array(b.buffer, b.byteOffset, b.byteLength), dv=new DataView(u.buffer, u.byteOffset, u.byteLength), td=new TextDecoder(), at=0, out=[];
+      while(at+30<=u.length && dv.getUint32(at,true)===0x04034b50){ var sz=dv.getUint32(at+18,true), nl=dv.getUint16(at+26,true), xl=dv.getUint16(at+28,true);
+        var k=td.decode(u.subarray(at+30, at+30+nl));
+        if(/^xl\\/worksheets\\/sheet\\d+\\.xml$/.test(k)){ var d=new DOMParser().parseFromString(td.decode(u.subarray(at+30+nl+xl, at+30+nl+xl+sz)), 'application/xml');
+          out.push({k:k, bad:d.getElementsByTagName('parsererror').length>0, kids:[].map.call(d.documentElement.children, function(e){ return e.localName; }),
+            merges:d.getElementsByTagName('mergeCell').length}); }
+        at+=30+nl+xl+sz; }
+      return JSON.stringify({house:house, sheets:out}); })()`));
+    const outOfOrder = r => (r.sheets || []).filter(s => { const ix = s.kids.map(n => ORDER.indexOf(n)); return s.bad || ix.some((v, i) => v < 0 || (i && v < ix[i - 1])); })
+      .map(s => s.k + ': ' + s.kids.join(','));
+    const R = {};
+    for (const c of ['exportExcel()', 'exportFydpPlan()', 'exportSrc()', 'crExport()']) R[c] = await parts(c);
+    chk(name, 'the builds', 'CONTROL: each export builds; the two reports are dressed, the Spend Plan Source and the 1A9A plain',
+      J(Object.keys(R).map(c => [c, R[c].err || '', R[c].house])), J([['exportExcel()', '', true], ['exportFydpPlan()', '', true], ['exportSrc()', '', false], ['crExport()', '', false]]));
+    chk(name, 'the plain build', 'CONTROL: the two reports’ sheets, built plain, carry banded headings: every sheet of the five-year plan, and the Breakouts’ PMO tabs',
+      J(['exportExcel()', 'exportFydpPlan()'].map(c => [(R[c].sheets || []).filter(s => s.merges > 0).length > 0, (R[c].sheets || []).length > 0])), J([[true, true], [true, true]]));
+    for (const c of ['exportExcel()', 'exportFydpPlan()'])
+      chk(name, 'the plain build · ' + c, 'every sheet’s parts in the schema’s order: mergeCells after sheetData', J(outOfOrder(R[c])), '[]');
+    for (const c of ['exportSrc()', 'crExport()'])
+      chk(name, c, 'CONTROL: written plain, every sheet’s parts in the schema’s order, and none merges a cell',
+        J([outOfOrder(R[c]), (R[c].sheets || []).length > 0, (R[c].sheets || []).every(s => s.merges === 0)]), J([[], true, true]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+}
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====

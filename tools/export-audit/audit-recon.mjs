@@ -6963,6 +6963,123 @@ await (async () => {
 // ==== v2.25 W2 ====
 // ==== end v2.25 W2 ====
 // ==== v2.25 W3 ====
+// v2.25 W3 (item 177): checks for the sweep's survivors on live lines. Each check fails on its own mutant unless it is labelled
+// CONTROL; every expectation is typed from the fixture.
+
+// ═══ v2.25 W3 — AN OFFICE’S NAME MADE A SHEET NAME, READ AS A SPREADSHEET READS IT ═══════════════════════════════════════════════
+// v200-u42-half-first, -half-repeat, -wrong-half, -edge-apostrophe, -interior-apostrophe (sheetNamer): its U42 block went with the
+// funds flow in v2.19, and nothing else made an office name of these shapes. The names are read from xl/workbook.xml, parsed as
+// XML, as another program reads them -- not as the writer was handed them. Seven offices, the names worked out by hand:
+//   the Priority Drill's tabs carry the name cut at 31:            the workbook's PMO tabs carry 'PMO ' + the name, cut at 31:
+//   D×30 + 😀 -> D×30 (the cut leaves half the emoji, dropped)     -> 'PMO ' + D×27
+//   G×26 + 😀 -> G×26 + 😀 (28 units: whole)                       -> 'PMO ' + G×26 (half the emoji at 31, dropped)
+//   E×28 + 😀XY -> E×28 + 😀X                                       -> 'PMO ' + E×27
+//   E×28 + 😀XZ -> E×28 + ' 2' (a repeat: cut at 29, half dropped)  -> 'PMO ' + E×25 + ' 2'
+//   'Quoted depot' -> Quoted depot (an apostrophe at either end)   -> 'PMO \'Quoted depot' (the one at its end goes)
+//   F×30 + 's -> F×30 (the cut ends on an apostrophe)              -> 'PMO ' + F×27
+//   O'Brien -> O'Brien (the one inside stays)                      -> 'PMO O\'Brien'
+// A half character is written as U+FFFD (the encoder's replacement): on the mutants a sheet named D×30 + U+FFFD.
+await (async () => {
+  const name = 'v2.25 W3 — an office’s name made a sheet name: no half a character, no apostrophe at either end, the one inside kept';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const J = JSON.stringify, EMO = '\u{1F600}';
+    const OFF = ['D'.repeat(30) + EMO, 'G'.repeat(26) + EMO, 'E'.repeat(28) + EMO + 'XY', 'E'.repeat(28) + EMO + 'XZ', "'Quoted depot'", 'F'.repeat(30) + "'s", "O'Brien"];
+    const X = boot();
+    seed(X.ev, { services: ['USAF', 'ANG'], items: OFF.map((g, k) => it('R' + k, g, [100 * (k + 1), 0])), disc: [50000, 0], mand: [0, 0], order: OFF.map((g, k) => 'R' + k) });
+    X.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S); save(); 'ok'`);
+    // the export's own bytes (a stored zip): xl/workbook.xml parsed as XML, and each sheet's name attribute
+    const names = fn => JSON.parse(X.w.eval(`(function(){ var cap=null,_B=window.Blob,msg='';
+      window.alert=function(m){ msg+=String(m); }; window.confirm=function(){ return true; };
+      window.Blob=function(p,o){ if(p&&p[0]&&p[0].byteLength) cap=p[0]; return new _B(p,o); };
+      try{ ${fn}(); }catch(e){ window.Blob=_B; return JSON.stringify({err:'threw '+String((e&&e.message)||e)}); }
+      window.Blob=_B; if(!cap) return JSON.stringify({err:'no file: '+msg.slice(0,80)});
+      var u=new Uint8Array(cap.buffer, cap.byteOffset, cap.byteLength), dv=new DataView(u.buffer, u.byteOffset, u.byteLength), td=new TextDecoder(), at=0, wb='';
+      while(at+30<=u.length && dv.getUint32(at,true)===0x04034b50){ var n=dv.getUint16(at+26,true), x=dv.getUint16(at+28,true), sz=dv.getUint32(at+18,true);
+        if(td.decode(u.subarray(at+30, at+30+n))==='xl/workbook.xml') wb=td.decode(u.subarray(at+30+n+x, at+30+n+x+sz)); at+=30+n+x+sz; }
+      var d=new DOMParser().parseFromString(wb,'application/xml');
+      if(!wb || d.getElementsByTagName('parsererror').length) return JSON.stringify({err:'xl/workbook.xml does not read'});
+      return JSON.stringify({names:[].map.call(d.getElementsByTagName('sheet'), function(e){ return e.getAttribute('name'); })}); })()`));
+    const dr = names('exportCSV'), xl = names('exportExcel');
+    chk(name, 'the files', 'CONTROL: both workbooks are written, and their workbook part reads as XML', J([dr.err || 'ok', xl.err || 'ok']), J(['ok', 'ok']));
+    const DN = dr.names || [], XN = xl.names || [];
+    chk(name, 'exportCSV', 'CONTROL: the Priority Drill opens with its Summary and 1-N by Band', J(DN.slice(0, 2)), J(['Summary', '1-N by Band']));
+    chk(name, 'exportCSV', 'each office’s tab, named as worked out: no half an emoji, no apostrophe at either end, O’Brien whole',
+      J(DN.slice(2).sort()), J(['D'.repeat(30), 'G'.repeat(26) + EMO, 'E'.repeat(28) + EMO + 'X', 'E'.repeat(28) + ' 2', 'Quoted depot', 'F'.repeat(30), "O'Brien"].sort()));
+    chk(name, 'exportExcel', 'each office’s PMO tab, named as worked out',
+      J(XN.filter(n => /^PMO /.test(n) && n !== 'PMO Matrix').sort()),
+      J(['PMO ' + 'D'.repeat(27), 'PMO ' + 'G'.repeat(26), 'PMO ' + 'E'.repeat(27), 'PMO ' + 'E'.repeat(25) + ' 2', "PMO 'Quoted depot", 'PMO ' + 'F'.repeat(27), "PMO O'Brien"].sort()));
+    // what a spreadsheet requires of every name, on every sheet of both
+    const bad = L => L.filter(n => /[�\uD800-\uDFFF]/.test(n.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')) || /^'|'$/.test(n) || n.length > 31 || /[\\\/?*\[\]:]/.test(n));
+    chk(name, 'every sheet', 'no name in either workbook holds half a character or a replacement for one, begins or ends with an apostrophe, or runs past 31',
+      J([bad(DN), bad(XN)]), J([[], []]));
+    chk(name, 'every sheet', 'and each differs from every other, ignoring case',
+      J([new Set(DN.map(n => n.toLowerCase())).size === DN.length, new Set(XN.map(n => n.toLowerCase())).size === XN.length]), J([true, true]));
+    chk(name, 'errors', 'CONTROL: no page error', X.errors.length, 0);
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
+
+// ═══ v2.25 W3 — MONEY ON A COMBINATION SINCE REMOVED, OR ON AN SI CODE THE LIST DOES NOT HOLD, IS UNDER NONE: EVERY TOTAL ITS MONEY ═══
+// The receipt for v198-roll-unknown-dropped (monSheet's kk), marked equivalent: every key the month sheets' rows are filed under
+// is read through the list first -- RCN/EEIC through rcnAt in exportExcel, which reads a pointer the list does not hold as none,
+// and whose keysOf lists every key it answers; the SI codes through siOf, which reads a code not one of the five as none (v2.00
+// U41) -- so kk's own test never meets a key the list lacks. Should either reading give way, a removed combination's money would
+// reach kk under its own key, and the mutation would leave it in no row and no total: these checks would then bite. CONTROL, all.
+// The v1.98 block reads a CLIN's pointer; here, a requirement's own and a per-service override. Worked out by hand:
+//   P (prime, K4): USAF 700 K4, ANG 251 K4, AFRC 90 K4.   R: its own GONE, its ANG K2: USAF 503 on none, ANG 127 K2.
+//   Q: its USAF GONE2: USAF 71 on none.   USAF: K4 700, none 574, total 1274; ANG: K2 127, K4 251, total 378; AFRC: K4 90.
+//   SI: N1 holds 'at' (not one of the five): STOVL 300, USN 200 on none; N2 EN: USMC CV 150.
+await (async () => {
+  const name = 'v2.25 W3 — money on a combination since removed, or on an SI code the list does not hold, is under none, and every total is its money';
+  const { bootMark, bootRelease, settleBoards } = await import('./boot.mjs');
+  const __bm = bootMark();
+  try {
+    const J = JSON.stringify;
+    const X = v198Board(`S.rcnAsg={PRIME_P:'K4', R:'GONE'}; S.rcnSvc={R:{ANG:'K2'}, Q:{USAF:'GONE2'}};`);
+    chk(name, 'fixture', 'CONTROL: GONE and GONE2 are not on the list', X.ev(`JSON.stringify(['GONE','GONE2'].map(function(k){ return !!rcnEntry(k); }))`), J([false, false]));
+    const bk = JSON.parse(await w6Book(X.w, 'exportExcel'));
+    const rc = bk['RCN-EEIC by Month'] || [];
+    const iReq = rc.findIndex(r => w6Lbl(r) === 'WHICH REQUIREMENTS SIT UNDER EACH COMBINATION');
+    const iPr = rc.findIndex(r => w6Lbl(r) === 'PRIME CONTRACTS, BROKEN OUT BY CLIN');
+    chk(name, 'RCN-EEIC by Month', 'CONTROL: the summary and the requirements section are there', J([bk.__err || 'ok', iReq > 0 && iPr > iReq]), J(['ok', true]));
+    chk(name, 'RCN-EEIC by Month · summary', 'CONTROL: R’s and Q’s USAF money is on no combination, R’s ANG on K2; every service total is its funded money',
+      J(v198Sec(rc, 0, iReq).map(r => r.slice(0, 3))),
+      J([['USAF', v198Lab('K4'), 700], ['USAF', v198NONE, 503 + 71], ['USAF', 'USAF TOTAL', 700 + 503 + 71],
+        ['ANG', v198Lab('K2'), 127], ['ANG', v198Lab('K4'), 251], ['ANG', 'ANG TOTAL', 251 + 127], ['AFRC', v198Lab('K4'), 90], ['AFRC', 'AFRC TOTAL', 90]]));
+    chk(name, 'RCN-EEIC by Month · summary', 'CONTROL: and the grand total is every funded dollar on the three',
+      num(((rc.find(r => /TOTAL BY MONTH$/.test(w6Lbl(r))) || [])[14])), 700 + 251 + 90 + 503 + 127 + 71);
+    chk(name, 'RCN-EEIC by Month · requirements', 'CONTROL: R and Q are listed under no combination, each with its USAF money',
+      J(v198Sec(rc, iReq, iPr).filter(r => r[0] === 'USAF').map(r => r.slice(0, 3))),
+      J([['USAF', v198Lab('K4') + '   (1 requirement)', 700], ['USAF', '#1  Req PRIME_P', 700], ['USAF', v198NONE + '   — 2 requirements still to assign', 574],
+        ['USAF', '#2  Req R', 503], ['USAF', '#3  Req Q', 71], ['USAF', 'USAF TOTAL', 1274]]));
+    // the SI codes: a board with the three Navy services
+    const N = boot();
+    seed(N.ev, { services: ['USAF', 'STOVL', 'USMC-C', 'USN'], items: [it('N1', 'AV', [0, 300, 0, 200]), it('N2', 'AV', [0, 0, 150, 0])],
+      disc: [5000, 5000, 5000, 5000], mand: [0, 0, 0, 0], order: ['N1', 'N2'] });
+    N.ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); S.si={N1:'at', N2:'EN'}; applyState(S); save(); 'ok'`);
+    const nb = JSON.parse(await w6Book(N.w, 'exportExcel'));
+    const si = nb['SI Codes by Month'] || [];
+    const sec = []; let sv = null;
+    for (let j = 0; j < si.length; j++) { const L = w6Lbl(si[j]);
+      if (L === 'REQUIREMENTS UNDER EACH SI CODE') break;
+      if (['STOVL', 'USMC CV', 'USN'].includes(L)) { sv = L; continue; }
+      if (/TOTAL BY MONTH$/.test(L)) { sec.push(['ALL', L, num(si[j][14])]); sv = null; continue; }
+      if (sv && num((si[j] || [])[14]) !== null) sec.push([sv, L, num(si[j][14])]); }
+    chk(name, 'SI Codes by Month', 'CONTROL: N1’s money is on no recognized code, N2’s on EN; every service total and the grand total are the money funded',
+      J(sec), J([['STOVL', '— no recognized SI code —', 300], ['STOVL', 'STOVL TOTAL', 300], ['USMC CV', 'EN  Engine', 150], ['USMC CV', 'USMC CV TOTAL', 150],
+        ['USN', '— no recognized SI code —', 200], ['USN', 'USN TOTAL', 200], ['ALL', 'STOVL + USMC CV + USN — TOTAL BY MONTH', 650]]));
+    chk(name, 'errors', 'CONTROL: no page error', J([X.errors.length, N.errors.length]), J([0, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, []);
+  await settleBoards();
+})();
 // ==== end v2.25 W3 ====
 // ==== v2.25 W4 ====
 // ==== end v2.25 W4 ====
