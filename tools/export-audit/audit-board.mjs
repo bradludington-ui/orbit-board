@@ -13019,6 +13019,141 @@ await (async () => {
   await _w2Settle();
 })();
 // ==== end v2.25 W2 ====
+// ==== v2.25 review: Certify ====
+// CERTIFY THIS BOARD, REVIEWED (item 168). Four faults a reviewer found in W2's Certify, each checked here on W2's board (w2Board):
+//  F1  check 1 compared the plan with every year's office rankings, the editor, the save log's times and the journal's times taken
+//      out (certSettled, copied from verify-file's own trip, which runs a real save that stamps them), so a Save that lost any of
+//      them certified. Each is lost alone, from a board holding one worth losing: PSM ranks B before A, the board's order is A, B.
+//  F2  a row whose first cell held the word "total" was passed over as a band's roll-up, on every sheet: an office named "Total
+//      Life Cycle Support", holding B, was left out of the PMO Matrix's TOTAL, and a healthy board failed the exports check.
+//  F3  the lanes and the exports ran in one try whose catch failed only the sixth check: an export that stopped part-way left its
+//      two checks holding with nothing said, and the stop was put on "Running the checks changed nothing".
+//  F4  check 1 never read what the opening could not read: a file whose saved state would not parse certified.
+// FAILS ON 9126e3c3 (the v2.25 branch before this review) except the checks marked CONTROL.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 review — Certify: a Save that loses office rankings, the editor, the save log or the journal fails check 1; an office named Total closes; a check that cannot run fails itself by name; a board whose opening could not read part of it is not certified (item 168)';
+  try {
+    const J = JSON.stringify;
+    const F = (R, id) => w2C(R, id).fails || [];
+    // ---- the board: B moved into PSM, PSM ranked B before A (the board's order is A, B), an edit journalled by a named editor ----
+    const B = w2Board(`grpMove('B','PSM')`), ev = B.ev;
+    await w2Settle();
+    ev(`_whoMem='Pat Reviewer'; pmoApplyRank({office:'PSM', prop:['B','A']}); setAsk('D', 0, '800000'); save(); 'ok'`);
+    const fx = JSON.parse(ev(`JSON.stringify({order:S.order.slice(0, 2), psm:S.pmoOrder.PSM, by:MS.by, log:MS.log.map(function(e){ return [e.by, e.ts>0]; }),
+      jrnl:MS.jrnl.length, jrnlT:MS.jrnl.every(function(e){ return e.t>0; })})`));
+    chk(name, 'F1 fixture', 'CONTROL: PSM ranks B before A while the board’s order is A, B; Pat Reviewer saved last; the save log and the journal (under 40 entries) carry their times',
+      J([fx.order, fx.psm, fx.by, (fx.log[fx.log.length - 1] || [])[0], fx.log.every(e => e[1]), fx.jrnl > 0 && fx.jrnl < 40 && fx.jrnlT]),
+      J([['A', 'B'], ['B', 'A'], 'Pat Reviewer', 'Pat Reviewer', true, true]));
+    const R0 = w2Run(B);
+    chk(name, 'F1 healthy', 'CONTROL: that board certifies: its rankings, editor, save log and journal come back from the file as they are', J([R0.ok, w2Bad(R0)]), J([true, '']));
+    // a Save that loses one thing: savedHtmlOf, the one assembly Certify writes through, with `drop` run on this appropriation's plan
+    // first; what `saw` read there before the drop is kept, so each check knows the Save it judged held what was lost
+    const lose = (saw, drop) => w2Plant(B, `window.__rvSaw=null; window.__w2keep=savedHtmlOf; savedHtmlOf=function(appns, cyc, lists){
+        var A=JSON.parse(JSON.stringify(appns)), P=A[mySlug()]; window.__rvSaw=JSON.stringify(${saw}); ${drop}
+        return window.__w2keep(A, cyc, lists); }; 'ok'`, `savedHtmlOf=window.__w2keep; 'ok'`);
+    // 1. the office rankings
+    let P = lose(`P.years[MS.cur].pmoOrder.PSM`, `Object.keys(P.years).forEach(function(y){ delete P.years[y].pmoOrder; });`);
+    chk(name, 'F1 rankings', 'CONTROL: the Save it judged held PSM’s ranking, B before A, before it lost every office’s ranking', ev(`window.__rvSaw`), J(['B', 'A']));
+    chk(name, 'F1 rankings', 'a Save that loses the office rankings fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 rankings', 'and every finding is PSM’s ranking: the other offices, in the board’s order, read back the same',
+      F(P, 'reopen').length > 0 && F(P, 'reopen').every(f => f.indexOf('pmoOrder') >= 0 && f.indexOf('PSM') >= 0), true);
+    // 2. the editor
+    P = lose(`P.by`, `delete P.by;`);
+    chk(name, 'F1 editor', 'CONTROL: the Save it judged named Pat Reviewer as its editor before it lost the name', ev(`window.__rvSaw`), J('Pat Reviewer'));
+    chk(name, 'F1 editor', 'a Save that loses the editor’s name fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 editor', 'and the finding names the editor lost', F(P, 'reopen').some(f => /^by: /.test(f) && f.indexOf('Pat Reviewer') >= 0), true);
+    // 3. the save log's times
+    P = lose(`P.log.map(function(e){ return e.ts; })`, `(P.log||[]).forEach(function(e){ e.ts=0; });`);
+    const logTs = JSON.parse(ev(`window.__rvSaw`));
+    chk(name, 'F1 save log', 'CONTROL: the Save it judged held every save log time, each past 0, before it set them to 0', J([logTs.length, logTs.every(t => t > 0)]), J([fx.log.length, true]));
+    chk(name, 'F1 save log', 'a Save that loses the save log’s times fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 save log', 'and there is one finding for each entry’s time, from its time on screen to 0',
+      J([F(P, 'reopen').length, F(P, 'reopen').every(f => /^log · .+ · ts: [\d,]+ on screen, 0 after reopening$/.test(f))]), J([logTs.length, true]));
+    // 4. the journal's times
+    P = lose(`P.jrnl.map(function(e){ return e.t; })`, `(P.jrnl||[]).forEach(function(e){ e.t=0; });`);
+    const jT = JSON.parse(ev(`window.__rvSaw`));
+    chk(name, 'F1 journal', 'CONTROL: the Save it judged held every journal time, each past 0, before it set them to 0', J([jT.length, jT.every(t => t > 0)]), J([fx.jrnl, true]));
+    chk(name, 'F1 journal', 'a Save that loses the journal’s times fails the reopen check and no other', w2Bad(P), 'reopen');
+    chk(name, 'F1 journal', 'and there is one finding for each entry’s time, from its time on screen to 0',
+      J([F(P, 'reopen').length, F(P, 'reopen').every(f => /^jrnl · .+ · t: [\d,]+ on screen, 0 after reopening$/.test(f))]), J([jT.length, true]));
+    // ---- F3: a part that stops ----
+    const s0 = ev(W2SNAP);
+    P = w2Plant(B, `window.__rvBad=0; window.__w2keep=buildXlsx; buildXlsx=function(sh, x, o){ var r=window.__w2keep(sh, x, o);
+        sh.forEach(function(s){ if(s.name==='Funding Streams'){ s.rows={length:3}; window.__rvBad++; } }); return r; }; 'ok'`, `buildXlsx=window.__w2keep; 'ok'`);
+    chk(name, 'F3 exports', 'CONTROL: the Excel workbook the exports check read handed back its Funding Streams sheet with rows that are not a list', ev(`window.__rvBad`) > 0, true);
+    chk(name, 'F3 exports', 'an exports check that stops part-way fails the two checks the exports answer for, and no other', w2Bad(P), 'exports,agree');
+    chk(name, 'F3 exports', 'each says it could not run to its end, and why: the rows could not be searched',
+      J(['exports', 'agree'].map(id => F(P, id).some(f => /could not run to its end/.test(f) && /findIndex is not a function/.test(f)))), J([true, true]));
+    chk(name, 'F3 exports', 'and the sixth check holds: this test sees the board as it was', J([w2C(P, 'still').ok, ev(W2SNAP) === s0]), J([true, true]));
+    P = w2Plant(B, `window.__w2keep=certLanes; certLanes=function(){ throw new Error('planted: the lanes stopped'); }; 'ok'`, `certLanes=window.__w2keep; 'ok'`);
+    chk(name, 'F3 lanes', 'a lanes check that stops fails the two checks the lanes answer for, and no other', w2Bad(P), 'lanes,budget');
+    chk(name, 'F3 lanes', 'each says it could not run to its end, and why',
+      J(['lanes', 'budget'].map(id => F(P, id).some(f => /could not run to its end/.test(f) && f.indexOf('planted: the lanes stopped') >= 0))), J([true, true]));
+    P = w2Plant(B, `window.__w2keep=certIdsOf; certIdsOf=function(){ throw new Error('planted: the CLIN lists could not be held'); }; 'ok'`, `certIdsOf=window.__w2keep; 'ok'`);
+    chk(name, 'F3 not ready', 'a board that cannot be made ready to read fails the four checks that read it, and not the sixth', w2Bad(P), 'lanes,budget,exports,agree');
+    chk(name, 'F3 not ready', 'each says it could not run, and why',
+      J(['lanes', 'budget', 'exports', 'agree'].map(id => F(P, id).some(f => /could not run/.test(f) && f.indexOf('planted: the CLIN lists could not be held') >= 0))), J([true, true, true, true]));
+    // the outermost hold on the CLIN lists (certIsolated's) puts them back, then fails as a put-back that could not finish would
+    P = w2Plant(B, `window.__rvDepth=0; window.__w2keep=clinReadOnly; clinReadOnly=function(ids, fn){ var r; window.__rvDepth++;
+        try{ r=window.__w2keep(ids, fn); } finally { window.__rvDepth--; }
+        if(!window.__rvDepth) throw new Error('planted: the board could not be put back'); return r; }; 'ok'`, `clinReadOnly=window.__w2keep; 'ok'`);
+    chk(name, 'F3 put back', 'CONTROL: a put-back that fails fails the sixth check, saying so and why, and no other',
+      J([w2Bad(P), F(P, 'still').some(f => /could not be put back/.test(f) && f.indexOf('planted: the board could not be put back') >= 0)]), J(['still', true]));
+    // ---- F2: an office named "Total Life Cycle Support", holding B ----
+    ev(`window.__rvP=window.prompt; window.prompt=function(){ return 'Total Life Cycle Support'; }; try{ pmoAdd(); } finally { window.prompt=window.__rvP; }
+      setGrp('B','Total Life Cycle Support'); 'ok'`);
+    chk(name, 'F2 office', 'CONTROL: the name door takes “Total Life Cycle Support”, it is on the office list, and B is in it',
+      J([ev(`inNameWhy('Total Life Cycle Support', 'The office name')||''`), ev(`GROUPS.indexOf('Total Life Cycle Support')>=0`), ev(`grpOf(itemById('B'))`)]),
+      J(['', true, 'Total Life Cycle Support']));
+    const row = JSON.parse(ev(`(function(){ var sh=null, ox=buildXlsx; buildXlsx=function(s,e,o){ sh=s; return null; };
+      try{ exportExcel(); } finally { buildXlsx=ox; }
+      var v=function(c){ return (c&&typeof c==='object')? c.v : c; }, m=(sh||[]).filter(function(s){ return s.name==='PMO Matrix'; })[0];
+      var r=m? m.rows.filter(function(r){ return String(v((r||[])[0])).trim()==='Total Life Cycle Support'; })[0] : null;
+      return JSON.stringify(r? r.map(v) : null); })()`));
+    chk(name, 'F2 office', 'CONTROL: the PMO Matrix carries the office’s row, with money in it for its TOTAL row to add',
+      J([Array.isArray(row), (row || []).slice(1).some(x => typeof x === 'number' && x > 0.5)]), J([true, true]));
+    P = w2Run(B);
+    chk(name, 'F2 office', 'that healthy board certifies: the office’s row is one of the rows the PMO Matrix’s TOTAL adds',
+      J([w2Bad(P), F(P, 'exports').filter(f => f.indexOf('PMO Matrix') >= 0).length]), J(['', 0]));
+    // ---- F4: a board whose opening could not read part of what it opened ----
+    const good = ev(`buildSavedHtml()`);
+    const ls = JSON.parse(ev(`(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); } return JSON.stringify(o); })()`));
+    const ST = /(<script type="application\/json" id="pubState">)([\s\S]*?)(<\/script>)/;
+    const dmg = good.replace(ST, (m, a, j, c) => a + j.slice(0, Math.floor(j.length / 2)) + c);
+    chk(name, 'F4 fixture', 'CONTROL: the file’s saved state, cut in half as a failed copy leaves it, is no longer JSON',
+      (() => { try { JSON.parse(ST.exec(dmg)[2]); return false; } catch { return true; } })(), true);
+    // 1. the file, opened in the browser that holds this board's own copy
+    const D = boot({ html: dmg, ls });
+    await w2Settle();
+    const dSaid = JSON.parse(D.ev(`JSON.stringify([(document.getElementById('shareStat')||{}).textContent||'', S.order.slice()])`));
+    const dWords = (/Could not read \d+ items? on opening: [^.]+/.exec(dSaid[0]) || [''])[0];
+    chk(name, 'F4 file', 'CONTROL: the page says it could not read the file’s saved state, and shows this browser’s copy of the work',
+      J([dWords, dSaid[1]]), J(['Could not read 1 item on opening: the saved board state in this file', ['A', 'B', 'C', 'D', 'E']]));
+    const RD = w2Run(D);
+    chk(name, 'F4 file', 'that file is not certified: the reopen check fails, and no other', w2Bad(RD), 'reopen');
+    chk(name, 'F4 file', 'its finding is what the opening said it could not read, in the opening’s words',
+      dWords.length > 0 && (F(RD, 'reopen')[0] || '').indexOf(dWords + '.') === 0, true);
+    chk(name, 'F4 file', 'the other checks still ran, on the board on screen: each holds and says what it read',
+      J(['lanes', 'budget', 'exports', 'agree', 'still'].map(id => w2C(RD, id).ok === true && w2C(RD, id).detail.length > 0)), J([true, true, true, true, true]));
+    // 2. the file whole, opened in a browser whose copy of this board would not read
+    const E = boot({ html: good, ls: Object.assign({}, ls, { [ev(`_AP.key`)]: '{"years":' }) });
+    await w2Settle();
+    const eErr = String(E.ev(`_bootRestoreErr`)), eSaid = String(E.ev(`(document.getElementById('shareStat')||{}).textContent||''`));
+    chk(name, 'F4 copy', 'CONTROL: the page says it could not read its saved state from browser storage, and why',
+      J([eErr.length > 0, eSaid.indexOf('could not read its saved state from browser storage') >= 0 && eSaid.indexOf(eErr) >= 0]), J([true, true]));
+    const RC = w2Run(E);
+    chk(name, 'F4 copy', 'that board is not certified either: the reopen check fails, and no other', w2Bad(RC), 'reopen');
+    chk(name, 'F4 copy', 'its finding says what the opening could not read, and why',
+      F(RC, 'reopen').some(f => f.indexOf('could not read its saved state from browser storage') >= 0 && f.indexOf(eErr) >= 0), true);
+    chk(name, 'errors', 'CONTROL: no page error', J([B.errors.length, D.errors.length, E.errors.length]), J([0, 0, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// ==== end v2.25 review: Certify ====
 // ==== v2.25 W3 ====
 // v2.25 W3 (items 174 and 177): checks for the sweep's survivors on live lines. Each block names the mutations it was written for;
 // each check fails on its own mutant unless it is labelled CONTROL, and every expectation is worked out from the fixture.

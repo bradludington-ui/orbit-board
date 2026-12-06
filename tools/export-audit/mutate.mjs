@@ -11370,8 +11370,10 @@ const MUTATIONS = [
     find: "if(!(dS[i]<=B.disc[i]+0.005)) certFail(cB, ", repl: "if(false) certFail(cB, " },
   { id: 'v225-w2-close-blind', area: 'certClose', what: "a TOTAL row that is not its rows passes the exports check",
     find: "if(!(Math.abs(s-t)<=0.5)) certFail(c, ", repl: "if(false) certFail(c, " },
+  // v2.25 review (item 168): retargeted -- the roll-up row is known by the shape Decision Bands writes it in (certBandRollup), on
+  // that sheet alone, no longer by the word "total"; proved again in recovery/v225/proved-RV168.jsonl
   { id: 'v225-w2-rollup-counted', area: 'certClose', what: "a band's roll-up row is counted as a band, so every board with a sub-band fails the exports check",
-    find: "const row=rows[r]||[]; if(/\\btotal\\b/i.test(certTxt(row[0]))) continue;", repl: "const row=rows[r]||[];" },
+    find: "const row=rows[r]||[]; if(rollup && rollup(row)) continue;", repl: "const row=rows[r]||[];" },
   { id: 'v225-w2-breakout-blind', area: 'certBreakouts', what: "a per-service breakout that does not add back to its figure passes the exports check",
     find: "if(!(Math.abs(s-tot)<=0.5)) certFail(c, ", repl: "if(false) certFail(c, " },
   { id: 'v225-w2-agree-blind', area: 'certAgree', what: "a workbook total that disagrees with the board passes the agreement check",
@@ -11409,6 +11411,39 @@ const MUTATIONS = [
   { id: 'v225-w2-title-unmarked', area: 'exportCert', what: "the certificate workbook's title row is not the board's title: a PMO copy's carries no mark",
     find: "const rows=[[{v:expTitle()+'  —  ORBIT board certificate', s:TI}], []];", repl: "const rows=[[{v:'ORBIT board certificate', s:TI}], []];" },
   // ==== end v2.25 W2 ====
+  // ==== v2.25 review: Certify ====
+  // Certify this board, reviewed (item 168); each caught by audit-board's 'v2.25 review — Certify: …'.
+  // F1: check 1 sets the save time alone aside; each of the four it also took out, put back on its own
+  { id: 'v225-rv168-settle-rankings', area: 'certSettled', what: "check 1 takes every year's office rankings out of the comparison: a Save that loses an office's ranking certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd\n  Object.keys(c.years||{}).forEach(function(y){ if(c.years[y] && typeof c.years[y]==='object') delete c.years[y].pmoOrder; });" },
+  { id: 'v225-rv168-settle-editor', area: 'certSettled', what: "check 1 takes the editor out of the comparison: a Save that loses the last editor's name certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0; delete c.by;   // the save time alone: compared on its own, in certReopenEnd" },
+  { id: 'v225-rv168-settle-log', area: 'certSettled', what: "check 1 takes the save log's times out of the comparison: a Save that loses them certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd\n  (Array.isArray(c.log)? c.log : []).forEach(function(e){ if(e && typeof e==='object') e.ts=0; });" },
+  { id: 'v225-rv168-settle-journal', area: 'certSettled', what: "check 1 takes the journal's times out of the comparison: a Save that loses them certifies",
+    find: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd", repl: "  c.ts=0;   // the save time alone: compared on its own, in certReopenEnd\n  (Array.isArray(c.jrnl)? c.jrnl : []).forEach(function(e){ if(e && typeof e==='object') e.t=0; });" },
+  // F2: the roll-up row known by a word again
+  { id: 'v225-rv168-total-word', area: 'certClose', what: "a row whose first cell holds the word total is passed over as a band's roll-up, on every sheet: an office named Total Life Cycle Support is left out of the PMO Matrix's TOTAL, and a healthy board fails the exports check",
+    find: "const row=rows[r]||[]; if(rollup && rollup(row)) continue;", repl: "const row=rows[r]||[]; if(/\\btotal\\b/i.test(certTxt(row[0]))) continue;" },
+  // F3: a check that cannot run fails itself, by name
+  { id: 'v225-rv168-stop-unsaid', area: 'certifyRun', what: "a part of the checks that stops is passed over: the checks it answers for hold, with nothing said",
+    find: "    catch(e){ ids.forEach(function(id){ certFail(C[id], 'this check could not run to its end: '", repl: "    catch(e){ [].forEach(function(id){ certFail(C[id], 'this check could not run to its end: '" },
+  { id: 'v225-rv168-stop-budget-holds', area: 'certifyRun', what: "a lanes check that stops fails the lanes check alone: the budget check, which it also answers for, holds",
+    find: "    part(['lanes','budget'], 'reading the lanes', ", repl: "    part(['lanes'], 'reading the lanes', " },
+  { id: 'v225-rv168-stop-agree-holds', area: 'certifyRun', what: "an exports check that stops fails the exports check alone: the agreement check, which it also answers for, holds",
+    find: "    part(['exports','agree'], 'reading the exports', ", repl: "    part(['exports'], 'reading the exports', " },
+  { id: 'v225-rv168-setup-on-still', area: 'certifyRun', what: "a board that cannot be made ready to read fails the sixth check, which changed nothing, and the four checks that read nothing hold",
+    find: "    if(reading) certFail(C.still, ", repl: "    if(true) certFail(C.still, " },
+  { id: 'v225-rv168-putback-on-four', area: 'certifyRun', what: "a put-back that fails is put on the four checks that read the board, which ran to their end, and the sixth check says nothing of it",
+    find: "  try{ certIsolated(function(){ reading=true;", repl: "  try{ certIsolated(function(){" },
+  // F4: what this page's opening could not read
+  { id: 'v225-rv168-unread-file', area: 'certifyRun', what: "a file whose saved state the opening could not read certifies",
+    find: "  if(U.lost.length) certFail(C.reopen, ", repl: "  if(false) certFail(C.reopen, " },
+  { id: 'v225-rv168-unread-copy', area: 'certifyRun', what: "a board whose browser copy the opening could not read certifies",
+    find: "  if(U.restoreErr) certFail(C.reopen, ", repl: "  if(false) certFail(C.reopen, " },
+  { id: 'v225-rv168-unread-before-render', area: 'certUnread', what: "what the opening could not read is looked for only where it waits for the first render: once the board has drawn, a file it could not read certifies",
+    find: "function certUnread(){ return {lost:_bootLost.slice().concat(DIAG.boot||[]), ", repl: "function certUnread(){ return {lost:_bootLost.slice(), " },
+  // ==== end v2.25 review: Certify ====
   // ==== v2.25 W3 ====
   // ==== end v2.25 W3 ====
   // ==== v2.25 W4 ====

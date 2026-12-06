@@ -327,7 +327,12 @@ function crossFoots(sec, html, slug) {
   // v2.25 W2 (item 168): a band's roll-up row ("0 total": a band with its sub-bands, in Decision Bands' summary) restates rows
   // above it and is not one of them. Counted, it doubled every sub-band, and every board with a sub-band read NOT CERTIFIED
   // (found writing the board's own check, certClose, which skips it the same way).
-  const closeTotal = (name, hdrFirst, totalRe) => {
+  // v2.25 review (item 168): known by the shape Decision Bands writes it in -- the band's number and " total", then the band's name
+  // "— with its N sub-band(s)" -- on that sheet alone (the board's certBandRollup). It was known by the word "total" in any first
+  // cell, on every sheet: a program office named "Total Life Cycle Support" had its PMO Matrix row passed over, and the TOTAL row
+  // did not close on a healthy board.
+  const bandRollup = row => /^\d+ total$/.test(txt((row || [])[0])) && /— with its \d+ sub-bands?$/.test(txt((row || [])[1]));
+  const closeTotal = (name, hdrFirst, totalRe, rollup = null) => {
     const rows = rowsOf(name);
     if (!rows) { note(sec, `${name}: not in this workbook`); return; }
     const hi = rows.findIndex(r => txt((r || [])[0]) === hdrFirst);
@@ -339,7 +344,7 @@ function crossFoots(sec, html, slug) {
     (rows[ti] || []).forEach((c, ci) => {
       const t = num(c); if (isNaN(t) || ci === 0 || /%/.test(hdr[ci] || '')) return;
       let s = 0, n = 0;
-      for (let r = hi + 1; r < ti; r++) { if (/\btotal\b/i.test(txt((rows[r] || [])[0]))) continue;
+      for (let r = hi + 1; r < ti; r++) { if (rollup && rollup(rows[r] || [])) continue;
         const v = num((rows[r] || [])[ci]); if (!isNaN(v)) { s += v; n++; } }
       if (!n) return;
       cols++;
@@ -348,7 +353,7 @@ function crossFoots(sec, html, slug) {
     check(sec, bad.length === 0, `${name}: the ${txt(rows[ti][0])} row is the ${ti - hi - 1} rows above it, in ${cols} column(s)`, bad.slice(0, 3).join(' | '));
   };
   closeTotal('Funding Streams', 'Service', /^TOTAL$/);
-  closeTotal('Decision Bands', 'Band', /^ALL BANDS$/);
+  closeTotal('Decision Bands', 'Band', /^ALL BANDS$/, bandRollup);
   closeTotal('PMO Matrix', 'PMO', /^TOTAL$/);
   closeTotal('Unfunded Requirements', 'Rank', /^TOTAL$/);
   // every breakout: a run of service columns adds back to the figure they break out (the recon's rule)
