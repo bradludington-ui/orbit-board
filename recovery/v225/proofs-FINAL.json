@@ -870,5 +870,145 @@
  {
   "id": "v225-w1-who-oldest",
   "caughtBy": "audit-recon / v2.25 W1 — the change bridge: every requirement under the first step that fits"
+ },
+ {
+  "id": "v225-rv168-settle-rankings",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-settle-editor",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-settle-log",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-settle-journal",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-total-word",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-stop-unsaid",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-stop-budget-holds",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-stop-agree-holds",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-setup-on-still",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-putback-on-four",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-unread-file",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-unread-copy",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv168-unread-before-render",
+  "caughtBy": "board / v2.25 review — Certify"
+ },
+ {
+  "id": "v225-rv157-untold-never",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-value",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-lanes-said",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-unsaid",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-lanes-unnamed",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-untold-move-unnamed",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-join-across-lock",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-join-lock-window",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-return-unread",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-by-line",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-shift-on",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-split",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-union",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-editor",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-who-join-minute",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-unread",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-deltas-unread",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-written",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-reqs-kept",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-pmo-kept",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-pots-kept",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
+ },
+ {
+  "id": "v225-rv157-cents-always-copied",
+  "caughtBy": "audit-board / v2.25 review — the change bridge"
  }
 ]
