@@ -13,3 +13,4 @@
 {"id": "v225-int-157-deltas-count", "verdict": "CAUGHT", "fails": ["1"], "threw": 0, "suite": "_slim-prove-fc989e23.mjs", "detail": ""}
 {"id": "who-unattributed", "verdict": "CAUGHT", "fails": ["1"], "threw": 0, "suite": "_slim-prove-6556e969.mjs", "detail": ""}
 {"id": "v225-w1-who-oldest", "verdict": "CAUGHT", "fails": ["5"], "threw": 0, "suite": "_slim-prove-162d5029.mjs", "detail": ""}
+{"id": "v225-int-173-meter-track", "verdict": "CAUGHT", "fails": ["32"], "threw": 0, "suite": "tools/alloc-lines.mjs", "detail": "Chromium, run by hand through heavy.sh: on the board (c216b552) exit 0, 337 of 337 pass; with --board <the v225-int-173-meter-track mutant> exit 1, 32 of 337 failing, every one check 9 (the meter's track against its cell), in every theme, density and view"}
