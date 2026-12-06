@@ -7957,9 +7957,7 @@ const MUTATIONS = [
   // v210-b-font-name-ignored: retired as obsolete in v2.25 -- _stylesXml's font name went with item 176: no caller names a font (a font that names Arial is written as Calibri)
   // v210-b-share-fill-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own fill, so the navy is declared once per style)
   // v210-b-share-fmt-ignored: retired as obsolete in v2.25 -- _stylesXml's e.share went with item 176: no entry says it (a shared style still declares its own number format, so the money format is declare)
-  { id: 'v210-b-heights-ignored', area: 'buildXlsx', what: 'a sheet’s own row heights are not written',
-    find: `(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')`,
-    repl: `''` },
+  // v210-b-heights-ignored: retired as obsolete in v2.25 -- buildXlsx's s.heights went with item 176: no sheet gives one (a sheet’s own row heights are not written)
   { id: 'v210-b-grid-ignored', area: 'buildXlsx', what: 'a sheet that says grid:false still shows gridlines',
     find: `      const vw= s.grid!==false? views\n`,
     repl: `      const vw= true? views\n` },

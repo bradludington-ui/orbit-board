@@ -28484,8 +28484,9 @@ function buildXlsx(sheets, extra, opts){
         parts.sort((a,b)=>a[0]-b[0]);
         return '<row r="'+(ri+1)+'"'+(hp.ht[ri]? ' ht="'+hp.ht[ri]+'" customHeight="1"' : '')+'>'+parts.map(p=>p[1]).join('')+'</row>';
       }
-      // s.heights (v2.10, item 130): a row's own height in points, {row: points}; a sheet without it is as it was
-      return '<row r="'+(ri+1)+'"'+(s.heights && s.heights[ri]? ' ht="'+(+s.heights[ri])+'" customHeight="1"' : '')+'>'+cells+'</row>';
+      // v2.25 (item 176): a row outside the house keeps Excel's height. s.heights (v2.10, item 130) set a row's own height for
+      // FYDP Disconnects alone, which went with item 150; no sheet has given one since
+      return '<row r="'+(ri+1)+'">'+cells+'</row>';
     }).join('');
     // A HEADING BANDED ACROSS A GROUP OF COLUMNS. sheet.merges is a list of {r, c, cs} -- the row,
     // the first column and how many columns wide, zero-based like the rows themselves. The label
