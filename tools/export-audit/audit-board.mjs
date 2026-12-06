@@ -12713,6 +12713,290 @@ await (async () => {
 // ==== end v2.24 item 162 ====
 // ==== v2.25 W1 ====
 // ==== end v2.25 W1 ====
+// ==== v2.25 review: the change bridge ====
+// THE REVIEW OF THE CHANGE BRIDGE (item 157): four faults, each on a board where the wrong reading and the right one disagree, every
+// expected figure worked from the fixture.
+// F1 A SIDE THAT KEEPS ONLY A PROJECTION (a PMO copy's reference, a migrated baseline) cannot tell funding as set, and every row a full
+//    lock could have filed under step 4 went under the next step that fits, saying "no change of its own" and naming no one, though the
+//    journal named who changed it. After PB27 is locked: Lee raises A1 from $1,000 to $1,100; P Diaz cuts A2's split from $800 to $500;
+//    Kim puts A3 on a split of $350 (ANG) and moves it to the top; Pat stars A4. USAF's $2,200 walks the order, ANG's $400 too: at the
+//    lock A5 is $100 short (A1 1,000, A2 800, A4 300 leave it 100); after, A2 is $300 short, A3 $50, and A5 is paid in full (1,100 +
+//    500 + 300 leave it 300). On the full lock A2 and A3 are FUNDING, A5 LANES naming no one, A4 OTHER. With PB27 a projection only --
+//    set in place, then in a real PMO copy -- A3 is RANK, A2 and A5 LANES, A4 OTHER, each saying its funding as set cannot be told; A2,
+//    A3 and A4 name the journal's line, A5 none recorded. A1's value change keeps its step and its words either way.
+// F2 NO JOURNAL LINE JOINS ACROSS A LOCK. A join moves a line's time to the newer edit's. Kim types $1,200 for A2, BES28 is locked ten
+//    seconds later, and twenty seconds after that she types $1,250: joined, her line went past the lock, and the bridge from PB27 to
+//    BES28 named Lee, who typed $900 before her. The same with the page reopened between (A3, PB28): the lock is read where it is kept.
+//    With no lock between, her next figure inside the minute still joins.
+// F3 THE REMOVED LIST IS READ A SAVE AT A TIME. It is journalled by place, and taking one id off moves every id after it up. Lee removes
+//    A3 before PB27 is locked; after it Kim removes A5, Pat restores A3 (her one save moves A5 up a place), Lee removes A4. A3 read
+//    ADDED and "not recorded", and the deltas named nobody; A5 stays Kim's, not Pat's. USAF $150, ANG $30: PB27 leaves A2 $30, A4 $50
+//    and A5 $30 short; the working plan A2 $30 and A3 $10 (ANG pays 30 of its 40).
+//    One editor's quick saves: the journal joins a line to the one before it when the same editor writes the same place inside its
+//    minute, and a place on this list is the same place for two saves. Kim removes A5; half a minute on, Lee restores A3 and, twenty
+//    seconds later, removes A2: his second line joins his first, A5 → A2. Read a save at a time, Lee was named for A5. Pat removes A6
+//    and, twenty seconds later, restores A2 (no line joins; read as one, her two saves name her for A6 at the second); two minutes on
+//    she removes A7, at the same place, read on its own. Kim and Lee, inside one minute, are two editors and never read as one.
+// F4 A LOCK IS READ IN WHOLE DOLLARS. A one-year baseline from before whole dollars, migrated on opening, carried cents into the
+//    comparison: three VALUE rows where one value changed ($400 → $400 among them), and the bridge's exact check failed. Rounded at the
+//    door, A2's $800 → $900 is the one change, TOTAL unfunded $900 → $1,000 (A1 1,000 less 900 funded, A2 800; then A1 100, A2 900).
+//    The changes since the reference cycle read the lock at its other door: $2,201 → $2,300 and "✗ the rows account for the totals".
+//    Two checks hold what the fix must not do -- write the stored lock, or copy a lock that has no cents -- and pass before it too.
+// FAILS ON 9126e3c3 (v2.25 as built): F1's rows say "no change of its own" and name no one, F2's bridge names Lee for Kim's figures and
+// her lines are joined, F3 names no one for A3 (in both parts) and dates A6 at Pat's first save, F4 reads cents, lists three changes
+// and fails its check, and the changes since PB27 fail theirs.
+await (async () => {
+  const __bm = _v223Mark();
+  const name = 'v2.25 review — the change bridge: a projection-only side says its funding as set cannot be told and names the journal’s line, no journal line joins across a lock, the Removed list is read a save at a time, a lock is read in whole dollars (item 157)';
+  try {
+    const J = JSON.stringify;
+    const errs = [];
+    // every key this browser holds, to open the same board again (boot({ls}))
+    const store = B => JSON.parse(B.ev(`(function(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); o[k]=localStorage.getItem(k); } return JSON.stringify(o); })()`));
+    // the clock the block moves, set before a board's first save so every journal line is in the order the block wrote it
+    const clock = (ev, tk) => ev(`window.confirm=function(){ return true; }; window.alert=function(){};
+      window.__rn=Date.now; window.__tk=${tk}; Date.now=function(){ return window.__rn.call(Date)+window.__tk; }; 'ok'`);
+    const board = sc => { const B = boot(); seed(B.ev, sc); clock(B.ev, -3600000); W3base(B.ev); return B; };
+    // ms later, as who: run js; answers the clock as it was just before js ran
+    const at = (B, ms, who, js) => +B.ev(`window.__tk+=${ms}; localStorage.setItem('prio27who', ${J(who)}); window.__at=Date.now(); ${js}; window.__at`);
+    const bridge = (ev, a, b, y) => JSON.parse(ev(`JSON.stringify(cycBridgeOf(cycCmpData(${J(a)}, ${J(b)}), ${y}))`));
+    // the journal's lines naming one requirement in their second place, as {t, by, p, a, b}
+    const linesOf = (ev, id) => JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(x){ return x && Array.isArray(x.p) && x.p[1]===${J(id)}; }).map(function(x){ return {t:x.t, by:x.by, p:x.p, a:x.a, b:x.b}; }))`));
+    const lastLine = ev => JSON.parse(ev(`JSON.stringify((function(e){ return e? [e.by, e.p, e.a, e.b] : null; })((MS.jrnl||[])[(MS.jrnl||[]).length-1]))`));
+    const untold = 'funding as set cannot be told';
+
+    // ── F1: a side that keeps only a projection ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [1000, 0]), it('A2', 'PSM', [800, 0]), it('A3', 'PSM', [0, 400]), it('A4', 'PSM', [300, 0]), it('A5', 'PSM', [200, 0])],
+        disc: [2200, 400], mand: [0, 0], order: ['A1', 'A2', 'A3', 'A4', 'A5'], fsrc: { A2: { m: 'split', dv: [800, 0], mv: [0, 0] } } }), ev = B.ev;
+      at(B, 60000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), k = 'PB|' + fy, t0 = +ev(`blGet(${J(k)}).ts`);
+      at(B, 60000, 'Lee', `setAsk('A1', 0, '1100')`);
+      at(B, 60000, 'P Diaz', `setFsrcSvc('A2', 'd', 0, '500')`);
+      at(B, 60000, 'Kim', `setFsrcSvc('A3', 'd', 1, '350')`);
+      at(B, 60000, 'Kim', `setRank('A3', 1)`);
+      at(B, 60000, 'Pat', `S.mc['A4']=!S.mc['A4']; save(); render()`);     // the ★ button's own handler
+      const after = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && e.t>${t0}; }).map(function(e){ return [e.by, e.p, shortTs(e.t)]; }))`));
+      chk(name, 'F1 fixture', 'CONTROL: after the lock the journal holds one line each from Lee, P Diaz, Kim and Pat (the order is not journalled), and A3 is first',
+        J([after.map(l => [l[0], l[1]]), ev(`JSON.stringify(S.order)`)]),
+        J([[['Lee', ['asks', 'A1']], ['P Diaz', ['fsrc', 'A2', 'dv', 0]], ['Kim', ['fsrc', 'A3']], ['Pat', ['mc', 'A4']]], J(['A3', 'A1', 'A2', 'A4', 'A5'])]));
+      const when = {}; after.forEach(l => { when[l[1][1]] = l[2]; });
+      const rowsOf = M => M.rows.map(r => [r.id, r.chip, r.what, r.du, r.by, r.when]);
+      chk(name, 'F1 full lock', 'CONTROL: on the full lock A2 and A3 are FUNDING and named, A5 LANES with no change of its own naming no one, A4 OTHER, A1 VALUE',
+        J(rowsOf(bridge(ev, k, 'working', fy))),
+        J([['A1', 'VALUE', ['$1,000 → $1,100'], 0, 'Lee', when.A1],
+           ['A2', 'FUNDING', ['split changed · directed $800 → $500'], 300, 'P Diaz', when.A2],
+           ['A3', 'FUNDING', ['funding auto (lanes) → Split D/M/UFR', 'moved #3 → #1'], 50, 'Kim', when.A3],
+           ['A5', 'LANES', ['no change of its own'], -100, '—', ''],
+           ['A4', 'OTHER', ['starred'], 0, 'Pat', when.A4]]));
+      // PB27 as a PMO copy carries it: its projection alone (cycRefOnlyDb, what the copy's own store holds)
+      ev(`window.__full=CYCDB.cycles[${J(k)}]; CYCDB.cycles[${J(k)}]=cycRefOnlyDb().byAp[_AP.slug].cycles[${J(k)}]; 'ok'`);
+      const P = bridge(ev, k, 'working', fy);
+      chk(name, 'F1 projection', 'CONTROL: PB27 now keeps no year state, so funding as set cannot be compared on A’s side',
+        J([ev(`String(!!blGet(${J(k)}).refOnly)`), ev(`JSON.stringify(Object.keys(blGet(${J(k)}).years||{}))`), P.noSet]), J(['true', '[]', 'A']));
+      chk(name, 'F1 projection', 'each row a full lock could have filed under step 4 says its funding as set cannot be told and names the journal’s newest line (A3 Kim, A2 P Diaz, A4 Pat, A5 none recorded); A1’s value change is as it was',
+        J(rowsOf(P)),
+        J([['A1', 'VALUE', ['$1,000 → $1,100'], 0, 'Lee', when.A1],
+           ['A3', 'RANK', ['moved #3 → #1', untold], 50, 'Kim', when.A3],
+           ['A2', 'LANES', [untold + ' · #2 → #3'], 300, 'P Diaz', when.A2],
+           ['A5', 'LANES', [untold], -100, 'not recorded', ''],
+           ['A4', 'OTHER', ['starred', untold], 0, 'Pat', when.A4]]));
+      ev(`CYCDB.cycles[${J(k)}]=window.__full; 'ok'`);
+      // a real PMO copy: PB27 travels as the copy's reference, a projection only, with the journal; its panel lists the same
+      const C = boot({ html: ev(`pmoCopyHtml({sandbox:true, by:'BLL', ts:Date.now(), fy:MS.cur, ap:APPN, base:pmoBaseline()})`) }), cev = C.ev;
+      chk(name, 'F1 PMO copy', 'CONTROL: the copy reads against PB27 and keeps it as a projection only',
+        J([cev('String(SANDBOX)'), cev('MS.cycleRef'), cev(`String(!!(blGet(${J(k)})||{}).refOnly)`), cev(`JSON.stringify(Object.keys((blGet(${J(k)})||{}).years||{}))`)]), J(['true', k, 'true', '[]']));
+      cev(`cycCmpA=${J(k)}; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+      chk(name, 'F1 PMO copy', 'the copy’s change list says the same: funding as set cannot be told on RANK, LANES and OTHER, who and when from the journal it carries',
+        J(JSON.parse(cev(`JSON.stringify([].map.call(document.querySelectorAll('#cycCmpBody section.cbr table.cbrlist tbody tr'), function(r){ return [].map.call(r.children, function(c){ return c.textContent; }); }))`))),
+        J([['VALUE', '#2 A1 event', '$1,000 → $1,100', '$0', 'Lee · ' + when.A1],
+           ['RANK', '#1 A3 event', 'moved #3 → #1 · ' + untold, '+$50', 'Kim · ' + when.A3],
+           ['LANES', '#3 A2 event', untold + ' · #2 → #3', '+$300', 'P Diaz · ' + when.A2],
+           ['LANES', '#5 A5 event', untold, '−$100', 'not recorded'],
+           ['OTHER', '#4 A4 event', 'starred · ' + untold, '$0', 'Pat · ' + when.A4]]));
+      errs.push(...B.errors, ...C.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F2: no journal line joins across a lock ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [1000, 0]), it('A2', 'ATL', [800, 0]), it('A3', 'TSS', [0, 400])],
+        disc: [3000, 1000], mand: [0, 0], order: ['A1', 'A2', 'A3'] }), ev = B.ev;
+      const JOIN = +ev('JRNL_JOIN');
+      at(B, 60000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), kA = 'PB|' + fy;
+      at(B, 60000, 'Board Tester', `cycSetWorking('BES', 2028)`);
+      at(B, 60000, 'Lee', `setAsk('A2', 0, '900')`);
+      const k1 = at(B, 120000, 'Kim', `setAsk('A2', 0, '1200')`);
+      at(B, 10000, 'Kim', `blCyc='BES'; blYr=2028; cycLock()`);
+      const tB = +ev(`blGet('BES|2028').ts`);
+      const k2 = at(B, 20000, 'Kim', `setAsk('A2', 0, '1250')`);
+      chk(name, 'F2 fixture', 'CONTROL: BES28 holds A2 at $1,200 as Kim typed it before the lock; her $1,250 came after the lock, inside the journal’s minute',
+        J([JSON.parse(ev(`JSON.stringify(blGet('BES|2028').proj[${fy}].reqs.filter(function(r){ return r.id==='A2'; })[0].ask)`)), k1 < tB, tB < k2, k2 - k1 < JOIN, ev('MS.cycle')]),
+        J([[1200, 0], true, true, true, 'BES|2028']));
+      const kim2 = () => linesOf(ev, 'A2').filter(l => l.by === 'Kim');
+      chk(name, 'F2 same page', 'the journal keeps Kim’s $1,200 at its own time, before BES28’s lock, and starts a new line for her $1,250',
+        J(kim2().map(l => [l.a, l.b, l.t <= tB])), J([[900, 1200, true], [1200, 1250, false]]));
+      const n0 = +ev('(MS.jrnl||[]).length');
+      at(B, 5000, 'Kim', `setAsk('A2', 0, '1300')`);
+      const l0 = lastLine(ev);
+      chk(name, 'F2 same page', 'CONTROL: with no lock between, her $1,300 five seconds later still joins her line: no new line, and it reads $1,300',
+        J([+ev('(MS.jrnl||[]).length') - n0, l0 && [l0[0], l0[1], l0[3]]]), J([0, ['Kim', ['asks', 'A2', 0], 1300]]));
+      const w1 = (kim2().find(l => l.b === 1200) || {}).t;
+      chk(name, 'F2 same page', 'the bridge from PB27 to BES28 names Kim, who typed the $1,200 BES28 holds, at the time she typed it',
+        J(bridge(ev, kA, 'BES|2028', fy).rows.filter(r => r.id === 'A2').map(r => [r.chip, r.what, r.by, r.when])),
+        J([['VALUE', ['$800 → $1,200'], 'Kim', ev(`shortTs(${w1 || k1})`)]]));
+      // the page reopened between: the lock is read where it is kept
+      at(B, 60000, 'Lee', `setAsk('A3', 1, '420')`);
+      at(B, 60000, 'Board Tester', `cycSetWorking('PB', 2028)`);
+      const k3 = at(B, 60000, 'Kim', `setAsk('A3', 1, '450')`);
+      at(B, 10000, 'Kim', `blCyc='PB'; blYr=2028; cycLock()`);
+      const tC = +ev(`blGet('PB|2028').ts`), tk = +ev('window.__tk');
+      const R = boot({ ls: store(B) }), rv = R.ev;
+      clock(rv, tk + 5000);
+      chk(name, 'F2 reopened', 'CONTROL: reopened, the board holds the three locks, Kim is the editor, and the journal ends on her $450 for A3, typed before PB28’s lock',
+        J([JSON.parse(rv(`JSON.stringify(Object.keys(CYCDB.cycles).sort())`)), rv('whoAmI()'), lastLine(rv)]),
+        J([['BES|2028', 'PB|2027', 'PB|2028'], 'Kim', ['Kim', ['asks', 'A3', 1], 420, 450]]));
+      const k4 = +rv(`window.__at=Date.now(); setAsk('A3', 1, '475'); window.__at`);
+      chk(name, 'F2 reopened', 'CONTROL: her $475 came after PB28’s lock, inside the journal’s minute of her $450', J([k3 < tC, tC < k4, k4 - k3 < JOIN]), J([true, true, true]));
+      const kim3 = linesOf(rv, 'A3').filter(l => l.by === 'Kim');
+      chk(name, 'F2 reopened', 'the journal keeps Kim’s $450 at its own time, before PB28’s lock, and starts a new line for her $475',
+        J(kim3.map(l => [l.a, l.b, l.t <= tC])), J([[420, 450, true], [450, 475, false]]));
+      const w3 = (kim3.find(l => l.b === 450) || {}).t;
+      chk(name, 'F2 reopened', 'the bridge from BES28 to PB28 names Kim for the $450 PB28 holds, at the time she typed it',
+        J(bridge(rv, 'BES|2028', 'PB|2028', fy).rows.filter(r => r.id === 'A3').map(r => [r.chip, r.what, r.by, r.when])),
+        J([['VALUE', ['$400 → $450'], 'Kim', rv(`shortTs(${w3 || k3})`)]]));
+      errs.push(...B.errors, ...R.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F3: the Removed list, a save at a time ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [100, 0]), it('A2', 'ATL', [80, 0]), it('A3', 'TSS', [0, 40]), it('A4', 'AV', [50, 0]), it('A5', 'PSM', [30, 0])],
+        disc: [150, 30], mand: [0, 0], order: ['A1', 'A2', 'A3', 'A4', 'A5'] }), ev = B.ev;
+      at(B, 60000, 'Lee', `removeReq('A3')`);
+      at(B, 60000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), k = 'PB|' + fy, t0 = +ev(`blGet(${J(k)}).ts`);
+      at(B, 60000, 'Kim', `removeReq('A5')`);
+      at(B, 60000, 'Pat', `restoreReq('A3')`);
+      at(B, 60000, 'Lee', `removeReq('A4')`);
+      const rm = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && e.t>${t0} && Array.isArray(e.p) && e.p[0]==='removed'; }).map(function(e){ return [e.by, e.p, e.a==null? null : e.a, e.b==null? null : e.b, e.t]; }))`));
+      chk(name, 'F3 fixture', 'CONTROL: after the lock the Removed list is journalled by place -- Kim puts A5 on, Pat’s one save takes A3 off and moves A5 up, Lee puts A4 on -- and ends A5, A4',
+        J([rm.map(l => l.slice(0, 4)), rm.length === 4 && rm[1][4] === rm[2][4], ev('JSON.stringify(S.removed)')]),
+        J([[['Kim', ['removed', 1], null, 'A5'], ['Pat', ['removed', 0], 'A3', 'A5'], ['Pat', ['removed', 1], 'A5', null], ['Lee', ['removed', 1], null, 'A4']], true, J(['A5', 'A4'])]));
+      const whenAt = i => (rm[i] ? ev(`shortTs(${rm[i][4]})`) : '(no line)');
+      chk(name, 'F3 bridge', 'the bridge names Pat for A3, which she put back, Kim for A5 and Lee for A4, who removed them; Pat’s save only moved A5 up a place',
+        J(bridge(ev, k, 'working', fy).rows.map(r => [r.id, r.chip, r.du, r.by, r.when])),
+        J([['A3', 'ADDED', 10, 'Pat', whenAt(1)], ['A4', 'REMOVED', -50, 'Lee', whenAt(3)], ['A5', 'REMOVED', -30, 'Kim', whenAt(0)]]));
+      chk(name, 'F3 deltas', 'the cycle deltas name the same: Pat for A3, Kim for A5, Lee for A4, and nobody for A1',
+        J(['A3', 'A5', 'A4', 'A1'].map(id => String(ev(`cycWho(${J(id)}, ${t0}, ${fy})`)).split(' · ')[0])), J(['Pat', 'Kim', 'Lee', '']));
+      errs.push(...B.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F3: one editor's quick saves -- the line the journal joined, and two saves read as one ──
+    {
+      const m = _v223Mark();
+      const B = board({ services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [100, 0]), it('A2', 'ATL', [80, 0]), it('A3', 'TSS', [0, 40]), it('A4', 'AV', [50, 0]),
+          it('A5', 'PSM', [30, 0]), it('A6', 'ATL', [20, 0]), it('A7', 'TSS', [10, 0])],
+        disc: [400, 100], mand: [0, 0], order: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'] }), ev = B.ev;
+      const JOIN = +ev('JRNL_JOIN');
+      at(B, 60000, 'Lee', `removeReq('A3')`);
+      at(B, 120000, 'Board Tester', `MS.years[MS.cur]=S; blCyc='PB'; blYr=MS.cur; cycLock()`);
+      const fy = +ev('MS.cur'), k = 'PB|' + fy, t0 = +ev(`blGet(${J(k)}).ts`);
+      at(B, 120000, 'Kim', `removeReq('A5')`);
+      at(B, 30000, 'Lee', `restoreReq('A3')`);
+      at(B, 20000, 'Lee', `removeReq('A2')`);
+      at(B, 120000, 'Pat', `removeReq('A6')`);
+      at(B, 20000, 'Pat', `restoreReq('A2')`);
+      at(B, 120000, 'Pat', `removeReq('A7')`);
+      const rm = JSON.parse(ev(`JSON.stringify((MS.jrnl||[]).filter(function(e){ return e && e.t>${t0} && Array.isArray(e.p) && e.p[0]==='removed'; }).map(function(e){ return [e.by, e.p, e.a==null? null : e.a, e.b==null? null : e.b, e.t]; }))`));
+      const tt = i => (rm[i] ? rm[i][4] : NaN);
+      chk(name, 'F3 quick saves', 'CONTROL: Lee’s second line joined his first, half a minute after Kim’s -- one line reads A5 → A2 at his second time --; Pat’s second save, twenty seconds after her first, did not join it, nor did her third, two minutes on, at the same place',
+        J([rm.map(l => l.slice(0, 4)), [tt(1) - tt(0) < JOIN, tt(1) < tt(2), tt(2) - tt(1) < JOIN, tt(4) === tt(5), tt(4) - tt(3) < JOIN, tt(6) - tt(5) >= JOIN], ev('JSON.stringify(S.removed)')]),
+        J([[['Kim', ['removed', 1], null, 'A5'], ['Lee', ['removed', 0], 'A3', 'A5'], ['Lee', ['removed', 1], 'A5', 'A2'], ['Pat', ['removed', 2], null, 'A6'],
+            ['Pat', ['removed', 1], 'A2', 'A6'], ['Pat', ['removed', 2], 'A6', null], ['Pat', ['removed', 2], null, 'A7']], [true, true, true, true, true, true], J(['A5', 'A6', 'A7'])]));
+      const who = JSON.parse(ev(`JSON.stringify(jrnlWhoBy(${fy}, ${t0}, Infinity))`));
+      chk(name, 'F3 quick saves', 'one editor’s saves inside the journal’s minute are read as one, at the later time: Lee for A3 at his second save; Kim for A5, which she removed, not Lee, whose joined line moved it up; Pat for A6 at her second save, and for A7 at her third',
+        J(['A3', 'A5', 'A6', 'A7'].map(id => (who[id] ? [who[id].by, who[id].t] : null))), J([['Lee', tt(2)], ['Kim', tt(0)], ['Pat', tt(4)], ['Pat', tt(6)]]));
+      const whenAt = i => (rm[i] ? ev(`shortTs(${rm[i][4]})`) : '(no line)');
+      chk(name, 'F3 quick saves', 'the bridge and the cycle deltas name the same',
+        J([bridge(ev, k, 'working', fy).rows.filter(r => r.chip === 'ADDED' || r.chip === 'REMOVED').map(r => [r.id, r.chip, r.by, r.when]),
+           ['A3', 'A5', 'A6', 'A7'].map(id => String(ev(`cycWho(${J(id)}, ${t0}, ${fy})`)).split(' · ')[0])]),
+        J([[['A3', 'ADDED', 'Lee', whenAt(2)], ['A5', 'REMOVED', 'Kim', whenAt(0)], ['A6', 'REMOVED', 'Pat', whenAt(4)], ['A7', 'REMOVED', 'Pat', whenAt(6)]],
+           ['Lee', 'Kim', 'Pat', 'Pat']]));
+      errs.push(...B.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+
+    // ── F4: a lock read in whole dollars ──
+    {
+      const m = _v223Mark();
+      const B = boot(), ev = B.ev;
+      seed(ev, { services: ['USAF', 'ANG'], items: [it('A1', 'PSM', [1000, 0]), it('A2', 'ATL', [900, 0]), it('A3', 'TSS', [0, 400])], disc: [900, 400], mand: [0, 0], order: ['A1', 'A2', 'A3'] });
+      ev(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`); W3base(ev);
+      // a one-year baseline as a build before whole dollars kept it (MS.baselines), cents and all
+      const OLD = { fy: 2027, by: 'Old', locked: true, svc: ['USAF', 'ANG'], disc: [900.4, 400.2], mand: [0, 0], bands: [],
+        reqs: [{ id: 'A1', title: 'A1 event', grp: 'PSM', ccar: '', pid: '', band: '', mc: false, ask: [1000.4, 0], alloc: [1000.4, 0], d: [900.2, 0], m: [0, 0], fund: [900.2, 0] },
+               { id: 'A2', title: 'A2 event', grp: 'ATL', ccar: '', pid: '', band: '', mc: false, ask: [800.2, 0], alloc: [800.2, 0], d: [0.3, 0], m: [0, 0], fund: [0.3, 0] },
+               { id: 'A3', title: 'A3 event', grp: 'TSS', ccar: '', pid: '', band: '', mc: false, ask: [0, 400.3], alloc: [0, 400.3], d: [0, 400], m: [0, 0], fund: [0, 400] }],
+        pmo: { PSM: { ask: [1000.4, 0], alloc: [1000.4, 0], fund: [900.2, 0], n: 1 }, ATL: { ask: [800.2, 0], alloc: [800.2, 0], fund: [0.3, 0], n: 1 },
+               TSS: { ask: [0, 400.3], alloc: [0, 400.3], fund: [0, 400], n: 1 } } };
+      ev(`MS.baselines={'PB|2027': Object.assign(${J(OLD)}, {ts:Date.now()-86400000})}; save(); 'ok'`);
+      const R = boot({ ls: store(B) }), rv = R.ev;      // opening migrates it (cycMigrateLegacy)
+      rv(`window.confirm=function(){ return true; }; window.alert=function(){}; 'ok'`);
+      chk(name, 'F4 fixture', 'CONTROL: reopened, the old baseline is a partial cycle, PB27, whose stored projection keeps its cents',
+        J([JSON.parse(rv(`JSON.stringify(cycReportable())`)), rv(`String(blGet('PB|2027').partial)`), JSON.parse(rv(`JSON.stringify(blGet('PB|2027').proj[2027].reqs.map(function(r){ return r.ask; }))`)), rv(`String(MS.baselines===undefined)`)]),
+        J([['PB|2027'], 'true', [[1000.4, 0], [800.2, 0], [0, 400.3]], 'true']));
+      const stored = rv(`JSON.stringify(blGet('PB|2027'))`), kept = rv(`localStorage.getItem(CYC_KEY)`);
+      const whole = v => v.map(Math.round);
+      const figs = p => [p.disc, p.mand, p.reqs.map(r => [r.id, r.ask, r.alloc, r.d, r.m, r.fund]), Object.keys(p.pmo).sort().map(g => [g, p.pmo[g].ask, p.pmo[g].alloc, p.pmo[g].fund])];
+      chk(name, 'F4 read', 'the lock is read with every figure a whole dollar, the stored figure rounded: the pots, each requirement’s ask, allocation, lanes and funded, each office’s',
+        J(figs(JSON.parse(rv(`JSON.stringify(fydpData('PB|2027').proj[2027])`)))),
+        J([whole(OLD.disc), whole(OLD.mand), OLD.reqs.map(r => [r.id, whole(r.ask), whole(r.alloc), whole(r.d), whole(r.m), whole(r.fund)]),
+           Object.keys(OLD.pmo).sort().map(g => [g, whole(OLD.pmo[g].ask), whole(OLD.pmo[g].alloc), whole(OLD.pmo[g].fund)])]));
+      const D = JSON.parse(rv(`JSON.stringify(cycCmpData('PB|2027', 'working'))`));
+      chk(name, 'F4 comparison', 'TOTAL unfunded: PB27 $900 (A1 $100, A2 $800 short), the working plan $1,000 (A1 $100, A2 $900), B less A $100',
+        J([D.fy[2027].tot.unf, D.fy[2027].closes]), J([{ a: 900, b: 1000, d: 100 }, true]));
+      const M = bridge(rv, 'PB|2027', 'working', 2027);
+      chk(name, 'F4 bridge', 'one change, A2’s value $800 → $900, adding $100; both checks hold exactly',
+        J([M.steps.map(s => [s.k, s.n, s.du]), M.rows.map(r => [r.id, r.chip, r.what, r.du]), M.ua, M.ub, M.ok1, M.ok2]),
+        J([[[3, 1, 100]], [['A2', 'VALUE', ['$800 → $900'], 100]], 900, 1000, true, true]));
+      rv(`cycCmpA='PB|2027'; cycCmpB='working'; cycCmpOpen=true; render(); 'ok'`);
+      chk(name, 'F4 panel', 'the panel’s line under the heading says one change and both checks ✓',
+        rv(`(document.querySelector('#cycCmpBody .cbrsub')||{}).textContent||''`),
+        'FY27 · O&M · 1 change · ✓ PB27’s $900 + every step = the working plan’s $1,000; ✓ the rows add to +$100, B less A');
+      rv(`cycCmpOpen=false; render(); fydpSrc='PB|2027'; fydpOpen=true; render(); fydpOpen=false; render(); 'ok'`);
+      // the other door: the changes since the reference cycle. Was: the same lock rounded per service, then summed (A1 1,000, A2 800,
+      // A3 400; funded 900, 0, 400; the pots 900 + 400); now: the seeded asks (1,000, 900, 400), USAF's 900 to A1 and ANG's 400 to A3.
+      rv(`window.__ref0=MS.cycleRef; MS.cycleRef='PB|2027'; cycChgOpen=true; render(); 'ok'`);
+      const DL = JSON.parse(rv(`JSON.stringify(cycDelta(2027))`)) || { tot: {}, pots: {} };
+      const sumW = k => OLD.reqs.reduce((a, r) => a + whole(r[k]).reduce((x, y) => x + y, 0), 0);
+      chk(name, 'F4 deltas', 'Changes since PB27 read the lock in whole dollars too: requirement $2,200 → $2,300, funded $1,300 → $1,300, the pots $1,300 → $1,300, and the rows account for the totals ✓',
+        J([DL.tot.askWas, DL.tot.allocWas, DL.tot.fundWas, DL.pots.discWas, DL.pots.mandWas, DL.tot.askNow, DL.tot.fundNow, DL.tot.ask, DL.tot.fund,
+           String(rv(`(function(){ var b=document.getElementById('cycChgBody'), d=[].slice.call(b? b.querySelectorAll('div') : []).filter(function(x){ return /the rows account for the totals/.test(x.textContent||''); })[0]; return d? d.textContent : ''; })()`)).charAt(0)]),
+        J([sumW('ask'), sumW('alloc'), sumW('fund'), whole(OLD.disc).reduce((x, y) => x + y, 0), 0, 1000 + 900 + 400, 900 + 400, 1000 + 900 + 400 - sumW('ask'), 900 + 400 - sumW('fund'), '✓']));
+      rv(`cycChgOpen=false; MS.cycleRef=window.__ref0; render(); 'ok'`);
+      chk(name, 'F4 read', 'reading it in the comparison, the five-year spend plan and the changes since it wrote nothing: the stored lock and browser storage’s copy keep their cents',
+        J([rv(`JSON.stringify(blGet('PB|2027'))`) === stored, rv(`localStorage.getItem(CYC_KEY)`) === kept]), J([true, true]));
+      rv(`blCyc='BES'; blYr=2028; cycLock(); 'ok'`);
+      chk(name, 'F4 read', 'a lock with no cents is read as stored, the very object, at both doors',
+        J([rv(`String(fydpData('BES|2028').proj[2027]===blGet('BES|2028').proj[2027])`), rv(`String(cycProj('BES|2028', 2027)===blGet('BES|2028').proj[2027])`),
+           JSON.parse(rv(`JSON.stringify(Object.keys(blGet('BES|2028').proj))`))]), J(['true', 'true', ['2027']]));
+      errs.push(...B.errors, ...R.errors);
+      _v223Release(m, []); await _v223Settle();
+    }
+    chk(name, 'errors', 'no page error on any board the block opened', J(errs), J([]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v223Release(__bm, []);
+  await _v223Settle();
+})();
+// ==== end v2.25 review: the change bridge ====
 // ==== v2.25 W2 ====
 // CERTIFY THIS BOARD (item 168; Brad said go on v2.25, 6 Dec 2026). Reports & exports › Working Documents › Certify This Board
 // runs certifyRun() on the board on screen -- the one implementation the box, its one-sheet workbook and tools/verify-file.mjs
