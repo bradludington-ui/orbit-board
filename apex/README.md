@@ -276,8 +276,9 @@ and what it lacks. Publish a new copy whenever the data changes; a copy does not
 
 ## Reading the views
 
-The views are in the menu down the left side (a row across the top in a narrow window), grouped: **Requirements**, **My PMO** and **Calendar** (the Award calendar); *Browse*
-(PMO spend plan and each appropriation); *Tools* (Unfunded, CR cash needs, SRRB); *Briefing* (Overview, Summary, Slide blocks, Spend plan PDFs); *Data checks* (Unobligated, Import report,
+The views are in the menu down the left side (a row across the top in a narrow window), grouped: *Briefing* (Overview, Summary, Slide blocks,
+Spend plan PDFs); *Spend Plans* (PMO spend plan and each appropriation); *Tools* (Unfunded, CR cash needs, SRRB); *Explore*
+(Requirements, My PMO, Calendar (the Award calendar), Charts, SFWG); *Data checks* (Unobligated, Import report,
 What changed); *Set up* (Settings). The **filter bar** at the top of each view holds what narrows it, in one row:
 
 - **Services ▾** and **Lanes ▾** each open a list of checkboxes (services grouped Air Force, then Marine Corps and Navy, with

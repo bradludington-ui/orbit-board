@@ -326,6 +326,7 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 #uiManageBtn[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
 .navg{display:flex;flex-direction:column;gap:2px}
 .navh{margin:12px 4px 3px;padding:9px 6px 0;border-top:1px solid #4d6781;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:800}
+.navg:first-child .navh{margin-top:0;padding-top:0;border-top:0}
 @media (max-width:900px){.navg{flex-direction:row;flex-wrap:wrap;align-items:center}.navh{margin:0 4px 0 8px;padding:0;border-top:0}}
 .findbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 6px}
 main.ov .findbar input[type=search]{flex:1 1 320px;min-width:0}
@@ -7984,7 +7985,7 @@ SP.allPicturesZip = async function allPicturesZip(model) {
 
 const ST_TOOL = 'sfcb-spend-plan';
 const ST_V = 1;
-SP.VERSION = '2026-12-05.4';
+SP.VERSION = '2026-12-07';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -9708,10 +9709,10 @@ const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
-  { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
-  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
-  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
   { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
+  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
+  { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
 ];
@@ -12570,7 +12571,7 @@ function ui_vHelpAll() {
       + 'in the file (marked ‡ while some switch is off), and the notes on rows not counted (money before First FY, ' + (ui_lo25() ? '' : 'FY' + SP.OBBBA_FY + ' O&amp;M OBBBA funding, ') + 'rows whose appropriation is not identified, '
       + 'rows that could not be read). The Import report and What changed show every row, whatever the switches.'])
     + '<h3 class="sub">Finding a requirement</h3>' + li([
-      'The page opens on the <strong>Summary</strong>. <strong>Find a requirement</strong> is Requirements, first in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
+      'The page opens on the <strong>Summary</strong>. <strong>Find a requirement</strong> is Requirements, first under Explore in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
       + 'there, and titles and CCaR numbers that hold them are listed first. Enter opens the first one listed. The pickers narrow the list to one PMO, appropriation or fiscal year, '
       + 'or by Projected award (past its date, the next months, no date, awarded); Order puts the list in another order on the screen only.',
       'A requirement is a CCaR record (its title and CCaR number) in one appropriation and FY. <strong>Planned</strong> is its CCaR plan; <strong>Awarded</strong> is '

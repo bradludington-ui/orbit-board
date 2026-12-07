@@ -3493,3 +3493,15 @@ them back."*
   `DESIGN_SHOTS=<folder>` photographs every state it measures, `DESIGN_HTML=<built page>` measures another build, and
   `DESIGN_OUT=<file>` writes every finding.
 - Version `2026-12-05.4`.
+
+## §83 The menu: Briefing first, Spend Plans, and Explore (Brad, 7 Dec 2026: "Let's move Briefing to the top of the menu, change Browse to Spend Plans. For the requirements, My PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it. Give me some ideas")
+
+- **The order.** Briefing (Overview, Summary, Slide Blocks, Spend Plan PDFs) is first. Browse is renamed **Spend Plans**
+  (PMO Spend Plan and one item per appropriation), then Tools (§76). The group that had no heading (Requirements, My PMO,
+  Calendar, Charts and SFWG) is now headed **Explore**, the name Brad chose from the ideas offered, and sits under Tools.
+  Data checks and Set up stay last, as the keeper's own part of the menu. A view-only copy shows Briefing, Spend Plans, Tools
+  and Explore (without SFWG), as before.
+- **What changed.** Only the menu: the order of its groups, two headings and the rule above the first heading (the top of the
+  menu has no line above Briefing). No view, figure or word inside a view changed, and the page still opens on the Summary
+  (§29). The tests that state the menu's groups (`find`, `view-only`, `srrb`) state the new order.
+- Version `2026-12-07`.
