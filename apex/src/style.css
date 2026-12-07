@@ -419,6 +419,8 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 /* a group's heading stands out from its items (Brad, 16 Nov 2026: "a little more bold so it's easy to quickly see how
    everything is grouped"): white, heavier and larger, over a rule that parts it from the group above */
 .navh{margin:12px 4px 3px;padding:9px 6px 0;border-top:1px solid #4d6781;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:800}
+/* §83 the first group has a heading now (Briefing): no rule above it at the top of the menu */
+.navg:first-child .navh{margin-top:0;padding-top:0;border-top:0}
 @media (max-width:900px){.navg{flex-direction:row;flex-wrap:wrap;align-items:center}.navh{margin:0 4px 0 8px;padding:0;border-top:0}}
 
 /* FIND A REQUIREMENT (§20) */

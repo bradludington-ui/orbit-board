@@ -16,16 +16,19 @@ const UI_SVC = SP.SERVICES.concat([SP.SVC_UNKNOWN]);
 const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
-// THE MENU (CONTRACT §20), grouped by what a reader is looking for. Find a requirement is first; the page opens on the Summary (UI_HOME, §29).
+// THE MENU (CONTRACT §20), grouped by what a reader is looking for. The page opens on the Summary (UI_HOME, §29).
+// §83 (Brad, 7 Dec 2026: "Let's move Briefing to the top of the menu, change Browse to Spend Plans. For the requirements, My
+// PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
+// Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
-  { h: '', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },   // §70 SFWG mode
-  // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
-  { h: 'Browse', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
-  // §76 TOOLS, between Browse and Briefing (Brad, 4 Dec 2026: "create a section called Tools under Browse and before Briefing.
-  // Let's put Unfundeds, CR Cash Needs, and SRRB in this section"). CR Cash Needs is a short name: the menu of a 1366 px window
-  // does not fit 'Continuing Resolution' on one line (review UX-1).
-  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
   { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
+  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
+  // §76 TOOLS, under Spend Plans (Brad, 4 Dec 2026: "create a section called Tools under Browse and before Briefing.
+  // Let's put Unfundeds, CR Cash Needs, and SRRB in this section"; Browse is Spend Plans since §83). CR Cash Needs is a short
+  // name: the menu of a 1366 px window does not fit 'Continuing Resolution' on one line (review UX-1).
+  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
+  { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },   // §70 SFWG mode
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
 ];
@@ -45,7 +48,7 @@ const UI_NODATA = 'Each file is a CCaR export laid out like v12’s Raw Data tab
 // what the page remembers between draws. None of it is saved in the file or in browser storage: only the switches are
 // this browser's to keep (§11), and they belong to the store.
 // THE PAGE OPENS ON THE SUMMARY (Brad, 16 Nov 2026: "default to the Summary section under Briefing when opened"); until then it
-// opened on Find a requirement (§20), which is still first in the menu.
+// opened on Find a requirement (§20), which is first under Explore (§83).
 const UI_HOME = 'summary';
 const ui = {
   view: UI_HOME, back: UI_HOME,
@@ -603,7 +606,7 @@ function ui_ovDonut(byAp) {
   return '<svg class="donut" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' + arcs + '</svg>';
 }
 // ---------------------------------------------------------------------------------------------------------------
-// FIND A REQUIREMENT (CONTRACT §20), first in the menu (the page opens on the Summary, §29). A box to type part of a title, a CCaR number or a plan event
+// FIND A REQUIREMENT (CONTRACT §20), first under Explore (§83) (the page opens on the Summary, §29). A box to type part of a title, a CCaR number or a plan event
 // in, three pickers, and each requirement's money and the month it is projected to award. SP.requirementsOf reads the
 // blocks' own counted rows: nothing here is worked out a second way.
 // ---------------------------------------------------------------------------------------------------------------
@@ -3454,7 +3457,7 @@ function ui_vHelpAll() {
       + 'in the file (marked ‡ while some switch is off), and the notes on rows not counted (money before First FY, ' + (ui_lo25() ? '' : 'FY' + SP.OBBBA_FY + ' O&amp;M OBBBA funding, ') + 'rows whose appropriation is not identified, '
       + 'rows that could not be read). The Import report and What changed show every row, whatever the switches.'])
     + '<h3 class="sub">Finding a requirement</h3>' + li([
-      'The page opens on the <strong>Summary</strong>. <strong>Find a requirement</strong> is Requirements, first in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
+      'The page opens on the <strong>Summary</strong>. <strong>Find a requirement</strong> is Requirements, first under Explore in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
       + 'there, and titles and CCaR numbers that hold them are listed first. Enter opens the first one listed. The pickers narrow the list to one PMO, appropriation or fiscal year, '
       + 'or by Projected award (past its date, the next months, no date, awarded); Order puts the list in another order on the screen only.',
       'A requirement is a CCaR record (its title and CCaR number) in one appropriation and FY. <strong>Planned</strong> is its CCaR plan; <strong>Awarded</strong> is '
