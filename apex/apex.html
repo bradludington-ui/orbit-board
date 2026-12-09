@@ -883,6 +883,11 @@ table.ufrt .usplit{display:block;font-size:11px;font-weight:400;color:var(--smut
 .holdbar .hlab{font-weight:700;min-width:110px}
 .holdbar .hwhat{flex:1 1 260px}
 .holdbar li.held .hwhat strong{color:var(--acc)}
+.sincebar{margin:0 0 12px}
+.ptpbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.ptpblk{margin:18px 0 8px}
+.grid tr.ipt th.ind{padding-left:22px;font-weight:400}
+.note.ptpchk.bad{color:var(--red)}
 </style>
 </head>
 <body>
@@ -4353,6 +4358,141 @@ SP.movedOf = function movedOf(D, keep, max) {
   return out;
 };
 
+function eng_ptpSide(b, cx) {
+  const money = eng_zeros(), exec = eng_zeros(), pmos = new Map();
+  for (const r of b ? b.rows : []) {
+    money[r.col] += r.cents;
+    if (r.d.status === 'exec') exec[r.col] += r.cents;
+    let p = pmos.get(r.d.k.pmo);
+    if (!p) pmos.set(r.d.k.pmo, (p = { sp: new Map(), money: eng_zeros(), exec: eng_zeros(), obligated: 0, total: 0, ipts: new Map() }));
+    eng_tally(p.sp, eng_txt(r.d.pmo));
+    p.money[r.col] += r.cents; p.total += r.cents;
+    if (r.d.status === 'exec') { p.exec[r.col] += r.cents; p.obligated += r.cents; }
+    const sub = r.d.more && typeof r.d.more.sub === 'string' ? r.d.more.sub : '', sk = SP.normKey(sub);
+    if (sk !== '') {
+      let t = p.ipts.get(sk);
+      if (!t) p.ipts.set(sk, (t = { sp: new Map(), money: eng_zeros(), exec: eng_zeros(), obligated: 0, total: 0 }));
+      eng_tally(t.sp, sub);
+      t.money[r.col] += r.cents; t.total += r.cents;
+      if (r.d.status === 'exec') { t.exec[r.col] += r.cents; t.obligated += r.cents; }
+    }
+  }
+  return { money, exec, pmos, obligated: b ? b.obligated : 0, total: b ? b.approved : 0 };
+}
+function eng_ptpFigs(s, n, cx) {
+  const plan = s ? s.money : eng_zeros(), ex = n ? n.exec : eng_zeros(), planYear = s ? s.total : 0, obligated = n ? n.obligated : 0;
+  let planToDate = 0, actualToDate = 0;
+  for (let i = 0; i <= cx.asOfIndex; i++) { planToDate += plan[i]; actualToDate += ex[i]; }
+  return { planYear, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
+    pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
+}
+SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
+  const out = { aps: [], missing: [], blocks: [], total: null };
+  const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
+  const both = ENG_AP_IDS.filter(ap => S0[ap] && C0[ap]);
+  for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: ENG_AP_LABEL[ap] });
+  if (!both.length) return out;
+  const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
+  const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
+  const cx = { asOfIndex: Mn.asOfIndex };
+  const D = SP.diffPulls(pick(S0), pick(C0), settings);
+  const lim = Number.isInteger(max) && max > 0 ? max : 10;
+  for (const ap of both) out.aps.push({ ap, label: ENG_AP_LABEL[ap], startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
+  const keys = [...new Set([...Ms.blocks, ...Mn.blocks].map(b => b.key))];
+  const order = k => { const i = k.indexOf('|'); return [ENG_AP_IDS.indexOf(k.slice(0, i)), Number(k.slice(i + 1))]; };
+  keys.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1]; });
+  const tot = { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 };
+  for (const key of keys) {
+    const bs = Ms.blocks.find(b => b.key === key) || null, bn = Mn.blocks.find(b => b.key === key) || null, any = bn || bs;
+    const s = eng_ptpSide(bs, cx), n = eng_ptpSide(bn, cx);
+    const f = eng_ptpFigs(s, n, cx);
+    const months = [];
+    let cp = 0, ca = 0;
+    for (let i = 0; i < ENG_NC; i++) {
+      const c = Mn.cols[i], closed = i <= cx.asOfIndex;
+      const nodate = i === ENG_NODATE;
+      if (!nodate) { cp += s.money[i]; if (closed) ca += n.exec[i]; }
+      months.push({ id: c.id, label: c.label, plan: s.money[i], actual: closed || nodate ? n.exec[i] : null,
+        diff: closed ? n.exec[i] - s.money[i] : null,
+        cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
+        cumPlanPct: nodate || !f.planYear ? null : cp / f.planYear, cumActualPct: nodate || !closed || !f.planYear ? null : ca / f.planYear,
+        goal: any.goalC ? any.goalC[i] : null });
+    }
+    const goal = any.goal;
+    const d = D[any.ap], bb = d && d.byBlock[key], fy = any.fy;
+    const why = { start: bb ? bb.approved[0] : 0, now: bb ? bb.approved[1] : 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
+    const pm = new Map(), lines = [];
+    const pOf = l => { let p = pm.get(l.parts[2]); if (!p) pm.set(l.parts[2], (p = { key: l.parts[2], label: l.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 })); return p; };
+    if (d) {
+      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
+      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
+      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
+      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
+      const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
+      why.later = X.later; why.earlier = X.earlier;
+      for (const p of pm.values()) {
+        const Y = SP.movedOf({ [any.ap]: d }, l => l.fy === fy && l.parts[2] === p.key);
+        p.later = Y.later; p.earlier = Y.earlier;
+      }
+    }
+    if (d) for (const side of [0, 1]) {
+      const rows = (side ? C0 : S0)[any.ap].rows;
+      for (const row of rows || []) {
+        const x = SP.deriveRow(row, settings);
+        if (!eng_readable(x) || x.fy !== fy) continue;
+        let p = pm.get(x.k.pmo);
+        if (!p) pm.set(x.k.pmo, (p = { key: x.k.pmo, label: eng_txt(x.pmo) || ENG_BLANK.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }));
+        p[side ? 'now' : 'start'] += x.cents;
+      }
+    }
+    why.byPmo = [...pm.values()].filter(p => p.start || p.now || p.added || p.dropped || p.inPlace || p.unread || p.later || p.earlier)
+      .map(p => Object.assign(p, { check: { want: p.now, got: p.start + p.added - p.dropped + p.inPlace + p.unread } }))
+      .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+    why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
+    lines.sort(eng_bigFirst);
+    why.top = lines.slice(0, lim);
+    why.restN = Math.max(0, lines.length - lim);
+    why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
+    const pk = [...new Set([...s.pmos.keys(), ...n.pmos.keys()])].sort(eng_pmoKeyCmp);
+    const pmos = pk.map(k => {
+      const ps = s.pmos.get(k), pn = n.pmos.get(k), sp = new Map();
+      for (const q of [ps, pn]) if (q) for (const [w, c] of q.sp) sp.set(w, (sp.get(w) || 0) + c);
+      const ik = [...new Set([...(ps ? ps.ipts.keys() : []), ...(pn ? pn.ipts.keys() : [])])].sort(eng_cmp);
+      const ipts = ik.map(j => {
+        const ts = ps && ps.ipts.get(j), tn = pn && pn.ipts.get(j), tsp = new Map();
+        for (const q of [ts, tn]) if (q) for (const [w, c] of q.sp) tsp.set(w, (tsp.get(w) || 0) + c);
+        return Object.assign({ key: j, label: eng_major(tsp, '') }, eng_ptpFigs(ts, tn, cx));
+      });
+      return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts }, eng_ptpFigs(ps, pn, cx));
+    });
+    const blk = Object.assign({ key, ap: any.ap, apLabel: ENG_AP_LABEL[any.ap], fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
+    out.blocks.push(blk);
+    for (const k of Object.keys(tot)) tot[k] += f[k];
+  }
+  out.total = Object.assign(tot, { diffToDate: tot.actualToDate - tot.planToDate, pctToDate: tot.planToDate ? tot.actualToDate / tot.planToDate : null,
+    pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
+  out.asOfLabel = Mn.asOfLabel;
+  out.shown = Mn.shown;
+  return out;
+};
+SP.ptpHow = function ptpHow(X) {
+  const t = X.asOfLabel;
+  return 'Plan = the start-of-year pull, every status, by the month each plan event is dated in. Actual = the pull on screen’s Actual Execution, by month, through '
+    + t + ' (Data through). To date = Prior Yr through ' + t + '. % of the year’s plan = obligated now (Actual Execution, any date) over the start of the year’s plan; its status is against the OSD goal for ' + t + '.';
+};
+SP.PTP_WHY_NOTE = 'Every row of both pulls, whatever the switches, as What changed reads them: the plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place. Moved later and earlier are dollars whose month changed; they change no total.';
+SP.ptpKind = function ptpKind(l) {
+  const unread = l.what.includes('unread');
+  if (l.before === 0 && l.after !== 0 && !unread) return 'new';
+  if (l.after === 0 && l.before !== 0 && !unread) return 'dropped';
+  return l.what.map(x => ({ amount: 'amount', obligated: 'obligated', dates: 'dates moved', unread: 'a row not read' })[x] || x).join(', ');
+};
+SP.ptpCheckText = function ptpCheckText(w) {
+  return w.check.want === w.check.got
+    ? 'Check: the plan at the start, plus new, less dropped, plus changed' + (w.unread ? ' and unreadable lines' : '') + ', is the plan now, to the cent. ✓'
+    : 'Check failed: the parts add to ' + SP.fmtMText(w.check.got) + ', the plan now is ' + SP.fmtMText(w.check.want) + '.';
+};
+
 SP.uploadAge = function uploadAge(days, today) {
   const dn = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000 : null; };
   const ok = (Array.isArray(days) ? days : []).filter(d => dn(d) !== null).sort(), t = dn(today);
@@ -7021,6 +7161,67 @@ function ex_rawSheet(M, a, p, settings) {
 
 const EX_BAE_TAIL = ['Appropriation', 'Service', 'Lane', 'PMO', 'Counted'];
 const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the Import Report checks it against the rows)';
+function ex_ptpSheet(X) {
+  const W = [34.97].concat(Array(15).fill(EX_W_MONTH), [EX_W_TOTAL]);
+  const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
+  ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
+  ex_subLine(K, SP.ptpHow(X));
+  ex_span(K, X.shown.text + ' (the months and the first table; Why it differs reads every row)', EXS.shown, 0, K.W - 1);
+  for (const a of X.aps) ex_span(K, a.label + ': the start of the year is the pull of ' + (ex_localWhen(a.startAt) || 'an unknown date') + '; now is the pull of ' + (ex_localWhen(a.nowAt) || 'an unknown date') + '.', EXS.line, 0, K.W - 1);
+  if (X.missing.length) ex_span(K, 'No start of the year is set for ' + X.missing.map(a => a.label).join(', ') + ', so ' + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review.', EXS.note, 0, K.W - 1);
+  ex_blank(K);
+  const pc = x => ex_cell(ex_num(x), EXS.tPct), m = c => ex_mc(c, EXS.tM);
+  ex_headRow(K, ['Appropriation', 'FY', 'Plan for the year ($M)', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now',
+    '% of the year’s plan', 'OSD Goal %', 'Status'], 30.75);
+  for (const b of X.blocks) {
+    const st = b.status && EXS.tStatus[b.status] ? b.status : null;
+    ex_push(K, [{ v: b.apLabel, s: EXS.tApLab }, { v: b.fy, s: EXS.tFy }, m(b.planYear), m(b.planToDate), m(b.actualToDate), m(b.diffToDate), pc(b.pctToDate),
+      m(b.obligated), pc(b.pctOfPlan), ex_cell(ex_num(b.goal), EXS.tGoal), st ? { v: ex_statusWord(st), s: EXS.tStatus[st] } : { s: EXS.tBlank }]);
+  }
+  const T = X.total;
+  ex_push(K, [{ v: 'TOTAL', s: EXS.totLab }, { s: EXS.totBlank }, ex_mc(T.planYear, EXS.totM), ex_mc(T.planToDate, EXS.totM), ex_mc(T.actualToDate, EXS.totM),
+    ex_mc(T.diffToDate, EXS.totM), ex_cell(ex_num(T.pctToDate), EXS.totP), ex_mc(T.obligated, EXS.totM), ex_cell(ex_num(T.pctOfPlan), EXS.totP), { s: EXS.totBlank }, { s: EXS.totBlank }]);
+  for (const b of X.blocks) {
+    ex_blank(K);
+    ex_bar(K, b.apLabel + ' FY' + b.fy + ' - plan against actual', EXS.barAp, 21);
+    const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
+    const sum = f => cols.reduce((a, c) => a + (typeof c[f] === 'number' ? c[f] : 0), 0);
+    ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['Total']), 24);
+    const row = (lab, f, cell, tot) => ex_push(K, [{ v: lab, s: EXS.lText }].concat(cols.map(c => cell(c[f])), [tot]));
+    row('Plan (start of the year)', 'plan', m, ex_mc(sum('plan'), EXS.tM));
+    row('Actual (obligated)', 'actual', m, ex_mc(sum('actual'), EXS.tM));
+    row('Difference', 'diff', m, ex_mc(sum('diff'), EXS.tM));
+    row('Plan, cumulative', 'cumPlan', m, { s: EXS.tBlank });
+    row('Actual, cumulative', 'cumActual', m, { s: EXS.tBlank });
+    row('Plan, cumulative % of the year', 'cumPlanPct', pc, { s: EXS.tBlank });
+    row('Actual, cumulative % of the year', 'cumActualPct', pc, { s: EXS.tBlank });
+    row('OSD Goal %', 'goal', x => ex_cell(ex_num(x), EXS.tGoal), { s: EXS.tBlank });
+    ex_blank(K);
+    ex_headRow(K, ['By PMO and IPT ($M)', 'Plan for the year', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now', '% of the year’s plan'], 30.75);
+    const prow = (p, ipt) => ex_push(K, [{ v: ipt ? 'IPT ' + p.label : p.label, s: EXS.treeLab[ipt ? 2 : 0] }, m(p.planYear), m(p.planToDate), m(p.actualToDate), m(p.diffToDate),
+      pc(p.pctToDate), m(p.obligated), pc(p.pctOfPlan)], ipt ? { level: 1 } : undefined);
+    for (const p of b.pmos) { prow(p, false); for (const i of p.ipts) prow(i, true); }
+    const w = b.why;
+    ex_blank(K);
+    ex_span(K, SP.PTP_WHY_NOTE, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(SP.PTP_WHY_NOTE, ex_widthOf(K, 0, K.W - 1), 10), 10) });
+    ex_headRow(K, ['Why it differs, by PMO ($M)', 'Plan at start', 'New', 'Dropped', 'Changed in place', 'Unreadable lines', 'Plan now', 'Moved later', 'Moved earlier', 'Adds up'], 30.75);
+    const ok = c => c.want === c.got;
+    const wrow = (lab, p, s) => ex_push(K, [{ v: lab, s: s ? EXS.totLab : EXS.tApLab }].concat([p.start, p.added, -p.dropped, p.inPlace, p.unread, p.now, p.later, p.earlier].map(c => ex_mc(c, s ? EXS.totM : EXS.tM)),
+      [{ v: ok(p.check) ? '✓' : '✗ ' + SP.fmtMText(p.check.got), s: s ? EXS.totBlank : EXS.tBlank }]));
+    for (const p of w.byPmo) wrow(p.label, p, false);
+    wrow('TOTAL', w, true);
+    ex_span(K, SP.ptpCheckText(w), EXS.lineB, 0, K.W - 1);
+    if (w.top.length) {
+      ex_blank(K);
+      ex_headRow(K, ['The largest changes since the start of the year ($M)', 'PMO', 'Plan event', 'What changed', 'Start of year', 'Now', 'Change'], 30.75);
+      for (const l of w.top) ex_push(K, [{ v: l.title, s: EXS.lText }, { v: l.pmo, s: EXS.lText }, { v: l.pe, s: EXS.lText }, { v: SP.ptpKind(l), s: EXS.lText },
+        ex_mc(l.before, EXS.lM), ex_mc(l.after, EXS.lM), ex_mc(l.change, EXS.lM)]);
+      if (w.restN) ex_span(K, 'And ' + SP.fmtInt(w.restN) + ' more' + (ex_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '.', EXS.note, 0, K.W - 1);
+    }
+  }
+  return K.sh;
+}
+
 const EX_BAE_TOTAL_WHY_COPY = 'No: the report’s own total row, never counted (APEX checks it against the rows when the report is imported)';
 function ex_baeSheet(M, bae) {
   if (!bae || !Array.isArray(bae.rows)) {
@@ -7329,7 +7530,9 @@ SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
   if (!M || !Array.isArray(M.blocks)) throw new Error('The workbook needs a model; there is none to write.');
   { const k = SP.keepYears(pulls, meta && meta.bae, settings); pulls = k.pulls; if (meta && meta.bae) meta = Object.assign({}, meta, { bae: k.bae }); }
   pulls = pulls && typeof pulls === 'object' ? pulls : {};
-  const sheets = [ex_summary(M), ex_slides(M)];
+  const sheets = [ex_summary(M)];
+  if (meta && meta.ptp && Array.isArray(meta.ptp.blocks) && meta.ptp.blocks.length) sheets.push(ex_ptpSheet(meta.ptp));
+  sheets.push(ex_slides(M));
   for (const a of M.aps) sheets.push(ex_apSheet(M, a, pulls));
   for (const p of ex_pmoTabs(M.pmos)) sheets.push(ex_pmoSheet(M, p));
   sheets.push(ex_naSheet(M));
@@ -7367,7 +7570,9 @@ SP.exportExcel = async function exportExcel() {
     if (!view || typeof view !== 'object') view = SP.defaultView();
     const bae = st && st.bae ? st.bae.current : null;
     const model = SP.buildModel(pulls, settings, view, bae);
-    const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae });
+    const ys = typeof SP.yearStartPulls === 'function' ? SP.yearStartPulls() : {};
+    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10) : null;
+    const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae, ptp });
     const name = SP.excelFileName(model, today);
     SP.download(name, bytes, EX_MIME);
     const N = SP.lastXlsxNotes || { sheets: 0, messages: [] };
@@ -7713,6 +7918,7 @@ function pic_rowsOf(block, opt) {
 }
 SP.pictureName = function pictureName(block, opt) {
   const base = (block && block.apLabel ? block.apLabel : '') + ' FY' + (block ? block.fy : '');
+  if (opt && opt.ptp) return base + ' Performance to Plan';
   return opt && opt.pmo ? 'PMO ' + (opt.pmo.code || opt.pmo.label || '') + ' - ' + base : base;
 };
 function pic_layout(ctx, block, model, opt) {
@@ -7824,7 +8030,59 @@ function pic_text(ctx, c, x, y, w, h, lines, lh) {
   });
 }
 
+function pic_ptpCanvas(b, opt) {
+  if (!b || !Array.isArray(b.months)) throw new Error('There is no block to draw.');
+  const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
+  const T = { titleH: 44, headH: 34, rowH: 30, gap: 16, labW: 330, fTitle: 22, fHead: 16, fRow: 16 };
+  const shown = opt && opt.shown ? String(opt.shown) : '';
+  const top = PIC_CUI_BAND + (shown ? PIC_SHOWN_H : 0);
+  const W = PIC_W - 2 * PIC_MARGIN, colW = (W - T.labW) / (cols.length + 1);
+  const H = top + T.titleH + T.headH + 6 * T.rowH + T.gap + T.headH + T.rowH + PIC_CUI_BAND;
+  const cv = document.createElement('canvas');
+  cv.width = PIC_W; cv.height = H;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) throw new Error('This browser cannot draw pictures (it has no canvas), so no picture was made.');
+  ctx.fillStyle = PIC.white; ctx.fillRect(0, 0, PIC_W, H);
+  if (shown) { ctx.fillStyle = PIC.filtered; ctx.font = pic_font(16, true, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown, PIC_MARGIN, PIC_CUI_BAND + PIC_SHOWN_H / 2 + 2, W); }
+  const x0 = PIC_MARGIN;
+  let y = top;
+  ctx.fillStyle = PIC.navy; ctx.fillRect(x0, y, W, T.titleH);
+  ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(b.apLabel + ' FY' + b.fy + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
+  y += T.titleH;
+  const row = (cells, widths, h, head) => {
+    let x = x0;
+    cells.forEach((c, j) => {
+      const w = widths[j];
+      if (head || c.fill) { ctx.fillStyle = head ? PIC.gold : c.fill; ctx.fillRect(x, y, w, h); }
+      pic_text(ctx, Object.assign({ align: head ? 'c' : j === 0 ? 'l' : 'r', font: pic_font(head ? T.fHead : T.fRow, head || !!c.bold), ink: c.ink || PIC.ink }, c), x, y, w, h, null, 0);
+      if (head) { ctx.strokeStyle = PIC.box; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); }
+      else { ctx.strokeStyle = PIC.grid; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+      x += w;
+    });
+    y += h;
+  };
+  const mw = [T.labW].concat(cols.map(() => colW), [colW]);
+  row([{ t: 'By month' }].concat(cols.map(c => ({ t: c.label })), [{ t: 'Total' }]), mw, T.headH, true);
+  const sum = f => cols.reduce((a, c) => a + (typeof c[f] === 'number' ? c[f] : 0), 0);
+  const line = (lab, f, fmt, tot) => row([{ t: lab, bold: true }].concat(cols.map(c => ({ t: fmt(c[f]) })), [{ t: tot, bold: true }]), mw, T.rowH, false);
+  line('Plan (start of the year)', 'plan', pic_money, pic_money(sum('plan')));
+  line('Actual (obligated)', 'actual', pic_money, pic_money(sum('actual')));
+  line('Difference', 'diff', pic_money, pic_money(sum('diff')));
+  line('Plan, cumulative % of the year', 'cumPlanPct', pic_pct, '');
+  line('Actual, cumulative % of the year', 'cumActualPct', pic_pct, '');
+  line('OSD Goal %', 'goal', pic_pct, '');
+  y += T.gap;
+  const heads = ['Plan for the year', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now', '% of the year’s plan', 'OSD Goal %', 'Status'];
+  const sw = heads.map(() => W / heads.length);
+  row(heads.map(t => ({ t })), sw, T.headH, true);
+  const st = b.status && PIC.status[b.status] ? b.status : null;
+  row([pic_money(b.planYear), pic_money(b.planToDate), pic_money(b.actualToDate), pic_money(b.diffToDate), pic_pct(b.pctToDate), pic_money(b.obligated), pic_pct(b.pctOfPlan), pic_pct(b.goal)]
+    .map(t => ({ t, align: 'c' })).concat([st ? { t: SP.statusWord(st), align: 'c', bold: true, fill: PIC.status[st], ink: PIC.statusInk[st] } : { t: '' }]), sw, T.rowH, false);
+  return cv;
+}
 SP.blockCanvas = function blockCanvas(block, model, opt) {
+  if (opt && opt.ptp) return pic_ptpCanvas(block, opt);
   if (!block || !model || !Array.isArray(model.cols)) throw new Error('There is no block to draw.');
   const cv = document.createElement('canvas');
   cv.width = PIC_W; cv.height = PIC_H;
@@ -7968,7 +8226,7 @@ SP.copyBlockPicture = async function copyBlockPicture(block, model, opt) {
     return { ok: false, message: 'The picture of ' + name + ' was not copied: ' + why + '.' + instead };
   }
   let tall = PIC_H;
-  if (opt && opt.pmo) { try { tall = SP.blockCanvas(block, model, opt).height; } catch (e) { tall = PIC_H; } }
+  if (opt && (opt.pmo || opt.ptp)) { try { tall = SP.blockCanvas(block, model, opt).height; } catch (e) { tall = PIC_H; } }
   return { ok: true, message: 'The picture of ' + name + ' is on the clipboard (2000 x ' + tall + ' px, drawn for 13.33 x ' + (tall === PIC_H ? '4.5' : (tall / 150).toFixed(2)) + ' in): paste it into the slide;'
     + ' if it comes in larger, set its width to 13.33 in.' };
 };
@@ -7985,7 +8243,7 @@ SP.allPicturesZip = async function allPicturesZip(model) {
 
 const ST_TOOL = 'sfcb-spend-plan';
 const ST_V = 1;
-SP.VERSION = '2026-12-07';
+SP.VERSION = '2026-12-09';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -8170,7 +8428,9 @@ function st_check(st) {
   }
   if (st.savedAt !== null && st.savedAt !== undefined && typeof st.savedAt !== 'string') return 'its save time is not a time';
   if (!st_isObj(st.pulls)) return 'it holds no pulls in the shape this page reads';
-  const bad = st_checkPulls(st.pulls.current, 'current') || st_checkPulls(st.pulls.previous, 'previous');
+  const bad = st_checkPulls(st.pulls.current, 'current') || st_checkPulls(st.pulls.previous, 'previous')
+    || (st.pulls.yearStart === undefined ? '' : st_checkPulls(st.pulls.yearStart, 'start-of-year')
+      || (Object.keys(st.pulls.yearStart).some(k => k === 'unidentified') ? 'its start-of-year pulls hold rows of no appropriation' : ''));
   if (bad) return bad;
   const sb = st_checkSettings(st.settings);
   if (sb) return sb;
@@ -8181,7 +8441,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -8221,6 +8481,11 @@ function st_checkHold(H) {
   if (H === undefined || H === null) return '';
   const ok = st_isObj(H) && Object.keys(H).every(k => SP.APS.some(a => a.id === k) && st_isObj(H[k]) && typeof H[k].setAt === 'string');
   return ok ? '' : 'its held pulls are not in the shape this page reads';
+}
+function st_checkYearStart(Y) {
+  if (Y === undefined || Y === null) return '';
+  const ok = st_isObj(Y) && Object.keys(Y).every(k => SP.APS.some(a => a.id === k) && st_isObj(Y[k]) && typeof Y[k].setAt === 'string');
+  return ok ? '' : 'its start of the year is not in the shape this page reads';
 }
 function st_checkUfrEdits(E) {
   if (E === undefined || E === null) return '';
@@ -9283,6 +9548,7 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   delete c.sfwg;
   st_voUfr(c);
   if (st_isObj(c.pulls)) { c.pulls.current = st_voPulls(c.pulls.current, false); c.pulls.previous = st_voPulls(c.pulls.previous, true); }
+  if (st_isObj(c.pulls) && st_isObj(c.pulls.yearStart)) c.pulls.yearStart = st_voPulls(c.pulls.yearStart, false);
   if (st_isObj(c.bae)) c.bae.current = st_voBae(c.bae.current);
   return st_htmlFor(c);
 };
@@ -9428,6 +9694,44 @@ SP.releasePull = function releasePull(ap) {
   if (!Object.keys(st.hold).length) delete st.hold;
   st_changed(false);
   return { ok: true, message: a.label + ': released. The next import is compared with the pull it replaces, as before.' };
+};
+SP.yearStartOf = function yearStartOf(ap) {
+  const st = SP.state, R = st && st_isObj(st.yearStart) ? st.yearStart : null, P = st && st_isObj(st.pulls) && st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : null;
+  if (!R || !P || !st_own(R, ap) || !st_own(P, ap) || !st_isObj(R[ap]) || !st_isObj(P[ap])) return null;
+  return { setAt: R[ap].setAt, importedAt: typeof P[ap].importedAt === 'string' ? P[ap].importedAt : null };
+};
+SP.yearStartPulls = function yearStartPulls() {
+  const out = {};
+  for (const a of SP.APS) if (SP.yearStartOf(a.id)) out[a.id] = SP.state.pulls.yearStart[a.id];
+  return out;
+};
+SP.setYearStart = function setYearStart(ap, which, nowIso) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot set the start of the year: it shows the one it was published with.' };
+  const p = which === 'current' ? st.pulls.current[ap] : which === 'previous' ? st.pulls.previous[ap] : null;
+  if (!st_isObj(p)) return { ok: false, message: 'There is no ' + (which === 'current' ? '' : 'earlier ') + a.label + ' pull to set as the start of the year.' };
+  const was = SP.yearStartOf(ap);
+  st.pulls = Object.assign({}, st.pulls, { yearStart: Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}, { [ap]: st_clone(p) }) });
+  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
+  st_changed(false);
+  const at = p.importedAt, w = t => typeof t === 'string' && t ? st_when(t) : 'an earlier date';
+  return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
+    + '. Performance to Plan, and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+};
+SP.clearYearStart = function clearYearStart(ap) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  const was = a ? SP.yearStartOf(ap) : null;
+  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + (a ? a.label : ap) + '.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot clear the start of the year.' };
+  const P = Object.assign({}, st.pulls.yearStart), R = Object.assign({}, st.yearStart);
+  delete P[ap]; delete R[ap];
+  st.pulls = Object.assign({}, st.pulls);
+  if (Object.keys(P).length) st.pulls.yearStart = P; else delete st.pulls.yearStart;
+  if (Object.keys(R).length) st.yearStart = R; else delete st.yearStart;
+  st_changed(false);
+  return { ok: true, message: a.label + ': the start of the year (the pull of ' + (was.importedAt ? st_when(was.importedAt) : 'an earlier date') + ') is cleared. '
+    + 'It leaves the file when you Save: until then, opening the file again without saving brings it back; after, only importing that pull again and setting it does. What changed and What moved compare as before.' };
 };
 SP.isDirty = function isDirty() { return st_dirty; };
 SP.onStateChange = function onStateChange(fn) {
@@ -9709,7 +10013,7 @@ const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['ptp', 'Performance to Plan'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
   { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
   { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
@@ -9738,6 +10042,9 @@ const ui = {
   cal: { pmo: null, ap: null, fy: null },
   ch: { pmo: null, ap: null, fy: null, ipt: null },
   pmo: { key: undefined, fy: null, win: 3 },
+  since: 'last',
+  ptpFy: undefined,
+  ptp: null,
   ovFy: undefined,
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
@@ -10563,17 +10870,33 @@ function ui_chOff(b, sl, M) {
 }
 const UI_MOVED_MAX = 5;
 function ui_chDiff() {
-  const st = ui_state(), prev = (st && st.pulls && st.pulls.previous) || {}, cur = ui_pulls(), set = ui_settings(), sk = JSON.stringify(set);
-  if (!ui.chD || ui.chD.prev !== prev || ui.chD.cur !== cur || ui.chD.sk !== sk) {
+  const st = ui_state(), start = ui_sinceStart(), src = start ? st.pulls.yearStart : (st && st.pulls && st.pulls.previous) || {}, cur = ui_pulls(), set = ui_settings(), sk = JSON.stringify(set);
+  if (!ui.chD || ui.chD.prev !== src || ui.chD.cur !== cur || ui.chD.sk !== sk) {
     let D = {};
-    try { D = ui_fn('diffPulls') ? SP.diffPulls(prev, cur, set) : {}; } catch (e) { D = {}; }
-    ui.chD = { prev, cur, sk, D };
+    try { D = ui_fn('diffPulls') ? SP.diffPulls(ui_prevPulls(), cur, set) : {}; } catch (e) { D = {}; }
+    ui.chD = { prev: src, cur, sk, D };
   }
   return ui.chD.D;
 }
+function ui_sinceStart() { return ui.since === 'start' && ui_fn('yearStartPulls') && Object.keys(SP.yearStartPulls()).length > 0; }
+function ui_prevPulls() { const st = ui_state(); return ui_sinceStart() ? SP.yearStartPulls() : (st && st.pulls && st.pulls.previous) || {}; }
+function ui_sinceBar() {
+  if (!ui_fn('yearStartPulls')) return '';
+  const ys = SP.yearStartPulls(), have = SP.APS.filter(a => ys[a.id] && ui_pulls()[a.id]);
+  if (!have.length) return '';
+  const on = ui_sinceStart(), cur = ui_pulls(), shown = SP.APS.filter(a => cur[a.id]);
+  const held = shown.filter(a => ui_fn('holdOf') && SP.holdOf(a.id));
+  const last = !held.length ? 'Since the last pull' : held.length === shown.length ? 'Since the held pull' : 'Since the last or held pull';
+  const b = (w, label, p) => '<button type="button" data-act="since" data-w="' + w + '" data-fkey="since:' + w + '" aria-pressed="' + (p ? 'true' : 'false') + '">' + label + '</button>';
+  const without = shown.filter(a => !ys[a.id]);
+  return '<div class="sincebar"><div class="seg" role="group" aria-label="Compare with">' + b('last', last, !on) + b('start', 'Since the start of the year', on) + '</div>'
+    + (on && without.length ? '<p class="cardnote" id="uiSinceNone">No start of the year is set for ' + ui_e(st_andW(without.map(a => a.label))) + ', so ' + (without.length === 1 ? 'it is' : 'they are') + ' not compared here.</p>' : '')
+    + '</div>';
+}
+function st_andW(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 function ui_holdBar(compact) {
   const st = ui_state(), cur = ui_pulls(), prev = (st && st.pulls && st.pulls.previous) || {};
-  if (ui_vo() || !ui_fn('holdPull')) return '';
+  if (ui_vo() || !ui_fn('holdPull')) return ui_vo() ? ui_sinceBar() : '';
   const aps = SP.APS.filter(a => cur[a.id]);
   if (!aps.length) return '';
   const b = (act, ap, w, label) => '<button type="button" data-act="' + act + '" data-ap="' + ap + '"' + (w ? ' data-w="' + w + '"' : '') + ' data-fkey="' + act + ':' + ap + (w ? ':' + w : '') + '">' + label + '</button>';
@@ -10585,13 +10908,23 @@ function ui_holdBar(compact) {
     return '<li data-hold="' + a.id + '">' + lead + '<span class="hwhat">' + (p ? 'Comparing with the last pull, of ' + ui_e(ui_when(p.importedAt)) : 'No earlier pull yet') + '</span>'
       + (p ? b('hold', a.id, 'previous', 'Hold that pull') : '') + b('hold', a.id, 'current', 'Hold the pull loaded now') + '</li>';
   }).join('');
-  return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>';
+  const ys = aps.map(a => {
+    const y = ui_fn('yearStartOf') ? SP.yearStartOf(a.id) : null, p = prev[a.id];
+    const lead = '<span class="hlab">' + ui_e(a.label) + '</span>';
+    if (y) return '<li class="held" data-ys="' + a.id + '">' + lead + '<span class="hwhat"><strong>Start of the year:</strong> the pull of ' + ui_e(ui_when(y.importedAt) || 'an earlier date')
+      + (compact ? '' : ', set ' + ui_e(ui_when(y.setAt))) + '</span>' + b('yclear', a.id, '', 'Clear start of year') + '</li>';
+    return '<li data-ys="' + a.id + '">' + lead + '<span class="hwhat">No start of the year set</span>' + b('ystart', a.id, 'current', 'Use the pull loaded now')
+      + (p ? b('ystart', a.id, 'previous', 'Use the earlier pull') : '') + '</li>';
+  }).join('');
+  return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul>'
+    + '<p class="cardnote">The start of the year is the pull Performance to Plan measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
 function ui_chMoved(M, F, list, all) {
   const m = c => ui_e(SP.fmtMText(c)), D = ui_chDiff(), keys = new Set(list.map(r => r.key));
   const heldAps = SP.APS.filter(a => ui_fn('holdOf') && SP.holdOf(a.id) && D[a.id]), allHeld = heldAps.length && Object.keys(D).every(k => heldAps.some(a => a.id === k));
-  const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the ' + (allHeld ? 'held' : 'last') + ' pull ($M)</h3>';
+  const ys = ui_sinceStart();
+  const head = '<section class="card chcard" data-ch="moved"><h3>What moved since the ' + (ys ? 'start of the year' : (allHeld ? 'held' : 'last') + ' pull') + ' ($M)</h3>';
   if (!ui_fn('movedOf') || !Object.keys(D).length) return head + '<p class="cardnote" id="uiMvNone">Only one pull so far. ' + (ui_vo() ? 'A copy published after the next import of an appropriation shows what moved in it.'
     : 'After the next import of an appropriation, this shows what moved in it.') + '</p>' + ui_holdBar(true) + '</section>';
   const keep = l => (F.ap === null || l.ap === F.ap) && (F.fy === null || String(l.fy) === F.fy) && (F.pmo === null || l.parts[2] === F.pmo)
@@ -10603,7 +10936,7 @@ function ui_chMoved(M, F, list, all) {
   const when = X.aps.length === 1 ? ' (' + ui_e(X.aps[0].label) + ': imported ' + (sameDay ? ui_e(pair[1]) : day(X.aps[0].importedAt[1])) + ', against ' + (sameDay ? ui_e(pair[0]) : day(X.aps[0].importedAt[0])) + ')'
     : ' (' + X.aps.map(a => ui_e(a.label)).join(', ') + ')';
   const tile = (id, w, v, cls, sign) => '<div class="chmv' + (cls ? ' ' + cls : '') + '" id="' + id + '" data-c="' + v + '"><span>' + w + '</span><b>' + (sign && v > 0 ? '+' : '') + m(v) + '</b></div>';
-  const against = !heldAps.length ? 'the one it replaced' : allHeld ? 'the held pull' : 'the one it replaced (the held pull for ' + heldAps.map(a => ui_e(a.label)).join(', ') + ')';
+  const against = ys ? 'the start of the year' : !heldAps.length ? 'the one it replaced' : allHeld ? 'the held pull' : 'the one it replaced (the held pull for ' + heldAps.map(a => ui_e(a.label)).join(', ') + ')';
   const h = head + ui_holdBar(true) + '<p class="cardnote">This pull against ' + against + when + ', for the requirements shown. Money “moved later” when its plan events’ dates moved to later months; a line that moved both ways counts by where its money ended up.</p>'
     + '<div class="chmvs">' + tile('uiMvLater', 'Moved later', X.later, X.later > 0 ? 'bad' : '') + tile('uiMvEarlier', 'Moved earlier', X.earlier) + tile('uiMvNew', 'New plan events', X.added)
     + tile('uiMvGone', 'Dropped', X.dropped) + tile('uiMvPlace', 'Amounts changed in place', X.inPlace, '', true) + '</div>';
@@ -10818,6 +11151,101 @@ function ui_vSummary(M) {
     + legend + notes;
 }
 
+function ui_ptpData() {
+  const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null, cur = ui_pulls(), sk = JSON.stringify([ui_settings(), ui_view()]);
+  if (!ui.ptp || ui.ptp.ys !== ys || ui.ptp.cur !== cur || ui.ptp.sk !== sk) {
+    let X = null, err = '';
+    try { X = SP.ptpOf(SP.yearStartPulls(), cur, ui_settings(), ui_view(), 10); } catch (e) { err = (e && e.message) || String(e); }
+    ui.ptp = { ys, cur, sk, X, err };
+  }
+  return ui.ptp;
+}
+function ui_ptpFy(X, M) {
+  const fys = [...new Set(X.blocks.map(b => b.fy))].sort((a, b) => a - b);
+  if (ui.ptpFy === 'all') return { fys, fy: null };
+  if (typeof ui.ptpFy === 'number' && fys.includes(ui.ptpFy)) return { fys, fy: ui.ptpFy };
+  return { fys, fy: fys.includes(M.E) ? M.E : null };
+}
+const UI_PTP_PCT = x => (x === null || x === undefined ? '' : SP.fmtPct(x));
+function ui_ptpTopRows(list) {
+  return list.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>FY' + ui_e(b.fy) + '</td>'
+    + ui_m(b.planYear) + ui_m(b.planToDate) + ui_m(b.actualToDate) + ui_m(b.diffToDate) + ui_p(b.pctToDate) + ui_m(b.obligated) + ui_p(b.pctOfPlan)
+    + ui_p(b.goal) + ui_st(b.status) + '</tr>').join('');
+}
+function ui_vPtp(M) {
+  const head = '<h2 class="title">Performance to Plan: the start of the year to now</h2>';
+  const where = ui_vo() ? 'This copy was published with none.' : 'Set it on What Changed (Data checks), or on the What moved card in Charts: the pull loaded now, or the earlier pull.';
+  if (!ui_fn('ptpOf')) return head + '<p class="none">Performance to Plan is not available yet.</p>';
+  const P = ui_ptpData(), X = P.X;
+  if (!X) return head + '<p class="err">Performance to Plan could not be worked out: ' + ui_e(P.err) + '</p>';
+  const miss = X.missing.length ? '<p class="note" id="uiPtpMissing">No start of the year is set for ' + ui_e(st_andW(X.missing.map(a => a.label))) + ', so '
+    + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review. ' + ui_e(where) + '</p>' : '';
+  if (!X.aps.length) return head + '<p class="none" id="uiPtpNone">No start of the year is set. Performance to Plan measures the pull on screen against the pull you set as the start of the year. '
+    + ui_e(where) + '</p>';
+  const { fys, fy } = ui_ptpFy(X, M);
+  const seg = '<div class="seg" role="group" aria-label="Fiscal year">' + fys.map(f => '<button type="button" data-act="ptpfy" data-fy="' + f + '" data-fkey="ptpfy:' + f
+    + '" aria-pressed="' + (fy === f ? 'true' : 'false') + '">FY' + f + '</button>').join('')
+    + '<button type="button" data-act="ptpfy" data-fy="all" data-fkey="ptpfy:all" aria-pressed="' + (fy === null ? 'true' : 'false') + '">All</button></div>';
+  const pairs = X.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return ui_e(a.label) + ': the pull of ' + ui_e(w0 || 'an unknown date') + ' against the pull of ' + ui_e(w1 || 'an unknown date'); });
+  const l2 = '<p class="l2">' + ui_e(SP.ptpHow(X)) + '</p>'
+    + '<ul class="notes" id="uiPtpPulls">' + pairs.map(p => '<li>' + p + '</li>').join('') + '</ul>';
+  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + ' (the months and the table above them; Why it differs reads every row)</p>';
+  const list = X.blocks.filter(b => fy === null || b.fy === fy);
+  const T = list.reduce((t, b) => { for (const k of ['planYear', 'planToDate', 'actualToDate', 'obligated']) t[k] += b[k]; return t; }, { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 });
+  const thd = '<thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Plan for the year ($M)</th><th scope="col" class="n">Plan to date</th>'
+    + '<th scope="col" class="n">Actual to date</th><th scope="col" class="n">Difference</th><th scope="col" class="n">% of plan to date</th><th scope="col" class="n">Obligated now</th>'
+    + '<th scope="col" class="n">% of the year’s plan</th><th scope="col" class="n">OSD Goal %</th><th scope="col">Status</th></tr></thead>';
+  const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
+    + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' FY' + fy) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
+    + ui_p(T.planToDate ? T.actualToDate / T.planToDate : null) + ui_m(T.obligated) + ui_p(T.planYear ? T.obligated / T.planYear : null) + '<td></td><td></td></tr></tfoot></table></div>';
+  const secs = list.map(b => ui_ptpBlock(b, M)).join('');
+  return head + '<div class="ptpbar">' + seg + '</div>' + l2 + shown + miss + top + secs;
+}
+function ui_ptpBlock(b, M) {
+  const cols = b.months.filter(m => m.id !== 'nodate' || m.plan || m.actual);
+  const hd = '<tr class="hd"><th scope="col" class="lab">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + '</th>' + cols.map(m => '<th scope="col" class="n">' + ui_e(m.label) + '</th>').join('') + '<th scope="col" class="n tot">Total</th></tr>';
+  const sum = f => cols.reduce((a, m) => a + (typeof m[f] === 'number' ? m[f] : 0), 0);
+  const row = (lab, f, cell, tot, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + ' data-r="' + f + '"><th scope="row" class="lab">' + ui_e(lab) + '</th>' + cols.map(m => cell(m[f])).join('') + tot + '</tr>';
+  const pc = x => ui_p(x);
+  const months = '<div class="tw"><table class="grid ptpm" data-bk="' + ui_e(b.key) + '"><caption>By month ($M)</caption><thead>' + hd + '</thead><tbody>'
+    + row('Plan (start of the year)', 'plan', c => ui_m(c), ui_m(sum('plan'), 'tot'))
+    + row('Actual (obligated)', 'actual', c => ui_m(c), ui_m(sum('actual'), 'tot'))
+    + row('Difference', 'diff', c => ui_m(c), ui_m(sum('diff'), 'tot'))
+    + row('Plan, cumulative', 'cumPlan', c => ui_m(c), '<td class="n tot"></td>')
+    + row('Actual, cumulative', 'cumActual', c => ui_m(c), '<td class="n tot"></td>')
+    + row('Plan, cumulative % of the year', 'cumPlanPct', pc, '<td class="n tot"></td>')
+    + row('Actual, cumulative % of the year', 'cumActualPct', pc, '<td class="n tot"></td>')
+    + row('OSD Goal %', 'goal', pc, '<td class="n tot"></td>') + '</tbody></table></div>';
+  const prow = (p, ipt) => '<tr' + (ipt ? ' class="ipt"' : '') + ' data-pmo="' + ui_e(p.key) + '"><th scope="row"' + (ipt ? ' class="ind"' : '') + '>' + ui_e(ipt ? 'IPT ' + p.label : p.label) + '</th>'
+    + ui_m(p.planYear) + ui_m(p.planToDate) + ui_m(p.actualToDate) + ui_m(p.diffToDate) + ui_p(p.pctToDate) + ui_m(p.obligated) + ui_p(p.pctOfPlan) + '</tr>';
+  const pmos = '<div class="tw"><table class="grid ptpp"><caption>By PMO, and IPT where the pull names one ($M)</caption><thead><tr class="hd"><th scope="col">PMO</th><th scope="col" class="n">Plan for the year</th>'
+    + '<th scope="col" class="n">Plan to date</th><th scope="col" class="n">Actual to date</th><th scope="col" class="n">Difference</th><th scope="col" class="n">% of plan to date</th>'
+    + '<th scope="col" class="n">Obligated now</th><th scope="col" class="n">% of the year’s plan</th></tr></thead><tbody>'
+    + b.pmos.map(p => prow(p) + p.ipts.map(i => prow(i, true)).join('')).join('') + '</tbody></table></div>';
+  const w = b.why, ok = c => c.want === c.got;
+  const tile = (k, label, v, sign) => '<div class="chmv" data-k="' + k + '" data-c="' + v + '"><span>' + ui_e(label) + '</span><b>' + (sign && v > 0 ? '+' : '') + ui_e(SP.fmtMText(v)) + '</b></div>';
+  const whyTiles = '<div class="chmvs">' + tile('start', 'Plan at the start of the year', w.start) + tile('added', 'New plan events', w.added, true) + tile('dropped', 'Dropped', -w.dropped, true)
+    + tile('inPlace', 'Amounts changed in place', w.inPlace, true) + (w.unread ? tile('unread', 'Lines with a row that could not be read', w.unread, true) : '') + tile('now', 'Plan now', w.now)
+    + tile('later', 'Moved later', w.later) + tile('earlier', 'Moved earlier', w.earlier) + '</div>'
+    + '<p class="note ptpchk' + (ok(w.check) ? '' : ' bad') + '" data-want="' + w.check.want + '" data-got="' + w.check.got + '">' + ui_e(SP.ptpCheckText(w)) + '</p>';
+  const wrow = p => '<tr data-pmo="' + ui_e(p.key) + '"><th scope="row">' + ui_e(p.label) + '</th>' + ui_m(p.start) + ui_m(p.added) + ui_m(-p.dropped) + ui_m(p.inPlace) + ui_m(p.unread)
+    + ui_m(p.now) + ui_m(p.later) + ui_m(p.earlier) + '<td class="n">' + (ok(p.check) ? '✓' : '✗ ' + ui_e(SP.fmtMText(p.check.got))) + '</td></tr>';
+  const whyPmo = '<div class="tw"><table class="grid ptpw"><caption>Why it differs, by PMO ($M)</caption><thead><tr class="hd"><th scope="col">PMO</th><th scope="col" class="n">Plan at start</th>'
+    + '<th scope="col" class="n">New</th><th scope="col" class="n">Dropped</th><th scope="col" class="n">Changed in place</th><th scope="col" class="n">Unreadable lines</th><th scope="col" class="n">Plan now</th>'
+    + '<th scope="col" class="n">Moved later</th><th scope="col" class="n">Moved earlier</th><th scope="col" class="n">Adds up</th></tr></thead><tbody>' + w.byPmo.map(wrow).join('') + '</tbody></table></div>';
+  const kind = SP.ptpKind;
+  const lines = w.top.length ? '<div class="tw"><table class="grid ptpl"><caption>The largest changes since the start of the year ($M)</caption><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">PMO</th>'
+    + '<th scope="col">Plan event</th><th scope="col">What changed</th><th scope="col" class="n">Start of year</th><th scope="col" class="n">Now</th><th scope="col" class="n">Change</th></tr></thead><tbody>'
+    + w.top.map(l => '<tr><th scope="row">' + ui_e(l.title) + '</th><td>' + ui_e(l.pmo) + '</td><td>' + ui_e(l.pe) + '</td><td>' + ui_e(kind(l)) + '</td>' + ui_m(l.before) + ui_m(l.after) + ui_m(l.change) + '</tr>').join('')
+    + '</tbody>' + (w.restN ? '<tfoot><tr><th scope="row" colspan="7">And ' + SP.fmtInt(w.restN) + ' more' + (ui_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '</th></tr></tfoot>' : '') + '</table></div>'
+    : '<p class="cardnote">No line changed since the start of the year.</p>';
+  const pi = ui.reg.ptp.push(b) - 1, pn = SP.pictureName(b, { ptp: true });
+  const pics = '<div class="slidebtns"><button type="button" data-act="ptppic" data-w="copy" data-i="' + pi + '" data-fkey="ptpcp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
+    + '<button type="button" data-act="ptppic" data-w="save" data-i="' + pi + '" data-fkey="ptpsp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>';
+  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + ': plan against actual</h3>' + pics + months + pmos
+    + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.PTP_WHY_NOTE) + '</p>'
+    + whyTiles + whyPmo + lines + '</section>';
+}
 function ui_pictureName(b) { return b.apLabel + ' FY' + b.fy + '.png'; }
 function ui_vSlides(M) {
   const R = ui.reg;
@@ -12181,7 +12609,8 @@ function ui_vChanges(M) {
     + (ob ? ', FY' + ui_e(SP.OBBBA_FY) + ' O&amp;M OBBBA funding (left out of every other figure) included' : '') + ', because the question is what the new pull holds.'
     + ' A row that could not be read (FY or Amount) counts in no figure, here as everywhere, but it is still in its pull: its CCaR and its line are not'
     + ' called new or gone because of it.</p>';
-  const out = ['<h2 class="title">What changed between the last two different pulls</h2>', head(false), ui_shown(M, '', 'it compares every row of the two pulls'), ui_holdBar(false)];
+  const ys = ui_sinceStart();
+  const out = ['<h2 class="title">' + (ys ? 'What changed since the start of the year' : 'What changed between the last two different pulls') + '</h2>', head(false), ui_shown(M, '', 'it compares every row of the two pulls'), ui_holdBar(false)];
   const hist = st && Array.isArray(st.history) ? st.history : [];
   if (hist.length) {
     const when = ui_whens(hist.map(h => h.importedAt));
@@ -12194,11 +12623,11 @@ function ui_vChanges(M) {
   const baeSec = ui_baeChanges();
   let D = {};
   if (!ui_fn('diffPulls')) return out.concat(['<p class="none">What changed is not available yet (SP.diffPulls is missing).</p>', baeSec]).join('');
-  try { D = SP.diffPulls((st && st.pulls && st.pulls.previous) || {}, ui_pulls(), ui_settings()); }
+  try { D = SP.diffPulls(ui_prevPulls(), ui_pulls(), ui_settings()); }
   catch (e) { return out.concat(['<p class="err">What changed could not be worked out: ' + ui_e((e && e.message) || e) + '</p>', baeSec]).join(''); }
   const aps = Object.keys(D);
   if (!aps.length) { out.push('<p class="none">Only one pull so far. After the next import of an appropriation, this view shows what changed in it.</p>', baeSec); return out.join(''); }
-  if (ui_obbbaCompared(ui_kept((st && st.pulls && st.pulls.previous) || {}, 'pulls'), ui_pullsKept(), aps)) out[1] = head(true);
+  if (ui_obbbaCompared(ui_kept(ui_prevPulls(), 'pulls'), ui_pullsKept(), aps)) out[1] = head(true);
   const planW = ui_rep(M) ? 'CCaR plan' : 'Approved';
   if (ui_rep(M)) {
     out.push('<p class="note plan">A BAE report is loaded, so Approved on the other views is the BAE report’s (the CCaR plan only on a block the report has'
@@ -12210,7 +12639,7 @@ function ui_vChanges(M) {
     const cur = ui_pulls()[ap] || {};
     const since = typeof cur.sameSince === 'string' && cur.sameSince ? cur.sameSince : null;
     const [w0, w1] = ui_pullPair(d.importedAt[0], since || d.importedAt[1]);
-    out.push('<section class="chg" data-ap="' + ui_e(ap) + '"><h3 class="bar">' + ui_e(d.label) + ': ' + (ui_fn('holdOf') && SP.holdOf(ap) ? 'held ' : '') + 'pull of ' + ui_e(w0 || 'unknown') + ' → pull of '
+    out.push('<section class="chg" data-ap="' + ui_e(ap) + '"><h3 class="bar">' + ui_e(d.label) + ': ' + (ys ? 'start of the year, ' : ui_fn('holdOf') && SP.holdOf(ap) ? 'held ' : '') + 'pull of ' + ui_e(w0 || 'unknown') + ' → pull of '
       + ui_e(w1 || 'unknown') + '</h3>');
     if (since) {
       const [s1, s2] = ui_pullPair(since, d.importedAt[1]);
@@ -13107,6 +13536,7 @@ function ui_drawMain(M) {
   if (v === 'charts') return ui_vCharts(M);
   if (v === 'overview') return ui_vOverview(M);
   if (v === 'summary') return ui_vSummary(M);
+  if (v === 'ptp') return ui_vPtp(M);
   if (v === 'slides') return ui_vSlides(M);
   if (v === 'publish') return ui_vPublish(M);
   if (v === 'ufr') return ui_vUfr(M);
@@ -13136,7 +13566,7 @@ function ui_render() {
   const ae = document.activeElement;
   const fk = ae && ae.getAttribute ? ae.getAttribute('data-fkey') : null;
   const inMain = !!(ae && ui.els.main.contains(ae));
-  ui.reg = { nodes: new Map(), scopes: [], ord: [], blocks: [], pblocks: [], ufr: [], ufrMand: [], ufrPair: [], pmos: [], naPmos: [], naPmoLabels: [], auth: [], special: [], budgets: [], diff: [] };
+  ui.reg = { nodes: new Map(), scopes: [], ord: [], blocks: [], pblocks: [], ufr: [], ufrMand: [], ufrPair: [], pmos: [], naPmos: [], naPmoLabels: [], auth: [], special: [], budgets: [], diff: [], ptp: [] };
   const has = ui_hasData();
   if (ui_vo() && ui.view !== 'help' && !ui_nav().some(g => g.items.some(([id]) => id === ui.view))) ui.view = UI_HOME;
   const M = has ? ui_model() : null;
@@ -13433,6 +13863,21 @@ async function ui_picture(kind, i, pi) {
     });
   }
 }
+async function ui_ptpPicture(kind, i) {
+  const b = ui.reg.ptp[i], X = ui.ptp && ui.ptp.X;
+  if (!b || !X) return;
+  const opt = { ptp: true, shown: X.shown && !X.shown.all ? X.shown.text : '' }, what = SP.pictureName(b, opt);
+  if (kind === 'copy') {
+    if (!ui_need('copyBlockPicture', 'Copy picture')) return;
+    await ui_busy('copying the picture', async () => { ui_say('Drawing ' + what + '…', 'info'); ui_result(await SP.copyBlockPicture(b, null, opt), 'The picture of ' + what + ' is on the clipboard.'); });
+  } else {
+    if (!ui_need('blockPng', 'Save picture')) return;
+    await ui_busy('saving the picture', async () => {
+      const name = SP.download(what + '.png', await SP.blockPng(b, null, opt), 'image/png');
+      ui_say('Saved “' + name + '” as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    });
+  }
+}
 async function ui_zip() {
   const M = ui_model();
   if (!M) return;
@@ -13592,6 +14037,7 @@ function ui_onClick(ev) {
       break;
     }
     case 'copypic': ui_picture('copy', Number(t.getAttribute('data-b')), t.hasAttribute('data-p') ? Number(t.getAttribute('data-p')) : null); break;
+    case 'ptppic': ui_ptpPicture(t.getAttribute('data-w'), Number(t.getAttribute('data-i'))); break;
     case 'savepic': ui_picture('save', Number(t.getAttribute('data-b')), t.hasAttribute('data-p') ? Number(t.getAttribute('data-p')) : null); break;
     case 'zip': ui_zip(); break;
     case 'pubdoc': ui_pubDownload(t.getAttribute('data-k'), t.getAttribute('data-m')); break;
@@ -13601,6 +14047,23 @@ function ui_onClick(ev) {
     case 'ufrclear': ui.ufr = { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' }; ui_render(); break;
     case 'ufrkind': { const v = t.getAttribute('data-v') || ''; ui.ufr.kind = v === '' ? null : v; ui_render(); break; }
     case 'srrbclear': ui.srrb = { pmo: null, ap: null, fy: null, q: '', ob: null }; ui_render(); break;
+    case 'ystart': {
+      const ap = t.getAttribute('data-ap'), r = SP.setYearStart(ap, t.getAttribute('data-w'));
+      ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
+    }
+    case 'yclear': {
+      const ap = t.getAttribute('data-ap'), a = SP.APS.find(x => x.id === ap), y = SP.yearStartOf(ap);
+      if (!a || !y) break;
+      let yes = false;
+      try { yes = !!window.confirm('Clear the start of the year for ' + a.label + ' (the pull of ' + (ui_when(y.importedAt) || 'an earlier date') + ')?\n\n'
+        + 'Performance to Plan has nothing to measure ' + a.label + ' against until you set another, and What changed and What moved compare with the last (or held) pull. '
+        + 'The pull leaves the file when you Save; after that only importing it again brings it back.'); } catch (e) { yes = false; }
+      if (!yes) { ui_say('The start of the year for ' + a.label + ' is kept.', 'info'); break; }
+      const r = SP.clearYearStart(ap);
+      ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
+    }
+    case 'since': { ui.since = t.getAttribute('data-w') === 'start' ? 'start' : 'last'; ui_render(); break; }
+    case 'ptpfy': { const f = t.getAttribute('data-fy'); ui.ptpFy = f === 'all' ? 'all' : Number(f); ui_render(); break; }
     case 'hold': case 'release': {
       const ap = t.getAttribute('data-ap'), r = act === 'hold' ? SP.holdPull(ap, t.getAttribute('data-w')) : SP.releasePull(ap);
       ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;

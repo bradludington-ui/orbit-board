@@ -86,7 +86,7 @@ try {
     && !V.shown(V.doc.getElementById('uiAsOf')) && !V.shown(V.doc.getElementById('uiFirst')), V.doc.getElementById('uiAsOfText').textContent);
   C.eq('the figures are the keeper’s, cell for cell (the Summary)', J(await summaryOf(V)), J(WANT));
   // every view left in the menu draws
-  for (const v of ['find', 'mypmo', 'cal', 'charts', 'pmos', 'om', 'overview', 'slides', 'publish']) {
+  for (const v of ['find', 'mypmo', 'cal', 'charts', 'pmos', 'om', 'overview', 'ptp', 'slides', 'publish']) {
     const m = await V.view(v);
     C.chk('the ' + v + ' view draws', !m.querySelector('p.err') && m.textContent.length > 40, m.textContent.slice(0, 120));
   }

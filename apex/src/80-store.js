@@ -26,7 +26,7 @@ const ST_V = 1;
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-07';
+SP.VERSION = '2026-12-09';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -262,7 +262,9 @@ function st_check(st) {
   }
   if (st.savedAt !== null && st.savedAt !== undefined && typeof st.savedAt !== 'string') return 'its save time is not a time';
   if (!st_isObj(st.pulls)) return 'it holds no pulls in the shape this page reads';
-  const bad = st_checkPulls(st.pulls.current, 'current') || st_checkPulls(st.pulls.previous, 'previous');
+  const bad = st_checkPulls(st.pulls.current, 'current') || st_checkPulls(st.pulls.previous, 'previous')
+    || (st.pulls.yearStart === undefined ? '' : st_checkPulls(st.pulls.yearStart, 'start-of-year')
+      || (Object.keys(st.pulls.yearStart).some(k => k === 'unidentified') ? 'its start-of-year pulls hold rows of no appropriation' : ''));
   if (bad) return bad;
   const sb = st_checkSettings(st.settings);
   if (sb) return sb;
@@ -273,7 +275,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -322,6 +324,12 @@ function st_checkHold(H) {
   if (H === undefined || H === null) return '';
   const ok = st_isObj(H) && Object.keys(H).every(k => SP.APS.some(a => a.id === k) && st_isObj(H[k]) && typeof H[k].setAt === 'string');
   return ok ? '' : 'its held pulls are not in the shape this page reads';
+}
+// §84 the start of the year: {ap: {setAt}}, one an appropriation, its pull in pulls.yearStart
+function st_checkYearStart(Y) {
+  if (Y === undefined || Y === null) return '';
+  const ok = st_isObj(Y) && Object.keys(Y).every(k => SP.APS.some(a => a.id === k) && st_isObj(Y[k]) && typeof Y[k].setAt === 'string');
+  return ok ? '' : 'its start of the year is not in the shape this page reads';
 }
 // §69 the keeper's own lines on the unfunded list: {add: [line], edit: {key: line}, del: {key: {line, at}}, log: [entry]}
 function st_checkUfrEdits(E) {
@@ -1594,6 +1602,9 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   // the unfunded lists first: Mandatory lines and their ranks are read from the pulls, which are then cut to what is read
   st_voUfr(c);
   if (st_isObj(c.pulls)) { c.pulls.current = st_voPulls(c.pulls.current, false); c.pulls.previous = st_voPulls(c.pulls.previous, true); }
+  // §84 the start of the year travels with the columns of the pull on screen: Performance to Plan builds its months from it as
+  // from the pull on screen (services and lanes by Budget), so the copy's review is the keeper's. Its record travels with it.
+  if (st_isObj(c.pulls) && st_isObj(c.pulls.yearStart)) c.pulls.yearStart = st_voPulls(c.pulls.yearStart, false);
   if (st_isObj(c.bae)) c.bae.current = st_voBae(c.bae.current);
   return st_htmlFor(c);
 };
@@ -1776,6 +1787,55 @@ SP.releasePull = function releasePull(ap) {
   if (!Object.keys(st.hold).length) delete st.hold;
   st_changed(false);
   return { ok: true, message: a.label + ': released. The next import is compared with the pull it replaces, as before.' };
+};
+// §84 THE START OF THE YEAR (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point. We already have
+// a what's changed form one month another but this would allow us to see the changes from the start of the year to now";
+// "I should pick"; "Concur on Clear"). A second earlier pull per appropriation, kept apart from §77's: the pull he sets as the
+// start of the year stays until he sets another or clears it, whatever is imported or held meanwhile. APEX never picks one.
+//   SP.yearStartOf(ap)              -> {setAt, importedAt} or null (null unless the record and its pull are both there)
+//   SP.setYearStart(ap, which, now) which 'current': the pull on screen; 'previous': the earlier pull What changed compares
+//                                   with now (the held one, where one is held). Replaces one already set, saying so.
+//   SP.clearYearStart(ap)           the pull leaves the plan; What changed and What moved compare as before. -> {ok, message}
+// Both refuse in a view-only copy and mark the file unsaved; nothing else in the plan changes.
+SP.yearStartOf = function yearStartOf(ap) {
+  const st = SP.state, R = st && st_isObj(st.yearStart) ? st.yearStart : null, P = st && st_isObj(st.pulls) && st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : null;
+  if (!R || !P || !st_own(R, ap) || !st_own(P, ap) || !st_isObj(R[ap]) || !st_isObj(P[ap])) return null;
+  return { setAt: R[ap].setAt, importedAt: typeof P[ap].importedAt === 'string' ? P[ap].importedAt : null };
+};
+// the start-of-year pulls, every appropriation that has one, as SP.diffPulls and SP.ptpOf read pulls
+SP.yearStartPulls = function yearStartPulls() {
+  const out = {};
+  for (const a of SP.APS) if (SP.yearStartOf(a.id)) out[a.id] = SP.state.pulls.yearStart[a.id];
+  return out;
+};
+SP.setYearStart = function setYearStart(ap, which, nowIso) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot set the start of the year: it shows the one it was published with.' };
+  const p = which === 'current' ? st.pulls.current[ap] : which === 'previous' ? st.pulls.previous[ap] : null;
+  if (!st_isObj(p)) return { ok: false, message: 'There is no ' + (which === 'current' ? '' : 'earlier ') + a.label + ' pull to set as the start of the year.' };
+  const was = SP.yearStartOf(ap);
+  // new tables, never the old ones changed in place: a view that keeps its comparison while the table is the same must see it change
+  st.pulls = Object.assign({}, st.pulls, { yearStart: Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}, { [ap]: st_clone(p) }) });
+  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
+  st_changed(false);
+  const at = p.importedAt, w = t => typeof t === 'string' && t ? st_when(t) : 'an earlier date';
+  return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
+    + '. Performance to Plan, and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+};
+SP.clearYearStart = function clearYearStart(ap) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  const was = a ? SP.yearStartOf(ap) : null;
+  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + (a ? a.label : ap) + '.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot clear the start of the year.' };
+  const P = Object.assign({}, st.pulls.yearStart), R = Object.assign({}, st.yearStart);
+  delete P[ap]; delete R[ap];
+  st.pulls = Object.assign({}, st.pulls);
+  if (Object.keys(P).length) st.pulls.yearStart = P; else delete st.pulls.yearStart;
+  if (Object.keys(R).length) st.yearStart = R; else delete st.yearStart;
+  st_changed(false);
+  return { ok: true, message: a.label + ': the start of the year (the pull of ' + (was.importedAt ? st_when(was.importedAt) : 'an earlier date') + ') is cleared. '
+    + 'It leaves the file when you Save: until then, opening the file again without saving brings it back; after, only importing that pull again and setting it does. What changed and What moved compare as before.' };
 };
 SP.isDirty = function isDirty() { return st_dirty; };
 SP.onStateChange = function onStateChange(fn) {

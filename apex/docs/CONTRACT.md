@@ -3505,3 +3505,41 @@ them back."*
   menu has no line above Briefing). No view, figure or word inside a view changed, and the page still opens on the Summary
   (§29). The tests that state the menu's groups (`find`, `view-only`, `srrb`) state the new order.
 - Version `2026-12-07`.
+
+## §84 The start of the year, and Performance to Plan at any time (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point. We already have a what's changed form one month another but this would allow us to see the changes from the start of the year to now")
+
+- **Brad's answers** (item 179 in `NEXT-VERSION.md`, 9 Dec 2026): *"I should pick"* (APEX never chooses the start of the
+  year); *"Concur on Clear"*; *"I'd like to align to a Performance to Plan end of year review somehow"*; *"no set format, go
+  with your draft"*; then *"Go"*.
+- **The start of the year** is one pull per appropriation, kept apart from §77's held pull: holding and releasing never touch
+  it, and it never touches them. On What Changed (Data checks) and on the What moved card in Charts, each appropriation offers
+  **Use the pull loaded now** and **Use the earlier pull**; setting one replaces the one before and the message names both.
+  An import keeps it. **Clear start of year** asks first, naming the pull; No keeps it, Yes removes the pull and the record,
+  and the screens compare with the last (or held) pull again. It leaves the file at the next Save. A plan whose start of the
+  year is not in its shape (`{ap: {setAt}}`, its pull in `pulls.yearStart`) is refused, saying so; a plan saved before this
+  section opens with none.
+- **What changed and What moved** get a choice: *Since the last pull* (or the held pull, as §77) or *Since the start of the
+  year*; their titles and headings say which. An appropriation with no start of the year is named and compared as before.
+- **Performance to Plan** (Briefing, after Summary) measures the pull on screen against the start of the year, for every
+  appropriation that has one (the others are named), by fiscal year (the execution year first; All):
+  - the first table: plan for the year, plan to date, actual to date, the difference and its %, obligated now, % of the
+    year's plan, the OSD goal and the status (`SP.statusOf`);
+  - by month: plan (the start of the year, every status, by the month each plan event is dated in), actual (the pull on
+    screen's Actual Execution, through Data through), the difference, both cumulative and as % of the year, and the OSD goal;
+  - by PMO, and IPT (Sub-PMO) where the pull names one;
+  - why it differs: every row of both pulls, whatever the switches, as What changed reads them: new, dropped, changed in
+    place (and lines with a row not read), the plan now, moved later and moved earlier (which change no total), by PMO, with
+    the largest lines named, and a printed check that the start plus every part is the plan now, to the cent, for the block
+    and for each PMO.
+  The months and the first table follow the Services and Lanes switches and say so. One model, `SP.ptpOf`, is read by the
+  view, the workbook and the pictures; its words (`SP.ptpHow`, `SP.ptpKind`, `SP.ptpCheckText`, `SP.PTP_WHY_NOTE`) are said
+  once.
+- **Export Excel** has a *Performance to Plan* sheet after the Summary when a start of the year is set. Each block on the
+  view has **Copy picture** and **Save picture**: 2000 px wide, its months and its line of the first table, as the other
+  slide pictures are drawn (§10).
+- **A view-only copy** carries the start of the year (cut to the copy's columns, §35) and shows Performance to Plan and the
+  choice on What moved, with no button that sets or clears it; both are refused there.
+- **Held by** `test/ptp.test.mjs`: invented pulls, every figure worked out by hand (the year, the months, the PMO and IPT, each
+  part of why it differs and the check); set, replace, clear with its question; imports and a hold between; save and reopen;
+  the view-only copy; a refused shape; an older file; the workbook's sheet. `hold.test.mjs` is unchanged and passes.
+- Version `2026-12-09`.
