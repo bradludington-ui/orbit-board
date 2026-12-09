@@ -3528,7 +3528,7 @@ them back."*
   year*; their titles and headings, the hold rows and the note on a pull imported again say which. An appropriation with no
   start of the year is named and compared as before. Both, and Performance to Plan, work their figures out again on every
   change to the plan: an import writes the pulls on screen in place.
-- **Performance to Plan** (Briefing, after Summary; the menu says *Plan vs Actual*, as the full name wraps in the menu and §82 refuses a wrapped name) measures the pull on screen against the start of the year, for every
+- **Performance to Plan** (Briefing, after Summary, until §86 moved it to the end of Spend Plans at Brad's word; the menu says *Plan vs Actual*, as the full name wraps in the menu and §82 refuses a wrapped name) measures the pull on screen against the start of the year, for every
   appropriation that has one (the others are named), by fiscal year (the execution year first; All):
   - the first table: plan for the year, plan to date, actual to date, the difference and its %, obligated now, % of the
     year's plan, the OSD goal and the status (`SP.statusOf`);
@@ -3623,3 +3623,30 @@ them back."*
   Twelve changes made by hand to the new lines, one at a time, each turn a check red. `test/store.test.mjs` and
   `test/save.test.mjs` stood format 2 in for "a newer version"; that is 3 now, and the store test also refuses 0 and 1.5.
 - Version `2026-12-09.3`.
+
+## §86 Plan vs Actual is the last item of Spend Plans (Brad, 9 Dec 2026: "Move Plan vs Actual to the bottom of the Spend Plans section under OPN")
+
+- **The order.** *Plan vs Actual* (Performance to Plan, §84) is the last item of **Spend Plans**, after the appropriations:
+  PMO Spend Plan, O&M, Full Fund, Initial Spares, OPN, Plan vs Actual. **Briefing** is Overview, Summary, Slide Blocks and
+  Spend Plan PDFs, as §83 left it. A view-only copy has the item in the same place. This replaces the place §84 gave it
+  (Briefing, after Summary), which the builds `2026-12-09` to `2026-12-09.3` drew.
+- **What changed.** The order of the menu, and the three sentences that tell a reader where the view is, each of which said
+  Briefing: the message when a start of the year is set (*Plan vs Actual (Spend Plans), and What changed and What moved …*),
+  the note above the start-of-year rows on What changed and on the What moved card, and Help's line (*Plan vs Actual, under
+  Spend Plans, is Performance to Plan*). The README's list of the menu names the item under Spend Plans and says what it is;
+  it had named it nowhere.
+- **What did not change.** The item's name, the view, its figures and its pictures are as §84 built them, and the page still
+  opens on the Summary (§29). The workbook is as it was: Export Excel's *Performance to Plan* sheet is still the sheet after
+  the Summary (§84). Brad's words name the menu's section; the order of the workbook's sheets was not asked about, and
+  moves only on his word.
+- **On screen.** The menu holds as many items as it did, so beside the view (1440 and 1366 px) it is as tall as it was. On a
+  phone the open menu draws each group two items to a row: Briefing's four take two rows where its five took three, and
+  Spend Plans' six take the three rows its five did, with Plan vs Actual beside OPN, after it. The open menu is 46 px shorter
+  (809 px of items where it held 855, in the 760 px it shows at a time on a phone 844 px tall).
+- **Held by** `test/ptp-review.test.mjs`. It reads the menu as drawn, in the keeper's page and in a view-only copy: Briefing's
+  four items; Spend Plans ending OPN, Plan vs Actual; the item in the menu once, OPN above it and nothing of its group below
+  it; and in the copy, pressed, it draws the view. Each of the three sentences must name the group the menu draws the item
+  under, read off the menu and never kept in the test, so an item moved again without its sentences turns them red. Nine of
+  these checks fail on the code before this section. The tests that state the whole menu (`find`, `view-only`, `overview`,
+  `srrb`) and the message (`ptp-buttons`) state the new order.
+- Version `2026-12-09.4`.

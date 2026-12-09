@@ -284,7 +284,7 @@ and what it lacks. Publish a new copy whenever the data changes; a copy does not
 ## Reading the views
 
 The views are in the menu down the left side (a row across the top in a narrow window), grouped: *Briefing* (Overview, Summary, Slide blocks,
-Spend plan PDFs); *Spend Plans* (PMO spend plan and each appropriation); *Tools* (Unfunded, CR cash needs, SRRB); *Explore*
+Spend plan PDFs); *Spend Plans* (PMO spend plan, each appropriation, then Plan vs Actual); *Tools* (Unfunded, CR cash needs, SRRB); *Explore*
 (Requirements, My PMO, Calendar (the Award calendar), Charts, SFWG); *Data checks* (Unobligated, Import report,
 What changed); *Set up* (Settings). The **filter bar** at the top of each view holds what narrows it, in one row:
 
@@ -385,6 +385,11 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
 - **O&M, Full Fund, Initial Spares, OPN.** The FY table, then each FY's tree: PMO, Title, Plan Event and CCaR. Press a row
   to open or close it. **Expand to** opens a whole block to one level. The CCaR row shows its number.
 - **PMOs.** Pick a PMO. It shows that PMO in every appropriation and FY, with its own Unobligated Requirements list.
+- **Plan vs Actual**, last under Spend Plans, is Performance to Plan: the pull on screen measured against the pull you set
+  as **the start of the year**, at any time of the year. It shows the plan for the year, the plan and the actual to date and
+  what is obligated now, by month, by PMO and IPT, and why the plan differs. Set the start of the year on What changed or on
+  the What moved card in Charts, one appropriation at a time; APEX never picks one. Help says the rest, under *The start
+  of the year, and Plan vs Actual*.
 - **Unfunded.** The UFR tracker's lines, once it has been imported in Settings: by appropriation and fiscal year, in
   rank order, in $K. Press an appropriation's button at the top (or All appropriations), pick a PMO, fiscal year or
   Funding status, or type part of a title or CCaR number in Find; the tiles, the two charts and the totals follow, and so

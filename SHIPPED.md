@@ -1,5 +1,32 @@
 ## Shipped
 
+### APEX 2026-12-09.4: Plan vs Actual is the last item of Spend Plans in the menu -- built on Brad's "Move Plan vs Actual to the bottom of the Spend Plans section under OPN" of 9 Dec 2026; it merges on his word
+An APEX change built on his words as he gave them, as the menu's last change was (CONTRACT §83, 7 Dec 2026): it was not a
+queue item, so it has no number. CONTRACT §86 is its record.
+- **What changed:** in the menu, *Plan vs Actual* is the last item of **Spend Plans**, under OPN. Item 179 had put it under
+  Briefing, after Summary. Briefing is Overview, Summary, Slide Blocks and Spend Plan PDFs again. A view-only copy has the
+  item in the same place.
+- **The words that say where it is** said Briefing, and say Spend Plans now: the message when a start of the year is set,
+  the note above the start-of-year rows (on What changed, and on the What moved card in Charts) and Help's line. The README's
+  list of the menu names the item and says what it is; it had named it nowhere.
+- **What did not change:** the item's name, the view, its figures and its pictures; the page still opens on the Summary.
+  Export Excel's *Performance to Plan* sheet is still the sheet after the Summary: his words are about the menu.
+- **On screen:** beside the view (1440 and 1366 px) the menu holds as many items and is as tall as it was. On a phone the open
+  menu draws two items to a row, so Plan vs Actual is beside OPN, after it, and the open menu is 46 px shorter (Briefing's
+  four items take two rows where its five took three).
+- **Held by** `test/ptp-review.test.mjs` (68 checks where it had 58: ten added and one rewritten, nine of which fail on the
+  code before): the menu read as it is drawn, in the keeper's page and in a view-only copy (Briefing's four; Spend Plans
+  ending OPN, Plan vs Actual; the item once, OPN above it, nothing of its group below it; pressed in the copy, it draws), and
+  each of the three sentences must name the group the menu draws the item under, read off the menu and not kept in the
+  test. Eleven changes made by hand to the new lines, one at a time (the item back under Briefing, first or second under
+  Spend Plans, in both groups, under Tools, dropped from a copy, OPN gone from the menu; each sentence left saying Briefing,
+  or naming no group): each turns a check red. `find`, `view-only`, `overview` and `srrb` state the whole menu, and
+  `ptp-buttons` the message, in the new order.
+- **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 80 files passed. The design check measured 137 states (every view
+  at 1440, 1366, 1024 and 390 px, the keeper's page and a view-only copy) and found nothing. `node apex/build.mjs --check`
+  and `npm run check` pass.
+- **Photographed** before and after at 1440, 1366 and 390 px, the keeper's page and a view-only copy, and shown to Brad.
+
 ### APEX 2026-12-09.3: an older APEX file refuses a plan that holds a start of the year (item 180) -- built on Brad's "Go on item 180" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #108)
 #### 180. APEX: an older APEX file refuses a plan that holds a start of the year (Brad, 9 Dec 2026: "Yes, log it")
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).

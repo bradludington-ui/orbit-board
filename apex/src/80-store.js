@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-09.3';
+SP.VERSION = '2026-12-09.4';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -1874,7 +1874,7 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
-    + '. Plan vs Actual (Briefing), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+    + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
 };
 SP.clearYearStart = function clearYearStart(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);

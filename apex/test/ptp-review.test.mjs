@@ -13,6 +13,10 @@
 //   - the picture printed the switches' line §42 took off every picture; start mode's notes said "comparing with" the last
 //     pull and "against the one before it"; Help named neither; the messages named a place the menu calls Plan vs Actual;
 //   - the keyboard fell to the view after Clear, Hold and Release.
+// And §86 (Brad, 9 Dec 2026: "Move Plan vs Actual to the bottom of the Spend Plans section under OPN"): where the view is in
+// the menu, read off the menu as drawn, in the keeper's page and in a view-only copy; and the three sentences that tell a
+// reader where it is (the message when a start of the year is set, the note above the start-of-year rows, Help) each name
+// the group the menu draws it under, so a move of the item that leaves a sentence behind turns a check red.
 // Invented data; every expectation is worked out by hand below.
 //
 //   node apex/test/ptp-review.test.mjs
@@ -74,7 +78,20 @@ try {
   await A.imp([om(START), { name: 'ff.csv', data: csv([FFROW]) }], T[0]);
   const r0 = S.setYearStart('om', 'current', '2026-10-01T14:00:00.000Z');
   C.chk('set: START is the start of the year for O&M', r0.ok && S.yearStartOf('om').importedAt === T[0]);
-  C.chk('… and the message names the view as the menu does: Plan vs Actual (Briefing)', /Plan vs Actual \(Briefing\)/.test(r0.message) && !/Performance to Plan/.test(r0.message), r0.message);
+  // ---- §86 WHERE THE VIEW IS: last under Spend Plans, after OPN, and out of Briefing. Read off the menu as it is drawn.
+  const navOf = doc => [...doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', [...g.querySelectorAll('button')].map(b => b.textContent)]);
+  const itemOf = doc => doc.querySelector('#uiNav [data-v="ptp"]');
+  const placeOf = doc => { const g = itemOf(doc) && itemOf(doc).closest('.navg'); return g ? g.getAttribute('aria-label') : null; };
+  C.eq('§86 the menu: Briefing is Overview, Summary, Slide Blocks and Spend Plan PDFs; Spend Plans ends OPN, Plan vs Actual',
+    J(navOf(A.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
+    J([['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
+  C.eq('… it is in the menu once, the item above it is OPN, and nothing in its group is below it',
+    J([A.doc.querySelectorAll('#uiNav [data-v="ptp"]').length, ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent, !!(itemOf(A.doc) || {}).nextElementSibling]), J([1, 'OPN', false]));
+  // the place a sentence must name is the menu's own heading over the item, never a word kept here
+  const PLACE = placeOf(A.doc);
+  C.eq('… so the group a sentence names is Spend Plans', PLACE, 'Spend Plans');
+  C.chk('the message when a start of the year is set names the view as the menu does, and the group it is under: Plan vs Actual (Spend Plans)',
+    r0.message.includes('. Plan vs Actual (' + PLACE + '), and What changed') && !/Briefing/.test(r0.message) && !/Performance to Plan/.test(r0.message), r0.message);
   await A.imp([om(NOW)], T[1]);
   C.eq('Data through is Nov 2026, as the fixture needs', S.state.settings.asOf, '2026-11');
   let pv = await A.view('ptp');
@@ -83,6 +100,8 @@ try {
   C.eq('Plan vs Actual drawn with NOW: obligated now 250', ob0, K(250));
   let ch = await A.view('charts');
   C.eq('the What moved card drawn with NOW against START: moved later 300 (Lot 3)', Number((ch.querySelector('#uiMvLater') || { getAttribute: () => NaN }).getAttribute('data-c')), K(300));
+  const noteC = (ch.querySelector('#uiYsBarC p.cardnote') || {}).textContent || '';
+  C.chk('§86 the note above the start-of-year rows on the What moved card names the group too', noteC.includes('the pull Plan vs Actual (' + PLACE + ') measures against') && !/Briefing/.test(noteC), noteC);
 
   // ---- STALE COMPARISONS: NOW2 imported the same day, with Charts on screen
   const curRef = S.state.pulls.current, prevRef = S.state.pulls.previous, setJ = J(S.state.settings);
@@ -144,6 +163,8 @@ try {
   await A.imp([om(NOW2)], T[3]);
   C.chk('NOW2 again: the page keeps the comparison and marks the same pull', S.state.pulls.current.om.sameSince === T[2], S.state.pulls.current.om.sameSince);
   let cv = await A.view('changes');
+  const noteW = (cv.querySelector('#uiYsBar p.cardnote') || {}).textContent || '';
+  C.chk('§86 … and on What changed', noteW.includes('the pull Plan vs Actual (' + PLACE + ') measures against') && !/Briefing/.test(noteW), noteW);
   C.chk('What changed since the last pull: the hold row says what it compares with', /^Comparing with the last pull, of /.test((cv.querySelector('#uiHold li[data-hold=om] .hwhat') || {}).textContent || ''));
   C.chk('… and the same pull is what changed against the one before it', /against the one before it\.$/.test((cv.querySelector('p.same[data-same=om]') || {}).textContent || ''));
   await A.click(cv.querySelector('[data-act=since][data-w=start]'));
@@ -189,6 +210,10 @@ try {
   await A.click(A.doc.querySelector('[data-act=help]'));
   const hd = [...A.main().querySelectorAll('h3.sub')].map(h => h.textContent);
   C.chk('Help has a section on the start of the year and Plan vs Actual', hd.includes('The start of the year, and Plan vs Actual'), J(hd));
+  const hs = [...A.main().querySelectorAll('h3.sub')].find(h => h.textContent === 'The start of the year, and Plan vs Actual');
+  const hl = hs && hs.nextElementSibling ? [...hs.nextElementSibling.querySelectorAll('li')].map(li => li.textContent) : [];
+  C.chk('§86 … and its first line says where the view is: Plan vs Actual, under Spend Plans', hl.length >= 4 && hl[0].startsWith('Plan vs Actual, under ' + PLACE + ', is Performance to Plan') && !hl.some(t => /Briefing/.test(t)), J(hl.map(t => t.slice(0, 70))));
+  C.eq('§86 … with Help open the menu is as it was: the item still last under Spend Plans', J([placeOf(A.doc), ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent]), J(['Spend Plans', 'OPN']));
   const mv = [...A.main().querySelectorAll('h3.sub')].find(h => h.textContent === 'Moving to a new version of APEX');
   C.chk('… and Moving to a new version says the start of the year comes too', !!mv && /start of the year/.test(mv.nextElementSibling ? mv.nextElementSibling.textContent : ''));
   C.eq('no script error on the page', J(errs(A.t)), '[]');
@@ -215,6 +240,16 @@ try {
   C.chk('out of a view-only copy: taken, the copy named as one', tc.ok && /the start of the year for O&M/.test(tc.message) && /view-only copy/.test(tc.message) && cutOK, tc.message);
   C.eq('… and its start of the year, cut to the copy’s columns, gives Plan vs Actual to the cent', J(ptpOf(Cp.S).blocks), J(XA.blocks));
   Cp.t.close();
+  // §86 the copy's own menu: a reader finds the view where the keeper does, and it draws there
+  const Vo = await page(voA);
+  C.eq('§86 a view-only copy: Briefing and Spend Plans as the keeper’s page draws them, Plan vs Actual last after OPN', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
+    J([['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
+  const vm = await Vo.view('ptp');
+  C.chk('… pressed there, it is the item pressed, and the view draws O&M FY2027',
+    (Vo.doc.querySelector('#uiNav [aria-pressed=true]') || {}).textContent === 'Plan vs Actual' && vm.querySelectorAll('section.ptpblk[data-bk="om|2027"]').length === 1,
+    J([(Vo.doc.querySelector('#uiNav [aria-pressed=true]') || {}).textContent, vm.querySelectorAll('section.ptpblk').length]));
+  C.eq('… no script error in the copy', J(errs(Vo.t)), '[]');
+  Vo.t.close();
   // a page with its own start of the year keeps it, and says so
   const D = await page();
   await D.imp([om(NOW)], T[1]);

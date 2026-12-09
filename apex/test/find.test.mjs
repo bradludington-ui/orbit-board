@@ -222,7 +222,7 @@ try {
       && T.doc.getElementById('uiManageBtn').getAttribute('aria-expanded') === 'true' && T.doc.getElementById('uiAsOf').value === '2026-10'
       && /O&M imported/.test(T.doc.getElementById('uiPulls').textContent) && !T.doc.getElementById('uiSave').hidden);
     C.eq('the menu’s groups', [...T.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length]),
-      [['Briefing', 5], ['Spend Plans', 5], ['Tools', 3], ['Explore', 5], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan */);
+      [['Briefing', 4], ['Spend Plans', 6], ['Tools', 3], ['Explore', 5], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans */);
     // §78 every view's own pickers move into the bar; nothing narrowing is left in the view below it
     const picks = () => [...T.doc.querySelectorAll('#uiPicks select')].map(x => (x.getAttribute('data-act') + ':' + (x.getAttribute('data-f') || '')));
     const PICKS = { find: ['findf:pmo', 'findf:ap', 'findf:fy'], mypmo: ['pmof:pmo', 'pmof:fy'], cal: ['calf:pmo', 'calf:ap', 'calf:fy'],

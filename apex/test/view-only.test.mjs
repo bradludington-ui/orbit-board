@@ -76,7 +76,7 @@ try {
   C.eq('and not what a reader has no view of: the history, the last import report', J([V.SP.state.history, V.SP.state.lastImport]), J([[], null]));
   C.eq('but the pull each appropriation is compared with travels, with what What moved reads of it (§77)', J(rowsOf(V.SP.state.pulls.previous, A.SP.COPY_PREV_IDX)), J(rowsOf(A.SP.state.pulls.previous, A.SP.COPY_PREV_IDX)));
   C.chk('the copy is smaller than the keeper’s own saved file', copy.length < A.SP.savedHtml().length);
-  C.eq('the menu has no Data checks and no Set up', J([...V.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length])), J([['Briefing', 5], ['Spend Plans', 5], ['Tools', 3], ['Explore', 4]])   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan */);
+  C.eq('the menu has no Data checks and no Set up', J([...V.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length])), J([['Briefing', 4], ['Spend Plans', 6], ['Tools', 3], ['Explore', 4]])   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans */);
   C.chk('no Not Allocated, Import report, What changed or Settings anywhere on the page', !['na', 'report', 'changes', 'settings'].some(v => V.doc.querySelector('[data-act=view][data-v="' + v + '"]')));
   C.chk('it opens on the Summary, which says it is view-only at the top', V.main().querySelector('h2.title') && V.shown(V.doc.getElementById('uiVo')) && V.doc.getElementById('uiVo').textContent === 'View only');
   C.chk('there is no Manage data: the button and the bar are hidden', V.doc.getElementById('uiManageBtn').hidden === true && V.doc.getElementById('uiManage').hidden === true);
