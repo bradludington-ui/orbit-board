@@ -2929,6 +2929,7 @@ function eng_view(v) {
   const services = ENG_ALL_SVC.filter(svcOn), lanes = ENG_LANES.filter(laneOn);
   return { svc: new Set(services), lane: new Set(lanes), svcOn, laneOn };
 }
+function eng_shows(V, d) { return V.svc.has(d.svc) && V.lane.has(d.lane); }
 function eng_shown(V, present) {
   const exist = ENG_ALL_SVC.filter(s => s !== SP.SVC_UNKNOWN || present.svc.has(s));
   const services = exist.filter(V.svcOn), lanes = ENG_LANES.filter(V.laneOn);
@@ -3472,7 +3473,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
       }
       const list = ensure(ap, d.fy);
       present.svc.add(d.svc); present.lane.add(d.lane);
-      if (!V.svc.has(d.svc) || !V.lane.has(d.lane)) continue;
+      if (!eng_shows(V, d)) continue;
       const r = { d, cents: d.cents, col: eng_colOf(d.date, cx) };
       if (r.col === ENG_NODATE) showNoDate = true;
       list.push(r);
@@ -4397,7 +4398,11 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
   const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
   const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
   const cx = { asOfIndex: Mn.asOfIndex };
-  const D = SP.diffPulls(pick(S0), pick(C0), settings);
+  const V = eng_view(view);
+  const seen = P => { const o = {}; for (const ap of both) { const p = P[ap];
+    o[ap] = Array.isArray(p.rows) ? Object.assign({}, p, { rows: p.rows.filter(row => { const x = SP.deriveRow(row, settings); return eng_shows(V, x) && !SP.isObbba25(x.budget, x.fy, ap, false); }) }) : p; }
+    return o; };
+  const D = SP.diffPulls(seen(S0), seen(C0), settings);
   const lim = Number.isInteger(max) && max > 0 ? max : 10;
   for (const ap of both) out.aps.push({ ap, label: ENG_AP_LABEL[ap], startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
   const keys = [...new Set([...Ms.blocks, ...Mn.blocks].map(b => b.key))];
@@ -4421,40 +4426,6 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
         goal: any.goalC ? any.goalC[i] : null });
     }
     const goal = any.goal;
-    const d = D[any.ap], bb = d && d.byBlock[key], fy = any.fy;
-    const why = { start: bb ? bb.approved[0] : 0, now: bb ? bb.approved[1] : 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
-    const pm = new Map(), lines = [];
-    const pOf = l => { let p = pm.get(l.parts[2]); if (!p) pm.set(l.parts[2], (p = { key: l.parts[2], label: l.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 })); return p; };
-    if (d) {
-      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
-      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
-      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
-      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
-      const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
-      why.later = X.later; why.earlier = X.earlier;
-      for (const p of pm.values()) {
-        const Y = SP.movedOf({ [any.ap]: d }, l => l.fy === fy && l.parts[2] === p.key);
-        p.later = Y.later; p.earlier = Y.earlier;
-      }
-    }
-    if (d) for (const side of [0, 1]) {
-      const rows = (side ? C0 : S0)[any.ap].rows;
-      for (const row of rows || []) {
-        const x = SP.deriveRow(row, settings);
-        if (!eng_readable(x) || x.fy !== fy) continue;
-        let p = pm.get(x.k.pmo);
-        if (!p) pm.set(x.k.pmo, (p = { key: x.k.pmo, label: eng_txt(x.pmo) || ENG_BLANK.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }));
-        p[side ? 'now' : 'start'] += x.cents;
-      }
-    }
-    why.byPmo = [...pm.values()].filter(p => p.start || p.now || p.added || p.dropped || p.inPlace || p.unread || p.later || p.earlier)
-      .map(p => Object.assign(p, { check: { want: p.now, got: p.start + p.added - p.dropped + p.inPlace + p.unread } }))
-      .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
-    why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
-    lines.sort(eng_bigFirst);
-    why.top = lines.slice(0, lim);
-    why.restN = Math.max(0, lines.length - lim);
-    why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
     const pk = [...new Set([...s.pmos.keys(), ...n.pmos.keys()])].sort(eng_pmoKeyCmp);
     const pmos = pk.map(k => {
       const ps = s.pmos.get(k), pn = n.pmos.get(k), sp = new Map();
@@ -4467,6 +4438,35 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
       });
       return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts }, eng_ptpFigs(ps, pn, cx));
     });
+    const d = D[any.ap], fy = any.fy;
+    const why = { start: s.total, now: n.total, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
+    const pm = new Map(), lines = [];
+    const pAdd = (key, label) => { const p = { key, label, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }; pm.set(key, p); return p; };
+    const pOf = l => pm.get(l.parts[2]) || pAdd(l.parts[2], l.pmo);
+    if (d) {
+      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
+      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
+      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
+      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
+      const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
+      why.later = X.later; why.earlier = X.earlier;
+      for (const p of pm.values()) {
+        const Y = SP.movedOf({ [any.ap]: d }, l => l.fy === fy && l.parts[2] === p.key);
+        p.later = Y.later; p.earlier = Y.earlier;
+      }
+    }
+    for (const t of pmos) {
+      const ps = s.pmos.get(t.key), pn = n.pmos.get(t.key), p = pm.get(t.key) || pAdd(t.key, t.label);
+      p.start = ps ? ps.total : 0; p.now = pn ? pn.total : 0;
+    }
+    why.byPmo = [...pm.values()].filter(p => p.start || p.now || p.added || p.dropped || p.inPlace || p.unread || p.later || p.earlier)
+      .map(p => Object.assign(p, { check: { want: p.now, got: p.start + p.added - p.dropped + p.inPlace + p.unread } }))
+      .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+    why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
+    lines.sort(eng_bigFirst);
+    why.top = lines.slice(0, lim);
+    why.restN = Math.max(0, lines.length - lim);
+    why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
     const blk = Object.assign({ key, ap: any.ap, apLabel: ENG_AP_LABEL[any.ap], fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
     out.blocks.push(blk);
     for (const k of Object.keys(tot)) tot[k] += f[k];
@@ -4483,7 +4483,12 @@ SP.ptpHow = function ptpHow(X) {
     + 'To date = Prior Yr through ' + t + ' (Data through); Year = every month, No date included, so its Actual is obligated now. '
     + '% of the year’s plan = obligated now (Actual Execution, any date) over the start of the year’s plan; its status is against the OSD goal for ' + t + '.';
 };
-SP.PTP_WHY_NOTE = 'Every row of both pulls, whatever the switches, as What changed reads them: the plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place. Moved later and earlier are dollars whose month changed; they change no total.';
+SP.PTP_WHY_NOTE = 'The plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place, over the same rows as the tables above. Moved later and earlier are dollars whose month changed; they change no total.';
+SP.PTP_WHY_OFF = 'Only the services and lanes shown are counted, so money that moved to a budget not shown reads as dropped, and money that came from one reads as new.';
+SP.ptpWhyNote = function ptpWhyNote(X) { return SP.PTP_WHY_NOTE + (X && X.shown && !X.shown.all ? ' ' + SP.PTP_WHY_OFF : ''); };
+SP.ptpMore = function ptpMore(X) {
+  return ': What changed, set to Since the start of the year, lists ' + (X && X.shown && !X.shown.all ? 'the lines that changed with every service and lane counted' : 'every one');
+};
 SP.ptpKind = function ptpKind(l) {
   const unread = l.what.includes('unread');
   if (l.before === 0 && l.after !== 0 && !unread) return 'new';
@@ -7169,7 +7174,7 @@ function ex_ptpSheet(X) {
   const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
   ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
   ex_subLine(K, SP.ptpHow(X));
-  ex_span(K, X.shown.text + ' (the months and the first table; Why it differs reads every row)', EXS.shown, 0, K.W - 1);
+  ex_shownLine(K, X);
   for (const a of X.aps) ex_span(K, a.label + ': the start of the year is the pull of ' + (ex_localWhen(a.startAt) || 'an unknown date') + '; now is the pull of ' + (ex_localWhen(a.nowAt) || 'an unknown date') + '.', EXS.line, 0, K.W - 1);
   if (X.missing.length) ex_span(K, 'No start of the year is set for ' + X.missing.map(a => a.label).join(', ') + ', so ' + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review.', EXS.note, 0, K.W - 1);
   ex_blank(K);
@@ -7206,7 +7211,8 @@ function ex_ptpSheet(X) {
     for (const p of b.pmos) { prow(p, false); for (const i of p.ipts) prow(i, true); }
     const w = b.why;
     ex_blank(K);
-    ex_span(K, SP.PTP_WHY_NOTE, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(SP.PTP_WHY_NOTE, ex_widthOf(K, 0, K.W - 1), 10), 10) });
+    const wn = SP.ptpWhyNote(X);
+    ex_span(K, wn, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(wn, ex_widthOf(K, 0, K.W - 1), 10), 10) });
     ex_headRow(K, ['Why it differs, by PMO ($M)', 'Plan at start', 'New', 'Dropped', 'Changed in place', 'Unreadable lines', 'Plan now', 'Moved later', 'Moved earlier', 'Adds up'], 30.75);
     const ok = c => c.want === c.got;
     const wrow = (lab, p, s) => ex_push(K, [{ v: lab, s: s ? EXS.totLab : EXS.tApLab }].concat([p.start, p.added, -p.dropped, p.inPlace, p.unread, p.now, p.later, p.earlier].map(c => ex_mc(c, s ? EXS.totM : EXS.tM)),
@@ -7219,7 +7225,7 @@ function ex_ptpSheet(X) {
       ex_headRow(K, ['The largest changes since the start of the year ($M)', 'PMO', 'Plan event', 'What changed', 'Start of year', 'Now', 'Change'], 30.75);
       for (const l of w.top) ex_push(K, [{ v: l.title, s: EXS.lText }, { v: l.pmo, s: EXS.lText }, { v: l.pe, s: EXS.lText }, { v: SP.ptpKind(l), s: EXS.lText },
         ex_mc(l.before, EXS.lM), ex_mc(l.after, EXS.lM), ex_mc(l.change, EXS.lM)]);
-      if (w.restN) ex_span(K, 'And ' + SP.fmtInt(w.restN) + ' more' + (ex_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '.', EXS.note, 0, K.W - 1);
+      if (w.restN) ex_span(K, 'And ' + SP.fmtInt(w.restN) + ' more' + (ex_vo() ? '' : SP.ptpMore(X)) + '.', EXS.note, 0, K.W - 1);
     }
   }
   return K.sh;
@@ -8254,7 +8260,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-09.5';
+SP.VERSION = '2026-12-09.6';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -11222,7 +11228,7 @@ function ui_vPtp(M) {
   const pairs = X.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return ui_e(a.label) + ': the pull of ' + ui_e(w0 || 'an unknown date') + ' against the pull of ' + ui_e(w1 || 'an unknown date'); });
   const l2 = '<p class="l2">' + ui_e(SP.ptpHow(X)) + '</p>'
     + '<ul class="notes" id="uiPtpPulls">' + pairs.map(p => '<li>' + p + '</li>').join('') + '</ul>';
-  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + ' (the months and the table above them; Why it differs reads every row)</p>';
+  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>';
   const list = X.blocks.filter(b => fy === null || b.fy === fy);
   const T = list.reduce((t, b) => { for (const k of ['planYear', 'planToDate', 'actualToDate', 'obligated']) t[k] += b[k]; return t; }, { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 });
   const thd = '<thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Plan for the year ($M)</th><th scope="col" class="n">Plan to date</th>'
@@ -11231,10 +11237,10 @@ function ui_vPtp(M) {
   const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
     + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' FY' + fy) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
     + ui_p(T.planToDate ? T.actualToDate / T.planToDate : null) + ui_m(T.obligated) + ui_p(T.planYear ? T.obligated / T.planYear : null) + '<td></td><td></td></tr></tfoot></table></div>';
-  const secs = list.map(b => ui_ptpBlock(b, M)).join('');
+  const secs = list.map(b => ui_ptpBlock(b, M, X)).join('');
   return head + '<div class="ptpbar">' + seg + '</div>' + l2 + shown + miss + top + secs;
 }
-function ui_ptpBlock(b, M) {
+function ui_ptpBlock(b, M, X) {
   const cols = b.months.filter(m => m.id !== 'nodate' || m.plan || m.actual);
   const hd = '<tr class="hd"><th scope="col" class="lab">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + '</th>' + cols.map(m => '<th scope="col" class="n">' + ui_e(m.label) + '</th>').join('')
     + '<th scope="col" class="n tot">To date</th><th scope="col" class="n tot">Year</th></tr>';
@@ -11270,13 +11276,13 @@ function ui_ptpBlock(b, M) {
   const lines = w.top.length ? '<div class="tw"><table class="grid ptpl"><caption>The largest changes since the start of the year ($M)</caption><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">PMO</th>'
     + '<th scope="col">Plan event</th><th scope="col">What changed</th><th scope="col" class="n">Start of year</th><th scope="col" class="n">Now</th><th scope="col" class="n">Change</th></tr></thead><tbody>'
     + w.top.map(l => '<tr><th scope="row">' + ui_e(l.title) + '</th><td>' + ui_e(l.pmo) + '</td><td>' + ui_e(l.pe) + '</td><td>' + ui_e(kind(l)) + '</td>' + ui_m(l.before) + ui_m(l.after) + ui_m(l.change) + '</tr>').join('')
-    + '</tbody>' + (w.restN ? '<tfoot><tr><th scope="row" colspan="7">And ' + SP.fmtInt(w.restN) + ' more' + (ui_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '</th></tr></tfoot>' : '') + '</table></div>'
+    + '</tbody>' + (w.restN ? '<tfoot><tr><th scope="row" colspan="7">And ' + SP.fmtInt(w.restN) + ' more' + (ui_vo() ? '' : ui_e(SP.ptpMore(X))) + '</th></tr></tfoot>' : '') + '</table></div>'
     : '<p class="cardnote">No line changed since the start of the year.</p>';
   const pi = ui.reg.ptp.push(b) - 1, pn = SP.pictureName(b, { ptp: true });
   const pics = '<div class="slidebtns"><button type="button" data-act="ptppic" data-w="copy" data-i="' + pi + '" data-fkey="ptpcp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
     + '<button type="button" data-act="ptppic" data-w="save" data-i="' + pi + '" data-fkey="ptpsp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>';
   return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + ': plan against actual</h3>' + pics + months + pmos
-    + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.PTP_WHY_NOTE) + '</p>'
+    + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.ptpWhyNote(X)) + '</p>'
     + whyTiles + whyPmo + lines + '</section>';
 }
 function ui_pictureName(b) { return b.apLabel + ' FY' + b.fy + '.png'; }

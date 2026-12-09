@@ -1,5 +1,61 @@
 ## Shipped
 
+### APEX 2026-12-09.6: on Plan vs Actual every figure follows the switches, Why it differs with the rest -- built on Brad's words of 9 Dec 2026 ("For plan vs actuals, when I turn off mandatory, I need all the numbers throughout the page to reflect that change.  Under the Why It Differs section, the numbers reflect mandatory"); it merges on his word
+An APEX change built on his words as he gave them, as the menu's last two changes were (CONTRACT §83 and §86): it was not a
+queue item, so it has no number. CONTRACT §88 is its record.
+- **What he saw:** on Plan vs Actual with Mandatory turned off, the tables showed the discretionary plan and *Why it differs*
+  still showed the whole plan, mandatory money in it. In the test's made-up plan the table's *Plan for the year* read 0.42
+  and *Plan at the start of the year*, a few lines below it, 0.82.
+- **Why:** item 179 (CONTRACT §84) built it so. The first table, the months and the PMO table followed the Services and Lanes
+  switches; *Why it differs* read every row of both pulls whatever the switches, as What changed does, and the line under the
+  heading said so in brackets.
+- **What changed:** every figure on the view follows the switches. *Why it differs* begins at the first table's *Plan for the
+  year* and ends at the plan now of the same rows, for the block and for each PMO, and what lies between (new plan events,
+  dropped ones, amounts changed in place, lines with a row not read, moved later and earlier, the largest lines) is worked
+  out from the rows shown and no others. One test of "is this row shown" is asked by the tables' model and by this reading.
+  Services as well as Lanes: the same switches, the same test. The workbook's *Performance to Plan* sheet prints the same
+  model, so Export Excel follows too.
+- **The words:** the line under the heading says what is shown and nothing more (the brackets about *Why it differs* are
+  gone), on the view and on the sheet. While a switch is off the note above the tiles adds: *Only the services and lanes
+  shown are counted, so money that moved to a budget not shown reads as dropped, and money that came from one reads as new.*
+  *And N more* pointed to What changed, which *lists every one*; with a switch off What changed's lines are not these (it
+  counts every service and lane), and the words say that.
+- **A departure from §84, said:** §84 decided that *Why it differs* reads every row whatever the switches. This departs
+  from it on his words: under one heading the view showed two different plans. §84's sentence is marked where it stands.
+- **One thing past his words:** reading the rows the tables count also leaves FY2025 O&M OBBBA funding out of *Why it
+  differs*, as it is left out of every other figure on the view. No plan made on the page shows a difference: O&M FY2025 is
+  left out of every plan (CONTRACT §23) and the page has no control that puts it back. In a plan whose settings keep that
+  year, *Why it differs* began at a figure that held the OBBBA funding its own table left out.
+- **What did not change:** with every switch on, every figure on the view, the sheet and the pictures (the three existing
+  Plan vs Actual tests pass as they stood); What changed and What moved, which compare every row whatever the switches and
+  say so; the pictures; Help. In *Why it differs, by PMO*, a PMO none of whose lines changed is named as the PMO table names
+  it (the spelling most of its rows use), where it took its first row's spelling: the same name unless a PMO is spelled two
+  ways.
+- **A choice left to Brad:** with a switch off, a plan event whose money moved to a budget that is not shown reads *dropped*
+  (or *new*, the other way), and the note says why. Naming those lines differently (for example *moved to a budget not
+  shown*) would be a further change, on his word.
+- **Held by** `test/ptp-switches.test.mjs` (new: 175 checks; 63 fail with *Why it differs* put back to reading every row, as
+  §84 built it): an invented O&M plan of two services, two lanes and two pulls, every row tagged with its own service and
+  lane, each expectation worked out from the tags (by hand, and by the rule restated in the test), none read back from the
+  page. The model at six settings worked by hand and at all sixteen settings of USAF, USN, Discretionary and Mandatory, with
+  a row that cannot be read and with more lines than the list shows; the page through its own boxes, in jsdom and in Chromium
+  with the mouse; Clear all; a view-only copy; the saved plan on a 390 px phone; the sheet as built and the exported file
+  read by openpyxl; a plan that keeps O&M FY2025; What changed the same with Mandatory off as on. Thirty-three changes made
+  by hand to the new lines, one at a time (CONTRACT §88 lists them), each turn checks red. One of them turned nothing red
+  when first tried (each PMO's moved later and earlier taken from every row: nothing read those two figures). The test was
+  made to read them, on the model, the page, the sheet and the exported file, and the made-up plan given a line that moves
+  earlier, so that neither figure is $0; it and two more like it then turned checks red.
+- **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 82 files passed. The design check measured 149 states (every view
+  at 1440, 1366, 1024 and 390 px, the keeper's page and a view-only copy, and the top line in its long form) and found
+  nothing. `node apex/build.mjs --check` and `npm run check` pass. GitHub's own run of the tests on the pushed commit had
+  not finished when this was written.
+- **Photographed** before and after at 1440, 1366 and 390 px, with Mandatory off and with both lanes on, and shown to Brad.
+- **Found while building it, logged and not built:** item 184 (in a plan that keeps O&M FY2025, a budget the BAE report alone
+  marks as OBBBA funding is counted on Plan vs Actual where the Summary leaves it out) and item 185 (*Service not identified*
+  left off, with no box on screen to show it, hides start-of-year rows on Plan vs Actual while the page says all services are
+  shown; this change alters how *Why it differs* shows that, and the item says how). Each was confirmed on invented data, on
+  this version and on the one before it.
+
 ### APEX 2026-12-09.5: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen (item 181) -- built on Brad's "Go on 181" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #109)
 #### 181. APEX: on a phone the "Data uploaded" line runs past the screen, and the design check cannot see it (found while building item 180, 9 Dec 2026; Brad: "Go on 181")
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).

@@ -3538,13 +3538,13 @@ them back."*
     goal. The months end in **To date** (Prior Yr through Data through) and **Year** (every month and No date, so the Year of
     Actual is obligated now);
   - by PMO, and IPT (Sub-PMO) where the pull names one;
-  - why it differs: every row of both pulls, whatever the switches, as What changed reads them: new, dropped, changed in
-    place (and lines with a row not read), the plan now, moved later and moved earlier (which change no total), by PMO, with
-    the largest lines named, and a printed check that the start plus every part is the plan now, to the cent, for the block
-    and for each PMO.
-  The months and the first table follow the Services and Lanes switches and say so. One model, `SP.ptpOf`, is read by the
-  view, the workbook and the pictures; its words (`SP.ptpHow`, `SP.ptpKind`, `SP.ptpCheckText`, `SP.PTP_WHY_NOTE`) are said
-  once.
+  - why it differs: every row of both pulls, whatever the switches, as What changed reads them (until §88: from there, the
+    rows the tables above it count and no others): new, dropped, changed in place (and lines with a row not read), the plan
+    now, moved later and moved earlier (which change no total), by PMO, with the largest lines named, and a printed check
+    that the start plus every part is the plan now, to the cent, for the block and for each PMO.
+  The months and the first table follow the Services and Lanes switches and say so (from §88 the whole view does, *Why it
+  differs* with it). One model, `SP.ptpOf`, is read by the view, the workbook and the pictures; its words (`SP.ptpHow`,
+  `SP.ptpKind`, `SP.ptpCheckText`, `SP.PTP_WHY_NOTE`) are said once.
 - **Export Excel** has a *Performance to Plan* sheet after the Summary when a start of the year is set. Each block on the
   view has **Copy picture** and **Save picture**: 2000 px wide, its months and its line of the first table, as the other
   slide pictures are drawn (§10), with no words above the table unless the marking is drawn (§41, §42).
@@ -3737,3 +3737,98 @@ them back."*
   buttons); at 344 px the Overview by 2 px; at 360 px none. No test measures a page narrower than 360 px. The mark itself
   fits a 320 px screen, in either form.
 - Version `2026-12-09.5`.
+
+## §88 Plan vs Actual: every figure follows the switches, Why it differs with the rest (Brad, 9 Dec 2026: "For plan vs actuals, when I turn off mandatory, I need all the numbers throughout the page to reflect that change.  Under the Why It Differs section, the numbers reflect mandatory")
+
+- **What was wrong.** §84 had the first table, the months and the PMO table follow the Services and Lanes switches, and had
+  *Why it differs* read every row of both pulls whatever the switches, as What changed does; the line under the heading
+  said so in brackets. So with Mandatory off the tables showed the discretionary plan, and *Why it differs*, a few lines
+  below them, began at the whole plan's figure and explained the whole plan, mandatory lines among them. In the test's
+  invented plan the table's *Plan for the year* read 0.42 and *Plan at the start of the year* under it 0.82. Every build
+  from `2026-12-09` to `2026-12-09.5` did so.
+- **What it does now.** Every figure on the view follows the switches. *Why it differs* begins at the first table's *Plan
+  for the year* and ends at the plan now of the same rows, for the block and for each PMO: they are the totals of the two
+  models the months are drawn from. What lies between them is What changed's reading (`SP.diffPulls`) of the rows those
+  two models count and no others: a row counts when its service and its lane are both on, one test (`eng_shows`) asked by
+  the model and by this reading, so the two cannot count different rows. New plan events, dropped ones, amounts changed in
+  place, lines with a row that could not be read, moved later and moved earlier, each PMO's row and the largest lines are
+  all of the rows shown. The printed check is now two workings out of one thing: the models' totals against the lines'
+  changes, for the block and for each PMO.
+- **Services as well as Lanes.** Brad's words name Mandatory. *All the numbers throughout the page* holds for a service
+  turned off in the same way: they are the same switches, read by the same test.
+- **What a switch does to a line.** A line is a requirement's plan event, read from the rows shown. A plan event whose
+  money moved from a discretionary budget to a mandatory one, the same amount in the same month, is no change with both
+  lanes on. With Mandatory off it has left what is shown and reads *dropped*; with Discretionary off it reads *new*. While
+  a switch is off the note above the tiles says so: *Only the services and lanes shown are counted, so money that moved to
+  a budget not shown reads as dropped, and money that came from one reads as new.* Naming such a line some other way
+  (*moved to a budget not shown*, say) is not built: it would be a further change, on Brad's word. A row that cannot be
+  read marks its line as not read only while its own service and lane are on; off, it is hidden with the rest of them.
+- **The words.**
+  - The line under the heading says what is shown and nothing more, on the view and on the workbook's sheet (*Services
+    shown: all; lanes shown: Discretionary*). The brackets that followed it (*the months and the table above them; Why it
+    differs reads every row*) are gone: the line holds for the whole view, as it does on every other view and sheet.
+  - The note (`SP.ptpWhyNote`) is `SP.PTP_WHY_NOTE`: *The plan at the start of the year becomes the plan now by new plan
+    events, dropped ones and amounts changed in place, over the same rows as the tables above. Moved later and earlier
+    are dollars whose month changed; they change no total.* While a switch is off the sentence above follows it
+    (`SP.PTP_WHY_OFF`).
+  - *And N more* (`SP.ptpMore`) pointed to What changed, which *lists every one*. With a switch off that is no longer
+    so, since What changed counts every service and lane and its lines are not these: it then reads *What changed, set
+    to Since the start of the year, lists the lines that changed with every service and lane counted*.
+- **A departure from §84, and why.** §84 decided that *Why it differs* reads "every row of both pulls, whatever the
+  switches, as What changed reads them". This section departs from that on Brad's words above: under one heading the view
+  showed two different plans, and the second did not start where the first ended. §84's sentence is marked where it
+  stands.
+- **FY2025 O&M OBBBA funding, which goes past his words.** Reading the rows the tables count leaves FY2025 O&M OBBBA
+  funding (§15) out of *Why it differs*, as it is left out of every other figure on the view. No plan made on the page
+  shows a difference: §23 leaves O&M FY2025 out of every plan, and the page has no control that puts it back. In a plan
+  whose settings keep that year (`settings.leftOut` without `om|2025`), *Why it differs* began at a figure that held the
+  OBBBA funding its own table left out; it no longer does. The funding is judged by the budget's name, as the two models
+  judge it (`SP.ptpOf` gives them no BAE report). What changed still compares those rows and says so (§15).
+- **What did not change.**
+  - With every switch on, every figure on the view, the sheet and the pictures is what it was (O&M FY2025 aside, in a
+    plan that keeps it): `test/ptp.test.mjs`, `test/ptp-review.test.mjs` and `test/ptp-buttons.test.mjs` pass as they
+    stood.
+  - What changed and What moved compare every row whatever the switches, and say so. Brad's words are about Plan vs
+    Actual; those two move only on his word.
+  - The pictures draw a block's months and its line of the first table, which followed the switches already.
+  - Help's words on the switches (*They drive every figure and every list on every view*) needed no change: they are now
+    true of this view without an exception.
+  - In *Why it differs, by PMO*, a PMO none of whose lines changed is named as the PMO table above it names it (the
+    spelling most of its rows use, §4.4), where it took the spelling of its first row. The name is the same unless one
+    PMO is spelled two ways.
+- **Held by** `test/ptp-switches.test.mjs` (175 checks; 63 fail with *Why it differs* put back to reading every row, as
+  §84 built it). An invented O&M plan of two services, two lanes and two pulls, every row tagged with its own service and
+  lane; each expectation is worked out from those tags, by hand and by the rule restated in the test, and none is read
+  back from the page.
+  - The model, at six settings worked by hand and at all sixteen settings of USAF, USN, Discretionary and Mandatory:
+    *Why it differs* and each PMO of it (moved later and earlier among its figures), its start against the table's plan
+    for the year and the months, the check; with a row that cannot be read (shown, and hidden with its lane); with twelve
+    more lines than the list shows.
+  - The page through its own boxes, in jsdom and in Chromium with the mouse: the tiles, the tables, the PMO rows, the
+    lines, the line under the heading, the note, *And N more*; Clear all; a view-only copy; the saved plan on a 390 px
+    phone, no wider than its screen.
+  - The workbook: the sheet as the page builds it, and the file Export Excel writes with Mandatory off, read by openpyxl
+    (`[filtered]` in its name; the same figures in $M).
+  - A plan that keeps O&M FY2025: its OBBBA funding in no figure of the view; a PMO with no changed line, under its name.
+  - What changed, on the page and in the engine, reads the same with Mandatory off as on.
+  Thirty-three changes made by hand to the new lines, one at a time, each turn checks red: the page as §84 built it (the
+  63); the parts alone, or the start and the end alone, reading every row; the lanes followed and not the services, or
+  the services and not the lanes; one pull alone read through the switches (the start, or the one on screen); a row not
+  read marking its line though its lane is off, or never seen; the OBBBA funding read again; a PMO with no changed line
+  left out, or unnamed; the one test forgetting the lane; the note never carrying its second sentence, or always; *And N
+  more* always the one wording, or always the other; the page or the sheet saying *reads every row* again, or writing its
+  note or its *And N more* without asking what is shown; the page or Export Excel working the review out without the
+  switches, or the page keeping the review it had when a switch is turned; moved later and earlier of every row, for the
+  block and for each PMO, both together and earlier alone; each PMO's start and now swapped; What changed leaving
+  mandatory rows out, or its page following the Mandatory switch.
+- **Found while building it, logged and not built** (items 184 and 185 in `NEXT-VERSION.md`; each confirmed on invented
+  data, on this version and on the one before it).
+  - 184: in a plan that keeps O&M FY2025, a budget the loaded BAE report marks as OBBBA funding in Budget Flex 02 alone
+    (its own name without the word) is counted on Plan vs Actual, where the Summary leaves it out: `SP.ptpOf` gives its
+    models no report, so the report's mark is lost. This section does not change that.
+  - 185: *Service not identified* left off in the browser, with no box on screen to show it (the pull on screen has no
+    such budget, so the page says *All services*), still hides the start-of-year rows of budgets that name no service.
+    The tables were short of that money before this section and are still. This section changes how *Why it differs*
+    shows it: it began at the whole start-of-year plan and showed no line; it now begins at the table's figure, and the
+    money reads as new once the pull on screen names its service.
+- Version `2026-12-09.6`.
