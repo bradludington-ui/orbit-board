@@ -79,6 +79,7 @@ function pic_rowsOf(block, opt) {
 }
 SP.pictureName = function pictureName(block, opt) {
   const base = (block && block.apLabel ? block.apLabel : '') + ' FY' + (block ? block.fy : '');
+  if (opt && opt.ptp) return base + ' Performance to Plan';
   return opt && opt.pmo ? 'PMO ' + (opt.pmo.code || opt.pmo.label || '') + ' - ' + base : base;
 };
 function pic_layout(ctx, block, model, opt) {
@@ -215,7 +216,67 @@ function pic_text(ctx, c, x, y, w, h, lines, lh) {
   });
 }
 
+// §84 PERFORMANCE TO PLAN, one block as a slide picture: its months (plan, actual, the difference, both cumulative over the
+// year's plan, and the OSD goal), then the block's line of the review's first table. Every figure is SP.ptpOf's, printed
+// with the tool's formats, as the view prints it. 2000 px wide, as every picture; as tall as its rows.
+function pic_ptpCanvas(b, opt) {
+  if (!b || !Array.isArray(b.months)) throw new Error('There is no block to draw.');
+  const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
+  const T = { titleH: 44, headH: 34, rowH: 30, gap: 16, labW: 330, fTitle: 22, fHead: 16, fRow: 16 };
+  // no words above the table (§42), as every other picture: the line saying what the switches hide only where the marking is drawn
+  const shown = SP.PIC_CUI === true && opt && opt.shown ? String(opt.shown) : '';
+  const top = PIC_CUI_BAND + (shown ? PIC_SHOWN_H : 0);
+  const W = PIC_W - 2 * PIC_MARGIN, colW = (W - T.labW) / (cols.length + 2);
+  const H = top + T.titleH + T.headH + 6 * T.rowH + T.gap + T.headH + T.rowH + PIC_CUI_BAND;
+  const cv = document.createElement('canvas');
+  cv.width = PIC_W; cv.height = H;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) throw new Error('This browser cannot draw pictures (it has no canvas), so no picture was made.');
+  ctx.fillStyle = PIC.white; ctx.fillRect(0, 0, PIC_W, H);
+  if (SP.PIC_CUI === true) {   // §41 as SP.blockCanvas draws it: off, the bands are left white
+    ctx.fillStyle = '#000000'; ctx.font = pic_font(PIC_CUI_PX, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(SP.CUI, PIC_W / 2, PIC_CUI_BAND / 2); ctx.fillText(SP.CUI, PIC_W / 2, H - PIC_CUI_BAND / 2);
+  }
+  if (shown) { ctx.fillStyle = PIC.filtered; ctx.font = pic_font(16, true, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown, PIC_MARGIN, PIC_CUI_BAND + PIC_SHOWN_H / 2 + 2, W); }
+  const x0 = PIC_MARGIN;
+  let y = top;
+  ctx.fillStyle = PIC.navy; ctx.fillRect(x0, y, W, T.titleH);
+  ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(b.apLabel + ' FY' + b.fy + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
+  y += T.titleH;
+  const row = (cells, widths, h, head) => {
+    let x = x0;
+    cells.forEach((c, j) => {
+      const w = widths[j];
+      if (head || c.fill) { ctx.fillStyle = head ? PIC.gold : c.fill; ctx.fillRect(x, y, w, h); }
+      pic_text(ctx, Object.assign({ align: head ? 'c' : j === 0 ? 'l' : 'r', font: pic_font(head ? T.fHead : T.fRow, head || !!c.bold), ink: c.ink || PIC.ink }, c), x, y, w, h, null, 0);
+      if (head) { ctx.strokeStyle = PIC.box; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); }
+      else { ctx.strokeStyle = PIC.grid; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+      x += w;
+    });
+    y += h;
+  };
+  // To date and Year, as the view and the workbook have them (SP.ptpHow)
+  const mw = [T.labW].concat(cols.map(() => colW), [colW, colW]);
+  row([{ t: 'By month' }].concat(cols.map(c => ({ t: c.label })), [{ t: 'To date' }, { t: 'Year' }]), mw, T.headH, true);
+  const line = (lab, f, fmt, d, yr) => row([{ t: lab, bold: true }].concat(cols.map(c => ({ t: fmt(c[f]) })), [{ t: d, bold: true }, { t: yr, bold: true }]), mw, T.rowH, false);
+  line('Plan (start of the year)', 'plan', pic_money, pic_money(b.planToDate), pic_money(b.planYear));
+  line('Actual (obligated)', 'actual', pic_money, pic_money(b.actualToDate), pic_money(b.obligated));
+  line('Difference', 'diff', pic_money, pic_money(b.diffToDate), pic_money(b.obligated - b.planYear));
+  line('Plan, cumulative % of the year', 'cumPlanPct', pic_pct, '', '');
+  line('Actual, cumulative % of the year', 'cumActualPct', pic_pct, '', '');
+  line('OSD Goal %', 'goal', pic_pct, '', '');
+  y += T.gap;
+  const heads = ['Plan for the year', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now', '% of the year’s plan', 'OSD Goal %', 'Status'];
+  const sw = heads.map(() => W / heads.length);
+  row(heads.map(t => ({ t })), sw, T.headH, true);
+  const st = b.status && PIC.status[b.status] ? b.status : null;
+  row([pic_money(b.planYear), pic_money(b.planToDate), pic_money(b.actualToDate), pic_money(b.diffToDate), pic_pct(b.pctToDate), pic_money(b.obligated), pic_pct(b.pctOfPlan), pic_pct(b.goal)]
+    .map(t => ({ t, align: 'c' })).concat([st ? { t: SP.statusWord(st), align: 'c', bold: true, fill: PIC.status[st], ink: PIC.statusInk[st] } : { t: '' }]), sw, T.rowH, false);
+  return cv;
+}
 SP.blockCanvas = function blockCanvas(block, model, opt) {
+  if (opt && opt.ptp) return pic_ptpCanvas(block, opt);
   if (!block || !model || !Array.isArray(model.cols)) throw new Error('There is no block to draw.');
   const cv = document.createElement('canvas');
   cv.width = PIC_W; cv.height = PIC_H;
@@ -378,7 +439,7 @@ SP.copyBlockPicture = async function copyBlockPicture(block, model, opt) {
   }
   // The browser re-encodes a clipboard picture and may drop its 150 dpi (review XP-7), so the size is said, not promised
   let tall = PIC_H;
-  if (opt && opt.pmo) { try { tall = SP.blockCanvas(block, model, opt).height; } catch (e) { tall = PIC_H; } }
+  if (opt && (opt.pmo || opt.ptp)) { try { tall = SP.blockCanvas(block, model, opt).height; } catch (e) { tall = PIC_H; } }
   return { ok: true, message: 'The picture of ' + name + ' is on the clipboard (2000 x ' + tall + ' px, drawn for 13.33 x ' + (tall === PIC_H ? '4.5' : (tall / 150).toFixed(2)) + ' in): paste it into the slide;'
     + ' if it comes in larger, set its width to 13.33 in.' };
 };

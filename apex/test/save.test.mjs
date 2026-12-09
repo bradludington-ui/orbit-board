@@ -229,19 +229,21 @@ try {
   await D.p.close();
 
   // ======================================================== a page whose saved data was refused on opening
+  // (§85: formats 1 and 2 are read, so the format of a newer version is 3)
   const R = join(tmp.dir, 'refused.html');
-  writeFileSync(R, program.replace('"v":1,', '"v":2,'));
+  C.chk('the program’s own plan is written as format 1, once', program.split('"v":1,').length === 2);
+  writeFileSync(R, program.replace('"v":1,', '"v":3,'));
   const E = await open(ctx, R);
   C.chk('a state of a newer version: the page opens empty and says why', E.init.ok === false && /newer version/.test(E.init.message), J(E.init));
   E.answer = 'dismiss';
   await pick(E, { path: R });
   r = await save(E);
   C.chk('Save over the refused data asks first, naming why it was refused', E.dialogs.length === 1 && /newer version/.test(E.dialogs[0]) && /lost/.test(E.dialogs[0]), E.dialogs.join(' | '));
-  C.chk('Cancel: the refused data is left as it was', r.ok === false && readFileSync(R, 'utf8') === program.replace('"v":1,', '"v":2,'), J(r));
+  C.chk('Cancel: the refused data is left as it was', r.ok === false && readFileSync(R, 'utf8') === program.replace('"v":1,', '"v":3,'), J(r));
   await E.p.close();
   // refused data with no save time at all: still never written over unasked
   const R2 = join(tmp.dir, 'refused-untimed.html');
-  const untimed = pageHtml({ modules: MODS, state: Object.assign({}, VALID, { v: 2, savedAt: null }) });
+  const untimed = pageHtml({ modules: MODS, state: Object.assign({}, VALID, { v: 3, savedAt: null }) });
   writeFileSync(R2, untimed);
   const E2 = await open(ctx, R2);
   E2.answer = 'dismiss';

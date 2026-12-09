@@ -1,5 +1,169 @@
 ## Shipped
 
+### APEX 2026-12-09.3: an older APEX file refuses a plan that holds a start of the year (item 180) -- built on Brad's "Go on item 180" of 9 Dec 2026; it merges on his word
+#### 180. APEX: an older APEX file refuses a plan that holds a start of the year (Brad, 9 Dec 2026: "Yes, log it")
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** nothing on screen. Found in the review of item 179 and named there as not closed (CONTRACT §84; `SHIPPED.md`,
+  item 179, *Reviewed*); logged on his word.
+- **What testing showed** (9 Dec 2026, invented data, every column of the pull filled): a plan saved by APEX `2026-12-09.2` with a
+  start of the year set, taken into the APEX before item 179 (`2026-12-07`) with *Take a whole plan*, is taken whole, the start of
+  the year with it: that version checks the parts it knows and keeps the rest as it came. Its *Publish view-only copy* then cuts
+  the pull on screen and the earlier pull to the copy's columns (§35) and leaves the start-of-year pull as it is. In the copy file
+  each of its rows keeps every column it was imported with (31 of the 32 filled, against 15 in the pull on screen: C/L, SB, OPR,
+  Obligation Category, Category, Navy SI Code, IPT, Spares WBS, Quantity, CLINs, AF EEIC, RCN, PSR, CSR, Contract Mod and Cost
+  Element besides), its extra columns, and the file, sheet and row it was read from. The copy `2026-12-09.2` publishes from the
+  same plan cuts it to the same 15.
+- **What is needed:** a plan holding a start of the year never reaches an APEX that cannot cut it. An older file cannot be
+  changed, so the plan must carry a mark every older file already refuses.
+- **Proposed:** the saved plan's format number (`ST_V`, 1 in every APEX so far) is written as 2 when the plan holds a start of
+  the year, and as 1 when it holds none (never set, or cleared); this version reads both. Every older APEX refuses a format it
+  does not read, at both doors that read another APEX file (*Take a whole plan* and *Import from last version*), by name and
+  changing nothing. Tried on the plan above with its format written as 2, `2026-12-07` answered the same at both doors:
+  *"Nothing was taken from “new.html”: it was saved by a newer version of this tool (format 2; this page reads format 1)."*
+  A plan with no start of the year goes across as today. A view-only copy is its own page, opened by its own code, so it opens
+  as before; one holding a start of the year is format 2 too, so an older file cannot take it either.
+- **Checks to hold:** a test that takes a plan holding a start of the year into the APEX before item 179 (built from git history,
+  as the comparisons with older builds are) at both doors and sees it refused by name, that page unchanged; the same plan with
+  its start of the year cleared is taken there as today; this version opens and saves both formats (set, save, reopen, Clear,
+  save: format 1 again); the view-only copy opens and is format 2; `node apex/build.mjs --check`; the full run.
+- **Built** (CONTRACT §85), as proposed:
+  - The saved plan's format is 2 while it holds a start of the year, for any appropriation, and 1 when it holds none. One rule
+    (`st_formatOf`), asked where every file is written and after every change, so the number in memory is the one a Save writes.
+  - This version reads 1 and 2. A plan the builds of 2026-12-09 saved (format 1, holding a start of the year) is still taken, and
+    is format 2 here from then on. A format it does not know (3) is refused by name, at both doors and at opening.
+  - The view-only copy of such a plan is format 2 too; a copy of a plan with none is format 1, as every copy was.
+- **The doors, named as they are on screen.** The proposal said *Take a whole plan* and *Import from last version*. On screen
+  they are **Import**, given an APEX file (the whole plan), and **Import from last version** (the whole plan on a page with no
+  pull; what was typed on a page that holds one). Each was pressed in the older file.
+- **Added beyond the proposal:** a line in Help (*Moving to a new version of APEX*) and a paragraph in the README, saying that
+  going back is refused for such a plan and why: the older file's own words name only "a newer version".
+- **What it costs, and what it cannot close:**
+  - No file older than `2026-12-09.3` takes such a plan. That includes the two builds of 9 Dec (`2026-12-09`, `2026-12-09.2`),
+    which cut the pull in their own copies as this version does: they read format 1 alone. This version takes their files, so
+    nothing is lost.
+  - A file *saved by* one of those two builds with a start of the year is format 1 and stays so: this version only reads it, and
+    a file older than those still takes it whole. Both builds were on this branch alone, before any merge. A plan kept in one of
+    them is brought here with *Import from last version* and saved; that older file is then not handed on.
+- **Held by** `test/plan-format.test.mjs` (85 checks; 37 fail on the code before the change, in every part):
+  - this version, in memory and as written: set (2), save, open again, Clear (1), save, open again; two appropriations;
+  - the file the `2026-12-09.2` build itself saves (format 1 with a start of the year): taken whole, and by what was typed;
+  - two older builds, each read out of the clone's history as the file a person holds (`2df5d7c8`, version `2026-12-07`;
+    `d0dff12a`, `2026-12-09.2`): the plan and its copy refused word for word at both doors, the page unchanged and nothing
+    asked; the plan with no start of the year, and its copy, taken;
+  - the gap itself, so the refusal is seen to matter: the `2026-12-07` build takes the same plan saved as format 1, and its
+    view-only copy carries a column no copy keeps (OPR) in the start-of-year pull;
+  - format 3 refused; the copy; the write itself on plans made by hand;
+  - in Chromium, by the real buttons, the bytes read off disk: set, Save, Publish view-only copy; that file opened, Clear, Save;
+    then the `2026-12-07` file's own Import from last version (a page with no pull, and one with a pull) and its Import.
+  Twelve changes made by hand to the new lines, one at a time, each turn a check red. `store.test.mjs` and `save.test.mjs` stood
+  format 2 in for "a newer version": that is 3 now, and the store test also refuses 0 and 1.5.
+- **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 80 files passed. The design check measured 137 states on a plan with
+  the start of the year set and found nothing. `node apex/build.mjs --check` and `npm run check` pass. After the run,
+  `ptp.test.mjs`'s plan "saved before §84" was made format 1 (copied from a page that holds a start of the year, it stood as
+  format 2) and that file was run again alone: 44 checks pass.
+- **On screen:** one new line in Help (*Moving to a new version of APEX*), photographed before and after at 1440, 1366 and
+  390 px (§82). Nothing else on screen changed.
+
+### APEX 2026-12-09: the start of the year, and Performance to Plan at any time (item 179) -- built on Brad's "Go" of 9 Dec 2026; it merges on his word
+#### 179. APEX: a start-of-year baseline and a Performance to Plan review, any time in the year (Brad, 9 Dec 2026: "Log the start-of-year baseline as an APEX item")
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** he asked whether APEX has "a solid hold button to lock in a particular month" and "a clear button to lock in
+  the beginning of the fiscal year so that we can perform an end of year analysis". It has the first in part and not the second.
+- **What APEX does now** (CONTRACT §77, built 4 Dec 2026): per appropriation, *Hold that pull*, *Hold the pull loaded now* or
+  *Release*, on What changed and on the What moved card in Charts. It holds a pull (an import), not a month; Release only stops
+  holding (the earlier pull stays until the next import replaces it); and the plan keeps one earlier pull per appropriation
+  (`pulls.previous[ap]`), so a held month and the start of the year cannot both be kept.
+- **What works today:** import the pull of about 1 October and press *Hold the pull loaded now*, then import the current pull:
+  What changed and What moved then compare with the start of the year. That gives up any month being held.
+- **What is needed:** a second kept pull per appropriation, the start-of-year baseline, set on purpose and kept through every
+  import until replaced, beside the held pull of §77; What changed and What moved compare with either, chosen on screen and named
+  in every title and message; the view-only copy carries it as it carries the held pull (§77), without the buttons.
+- **Proposed:**
+  - State: the pull itself in `pulls.yearStart[ap]`, and a record `yearStart: {ap: {fy, setAt}}` beside §77's `hold`, checked at
+    the door as `hold` is (`st_checkHold`'s way); an older file without either opens as today.
+  - *Set as start of year* (the pull loaded now, or the earlier/held pull) and *Clear start of year*, beside Hold and Release on
+    `#uiHold`/`#uiHoldC`; refused in a view-only copy and for an appropriation with no pull; each marks the file unsaved.
+  - A choice on What changed and on the What moved card: *Since the held pull* / *Since the start of the year*; the card's and the
+    section's titles name which, and the pull's date in this computer's time (`st_when`, as §77 A7).
+  - A start-of-year pull from another fiscal year than the one on screen is named as such, never compared silently.
+  - Size: one more earlier pull per appropriation in the file, and in the view-only copy cut to the columns What moved reads
+    (`SP.COPY_PREV_COLS`).
+- **His answers (9 Dec 2026):**
+  1. *"I should pick."* The start-of-year pull is only ever the one he sets; APEX never picks one by itself.
+  2. *"Elaborate more on this, as I'm not sure the impacts."* Explained: the two earlier pulls are kept apart, so clearing the
+     start of year never touches the held pull or any figure; the screens fall back to *Since the held pull* (today's view); the
+     pull leaves the file at the next Save (until then, opening the file again without saving brings it back: APEX has no undo, which the explanation first said it had; after, only a re-import brings it back); a view-only copy
+     published after that no longer carries it; the file shrinks by one pull an appropriation. **Agreed (Brad, 9 Dec 2026:
+     *"Concur on Clear"*):** Clear asks first, naming the pull's date, and falls back to the held-pull view; a new year's
+     October pull is set over the old one in one step, so Clear is for a baseline set by mistake.
+  3. *"I'd like to align to a Performance to Plan end of year review somehow"*, then *"I want to be able to pull the end of year
+     review at any point. We already have a what's changed form one month another but this would allow us to see the changes
+     from the start of the year to now."*
+- **The Performance to Plan review (from answer 3):** the start-of-year pull is the plan, the pull on screen is now; the review
+  can be opened at any point in the year and reads the year to date, beside What changed (which stays one pull against the one
+  before it, or the held one). No set format (Brad, 9 Dec 2026: *"no set format, go with your draft"*); built as drafted:
+  - **By month:** the plan's obligations (start-of-year pull) against actual obligations (pull on screen), Oct–Sep, the
+    difference, and both cumulative lines; by appropriation and FY, with PMO rows, against the OSD goal (the slide blocks' months,
+    §8, and their Obligation % and OSD Goal %).
+  - **Executed against plan:** the share of the start-of-year plan obligated so far, by appropriation, PMO and IPT.
+  - **Why it differs:** the difference split into moved later, moved earlier, new, dropped and changed in place (`SP.diffPulls`
+    and `SP.movedOf`, §62, read against the start-of-year pull), by PMO, the largest named; every dollar of the difference
+    accounted for, printed as a check.
+  - **Out of the tool:** a Performance to Plan sheet in Export Excel, and slide-ready pictures as the slide blocks have.
+  - With no start-of-year pull set for an appropriation, the review says so and how to set one; it never falls back to another
+    pull silently.
+- **Built on Brad's "Go" (9 Dec 2026).**
+- **Checks to hold:** `test/hold.test.mjs` unchanged; the review's figures held to inputs written by hand (plan by month, actuals by month, every dollar of the difference in one of the five kinds); a new test with invented pulls across a year (set, two imports, a hold set
+  and released between them, save and reopen, the view-only copy, a refused shape, an older file); `node apex/build.mjs --check`;
+  CONTRACT §82's design check on the new buttons.
+- **As built** (CONTRACT §84, APEX version `2026-12-09`):
+  - The start of the year is set on What Changed and on the What moved card, in its own list under the hold bar (*Use the pull
+    loaded now*, *Use the earlier pull*, *Clear start of year*), not as more buttons on §77's hold rows, so `hold.test.mjs`
+    reads its bar unchanged.
+  - The record is `yearStart: {ap: {setAt}}`, without the `fy` the proposal named: the review files every figure by the fiscal
+    year of its own rows, so a start-of-year pull holding another year shows that year's block and is never compared with the
+    wrong one.
+  - The choice reads *Since the last pull* (*Since the held pull* where one is held) and *Since the start of the year*.
+  - Performance to Plan is a view under Briefing, after Summary, named *Plan vs Actual* in the menu (the full name wrapped in the 144 px menu, which scope-review refuses); an Export Excel sheet after the Summary; Copy picture and Save
+    picture on each block.
+  - `test/ptp.test.mjs` (44 checks, every figure worked out by hand); the tests that list the menu name the new entry
+    (`overview`, `srrb`, `phone`, `view-only`). The design check measures 137 states (131 before) and passes.
+- **Reviewed** (Brad, 9 Dec 2026: *"Complete a thorough review to ensure data loss is mitigated, that the buttons and holds for
+  these new functions work, etc."*), APEX version `2026-12-09.2`. What it found, and what was done:
+  - **Data loss: Import from last version left the start of the year behind.** Moving to a new APEX file with a pull in it took
+    the settings and lists and not the start of the year, which no later import brings back. It now comes, record and pull, for
+    each appropriation the new file has none for; one the new file has is kept, and the message says how to take the file's.
+  - **Taking a whole plan** replaced this page's start of the year without its question saying so: the question and the message
+    now say it goes, and whether the plan brings its own.
+  - **The door** opened a file whose start of the year and start-of-year pulls were for different appropriations, keeping the
+    unpaired half unseen: such a file is now refused, saying why, as every other part out of shape is.
+  - **Stale screens after an import of the same month:** the What moved card and Plan vs Actual went on showing the pull the
+    import had replaced (an import writes the pulls on screen in place). The card's part is older than item 179: it came with
+    §77's holds. Any change to the plan now makes both work their figures out again.
+  - **No way to set another start of the year once one was set** (§84 says setting one replaces the one before): the buttons now
+    stay. Pressed while one is set, they ask first, naming both pulls, as Clear does: departing from *"set over the old one in
+    one step"*, because the pull replaced leaves the file at the next Save, as a cleared one does. The very pull already set
+    changes nothing and leaves nothing to save.
+  - **The months' Total did not add up:** one column summed the year's plan, the actual of closed months and No date, and the
+    difference to date. It is now **To date** and **Year**, on the view, the sheet and the picture; an obligation dated in a
+    month not yet closed is shown in its month, so the Year of Actual is obligated now.
+  - **The picture** printed the switches' line that §42 took off every picture; it now does so only where the marking is drawn.
+  - **Words:** in *Since the start of the year*, the hold rows no longer say they compare with the last pull, and a pull imported
+    again reads as changed against the start of the year; messages name the view as the menu does (*Plan vs Actual*); Help has a
+    section on the start of the year and Plan vs Actual, and *Moving to a new version* says the start of the year comes too.
+  - **The keyboard** fell to the view after Clear, Hold and Release; it now lands on the button that undoes each.
+  - The screens' own copies of the store's list helper (two) are one, `ui_andW`.
+  - **Not closed here; closed by item 180** (above, `2026-12-09.3`): a plan saved by this item's builds is taken by an older APEX
+    file (the format is the same), and a view-only copy published from that older file carries the start-of-year pull with every
+    column, not cut as §35 cuts the others.
+  - The three test files that compare a screen with an older build (`obbba-om`, `obbba`, `screens-bae`) set the start-of-year
+    bar aside, as they set §77's hold bar aside: it moved beside the hold bar in `1d14ffb1`, and they read it as a difference.
+  - Held by `test/ptp-review.test.mjs` (58 checks; 42 of them fail on the code before the review, at least one for each fix)
+    and `test/ptp-buttons.test.mjs` (43 checks: every button pressed in Chromium with the real mouse and keyboard: set, replace
+    with No and Yes, the same pull again, Clear with No and Yes, Hold and Release, the comparison choice, the FY switch, Copy
+    picture, Save picture, Export Excel read by openpyxl, save and reopen, the view-only copy by its button, Import from last
+    version by its button).
+
 ### v2.25 — 6 Dec 2026: what changed since a locked cycle, the change bridge (item 157); Certify this board (item 168); Help promises no hosted version (item 171); the Spend Plan Source's active year by the base year alone (item 172); the Allocate sheet ruled like a ledger (item 173); the sweep's survivors given checks, and the code v2.19 left behind removed (items 174–177) -- built on Brad's "Merge then go" of 6 Dec; it merges on his word
 Built as v2.22–v2.24 were (`recovery/v225/HANDOFF.md` §6): the lead's slot commit `1811d0d` and contract
 (`recovery/v225/contract.md`), four builders in parallel (W1 item 157, W2 item 168, W3 items 174 and 177, W4 items 175 and 176,

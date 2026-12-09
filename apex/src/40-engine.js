@@ -2153,6 +2153,170 @@ SP.movedOf = function movedOf(D, keep, max) {
 };
 
 // ---------------------------------------------------------------------------------------------------------------
+// §84 PERFORMANCE TO PLAN (Brad, 9 Dec 2026: "I'd like to align to a Performance to Plan end of year review somehow", "I want
+// to be able to pull the end of year review at any point", "no set format, go with your draft"). The start-of-year pull is
+// the PLAN; the pull on screen is NOW. Two readings, kept apart and each named:
+//   - THE MONTHS follow the Services and Lanes switches, as every slide block does: SP.buildModel over each pull, in one
+//     calendar (Data through, from the settings). Plan in a month = the start-of-year pull's money dated in it (every status:
+//     the spend plan as it stood); Actual = the pull on screen's Actual Execution dated in it, for the months up to Data through
+//     (null after: no actual yet). Both cumulative. To date = Prior Yr through the Data through month.
+//   - WHY IT DIFFERS reads every row of both pulls with no switches, as What changed does (SP.diffPulls): the plan at the start
+//     of the year becomes the plan now by new plan events, dropped ones and amounts changed in place (and lines with a row that
+//     could not be read, their own figure); moved later and earlier are the dollars that changed month. A + new - dropped +
+//     changed + unread = B on every block and every PMO, carried as `check` with both sides, never assumed.
+//   SP.ptpOf(startPulls, curPulls, settings, view, max) -> {aps, missing, blocks, total}
+//   aps: [{ap, label, startAt, nowAt}] the appropriations with both pulls; missing: [{ap, label}] those on screen with no start.
+// ---------------------------------------------------------------------------------------------------------------
+function eng_ptpSide(b, cx) {
+  // per column: the money (every status) and the Actual Execution, from the block's own counted rows; PMOs and IPTs likewise
+  const money = eng_zeros(), exec = eng_zeros(), pmos = new Map();
+  for (const r of b ? b.rows : []) {
+    money[r.col] += r.cents;
+    if (r.d.status === 'exec') exec[r.col] += r.cents;
+    let p = pmos.get(r.d.k.pmo);
+    if (!p) pmos.set(r.d.k.pmo, (p = { sp: new Map(), money: eng_zeros(), exec: eng_zeros(), obligated: 0, total: 0, ipts: new Map() }));
+    eng_tally(p.sp, eng_txt(r.d.pmo));
+    p.money[r.col] += r.cents; p.total += r.cents;
+    if (r.d.status === 'exec') { p.exec[r.col] += r.cents; p.obligated += r.cents; }
+    const sub = r.d.more && typeof r.d.more.sub === 'string' ? r.d.more.sub : '', sk = SP.normKey(sub);
+    if (sk !== '') {
+      let t = p.ipts.get(sk);
+      if (!t) p.ipts.set(sk, (t = { sp: new Map(), money: eng_zeros(), exec: eng_zeros(), obligated: 0, total: 0 }));
+      eng_tally(t.sp, sub);
+      t.money[r.col] += r.cents; t.total += r.cents;
+      if (r.d.status === 'exec') { t.exec[r.col] += r.cents; t.obligated += r.cents; }
+    }
+  }
+  return { money, exec, pmos, obligated: b ? b.obligated : 0, total: b ? b.approved : 0 };
+}
+function eng_ptpFigs(s, n, cx) {
+  // s: the start side's {money, total}; n: now's {exec, obligated}; either may be absent (a PMO in one pull only)
+  const plan = s ? s.money : eng_zeros(), ex = n ? n.exec : eng_zeros(), planYear = s ? s.total : 0, obligated = n ? n.obligated : 0;
+  let planToDate = 0, actualToDate = 0;
+  for (let i = 0; i <= cx.asOfIndex; i++) { planToDate += plan[i]; actualToDate += ex[i]; }
+  return { planYear, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
+    pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
+}
+SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
+  const out = { aps: [], missing: [], blocks: [], total: null };
+  const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
+  const both = ENG_AP_IDS.filter(ap => S0[ap] && C0[ap]);
+  for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: ENG_AP_LABEL[ap] });
+  if (!both.length) return out;
+  const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
+  const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
+  const cx = { asOfIndex: Mn.asOfIndex };
+  const D = SP.diffPulls(pick(S0), pick(C0), settings);
+  const lim = Number.isInteger(max) && max > 0 ? max : 10;
+  for (const ap of both) out.aps.push({ ap, label: ENG_AP_LABEL[ap], startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
+  const keys = [...new Set([...Ms.blocks, ...Mn.blocks].map(b => b.key))];
+  const order = k => { const i = k.indexOf('|'); return [ENG_AP_IDS.indexOf(k.slice(0, i)), Number(k.slice(i + 1))]; };
+  keys.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1]; });
+  const tot = { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 };
+  for (const key of keys) {
+    const bs = Ms.blocks.find(b => b.key === key) || null, bn = Mn.blocks.find(b => b.key === key) || null, any = bn || bs;
+    const s = eng_ptpSide(bs, cx), n = eng_ptpSide(bn, cx);
+    const f = eng_ptpFigs(s, n, cx);
+    // the months: plan, actual, both cumulative over the year's plan, and the OSD goal of each month. Actual is every closed
+    // month, No date, and a month not yet closed that already holds an obligation (dated ahead of Data through): so the actual
+    // cells add up to obligated now, and the closed ones to actual to date (review, 9 Dec 2026). The difference and the
+    // cumulative actual are of closed months only.
+    const months = [];
+    let cp = 0, ca = 0;
+    for (let i = 0; i < ENG_NC; i++) {
+      const c = Mn.cols[i], closed = i <= cx.asOfIndex;
+      const nodate = i === ENG_NODATE;
+      if (!nodate) { cp += s.money[i]; if (closed) ca += n.exec[i]; }
+      months.push({ id: c.id, label: c.label, plan: s.money[i], actual: closed || nodate || n.exec[i] !== 0 ? n.exec[i] : null,
+        diff: closed ? n.exec[i] - s.money[i] : null,
+        cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
+        cumPlanPct: nodate || !f.planYear ? null : cp / f.planYear, cumActualPct: nodate || !closed || !f.planYear ? null : ca / f.planYear,
+        goal: any.goalC ? any.goalC[i] : null });
+    }
+    const goal = any.goal;
+    // why: every row of both pulls, no switches (What changed's own reading)
+    const d = D[any.ap], bb = d && d.byBlock[key], fy = any.fy;
+    const why = { start: bb ? bb.approved[0] : 0, now: bb ? bb.approved[1] : 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
+    const pm = new Map(), lines = [];
+    const pOf = l => { let p = pm.get(l.parts[2]); if (!p) pm.set(l.parts[2], (p = { key: l.parts[2], label: l.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 })); return p; };
+    if (d) {
+      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
+      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
+      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
+      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
+      const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
+      why.later = X.later; why.earlier = X.earlier;
+      for (const p of pm.values()) {
+        const Y = SP.movedOf({ [any.ap]: d }, l => l.fy === fy && l.parts[2] === p.key);
+        p.later = Y.later; p.earlier = Y.earlier;
+      }
+    }
+    // each PMO's plan at the start and now, every row, from the pulls' own lines (a line unchanged is in neither list)
+    if (d) for (const side of [0, 1]) {
+      const rows = (side ? C0 : S0)[any.ap].rows;
+      for (const row of rows || []) {
+        const x = SP.deriveRow(row, settings);
+        if (!eng_readable(x) || x.fy !== fy) continue;
+        let p = pm.get(x.k.pmo);
+        if (!p) pm.set(x.k.pmo, (p = { key: x.k.pmo, label: eng_txt(x.pmo) || ENG_BLANK.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }));
+        p[side ? 'now' : 'start'] += x.cents;
+      }
+    }
+    why.byPmo = [...pm.values()].filter(p => p.start || p.now || p.added || p.dropped || p.inPlace || p.unread || p.later || p.earlier)
+      .map(p => Object.assign(p, { check: { want: p.now, got: p.start + p.added - p.dropped + p.inPlace + p.unread } }))
+      .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+    why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
+    lines.sort(eng_bigFirst);
+    why.top = lines.slice(0, lim);
+    why.restN = Math.max(0, lines.length - lim);
+    why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
+    // PMOs (and their IPTs) of the months, over both pulls, in PMO order
+    const pk = [...new Set([...s.pmos.keys(), ...n.pmos.keys()])].sort(eng_pmoKeyCmp);
+    const pmos = pk.map(k => {
+      const ps = s.pmos.get(k), pn = n.pmos.get(k), sp = new Map();
+      for (const q of [ps, pn]) if (q) for (const [w, c] of q.sp) sp.set(w, (sp.get(w) || 0) + c);
+      const ik = [...new Set([...(ps ? ps.ipts.keys() : []), ...(pn ? pn.ipts.keys() : [])])].sort(eng_cmp);
+      const ipts = ik.map(j => {
+        const ts = ps && ps.ipts.get(j), tn = pn && pn.ipts.get(j), tsp = new Map();
+        for (const q of [ts, tn]) if (q) for (const [w, c] of q.sp) tsp.set(w, (tsp.get(w) || 0) + c);
+        return Object.assign({ key: j, label: eng_major(tsp, '') }, eng_ptpFigs(ts, tn, cx));
+      });
+      return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts }, eng_ptpFigs(ps, pn, cx));
+    });
+    const blk = Object.assign({ key, ap: any.ap, apLabel: ENG_AP_LABEL[any.ap], fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
+    out.blocks.push(blk);
+    for (const k of Object.keys(tot)) tot[k] += f[k];
+  }
+  out.total = Object.assign(tot, { diffToDate: tot.actualToDate - tot.planToDate, pctToDate: tot.planToDate ? tot.actualToDate / tot.planToDate : null,
+    pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
+  out.asOfLabel = Mn.asOfLabel;
+  out.shown = Mn.shown;
+  return out;
+};
+// The review's words, one place for the view, the workbook and anything after them
+// what Plan, Actual and the percentages are, said once for the view and the workbook
+SP.ptpHow = function ptpHow(X) {
+  const t = X.asOfLabel;
+  return 'Plan = the start-of-year pull, every status, by the month each plan event is dated in. Actual = the pull on screen’s Actual Execution, by the month it is dated in. '
+    + 'To date = Prior Yr through ' + t + ' (Data through); Year = every month, No date included, so its Actual is obligated now. '
+    + '% of the year’s plan = obligated now (Actual Execution, any date) over the start of the year’s plan; its status is against the OSD goal for ' + t + '.';
+};
+SP.PTP_WHY_NOTE = 'Every row of both pulls, whatever the switches, as What changed reads them: the plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place. Moved later and earlier are dollars whose month changed; they change no total.';
+// what a changed line is: new, dropped, or what changed in place
+SP.ptpKind = function ptpKind(l) {
+  const unread = l.what.includes('unread');
+  if (l.before === 0 && l.after !== 0 && !unread) return 'new';
+  if (l.after === 0 && l.before !== 0 && !unread) return 'dropped';
+  return l.what.map(x => ({ amount: 'amount', obligated: 'obligated', dates: 'dates moved', unread: 'a row not read' })[x] || x).join(', ');
+};
+// the printed check that every dollar is accounted for: c = {want, got}, with unread lines named when there are any
+SP.ptpCheckText = function ptpCheckText(w) {
+  return w.check.want === w.check.got
+    ? 'Check: the plan at the start, plus new, less dropped, plus changed' + (w.unread ? ' and unreadable lines' : '') + ', is the plan now, to the cent. ✓'
+    : 'Check failed: the parts add to ' + SP.fmtMText(w.check.got) + ', the plan now is ' + SP.fmtMText(w.check.want) + '.';
+};
+
+// ---------------------------------------------------------------------------------------------------------------
 // §30 HOW OLD THE DATA IS (Brad, 16 Nov 2026: "Include a data upload date that is visible at the top so we know when it
 // was last updated and the individual knows how useful that data is"). From the calendar days the CCaR pulls on screen
 // were imported (this computer's days, 'YYYY-MM-DD'), and today's.

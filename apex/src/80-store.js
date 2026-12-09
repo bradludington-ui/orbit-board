@@ -20,13 +20,31 @@
 // WHAT THE STATE IS
 // ---------------------------------------------------------------------------------------------------------------
 const ST_TOOL = 'sfcb-spend-plan';   // the page's marker keeps the tool's first name on purpose: every file saved before the rename to APEX carries it
-const ST_V = 1;
+// THE SAVED DATA'S FORMAT: 1 since the first build, and 2 for a plan that HOLDS A START OF THE YEAR (§85; Brad, 9 Dec 2026,
+// "Go on item 180"). Every APEX before 2026-12-09.3 reads format 1 alone and refuses any other by name, changing nothing, at
+// both doors that read another APEX file: SP.takePlan, the whole plan (Import given an APEX file; Import from last version
+// on a page with no pull), and SP.takeSettings, what was typed (Import from last version on a page that holds a pull). That
+// refusal is what the 2 is for: a file from before the start of the year (§84) took such a plan whole, and its view-only
+// copy then carried the start-of-year pull with every column, since it cuts only the pulls it knows (§35). An older file
+// cannot be changed, so the plan carries the one mark every older file already refuses.
+// A plan that holds none is format 1 as ever, and is taken there as it always was. This page reads both: a plan the builds
+// of 2026-12-09 saved (format 1, with a start of the year) is taken here as it was, and is format 2 from then on. Their own
+// files stay format 1: nothing here can change a file that is only read.
+const ST_V = 1, ST_V_YS = 2;
+// a plan holds a start of the year when a pull is kept for one or one is recorded: either, so half of one still counts
+function st_holdsYearStart(st) {
+  const any = o => st_isObj(o) && Object.keys(o).length > 0;
+  return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
+}
+// THE FORMAT A PLAN IS WRITTEN WITH, from what it holds: asked where every file is written (st_json) and after every change
+// (st_changed) and opening, so what is held in memory is what a reopened file would hold
+function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // THE VERSION OF APEX, one stamp, here and nowhere else (review: "neither your file nor a copy says which build made it").
 // Raised on every change Brad gets: the day it is built, YYYY-MM-DD, with .2, .3 for a second or third the same day (README,
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-07';
+SP.VERSION = '2026-12-09.3';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -87,6 +105,7 @@ const st_subs = [];
 
 function st_changed(settingsOnly) {
   st_gen++;
+  if (st_isObj(SP.state)) SP.state.v = st_formatOf(SP.state);   // §85 a start of the year set, replaced, taken or cleared
   if (!settingsOnly) st_dataMoved = true;
   st_dirty = true;
   st_dlOnly = false;
@@ -255,14 +274,18 @@ function st_checkReport(rep) {
 function st_check(st) {
   if (!st_isObj(st)) return 'it is not a saved plan';
   if (st.tool !== ST_TOOL) return 'it was saved by another tool' + (typeof st.tool === 'string' && st.tool ? ' (“' + st.tool + '”)' : '');
-  if (st.v !== ST_V) {
-    return typeof st.v === 'number' && st.v > ST_V
-      ? 'it was saved by a newer version of this tool (format ' + st.v + '; this page reads format ' + ST_V + ')'
+  // §85 format 1, or 2 (a plan that holds a start of the year). Which of the two a file carries is not held against what it
+  // holds: the builds of 2026-12-09 wrote a start of the year into format 1, and refusing that file would lose it
+  if (st.v !== ST_V && st.v !== ST_V_YS) {
+    return typeof st.v === 'number' && st.v > ST_V_YS
+      ? 'it was saved by a newer version of this tool (format ' + st.v + '; this page reads formats ' + ST_V + ' and ' + ST_V_YS + ')'
       : 'its format (' + JSON.stringify(st.v ?? null) + ') is not one this page reads';
   }
   if (st.savedAt !== null && st.savedAt !== undefined && typeof st.savedAt !== 'string') return 'its save time is not a time';
   if (!st_isObj(st.pulls)) return 'it holds no pulls in the shape this page reads';
-  const bad = st_checkPulls(st.pulls.current, 'current') || st_checkPulls(st.pulls.previous, 'previous');
+  const bad = st_checkPulls(st.pulls.current, 'current') || st_checkPulls(st.pulls.previous, 'previous')
+    || (st.pulls.yearStart === undefined ? '' : st_checkPulls(st.pulls.yearStart, 'start-of-year')
+      || (Object.keys(st.pulls.yearStart).some(k => k === 'unidentified') ? 'its start-of-year pulls hold rows of no appropriation' : ''));
   if (bad) return bad;
   const sb = st_checkSettings(st.settings);
   if (sb) return sb;
@@ -273,7 +296,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -322,6 +345,17 @@ function st_checkHold(H) {
   if (H === undefined || H === null) return '';
   const ok = st_isObj(H) && Object.keys(H).every(k => SP.APS.some(a => a.id === k) && st_isObj(H[k]) && typeof H[k].setAt === 'string');
   return ok ? '' : 'its held pulls are not in the shape this page reads';
+}
+// §84 the start of the year: {ap: {setAt}}, one an appropriation, its pull in pulls.yearStart. The record and the pull come
+// together (review, 9 Dec 2026): a record with no pull, or a pull with no record, is a start of the year half there, which
+// SP.yearStartOf reads as none set while every Save went on writing the half that was there, unseen
+function st_checkYearStart(Y, P) {
+  if (Y !== undefined && Y !== null) {
+    const ok = st_isObj(Y) && Object.keys(Y).every(k => SP.APS.some(a => a.id === k) && st_isObj(Y[k]) && typeof Y[k].setAt === 'string');
+    if (!ok) return 'its start of the year is not in the shape this page reads';
+  }
+  const ks = o => (st_isObj(o) ? Object.keys(o).sort().join('|') : '');
+  return ks(Y) === ks(P) ? '' : 'its start of the year and the start-of-year pulls it keeps are not for the same appropriations';
 }
 // §69 the keeper's own lines on the unfunded list: {add: [line], edit: {key: line}, del: {key: {line, at}}, log: [entry]}
 function st_checkUfrEdits(E) {
@@ -471,7 +505,9 @@ function st_capture() {
 }
 // JSON with every '<' written as its JSON escape (a backslash, then u003c). Without it a plan event holding a closing
 // script tag would end the tag there and truncate the file: the next opening would see half a state, or none.
-function st_json(state) { return JSON.stringify(state).replace(/</g, '\\u003c'); }
+// §85 the format is written from what the plan holds, here, where every file this page writes is put together (Save, Save a
+// copy, a download, a view-only copy, SP.savedHtml): no plan holding a start of the year leaves the page as format 1
+function st_json(state) { return JSON.stringify(st_isObj(state) ? Object.assign({}, state, { v: st_formatOf(state) }) : state).replace(/</g, '\\u003c'); }
 function st_htmlFor(state) {
   const cap = st_capture();
   const close = '<' + '/script>';
@@ -530,6 +566,7 @@ SP.storeInit = function storeInit() {
   if (st.lastImport === undefined) st.lastImport = null;
   if (st.savedAt === undefined) st.savedAt = null;
   st_baeFill(st);
+  st.v = st_formatOf(st);   // §85 held as it will be written (a plan of 2026-12-09's builds holds a start of the year as format 1)
   SP.state = st;
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
@@ -1122,6 +1159,10 @@ SP.takePlan = function takePlan(text, name) {
   const st = SP.state;
   const mine = SP.APS.filter(a => st.pulls.current[a.id]).map(a => a.label);
   const mineBae = st_isObj(st.bae) && st_isObj(st.bae.current);
+  // §84 the start of the year goes with the plan it belongs to: this page's is replaced by the plan's own, or goes when the plan
+  // has none (review, 9 Dec 2026: the question named the pulls and not the start of the year, which no import brings back)
+  const ysOf = s => SP.APS.filter(a => st_isObj(s.yearStart) && st_own(s.yearStart, a.id) && st_isObj(s.pulls) && st_isObj(s.pulls.yearStart) && st_own(s.pulls.yearStart, a.id)).map(a => a.label);
+  const ysMine = ysOf(st), ysInc = ysOf(inc), ysW = ysInc.length ? ', start of the year' : '';
   // what each plan holds, in words: its pulls, and its BAE report when it has one (said only then, so a plan without one
   // reads as it always has)
   const holds = (l, b) => st_list(l.concat(b ? ['the BAE report'] : []));
@@ -1130,14 +1171,15 @@ SP.takePlan = function takePlan(text, name) {
   // §35 a view-only copy carries only what its screens show (review A6: taken, it was said to bring an import history and a
   // last import report it does not have): what it brings is said as what it is, and what it lacks is named
   const copy = inc.viewOnly === true;
-  const what = copy ? 'its pulls, earlier pulls' + (incBae ? ', BAE report' : '') + ', settings and unfunded lists'
-    : 'its pulls, earlier pulls' + (incBae ? ', BAE reports' : '') + ', import history, settings and last import report';
-  if (mine.length || st_dirty || mineBae) {
+  const what = copy ? 'its pulls, earlier pulls' + ysW + (incBae ? ', BAE report' : '') + ', settings and unfunded lists'
+    : 'its pulls, earlier pulls' + ysW + (incBae ? ', BAE reports' : '') + ', import history, settings and last import report';
+  const ysGone = ysMine.length ? 'This page’s start of the year (' + st_list(ysMine) + ') goes with it' + (ysInc.length ? ': the plan brings its own (' + st_list(ysInc) + ')' : ': the plan has none') + '. ' : '';
+  if (mine.length || st_dirty || mineBae || ysMine.length) {
     const q = 'This page holds ' + (mine.length || mineBae ? 'a plan (' + holds(mine, mineBae) + ')' : 'work') + (st_dirty ? ' with unsaved changes' : '') + '.\n\n'
       + 'Taking the plan in “' + fname + '” (' + holds(aps, incBae) + saved + ') replaces it on this page: '
       + (copy ? what + '. It is a view-only copy: ' + ST_COPY_LACKS + '. '
-        : 'its pulls, earlier pulls' + andBae + ', import history, settings and last import report. ')
-      + 'This page’s own file is not changed until you Save.\n\nTake it?';
+        : 'its pulls, earlier pulls' + ysW + andBae + ', import history, settings and last import report. ')
+      + ysGone + 'This page’s own file is not changed until you Save.\n\nTake it?';
     let yes = false;
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s plan, and “' + fname + '” was not read into it.' };
@@ -1158,6 +1200,7 @@ SP.takePlan = function takePlan(text, name) {
   const damaged = st_damagedSay(next);   // rows that count nowhere with no reason given, said as an opening says them (review C11)
   return { ok: true, warn: !!damaged, message: 'Took the plan in “' + fname + '” (' + holds(aps, incBae) + saved + '): ' + what + '.'
     + (copy ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
+    + (ysMine.length && !ysInc.length ? ' It has no start of the year: this page’s (' + st_list(ysMine) + ') went with the plan it replaced.' : '')
     + ' Its figures are worked out by this copy of the tool. Save to keep it in this page’s file.' + damaged };
 };
 // what a view-only copy does not carry (SP.viewOnlyHtml), said when a plan or lists are taken out of one
@@ -1180,7 +1223,10 @@ function st_unmarkCopy(ufr) {
 //   - the settings: Authorized amounts, goal curves, Special CCaRs, budget overrides, First FY, the years left out. Data
 //     through stays this page's when it holds a pull (it is the month THIS page's data runs to);
 //   - the publishing settings: descriptions, each appropriation's FM Lead, the program title, the emblem;
-//   - the unfunded lists, by fiscal year (a year this page also holds is replaced by the file's).
+//   - the unfunded lists, by fiscal year (a year this page also holds is replaced by the file's);
+//   - §84 the start of the year, the record and its pull, for each appropriation this page has none for (review, 9 Dec 2026:
+//     it was left behind, and with it the year's baseline, which no later import can bring back). One set on this page is
+//     kept, and said: clearing it first takes the file's.
 // Asked first when it would replace anything typed here. -> { ok, message }
 SP.takeSettings = function takeSettings(text, name) {
   if (SP.isViewOnly()) return { ok: false, message: ST_VIEW_ONLY };
@@ -1192,7 +1238,11 @@ SP.takeSettings = function takeSettings(text, name) {
   if (why) return { ok: false, message: 'Nothing was taken from “' + fname + '”: ' + why + '.' };
   const inc = f.state, st = SP.state;
   const hasSet = st_isObj(inc.settings), hasPub = st_isObj(inc.publish) && Object.keys(inc.publish).length > 0, hasUfr = st_isObj(inc.ufr) && Object.keys(inc.ufr).length > 0;
-  if (!hasSet && !hasPub && !hasUfr) return { ok: false, message: 'Nothing was taken: “' + fname + '” holds no settings, descriptions or unfunded list.' };
+  const ysIn = SP.APS.filter(a => st_isObj(inc.yearStart) && st_own(inc.yearStart, a.id) && st_isObj(inc.pulls.yearStart) && st_own(inc.pulls.yearStart, a.id));
+  const ysTake = ysIn.filter(a => !SP.yearStartOf(a.id));
+  const ysKeep = ysIn.filter(a => SP.yearStartOf(a.id) && JSON.stringify(st.pulls.yearStart[a.id]) !== JSON.stringify(inc.pulls.yearStart[a.id]));
+  const ysSay = ysKeep.length ? ' This page keeps its own start of the year for ' + st_list(ysKeep.map(a => a.label)) + ' (“' + fname + '” has another): clear it first to take the file’s.' : '';
+  if (!hasSet && !hasPub && !hasUfr && !ysIn.length) return { ok: false, message: 'Nothing was taken: “' + fname + '” holds no settings, descriptions, unfunded list or start of the year.' };
   const hasPull = ST_PULL_KEYS.some(k => st_isObj(st.pulls.current[k]));
   const next = hasSet ? st_clone(inc.settings) : null;
   if (next && hasPull && st_isObj(st.settings) && typeof st.settings.asOf === 'string') next.asOf = st.settings.asOf;
@@ -1207,6 +1257,7 @@ SP.takeSettings = function takeSettings(text, name) {
     if (na || ne || nd) brings.push('your own unfunded lines (' + na + ' added, ' + ne + ' edited, ' + nd + ' deleted)'); }
   if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note);   // §70
     if (nt || nn) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's') + ')'); }
+  if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
   const mineUfr = st_isObj(st.ufr) && hasUfr && Object.keys(inc.ufr).some(k => st_own(st.ufr, k) && JSON.stringify(st.ufr[k]) !== JSON.stringify(inc.ufr[k]));
@@ -1247,11 +1298,19 @@ SP.takeSettings = function takeSettings(text, name) {
     for (const k of Object.keys(inc.sfwg.note || {})) if (!st_own(F.note, k)) F.note[k] = st_clone(inc.sfwg.note[k]);
     if (Object.keys(F.done).length || Object.keys(F.note).length) st.sfwg = F;
   }
-  if (JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before) return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has (' + brings.join('; ') + ').' };
+  // §84 new tables, never this page's changed in place: a view that keeps its comparison while the table is the same must see it change
+  if (ysTake.length) {
+    const P = Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}), R = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {});
+    for (const a of ysTake) { P[a.id] = st_clone(inc.pulls.yearStart[a.id]); R[a.id] = st_clone(inc.yearStart[a.id]); }
+    st.pulls = Object.assign({}, st.pulls, { yearStart: P });
+    st.yearStart = R;
+  }
+  if (!ysTake.length && JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before)
+    return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has' + (brings.length ? ' (' + brings.join('; ') + ')' : '') + '.' + ysSay };
   st_changed(false);
   // §35 a view-only copy says so, and what it lacks, as when a whole plan is taken out of one (review A6)
   return { ok: true, message: 'Took from “' + fname + '”: ' + brings.join('; ') + '.' + (inc.viewOnly === true ? ' “' + fname + '” is a view-only copy: ' + ST_COPY_LACKS + '.' : '')
-    + ' This page’s pulls and BAE report are as they were. Save to keep it in this page’s file.' };
+    + ' This page’s pulls and BAE report are as they were.' + ysSay + ' Save to keep it in this page’s file.' };
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1594,6 +1653,9 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   // the unfunded lists first: Mandatory lines and their ranks are read from the pulls, which are then cut to what is read
   st_voUfr(c);
   if (st_isObj(c.pulls)) { c.pulls.current = st_voPulls(c.pulls.current, false); c.pulls.previous = st_voPulls(c.pulls.previous, true); }
+  // §84 the start of the year travels with the columns of the pull on screen: Performance to Plan builds its months from it as
+  // from the pull on screen (services and lanes by Budget), so the copy's review is the keeper's. Its record travels with it.
+  if (st_isObj(c.pulls) && st_isObj(c.pulls.yearStart)) c.pulls.yearStart = st_voPulls(c.pulls.yearStart, false);
   if (st_isObj(c.bae)) c.bae.current = st_voBae(c.bae.current);
   return st_htmlFor(c);
 };
@@ -1776,6 +1838,57 @@ SP.releasePull = function releasePull(ap) {
   if (!Object.keys(st.hold).length) delete st.hold;
   st_changed(false);
   return { ok: true, message: a.label + ': released. The next import is compared with the pull it replaces, as before.' };
+};
+// §84 THE START OF THE YEAR (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point. We already have
+// a what's changed form one month another but this would allow us to see the changes from the start of the year to now";
+// "I should pick"; "Concur on Clear"). A second earlier pull per appropriation, kept apart from §77's: the pull he sets as the
+// start of the year stays until he sets another or clears it, whatever is imported or held meanwhile. APEX never picks one.
+//   SP.yearStartOf(ap)              -> {setAt, importedAt} or null (null unless the record and its pull are both there)
+//   SP.setYearStart(ap, which, now) which 'current': the pull on screen; 'previous': the earlier pull What changed compares
+//                                   with now (the held one, where one is held). Replaces one already set, saying so.
+//   SP.clearYearStart(ap)           the pull leaves the plan; What changed and What moved compare as before. -> {ok, message}
+// Both refuse in a view-only copy and mark the file unsaved; nothing else in the plan changes.
+SP.yearStartOf = function yearStartOf(ap) {
+  const st = SP.state, R = st && st_isObj(st.yearStart) ? st.yearStart : null, P = st && st_isObj(st.pulls) && st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : null;
+  if (!R || !P || !st_own(R, ap) || !st_own(P, ap) || !st_isObj(R[ap]) || !st_isObj(P[ap])) return null;
+  return { setAt: R[ap].setAt, importedAt: typeof P[ap].importedAt === 'string' ? P[ap].importedAt : null };
+};
+// the start-of-year pulls, every appropriation that has one, as SP.diffPulls and SP.ptpOf read pulls
+SP.yearStartPulls = function yearStartPulls() {
+  const out = {};
+  for (const a of SP.APS) if (SP.yearStartOf(a.id)) out[a.id] = SP.state.pulls.yearStart[a.id];
+  return out;
+};
+SP.setYearStart = function setYearStart(ap, which, nowIso) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot set the start of the year: it shows the one it was published with.' };
+  const p = which === 'current' ? st.pulls.current[ap] : which === 'previous' ? st.pulls.previous[ap] : null;
+  if (!st_isObj(p)) return { ok: false, message: 'There is no ' + (which === 'current' ? '' : 'earlier ') + a.label + ' pull to set as the start of the year.' };
+  const was = SP.yearStartOf(ap);
+  const at = p.importedAt, w = t => typeof t === 'string' && t ? st_when(t) : 'an earlier date';
+  // the very pull already set: nothing to replace, and nothing for the file to save (review, 9 Dec 2026)
+  if (was && JSON.stringify(st.pulls.yearStart[ap]) === JSON.stringify(p)) return { ok: true, same: true, message: a.label + ': the pull of ' + w(at) + ' is already the start of the year. Nothing changed.' };
+  // new tables, never the old ones changed in place: a view that keeps its comparison while the table is the same must see it change
+  st.pulls = Object.assign({}, st.pulls, { yearStart: Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}, { [ap]: st_clone(p) }) });
+  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
+  st_changed(false);
+  return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
+    + '. Plan vs Actual (Briefing), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+};
+SP.clearYearStart = function clearYearStart(ap) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap);
+  const was = a ? SP.yearStartOf(ap) : null;
+  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + (a ? a.label : ap) + '.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot clear the start of the year.' };
+  const P = Object.assign({}, st.pulls.yearStart), R = Object.assign({}, st.yearStart);
+  delete P[ap]; delete R[ap];
+  st.pulls = Object.assign({}, st.pulls);
+  if (Object.keys(P).length) st.pulls.yearStart = P; else delete st.pulls.yearStart;
+  if (Object.keys(R).length) st.yearStart = R; else delete st.yearStart;
+  st_changed(false);
+  return { ok: true, message: a.label + ': the start of the year (the pull of ' + (was.importedAt ? st_when(was.importedAt) : 'an earlier date') + ') is cleared. '
+    + 'It leaves the file when you Save: until then, opening the file again without saving brings it back; after, only importing that pull again and setting it does. What changed and What moved compare as before.' };
 };
 SP.isDirty = function isDirty() { return st_dirty; };
 SP.onStateChange = function onStateChange(fn) {

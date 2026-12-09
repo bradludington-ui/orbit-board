@@ -115,7 +115,7 @@ try {
     }
     return out;
   }, [PICKERS, where]);
-  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'summary', 'slides', 'publish', 'na', 'report', 'settings'];
+  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'summary', 'ptp', 'slides', 'publish', 'na', 'report', 'settings'];
 
   // a phone
   for (const width of [390, 360]) {

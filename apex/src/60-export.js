@@ -718,6 +718,75 @@ function ex_rawSheet(M, a, p, settings) {
 const EX_BAE_TAIL = ['Appropriation', 'Service', 'Lane', 'PMO', 'Counted'];
 // the report's own total row is a row of the report too: written where the file has it, never counted (§14.1)
 const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the Import Report checks it against the rows)';
+// ---------------------------------------------------------------------------------------------------------------
+// §84 PERFORMANCE TO PLAN: the start of the year's pull against the pull on screen (Brad, 9 Dec 2026: "I want to be able to
+// pull the end of year review at any point"). X is SP.ptpOf's answer, the one the view draws; the sheet prints it and
+// works out no figure of its own. Only with a start of the year set: a workbook with none has no such sheet.
+// ---------------------------------------------------------------------------------------------------------------
+function ex_ptpSheet(X) {
+  const W = [34.97].concat(Array(15).fill(EX_W_MONTH), [EX_W_TOTAL, EX_W_TOTAL]);
+  const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
+  ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
+  ex_subLine(K, SP.ptpHow(X));
+  ex_span(K, X.shown.text + ' (the months and the first table; Why it differs reads every row)', EXS.shown, 0, K.W - 1);
+  for (const a of X.aps) ex_span(K, a.label + ': the start of the year is the pull of ' + (ex_localWhen(a.startAt) || 'an unknown date') + '; now is the pull of ' + (ex_localWhen(a.nowAt) || 'an unknown date') + '.', EXS.line, 0, K.W - 1);
+  if (X.missing.length) ex_span(K, 'No start of the year is set for ' + X.missing.map(a => a.label).join(', ') + ', so ' + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review.', EXS.note, 0, K.W - 1);
+  ex_blank(K);
+  const pc = x => ex_cell(ex_num(x), EXS.tPct), m = c => ex_mc(c, EXS.tM);
+  ex_headRow(K, ['Appropriation', 'FY', 'Plan for the year ($M)', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now',
+    '% of the year’s plan', 'OSD Goal %', 'Status'], 30.75);
+  for (const b of X.blocks) {
+    const st = b.status && EXS.tStatus[b.status] ? b.status : null;
+    ex_push(K, [{ v: b.apLabel, s: EXS.tApLab }, { v: b.fy, s: EXS.tFy }, m(b.planYear), m(b.planToDate), m(b.actualToDate), m(b.diffToDate), pc(b.pctToDate),
+      m(b.obligated), pc(b.pctOfPlan), ex_cell(ex_num(b.goal), EXS.tGoal), st ? { v: ex_statusWord(st), s: EXS.tStatus[st] } : { s: EXS.tBlank }]);
+  }
+  const T = X.total;
+  ex_push(K, [{ v: 'TOTAL', s: EXS.totLab }, { s: EXS.totBlank }, ex_mc(T.planYear, EXS.totM), ex_mc(T.planToDate, EXS.totM), ex_mc(T.actualToDate, EXS.totM),
+    ex_mc(T.diffToDate, EXS.totM), ex_cell(ex_num(T.pctToDate), EXS.totP), ex_mc(T.obligated, EXS.totM), ex_cell(ex_num(T.pctOfPlan), EXS.totP), { s: EXS.totBlank }, { s: EXS.totBlank }]);
+  for (const b of X.blocks) {
+    ex_blank(K);
+    ex_bar(K, b.apLabel + ' FY' + b.fy + ' - plan against actual', EXS.barAp, 21);
+    // the months: No date only where it holds money, as the view shows it; To date and Year as the view has them (SP.ptpHow)
+    const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
+    ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['To date', 'Year']), 24);
+    const row = (lab, f, cell, tot) => ex_push(K, [{ v: lab, s: EXS.lText }].concat(cols.map(c => cell(c[f])), tot));
+    const two = (d, y) => [ex_mc(d, EXS.tM), ex_mc(y, EXS.tM)], none = [{ s: EXS.tBlank }, { s: EXS.tBlank }];
+    row('Plan (start of the year)', 'plan', m, two(b.planToDate, b.planYear));
+    row('Actual (obligated)', 'actual', m, two(b.actualToDate, b.obligated));
+    row('Difference', 'diff', m, two(b.diffToDate, b.obligated - b.planYear));
+    row('Plan, cumulative', 'cumPlan', m, none);
+    row('Actual, cumulative', 'cumActual', m, none);
+    row('Plan, cumulative % of the year', 'cumPlanPct', pc, none);
+    row('Actual, cumulative % of the year', 'cumActualPct', pc, none);
+    row('OSD Goal %', 'goal', x => ex_cell(ex_num(x), EXS.tGoal), none);
+    // PMOs, and their IPTs indented
+    ex_blank(K);
+    ex_headRow(K, ['By PMO and IPT ($M)', 'Plan for the year', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now', '% of the year’s plan'], 30.75);
+    const prow = (p, ipt) => ex_push(K, [{ v: ipt ? 'IPT ' + p.label : p.label, s: EXS.treeLab[ipt ? 2 : 0] }, m(p.planYear), m(p.planToDate), m(p.actualToDate), m(p.diffToDate),
+      pc(p.pctToDate), m(p.obligated), pc(p.pctOfPlan)], ipt ? { level: 1 } : undefined);
+    for (const p of b.pmos) { prow(p, false); for (const i of p.ipts) prow(i, true); }
+    // why it differs
+    const w = b.why;
+    ex_blank(K);
+    ex_span(K, SP.PTP_WHY_NOTE, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(SP.PTP_WHY_NOTE, ex_widthOf(K, 0, K.W - 1), 10), 10) });
+    ex_headRow(K, ['Why it differs, by PMO ($M)', 'Plan at start', 'New', 'Dropped', 'Changed in place', 'Unreadable lines', 'Plan now', 'Moved later', 'Moved earlier', 'Adds up'], 30.75);
+    const ok = c => c.want === c.got;
+    const wrow = (lab, p, s) => ex_push(K, [{ v: lab, s: s ? EXS.totLab : EXS.tApLab }].concat([p.start, p.added, -p.dropped, p.inPlace, p.unread, p.now, p.later, p.earlier].map(c => ex_mc(c, s ? EXS.totM : EXS.tM)),
+      [{ v: ok(p.check) ? '✓' : '✗ ' + SP.fmtMText(p.check.got), s: s ? EXS.totBlank : EXS.tBlank }]));
+    for (const p of w.byPmo) wrow(p.label, p, false);
+    wrow('TOTAL', w, true);
+    ex_span(K, SP.ptpCheckText(w), EXS.lineB, 0, K.W - 1);
+    if (w.top.length) {
+      ex_blank(K);
+      ex_headRow(K, ['The largest changes since the start of the year ($M)', 'PMO', 'Plan event', 'What changed', 'Start of year', 'Now', 'Change'], 30.75);
+      for (const l of w.top) ex_push(K, [{ v: l.title, s: EXS.lText }, { v: l.pmo, s: EXS.lText }, { v: l.pe, s: EXS.lText }, { v: SP.ptpKind(l), s: EXS.lText },
+        ex_mc(l.before, EXS.lM), ex_mc(l.after, EXS.lM), ex_mc(l.change, EXS.lM)]);
+      if (w.restN) ex_span(K, 'And ' + SP.fmtInt(w.restN) + ' more' + (ex_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '.', EXS.note, 0, K.W - 1);
+    }
+  }
+  return K.sh;
+}
+
 // §35 a view-only copy's workbook has no Import Report sheet: what checks the total row is said without naming it
 const EX_BAE_TOTAL_WHY_COPY = 'No: the report’s own total row, never counted (APEX checks it against the rows when the report is imported)';
 function ex_baeSheet(M, bae) {
@@ -1102,7 +1171,10 @@ SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
   // §23: a year left out entirely is in no sheet, the raw data's and the BAE Report's included
   { const k = SP.keepYears(pulls, meta && meta.bae, settings); pulls = k.pulls; if (meta && meta.bae) meta = Object.assign({}, meta, { bae: k.bae }); }
   pulls = pulls && typeof pulls === 'object' ? pulls : {};
-  const sheets = [ex_summary(M), ex_slides(M)];
+  const sheets = [ex_summary(M)];
+  // §84: Performance to Plan, after the Summary, when a start of the year is set for an appropriation on screen
+  if (meta && meta.ptp && Array.isArray(meta.ptp.blocks) && meta.ptp.blocks.length) sheets.push(ex_ptpSheet(meta.ptp));
+  sheets.push(ex_slides(M));
   for (const a of M.aps) sheets.push(ex_apSheet(M, a, pulls));
   for (const p of ex_pmoTabs(M.pmos)) sheets.push(ex_pmoSheet(M, p));
   sheets.push(ex_naSheet(M));
@@ -1144,7 +1216,10 @@ SP.exportExcel = async function exportExcel() {
     if (!view || typeof view !== 'object') view = SP.defaultView();
     const bae = st && st.bae ? st.bae.current : null;
     const model = SP.buildModel(pulls, settings, view, bae);
-    const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae });
+    // §84 the review, as the view works it out: the start of the year's pulls against these, the same switches
+    const ys = typeof SP.yearStartPulls === 'function' ? SP.yearStartPulls() : {};
+    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10) : null;
+    const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae, ptp });
     const name = SP.excelFileName(model, today);
     SP.download(name, bytes, EX_MIME);
     const N = SP.lastXlsxNotes || { sheets: 0, messages: [] };

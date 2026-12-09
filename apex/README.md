@@ -234,9 +234,16 @@ the APEX file you used before.
 - If the new file already holds a pull, only what was typed into the old one comes across (the settings, with the
   Authorized amounts; descriptions, FM Leads, program title and emblem; the unfunded lists). The pulls on screen and
   Data through are left as they are.
+- The start of the year comes too, with its pull, for each appropriation the new file has none for. One the new file has
+  already is kept, and the message says so.
 
 The old file is only read. Press **Save** afterwards. You can pick the same file again (one refused, then fixed), and it is
 read again; the same goes for Import descriptions and Load another emblem.
+
+Going back is refused for one kind of plan: an APEX file older than version 2026-12-09.3 does not take a plan that holds a
+start of the year. It says the plan was saved by a newer version, and changes nothing. This is on purpose: a file from
+before 2026-12-09 knows nothing of the start of the year, and a view-only copy published from it would carry that pull
+whole, not cut to the copy's columns. A plan with no start of the year is taken there as before.
 
 ### Which version this is
 

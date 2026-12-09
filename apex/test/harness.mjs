@@ -103,8 +103,10 @@ export function checks(title) {
 
 // §78 the filter bar moves each view's pickers into #uiFilters, the first child of main. A page compared with a build from
 // before §78 is read the way both draw it: the bar set aside, the moved pickers set aside wherever they sit, a box their move
-// emptied set aside too (as the page does), the held pulls' bar (§77) set aside. Which pickers move is the page's own list,
-// UI_PICK_SEL, read out of src/90-ui.js (review B3): a copy kept here could not notice a box the page moves and it leaves out.
+// emptied set aside too (as the page does), the held pulls' bar (§77) set aside, and §84's start-of-year bar and its choice
+// (Since the last pull, Since the start of the year) set aside: they sit beside the held pulls' bar and hold no figure. Which
+// pickers move is the page's own list, UI_PICK_SEL, read out of src/90-ui.js (review B3): a copy kept here could not notice a
+// box the page moves and it leaves out.
 const PICKS_78 = (() => {
   const src = readFileSync(new URL('../src/90-ui.js', import.meta.url), 'utf8');
   const m = /^const UI_PICK_SEL = ([\s\S]*?\.join\(','\));$/m.exec(src);
@@ -114,7 +116,7 @@ const PICKS_78 = (() => {
 })();
 export function mainAsBefore(T, clone) {
   const m = clone || T.main().cloneNode(true);
-  for (const x of m.querySelectorAll('#uiFilters, #uiHold, #uiHoldC')) x.remove();
+  for (const x of m.querySelectorAll('#uiFilters, #uiHold, #uiHoldC, #uiYsBar, #uiYsBarC, .sincebar')) x.remove();
   for (const s of [...m.querySelectorAll(PICKS_78)]) {
     const l = s.closest('label') || s, from = l.parentNode;
     l.remove();
