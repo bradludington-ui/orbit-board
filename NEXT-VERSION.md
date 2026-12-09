@@ -442,7 +442,7 @@ Brad's go.
   Split every converted requirement is listed there. As built, unless Brad would rather list a conversion that moves no dollar as
   OTHER, in no step (the step's total is the same either way).
 
-#### 179. APEX: a start-of-year baseline beside the held pull (Brad, 9 Dec 2026: "Log the start-of-year baseline as an APEX item")
+#### 179. APEX: a start-of-year baseline and a Performance to Plan review, any time in the year (Brad, 9 Dec 2026: "Log the start-of-year baseline as an APEX item")
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
 - **What he sees:** he asked whether APEX has "a solid hold button to lock in a particular month" and "a clear button to lock in
   the beginning of the fiscal year so that we can perform an end of year analysis". It has the first in part and not the second.
@@ -465,10 +465,33 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   - A start-of-year pull from another fiscal year than the one on screen is named as such, never compared silently.
   - Size: one more earlier pull per appropriation in the file, and in the view-only copy cut to the columns What moved reads
     (`SP.COPY_PREV_COLS`).
-- **Questions for Brad before go:** (1) is "start of the year" always a pull he picks, or should APEX keep the first pull imported on
-  or after 1 October by itself? (2) should *Clear start of year* return to comparing with the held pull, or with the last pull?
-  (3) does the end-of-year analysis need anything beyond What changed and What moved (an export, a Summary column)?
-- **Checks to hold:** `test/hold.test.mjs` unchanged; a new test with invented pulls across a year (set, two imports, a hold set
+- **His answers (9 Dec 2026):**
+  1. *"I should pick."* The start-of-year pull is only ever the one he sets; APEX never picks one by itself.
+  2. *"Elaborate more on this, as I'm not sure the impacts."* Explained: the two earlier pulls are kept apart, so clearing the
+     start of year never touches the held pull or any figure; the screens fall back to *Since the held pull* (today's view); the
+     pull leaves the file at the next Save (undo works until then; after, only a re-import brings it back); a view-only copy
+     published after that no longer carries it; the file shrinks by one pull an appropriation. **Proposed, awaiting his word:**
+     Clear asks first, naming the pull's date, and falls back to the held-pull view; a new year's October pull is set over the
+     old one in one step, so Clear is for a baseline set by mistake.
+  3. *"I'd like to align to a Performance to Plan end of year review somehow"*, then *"I want to be able to pull the end of year
+     review at any point. We already have a what's changed form one month another but this would allow us to see the changes
+     from the start of the year to now."*
+- **The Performance to Plan review (from answer 3):** the start-of-year pull is the plan, the pull on screen is now; the review
+  can be opened at any point in the year and reads the year to date, beside What changed (which stays one pull against the one
+  before it, or the held one). Draft, for Brad to mark up:
+  - **By month:** the plan's obligations (start-of-year pull) against actual obligations (pull on screen), Oct–Sep, the
+    difference, and both cumulative lines; by appropriation and FY, with PMO rows, against the OSD goal (the slide blocks' months,
+    §8, and their Obligation % and OSD Goal %).
+  - **Executed against plan:** the share of the start-of-year plan obligated so far, by appropriation, PMO and IPT.
+  - **Why it differs:** the difference split into moved later, moved earlier, new, dropped and changed in place (`SP.diffPulls`
+    and `SP.movedOf`, §62, read against the start-of-year pull), by PMO, the largest named; every dollar of the difference
+    accounted for, printed as a check.
+  - **Out of the tool:** a Performance to Plan sheet in Export Excel, and slide-ready pictures as the slide blocks have.
+  - With no start-of-year pull set for an appropriation, the review says so and how to set one; it never falls back to another
+    pull silently.
+- **Still open before go:** Brad's word on the Clear behaviour proposed under answer 2, and whether his Performance to Plan review
+  has a set format (a briefing template or a workbook someone expects) to match column for column.
+- **Checks to hold:** `test/hold.test.mjs` unchanged; the review's figures held to inputs written by hand (plan by month, actuals by month, every dollar of the difference in one of the five kinds); a new test with invented pulls across a year (set, two imports, a hold set
   and released between them, save and reopen, the view-only copy, a refused shape, an older file); `node apex/build.mjs --check`;
   CONTRACT §82's design check on the new buttons.
 
