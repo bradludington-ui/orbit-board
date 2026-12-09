@@ -60,7 +60,7 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
     year of its own rows, so a start-of-year pull holding another year shows that year's block and is never compared with the
     wrong one.
   - The choice reads *Since the last pull* (*Since the held pull* where one is held) and *Since the start of the year*.
-  - Performance to Plan is a view under Briefing, after Summary; an Export Excel sheet after the Summary; Copy picture and Save
+  - Performance to Plan is a view under Briefing, after Summary, named *Plan vs Actual* in the menu (the full name wrapped in the 144 px menu, which scope-review refuses); an Export Excel sheet after the Summary; Copy picture and Save
     picture on each block.
   - `test/ptp.test.mjs` (44 checks, every figure worked out by hand); the tests that list the menu name the new entry
     (`overview`, `srrb`, `phone`, `view-only`). The design check measures 137 states (131 before) and passes.

@@ -22,7 +22,7 @@ const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 // Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
   // §84 Performance to Plan, after the Summary (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point")
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['ptp', 'Performance to Plan'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['ptp', 'Plan vs Actual'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
   { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
   // §76 TOOLS, under Spend Plans (Brad, 4 Dec 2026: "create a section called Tools under Browse and before Briefing.
@@ -1158,8 +1158,9 @@ function ui_holdBar(compact) {
     return '<li data-ys="' + a.id + '">' + lead + '<span class="hwhat">No start of the year set</span>' + b('ystart', a.id, 'current', 'Use the pull loaded now')
       + (p ? b('ystart', a.id, 'previous', 'Use the earlier pull') : '') + '</li>';
   }).join('');
-  return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul>'
-    + '<p class="cardnote">The start of the year is the pull Performance to Plan measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
+  return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>'
+    // its own bar, beside the hold bar and not inside it: §77's bar lists only its holds (hold.test reads #uiHold's rows)
+    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Performance to Plan measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 // a pull line's requirement key, as SP.requirementsOf writes it: its block (appropriation|FY), then PMO, title and CCaR
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];

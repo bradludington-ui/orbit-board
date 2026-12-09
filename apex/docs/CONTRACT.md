@@ -3520,7 +3520,7 @@ them back."*
   section opens with none.
 - **What changed and What moved** get a choice: *Since the last pull* (or the held pull, as §77) or *Since the start of the
   year*; their titles and headings say which. An appropriation with no start of the year is named and compared as before.
-- **Performance to Plan** (Briefing, after Summary) measures the pull on screen against the start of the year, for every
+- **Performance to Plan** (Briefing, after Summary; the menu says *Plan vs Actual*, as the full name wraps in the menu and §82 refuses a wrapped name) measures the pull on screen against the start of the year, for every
   appropriation that has one (the others are named), by fiscal year (the execution year first; All):
   - the first table: plan for the year, plan to date, actual to date, the difference and its %, obligated now, % of the
     year's plan, the OSD goal and the status (`SP.statusOf`);
