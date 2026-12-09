@@ -470,15 +470,15 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   2. *"Elaborate more on this, as I'm not sure the impacts."* Explained: the two earlier pulls are kept apart, so clearing the
      start of year never touches the held pull or any figure; the screens fall back to *Since the held pull* (today's view); the
      pull leaves the file at the next Save (undo works until then; after, only a re-import brings it back); a view-only copy
-     published after that no longer carries it; the file shrinks by one pull an appropriation. **Proposed, awaiting his word:**
-     Clear asks first, naming the pull's date, and falls back to the held-pull view; a new year's October pull is set over the
-     old one in one step, so Clear is for a baseline set by mistake.
+     published after that no longer carries it; the file shrinks by one pull an appropriation. **Agreed (Brad, 9 Dec 2026:
+     *"Concur on Clear"*):** Clear asks first, naming the pull's date, and falls back to the held-pull view; a new year's
+     October pull is set over the old one in one step, so Clear is for a baseline set by mistake.
   3. *"I'd like to align to a Performance to Plan end of year review somehow"*, then *"I want to be able to pull the end of year
      review at any point. We already have a what's changed form one month another but this would allow us to see the changes
      from the start of the year to now."*
 - **The Performance to Plan review (from answer 3):** the start-of-year pull is the plan, the pull on screen is now; the review
   can be opened at any point in the year and reads the year to date, beside What changed (which stays one pull against the one
-  before it, or the held one). Draft, for Brad to mark up:
+  before it, or the held one). No set format (Brad, 9 Dec 2026: *"no set format, go with your draft"*); built as drafted:
   - **By month:** the plan's obligations (start-of-year pull) against actual obligations (pull on screen), Oct–Sep, the
     difference, and both cumulative lines; by appropriation and FY, with PMO rows, against the OSD goal (the slide blocks' months,
     §8, and their Obligation % and OSD Goal %).
@@ -489,8 +489,7 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   - **Out of the tool:** a Performance to Plan sheet in Export Excel, and slide-ready pictures as the slide blocks have.
   - With no start-of-year pull set for an appropriation, the review says so and how to set one; it never falls back to another
     pull silently.
-- **Still open before go:** Brad's word on the Clear behaviour proposed under answer 2, and whether his Performance to Plan review
-  has a set format (a briefing template or a workbook someone expects) to match column for column.
+- **Nothing open:** every question is answered (9 Dec 2026). Ready to build on Brad's go.
 - **Checks to hold:** `test/hold.test.mjs` unchanged; the review's figures held to inputs written by hand (plan by month, actuals by month, every dollar of the difference in one of the five kinds); a new test with invented pulls across a year (set, two imports, a hold set
   and released between them, save and reopen, the view-only copy, a refused shape, an older file); `node apex/build.mjs --check`;
   CONTRACT §82's design check on the new buttons.
