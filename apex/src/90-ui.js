@@ -3666,6 +3666,10 @@ function ui_vHelpAll() {
       // §84 review, 9 Dec 2026: the start of the year was left behind, and with it the year's baseline
       'The <strong>start of the year</strong> comes too, with its pull, for each appropriation the new file has none for. One the new file has already is kept, and the message says so.',
       'The old file is only read, never changed. Press <strong>Save</strong> afterwards to keep what was taken in the new file.',
+      // §85 (Brad, 9 Dec 2026: "Go on item 180"): the other way round is refused, by the older file, and why
+      'Going back is refused for one kind of plan: an APEX file older than version 2026-12-09.3 does not take a plan that holds a start of the year. It says the plan was saved by a newer version, and changes nothing. '
+      + 'This is on purpose: a file from before 2026-12-09 knows nothing of the start of the year, and a view-only copy published from it would carry that pull whole, not cut to the copy’s columns. '
+      + 'A plan with no start of the year is taken there as before.',
     ])
     + '<h3 class="sub">Manage data</h3>' + li([
       '<strong>Manage data</strong>, at the top right, opens the bar that holds Data through, First FY, Import, Save and Save a copy, and the line that says when each pull came in. '

@@ -8246,8 +8246,13 @@ SP.allPicturesZip = async function allPicturesZip(model) {
 // ===== 80-store.js =====
 
 const ST_TOOL = 'sfcb-spend-plan';
-const ST_V = 1;
-SP.VERSION = '2026-12-09.2';
+const ST_V = 1, ST_V_YS = 2;
+function st_holdsYearStart(st) {
+  const any = o => st_isObj(o) && Object.keys(o).length > 0;
+  return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
+}
+function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
+SP.VERSION = '2026-12-09.3';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -8285,6 +8290,7 @@ const st_subs = [];
 
 function st_changed(settingsOnly) {
   st_gen++;
+  if (st_isObj(SP.state)) SP.state.v = st_formatOf(SP.state);
   if (!settingsOnly) st_dataMoved = true;
   st_dirty = true;
   st_dlOnly = false;
@@ -8425,9 +8431,9 @@ function st_checkReport(rep) {
 function st_check(st) {
   if (!st_isObj(st)) return 'it is not a saved plan';
   if (st.tool !== ST_TOOL) return 'it was saved by another tool' + (typeof st.tool === 'string' && st.tool ? ' (“' + st.tool + '”)' : '');
-  if (st.v !== ST_V) {
-    return typeof st.v === 'number' && st.v > ST_V
-      ? 'it was saved by a newer version of this tool (format ' + st.v + '; this page reads format ' + ST_V + ')'
+  if (st.v !== ST_V && st.v !== ST_V_YS) {
+    return typeof st.v === 'number' && st.v > ST_V_YS
+      ? 'it was saved by a newer version of this tool (format ' + st.v + '; this page reads formats ' + ST_V + ' and ' + ST_V_YS + ')'
       : 'its format (' + JSON.stringify(st.v ?? null) + ') is not one this page reads';
   }
   if (st.savedAt !== null && st.savedAt !== undefined && typeof st.savedAt !== 'string') return 'its save time is not a time';
@@ -8622,7 +8628,7 @@ function st_capture() {
   st_cap = cap;
   return cap;
 }
-function st_json(state) { return JSON.stringify(state).replace(/</g, '\\u003c'); }
+function st_json(state) { return JSON.stringify(st_isObj(state) ? Object.assign({}, state, { v: st_formatOf(state) }) : state).replace(/</g, '\\u003c'); }
 function st_htmlFor(state) {
   const cap = st_capture();
   const close = '<' + '/script>';
@@ -8675,6 +8681,7 @@ SP.storeInit = function storeInit() {
   if (st.lastImport === undefined) st.lastImport = null;
   if (st.savedAt === undefined) st.savedAt = null;
   st_baeFill(st);
+  st.v = st_formatOf(st);
   SP.state = st;
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
@@ -13085,6 +13092,9 @@ function ui_vHelpAll() {
       + 'the descriptions, FM Leads, program title and emblem, and the unfunded lists. The pulls and BAE report on screen are left as they are, and Data through stays where it is.',
       'The <strong>start of the year</strong> comes too, with its pull, for each appropriation the new file has none for. One the new file has already is kept, and the message says so.',
       'The old file is only read, never changed. Press <strong>Save</strong> afterwards to keep what was taken in the new file.',
+      'Going back is refused for one kind of plan: an APEX file older than version 2026-12-09.3 does not take a plan that holds a start of the year. It says the plan was saved by a newer version, and changes nothing. '
+      + 'This is on purpose: a file from before 2026-12-09 knows nothing of the start of the year, and a view-only copy published from it would carry that pull whole, not cut to the copy’s columns. '
+      + 'A plan with no start of the year is taken there as before.',
     ])
     + '<h3 class="sub">Manage data</h3>' + li([
       '<strong>Manage data</strong>, at the top right, opens the bar that holds Data through, First FY, Import, Save and Save a copy, and the line that says when each pull came in. '

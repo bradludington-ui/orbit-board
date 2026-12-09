@@ -131,6 +131,7 @@ try {
   const br = bp.SP.takePlan(bad, 'bad.html');
   C.chk('a start of the year not in its shape is refused, saying why', !br.ok && /start of the year is not in the shape/.test(br.message), br.message);
   const old = JSON.parse(JSON.stringify(S.state)); delete old.yearStart; delete old.pulls.yearStart;
+  old.v = 1;   // §85 a plan saved before §84 is format 1 (this page holds a start of the year, so its own number is 2)
   const ok = bp.SP.takePlan(pageHtml({ state: old }), 'old.html');
   C.chk('a plan saved before §84 opens, with no start of the year', ok.ok && bp.SP.yearStartOf('om') === null, ok.message);
   bp.close();

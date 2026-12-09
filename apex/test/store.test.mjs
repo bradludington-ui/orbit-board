@@ -111,8 +111,12 @@ try {
     ['another tool', J(Object.assign({}, VALID, { tool: 'prioritization-board' })), /another tool/],
     ['no tool at all', J({ v: 1, pulls: VALID.pulls }), /another tool/],
     ['bad JSON', '{"v":1,"tool":"sfcb-spend-plan","pulls":', /cannot be read/],
-    ['a newer version', J(Object.assign({}, VALID, { v: 2 })), /newer version/],
-    ['a version written as text', J(Object.assign({}, VALID, { v: '1' })), /format/],
+    // §85: format 2 is a plan that holds a start of the year, and is read; the first format this page does not read is 3
+    ['a newer version', J(Object.assign({}, VALID, { v: 3 })), /newer version of this tool \(format 3; this page reads formats 1 and 2\)/],
+    ['a version written as text', J(Object.assign({}, VALID, { v: '1' })), /its format \("1"\) is not one this page reads/],
+    // a number no build wrote is not "a newer version": below the first format, or between the two this page reads
+    ['format 0', J(Object.assign({}, VALID, { v: 0 })), /its format \(0\) is not one this page reads/],
+    ['format 1.5', J(Object.assign({}, VALID, { v: 1.5 })), /its format \(1\.5\) is not one this page reads/],
     ['pulls as a list', J(Object.assign({}, VALID, { pulls: [] })), /pulls/],
     ['current pulls as a list', J(Object.assign({}, VALID, { pulls: { current: [], previous: {} } })), /current pulls/],
     ['no previous pulls', J(Object.assign({}, VALID, { pulls: { current: VALID.pulls.current } })), /previous pulls/],

@@ -20,13 +20,31 @@
 // WHAT THE STATE IS
 // ---------------------------------------------------------------------------------------------------------------
 const ST_TOOL = 'sfcb-spend-plan';   // the page's marker keeps the tool's first name on purpose: every file saved before the rename to APEX carries it
-const ST_V = 1;
+// THE SAVED DATA'S FORMAT: 1 since the first build, and 2 for a plan that HOLDS A START OF THE YEAR (§85; Brad, 9 Dec 2026,
+// "Go on item 180"). Every APEX before 2026-12-09.3 reads format 1 alone and refuses any other by name, changing nothing, at
+// both doors that read another APEX file: SP.takePlan, the whole plan (Import given an APEX file; Import from last version
+// on a page with no pull), and SP.takeSettings, what was typed (Import from last version on a page that holds a pull). That
+// refusal is what the 2 is for: a file from before the start of the year (§84) took such a plan whole, and its view-only
+// copy then carried the start-of-year pull with every column, since it cuts only the pulls it knows (§35). An older file
+// cannot be changed, so the plan carries the one mark every older file already refuses.
+// A plan that holds none is format 1 as ever, and is taken there as it always was. This page reads both: a plan the builds
+// of 2026-12-09 saved (format 1, with a start of the year) is taken here as it was, and is format 2 from then on. Their own
+// files stay format 1: nothing here can change a file that is only read.
+const ST_V = 1, ST_V_YS = 2;
+// a plan holds a start of the year when a pull is kept for one or one is recorded: either, so half of one still counts
+function st_holdsYearStart(st) {
+  const any = o => st_isObj(o) && Object.keys(o).length > 0;
+  return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
+}
+// THE FORMAT A PLAN IS WRITTEN WITH, from what it holds: asked where every file is written (st_json) and after every change
+// (st_changed) and opening, so what is held in memory is what a reopened file would hold
+function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // THE VERSION OF APEX, one stamp, here and nowhere else (review: "neither your file nor a copy says which build made it").
 // Raised on every change Brad gets: the day it is built, YYYY-MM-DD, with .2, .3 for a second or third the same day (README,
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-09.2';
+SP.VERSION = '2026-12-09.3';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -87,6 +105,7 @@ const st_subs = [];
 
 function st_changed(settingsOnly) {
   st_gen++;
+  if (st_isObj(SP.state)) SP.state.v = st_formatOf(SP.state);   // §85 a start of the year set, replaced, taken or cleared
   if (!settingsOnly) st_dataMoved = true;
   st_dirty = true;
   st_dlOnly = false;
@@ -255,9 +274,11 @@ function st_checkReport(rep) {
 function st_check(st) {
   if (!st_isObj(st)) return 'it is not a saved plan';
   if (st.tool !== ST_TOOL) return 'it was saved by another tool' + (typeof st.tool === 'string' && st.tool ? ' (“' + st.tool + '”)' : '');
-  if (st.v !== ST_V) {
-    return typeof st.v === 'number' && st.v > ST_V
-      ? 'it was saved by a newer version of this tool (format ' + st.v + '; this page reads format ' + ST_V + ')'
+  // §85 format 1, or 2 (a plan that holds a start of the year). Which of the two a file carries is not held against what it
+  // holds: the builds of 2026-12-09 wrote a start of the year into format 1, and refusing that file would lose it
+  if (st.v !== ST_V && st.v !== ST_V_YS) {
+    return typeof st.v === 'number' && st.v > ST_V_YS
+      ? 'it was saved by a newer version of this tool (format ' + st.v + '; this page reads formats ' + ST_V + ' and ' + ST_V_YS + ')'
       : 'its format (' + JSON.stringify(st.v ?? null) + ') is not one this page reads';
   }
   if (st.savedAt !== null && st.savedAt !== undefined && typeof st.savedAt !== 'string') return 'its save time is not a time';
@@ -484,7 +505,9 @@ function st_capture() {
 }
 // JSON with every '<' written as its JSON escape (a backslash, then u003c). Without it a plan event holding a closing
 // script tag would end the tag there and truncate the file: the next opening would see half a state, or none.
-function st_json(state) { return JSON.stringify(state).replace(/</g, '\\u003c'); }
+// §85 the format is written from what the plan holds, here, where every file this page writes is put together (Save, Save a
+// copy, a download, a view-only copy, SP.savedHtml): no plan holding a start of the year leaves the page as format 1
+function st_json(state) { return JSON.stringify(st_isObj(state) ? Object.assign({}, state, { v: st_formatOf(state) }) : state).replace(/</g, '\\u003c'); }
 function st_htmlFor(state) {
   const cap = st_capture();
   const close = '<' + '/script>';
@@ -543,6 +566,7 @@ SP.storeInit = function storeInit() {
   if (st.lastImport === undefined) st.lastImport = null;
   if (st.savedAt === undefined) st.savedAt = null;
   st_baeFill(st);
+  st.v = st_formatOf(st);   // §85 held as it will be written (a plan of 2026-12-09's builds holds a start of the year as format 1)
   SP.state = st;
   st_base = st.savedAt;
   st_savedSet = st_setJson(st.settings);
