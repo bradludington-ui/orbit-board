@@ -3528,7 +3528,7 @@ them back."*
   year*; their titles and headings, the hold rows and the note on a pull imported again say which. An appropriation with no
   start of the year is named and compared as before. Both, and Performance to Plan, work their figures out again on every
   change to the plan: an import writes the pulls on screen in place.
-- **Performance to Plan** (Briefing, after Summary; the menu says *Plan vs Actual*, as the full name wraps in the menu and §82 refuses a wrapped name) measures the pull on screen against the start of the year, for every
+- **Performance to Plan** (Briefing, after Summary, until §86 moved it to the end of Spend Plans at Brad's word; the menu says *Plan vs Actual*, as the full name wraps in the menu and §82 refuses a wrapped name) measures the pull on screen against the start of the year, for every
   appropriation that has one (the others are named), by fiscal year (the execution year first; All):
   - the first table: plan for the year, plan to date, actual to date, the difference and its %, obligated now, % of the
     year's plan, the OSD goal and the status (`SP.statusOf`);
@@ -3623,3 +3623,117 @@ them back."*
   Twelve changes made by hand to the new lines, one at a time, each turn a check red. `test/store.test.mjs` and
   `test/save.test.mjs` stood format 2 in for "a newer version"; that is 3 now, and the store test also refuses 0 and 1.5.
 - Version `2026-12-09.3`.
+
+## §86 Plan vs Actual is the last item of Spend Plans (Brad, 9 Dec 2026: "Move Plan vs Actual to the bottom of the Spend Plans section under OPN")
+
+- **The order.** *Plan vs Actual* (Performance to Plan, §84) is the last item of **Spend Plans**, after the appropriations:
+  PMO Spend Plan, O&M, Full Fund, Initial Spares, OPN, Plan vs Actual. **Briefing** is Overview, Summary, Slide Blocks and
+  Spend Plan PDFs, as §83 left it. A view-only copy has the item in the same place. This replaces the place §84 gave it
+  (Briefing, after Summary), which the builds `2026-12-09` to `2026-12-09.3` drew.
+- **What changed.** The order of the menu, and the three sentences that tell a reader where the view is, each of which said
+  Briefing: the message when a start of the year is set (*Plan vs Actual (Spend Plans), and What changed and What moved …*),
+  the note above the start-of-year rows on What changed and on the What moved card, and Help's line (*Plan vs Actual, under
+  Spend Plans, is Performance to Plan*). The README's list of the menu names the item under Spend Plans and says what it is;
+  it had named it nowhere.
+- **What did not change.** The item's name, the view, its figures and its pictures are as §84 built them, and the page still
+  opens on the Summary (§29). The workbook is as it was: Export Excel's *Performance to Plan* sheet is still the sheet after
+  the Summary (§84). Brad's words name the menu's section; the order of the workbook's sheets was not asked about, and
+  moves only on his word.
+- **On screen.** The menu holds as many items as it did, so beside the view (1440 and 1366 px) it is as tall as it was. On a
+  phone the open menu draws each group two items to a row: Briefing's four take two rows where its five took three, and
+  Spend Plans' six take the three rows its five did, with Plan vs Actual beside OPN, after it. The open menu is 46 px shorter
+  (809 px of items where it held 855, in the 760 px it shows at a time on a phone 844 px tall).
+- **Held by** `test/ptp-review.test.mjs`. It reads the menu as drawn, in the keeper's page and in a view-only copy: Briefing's
+  four items; Spend Plans ending OPN, Plan vs Actual; the item in the menu once, OPN above it and nothing of its group below
+  it; and in the copy, pressed, it draws the view. Each of the three sentences must name the group the menu draws the item
+  under, read off the menu and never kept in the test, so an item moved again without its sentences turns them red. Nine of
+  these checks fail on the code before this section. The tests that state the whole menu (`find`, `view-only`, `overview`,
+  `srrb`) and the message (`ptp-buttons`) state the new order.
+- Version `2026-12-09.4`.
+
+## §87 On a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen (Brad, 9 Dec 2026: "Go on 181")
+
+- **What was wrong** (item 181, in `SHIPPED.md`). Where the pulls on screen came in on different days the mark at the top
+  names the oldest too (§30): *Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*. It was one
+  line that nothing let wrap, 387 px wide in those words and 419 px at its widest plain wording (*Data uploaded
+  28 Nov 2026 · 11 days ago (oldest pull 22 Aug 2026, 109 days ago)*). On a phone its end was cut off at the right edge,
+  and every view, and Help, could be dragged sideways: 7 px past a 390 px screen and 37 px past a 360 px one, 39 and 69 px
+  at the widest. On the day of an import the line says *today*, four letters shorter, and fitted a 390 px screen: the
+  same plan looked right that day and ran past the screen the next. §82's third rule is "no sideways scroll at any
+  width". Every build measured, from `2026-12-07` to `2026-12-09.4`, did the same.
+- **The banner at the foot went with it.** The browser lays a page that is wider than a phone's screen out taller as well,
+  so the CUI banner pinned to the foot of the page (§6, item 14: the marking is on every screen) ended below the foot of
+  the screen: 16 px below on a 390 by 844 px screen (4 px of its 20 showing) and 85 px below at the widest wording (none
+  of it showing); 87 and 162 px below on a 360 px screen. Measured in Chromium's phone window, as every phone figure
+  here is.
+- **The mark in two parts.** The mark is drawn as the newest import and, only where the pulls came in on different days,
+  the note about the oldest in its brackets (`ui_drawTop`). The words are `SP.uploadAge`'s, unchanged, and read as text
+  they are the one sentence they were. On a phone (the header's own rule, 640 px and narrower, §71) the note is the mark's
+  second line. Neither line breaks mid-phrase, the mark is as wide as its longer line (205 px in the words above, 223 px
+  at the widest), and on two lines its corners are 10 px, the round end one line has. Its colour, its tooltip and what it
+  says are as §30 left them. A mark with no note (every pull imported on one day) is the one line with round ends it was,
+  at every width.
+- **On a wider screen nothing a person can see changes.** The mark is one line, in the same place, with the same round
+  ends. Measured letter by letter, the note sits at most three hundredths of a pixel to the right of where it sat and the
+  mark is 0.016 px wider (421.719 px to 421.734), because the sentence is two boxes now: the photographs differ in the
+  shading at the edges of the note's letters and in nothing else. With one day's import the photographs are the same in
+  every pixel, at every width. So what the long line did to the top bar on a desktop it still does: at 1440 and 1366 px the
+  bar's last buttons sit on a second row beside it (item 183, logged and not built).
+- **On a phone, what it costs.** The two-line mark is 38.8 px tall where one line is 21.4. In the keeper's page at 390 px
+  the mark now fits beside the Data through month, where the short line sits, and the header is 4 px shorter than it was.
+  In a view-only copy, and in the keeper's page at 360 px, the mark has a row to itself and the header is 17 or 18 px
+  taller. With one day's import nothing moves.
+- **Why the design check passed, and what it does now.** Two things kept §82's own check (`test/design.test.mjs`) from
+  seeing this.
+  - Its "no sideways scroll" compared the page's width with `window.innerWidth`. In a phone's window that number is the
+    width the browser shows zoomed all the way out, so it grows with the page (a strip 600 px wide read 600, one 1,500 px
+    wide 1,500, up to four times the screen), and the comparison could not fail there. The check now holds the page to
+    the layout's width (`documentElement.clientWidth`), which stays the screen's. And it shows, each time it runs, that
+    it can see: it puts a strip 2 px wider than the window into the page, must name it (*scrolls sideways: 392 px in a
+    390 px window*), and must say nothing once the strip is gone; in the keeper's page at 1440, 1366, 1024 and 390 px and
+    in a copy at 1440 and 390 px.
+  - Its plan was imported in one go, so it drew only the short line. It now measures the top line in its long form as
+    well, at every width, in the keeper's page and in a copy: the plan imported on 22 Aug 2026 and O&M again on 28 Nov,
+    by the page's own Import with its clock held on each day, read the day after (*Data uploaded 28 Nov 2026 · yesterday
+    (oldest pull 22 Aug 2026, 99 days ago)*) and eleven days after (the widest wording). Twelve more states: 149 where it
+    measured 137.
+  Nothing in the check is loosened and no exception is added. So corrected, it finds nothing on this version (149 states,
+  49 checks) and fails on the build before it: *the page scrolls sideways: 413 px in a 390 px window* the day after and
+  *429 px in a 390 px window* eleven days after, each in the keeper's page and in the copy, and nothing at 1440, 1366 or
+  1024 px. With the comparison alone corrected and the plan as it was, the 137 states it measured before pass: nothing
+  else was hidden behind it.
+- **The three other tests** that compare an element's edge with `window.innerWidth` in a phone's window (item 181 named
+  them) were read, and each tried with a mistake planted.
+  - `test/phone.test.mjs`, the open Services list "inside the screen": blind in the same way. With the list hung from its
+    button and 500 px wide, which widens the page with it, all 52 of that file's checks passed. Its comparison is with the
+    layout's width now, and names that list (*the Services list runs off the screen (21..521 of 390)*). A list pinned to
+    the screen and reaching 40 px past its edge, which does not widen the page, was caught before and still is.
+  - `test/rack-stack-layout.test.mjs` and `test/sfwg-layout.test.mjs`, "every tile of the strip is on the screen": not
+    changed. Each holds the page to the layout's width in the same measurement, so where the tile comparison cannot see
+    (the page widened) that check fails, and where the page is not widened the tile comparison is true. Tried both ways
+    in each: the strip made 68 px wider inside the table's own box fails the tile check; the same with the box no longer
+    scrolling fails *the page does not scroll sideways* (818 px in Rack & Stack, 914 px in SFWG mode).
+  `test/scope-review.test.mjs` reads `innerWidth` too, in desktop windows only, where it is the window's width.
+- **Held by** `test/upload-line.test.mjs` (234 checks; 139 fail on the code before this section), in Chromium on the page
+  built from `src/`, the pulls imported on different days by the page's own Import with its clock held on each day:
+  - the words on the day of the import, the day after and eleven days after: one sentence in two parts, marked as two;
+  - on a phone at 320, 344, 360, 390, 412, 430 and 640 px: each part one line, the note under the day, the mark as wide as
+    its longer line, corners 10 px, inside the screen; from 360 px up the page no wider than the screen, and the CUI
+    banner at the foot of the page ending at the foot of the screen; at 390 and 360 px no view, nor Help, wider than the
+    screen; the same in a view-only copy, and at the widest wording;
+  - on a wider screen (641, 1024, 1366 and 1440 px), and in a copy: one line, the note a space after the day, round ends;
+  - one day's import: one part, one line, round ends, at every width; no pull, no mark.
+  Thirteen changes made by hand to the new lines, one at a time, each turn checks red: the note left on the day's line;
+  the round ends kept on two lines; the second line at every width; the phone's rule stopped at 600 px; the mark made the
+  screen's width; the line drawn as plain text; the mark not marked as two, or the short line marked so; the space or the
+  brackets gone; the line let wrap wherever it will; every phone mark given 10 px corners; the day's line let break.
+  Four more on the design check: the fix taken out of the page (the two findings above); its comparison put back to
+  `window.innerWidth`, or made to let a page 3 px too wide pass (its own proof fails); and the old comparison with the
+  old page, which is what it could not see (no finding, and its proof fails at 390 px in the keeper's page and the copy).
+  `test/find.test.mjs` still reads the short line on the page as §30 states it.
+- **What this does not close** (item 182, logged and not built). Narrower than 360 px, two views run past the screen for
+  reasons of their own, on the build before this section and on this one alike (measured with one day's import, so the
+  mark is not part of it): at 320 px the Overview by 25 px (its row of year buttons) and SFWG by 11 px (its row of mode
+  buttons); at 344 px the Overview by 2 px; at 360 px none. No test measures a page narrower than 360 px. The mark itself
+  fits a 320 px screen, in either form.
+- Version `2026-12-09.5`.

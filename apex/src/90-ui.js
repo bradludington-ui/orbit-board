@@ -21,10 +21,14 @@ const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 // PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
 // Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
-  // §84 Performance to Plan, after the Summary (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point")
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['ptp', 'Plan vs Actual'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
-  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
+  // §84 Performance to Plan (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point"), named Plan vs
+  // Actual here because the full name wraps in the menu. §86: it is the last item of Spend Plans, after the appropriations (Brad,
+  // 9 Dec 2026: "Move Plan vs Actual to the bottom of the Spend Plans section under OPN"); §84 had put it under Briefing, after
+  // the Summary. Three sentences tell a reader where it is (the message when a start of the year is set, the note above the
+  // start-of-year rows, Help): each names this group, and test/ptp-review reads the group off the drawn menu to hold them to it.
+  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
   // §76 TOOLS, under Spend Plans (Brad, 4 Dec 2026: "create a section called Tools under Browse and before Briefing.
   // Let's put Unfundeds, CR Cash Needs, and SRRB in this section"; Browse is Spend Plans since §83). CR Cash Needs is a short
   // name: the menu of a 1366 px window does not fit 'Continuing Resolution' on one line (review UX-1).
@@ -1166,7 +1170,7 @@ function ui_holdBar(compact) {
   }).join('');
   return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>'
     // its own bar, beside the hold bar and not inside it: §77's bar lists only its holds (hold.test reads #uiHold's rows)
-    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Briefing) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
+    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Spend Plans) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 // a pull line's requirement key, as SP.requirementsOf writes it: its block (appropriation|FY), then PMO, title and CCaR
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
@@ -3688,7 +3692,7 @@ function ui_vHelpAll() {
     ])
     // §84 (review, 9 Dec 2026: Help named neither the start of the year nor its view)
     + '<h3 class="sub">The start of the year, and Plan vs Actual</h3>' + li([
-      '<strong>Plan vs Actual</strong>, under Briefing, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
+      '<strong>Plan vs Actual</strong>, under Spend Plans, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
       + 'at any time of the year. It shows the plan for the year, the plan and actual to date and what is obligated now, by month, by PMO and IPT, and why the plan differs: '
       + 'new plan events, dropped ones, amounts changed in place and dollars moved between months, with a check that they add up to the plan now.',
       'In its months, <strong>To date</strong> is Prior Yr through Data through, and <strong>Year</strong> is every month, No date included, so the Year of Actual is everything obligated now.',
@@ -4032,8 +4036,13 @@ function ui_drawTop(M) {
   // §30 when the data was uploaded, and how long ago, beside the Data through month where every reader looks first
   const up = SP.uploadAge(shown.map(a => ui_day(P[a.id].importedAt)), ui_today());
   E.upd.hidden = !up;
-  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '');
-  E.upd.textContent = up ? up.text + (up.more ? ' (' + up.more + ')' : '') : '';
+  // §87 THE MARK IN ITS TWO PARTS (item 181): the newest import, and, only where the pulls came in on different days, the
+  // note about the oldest. Read as text they are the one sentence they always were, and on a wide screen they sit on one
+  // line as before. On a phone the stylesheet puts the note on the mark's second line: as one line the mark was 387 to
+  // 419 px wide and nothing let it wrap, so its end was cut off at the edge of a 390 px screen and every page could be
+  // dragged sideways, on every day but the day of an import ("today" is four letters shorter than "yesterday").
+  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '') + (up && up.more ? ' upd2' : '');
+  E.upd.innerHTML = up ? '<span class="updt">' + ui_e(up.text) + '</span>' + (up.more ? ' <span class="updm">(' + ui_e(up.more) + ')</span>' : '') : '';
   // each pull's file named beside its import (review I39): an older file imported by mistake reads "today" by its import day
   // alone. A reader cannot import, so a view-only copy says whom to ask (review I10).
   const fnames = p => { const n = (Array.isArray(p.files) ? p.files : []).map(f => f && typeof f.name === 'string' ? f.name : '').filter(Boolean); return n.length ? ' (' + n.join(', ') + ')' : ''; };

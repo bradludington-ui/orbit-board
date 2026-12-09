@@ -66,7 +66,7 @@ try {
   await nav(p, 'changes');
   chk('What changed offers each appropriation the pull loaded now, and nothing is set', await p.locator('#uiYearStart li[data-ys=om] [data-act=ystart][data-w=current]').count() === 1 && await p.evaluate(() => SP.yearStartOf('om') === null));
   await p.locator('#uiYearStart li[data-ys=om] [data-act=ystart][data-w=current]').click(); await p.waitForTimeout(300);
-  chk('mouse: Use the pull loaded now sets O&M’s start of the year, asking nothing, and says so naming Plan vs Actual', await p.evaluate(() => !!SP.yearStartOf('om') && SP.yearStartOf('ff') === null) && A.dialogs.length === 0 && /O&M: the pull of .* is the start of the year\. Plan vs Actual \(Briefing\)/.test(await msg(p)), await msg(p));
+  chk('mouse: Use the pull loaded now sets O&M’s start of the year, asking nothing, and says so naming Plan vs Actual', await p.evaluate(() => !!SP.yearStartOf('om') && SP.yearStartOf('ff') === null) && A.dialogs.length === 0 && /O&M: the pull of .* is the start of the year\. Plan vs Actual \(Spend Plans\)/.test(await msg(p)), await msg(p));
   chk('… the row now says the pull, with Use the pull loaded now and Clear', /Start of the year: the pull of/.test(await p.locator('#uiYearStart li[data-ys=om]').innerText()) && await p.locator('#uiYearStart li[data-ys=om] button').count() === 2, await p.locator('#uiYearStart li[data-ys=om]').innerText());
   // ---- the next pull: the earlier pull is START now
   await at('2026-12-08T15:00:00.000Z');

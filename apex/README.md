@@ -284,7 +284,7 @@ and what it lacks. Publish a new copy whenever the data changes; a copy does not
 ## Reading the views
 
 The views are in the menu down the left side (a row across the top in a narrow window), grouped: *Briefing* (Overview, Summary, Slide blocks,
-Spend plan PDFs); *Spend Plans* (PMO spend plan and each appropriation); *Tools* (Unfunded, CR cash needs, SRRB); *Explore*
+Spend plan PDFs); *Spend Plans* (PMO spend plan, each appropriation, then Plan vs Actual); *Tools* (Unfunded, CR cash needs, SRRB); *Explore*
 (Requirements, My PMO, Calendar (the Award calendar), Charts, SFWG); *Data checks* (Unobligated, Import report,
 What changed); *Set up* (Settings). The **filter bar** at the top of each view holds what narrows it, in one row:
 
@@ -314,7 +314,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   the Data through month, what is past its projected date and not awarded, then every requirement. The office you pick is
   remembered in your browser, not in the file.
 - **Data uploaded**, at the top beside the Data through month, says the day the CCaR pulls were imported and how long ago.
-  It turns ochre past a week and red past thirty days, judged by the oldest pull.
+  It turns ochre past a week and red past thirty days, judged by the oldest pull. Where the pulls came in on different
+  days it names the oldest too: *Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*. On a phone
+  that note is the mark's second line, so the mark fits the screen.
 - **Charts** draws the same things, under the same three pickers: awards by month with the next three months added up, a
   scoreboard of each office against the OSD goal, the late awards with the most money first, a heat map of where the
   awards land by office and month, and each block's burn-up against its goal.
@@ -385,6 +387,11 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
 - **O&M, Full Fund, Initial Spares, OPN.** The FY table, then each FY's tree: PMO, Title, Plan Event and CCaR. Press a row
   to open or close it. **Expand to** opens a whole block to one level. The CCaR row shows its number.
 - **PMOs.** Pick a PMO. It shows that PMO in every appropriation and FY, with its own Unobligated Requirements list.
+- **Plan vs Actual**, last under Spend Plans, is Performance to Plan: the pull on screen measured against the pull you set
+  as **the start of the year**, at any time of the year. It shows the plan for the year, the plan and the actual to date and
+  what is obligated now, by month, by PMO and IPT, and why the plan differs. Set the start of the year on What changed or on
+  the What moved card in Charts, one appropriation at a time; APEX never picks one. Help says the rest, under *The start
+  of the year, and Plan vs Actual*.
 - **Unfunded.** The UFR tracker's lines, once it has been imported in Settings: by appropriation and fiscal year, in
   rank order, in $K. Press an appropriation's button at the top (or All appropriations), pick a PMO, fiscal year or
   Funding status, or type part of a title or CCaR number in Find; the tiles, the two charts and the totals follow, and so
@@ -622,10 +629,11 @@ APEX opens on a phone as the same page. On a narrow screen the menu folds behind
 are on: press it, pick a view, and it folds again. The top bar scrolls away as you read; the CUI line and the Menu button
 stay. Wide tables scroll sideways inside their own box and keep their first column in place, so you can always see which
 row a figure belongs to. The top bar keeps the brand, the date of the data and the save state; **Export Excel**, **Help**
-and **Manage data** fold behind a **More** button (press it again, **Less**, to fold them). A view's figures across the top
-stay on the screen two to a row while the table under them scrolls sideways, and every view's drop-downs and boxes sit the
-same way: two to a row, each the same height with its name above it, and one left alone on its row takes the whole row (the
-filter bar and Manage data too). Nothing about the figures changes, and on a computer the page looks as it always has.
+and **Manage data** fold behind a **More** button (press it again, **Less**, to fold them). Where the Data uploaded mark
+names the oldest pull as well, that note is its second line. A view's figures across the top stay on the screen two to a
+row while the table under them scrolls sideways, and every view's drop-downs and boxes sit the same way: two to a row,
+each the same height with its name above it, and one left alone on its row takes the whole row (the filter bar and Manage
+data too). Nothing about the figures changes, and on a computer the page looks as it always has.
 
 ## Export Excel
 

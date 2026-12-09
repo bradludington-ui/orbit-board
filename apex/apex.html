@@ -672,6 +672,8 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   header.top .bar1 > #uiFs{display:none !important}
   header.top .asof,header.top .upd{order:10;font-size:12px}
   header.top .upd{padding:1px 8px}
+  header.top .upd .updm{display:block}
+  header.top .upd.upd2{border-radius:10px}
   header.top.moreopen > .bar1 > button:not(.morebtn){order:20;min-height:36px;padding:4px 12px}
   table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:calc(100vw - 48px);box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr))}
   .rsc{padding:6px 9px}.rsv{font-size:18px}.rsl{white-space:normal;overflow:visible;font-size:11px}.rsstrip .rss{display:none}
@@ -8252,7 +8254,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-09.3';
+SP.VERSION = '2026-12-09.5';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -9748,7 +9750,7 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
-    + '. Plan vs Actual (Briefing), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+    + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
 };
 SP.clearYearStart = function clearYearStart(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
@@ -10044,8 +10046,8 @@ const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['ptp', 'Plan vs Actual'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
-  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
   { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
   { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
@@ -10949,7 +10951,7 @@ function ui_holdBar(compact) {
     return '<li data-ys="' + a.id + '">' + lead + '<span class="hwhat">No start of the year set</span>' + set + '</li>';
   }).join('');
   return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>'
-    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Briefing) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
+    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Spend Plans) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
 function ui_chMoved(M, F, list, all) {
@@ -13112,7 +13114,7 @@ function ui_vHelpAll() {
       + 'one block can show two Obligation % on this page, and the chart card says so.',
     ])
     + '<h3 class="sub">The start of the year, and Plan vs Actual</h3>' + li([
-      '<strong>Plan vs Actual</strong>, under Briefing, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
+      '<strong>Plan vs Actual</strong>, under Spend Plans, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
       + 'at any time of the year. It shows the plan for the year, the plan and actual to date and what is obligated now, by month, by PMO and IPT, and why the plan differs: '
       + 'new plan events, dropped ones, amounts changed in place and dollars moved between months, with a check that they add up to the plan now.',
       'In its months, <strong>To date</strong> is Prior Yr through Data through, and <strong>Year</strong> is every month, No date included, so the Year of Actual is everything obligated now.',
@@ -13382,8 +13384,8 @@ function ui_drawTop(M) {
   E.pulls.innerHTML = (bits.length ? 'Pulls: ' + bits.join(' · ') : 'No CCaR pull imported yet.') + (B ? ui_baeTop(B, when) : '');
   const up = SP.uploadAge(shown.map(a => ui_day(P[a.id].importedAt)), ui_today());
   E.upd.hidden = !up;
-  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '');
-  E.upd.textContent = up ? up.text + (up.more ? ' (' + up.more + ')' : '') : '';
+  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '') + (up && up.more ? ' upd2' : '');
+  E.upd.innerHTML = up ? '<span class="updt">' + ui_e(up.text) + '</span>' + (up.more ? ' <span class="updm">(' + ui_e(up.more) + ')</span>' : '') : '';
   const fnames = p => { const n = (Array.isArray(p.files) ? p.files : []).map(f => f && typeof f.name === 'string' ? f.name : '').filter(Boolean); return n.length ? ' (' + n.join(', ') + ')' : ''; };
   E.upd.title = up ? shown.map(a => a.label + ' imported ' + (ui_when(P[a.id].importedAt) || 'date unknown') + fnames(P[a.id])).join('; ')
     + (up.level === 'fresh' ? '' : '. ' + (up.level === 'old' ? 'More than 30 days old' : 'More than a week old')

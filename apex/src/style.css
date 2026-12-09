@@ -833,6 +833,11 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   header.top .bar1 > #uiFs{display:none !important}
   header.top .asof,header.top .upd{order:10;font-size:12px}
   header.top .upd{padding:1px 8px}
+  /* §87 the note about the oldest pull is the mark's second line (item 181): as one line the mark was wider than a phone's
+     screen. Neither line breaks mid-phrase (.upd keeps its white-space:nowrap), the mark is as wide as its longer line, and
+     on two lines its corners are 10 px, the round end one line has */
+  header.top .upd .updm{display:block}
+  header.top .upd.upd2{border-radius:10px}
   header.top.moreopen > .bar1 > button:not(.morebtn){order:20;min-height:36px;padding:4px 12px}
   /* the strip of a table that scrolls in its own box stays on the screen, two tiles to a row */
   table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:calc(100vw - 48px);box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr))}

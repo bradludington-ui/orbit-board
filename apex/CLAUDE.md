@@ -30,8 +30,11 @@ thrown together over night. All buttons and filters and images should be profess
 How it is held:
 
 - `node apex/test/design.test.mjs` measures every control on every view, at 1440, 1366, 1024 and 390 px and in a
-  view-only copy, as the browser draws it. It is one of `run-all.mjs`'s files and runs on GitHub. Never loosen it, skip it
-  or add an exception to make a change pass: fix the change.
+  view-only copy, as the browser draws it, and the top line in its long form at each width (pulls imported on different
+  days, CONTRACT §87). It holds the page to the layout's width (`clientWidth`), never `window.innerWidth`, which in a
+  phone's window grows with the page, and shows at each width that it sees a page 2 px too wide. It is one of
+  `run-all.mjs`'s files and runs on GitHub. Never loosen it, skip it or add an exception to make a change pass: fix the
+  change.
 - A view never dresses its own controls. Do not give one button a colour, a size, a corner, a weight or a font of its own;
   use the kinds above. Adding a token size or colour is a change to the rule, and needs Brad's word.
 - **Every change to a screen is photographed and shown to Brad, before and after**, at 1440, 1366 and 390 px:

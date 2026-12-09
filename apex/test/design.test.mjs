@@ -15,6 +15,17 @@
 // The desktop widths are held to the sizes; a phone (§72) has its own (at least 36 px, 40 in a bar of pickers) and is held to
 // everything else.
 //
+// §87 (item 181; Brad, 9 Dec 2026: "Go on 181"). Two things this test could not see, and now does:
+//   - a page wider than a phone's screen. "No sideways scroll" was the page's width against window.innerWidth, and in a phone's
+//     window that number is the width the browser shows zoomed all the way out: it grows with the page (a strip 600 px wide in
+//     a 390 px window read 600), so nothing up to four times the screen's width failed. It is now the layout's width
+//     (clientWidth), which stays the screen's, and each kind of window opened here is asked to prove it: a strip 2 px wider
+//     than the window is laid over the page and must be reported, to the pixel;
+//   - the top line in its long form. The plan is imported in one go, so its "Data uploaded" line is the short one. Where the
+//     pulls came in on different days the line names the oldest too, and as one line that was 7 to 39 px past a 390 px screen,
+//     on every view, on every day but the day of an import ("today" is four letters shorter than "yesterday"). Each width is
+//     measured again with it, in the keeper's page and in a copy made from it, with the clock held as the days go by.
+//
 //   node apex/test/design.test.mjs                the page assembled from the sources (as build.mjs writes it)
 //   DESIGN_HTML=<a built apex.html> node …         the same checks on that page (how each check was shown to fail)
 //   DESIGN_SHOTS=<folder> node …                   also photographs every state it measures, one PNG each (the photographs §82
@@ -160,9 +171,10 @@ const MEASURE = (args) => {
     const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (w > 2 && h > 2 && !flat[i].el.contains(flat[j].el) && !flat[j].el.contains(flat[i].el)) add('C', flat[i].el, 'overlaps “' + (flat[j].el.textContent || flat[j].el.value || '').trim().slice(0, 24) + '”');
   }
-  // C: the page never scrolls sideways
-  const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
-  if (sw > iw + 1) out.push(['C', 'the page', 'scrolls sideways: ' + sw + ' px in a ' + iw + ' px window']);
+  // C: the page never scrolls sideways. Against the LAYOUT's width, never window.innerWidth (§87): in a phone's window
+  // innerWidth is the page's own width once the page is wider than the screen, so the comparison could not fail there.
+  const sw = document.documentElement.scrollWidth, cw = document.documentElement.clientWidth;
+  if (sw > cw + 1) out.push(['C', 'the page', 'scrolls sideways: ' + sw + ' px in a ' + cw + ' px window']);
   // W: the words on screen
   const said = [document.body.innerText];
   document.querySelectorAll('[title], [aria-label], [placeholder]').forEach(el => { if (vis(el)) ['title', 'aria-label', 'placeholder'].forEach(a => { const v = el.getAttribute(a); if (v) said.push(v); }); });
@@ -227,8 +239,10 @@ try {
   browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 
   // the keeper's page with a plan in it, and an invented UFR tracker naming some of its CCaRs
-  const open = async (width, file, phone) => {
+  // `at`: the day this window's clock is held on (the top line counts days from the imports to today); none, the day it is
+  const open = async (width, file, phone, at) => {
     const cx = await browser.newContext(phone ? { viewport: { width, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: { width, height: 900 } });
+    if (at) await cx.clock.setFixedTime(new Date(at));
     const p = await cx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(String(e)));
     await p.goto(pathToFileURL(file).href);
@@ -261,6 +275,18 @@ try {
       mkdirSync(process.env.DESIGN_SHOTS, { recursive: true });
       await p.screenshot({ path: join(process.env.DESIGN_SHOTS, String(states).padStart(3, '0') + ' ' + state.replace(/[^\w&,-]+/g, ' ').trim() + '.png'), fullPage: false });
     }
+  };
+  // §87 THE CHECK CAN SEE A PAGE WIDER THAN ITS WINDOW. A strip 2 px wider than the window is laid over the page, measured
+  // and taken away: with it the measure must say so, to the pixel, and without it nothing. `width` is the window this test
+  // asked for, never a number read back from the page. Asked of each kind of window opened here (the keeper's and the copy's,
+  // at each width) on the plan as first imported; it is the phone's that could not.
+  const sideways = async (p, phone) => (await p.evaluate(MEASURE, { phone, except: EXCEPT.map(e => [e[0], e[1]]) })).filter(x => x[0] === 'C' && x[1] === 'the page').map(x => x[2]);
+  const sees = async (p, width, phone, who) => {
+    await p.evaluate(w => { const d = document.createElement('div'); d.id = 'designWide'; d.style.cssText = 'position:absolute;left:0;top:0;height:1px;pointer-events:none;width:' + w + 'px'; document.body.appendChild(d); }, width + 2);
+    const withIt = await sideways(p, phone);
+    await p.evaluate(() => document.getElementById('designWide').remove());
+    C.eq('at ' + width + ' px, ' + who + ': the check sees a page 2 px wider than the window, and says nothing once it is not', J([withIt, await sideways(p, phone)]),
+      J([['scrolls sideways: ' + (width + 2) + ' px in a ' + width + ' px window'], []]));
   };
   const views = p => p.evaluate(() => [...document.querySelectorAll('#uiNav [data-v]')].map(b => b.getAttribute('data-v')));
   const go = async (p, v) => {
@@ -296,6 +322,7 @@ try {
       await measure(p, 'keeper ' + width + ' Rack & Stack, Add a line', phone);
     }
     if (!copyHtml) copyHtml = await p.evaluate(() => SP.viewOnlyHtml());
+    await sees(p, width, phone, 'the keeper’s page');
     C.eq('at ' + width + ' px: no script error in the keeper’s page', J(errs), '[]');
     await cx.close();
   }
@@ -309,7 +336,46 @@ try {
     C.chk('at ' + width + ' px: the copy has its views', V.length >= 8, J(V));
     for (const v of V) { await go(p, v); await measure(p, 'copy ' + width + ' ' + v, phone); }
     await help(p); await measure(p, 'copy ' + width + ' help', phone);
+    await sees(p, width, phone, 'the copy');
     C.eq('at ' + width + ' px: no script error in the copy', J(errs), '[]');
+    await cx.close();
+  }
+  // §87 THE TOP LINE IN ITS LONG FORM, at every width, as a keeper comes to have it: the clock is held on one day for the
+  // plan's import, on a later day for a later pull of O&M, and then on the days it is read: the day after the newest pull (the
+  // line says "yesterday") and eleven days after (its widest plain wording). 22 Aug to 29 Nov is 9 + 30 + 31 + 29 = 99 days,
+  // and ten more to 9 Dec. Nothing here writes to the plan's state: the dates are the imports' own.
+  const LONG = { first: '2026-08-22T15:00:00.000Z', later: '2026-11-28T15:00:00.000Z', read: [
+    ['2026-11-29T15:00:00.000Z', 'the day after the newest pull', 'Data uploaded 28 Nov 2026 · yesterday (oldest pull 22 Aug 2026, 99 days ago)'],
+    ['2026-12-09T15:00:00.000Z', 'eleven days after it', 'Data uploaded 28 Nov 2026 · 11 days ago (oldest pull 22 Aug 2026, 109 days ago)']] };
+  const longLine = async (p, cx, who, width, phone) => {
+    for (const [at, when, line] of LONG.read) {
+      await cx.clock.setFixedTime(new Date(at));
+      await go(p, 'summary'); await go(p, 'overview');   // drawn again, on that day
+      C.eq('at ' + width + ' px, ' + when + ': the top line of ' + (who === 'keeper' ? 'the keeper’s page' : 'the copy') + ' is the long one', await p.evaluate(() => (document.getElementById('uiUpd') || {}).textContent), line);
+      await measure(p, who + ' ' + width + ' overview, pulls imported on different days, ' + when, phone);
+    }
+  };
+  let longCopy = null;
+  for (const [width, phone] of [[1440, false], [1366, false], [1024, false], [390, true]]) {
+    const { p, errs, cx } = await open(width, PAGE, phone, LONG.first);
+    await seed(p);
+    const first = await p.evaluate(() => SP.state.pulls.current.om.importedAt);
+    await cx.clock.setFixedTime(new Date(LONG.later));
+    await p.setInputFiles('#uiFile', [join(FX, 'gen2', 'pull-om.xlsx')]);
+    await p.waitForFunction(t => SP.state.pulls.current.om.importedAt !== t, first, { timeout: 60000 });
+    await p.waitForTimeout(300);
+    if (!longCopy) longCopy = await p.evaluate(() => SP.viewOnlyHtml());
+    await longLine(p, cx, 'keeper', width, phone);
+    C.eq('at ' + width + ' px: no script error in the keeper’s page with the long line', J(errs), '[]');
+    await cx.close();
+  }
+  const LCOPY = join(tmp.dir, 'apex-copy-long.html');
+  writeFileSync(LCOPY, longCopy);
+  for (const [width, phone] of [[1440, false], [390, true]]) {
+    const { p, errs, cx } = await open(width, LCOPY, phone, LONG.read[0][0]);
+    await p.waitForTimeout(400);
+    await longLine(p, cx, 'copy', width, phone);
+    C.eq('at ' + width + ' px: no script error in the copy with the long line', J(errs), '[]');
     await cx.close();
   }
 } catch (err) {
