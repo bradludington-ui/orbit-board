@@ -223,15 +223,20 @@ function pic_ptpCanvas(b, opt) {
   if (!b || !Array.isArray(b.months)) throw new Error('There is no block to draw.');
   const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
   const T = { titleH: 44, headH: 34, rowH: 30, gap: 16, labW: 330, fTitle: 22, fHead: 16, fRow: 16 };
-  const shown = opt && opt.shown ? String(opt.shown) : '';
+  // no words above the table (§42), as every other picture: the line saying what the switches hide only where the marking is drawn
+  const shown = SP.PIC_CUI === true && opt && opt.shown ? String(opt.shown) : '';
   const top = PIC_CUI_BAND + (shown ? PIC_SHOWN_H : 0);
-  const W = PIC_W - 2 * PIC_MARGIN, colW = (W - T.labW) / (cols.length + 1);
+  const W = PIC_W - 2 * PIC_MARGIN, colW = (W - T.labW) / (cols.length + 2);
   const H = top + T.titleH + T.headH + 6 * T.rowH + T.gap + T.headH + T.rowH + PIC_CUI_BAND;
   const cv = document.createElement('canvas');
   cv.width = PIC_W; cv.height = H;
   const ctx = cv.getContext && cv.getContext('2d');
   if (!ctx) throw new Error('This browser cannot draw pictures (it has no canvas), so no picture was made.');
   ctx.fillStyle = PIC.white; ctx.fillRect(0, 0, PIC_W, H);
+  if (SP.PIC_CUI === true) {   // §41 as SP.blockCanvas draws it: off, the bands are left white
+    ctx.fillStyle = '#000000'; ctx.font = pic_font(PIC_CUI_PX, true); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(SP.CUI, PIC_W / 2, PIC_CUI_BAND / 2); ctx.fillText(SP.CUI, PIC_W / 2, H - PIC_CUI_BAND / 2);
+  }
   if (shown) { ctx.fillStyle = PIC.filtered; ctx.font = pic_font(16, true, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown, PIC_MARGIN, PIC_CUI_BAND + PIC_SHOWN_H / 2 + 2, W); }
   const x0 = PIC_MARGIN;
   let y = top;
@@ -251,16 +256,16 @@ function pic_ptpCanvas(b, opt) {
     });
     y += h;
   };
-  const mw = [T.labW].concat(cols.map(() => colW), [colW]);
-  row([{ t: 'By month' }].concat(cols.map(c => ({ t: c.label })), [{ t: 'Total' }]), mw, T.headH, true);
-  const sum = f => cols.reduce((a, c) => a + (typeof c[f] === 'number' ? c[f] : 0), 0);
-  const line = (lab, f, fmt, tot) => row([{ t: lab, bold: true }].concat(cols.map(c => ({ t: fmt(c[f]) })), [{ t: tot, bold: true }]), mw, T.rowH, false);
-  line('Plan (start of the year)', 'plan', pic_money, pic_money(sum('plan')));
-  line('Actual (obligated)', 'actual', pic_money, pic_money(sum('actual')));
-  line('Difference', 'diff', pic_money, pic_money(sum('diff')));
-  line('Plan, cumulative % of the year', 'cumPlanPct', pic_pct, '');
-  line('Actual, cumulative % of the year', 'cumActualPct', pic_pct, '');
-  line('OSD Goal %', 'goal', pic_pct, '');
+  // To date and Year, as the view and the workbook have them (SP.ptpHow)
+  const mw = [T.labW].concat(cols.map(() => colW), [colW, colW]);
+  row([{ t: 'By month' }].concat(cols.map(c => ({ t: c.label })), [{ t: 'To date' }, { t: 'Year' }]), mw, T.headH, true);
+  const line = (lab, f, fmt, d, yr) => row([{ t: lab, bold: true }].concat(cols.map(c => ({ t: fmt(c[f]) })), [{ t: d, bold: true }, { t: yr, bold: true }]), mw, T.rowH, false);
+  line('Plan (start of the year)', 'plan', pic_money, pic_money(b.planToDate), pic_money(b.planYear));
+  line('Actual (obligated)', 'actual', pic_money, pic_money(b.actualToDate), pic_money(b.obligated));
+  line('Difference', 'diff', pic_money, pic_money(b.diffToDate), pic_money(b.obligated - b.planYear));
+  line('Plan, cumulative % of the year', 'cumPlanPct', pic_pct, '', '');
+  line('Actual, cumulative % of the year', 'cumActualPct', pic_pct, '', '');
+  line('OSD Goal %', 'goal', pic_pct, '', '');
   y += T.gap;
   const heads = ['Plan for the year', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now', '% of the year’s plan', 'OSD Goal %', 'Status'];
   const sw = heads.map(() => W / heads.length);

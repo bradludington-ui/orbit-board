@@ -3513,19 +3513,30 @@ them back."*
   with your draft"*; then *"Go"*.
 - **The start of the year** is one pull per appropriation, kept apart from §77's held pull: holding and releasing never touch
   it, and it never touches them. On What Changed (Data checks) and on the What moved card in Charts, each appropriation offers
-  **Use the pull loaded now** and **Use the earlier pull**; setting one replaces the one before and the message names both.
-  An import keeps it. **Clear start of year** asks first, naming the pull; No keeps it, Yes removes the pull and the record,
-  and the screens compare with the last (or held) pull again. It leaves the file at the next Save. A plan whose start of the
-  year is not in its shape (`{ap: {setAt}}`, its pull in `pulls.yearStart`) is refused, saying so; a plan saved before this
-  section opens with none.
+  **Use the pull loaded now** and **Use the earlier pull**, whether one is set or not. The first is set without a question;
+  setting one over another asks first, naming both pulls (No keeps the one set), and the message names both; the pull already
+  set changes nothing and leaves nothing to save. An import keeps it. **Clear start of year** asks first, naming the pull; No
+  keeps it, Yes removes the pull and the record, and the screens compare with the last (or held) pull again. After Clear, Hold
+  or Release the keyboard is on the button that undoes it. A pull replaced or cleared leaves the file at the next Save. A plan
+  whose start of the year is not in its shape (`{ap: {setAt}}`, its pull in `pulls.yearStart`), or whose record and pulls are
+  not for the same appropriations, is refused, saying so; a plan saved before this section opens with none.
+- **It moves with the plan.** *Import from last version* (§34) brings the start of the year, the record and its pull, for each
+  appropriation this page has none for, and names it; one this page has already is kept, and the message says to clear it
+  first to take the file's. Taking a whole plan says, in its question and its message, that this page's start of the year
+  goes with the plan it replaces, and whether the plan brings its own.
 - **What changed and What moved** get a choice: *Since the last pull* (or the held pull, as §77) or *Since the start of the
-  year*; their titles and headings say which. An appropriation with no start of the year is named and compared as before.
+  year*; their titles and headings, the hold rows and the note on a pull imported again say which. An appropriation with no
+  start of the year is named and compared as before. Both, and Performance to Plan, work their figures out again on every
+  change to the plan: an import writes the pulls on screen in place.
 - **Performance to Plan** (Briefing, after Summary; the menu says *Plan vs Actual*, as the full name wraps in the menu and §82 refuses a wrapped name) measures the pull on screen against the start of the year, for every
   appropriation that has one (the others are named), by fiscal year (the execution year first; All):
   - the first table: plan for the year, plan to date, actual to date, the difference and its %, obligated now, % of the
     year's plan, the OSD goal and the status (`SP.statusOf`);
   - by month: plan (the start of the year, every status, by the month each plan event is dated in), actual (the pull on
-    screen's Actual Execution, through Data through), the difference, both cumulative and as % of the year, and the OSD goal;
+    screen's Actual Execution, by the month it is dated in: every month through Data through, and a later month where
+    something is obligated in it), the difference and both cumulatives as % of the year (through Data through), and the OSD
+    goal. The months end in **To date** (Prior Yr through Data through) and **Year** (every month and No date, so the Year of
+    Actual is obligated now);
   - by PMO, and IPT (Sub-PMO) where the pull names one;
   - why it differs: every row of both pulls, whatever the switches, as What changed reads them: new, dropped, changed in
     place (and lines with a row not read), the plan now, moved later and moved earlier (which change no total), by PMO, with
@@ -3536,10 +3547,25 @@ them back."*
   once.
 - **Export Excel** has a *Performance to Plan* sheet after the Summary when a start of the year is set. Each block on the
   view has **Copy picture** and **Save picture**: 2000 px wide, its months and its line of the first table, as the other
-  slide pictures are drawn (§10).
+  slide pictures are drawn (§10), with no words above the table unless the marking is drawn (§41, §42).
 - **A view-only copy** carries the start of the year (cut to the copy's columns, §35) and shows Performance to Plan and the
   choice on What moved, with no button that sets or clears it; both are refused there.
 - **Held by** `test/ptp.test.mjs`: invented pulls, every figure worked out by hand (the year, the months, the PMO and IPT, each
   part of why it differs and the check); set, replace, clear with its question; imports and a hold between; save and reopen;
   the view-only copy; a refused shape; an older file; the workbook's sheet. `hold.test.mjs` is unchanged and passes.
-- Version `2026-12-09`.
+- **The review** (Brad, 9 Dec 2026: *"Complete a thorough review to ensure data loss is mitigated, that the buttons and holds
+  for these new functions work, etc."*) found, and this section now closes: *Import from last version* left the start of the
+  year behind, which no later import brings back; taking a whole plan replaced it without saying so; a plan holding half a
+  start of the year opened, the unpaired half unseen; What moved and Performance to Plan went on showing a pull that an import
+  of the same month had replaced (What moved's part dates from §77); once one was set, none other could be set; the months'
+  one Total column added the year's plan to the actual and the difference to date; the picture printed the switches' line
+  that §42 took off pictures; the words in *Since the start of the year* and in Help; where the keyboard lands.
+  - **One departure from the design as agreed.** It said a new year's pull is set over the old one *in one step*. It now
+    asks first, as Clear does: the pull it replaces leaves the file at the next Save, so one slip of the mouse would lose the
+    year's baseline.
+  - **Not closed here.** A plan saved by this version opens in an older APEX file (the format is the same), and a view-only
+    copy published from that older file carries the start-of-year pull with every column, not cut as §35 cuts the others.
+    Publish view-only copies from this version or a later one.
+  - Held by `test/ptp-review.test.mjs` (58 checks; 42 of them fail on the code before the review, at least one for each
+    fix), and by every button pressed in Chromium with the real mouse and keyboard.
+- Version `2026-12-09`; after the review, `2026-12-09.2`.

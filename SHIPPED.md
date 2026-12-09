@@ -64,6 +64,38 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
     picture on each block.
   - `test/ptp.test.mjs` (44 checks, every figure worked out by hand); the tests that list the menu name the new entry
     (`overview`, `srrb`, `phone`, `view-only`). The design check measures 137 states (131 before) and passes.
+- **Reviewed** (Brad, 9 Dec 2026: *"Complete a thorough review to ensure data loss is mitigated, that the buttons and holds for
+  these new functions work, etc."*), APEX version `2026-12-09.2`. What it found, and what was done:
+  - **Data loss: Import from last version left the start of the year behind.** Moving to a new APEX file with a pull in it took
+    the settings and lists and not the start of the year, which no later import brings back. It now comes, record and pull, for
+    each appropriation the new file has none for; one the new file has is kept, and the message says how to take the file's.
+  - **Taking a whole plan** replaced this page's start of the year without its question saying so: the question and the message
+    now say it goes, and whether the plan brings its own.
+  - **The door** opened a file whose start of the year and start-of-year pulls were for different appropriations, keeping the
+    unpaired half unseen: such a file is now refused, saying why, as every other part out of shape is.
+  - **Stale screens after an import of the same month:** the What moved card and Plan vs Actual went on showing the pull the
+    import had replaced (an import writes the pulls on screen in place). The card's part is older than item 179: it came with
+    §77's holds. Any change to the plan now makes both work their figures out again.
+  - **No way to set another start of the year once one was set** (§84 says setting one replaces the one before): the buttons now
+    stay. Pressed while one is set, they ask first, naming both pulls, as Clear does: departing from *"set over the old one in
+    one step"*, because the pull replaced leaves the file at the next Save, as a cleared one does. The very pull already set
+    changes nothing and leaves nothing to save.
+  - **The months' Total did not add up:** one column summed the year's plan, the actual of closed months and No date, and the
+    difference to date. It is now **To date** and **Year**, on the view, the sheet and the picture; an obligation dated in a
+    month not yet closed is shown in its month, so the Year of Actual is obligated now.
+  - **The picture** printed the switches' line that §42 took off every picture; it now does so only where the marking is drawn.
+  - **Words:** in *Since the start of the year*, the hold rows no longer say they compare with the last pull, and a pull imported
+    again reads as changed against the start of the year; messages name the view as the menu does (*Plan vs Actual*); Help has a
+    section on the start of the year and Plan vs Actual, and *Moving to a new version* says the start of the year comes too.
+  - **The keyboard** fell to the view after Clear, Hold and Release; it now lands on the button that undoes each.
+  - The screens' own copies of the store's list helper (two) are one, `ui_andW`.
+  - **Not closed:** a plan saved by this version opens in an older APEX file (the format is the same), and a view-only copy
+    published from that older file carries the start-of-year pull with every column, not cut as §35 cuts the others. Publish
+    view-only copies from this version on.
+  - Held by `test/ptp-review.test.mjs` (58 checks; 42 of them fail on the code before the review, at least one for each fix),
+    and every button pressed in Chromium with the real mouse and keyboard (set, replace with No and Yes, the same pull again,
+    Clear with No and Yes, Hold and Release, the comparison choice, the FY switch, Copy picture, Save picture, Export Excel read
+    by openpyxl, save and reopen, the view-only copy by its button, Import from last version by its button).
 
 ### v2.25 — 6 Dec 2026: what changed since a locked cycle, the change bridge (item 157); Certify this board (item 168); Help promises no hosted version (item 171); the Spend Plan Source's active year by the base year alone (item 172); the Allocate sheet ruled like a ledger (item 173); the sweep's survivors given checks, and the code v2.19 left behind removed (items 174–177) -- built on Brad's "Merge then go" of 6 Dec; it merges on his word
 Built as v2.22–v2.24 were (`recovery/v225/HANDOFF.md` §6): the lead's slot commit `1811d0d` and contract

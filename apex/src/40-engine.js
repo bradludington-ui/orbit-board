@@ -2217,14 +2217,17 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     const bs = Ms.blocks.find(b => b.key === key) || null, bn = Mn.blocks.find(b => b.key === key) || null, any = bn || bs;
     const s = eng_ptpSide(bs, cx), n = eng_ptpSide(bn, cx);
     const f = eng_ptpFigs(s, n, cx);
-    // the months: plan, actual (closed months only), both cumulative over the year's plan, and the OSD goal of each month
+    // the months: plan, actual, both cumulative over the year's plan, and the OSD goal of each month. Actual is every closed
+    // month, No date, and a month not yet closed that already holds an obligation (dated ahead of Data through): so the actual
+    // cells add up to obligated now, and the closed ones to actual to date (review, 9 Dec 2026). The difference and the
+    // cumulative actual are of closed months only.
     const months = [];
     let cp = 0, ca = 0;
     for (let i = 0; i < ENG_NC; i++) {
       const c = Mn.cols[i], closed = i <= cx.asOfIndex;
       const nodate = i === ENG_NODATE;
       if (!nodate) { cp += s.money[i]; if (closed) ca += n.exec[i]; }
-      months.push({ id: c.id, label: c.label, plan: s.money[i], actual: closed || nodate ? n.exec[i] : null,
+      months.push({ id: c.id, label: c.label, plan: s.money[i], actual: closed || nodate || n.exec[i] !== 0 ? n.exec[i] : null,
         diff: closed ? n.exec[i] - s.money[i] : null,
         cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
         cumPlanPct: nodate || !f.planYear ? null : cp / f.planYear, cumActualPct: nodate || !closed || !f.planYear ? null : ca / f.planYear,
@@ -2294,8 +2297,9 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
 // what Plan, Actual and the percentages are, said once for the view and the workbook
 SP.ptpHow = function ptpHow(X) {
   const t = X.asOfLabel;
-  return 'Plan = the start-of-year pull, every status, by the month each plan event is dated in. Actual = the pull on screen’s Actual Execution, by month, through '
-    + t + ' (Data through). To date = Prior Yr through ' + t + '. % of the year’s plan = obligated now (Actual Execution, any date) over the start of the year’s plan; its status is against the OSD goal for ' + t + '.';
+  return 'Plan = the start-of-year pull, every status, by the month each plan event is dated in. Actual = the pull on screen’s Actual Execution, by the month it is dated in. '
+    + 'To date = Prior Yr through ' + t + ' (Data through); Year = every month, No date included, so its Actual is obligated now. '
+    + '% of the year’s plan = obligated now (Actual Execution, any date) over the start of the year’s plan; its status is against the OSD goal for ' + t + '.';
 };
 SP.PTP_WHY_NOTE = 'Every row of both pulls, whatever the switches, as What changed reads them: the plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place. Moved later and earlier are dollars whose month changed; they change no total.';
 // what a changed line is: new, dropped, or what changed in place

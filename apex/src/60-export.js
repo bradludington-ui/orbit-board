@@ -724,7 +724,7 @@ const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the I
 // works out no figure of its own. Only with a start of the year set: a workbook with none has no such sheet.
 // ---------------------------------------------------------------------------------------------------------------
 function ex_ptpSheet(X) {
-  const W = [34.97].concat(Array(15).fill(EX_W_MONTH), [EX_W_TOTAL]);
+  const W = [34.97].concat(Array(15).fill(EX_W_MONTH), [EX_W_TOTAL, EX_W_TOTAL]);
   const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
   ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
   ex_subLine(K, SP.ptpHow(X));
@@ -746,19 +746,19 @@ function ex_ptpSheet(X) {
   for (const b of X.blocks) {
     ex_blank(K);
     ex_bar(K, b.apLabel + ' FY' + b.fy + ' - plan against actual', EXS.barAp, 21);
-    // the months: No date only where it holds money, as the view shows it
+    // the months: No date only where it holds money, as the view shows it; To date and Year as the view has them (SP.ptpHow)
     const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
-    const sum = f => cols.reduce((a, c) => a + (typeof c[f] === 'number' ? c[f] : 0), 0);
-    ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['Total']), 24);
-    const row = (lab, f, cell, tot) => ex_push(K, [{ v: lab, s: EXS.lText }].concat(cols.map(c => cell(c[f])), [tot]));
-    row('Plan (start of the year)', 'plan', m, ex_mc(sum('plan'), EXS.tM));
-    row('Actual (obligated)', 'actual', m, ex_mc(sum('actual'), EXS.tM));
-    row('Difference', 'diff', m, ex_mc(sum('diff'), EXS.tM));
-    row('Plan, cumulative', 'cumPlan', m, { s: EXS.tBlank });
-    row('Actual, cumulative', 'cumActual', m, { s: EXS.tBlank });
-    row('Plan, cumulative % of the year', 'cumPlanPct', pc, { s: EXS.tBlank });
-    row('Actual, cumulative % of the year', 'cumActualPct', pc, { s: EXS.tBlank });
-    row('OSD Goal %', 'goal', x => ex_cell(ex_num(x), EXS.tGoal), { s: EXS.tBlank });
+    ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['To date', 'Year']), 24);
+    const row = (lab, f, cell, tot) => ex_push(K, [{ v: lab, s: EXS.lText }].concat(cols.map(c => cell(c[f])), tot));
+    const two = (d, y) => [ex_mc(d, EXS.tM), ex_mc(y, EXS.tM)], none = [{ s: EXS.tBlank }, { s: EXS.tBlank }];
+    row('Plan (start of the year)', 'plan', m, two(b.planToDate, b.planYear));
+    row('Actual (obligated)', 'actual', m, two(b.actualToDate, b.obligated));
+    row('Difference', 'diff', m, two(b.diffToDate, b.obligated - b.planYear));
+    row('Plan, cumulative', 'cumPlan', m, none);
+    row('Actual, cumulative', 'cumActual', m, none);
+    row('Plan, cumulative % of the year', 'cumPlanPct', pc, none);
+    row('Actual, cumulative % of the year', 'cumActualPct', pc, none);
+    row('OSD Goal %', 'goal', x => ex_cell(ex_num(x), EXS.tGoal), none);
     // PMOs, and their IPTs indented
     ex_blank(K);
     ex_headRow(K, ['By PMO and IPT ($M)', 'Plan for the year', 'Plan to date', 'Actual to date', 'Difference', '% of plan to date', 'Obligated now', '% of the year’s plan'], 30.75);

@@ -1127,10 +1127,11 @@ function ui_sinceBar() {
   const b = (w, label, p) => '<button type="button" data-act="since" data-w="' + w + '" data-fkey="since:' + w + '" aria-pressed="' + (p ? 'true' : 'false') + '">' + label + '</button>';
   const without = shown.filter(a => !ys[a.id]);
   return '<div class="sincebar"><div class="seg" role="group" aria-label="Compare with">' + b('last', last, !on) + b('start', 'Since the start of the year', on) + '</div>'
-    + (on && without.length ? '<p class="cardnote" id="uiSinceNone">No start of the year is set for ' + ui_e(st_andW(without.map(a => a.label))) + ', so ' + (without.length === 1 ? 'it is' : 'they are') + ' not compared here.</p>' : '')
+    + (on && without.length ? '<p class="cardnote" id="uiSinceNone">No start of the year is set for ' + ui_e(ui_andW(without.map(a => a.label))) + ', so ' + (without.length === 1 ? 'it is' : 'they are') + ' not compared here.</p>' : '')
     + '</div>';
 }
-function st_andW(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+// a list in words ("O&M, Full Fund and OPN"): the screens' one copy (the store keeps its own, st_list, for its messages)
+function ui_andW(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 // §77 THE HELD PULLS: per appropriation, which earlier pull What changed and What moved compare with, and the buttons to hold
 // one or release it (Brad, 4 Dec 2026: "I want it to pick up a specific prior pull"). '' in a view-only copy (it keeps no
 // earlier pull) or before any pull.
@@ -1141,26 +1142,31 @@ function ui_holdBar(compact) {
   const aps = SP.APS.filter(a => cur[a.id]);
   if (!aps.length) return '';
   const b = (act, ap, w, label) => '<button type="button" data-act="' + act + '" data-ap="' + ap + '"' + (w ? ' data-w="' + w + '"' : '') + ' data-fkey="' + act + ':' + ap + (w ? ':' + w : '') + '">' + label + '</button>';
+  // §84 with Since the start of the year chosen, an appropriation that has one is compared with it, and its hold row says only
+  // which pull is held or last (review, 9 Dec 2026: it said "comparing with" a pull the screen was not comparing with)
+  const ys0 = ui_sinceStart() ? SP.yearStartPulls() : {};
   const rows = aps.map(a => {
-    const h = SP.holdOf(a.id), p = prev[a.id];
+    const h = SP.holdOf(a.id), p = prev[a.id], cmp = !ys0[a.id];
     const lead = '<span class="hlab">' + ui_e(a.label) + '</span>';
-    if (h) return '<li class="held" data-hold="' + a.id + '">' + lead + '<span class="hwhat"><strong>Held:</strong> comparing with the pull of ' + ui_e(ui_when(p && p.importedAt) || 'an earlier date')
+    if (h) return '<li class="held" data-hold="' + a.id + '">' + lead + '<span class="hwhat"><strong>Held:</strong> ' + (cmp ? 'comparing with ' : '') + 'the pull of ' + ui_e(ui_when(p && p.importedAt) || 'an earlier date')
       + (compact ? '' : ', held ' + ui_e(ui_when(h.setAt))) + '</span>' + b('release', a.id, '', 'Release') + '</li>';
-    return '<li data-hold="' + a.id + '">' + lead + '<span class="hwhat">' + (p ? 'Comparing with the last pull, of ' + ui_e(ui_when(p.importedAt)) : 'No earlier pull yet') + '</span>'
+    return '<li data-hold="' + a.id + '">' + lead + '<span class="hwhat">' + (p ? (cmp ? 'Comparing with the last pull, of ' : 'The last pull, of ') + ui_e(ui_when(p.importedAt)) : 'No earlier pull yet') + '</span>'
       + (p ? b('hold', a.id, 'previous', 'Hold that pull') : '') + b('hold', a.id, 'current', 'Hold the pull loaded now') + '</li>';
   }).join('');
-  // §84 the start of the year, per appropriation: set from the pull loaded now or the earlier pull, or cleared (asking first)
+  // §84 the start of the year, per appropriation: set from the pull loaded now or the earlier pull, set again in place of the one
+  // set (asking first, as §84 says setting one replaces the one before: review, 9 Dec 2026, the buttons went once one was set),
+  // or cleared (asking first)
   const ys = aps.map(a => {
     const y = ui_fn('yearStartOf') ? SP.yearStartOf(a.id) : null, p = prev[a.id];
     const lead = '<span class="hlab">' + ui_e(a.label) + '</span>';
+    const set = b('ystart', a.id, 'current', 'Use the pull loaded now') + (p ? b('ystart', a.id, 'previous', 'Use the earlier pull') : '');
     if (y) return '<li class="held" data-ys="' + a.id + '">' + lead + '<span class="hwhat"><strong>Start of the year:</strong> the pull of ' + ui_e(ui_when(y.importedAt) || 'an earlier date')
-      + (compact ? '' : ', set ' + ui_e(ui_when(y.setAt))) + '</span>' + b('yclear', a.id, '', 'Clear start of year') + '</li>';
-    return '<li data-ys="' + a.id + '">' + lead + '<span class="hwhat">No start of the year set</span>' + b('ystart', a.id, 'current', 'Use the pull loaded now')
-      + (p ? b('ystart', a.id, 'previous', 'Use the earlier pull') : '') + '</li>';
+      + (compact ? '' : ', set ' + ui_e(ui_when(y.setAt))) + '</span>' + set + b('yclear', a.id, '', 'Clear start of year') + '</li>';
+    return '<li data-ys="' + a.id + '">' + lead + '<span class="hwhat">No start of the year set</span>' + set + '</li>';
   }).join('');
   return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>'
     // its own bar, beside the hold bar and not inside it: §77's bar lists only its holds (hold.test reads #uiHold's rows)
-    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Performance to Plan measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
+    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Briefing) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 // a pull line's requirement key, as SP.requirementsOf writes it: its block (appropriation|FY), then PMO, title and CCaR
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
@@ -1456,7 +1462,6 @@ function ui_ptpFy(X, M) {
   if (typeof ui.ptpFy === 'number' && fys.includes(ui.ptpFy)) return { fys, fy: ui.ptpFy };
   return { fys, fy: fys.includes(M.E) ? M.E : null };
 }
-const UI_PTP_PCT = x => (x === null || x === undefined ? '' : SP.fmtPct(x));
 function ui_ptpTopRows(list) {
   return list.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>FY' + ui_e(b.fy) + '</td>'
     + ui_m(b.planYear) + ui_m(b.planToDate) + ui_m(b.actualToDate) + ui_m(b.diffToDate) + ui_p(b.pctToDate) + ui_m(b.obligated) + ui_p(b.pctOfPlan)
@@ -1468,7 +1473,7 @@ function ui_vPtp(M) {
   if (!ui_fn('ptpOf')) return head + '<p class="none">Performance to Plan is not available yet.</p>';
   const P = ui_ptpData(), X = P.X;
   if (!X) return head + '<p class="err">Performance to Plan could not be worked out: ' + ui_e(P.err) + '</p>';
-  const miss = X.missing.length ? '<p class="note" id="uiPtpMissing">No start of the year is set for ' + ui_e(st_andW(X.missing.map(a => a.label))) + ', so '
+  const miss = X.missing.length ? '<p class="note" id="uiPtpMissing">No start of the year is set for ' + ui_e(ui_andW(X.missing.map(a => a.label))) + ', so '
     + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review. ' + ui_e(where) + '</p>' : '';
   if (!X.aps.length) return head + '<p class="none" id="uiPtpNone">No start of the year is set. Performance to Plan measures the pull on screen against the pull you set as the start of the year. '
     + ui_e(where) + '</p>';
@@ -1493,19 +1498,22 @@ function ui_vPtp(M) {
 }
 function ui_ptpBlock(b, M) {
   const cols = b.months.filter(m => m.id !== 'nodate' || m.plan || m.actual);
-  const hd = '<tr class="hd"><th scope="col" class="lab">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + '</th>' + cols.map(m => '<th scope="col" class="n">' + ui_e(m.label) + '</th>').join('') + '<th scope="col" class="n tot">Total</th></tr>';
-  const sum = f => cols.reduce((a, m) => a + (typeof m[f] === 'number' ? m[f] : 0), 0);
+  // To date and Year (review, 9 Dec 2026: one Total column summed the year's plan, the actual of closed months and No date, and
+  // the difference to date, three different spans under one word): To date is the closed months, as the first table's; Year is
+  // every column, and an obligation dated in a month not yet closed is shown in its month, so the Year of Actual is obligated now
+  const hd = '<tr class="hd"><th scope="col" class="lab">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + '</th>' + cols.map(m => '<th scope="col" class="n">' + ui_e(m.label) + '</th>').join('')
+    + '<th scope="col" class="n tot">To date</th><th scope="col" class="n tot">Year</th></tr>';
   const row = (lab, f, cell, tot, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + ' data-r="' + f + '"><th scope="row" class="lab">' + ui_e(lab) + '</th>' + cols.map(m => cell(m[f])).join('') + tot + '</tr>';
-  const pc = x => ui_p(x);
+  const pc = x => ui_p(x), two = (d, y) => ui_m(d, 'tot') + ui_m(y, 'tot'), none = '<td class="n tot"></td><td class="n tot"></td>';
   const months = '<div class="tw"><table class="grid ptpm" data-bk="' + ui_e(b.key) + '"><caption>By month ($M)</caption><thead>' + hd + '</thead><tbody>'
-    + row('Plan (start of the year)', 'plan', c => ui_m(c), ui_m(sum('plan'), 'tot'))
-    + row('Actual (obligated)', 'actual', c => ui_m(c), ui_m(sum('actual'), 'tot'))
-    + row('Difference', 'diff', c => ui_m(c), ui_m(sum('diff'), 'tot'))
-    + row('Plan, cumulative', 'cumPlan', c => ui_m(c), '<td class="n tot"></td>')
-    + row('Actual, cumulative', 'cumActual', c => ui_m(c), '<td class="n tot"></td>')
-    + row('Plan, cumulative % of the year', 'cumPlanPct', pc, '<td class="n tot"></td>')
-    + row('Actual, cumulative % of the year', 'cumActualPct', pc, '<td class="n tot"></td>')
-    + row('OSD Goal %', 'goal', pc, '<td class="n tot"></td>') + '</tbody></table></div>';
+    + row('Plan (start of the year)', 'plan', c => ui_m(c), two(b.planToDate, b.planYear))
+    + row('Actual (obligated)', 'actual', c => ui_m(c), two(b.actualToDate, b.obligated))
+    + row('Difference', 'diff', c => ui_m(c), two(b.diffToDate, b.obligated - b.planYear))
+    + row('Plan, cumulative', 'cumPlan', c => ui_m(c), none)
+    + row('Actual, cumulative', 'cumActual', c => ui_m(c), none)
+    + row('Plan, cumulative % of the year', 'cumPlanPct', pc, none)
+    + row('Actual, cumulative % of the year', 'cumActualPct', pc, none)
+    + row('OSD Goal %', 'goal', pc, none) + '</tbody></table></div>';
   const prow = (p, ipt) => '<tr' + (ipt ? ' class="ipt"' : '') + ' data-pmo="' + ui_e(p.key) + '"><th scope="row"' + (ipt ? ' class="ind"' : '') + '>' + ui_e(ipt ? 'IPT ' + p.label : p.label) + '</th>'
     + ui_m(p.planYear) + ui_m(p.planToDate) + ui_m(p.actualToDate) + ui_m(p.diffToDate) + ui_p(p.pctToDate) + ui_m(p.obligated) + ui_p(p.pctOfPlan) + '</tr>';
   const pmos = '<div class="tw"><table class="grid ptpp"><caption>By PMO, and IPT where the pull names one ($M)</caption><thead><tr class="hd"><th scope="col">PMO</th><th scope="col" class="n">Plan for the year</th>'
@@ -3180,7 +3188,7 @@ function ui_vChanges(M) {
       const [s1, s2] = ui_pullPair(since, d.importedAt[1]);
       out.push('<p class="l2 same" data-same="' + ui_e(ap) + '"><strong>Nothing changed in the ' + ui_e(d.label) + ' pull imported ' + ui_e(s2 || 'later')
         + ':</strong> it is the same, row for row, as the pull of ' + ui_e(s1) + '. What follows is what the pull of ' + ui_e(s1)
-        + ' changed, against the one before it.</p>');
+        + ' changed, against ' + (ys ? 'the start of the year' : 'the one before it') + '.</p>');
     }
     // rows that could not be read, said where the figures they are missing from are (review M1): the import's message
     // said so too, but it can be dismissed and is not on this view
@@ -3655,6 +3663,8 @@ function ui_vHelpAll() {
       'If the new file holds no CCaR pull yet, the old plan is taken whole: its pulls, settings, Authorized amounts, descriptions, FM Leads and unfunded lists. Import the newer pulls afterwards and they replace the old ones.',
       'If the new file already holds a pull, only what was typed into the old one is taken: the settings (Authorized amounts, goal curves, Special CCaRs, budget overrides, First FY), '
       + 'the descriptions, FM Leads, program title and emblem, and the unfunded lists. The pulls and BAE report on screen are left as they are, and Data through stays where it is.',
+      // §84 review, 9 Dec 2026: the start of the year was left behind, and with it the year's baseline
+      'The <strong>start of the year</strong> comes too, with its pull, for each appropriation the new file has none for. One the new file has already is kept, and the message says so.',
       'The old file is only read, never changed. Press <strong>Save</strong> afterwards to keep what was taken in the new file.',
     ])
     + '<h3 class="sub">Manage data</h3>' + li([
@@ -3671,6 +3681,18 @@ function ui_vHelpAll() {
       + 'or <strong>with no OSD goal</strong> (its money is for a later year). A chart with nothing in Oct to Sep says so, and names the slide block’s column its plan is in.',
       'With a BAE report loaded, the tiles and the status counts measure the report’s Approved, as the Summary does, and each chart measures the CCaR plan, as its slide block does: '
       + 'one block can show two Obligation % on this page, and the chart card says so.',
+    ])
+    // §84 (review, 9 Dec 2026: Help named neither the start of the year nor its view)
+    + '<h3 class="sub">The start of the year, and Plan vs Actual</h3>' + li([
+      '<strong>Plan vs Actual</strong>, under Briefing, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
+      + 'at any time of the year. It shows the plan for the year, the plan and actual to date and what is obligated now, by month, by PMO and IPT, and why the plan differs: '
+      + 'new plan events, dropped ones, amounts changed in place and dollars moved between months, with a check that they add up to the plan now.',
+      'In its months, <strong>To date</strong> is Prior Yr through Data through, and <strong>Year</strong> is every month, No date included, so the Year of Actual is everything obligated now.',
+      'Set the start of the year on What changed (Data checks) or on the What moved card in Charts, one appropriation at a time: <strong>Use the pull loaded now</strong> or '
+      + '<strong>Use the earlier pull</strong>. APEX never picks one. Setting another in place of one set asks first, naming both pulls; <strong>Clear start of year</strong> asks first too.',
+      'It stays until you set another or clear it, whatever you import or hold, and Save keeps it in the file. What changed and What moved can compare <strong>Since the start of the year</strong> '
+      + 'in place of the last (or held) pull.',
+      'Export Excel has a Performance to Plan sheet while a start of the year is set, and each fiscal year on the view has Copy picture and Save picture.',
     ])
     + '<h3 class="sub">The figures</h3>' + li([
       '<strong>Columns:</strong> Prior Yr (dated before the execution year), Oct to Sep of the execution year, the next-year column, and No date. Total is the sum of all of them.',
@@ -4237,9 +4259,8 @@ function ui_offWords(M) {
   if (!M || M.shown.all) return '';
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
   const sv = UI_SVC.filter((x, i) => (i < 6 || M.present.services.includes(x)) && off(v.svc, x)), ln = UI_LANES.filter(([l]) => off(v.lane, l)).map(([, w]) => w);
-  const parts = (ln.length ? [st_and(ln) + (ln.length === 1 ? ' is' : ' are') + ' not counted'] : []).concat(sv.length ? [st_and(sv) + (sv.length === 1 ? ' is' : ' are') + ' left out'] : []);
+  const parts = (ln.length ? [ui_andW(ln) + (ln.length === 1 ? ' is' : ' are') + ' not counted'] : []).concat(sv.length ? [ui_andW(sv) + (sv.length === 1 ? ' is' : ' are') + ' left out'] : []);
   return parts.length ? 'This browser keeps the filter bar’s switches from an earlier visit: ' + parts.join(', and ') + '. Clear all, in the bar at the top of the view, counts it all again.' : '';
-  function st_and(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 }
 function ui_drawMain(M) {
   const v = ui.view;
@@ -4381,7 +4402,10 @@ function ui_schedule() {
   setTimeout(() => { if (ui.pending) ui_render(); }, 0);
 }
 // the store says the state changed (an import, a setting, a save): the figures are rebuilt and the page redrawn
-function ui_stateChanged() { ui_invalidate(); ui_schedule(); }
+// What moved and Performance to Plan keep their comparison while their pulls are the same tables, and an import writes the
+// pulls on screen in place: a change to the plan forgets both (review, 9 Dec 2026: imported again in the same month, the
+// What moved card and Plan vs Actual went on showing the pull the import had replaced)
+function ui_stateChanged() { ui.chD = null; ui.ptp = null; ui_invalidate(); ui_schedule(); }
 
 // ---------------------------------------------------------------------------------------------------------------
 // ACTIONS
@@ -4658,7 +4682,7 @@ async function ui_picture(kind, i, pi) {
 }
 // §84 a Performance to Plan block as a slide picture, said in the switches' words where they hide anything
 async function ui_ptpPicture(kind, i) {
-  const b = ui.reg.ptp[i], X = ui.ptp && ui.ptp.X;
+  const b = ui.reg.ptp[i], X = ui_ptpData().X;
   if (!b || !X) return;
   const opt = { ptp: true, shown: X.shown && !X.shown.all ? X.shown.text : '' }, what = SP.pictureName(b, opt);
   if (kind === 'copy') {
@@ -4853,7 +4877,19 @@ function ui_onClick(ev) {
     case 'ufrkind': { const v = t.getAttribute('data-v') || ''; ui.ufr.kind = v === '' ? null : v; ui_render(); break; }
     case 'srrbclear': ui.srrb = { pmo: null, ap: null, fy: null, q: '', ob: null }; ui_render(); break;
     case 'ystart': {
-      const ap = t.getAttribute('data-ap'), r = SP.setYearStart(ap, t.getAttribute('data-w'));
+      // §84 one already set is replaced only after asking, naming both pulls (review, 9 Dec 2026): the pull it replaces leaves
+      // the file at the next Save, as a cleared one does, and Clear asks first ("Concur on Clear")
+      const ap = t.getAttribute('data-ap'), w = t.getAttribute('data-w'), a = SP.APS.find(x => x.id === ap), y = SP.yearStartOf(ap);
+      const st = ui_state(), p = st && st.pulls ? (w === 'current' ? st.pulls.current : w === 'previous' ? st.pulls.previous : {})[ap] : null;
+      if (a && y && p && p.importedAt !== y.importedAt) {
+        const was = ui_when(y.importedAt) || 'an earlier date', now = ui_when(p.importedAt) || 'an earlier date';
+        let yes = false;
+        try { yes = !!window.confirm('Use the pull of ' + now + ' as the start of the year for ' + a.label + ', in place of the pull of ' + was + '?\n\n'
+          + 'Plan vs Actual, and What changed and What moved when set to Since the start of the year, then compare ' + a.label + ' with the pull of ' + now + '. '
+          + 'The pull of ' + was + ' leaves the file when you Save; after that only importing it again brings it back.'); } catch (e) { yes = false; }
+        if (!yes) { ui_say('The start of the year for ' + a.label + ' is kept: the pull of ' + was + '.', 'info'); break; }
+      }
+      const r = SP.setYearStart(ap, w);
       ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
     }
     case 'yclear': {
@@ -4862,16 +4898,19 @@ function ui_onClick(ev) {
       if (!a || !y) break;
       let yes = false;
       try { yes = !!window.confirm('Clear the start of the year for ' + a.label + ' (the pull of ' + (ui_when(y.importedAt) || 'an earlier date') + ')?\n\n'
-        + 'Performance to Plan has nothing to measure ' + a.label + ' against until you set another, and What changed and What moved compare with the last (or held) pull. '
+        + 'Plan vs Actual has nothing to measure ' + a.label + ' against until you set another, and What changed and What moved compare with the last (or held) pull. '
         + 'The pull leaves the file when you Save; after that only importing it again brings it back.'); } catch (e) { yes = false; }
       if (!yes) { ui_say('The start of the year for ' + a.label + ' is kept.', 'info'); break; }
       const r = SP.clearYearStart(ap);
+      ui.focusTo = 'ystart:' + ap + ':current';   // the button that sets one again, where Clear was (else the keyboard fell to the view)
       ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
     }
     case 'since': { ui.since = t.getAttribute('data-w') === 'start' ? 'start' : 'last'; ui_render(); break; }
     case 'ptpfy': { const f = t.getAttribute('data-fy'); ui.ptpFy = f === 'all' ? 'all' : Number(f); ui_render(); break; }
     case 'hold': case 'release': {
       const ap = t.getAttribute('data-ap'), r = act === 'hold' ? SP.holdPull(ap, t.getAttribute('data-w')) : SP.releasePull(ap);
+      // the button that undoes it, where the one pressed was (else the keyboard fell to the view)
+      if (r.ok) ui.focusTo = act === 'hold' ? 'release:' + ap : 'hold:' + ap + ':current';
       ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
     }
     case 'srrbob': { const v = t.getAttribute('data-v') || ''; ui.srrb.ob = v === '' ? null : v; ui_render(); break; }
