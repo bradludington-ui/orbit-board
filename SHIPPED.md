@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-09.3: an older APEX file refuses a plan that holds a start of the year (item 180) -- built on Brad's "Go on item 180" of 9 Dec 2026; it merges on his word
+### APEX 2026-12-09.3: an older APEX file refuses a plan that holds a start of the year (item 180) -- built on Brad's "Go on item 180" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #108)
 #### 180. APEX: an older APEX file refuses a plan that holds a start of the year (Brad, 9 Dec 2026: "Yes, log it")
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
 - **What he sees:** nothing on screen. Found in the review of item 179 and named there as not closed (CONTRACT §84; `SHIPPED.md`,
@@ -60,11 +60,12 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
 - **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 80 files passed. The design check measured 137 states on a plan with
   the start of the year set and found nothing. `node apex/build.mjs --check` and `npm run check` pass. After the run,
   `ptp.test.mjs`'s plan "saved before §84" was made format 1 (copied from a page that holds a start of the year, it stood as
-  format 2) and that file was run again alone: 44 checks pass.
+  format 2) and that file was run again alone: 44 checks pass. GitHub's own run of the tests on the pushed commit
+  (`c5154576`) passed before the merge.
 - **On screen:** one new line in Help (*Moving to a new version of APEX*), photographed before and after at 1440, 1366 and
   390 px (§82). Nothing else on screen changed.
 
-### APEX 2026-12-09: the start of the year, and Performance to Plan at any time (item 179) -- built on Brad's "Go" of 9 Dec 2026; it merges on his word
+### APEX 2026-12-09: the start of the year, and Performance to Plan at any time (item 179) -- built on Brad's "Go" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #108)
 #### 179. APEX: a start-of-year baseline and a Performance to Plan review, any time in the year (Brad, 9 Dec 2026: "Log the start-of-year baseline as an APEX item")
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
 - **What he sees:** he asked whether APEX has "a solid hold button to lock in a particular month" and "a clear button to lock in
@@ -164,7 +165,7 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
     picture, Save picture, Export Excel read by openpyxl, save and reopen, the view-only copy by its button, Import from last
     version by its button).
 
-### v2.25 — 6 Dec 2026: what changed since a locked cycle, the change bridge (item 157); Certify this board (item 168); Help promises no hosted version (item 171); the Spend Plan Source's active year by the base year alone (item 172); the Allocate sheet ruled like a ledger (item 173); the sweep's survivors given checks, and the code v2.19 left behind removed (items 174–177) -- built on Brad's "Merge then go" of 6 Dec; it merges on his word
+### v2.25 — 6 Dec 2026: what changed since a locked cycle, the change bridge (item 157); Certify this board (item 168); Help promises no hosted version (item 171); the Spend Plan Source's active year by the base year alone (item 172); the Allocate sheet ruled like a ledger (item 173); the sweep's survivors given checks, and the code v2.19 left behind removed (items 174–177) -- built on Brad's "Merge then go" of 6 Dec; merged 6 Dec 2026 (PR #106)
 Built as v2.22–v2.24 were (`recovery/v225/HANDOFF.md` §6): the lead's slot commit `1811d0d` and contract
 (`recovery/v225/contract.md`), four builders in parallel (W1 item 157, W2 item 168, W3 items 174 and 177, W4 items 175 and 176,
 each with its notes in `recovery/v225/notes-W*.md`), the lead's items 171–173, integration, a review by area, and the gate. This
