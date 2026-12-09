@@ -442,6 +442,32 @@ Brad's go.
   Split every converted requirement is listed there. As built, unless Brad would rather list a conversion that moves no dollar as
   OTHER, in no step (the step's total is the same either way).
 
+#### 180. APEX: an older APEX file refuses a plan that holds a start of the year (Brad, 9 Dec 2026: "Yes, log it")
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** nothing on screen. Found in the review of item 179 and named there as not closed (CONTRACT §84; `SHIPPED.md`,
+  item 179, *Reviewed*); logged on his word.
+- **What testing showed** (9 Dec 2026, invented data, every column of the pull filled): a plan saved by APEX `2026-12-09.2` with a
+  start of the year set, taken into the APEX before item 179 (`2026-12-07`) with *Take a whole plan*, is taken whole, the start of
+  the year with it: that version checks the parts it knows and keeps the rest as it came. Its *Publish view-only copy* then cuts
+  the pull on screen and the earlier pull to the copy's columns (§35) and leaves the start-of-year pull as it is. In the copy file
+  each of its rows keeps every column it was imported with (31 of the 32 filled, against 15 in the pull on screen: C/L, SB, OPR,
+  Obligation Category, Category, Navy SI Code, IPT, Spares WBS, Quantity, CLINs, AF EEIC, RCN, PSR, CSR, Contract Mod and Cost
+  Element besides), its extra columns, and the file, sheet and row it was read from. The copy `2026-12-09.2` publishes from the
+  same plan cuts it to the same 15.
+- **What is needed:** a plan holding a start of the year never reaches an APEX that cannot cut it. An older file cannot be
+  changed, so the plan must carry a mark every older file already refuses.
+- **Proposed:** the saved plan's format number (`ST_V`, 1 in every APEX so far) is written as 2 when the plan holds a start of
+  the year, and as 1 when it holds none (never set, or cleared); this version reads both. Every older APEX refuses a format it
+  does not read, at both doors that read another APEX file (*Take a whole plan* and *Import from last version*), by name and
+  changing nothing. Tried on the plan above with its format written as 2, `2026-12-07` answered the same at both doors:
+  *"Nothing was taken from “new.html”: it was saved by a newer version of this tool (format 2; this page reads format 1)."*
+  A plan with no start of the year goes across as today. A view-only copy is its own page, opened by its own code, so it opens
+  as before; one holding a start of the year is format 2 too, so an older file cannot take it either.
+- **Checks to hold:** a test that takes a plan holding a start of the year into the APEX before item 179 (built from git history,
+  as the comparisons with older builds are) at both doors and sees it refused by name, that page unchanged; the same plan with
+  its start of the year cleared is taken there as today; this version opens and saves both formats (set, save, reopen, Clear,
+  save: format 1 again); the view-only copy opens and is format 2; `node apex/build.mjs --check`; the full run.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
