@@ -92,10 +92,13 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   - **Not closed:** a plan saved by this version opens in an older APEX file (the format is the same), and a view-only copy
     published from that older file carries the start-of-year pull with every column, not cut as §35 cuts the others. Publish
     view-only copies from this version on.
-  - Held by `test/ptp-review.test.mjs` (58 checks; 42 of them fail on the code before the review, at least one for each fix),
-    and every button pressed in Chromium with the real mouse and keyboard (set, replace with No and Yes, the same pull again,
-    Clear with No and Yes, Hold and Release, the comparison choice, the FY switch, Copy picture, Save picture, Export Excel read
-    by openpyxl, save and reopen, the view-only copy by its button, Import from last version by its button).
+  - The three test files that compare a screen with an older build (`obbba-om`, `obbba`, `screens-bae`) set the start-of-year
+    bar aside, as they set §77's hold bar aside: it moved beside the hold bar in `1d14ffb1`, and they read it as a difference.
+  - Held by `test/ptp-review.test.mjs` (58 checks; 42 of them fail on the code before the review, at least one for each fix)
+    and `test/ptp-buttons.test.mjs` (43 checks: every button pressed in Chromium with the real mouse and keyboard: set, replace
+    with No and Yes, the same pull again, Clear with No and Yes, Hold and Release, the comparison choice, the FY switch, Copy
+    picture, Save picture, Export Excel read by openpyxl, save and reopen, the view-only copy by its button, Import from last
+    version by its button).
 
 ### v2.25 — 6 Dec 2026: what changed since a locked cycle, the change bridge (item 157); Certify this board (item 168); Help promises no hosted version (item 171); the Spend Plan Source's active year by the base year alone (item 172); the Allocate sheet ruled like a ledger (item 173); the sweep's survivors given checks, and the code v2.19 left behind removed (items 174–177) -- built on Brad's "Merge then go" of 6 Dec; it merges on his word
 Built as v2.22–v2.24 were (`recovery/v225/HANDOFF.md` §6): the lead's slot commit `1811d0d` and contract

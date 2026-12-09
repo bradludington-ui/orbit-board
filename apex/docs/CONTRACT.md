@@ -3567,5 +3567,7 @@ them back."*
     copy published from that older file carries the start-of-year pull with every column, not cut as §35 cuts the others.
     Publish view-only copies from this version or a later one.
   - Held by `test/ptp-review.test.mjs` (58 checks; 42 of them fail on the code before the review, at least one for each
-    fix), and by every button pressed in Chromium with the real mouse and keyboard.
+    fix) and `test/ptp-buttons.test.mjs` (43 checks: every button above pressed in Chromium with the real mouse and keyboard,
+    the picture, the workbook read by openpyxl, the saved file, the view-only copy and Import from last version by their
+    buttons).
 - Version `2026-12-09`; after the review, `2026-12-09.2`.
