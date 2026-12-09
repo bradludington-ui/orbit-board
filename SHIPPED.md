@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-09.5: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen (item 181) -- built on Brad's "Go on 181" of 9 Dec 2026; it merges on his word
+### APEX 2026-12-09.5: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen (item 181) -- built on Brad's "Go on 181" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #109)
 #### 181. APEX: on a phone the "Data uploaded" line runs past the screen, and the design check cannot see it (found while building item 180, 9 Dec 2026; Brad: "Go on 181")
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
 Found in the photographs taken for item 180. It is not part of item 180: the build on main did the same.
@@ -93,14 +93,15 @@ Found in the photographs taken for item 180. It is not part of item 180: the bui
   day after the newest pull and *429 px in a 390 px window* eleven days after, each in the keeper's page and in the copy, and
   nothing at 1440, 1366 or 1024 px.
 - **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 81 files passed. `node apex/build.mjs --check` and `npm run check`
-  pass. GitHub's own run of the tests on the commit before this work (`8eb9d465`) passed.
+  pass. GitHub's own run of the tests on the commit before this work (`8eb9d465`) passed, and its run on the pushed commit
+  (`cafe859f`) passed before the merge.
 - **Photographed** before and after at 1440, 1366, 390 and 360 px, the keeper's page and a view-only copy, in each wording and
   colour of the mark, and shown to Brad.
 - **Not built, logged:** item 182 (narrower than 360 px the Overview and SFWG run past the screen, for reasons of their own)
   and item 183 (with the long line the top bar's last buttons sit on a second row at 1440 and 1366 px; the same before and
   after this change).
 
-### APEX 2026-12-09.4: Plan vs Actual is the last item of Spend Plans in the menu -- built on Brad's "Move Plan vs Actual to the bottom of the Spend Plans section under OPN" of 9 Dec 2026; it merges on his word
+### APEX 2026-12-09.4: Plan vs Actual is the last item of Spend Plans in the menu -- built on Brad's "Move Plan vs Actual to the bottom of the Spend Plans section under OPN" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #109)
 An APEX change built on his words as he gave them, as the menu's last change was (CONTRACT §83, 7 Dec 2026): it was not a
 queue item, so it has no number. CONTRACT §86 is its record.
 - **What changed:** in the menu, *Plan vs Actual* is the last item of **Spend Plans**, under OPN. Item 179 had put it under
@@ -124,7 +125,7 @@ queue item, so it has no number. CONTRACT §86 is its record.
   `ptp-buttons` the message, in the new order.
 - **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 80 files passed. The design check measured 137 states (every view
   at 1440, 1366, 1024 and 390 px, the keeper's page and a view-only copy) and found nothing. `node apex/build.mjs --check`
-  and `npm run check` pass.
+  and `npm run check` pass. GitHub's own run of the tests on the pushed commit (`8eb9d465`) passed.
 - **Photographed** before and after at 1440, 1366 and 390 px, the keeper's page and a view-only copy, and shown to Brad.
 
 ### APEX 2026-12-09.3: an older APEX file refuses a plan that holds a start of the year (item 180) -- built on Brad's "Go on item 180" of 9 Dec 2026; merged on his "Merge" of 9 Dec 2026 (PR #108)
