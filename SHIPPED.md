@@ -1,5 +1,105 @@
 ## Shipped
 
+### APEX 2026-12-09.5: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen (item 181) -- built on Brad's "Go on 181" of 9 Dec 2026; it merges on his word
+#### 181. APEX: on a phone the "Data uploaded" line runs past the screen, and the design check cannot see it (found while building item 180, 9 Dec 2026; Brad: "Go on 181")
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+Found in the photographs taken for item 180. It is not part of item 180: the build on main did the same.
+- **What he sees:** on a phone, when the pulls on screen came in on different days and the newest is not today's, the line at
+  the top reads, for example, *Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*. It is one line and
+  wider than the screen: its end is cut off at the right edge, and every page can be dragged sideways. §82's third rule is
+  "no sideways scroll at any width".
+- **What testing showed** (9 Dec 2026, invented data, the clock held at 9 Dec):
+  - That line is 387 px wide and starts 10 px in. On a 390 px screen the page is 397 px wide, 7 px past the screen; on a
+    360 px screen, 37 px past. At its widest plain wording (*Data uploaded 28 Nov 2026 · 11 days ago (oldest pull 22 Aug 2026,
+    109 days ago)*, 419 px) it is 39 px and 69 px past. From 430 px up the line fits (measured at 430, 640, 641, 768, 1024,
+    1366 and 1440 px), the widest at 430 px by one pixel.
+  - It is every view and Help: 23 states of the keeper's page and 18 of a view-only copy. The line is the only thing past the
+    screen; with it let wrap, nothing is.
+  - The short line (*Data uploaded 8 Dec 2026 · yesterday*, 205 px) fits.
+  - On the day of the newest import the long line says *today*, four letters shorter: with the dates above it ends at 377 px
+    and fits a 390 px screen. So the same plan can look right on the day of an import and run past the screen the next day.
+    (On a 360 px screen it is 17 px past on that day too; with two-digit days, 3 px past at 390 px.)
+  - The build on main (`2df5d7c8`, version `2026-12-07`) and the build before item 180 measure the same, to the pixel: the line
+    is kept on one line at every width (`.upd`, `white-space:nowrap`).
+- **Why the design check passes** (`test/design.test.mjs`, which holds §82):
+  - Its sideways check compares the page's width with `window.innerWidth`. In its phone window, as on a phone, the browser
+    zooms out to show a page wider than the screen, and that number grows with the page: a strip 600 px wide put into the page
+    read 600, one 1,500 px wide read 1,500 (it stops at four times the screen). So no page up to four times the screen's width
+    fails it. The layout's width (`clientWidth`) stays 390, and the other tests that check the page for sideways scroll
+    compare with that.
+  - Its plan is imported in one go, so the line it draws is the short one.
+  - Tried on a copy of the check outside the repository, with that comparison alone changed: today's 137 states pass, so
+    nothing else is hidden behind it. With the plan's pulls dated a day and 68 days back, the copy fails on all 41 phone states
+    (*the page scrolls sideways: 397 px in a 390 px window*) and on nothing at 1440, 1366 or 1024 px. The check as it is passes
+    those same pages.
+  - Three other tests compare one element's edge with `window.innerWidth` in a phone window (`phone`, `rack-stack-layout`,
+    `sfwg-layout`). Each also measures the page against the layout's width. They are to be read when this is built.
+- **What is needed:** the line fits a phone's screen in its long form, and the check that holds "no sideways scroll" can see a
+  page wider than a phone's screen.
+- **Proposed:**
+  - On a phone (the header's own 640 px rule) the note about the oldest pull is the mark's second line, never broken
+    mid-phrase, and the mark is as wide as its longer line, its corners 10 px (on one line that is the round end it has now).
+    On a wider screen nothing changes. Tried in the browser only, on both wordings above at 360, 390 and 430 px: the mark is
+    two lines (205 and 223 px wide, 39 px tall) and no view runs past the screen. Photographed as it is now and as proposed,
+    and sent to Brad with this item.
+  - The design check compares the page with the layout's width, and measures the long line once more at each width, in the
+    keeper's page and in a copy: pulls imported on different days, with the clock held a day after the newest, so the line
+    says "yesterday".
+- **Checks to hold:** the design check, so corrected, fails on the build before the fix and passes after it; photographs
+  before and after at 1440, 1366 and 390 px (§82); `node apex/build.mjs --check`; the full run.
+- **Built** (CONTRACT §87), as proposed:
+  - The mark is drawn in two parts: the newest import, and, only where the pulls came in on different days, the note about the
+    oldest in its brackets. On a phone (640 px and narrower, the header's own rule) the note is the mark's second line. Neither
+    line breaks mid-phrase, the mark is as wide as its longer line (205 px in the words above, 223 px at the widest wording),
+    and on two lines its corners are 10 px. Its words, colour and tooltip are unchanged, and a mark with no note (one day's
+    import) is the one line it was, at every width.
+  - The design check holds the page to the layout's width (`clientWidth`). Each time it runs it shows that it can see: a strip
+    2 px wider than the window is put into the page, must be named, and must not be once it is gone, at every width it
+    measures. And it measures the long line at every width, in the keeper's page and in a copy: read the day after the newest
+    pull, as proposed, and eleven days after as well (the widest wording). 149 states where it measured 137. Nothing in it is
+    loosened and no exception is added.
+- **"On a wider screen nothing changes", as measured.** The mark is one line, in the same place, with the same round ends, and
+  with one day's import the photographs are the same in every pixel at every width. With the long line they are not the same
+  in every pixel: drawn as two parts, the note sits at most three hundredths of a pixel to the right of where it sat and the
+  mark is 0.016 px wider (421.719 px to 421.734). The photographs differ in the shading at the edges of the note's letters and
+  in nothing else.
+- **Found while building it:**
+  - *The CUI banner at the foot of the page went off the screen with the line.* A page wider than a phone's screen is laid out
+    taller as well, so the banner ended 16 px below the foot of a 390 by 844 px screen (4 px of its 20 showing), 85 px below at
+    the widest wording (none of it showing), and 87 and 162 px below on a 360 px screen. With the fix it ends at the foot of
+    the screen, and the new test holds that. Measured in Chromium's phone window; no real phone was tried.
+  - *On a phone the header's height moves with the second line.* In the keeper's page at 390 px the mark now fits beside the
+    Data through month and the header is 4 px shorter; in a view-only copy, and in the keeper's page at 360 px, the mark has a
+    row to itself and the header is 17 or 18 px taller. With one day's import nothing moves.
+  - *`test/phone.test.mjs` had the same blind comparison*, in its check that the open Services list is inside the screen. With
+    the list hung from its button and 500 px wide, which widens the page with it, all 52 of that file's checks passed. Its
+    comparison is with the layout's width now and names that list; a list pinned to the screen and reaching past its edge was
+    caught before and still is. The item said these tests were to be read: this one line of a test is changed, to see more.
+  - *`test/rack-stack-layout.test.mjs` and `test/sfwg-layout.test.mjs` are not changed.* Each holds the page to the layout's
+    width in the same measurement as its tile comparison, so where the comparison cannot see, that check fails. Tried both
+    ways in each: the strip made 68 px wider inside the table's own box fails the tile check; the same with the box no longer
+    scrolling fails *the page does not scroll sideways*.
+- **Held by** `test/upload-line.test.mjs` (new: 234 checks, 139 of which fail on the code before), in Chromium, the pulls
+  imported on different days by the page's own Import with its clock held on each day: the words on the day of the import,
+  the day after and eleven days after; on a phone at seven widths from 320 to 640 px, two lines, neither broken, the mark as
+  wide as its longer line, corners 10 px, inside the screen, and from 360 px up the page no wider than the screen and the
+  banner at its foot; no view, nor Help, wider than the screen at 390 and 360 px; the same in a view-only copy and at the
+  widest wording; on a wider screen one line with round ends; one day's import as it was; no pull, no mark. Seventeen changes
+  made by hand, one at a time, each turn checks red: thirteen to the new lines, and four to the design check (the fix taken
+  out of the page; its comparison put back, or made to let a page 3 px too wide pass; and the old comparison with the old
+  page, which is what it could not see).
+- **The design check, before and after** (the item's first check to hold): on this version 149 states, no finding, all 49
+  checks pass. On the build before it (`2026-12-09.4`) it fails: *the page scrolls sideways: 413 px in a 390 px window* the
+  day after the newest pull and *429 px in a 390 px window* eleven days after, each in the keeper's page and in the copy, and
+  nothing at 1440, 1366 or 1024 px.
+- **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 81 files passed. `node apex/build.mjs --check` and `npm run check`
+  pass. GitHub's own run of the tests on the commit before this work (`8eb9d465`) passed.
+- **Photographed** before and after at 1440, 1366, 390 and 360 px, the keeper's page and a view-only copy, in each wording and
+  colour of the mark, and shown to Brad.
+- **Not built, logged:** item 182 (narrower than 360 px the Overview and SFWG run past the screen, for reasons of their own)
+  and item 183 (with the long line the top bar's last buttons sit on a second row at 1440 and 1366 px; the same before and
+  after this change).
+
 ### APEX 2026-12-09.4: Plan vs Actual is the last item of Spend Plans in the menu -- built on Brad's "Move Plan vs Actual to the bottom of the Spend Plans section under OPN" of 9 Dec 2026; it merges on his word
 An APEX change built on his words as he gave them, as the menu's last change was (CONTRACT §83, 7 Dec 2026): it was not a
 queue item, so it has no number. CONTRACT §86 is its record.

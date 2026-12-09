@@ -155,7 +155,11 @@ try {
     await p.tap('[data-fkey="fdd:svc"]'); await p.waitForTimeout(150);
     lined.push(...await p.evaluate(() => { const out = [], m = document.getElementById('uiFdd-svc'), r = m.getBoundingClientRect();
       if (m.hidden || !r.width) return ['the Services list does not open'];
-      if (r.left < 0 || r.right > innerWidth) out.push('the Services list runs off the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ' of ' + innerWidth + ')');
+      // against the LAYOUT's width, never window.innerWidth (§87, item 181): in a phone's window innerWidth is the page's own
+      // width once the page is wider than the screen, so a list that widened the page with it (hung from its button and
+      // 500 px wide, tried on 9 Dec 2026) passed this check, and every other check in this file
+      const cw = document.documentElement.clientWidth;
+      if (r.left < 0 || r.right > cw) out.push('the Services list runs off the screen (' + Math.round(r.left) + '..' + Math.round(r.right) + ' of ' + cw + ')');
       for (const k of m.querySelectorAll('label.chk')) if (k.getBoundingClientRect().height < 39) out.push('a switch in the Services list is ' + Math.round(k.getBoundingClientRect().height) + ' px high');
       return out; }));
     await p.tap('[data-fkey="fdd:svc"]'); await p.waitForTimeout(100);

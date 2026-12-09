@@ -672,6 +672,8 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   header.top .bar1 > #uiFs{display:none !important}
   header.top .asof,header.top .upd{order:10;font-size:12px}
   header.top .upd{padding:1px 8px}
+  header.top .upd .updm{display:block}
+  header.top .upd.upd2{border-radius:10px}
   header.top.moreopen > .bar1 > button:not(.morebtn){order:20;min-height:36px;padding:4px 12px}
   table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:calc(100vw - 48px);box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr))}
   .rsc{padding:6px 9px}.rsv{font-size:18px}.rsl{white-space:normal;overflow:visible;font-size:11px}.rsstrip .rss{display:none}
@@ -8252,7 +8254,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-09.4';
+SP.VERSION = '2026-12-09.5';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -13382,8 +13384,8 @@ function ui_drawTop(M) {
   E.pulls.innerHTML = (bits.length ? 'Pulls: ' + bits.join(' · ') : 'No CCaR pull imported yet.') + (B ? ui_baeTop(B, when) : '');
   const up = SP.uploadAge(shown.map(a => ui_day(P[a.id].importedAt)), ui_today());
   E.upd.hidden = !up;
-  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '');
-  E.upd.textContent = up ? up.text + (up.more ? ' (' + up.more + ')' : '') : '';
+  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '') + (up && up.more ? ' upd2' : '');
+  E.upd.innerHTML = up ? '<span class="updt">' + ui_e(up.text) + '</span>' + (up.more ? ' <span class="updm">(' + ui_e(up.more) + ')</span>' : '') : '';
   const fnames = p => { const n = (Array.isArray(p.files) ? p.files : []).map(f => f && typeof f.name === 'string' ? f.name : '').filter(Boolean); return n.length ? ' (' + n.join(', ') + ')' : ''; };
   E.upd.title = up ? shown.map(a => a.label + ' imported ' + (ui_when(P[a.id].importedAt) || 'date unknown') + fnames(P[a.id])).join('; ')
     + (up.level === 'fresh' ? '' : '. ' + (up.level === 'old' ? 'More than 30 days old' : 'More than a week old')

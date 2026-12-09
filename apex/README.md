@@ -314,7 +314,9 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
   the Data through month, what is past its projected date and not awarded, then every requirement. The office you pick is
   remembered in your browser, not in the file.
 - **Data uploaded**, at the top beside the Data through month, says the day the CCaR pulls were imported and how long ago.
-  It turns ochre past a week and red past thirty days, judged by the oldest pull.
+  It turns ochre past a week and red past thirty days, judged by the oldest pull. Where the pulls came in on different
+  days it names the oldest too: *Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*. On a phone
+  that note is the mark's second line, so the mark fits the screen.
 - **Charts** draws the same things, under the same three pickers: awards by month with the next three months added up, a
   scoreboard of each office against the OSD goal, the late awards with the most money first, a heat map of where the
   awards land by office and month, and each block's burn-up against its goal.
@@ -627,10 +629,11 @@ APEX opens on a phone as the same page. On a narrow screen the menu folds behind
 are on: press it, pick a view, and it folds again. The top bar scrolls away as you read; the CUI line and the Menu button
 stay. Wide tables scroll sideways inside their own box and keep their first column in place, so you can always see which
 row a figure belongs to. The top bar keeps the brand, the date of the data and the save state; **Export Excel**, **Help**
-and **Manage data** fold behind a **More** button (press it again, **Less**, to fold them). A view's figures across the top
-stay on the screen two to a row while the table under them scrolls sideways, and every view's drop-downs and boxes sit the
-same way: two to a row, each the same height with its name above it, and one left alone on its row takes the whole row (the
-filter bar and Manage data too). Nothing about the figures changes, and on a computer the page looks as it always has.
+and **Manage data** fold behind a **More** button (press it again, **Less**, to fold them). Where the Data uploaded mark
+names the oldest pull as well, that note is its second line. A view's figures across the top stay on the screen two to a
+row while the table under them scrolls sideways, and every view's drop-downs and boxes sit the same way: two to a row,
+each the same height with its name above it, and one left alone on its row takes the whole row (the filter bar and Manage
+data too). Nothing about the figures changes, and on a computer the page looks as it always has.
 
 ## Export Excel
 

@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.3** (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan; merged 9 Dec 2026, PR #108); **2026-12-09.4** (in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026; CONTRACT §86, no queue item) is built, to merge on Brad's word; item 181 (the Data uploaded line on a phone) is logged, and so are items 182 and 183, found while building it (two views past a screen narrower than 360 px; the top bar's second row beside the long line). Earlier: v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.3** (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan; merged 9 Dec 2026, PR #108); **2026-12-09.4** (in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026; CONTRACT §86, no queue item) and **2026-12-09.5** (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen; CONTRACT §87) are built, to merge on Brad's word; items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line). Earlier: v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -441,53 +441,6 @@ Brad's go.
   box) is filed under step 4, *Funding set differently*, at $0 when the split directs what the lanes drew; after Convert all to
   Split every converted requirement is listed there. As built, unless Brad would rather list a conversion that moves no dollar as
   OTHER, in no step (the step's total is the same either way).
-
-#### 181. APEX: on a phone the "Data uploaded" line runs past the screen, and the design check cannot see it (found while building item 180, 9 Dec 2026; not built)
-An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
-Found in the photographs taken for item 180. It is not part of item 180: the build on main does the same. It waits for Brad's go.
-- **What he sees:** on a phone, when the pulls on screen came in on different days and the newest is not today's, the line at
-  the top reads, for example, *Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*. It is one line and
-  wider than the screen: its end is cut off at the right edge, and every page can be dragged sideways. §82's third rule is
-  "no sideways scroll at any width".
-- **What testing showed** (9 Dec 2026, invented data, the clock held at 9 Dec):
-  - That line is 387 px wide and starts 10 px in. On a 390 px screen the page is 397 px wide, 7 px past the screen; on a
-    360 px screen, 37 px past. At its widest plain wording (*Data uploaded 28 Nov 2026 · 11 days ago (oldest pull 22 Aug 2026,
-    109 days ago)*, 419 px) it is 39 px and 69 px past. From 430 px up the line fits (measured at 430, 640, 641, 768, 1024,
-    1366 and 1440 px), the widest at 430 px by one pixel.
-  - It is every view and Help: 23 states of the keeper's page and 18 of a view-only copy. The line is the only thing past the
-    screen; with it let wrap, nothing is.
-  - The short line (*Data uploaded 8 Dec 2026 · yesterday*, 205 px) fits.
-  - On the day of the newest import the long line says *today*, four letters shorter: with the dates above it ends at 377 px
-    and fits a 390 px screen. So the same plan can look right on the day of an import and run past the screen the next day.
-    (On a 360 px screen it is 17 px past on that day too; with two-digit days, 3 px past at 390 px.)
-  - The build on main (`2df5d7c8`, version `2026-12-07`) and the build before item 180 measure the same, to the pixel: the line
-    is kept on one line at every width (`.upd`, `white-space:nowrap`).
-- **Why the design check passes** (`test/design.test.mjs`, which holds §82):
-  - Its sideways check compares the page's width with `window.innerWidth`. In its phone window, as on a phone, the browser
-    zooms out to show a page wider than the screen, and that number grows with the page: a strip 600 px wide put into the page
-    read 600, one 1,500 px wide read 1,500 (it stops at four times the screen). So no page up to four times the screen's width
-    fails it. The layout's width (`clientWidth`) stays 390, and the other tests that check the page for sideways scroll
-    compare with that.
-  - Its plan is imported in one go, so the line it draws is the short one.
-  - Tried on a copy of the check outside the repository, with that comparison alone changed: today's 137 states pass, so
-    nothing else is hidden behind it. With the plan's pulls dated a day and 68 days back, the copy fails on all 41 phone states
-    (*the page scrolls sideways: 397 px in a 390 px window*) and on nothing at 1440, 1366 or 1024 px. The check as it is passes
-    those same pages.
-  - Three other tests compare one element's edge with `window.innerWidth` in a phone window (`phone`, `rack-stack-layout`,
-    `sfwg-layout`). Each also measures the page against the layout's width. They are to be read when this is built.
-- **What is needed:** the line fits a phone's screen in its long form, and the check that holds "no sideways scroll" can see a
-  page wider than a phone's screen.
-- **Proposed:**
-  - On a phone (the header's own 640 px rule) the note about the oldest pull is the mark's second line, never broken
-    mid-phrase, and the mark is as wide as its longer line, its corners 10 px (on one line that is the round end it has now).
-    On a wider screen nothing changes. Tried in the browser only, on both wordings above at 360, 390 and 430 px: the mark is
-    two lines (205 and 223 px wide, 39 px tall) and no view runs past the screen. Photographed as it is now and as proposed,
-    and sent to Brad with this item.
-  - The design check compares the page with the layout's width, and measures the long line once more at each width, in the
-    keeper's page and in a copy: pulls imported on different days, with the clock held a day after the newest, so the line
-    says "yesterday".
-- **Checks to hold:** the design check, so corrected, fails on the build before the fix and passes after it; photographs
-  before and after at 1440, 1366 and 390 px (§82); `node apex/build.mjs --check`; the full run.
 
 #### 182. APEX: on a screen narrower than 360 px the Overview and SFWG run past the screen (found while building item 181, 9 Dec 2026; not built)
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).

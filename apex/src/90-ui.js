@@ -4036,8 +4036,13 @@ function ui_drawTop(M) {
   // §30 when the data was uploaded, and how long ago, beside the Data through month where every reader looks first
   const up = SP.uploadAge(shown.map(a => ui_day(P[a.id].importedAt)), ui_today());
   E.upd.hidden = !up;
-  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '');
-  E.upd.textContent = up ? up.text + (up.more ? ' (' + up.more + ')' : '') : '';
+  // §87 THE MARK IN ITS TWO PARTS (item 181): the newest import, and, only where the pulls came in on different days, the
+  // note about the oldest. Read as text they are the one sentence they always were, and on a wide screen they sit on one
+  // line as before. On a phone the stylesheet puts the note on the mark's second line: as one line the mark was 387 to
+  // 419 px wide and nothing let it wrap, so its end was cut off at the edge of a 390 px screen and every page could be
+  // dragged sideways, on every day but the day of an import ("today" is four letters shorter than "yesterday").
+  E.upd.className = 'upd' + (up ? ' upd-' + up.level : '') + (up && up.more ? ' upd2' : '');
+  E.upd.innerHTML = up ? '<span class="updt">' + ui_e(up.text) + '</span>' + (up.more ? ' <span class="updm">(' + ui_e(up.more) + ')</span>' : '') : '';
   // each pull's file named beside its import (review I39): an older file imported by mistake reads "today" by its import day
   // alone. A reader cannot import, so a view-only copy says whom to ask (review I10).
   const fnames = p => { const n = (Array.isArray(p.files) ? p.files : []).map(f => f && typeof f.name === 'string' ? f.name : '').filter(Boolean); return n.length ? ' (' + n.join(', ') + ')' : ''; };
