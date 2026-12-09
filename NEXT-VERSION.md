@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.6** (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.6** (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -559,6 +559,27 @@ the build before it (`2026-12-09.5`) do the same. §88 changes how it shows, and
 - **Checks to hold:** a test with such a start-of-year pull and the switch off: the page names the switch and offers its box,
   or counts the row; the Plan vs Actual tests; the design check; photographs before and after at 1440, 1366 and 390 px (§82);
   `node apex/build.mjs --check`; the full run.
+
+#### 186. GitHub's run of the APEX tests carries a warning: two of its steps use actions built for Node.js 20 (found when PR #110 merged, 9 Dec 2026; not built)
+Not a change to ORBIT or to APEX: one file, `.github/workflows/apex-tests.yml`, which runs APEX's tests on GitHub for each pull
+request (Brad, 5 Dec 2026: "Sure"). Found when Brad said to merge PR #110 after GitHub's run passed "if no errors": the run
+had no error, and one warning. It waits for Brad's go.
+- **What he sees:** on GitHub, the *APEX tests* run of a pull request passes, and under it is one warning: *Node.js 20 is
+  deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4,
+  actions/setup-node@v4.* It points to GitHub's own notice of 19 Sep 2025 about Node.js 20 on its runners.
+- **What was read** (9 Dec 2026): the run on PR #110's commit (`b806abeb`) and the run on PR #109's last commit (`cafe859f`).
+  Each passed every step, and each carries that one warning and nothing else. Earlier runs were not read.
+- **Why:** the workflow's first two steps use version 4 of GitHub's own *checkout* and *setup-node* actions, which were built
+  for Node.js 20. GitHub now runs them on Node.js 24 itself, and says so. It is not about the tests: they run on Node.js 22,
+  which the workflow asks for by number, and nothing in `apex/` or in the board is involved.
+- **What it costs today:** nothing. Both steps do their work and the run passes. Whether GitHub will later refuse actions
+  built for Node.js 20 was not looked up; its notice was not read for this item.
+- **What is needed:** the run passes with no warning under it, so that "no errors" can be read at a glance.
+- **Proposed:** move the two steps to the versions of those actions built for Node.js 24, and change nothing else in the
+  workflow. Which versions those are was not looked up for this item: it is read from each action's own release notes when
+  this is built.
+- **Checks to hold:** GitHub's run on the pull request that makes the change (the workflow runs on a change to its own file)
+  passes every step as it does now, with no warning; `npm run check`.
 
 ## Later
 
