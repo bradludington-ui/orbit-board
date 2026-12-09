@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.3** (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan; merged 9 Dec 2026, PR #108); **2026-12-09.4** (in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026; CONTRACT §86, no queue item) is built, to merge on Brad's word; item 181 (the Data uploaded line on a phone) is logged. Earlier: v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.3** (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan; merged 9 Dec 2026, PR #108); **2026-12-09.4** (in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026; CONTRACT §86, no queue item) is built, to merge on Brad's word; item 181 (the Data uploaded line on a phone) is logged, and so are items 182 and 183, found while building it (two views past a screen narrower than 360 px; the top bar's second row beside the long line). Earlier: v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -488,6 +488,65 @@ Found in the photographs taken for item 180. It is not part of item 180: the bui
     says "yesterday".
 - **Checks to hold:** the design check, so corrected, fails on the build before the fix and passes after it; photographs
   before and after at 1440, 1366 and 390 px (§82); `node apex/build.mjs --check`; the full run.
+
+#### 182. APEX: on a screen narrower than 360 px the Overview and SFWG run past the screen (found while building item 181, 9 Dec 2026; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+Found while measuring item 181 at phone widths below the ones the tests use. It is not part of item 181: the build before it
+does the same, to the pixel, and the Data uploaded mark is not what runs past the screen. It waits for Brad's go.
+- **What he sees:** on a phone narrower than 360 px two views can be dragged sideways. On the **Overview** the row of year
+  buttons (FY2025, FY2026, FY2027, FY2028, All) does not wrap, and its last button ends 345 px from the left. On **SFWG** the
+  row that holds *Funded requirements* and *Unfunded · Rack & Stack* does not wrap either, and ends at 331 px. §82's third rule
+  is "no sideways scroll at any width".
+- **What testing showed** (9 Dec 2026, invented data, a plan imported in one go, every view of the keeper's page, in Chromium's
+  phone window, 844 px tall):
+  - at 320 px the Overview is 25 px past the screen and SFWG 11 px; the other 20 views fit;
+  - at 344 px the Overview is 2 px past the screen; the other 21 fit;
+  - at 360 px all 22 fit.
+  - As item 181 found, a page wider than the screen puts the CUI banner at the foot of the page below the foot of the screen:
+    66 px below on the Overview at 320 px and 30 px below on SFWG; 3 px below on the Overview at 344 px.
+  - The build before item 181 (`2026-12-09.4`) and the one with it measure the same.
+  - Most phones are 360 px wide or wider. 320 px is an older small phone; 344 px is the outer screen of one folding phone.
+- **Why no test sees it:** `test/phone.test.mjs` measures every view at 390 and 360 px, and the design check at 390 px. Nothing
+  measures a page narrower than 360 px: `test/upload-line.test.mjs` (item 181) measures the mark alone at 320 and 344 px, and
+  holds the page's width from 360 px up for this reason.
+- **What is needed:** Brad's word on how narrow a screen APEX is held to. If narrower than 360 px: those two rows fit a 320 px
+  screen, and a test measures every view there.
+- **Proposed:** hold APEX to 320 px. The Overview's year buttons and SFWG's two buttons wrap onto a second row where they do
+  not fit, and `test/phone.test.mjs` measures every view at 320 px as it does at 390 and 360. Not tried yet: at 320 px only
+  the page's width has been measured, view by view; each control's size and wording there has not.
+  Or: leave it, and say in the README that APEX is laid out for phones 360 px wide and wider.
+- **Checks to hold:** every view at 320 px no wider than the screen, with the banner at the foot of the page on the screen;
+  photographs before and after at 1440, 1366 and 390 px (§82), and at 320 px; `node apex/build.mjs --check`; the full run.
+
+#### 183. APEX: with the long "Data uploaded" line the top bar takes a second row at 1440 and 1366 px (found in the photographs for item 181, 9 Dec 2026; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+Found in the wide-screen photographs taken for item 181. It is not part of item 181, whose proposal said "On a wider screen
+nothing changes": the build before it does the same, row for row. It waits for Brad's go.
+- **What he sees:** on a desktop screen, when the pulls on screen came in on different days, the mark at the top is the long one
+  (*Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*, 422 px wide where the short line is 225 px)
+  and the top bar's last buttons no longer fit beside it. At 1440 px **Manage data** sits alone on a second row; at 1366 px
+  **Help** and **Manage data** do. In a view-only copy it is **Help** alone at 1440 px, and **Full screen** and **Help** at
+  1366 px. The bar is 85 px tall where it is 47 px. Nothing is cut off or overlapping, so the design check, which measures
+  these states since item 181, finds nothing: no rule says the bar stays on one row.
+- **What testing showed** (9 Dec 2026, invented data, the clock held at 9 Dec; the keeper's page and a view-only copy at 1920,
+  1680, 1536, 1440, 1366, 1280 and 1024 px):
+  - With one day's import (the short line) the keeper's bar is one row from 1366 px up; at 1280 px Manage data drops to a
+    second row, and at 1024 px Full screen, Help and Manage data. A copy's bar is one row from 1280 px up.
+  - With the long line the bar is one row from 1536 px up and takes a second row at 1440 px and below, in the keeper's page
+    and in a copy. At its widest wording (456 px) the same buttons drop at each width.
+  - The build before item 181 (`2026-12-09.4`) and the one with it measure the same, line for line.
+- **What is needed:** at 1440 and 1366 px, the two desktop widths every screen change is photographed at (§82), the top bar is
+  one row with the long line, as it is with the short one.
+- **Proposed:** the note about the oldest pull is the mark's second line at every width, as item 181 made it on a phone: the
+  same two parts, with the width limit taken off the rule. Tried in the browser only, on both wordings: the mark is 225 px
+  wide (244 px at the widest wording) and 44 px tall; the bar is one row at 1440 and 1366 px, in the keeper's page and in a
+  copy, and 61 px tall where the short line's is 47 px; at 1280 and 1024 px it wraps as the short line's bar does today (in
+  the keeper's page at 1024 px, at the widest wording, one button more drops: Export Excel). Not photographed yet: it changes
+  the top of every page on a desktop, so it is photographed and shown before it is built in.
+  Or: leave it as it is.
+- **Checks to hold:** `test/upload-line.test.mjs` restated (two lines at every width, where it holds one line on a wide screen
+  today), with the bar on one row at 1440 and 1366 px in both wordings; the design check; photographs before and after at
+  1440, 1366 and 390 px (§82); `node apex/build.mjs --check`; the full run.
 
 ## Later
 
