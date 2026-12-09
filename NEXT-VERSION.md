@@ -442,6 +442,36 @@ Brad's go.
   Split every converted requirement is listed there. As built, unless Brad would rather list a conversion that moves no dollar as
   OTHER, in no step (the step's total is the same either way).
 
+#### 179. APEX: a start-of-year baseline beside the held pull (Brad, 9 Dec 2026: "Log the start-of-year baseline as an APEX item")
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** he asked whether APEX has "a solid hold button to lock in a particular month" and "a clear button to lock in
+  the beginning of the fiscal year so that we can perform an end of year analysis". It has the first in part and not the second.
+- **What APEX does now** (CONTRACT §77, built 4 Dec 2026): per appropriation, *Hold that pull*, *Hold the pull loaded now* or
+  *Release*, on What changed and on the What moved card in Charts. It holds a pull (an import), not a month; Release only stops
+  holding (the earlier pull stays until the next import replaces it); and the plan keeps one earlier pull per appropriation
+  (`pulls.previous[ap]`), so a held month and the start of the year cannot both be kept.
+- **What works today:** import the pull of about 1 October and press *Hold the pull loaded now*, then import the current pull:
+  What changed and What moved then compare with the start of the year. That gives up any month being held.
+- **What is needed:** a second kept pull per appropriation, the start-of-year baseline, set on purpose and kept through every
+  import until replaced, beside the held pull of §77; What changed and What moved compare with either, chosen on screen and named
+  in every title and message; the view-only copy carries it as it carries the held pull (§77), without the buttons.
+- **Proposed:**
+  - State: the pull itself in `pulls.yearStart[ap]`, and a record `yearStart: {ap: {fy, setAt}}` beside §77's `hold`, checked at
+    the door as `hold` is (`st_checkHold`'s way); an older file without either opens as today.
+  - *Set as start of year* (the pull loaded now, or the earlier/held pull) and *Clear start of year*, beside Hold and Release on
+    `#uiHold`/`#uiHoldC`; refused in a view-only copy and for an appropriation with no pull; each marks the file unsaved.
+  - A choice on What changed and on the What moved card: *Since the held pull* / *Since the start of the year*; the card's and the
+    section's titles name which, and the pull's date in this computer's time (`st_when`, as §77 A7).
+  - A start-of-year pull from another fiscal year than the one on screen is named as such, never compared silently.
+  - Size: one more earlier pull per appropriation in the file, and in the view-only copy cut to the columns What moved reads
+    (`SP.COPY_PREV_COLS`).
+- **Questions for Brad before go:** (1) is "start of the year" always a pull he picks, or should APEX keep the first pull imported on
+  or after 1 October by itself? (2) should *Clear start of year* return to comparing with the held pull, or with the last pull?
+  (3) does the end-of-year analysis need anything beyond What changed and What moved (an export, a Summary column)?
+- **Checks to hold:** `test/hold.test.mjs` unchanged; a new test with invented pulls across a year (set, two imports, a hold set
+  and released between them, save and reopen, the view-only copy, a refused shape, an older file); `node apex/build.mjs --check`;
+  CONTRACT §82's design check on the new buttons.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
