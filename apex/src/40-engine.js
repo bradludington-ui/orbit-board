@@ -259,6 +259,9 @@ function eng_view(v) {
   const services = ENG_ALL_SVC.filter(svcOn), lanes = ENG_LANES.filter(laneOn);
   return { svc: new Set(services), lane: new Set(lanes), svcOn, laneOn };
 }
+// whether the switches show a row: its service and its lane are both on (V is eng_view's; d a derived row, read or not). The
+// one test, asked by the model (§4.3) and by Why it differs on Plan vs Actual (§88), so the two cannot count different rows.
+function eng_shows(V, d) { return V.svc.has(d.svc) && V.lane.has(d.lane); }
 // What every product says it shows (§4.3), over the switches that EXIST on this plan: the six services always, and
 // "Service not identified" only when some row would count but for the switches and has no service (§9 draws its box
 // only then). The switches live in this browser, not in the plan, so one turned off on a plan that has such rows stayed
@@ -976,7 +979,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
       }
       const list = ensure(ap, d.fy);
       present.svc.add(d.svc); present.lane.add(d.lane);
-      if (!V.svc.has(d.svc) || !V.lane.has(d.lane)) continue;    // §4.3: the switches, the only filter there is
+      if (!eng_shows(V, d)) continue;    // §4.3: the switches, the only filter there is
       const r = { d, cents: d.cents, col: eng_colOf(d.date, cx) };
       if (r.col === ENG_NODATE) showNoDate = true;
       list.push(r);
@@ -2155,15 +2158,19 @@ SP.movedOf = function movedOf(D, keep, max) {
 // ---------------------------------------------------------------------------------------------------------------
 // §84 PERFORMANCE TO PLAN (Brad, 9 Dec 2026: "I'd like to align to a Performance to Plan end of year review somehow", "I want
 // to be able to pull the end of year review at any point", "no set format, go with your draft"). The start-of-year pull is
-// the PLAN; the pull on screen is NOW. Two readings, kept apart and each named:
-//   - THE MONTHS follow the Services and Lanes switches, as every slide block does: SP.buildModel over each pull, in one
-//     calendar (Data through, from the settings). Plan in a month = the start-of-year pull's money dated in it (every status:
-//     the spend plan as it stood); Actual = the pull on screen's Actual Execution dated in it, for the months up to Data through
-//     (null after: no actual yet). Both cumulative. To date = Prior Yr through the Data through month.
-//   - WHY IT DIFFERS reads every row of both pulls with no switches, as What changed does (SP.diffPulls): the plan at the start
-//     of the year becomes the plan now by new plan events, dropped ones and amounts changed in place (and lines with a row that
-//     could not be read, their own figure); moved later and earlier are the dollars that changed month. A + new - dropped +
-//     changed + unread = B on every block and every PMO, carried as `check` with both sides, never assumed.
+// the PLAN; the pull on screen is NOW. Every figure follows the Services and Lanes switches (§88, Brad, 9 Dec 2026: "when I
+// turn off mandatory, I need all the numbers throughout the page to reflect that change"):
+//   - THE MONTHS, as every slide block does: SP.buildModel over each pull, in one calendar (Data through, from the
+//     settings). Plan in a month = the start-of-year pull's money dated in it (every status: the spend plan as it stood);
+//     Actual = the pull on screen's Actual Execution dated in it, for the months up to Data through (null after: no actual
+//     yet). Both cumulative. To date = Prior Yr through the Data through month.
+//   - WHY IT DIFFERS: the plan at the start and the plan now are those two models' own totals, the figures the tables above
+//     it print, for the block and for each PMO. What lies between them is What changed's reading (SP.diffPulls) of the rows
+//     those models count and no others: new plan events, dropped ones and amounts changed in place (and lines with a row
+//     that could not be read, their own figure); moved later and earlier are the dollars that changed month. Until §88 it
+//     read every row whatever the switches, so with Mandatory off the tables showed the discretionary plan and Why it
+//     differs still explained the whole one. A + new - dropped + changed + unread = B on every block and every PMO, carried
+//     as `check` with both sides, never assumed: the models' totals against the lines' changes, two workings out.
 //   SP.ptpOf(startPulls, curPulls, settings, view, max) -> {aps, missing, blocks, total}
 //   aps: [{ap, label, startAt, nowAt}] the appropriations with both pulls; missing: [{ap, label}] those on screen with no start.
 // ---------------------------------------------------------------------------------------------------------------
@@ -2206,7 +2213,15 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
   const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
   const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
   const cx = { asOfIndex: Mn.asOfIndex };
-  const D = SP.diffPulls(pick(S0), pick(C0), settings);
+  // §88 the rows Why it differs reads, in both pulls: the ones the two models above count. The switches (eng_shows), and never
+  // FY2025 O&M OBBBA funding (§15: left out of every figure; by its own name, as these models are given no report to mark
+  // it). A row that cannot be read is kept where the switches show it, so it still marks its line as not read; one of a
+  // service or lane that is off is hidden with the rest of that service or lane.
+  const V = eng_view(view);
+  const seen = P => { const o = {}; for (const ap of both) { const p = P[ap];
+    o[ap] = Array.isArray(p.rows) ? Object.assign({}, p, { rows: p.rows.filter(row => { const x = SP.deriveRow(row, settings); return eng_shows(V, x) && !SP.isObbba25(x.budget, x.fy, ap, false); }) }) : p; }
+    return o; };
+  const D = SP.diffPulls(seen(S0), seen(C0), settings);
   const lim = Number.isInteger(max) && max > 0 ? max : 10;
   for (const ap of both) out.aps.push({ ap, label: ENG_AP_LABEL[ap], startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
   const keys = [...new Set([...Ms.blocks, ...Mn.blocks].map(b => b.key))];
@@ -2234,42 +2249,6 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
         goal: any.goalC ? any.goalC[i] : null });
     }
     const goal = any.goal;
-    // why: every row of both pulls, no switches (What changed's own reading)
-    const d = D[any.ap], bb = d && d.byBlock[key], fy = any.fy;
-    const why = { start: bb ? bb.approved[0] : 0, now: bb ? bb.approved[1] : 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
-    const pm = new Map(), lines = [];
-    const pOf = l => { let p = pm.get(l.parts[2]); if (!p) pm.set(l.parts[2], (p = { key: l.parts[2], label: l.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 })); return p; };
-    if (d) {
-      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
-      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
-      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
-      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
-      const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
-      why.later = X.later; why.earlier = X.earlier;
-      for (const p of pm.values()) {
-        const Y = SP.movedOf({ [any.ap]: d }, l => l.fy === fy && l.parts[2] === p.key);
-        p.later = Y.later; p.earlier = Y.earlier;
-      }
-    }
-    // each PMO's plan at the start and now, every row, from the pulls' own lines (a line unchanged is in neither list)
-    if (d) for (const side of [0, 1]) {
-      const rows = (side ? C0 : S0)[any.ap].rows;
-      for (const row of rows || []) {
-        const x = SP.deriveRow(row, settings);
-        if (!eng_readable(x) || x.fy !== fy) continue;
-        let p = pm.get(x.k.pmo);
-        if (!p) pm.set(x.k.pmo, (p = { key: x.k.pmo, label: eng_txt(x.pmo) || ENG_BLANK.pmo, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }));
-        p[side ? 'now' : 'start'] += x.cents;
-      }
-    }
-    why.byPmo = [...pm.values()].filter(p => p.start || p.now || p.added || p.dropped || p.inPlace || p.unread || p.later || p.earlier)
-      .map(p => Object.assign(p, { check: { want: p.now, got: p.start + p.added - p.dropped + p.inPlace + p.unread } }))
-      .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
-    why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
-    lines.sort(eng_bigFirst);
-    why.top = lines.slice(0, lim);
-    why.restN = Math.max(0, lines.length - lim);
-    why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
     // PMOs (and their IPTs) of the months, over both pulls, in PMO order
     const pk = [...new Set([...s.pmos.keys(), ...n.pmos.keys()])].sort(eng_pmoKeyCmp);
     const pmos = pk.map(k => {
@@ -2283,6 +2262,39 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
       });
       return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts }, eng_ptpFigs(ps, pn, cx));
     });
+    // why (§88): the plan at the start and the plan now are the months' own, s and n; the changes between them are the lines of
+    // the rows they count (D). The same rows, worked out twice, so the check below is a real one
+    const d = D[any.ap], fy = any.fy;
+    const why = { start: s.total, now: n.total, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
+    const pm = new Map(), lines = [];
+    const pAdd = (key, label) => { const p = { key, label, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }; pm.set(key, p); return p; };
+    const pOf = l => pm.get(l.parts[2]) || pAdd(l.parts[2], l.pmo);
+    if (d) {
+      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
+      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
+      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
+      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
+      const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
+      why.later = X.later; why.earlier = X.earlier;
+      for (const p of pm.values()) {
+        const Y = SP.movedOf({ [any.ap]: d }, l => l.fy === fy && l.parts[2] === p.key);
+        p.later = Y.later; p.earlier = Y.earlier;
+      }
+    }
+    // each PMO's plan at the start and now: the PMO table's own figures, as the block's are the first table's. A PMO none of
+    // whose lines changed is in no list above, and is named as that table names it
+    for (const t of pmos) {
+      const ps = s.pmos.get(t.key), pn = n.pmos.get(t.key), p = pm.get(t.key) || pAdd(t.key, t.label);
+      p.start = ps ? ps.total : 0; p.now = pn ? pn.total : 0;
+    }
+    why.byPmo = [...pm.values()].filter(p => p.start || p.now || p.added || p.dropped || p.inPlace || p.unread || p.later || p.earlier)
+      .map(p => Object.assign(p, { check: { want: p.now, got: p.start + p.added - p.dropped + p.inPlace + p.unread } }))
+      .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+    why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
+    lines.sort(eng_bigFirst);
+    why.top = lines.slice(0, lim);
+    why.restN = Math.max(0, lines.length - lim);
+    why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
     const blk = Object.assign({ key, ap: any.ap, apLabel: ENG_AP_LABEL[any.ap], fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
     out.blocks.push(blk);
     for (const k of Object.keys(tot)) tot[k] += f[k];
@@ -2301,7 +2313,17 @@ SP.ptpHow = function ptpHow(X) {
     + 'To date = Prior Yr through ' + t + ' (Data through); Year = every month, No date included, so its Actual is obligated now. '
     + '% of the year’s plan = obligated now (Actual Execution, any date) over the start of the year’s plan; its status is against the OSD goal for ' + t + '.';
 };
-SP.PTP_WHY_NOTE = 'Every row of both pulls, whatever the switches, as What changed reads them: the plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place. Moved later and earlier are dollars whose month changed; they change no total.';
+// §88 what Why it differs counts, said once for the view and the workbook: the rows the tables above it count. While a service
+// or a lane is off, a plan event whose money moved to a budget that is not shown has left what is shown and reads as
+// dropped (one whose money came from such a budget, as new): said, so that "dropped" is not read as "cancelled".
+SP.PTP_WHY_NOTE = 'The plan at the start of the year becomes the plan now by new plan events, dropped ones and amounts changed in place, over the same rows as the tables above. Moved later and earlier are dollars whose month changed; they change no total.';
+SP.PTP_WHY_OFF = 'Only the services and lanes shown are counted, so money that moved to a budget not shown reads as dropped, and money that came from one reads as new.';
+SP.ptpWhyNote = function ptpWhyNote(X) { return SP.PTP_WHY_NOTE + (X && X.shown && !X.shown.all ? ' ' + SP.PTP_WHY_OFF : ''); };
+// where the lines past the largest are, after "And N more": What changed lists every changed line with every service and lane
+// counted, so while a switch is off its lines are not these ones (a line can change in what is shown and not as a whole)
+SP.ptpMore = function ptpMore(X) {
+  return ': What changed, set to Since the start of the year, lists ' + (X && X.shown && !X.shown.all ? 'the lines that changed with every service and lane counted' : 'every one');
+};
 // what a changed line is: new, dropped, or what changed in place
 SP.ptpKind = function ptpKind(l) {
   const unread = l.what.includes('unread');

@@ -1448,8 +1448,9 @@ function ui_vSummary(M) {
 // ---------------------------------------------------------------------------------------------------------------
 // §84 PERFORMANCE TO PLAN (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point ... this would
 // allow us to see the changes from the start of the year to now"; "no set format, go with your draft"). SP.ptpOf over the
-// start-of-year pulls and the pulls on screen, worked out once per pulls, settings and switches. Its months follow the
-// switches; Why it differs reads every row, and says so.
+// start-of-year pulls and the pulls on screen, worked out once per pulls, settings and switches. Every figure on it follows
+// the switches (§88, Brad, 9 Dec 2026: "when I turn off mandatory, I need all the numbers throughout the page to reflect that
+// change"): the line under the heading says what is shown, as on every view, and it holds for the whole page.
 // ---------------------------------------------------------------------------------------------------------------
 function ui_ptpData() {
   const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null, cur = ui_pulls(), sk = JSON.stringify([ui_settings(), ui_view()]);
@@ -1488,7 +1489,7 @@ function ui_vPtp(M) {
   const pairs = X.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return ui_e(a.label) + ': the pull of ' + ui_e(w0 || 'an unknown date') + ' against the pull of ' + ui_e(w1 || 'an unknown date'); });
   const l2 = '<p class="l2">' + ui_e(SP.ptpHow(X)) + '</p>'
     + '<ul class="notes" id="uiPtpPulls">' + pairs.map(p => '<li>' + p + '</li>').join('') + '</ul>';
-  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + ' (the months and the table above them; Why it differs reads every row)</p>';
+  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>';
   const list = X.blocks.filter(b => fy === null || b.fy === fy);
   const T = list.reduce((t, b) => { for (const k of ['planYear', 'planToDate', 'actualToDate', 'obligated']) t[k] += b[k]; return t; }, { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 });
   const thd = '<thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Plan for the year ($M)</th><th scope="col" class="n">Plan to date</th>'
@@ -1497,10 +1498,10 @@ function ui_vPtp(M) {
   const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
     + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' FY' + fy) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
     + ui_p(T.planToDate ? T.actualToDate / T.planToDate : null) + ui_m(T.obligated) + ui_p(T.planYear ? T.obligated / T.planYear : null) + '<td></td><td></td></tr></tfoot></table></div>';
-  const secs = list.map(b => ui_ptpBlock(b, M)).join('');
+  const secs = list.map(b => ui_ptpBlock(b, M, X)).join('');
   return head + '<div class="ptpbar">' + seg + '</div>' + l2 + shown + miss + top + secs;
 }
-function ui_ptpBlock(b, M) {
+function ui_ptpBlock(b, M, X) {
   const cols = b.months.filter(m => m.id !== 'nodate' || m.plan || m.actual);
   // To date and Year (review, 9 Dec 2026: one Total column summed the year's plan, the actual of closed months and No date, and
   // the difference to date, three different spans under one word): To date is the closed months, as the first table's; Year is
@@ -1539,14 +1540,14 @@ function ui_ptpBlock(b, M) {
   const lines = w.top.length ? '<div class="tw"><table class="grid ptpl"><caption>The largest changes since the start of the year ($M)</caption><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">PMO</th>'
     + '<th scope="col">Plan event</th><th scope="col">What changed</th><th scope="col" class="n">Start of year</th><th scope="col" class="n">Now</th><th scope="col" class="n">Change</th></tr></thead><tbody>'
     + w.top.map(l => '<tr><th scope="row">' + ui_e(l.title) + '</th><td>' + ui_e(l.pmo) + '</td><td>' + ui_e(l.pe) + '</td><td>' + ui_e(kind(l)) + '</td>' + ui_m(l.before) + ui_m(l.after) + ui_m(l.change) + '</tr>').join('')
-    + '</tbody>' + (w.restN ? '<tfoot><tr><th scope="row" colspan="7">And ' + SP.fmtInt(w.restN) + ' more' + (ui_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '</th></tr></tfoot>' : '') + '</table></div>'
+    + '</tbody>' + (w.restN ? '<tfoot><tr><th scope="row" colspan="7">And ' + SP.fmtInt(w.restN) + ' more' + (ui_vo() ? '' : ui_e(SP.ptpMore(X))) + '</th></tr></tfoot>' : '') + '</table></div>'
     : '<p class="cardnote">No line changed since the start of the year.</p>';
   // §84 the block as a slide picture: its months and its line of the first table (SP.blockCanvas with opt.ptp)
   const pi = ui.reg.ptp.push(b) - 1, pn = SP.pictureName(b, { ptp: true });
   const pics = '<div class="slidebtns"><button type="button" data-act="ptppic" data-w="copy" data-i="' + pi + '" data-fkey="ptpcp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
     + '<button type="button" data-act="ptppic" data-w="save" data-i="' + pi + '" data-fkey="ptpsp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>';
   return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + ': plan against actual</h3>' + pics + months + pmos
-    + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.PTP_WHY_NOTE) + '</p>'
+    + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.ptpWhyNote(X)) + '</p>'
     + whyTiles + whyPmo + lines + '</section>';
 }
 function ui_pictureName(b) { return b.apLabel + ' FY' + b.fy + '.png'; }

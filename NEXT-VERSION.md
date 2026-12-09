@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.3** (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan; merged 9 Dec 2026, PR #108); **2026-12-09.4** (in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026; CONTRACT §86, no queue item) and **2026-12-09.5** (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen; CONTRACT §87) are built, to merge on Brad's word; items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line). Earlier: v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-09.6** (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; not merged: it waits for his word, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -500,6 +500,65 @@ nothing changes": the build before it does the same, row for row. It waits for B
 - **Checks to hold:** `test/upload-line.test.mjs` restated (two lines at every width, where it holds one line on a wide screen
   today), with the bar on one row at 1440 and 1366 px in both wordings; the design check; photographs before and after at
   1440, 1366 and 390 px (§82); `node apex/build.mjs --check`; the full run.
+
+#### 184. APEX: Plan vs Actual counts FY2025 O&M OBBBA funding that only the BAE report marks (found while building CONTRACT §88, 9 Dec 2026; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+Found while reading how Plan vs Actual counts its rows, for the change that made every figure on it follow the switches
+(CONTRACT §88). It is not part of that change: the build before it (`2026-12-09.5`) does the same. It waits for Brad's go.
+- **What he sees:** nothing in a plan made on the page. It takes a plan whose settings keep O&M FY2025 (CONTRACT §23 leaves
+  that year out of every plan, and the page has no control that puts it back, so only a plan file changed outside the page
+  keeps it), and a BAE report loaded that marks a budget as OBBBA funding in its Budget Flex 02 column while the budget's own
+  name does not hold the word. The Summary and the spend plans leave that budget's FY2025 O&M rows out, as CONTRACT §17 says.
+  Plan vs Actual counts them: its O&M FY2025 plan for the year, its months, its PMO table and *Why it differs* all hold that
+  money.
+- **What testing showed** (9 Dec 2026, invented data: two O&M FY2025 plan events, 90 then 120 on an ordinary budget and 500
+  then 450 on a budget the report marks in Budget Flex 02, $K; the plan's settings keeping O&M FY2025):
+  - The Summary's model, given the report, counts 120 in O&M FY2025 and names the 450 as left out (*marked in the BAE report's
+    Budget Flex 02*). Given no report it counts 570.
+  - Plan vs Actual: plan for the year 590, plan now 570, and the marked plan event is first among its largest changes (500 to
+    450).
+  - The build before §88 gives the same figures.
+  - With the word OBBBA in the budget's own name, Plan vs Actual leaves the rows out: the tables did before §88, and *Why it
+    differs* does from §88 (`test/ptp-switches.test.mjs` holds both).
+- **Why:** Plan vs Actual builds its two models with no BAE report (`SP.ptpOf`), and on purpose: given a report, a block's plan
+  would be the report's Approved, and the plan here is the pull's own rows. With no report a pull row is judged by its budget's
+  name alone (§17.1), so the report's mark is lost. No test has a report-marked budget on Plan vs Actual.
+- **What is needed:** Plan vs Actual leaves out the FY2025 O&M rows the loaded report marks, as every other figure does.
+- **Proposed:** `SP.ptpOf` is given the budgets the loaded report marks (`SP.baeObbbaKeys`) and nothing else of the report; its
+  two models and *Why it differs* ask the one predicate (`SP.isObbba25`) with that mark. A question for Brad with it: the
+  start-of-year pull would be judged by the report loaded now, since a pull keeps no report of its own.
+- **Checks to hold:** a test with a report-marked budget in a plan that keeps O&M FY2025: the view's figures are the Summary's
+  counted rows; with no report nothing changes; the Plan vs Actual tests; `node apex/build.mjs --check`; the full run.
+
+#### 185. APEX: a *Service not identified* switch left off hides start-of-year rows on Plan vs Actual, and the page says everything is shown (found while building CONTRACT §88, 9 Dec 2026; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+Found while reading how Plan vs Actual follows the switches, for CONTRACT §88. It is not part of that change: the tables on
+the build before it (`2026-12-09.5`) do the same. §88 changes how it shows, and that is said below. It waits for Brad's go.
+- **What he sees:** only where *Service not identified* was turned off while a pull had budgets that name no service, that
+  pull is the start of the year, and the pull on screen has no such budget. The filter bar then draws no box for *Service not
+  identified* (it draws one only when the pull on screen has such a row), the switch stays off in the browser, every view says
+  *All services, both lanes*, and Clear all is hidden. On Plan vs Actual the start-of-year plan is short by the money of
+  those budgets, and nothing on the page says so or offers a way to turn the switch back on.
+- **What testing showed** (9 Dec 2026, invented data: O&M FY2027, 100 on a budget that names its service and 40 on one that
+  names none, $K; the switch turned off by its own box; then a pull with the same money, both budgets naming a service):
+  - The filter bar has six boxes where it had seven; the switch is still off; the page says *All services, both lanes*.
+  - Plan vs Actual's first table: plan for the year 100, where the start-of-year pull holds 140.
+  - *Why it differs* on the build before §88: plan at the start 140, plan now 140, no line. It did not start at the table's
+    figure.
+  - *Why it differs* with §88: plan at the start 100, the 40 listed as a *new* plan event, plan now 140. It starts at the
+    table's figure, and calls new a plan event whose budget only gained its service's name.
+  - Pressing the hidden Clear all from a script puts the switch back on, and the view reads 140, 140 and no line. No control
+    on screen does that.
+  - The Summary and the other views of the pull on screen are not affected: nothing of that pull is hidden.
+- **Why:** the filter bar draws the *Service not identified* box, and every view says what is shown, from the pull on screen
+  (review S2: a switch that hides nothing there is not named). Plan vs Actual reads the start-of-year pull as well, through
+  the same switches.
+- **What is needed:** Plan vs Actual never hides a row through a switch the page neither shows nor names.
+- **Proposed:** the box is drawn, and each view's line says what is shown, when either pull the page reads (the one on screen
+  or the start of the year) has a row with no service that would count. Or: a switch that has no box is read as on.
+- **Checks to hold:** a test with such a start-of-year pull and the switch off: the page names the switch and offers its box,
+  or counts the row; the Plan vs Actual tests; the design check; photographs before and after at 1440, 1366 and 390 px (§82);
+  `node apex/build.mjs --check`; the full run.
 
 ## Later
 

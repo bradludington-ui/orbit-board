@@ -728,7 +728,7 @@ function ex_ptpSheet(X) {
   const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
   ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
   ex_subLine(K, SP.ptpHow(X));
-  ex_span(K, X.shown.text + ' (the months and the first table; Why it differs reads every row)', EXS.shown, 0, K.W - 1);
+  ex_shownLine(K, X);     // §88: the whole sheet, Why it differs with it, as every other sheet's line is for all of it
   for (const a of X.aps) ex_span(K, a.label + ': the start of the year is the pull of ' + (ex_localWhen(a.startAt) || 'an unknown date') + '; now is the pull of ' + (ex_localWhen(a.nowAt) || 'an unknown date') + '.', EXS.line, 0, K.W - 1);
   if (X.missing.length) ex_span(K, 'No start of the year is set for ' + X.missing.map(a => a.label).join(', ') + ', so ' + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review.', EXS.note, 0, K.W - 1);
   ex_blank(K);
@@ -768,7 +768,8 @@ function ex_ptpSheet(X) {
     // why it differs
     const w = b.why;
     ex_blank(K);
-    ex_span(K, SP.PTP_WHY_NOTE, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(SP.PTP_WHY_NOTE, ex_widthOf(K, 0, K.W - 1), 10), 10) });
+    const wn = SP.ptpWhyNote(X);
+    ex_span(K, wn, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(wn, ex_widthOf(K, 0, K.W - 1), 10), 10) });
     ex_headRow(K, ['Why it differs, by PMO ($M)', 'Plan at start', 'New', 'Dropped', 'Changed in place', 'Unreadable lines', 'Plan now', 'Moved later', 'Moved earlier', 'Adds up'], 30.75);
     const ok = c => c.want === c.got;
     const wrow = (lab, p, s) => ex_push(K, [{ v: lab, s: s ? EXS.totLab : EXS.tApLab }].concat([p.start, p.added, -p.dropped, p.inPlace, p.unread, p.now, p.later, p.earlier].map(c => ex_mc(c, s ? EXS.totM : EXS.tM)),
@@ -781,7 +782,7 @@ function ex_ptpSheet(X) {
       ex_headRow(K, ['The largest changes since the start of the year ($M)', 'PMO', 'Plan event', 'What changed', 'Start of year', 'Now', 'Change'], 30.75);
       for (const l of w.top) ex_push(K, [{ v: l.title, s: EXS.lText }, { v: l.pmo, s: EXS.lText }, { v: l.pe, s: EXS.lText }, { v: SP.ptpKind(l), s: EXS.lText },
         ex_mc(l.before, EXS.lM), ex_mc(l.after, EXS.lM), ex_mc(l.change, EXS.lM)]);
-      if (w.restN) ex_span(K, 'And ' + SP.fmtInt(w.restN) + ' more' + (ex_vo() ? '' : ': What changed, set to Since the start of the year, lists every one') + '.', EXS.note, 0, K.W - 1);
+      if (w.restN) ex_span(K, 'And ' + SP.fmtInt(w.restN) + ' more' + (ex_vo() ? '' : SP.ptpMore(X)) + '.', EXS.note, 0, K.W - 1);
     }
   }
   return K.sh;
