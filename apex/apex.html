@@ -635,6 +635,9 @@ main .sfhead .sfexit:hover{background:var(--gold);border-color:var(--gold);color
 .sfbar .seg + .seg{margin-left:18px}
 .sfctl{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 8px}.sfctl .grow{flex:1}
 .sfcount{color:var(--smut)}
+.sfrkbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:0 0 8px}.sfrkw{color:var(--smut)}.sfrkgone{color:var(--wine);font-weight:700}
+table.sft tr.sfnone > td{padding:10px;color:var(--smut)}
+table.sft.sfrk col.rscsv{width:70px}table.sft.sfrk col.rsctot{width:96px}table.sft.sfrk col.rscrun{width:94px}table.sft.sfrk col.rscrk{width:124px}table.sft.sfrk col.sfcnx{width:80px}table.sft.sfrk col.sfcst{width:80px}table.sft.sfrk col.sfcdd{width:76px}table.sft.sfrk td.n{font-size:13px}
 .sfrs{margin-bottom:4px}
 .rsstrip.sfstrip{grid-template-columns:repeat(5,minmax(0,1fr))}
 .rsc.sfa{border-left-color:#1f5fa8}.rsc.sfr{border-left-color:#5d6b7b}.rsc.sfl{border-left-color:var(--wine)}
@@ -8260,7 +8263,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-09.6';
+SP.VERSION = '2026-12-10';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -8493,6 +8496,9 @@ function st_checkSfwg(F) {
   if (F.done !== undefined && !(st_isObj(F.done) && Object.keys(F.done).every(k => typeof F.done[k] === 'string'))) return no + 'a Discussed tick is not a time)';
   if (F.note !== undefined && !(st_isObj(F.note) && Object.keys(F.note).every(k => st_isObj(F.note[k]) && typeof F.note[k].t === 'string' && F.note[k].t.length <= ST_SFWG_NOTE_MAX && (F.note[k].at === undefined || typeof F.note[k].at === 'string'))))
     return no + 'a note is not text of up to ' + ST_SFWG_NOTE_MAX + ' characters)';
+  if (F.rank !== undefined && !(st_isObj(F.rank) && Object.keys(F.rank).every(g => /^[a-z]+\|\d{4}$/.test(g) && Array.isArray(F.rank[g])
+    && F.rank[g].every(k => st_sfwgKeyOk(k) && k.startsWith(g + '|')) && new Set(F.rank[g]).size === F.rank[g].length)))
+    return no + 'a ranking of the funded requirements is not a list of them, each once)';
   return '';
 }
 function st_checkHold(H) {
@@ -9246,8 +9252,9 @@ SP.takeSettings = function takeSettings(text, name) {
   if (hasUfr) brings.push('the unfunded list' + (n(inc.ufr) === 1 ? '' : 's') + ' for ' + st_list(Object.keys(inc.ufr).sort().map(k => 'FY' + k)));
   if (st_isObj(inc.ufrEdits) && !st_checkUfrEdits(inc.ufrEdits)) { const I = inc.ufrEdits, na = (I.add || []).length, ne = n(I.edit), nd = n(I.del);
     if (na || ne || nd) brings.push('your own unfunded lines (' + na + ' added, ' + ne + ' edited, ' + nd + ' deleted)'); }
-  if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note);
-    if (nt || nn) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's') + ')'); }
+  if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note), nr = n(inc.sfwg.rank);
+    if (nt || nn || nr) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's')
+      + (nr ? ', the funded ranking of ' + nr + ' appropriation' + (nr === 1 ? '' : 's') + ' and year' + (nr === 1 ? '' : 's') : '') + ')'); }
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
@@ -9283,7 +9290,10 @@ SP.takeSettings = function takeSettings(text, name) {
     const F = st_sfwgF();
     for (const k of Object.keys(inc.sfwg.done || {})) if (!st_own(F.done, k)) F.done[k] = inc.sfwg.done[k];
     for (const k of Object.keys(inc.sfwg.note || {})) if (!st_own(F.note, k)) F.note[k] = st_clone(inc.sfwg.note[k]);
-    if (Object.keys(F.done).length || Object.keys(F.note).length) st.sfwg = F;
+    const RK = st_isObj(F.rank) ? F.rank : {};
+    for (const g of Object.keys(inc.sfwg.rank || {})) if (!st_own(RK, g)) RK[g] = inc.sfwg.rank[g].slice();
+    if (Object.keys(RK).length) F.rank = RK; else delete F.rank;
+    if (!st_sfwgEmpty(F)) st.sfwg = F;
   }
   if (ysTake.length) {
     const P = Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}), R = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {});
@@ -9540,14 +9550,16 @@ SP.setPublish = function setPublish(patch) {
 };
 function st_sfwgF() { const st = SP.state; const F = st_isObj(st.sfwg) ? st.sfwg : {};
   if (!st_isObj(F.done)) F.done = {}; if (!st_isObj(F.note)) F.note = {}; return F; }
+const st_sfwgEmpty = F => !Object.keys(F.done || {}).length && !Object.keys(F.note || {}).length && !Object.keys(F.rank || {}).length;
 function st_sfwgPut(F) {
   const st = SP.state;
-  if (!Object.keys(F.done).length && !Object.keys(F.note).length) delete st.sfwg; else st.sfwg = F;
+  if (st_isObj(F.rank) && !Object.keys(F.rank).length) delete F.rank;
+  if (st_sfwgEmpty(F)) delete st.sfwg; else st.sfwg = F;
   st_changed(false);
 }
 const st_sfwgKeyOk = k => typeof k === 'string' && k.length > 0 && k.length <= 1000;
 SP.sfwgMarks = function sfwgMarks() { const F = SP.state && st_isObj(SP.state.sfwg) ? SP.state.sfwg : {};
-  return { done: st_isObj(F.done) ? st_clone(F.done) : {}, note: st_isObj(F.note) ? st_clone(F.note) : {} }; };
+  return { done: st_isObj(F.done) ? st_clone(F.done) : {}, note: st_isObj(F.note) ? st_clone(F.note) : {}, rank: st_isObj(F.rank) ? st_clone(F.rank) : {} }; };
 SP.sfwgSetDiscussed = function sfwgSetDiscussed(key, on, nowIso) {
   if (SP.isViewOnly() || !st_sfwgKeyOk(key)) return false;
   const F = st_sfwgF();
@@ -9575,6 +9587,32 @@ SP.sfwgClearDiscussed = function sfwgClearDiscussed(ap, fy) {
   for (const k of ks) delete F.done[k];
   st_sfwgPut(F);
   return ks.length;
+};
+SP.sfwgRanked = function sfwgRanked(reqs, list) {
+  const at = new Map((Array.isArray(list) ? list : []).map((k, i) => [k, i]));
+  const big = (a, b) => b.planned - a.planned || String(a.title || '').localeCompare(String(b.title || ''), 'en', { sensitivity: 'base' }) || String(a.key).localeCompare(String(b.key));
+  return reqs.filter(r => at.has(r.key)).sort((a, b) => at.get(a.key) - at.get(b.key)).concat(reqs.filter(r => !at.has(r.key)).sort(big));
+};
+SP.sfwgRankGone = function sfwgRankGone(reqs, list) { const has = new Set(reqs.map(r => r.key)); return (Array.isArray(list) ? list : []).filter(k => !has.has(k)); };
+SP.sfwgMove = function sfwgMove(reqs, list, key, n) {
+  const cur = SP.sfwgRanked(reqs, list).map(r => r.key), from = cur.indexOf(key);
+  if (from < 0 || !isFinite(n)) return null;
+  const to = Math.min(Math.max(1, Math.round(n)), cur.length) - 1;
+  const gone = SP.sfwgRankGone(reqs, list), had = Array.isArray(list) && list.length;
+  if (to === from && had) return null;
+  cur.splice(from, 1); cur.splice(to, 0, key);
+  return cur.concat(gone);
+};
+SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
+  if (SP.isViewOnly() || !/^[a-z]+\|\d{4}$/.test(String(gk))) return false;
+  if (keys !== null && !(Array.isArray(keys) && keys.every(k => st_sfwgKeyOk(k) && k.startsWith(gk + '|')) && new Set(keys).size === keys.length)) return false;
+  const F = st_sfwgF();
+  if (!st_isObj(F.rank)) F.rank = {};
+  const had = st_own(F.rank, gk) ? JSON.stringify(F.rank[gk]) : null;
+  if (keys === null || !keys.length) { if (had === null) return false; delete F.rank[gk]; }
+  else { if (had === JSON.stringify(keys)) return false; F.rank[gk] = keys.slice(); }
+  st_sfwgPut(F);
+  return true;
 };
 SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   const c = st_clone(SP.state);
@@ -10088,7 +10126,7 @@ const ui = {
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
   rs: { on: false, ap: null, fy: null, moved: null },
-  sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME },
+  sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },
   sfM: null,
   ufrEd: null,
   cr: { start: '', end: '', tab: '' },
@@ -10351,6 +10389,7 @@ function ui_ordDrop(e, t, after) {
   const rest = e.keys.filter(k => k !== e.key), j = rest.indexOf(t.key);
   if (j < 0) return;
   if (e.kind === 'ufr') { if (e.ufr) ui_ufrRank(e.ufr, (after ? j + 1 : j) + 1); return; }
+  if (e.kind === 'sfr') { if (e.sfr) ui_sfRank(e.sfr, (after ? j + 1 : j) + 1); return; }
   ui_ordMove(e, (after ? j + 1 : j) + 1);
 }
 function ui_ordRowOf(el) { const tr = el && el.closest ? el.closest('tr[data-o]') : null; return tr ? { tr, e: ui.reg.ord[Number(tr.getAttribute('data-o'))] } : null; }
@@ -11535,6 +11574,18 @@ function ui_vRackStack(M, SF) {
     + '<p class="cardnote findnote">Figures are $K. The filter bar above applies (its services; its lanes for the Mandatory lines only). Running is the total of this line and every line ranked above it.' + (SF ? '' : ' Press a requirement’s name to open it on the full list.') + (ui_edCan() ? ' ✎ edits or deletes a line; ＋ Add a line adds one at the bottom.' : '') + '</p>' + ui_edBelowHtml(V);
 }
 function ui_sfCan() { return !ui_vo() && ui_fn('sfwgSetDiscussed') && ui_fn('sfwgSetNote'); }
+function ui_sfRankCan() { return ui_sfCan() && ui_fn('sfwgSetRank') && ui_fn('sfwgMove') && ui_fn('sfwgRanked') && ui_fn('sfwgRankGone'); }
+function ui_sfRank(e, to, typed) {
+  const draw = typed ? ui_schedule : ui_render, n = Math.round(Number(to));
+  if (!isFinite(n) || String(to).trim() === '') { ui_say('A rank is a whole number from 1 to ' + e.n + '; “' + e.title + '” stays at ' + e.pos + '.', 'warn'); draw(); return; }
+  const reqs = ui.sfM && ui.sfM.reqs ? ui.sfM.reqs.filter(r => r.ap + '|' + r.fy === e.gk) : [];
+  const list = SP.sfwgMove(reqs, SP.sfwgMarks().rank[e.gk], e.key, n);
+  if (!list) { draw(); return; }
+  const at = list.indexOf(e.key) + 1;
+  ui.sfwg.moved = { gk: e.gk, key: e.key, from: e.pos, to: at };
+  if (SP.sfwgSetRank(e.gk, list)) ui_say('“' + e.title + '” is rank ' + at + ' of ' + e.n + (n !== at ? ' (' + n + ' is outside 1 to ' + e.n + ')' : '') + ' among the funded requirements. Save to keep the ranking in this page’s file.', 'ok');
+  draw();
+}
 function ui_sfModel(M) {
   if (ui.sfM && ui.sfM.of === M) return ui.sfM.M;
   const V = JSON.parse(JSON.stringify(ui_view())); V.lane = { disc: true, mand: false };
@@ -11601,10 +11652,13 @@ function ui_vSfwg(M) {
     + tile('sfl', 'Late', SP.fmtInt(F.tot.late) + (F.tot.late === 1 ? ' requirement' : ' requirements'), asOf ? 'a month to award at ' + ui_e(asOf) + ' or earlier' : 'a month to award already closed')
     + tile('rsu', 'Unfunded · Rack &amp; Stack', ufr === null ? '—' : ui_e(K(ufr)), 'the other tab') + '</div>';
   const sel = (lab, list, act, cur) => '<label>' + lab + ' <select data-act="' + act + '" data-fkey="' + act + '"' + (act === 'sfshow' ? ' data-narrow' : '') + '>' + list.map(([v, w]) => '<option value="' + ui_e(v) + '"' + (v === cur ? ' selected' : '') + '>' + ui_e(w) + '</option>').join('') + '</select></label>';
-  const ctl = '<div class="sfctl" id="uiSfCtl">' + sel('Sort', UI_SF_SORT, 'sfsort', U.sort) + sel('Show', UI_SF_SHOW, 'sfshow', U.show) + '<span class="grow"></span>'
+  const by = U.by === 'rank' && ui_sfRankCan() ? 'rank' : 'pmo';
+  const bySeg = ui_sfRankCan() ? '<span class="seg" role="group" aria-label="Funded list">' + [['pmo', 'By PMO'], ['rank', 'Ranked 1–N']].map(([v, w]) => '<button type="button" data-act="sfby" data-v="' + v + '" data-fkey="sfby:' + v + '" aria-pressed="' + (v === by ? 'true' : 'false') + '">' + w + '</button>').join('') + '</span>' : '';
+  const ctl = '<div class="sfctl" id="uiSfCtl">' + bySeg + (by === 'rank' ? '' : sel('Sort', UI_SF_SORT, 'sfsort', U.sort)) + sel('Show', UI_SF_SHOW, 'sfshow', U.show) + '<span class="grow"></span>'
     + '<span class="sfcount" id="uiSfCount">' + SP.fmtInt(nDone) + ' of ' + SP.fmtInt(all.length) + ' discussed</span>'
     + (nDone ? '<button type="button" data-act="sfclear" data-fkey="sfclear">Clear the ticks</button>' : '') + '</div>';
   if (!F.pmos.length) return head + strip + '<p class="none" id="uiSfNone">No Discretionary money in the spend plan for ' + ui_e(where) + '.</p>';
+  if (by === 'rank') return head + ctl + ui_sfRankTable(M, F, marks, strip, where, asOf);
   const svcIdx = SP.SERVICES.map((_, i) => i).filter(i => ui_view().svc[SP.SERVICES[i]] !== false).concat(F.tot.svc[SP.SERVICES.length] !== 0 || all.some(r => r.svc[SP.SERVICES.length] !== 0) ? [SP.SERVICES.length] : []);
   const SVL = UI_UFR_SVC;
   const cmp = {
@@ -11645,6 +11699,55 @@ function ui_vSfwg(M) {
     + body + '<tr class="band utotal"><th colspan="2" scope="row" class="fz fz1">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
     + ui_k(F.tot.planned) + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
     + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, grouped by PMO. The services in the filter bar apply. Awarded is what CCaR marks Actual Execution; Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '. Press a requirement to open its plan events and its note. The ticks and notes are saved in this page’s file.</p>';
+}
+function ui_sfRankTable(M, F, marks, strip, where, asOf) {
+  const U = ui.sfwg, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), gk = F.ap + '|' + F.fy;
+  const all = F.pmos.flatMap(p => p.reqs), list = marks.rank[gk], ranked = SP.sfwgRanked(all, list), gone = SP.sfwgRankGone(all, list), n = ranked.length;
+  const keys = ranked.map(r => r.key), mine = Array.isArray(list) && list.length > 0;
+  const svcIdx = SP.SERVICES.map((_, i) => i).filter(i => ui_view().svc[SP.SERVICES[i]] !== false).concat(F.tot.svc[SP.SERVICES.length] !== 0 || all.some(r => r.svc[SP.SERVICES.length] !== 0) ? [SP.SERVICES.length] : []);
+  const shown = r => !U.show || (U.show === 'late' ? r.state === 'late' : !own(marks.done, r.key));
+  ui.reg.sf = []; ui.reg.sfr = [];
+  const ncol = 10 + svcIdx.length;
+  const dis = (b, why) => b ? ' disabled title="' + why + '"' : '';
+  let run = 0, body = '';
+  ranked.forEach((r, idx) => {
+    run += r.planned;
+    if (!shown(r)) return;
+    const pos = idx + 1, nm = r.title, i = ui.reg.sf.push({ key: r.key, title: r.title }) - 1, open = U.open.has(r.key), st = UI_SF_ST[r.state] || ['', ''];
+    const ri = ui.reg.sfr.push({ gk, key: r.key, title: nm, pos, n }) - 1;
+    const oi = n > 1 ? ui.reg.ord.push({ kind: 'sfr', slot: gk, key: r.key, keys, sfr: ui.reg.sfr[ri], label: nm }) - 1 : -1;
+    const moved = U.moved && U.moved.gk === gk && U.moved.key === r.key;
+    const done = own(marks.done, r.key), note = own(marks.note, r.key) ? marks.note[r.key].t : '';
+    body += '<tr class="sfreq rsrow' + (open ? ' sfopen' : '') + (done ? ' sfdid' : '') + (moved ? ' rsmoved' : '') + (oi >= 0 ? ' mv' : '') + '" data-sf="' + i + '"' + (oi >= 0 ? ' data-o="' + oi + '"' : '') + '>'
+      + '<td class="rsrk sfno fz fz1"><span class="rsrkw"><input type="number" class="urk" min="1" max="' + n + '" step="1" value="' + pos + '" data-act="sfrank" data-i="' + ri + '" data-fkey="sfrank:' + ui_e(r.key) + '" aria-label="Rank of ' + ui_e(nm) + ', 1 to ' + n + '">'
+      + '<span class="rsud"><button type="button" class="rsmv" data-act="sfmv" data-i="' + ri + '" data-to="up" data-fkey="sfup:' + ui_e(r.key) + '" aria-label="Move ' + ui_e(nm) + ' up one"' + dis(pos <= 1, 'Already first') + '>▲</button>'
+      + '<button type="button" class="rsmv" data-act="sfmv" data-i="' + ri + '" data-to="down" data-fkey="sfdn:' + ui_e(r.key) + '" aria-label="Move ' + ui_e(nm) + ' down one"' + dis(pos >= n, 'Already last') + '>▼</button></span>'
+      + '<button type="button" class="rsmv rstop" data-act="sfmv" data-i="' + ri + '" data-to="top" data-fkey="sftop:' + ui_e(r.key) + '" aria-label="Move ' + ui_e(nm) + ' to rank 1"' + dis(pos <= 1, 'Already first') + '>Top</button></span>'
+      + (moved ? '<span class="rswas">was #' + ui_e(U.moved.from) + ' → #' + ui_e(U.moved.to) + '</span>' : '') + '</td>'
+      + '<th scope="row" class="lab sfnm fz fz2"' + (oi >= 0 ? ' title="Drag by the name to another rank; Alt with an up or down arrow moves it too"' : '') + '><button type="button" class="tg" data-act="sfopen" data-i="' + i + '" data-fkey="sfopen:' + ui_e(r.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="' + ui_e(nm) + '">' + (open ? '▾ ' : '▸ ') + ui_e(nm) + '</button>'
+      + '<div class="sfcc">' + ui_e(r.ccar) + (note ? ' · <span class="sfhasnote">note</span>' : '') + '</div></th>'
+      + '<td class="rspmo fz fz3" title="' + ui_e(r.pmo) + '"><span class="usw" style="background:' + SP.publishColor(r.pmoKey, false) + '" aria-hidden="true"></span>' + ui_e(ui_rsPmo(r.pmo)) + '</td>'
+      + svcIdx.map(j => ui_k(r.svc[j])).join('') + '<td class="n b" data-c="' + r.planned + '">' + ui_e(SP.fmtK(r.planned)) + '</td><td class="n rsrun" data-c="' + run + '">' + ui_e(SP.fmtK(run)) + '</td>' + ui_k(r.awarded) + ui_k(r.remaining)
+      + '<td class="c">' + (r.next ? ui_e(SP.ymWords(r.next)) : '—') + '</td><td class="c"><span class="sfst ' + st[1] + '">' + st[0] + '</span></td>'
+      + '<td class="c"><label class="sfchkl"><input type="checkbox" class="sfchk" data-act="sfdone" data-i="' + i + '" data-fkey="sfdone:' + ui_e(r.key) + '"' + (done ? ' checked' : '') + (ui_sfCan() ? '' : ' disabled') + ' aria-label="Discussed: ' + ui_e(nm) + '"></label></td></tr>';
+    if (open) {
+      const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
+      const ev = r.events.map(e => '<li><span class="sfpe">' + ui_e(e.pe) + (e.tag ? ' <span class="tag">' + ui_e(e.tag) + '</span>' : '') + '</span><span class="sfpm">' + (e.ym ? ui_e(SP.ymWords(e.ym)) : 'No date') + '</span><span class="sfpa">' + ui_e(K(e.cents)) + '</span><span class="sfpw">'
+        + (e.awarded ? 'awarded' : e.late ? '<b class="sflatew">late</b>' : 'not yet awarded') + '</span></li>').join('');
+      body += '<tr class="sfdet"><td></td><td colspan="' + (ncol - 1) + '"><div class="sfdetw"><div class="sfdh">Plan events · Discretionary</div><ul class="sfpes">' + ev + '</ul>'
+        + '<label class="sfnote">SFWG note <span class="sfnh">(saved in this page’s file; not in a view-only copy)</span><textarea rows="3" maxlength="2000" data-act="sfnote" data-i="' + i + '" data-fkey="sfnote:' + ui_e(r.key) + '"' + (ui_sfCan() ? '' : ' disabled') + ' aria-label="SFWG note on ' + ui_e(nm) + '">' + ui_e(note) + '</textarea></label></div></td></tr>';
+    }
+  });
+  if (!body) body = '<tr class="sfnone"><td colspan="' + ncol + '">No requirement to show: Show is set to ' + ui_e((UI_SF_SHOW.find(x => x[0] === U.show) || ['', ''])[1].toLowerCase()) + '.</td></tr>';
+  const say = '<div class="sfrkbar" id="uiSfRk"><span class="sfrkw">' + (mine ? 'In the SFWG’s ranking' + (keys.some(k => !list.includes(k)) ? '; requirements never ranked follow, largest first' : '') : 'Not yet ranked: largest first. The first move makes this the SFWG’s ranking.') + '</span>'
+    + (gone.length ? '<span class="sfrkgone">' + SP.fmtInt(gone.length) + (gone.length === 1 ? ' ranked requirement is' : ' ranked requirements are') + ' no longer funded in ' + ui_e(where) + '</span><button type="button" data-act="sfrkgone" data-fkey="sfrkgone">Take ' + (gone.length === 1 ? 'it' : 'them') + ' out of the ranking</button>' : '')
+    + (mine ? '<button type="button" data-act="sfrkoff" data-fkey="sfrkoff">Back to largest first</button>' : '') + '</div>';
+  const cols = '<colgroup><col class="rscrk"><col><col class="rscpmo">' + svcIdx.map(() => '<col class="rscsv">').join('') + '<col class="rsctot"><col class="rscrun"><col class="rsctot"><col class="rsctot"><col class="sfcnx"><col class="sfcst"><col class="sfcdd"></colgroup>';
+  return say + '<div class="rstw"><table class="grid rst sft sfrk" id="uiSfT">' + cols + '<thead><tr class="rsstripr"><td colspan="' + ncol + '">' + strip + '</td></tr><tr class="hd"><th scope="col" class="fz fz1">Rank</th><th scope="col" class="lab fz fz2">Requirement · CCaR record</th><th scope="col" class="fz fz3">PMO</th>'
+    + svcIdx.map(i => '<th scope="col" class="n">' + ui_e(UI_UFR_SVC[i]) + '</th>').join('') + '<th scope="col" class="n">Total ($K)</th><th scope="col" class="n">Running ($K)</th><th scope="col" class="n">Awarded</th><th scope="col" class="n">Still to award</th><th scope="col">Next award</th><th scope="col">Status</th><th scope="col">Discussed</th></tr></thead><tbody>'
+    + body + '<tr class="band utotal"><th colspan="3" scope="row" class="fz fz1">Total, ' + ui_e(where) + ' · ' + SP.fmtInt(F.tot.n) + (F.tot.n === 1 ? ' requirement' : ' requirements') + '</th>' + svcIdx.map(i => ui_k(F.tot.svc[i])).join('')
+    + ui_k(F.tot.planned) + '<td></td>' + ui_k(F.tot.awarded) + ui_k(F.tot.planned - F.tot.awarded) + '<td colspan="3"></td></tr></tbody></table></div>'
+    + '<p class="cardnote findnote" id="uiSfNote">Figures are $K, Discretionary only: the spend plan’s Discretionary money for ' + ui_e(where) + ', every PMO, in the SFWG’s ranking. Drag a requirement by its name, type a rank, or use ▲ ▼ Top. Running is the total of this requirement and every one ranked above it. The ranking is the SFWG’s own: it is saved in this page’s file, shown only here, and changes no figure, the spend plan, the PDFs or the workbook. Late is a requirement whose next month to award is ' + (asOf ? ui_e(asOf) + ' or earlier' : 'already closed') + '.</p>';
 }
 function ui_cmpTxt(a, b) { return String(a || '').localeCompare(String(b || ''), 'en', { sensitivity: 'base' }); }
 const UI_UFR_SVC = Object.freeze(['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'No service']);
@@ -13074,7 +13177,8 @@ function ui_vHelpAll() {
       '<strong>SFWG</strong>, in the menu, is for the SFWG meeting: the left menu folds away, and one appropriation and fiscal year, picked at the top, serve two tabs. <strong>Exit SFWG mode</strong> goes back to where you were.',
       '<strong>Funded requirements</strong> lists every requirement with Discretionary money in the spend plan for that appropriation and year, grouped by PMO (each PMO with its subtotal), then the total: each service, Total, Awarded (marked Actual Execution in CCaR), Still to award, its next month to award and its status (On track, Late, Awarded or No date). Mandatory money is not on this list. The services in the filter bar apply. Figures are $K.',
       'Press a requirement to see its plan events and to type an <strong>SFWG note</strong>; tick <strong>Discussed</strong> as the group goes through the list. Sort puts each PMO’s requirements largest first, by next award, or late first; Show narrows them to the late ones or the ones not yet discussed. <strong>Clear the ticks</strong> takes every Discussed tick off that appropriation and year, for the next meeting; the notes stay.',
-      'The ticks and the notes are saved in this page’s file and come across with Import from last version. A view-only copy has no SFWG mode and carries none of them.',
+      '<strong>Ranked 1–N</strong>, beside By PMO, puts every funded requirement in one list, every PMO together, to rank them as Rack &amp; Stack ranks the unfunded: type a rank, press ▲ ▼ or Top, drag a line, or Alt+arrow. Until the first move it is largest first; requirements never ranked follow the ranked ones, largest first. The ranking changes no figure and shows nowhere else: not in the PDFs, the workbook or a view-only copy. Back to largest first clears it.',
+      'The ticks, the notes and the funded ranking are saved in this page’s file and come across with Import from last version. A view-only copy has no SFWG mode and carries none of them.',
       '<strong>Unfunded · Rack &amp; Stack</strong> is Rack &amp; Stack for the same appropriation and year: rank, add, edit and delete lines there as on the Unfunded page.',
     ])
     + '<h3 class="sub">Publishing spend plans</h3>' + li([
@@ -14155,7 +14259,28 @@ function ui_onClick(ev) {
     case 'ufrorph': { const k = ui.reg.ufrOrph && ui.reg.ufrOrph[Number(t.getAttribute('data-i'))]; if (k && SP.ufrDropOrphan(k)) ui_say('Dropped your change to a line the tracker no longer has.', 'ok'); ui_render(); break; }
     case 'rs': { const on = t.getAttribute('data-v') === 'on' && ui_rsCan(); ui.rs.on = on; ui.rs.moved = null; if (on) { ui.rs.ap = null; ui.rs.fy = null; } ui_render(); try { window.scrollTo(0, 0); } catch (e) {   } break; }
     case 'sfwg': { const b = ui.sfwg.back && ui.sfwg.back !== 'sfwg' ? ui.sfwg.back : UI_HOME; ui.view = b; ui_render(); ui_toTop(); break; }
-    case 'sfap': { ui.sfwg.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui.sfwg.open = new Set(); ui_render(); break; }
+    case 'sfby': { ui.sfwg.by = t.getAttribute('data-v') === 'rank' && ui_sfRankCan() ? 'rank' : 'pmo'; ui.sfwg.moved = null; ui_render(); break; }
+    case 'sfmv': {
+      const e = ui.reg.sfr && ui.reg.sfr[Number(t.getAttribute('data-i'))], w = t.getAttribute('data-to');
+      if (e && ui_sfRankCan()) ui_sfRank(e, w === 'top' ? 1 : w === 'up' ? e.pos - 1 : e.pos + 1);
+      return;
+    }
+    case 'sfrkoff': {
+      const gk = ui.sfwg.ap + '|' + ui.sfwg.fy, a = SP.APS.find(x => x.id === ui.sfwg.ap);
+      let yes = false;
+      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' FY' + ui.sfwg.fy + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
+      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' FY' + ui.sfwg.fy + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
+      ui_render(); break;
+    }
+    case 'sfrkgone': {
+      const gk = ui.sfwg.ap + '|' + ui.sfwg.fy, M0 = ui_model(), F0 = M0 ? ui_sfFunded(M0, ui.sfwg.ap, ui.sfwg.fy) : null, list = SP.sfwgMarks().rank[gk];
+      if (F0 && Array.isArray(list) && ui_sfRankCan()) {
+        const gone = new Set(SP.sfwgRankGone(F0.pmos.flatMap(p => p.reqs), list));
+        if (gone.size && SP.sfwgSetRank(gk, list.filter(k => !gone.has(k)))) ui_say(SP.fmtInt(gone.size) + (gone.size === 1 ? ' requirement no longer funded is' : ' requirements no longer funded are') + ' out of the ranking. Save to keep that in this page’s file.', 'ok');
+      }
+      ui_render(); break;
+    }
+    case 'sfap': { ui.sfwg.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui.sfwg.moved = null; ui.sfwg.open = new Set(); ui_render(); break; }
     case 'sftab': { ui.sfwg.tab = t.getAttribute('data-v') === 'ufr' && ui_rsCan() ? 'ufr' : 'funded'; ui.rs.moved = null; ui.ufrEd = null; ui_render(); break; }
     case 'sfopen': { const e = ui.reg.sf && ui.reg.sf[Number(t.getAttribute('data-i'))]; if (e) { if (ui.sfwg.open.has(e.key)) ui.sfwg.open.delete(e.key); else ui.sfwg.open.add(e.key); ui_render(); } break; }
     case 'sfpmo': { const k = t.getAttribute('data-k'); if (ui.sfwg.closed.has(k)) ui.sfwg.closed.delete(k); else ui.sfwg.closed.add(k); ui_render(); break; }
@@ -14293,7 +14418,8 @@ function ui_onChange(ev) {
       return;
     }
     case 'ufredf': { ui_edRead(); return; }
-    case 'sffy': { ui.sfwg.fy = t.value || null; ui.rs.moved = null; ui.sfwg.open = new Set(); ui_render(); return; }
+    case 'sffy': { ui.sfwg.fy = t.value || null; ui.rs.moved = null; ui.sfwg.moved = null; ui.sfwg.open = new Set(); ui_render(); return; }
+    case 'sfrank': { const e = ui.reg.sfr && ui.reg.sfr[Number(t.getAttribute('data-i'))]; if (e && ui_sfRankCan()) ui_sfRank(e, t.value, true); return; }
     case 'sfsort': { ui.sfwg.sort = UI_SF_SORT.some(x => x[0] === t.value) ? t.value : 'big'; ui_render(); return; }
     case 'sfshow': { ui.sfwg.show = UI_SF_SHOW.some(x => x[0] === t.value) ? t.value : ''; ui_render(); return; }
     case 'sfdone': {
@@ -14399,7 +14525,7 @@ function ui_onKey(ev) {
   }
   if (ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
     const r = ui_ordRowOf(ev.target);
-    if (r && r.e && r.e.kind === 'ufr') {
+    if (r && r.e && (r.e.kind === 'ufr' || r.e.kind === 'sfr')) {
       ev.preventDefault();
       const up = ev.key === 'ArrowUp', isLine = x => x.hasAttribute('data-o') && ui.reg.ord[Number(x.getAttribute('data-o'))] && ui.reg.ord[Number(x.getAttribute('data-o'))].slot === r.e.slot;
       let x = r.tr;

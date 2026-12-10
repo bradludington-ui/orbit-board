@@ -321,6 +321,13 @@ try {
       C.chk('at ' + width + ' px: the unfunded line’s editor opens', ed);
       await measure(p, 'keeper ' + width + ' Rack & Stack, Add a line', phone);
     }
+    // §89 SFWG mode's funded list ranked 1 to N, one line moved (lit), at every width, a phone's too
+    await go(p, 'sfwg');
+    const sr = await p.evaluate(() => { const b = document.querySelector('[data-act=sfby][data-v=rank]'); if (b) b.click(); return !!b; }); await p.waitForTimeout(300);
+    const sm = await p.evaluate(() => { const b = document.querySelector('#uiSfT [data-act=sfmv][data-to=down]'); if (b) b.click(); return !!b; }); await p.waitForTimeout(300);
+    C.chk('at ' + width + ' px: SFWG mode’s Ranked 1–N opens, and a line moves', sr && sm);
+    await measure(p, 'keeper ' + width + ' SFWG, Ranked 1–N', phone);
+    await p.evaluate(() => { const b = document.querySelector('[data-act=sfwg][data-v=off]'); if (b) b.click(); }); await p.waitForTimeout(250);
     if (!copyHtml) copyHtml = await p.evaluate(() => SP.viewOnlyHtml());
     await sees(p, width, phone, 'the keeper’s page');
     C.eq('at ' + width + ' px: no script error in the keeper’s page', J(errs), '[]');

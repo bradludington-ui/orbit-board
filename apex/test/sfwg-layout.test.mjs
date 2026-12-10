@@ -7,7 +7,8 @@
 // shrank to nothing and the page scrolled sideways. At every width the name keeps at least 180 px; a table that cannot fit
 // with it scrolls inside its own box, its head pinned at the box's top and # and Requirement kept on the left as it scrolls
 // sideways, so the Discussed tick at the far right is always beside the name it is for; the page never scrolls sideways.
-// APEX_SHOTS=<folder> keeps a picture of the view at 1100 px.
+// §89 the same at every width for Ranked 1–N, the funded list ranked as one.
+// APEX_SHOTS=<folder> keeps a picture of the view (and of Ranked 1–N) at 1100 px.
 //
 //   node apex/test/sfwg-layout.test.mjs
 process.env.TZ = 'America/New_York';
@@ -117,6 +118,28 @@ try {
     } else C.chk('at 390 px: the table scrolls in its own box', m.inBox > 0, m.inBox);
     if (width >= 1366) C.chk('at ' + width + ' px: the table fits, with no box of its own', !m.box);
     if (width === 1024) C.chk('at 1024 px: the table cannot fit with the name’s room, so its box is the one measured', m.box);
+    // §89 Ranked 1–N: one list, the rank's box and ▲ ▼ Top on every line, PMO and Running added; nothing wraps, the page never
+    // scrolls sideways, the name keeps its room, and a box too narrow scrolls inside itself
+    await p.evaluate(() => document.querySelector('[data-act=sfby][data-v=rank]').click()); await p.waitForTimeout(150);
+    await p.evaluate(() => document.querySelector('#uiSfT [data-act=sfmv][data-to=down]').click()); await p.waitForTimeout(150);
+    const k = await p.evaluate(() => {
+      const two = el => { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) return true; } return false; };
+      const T = document.getElementById('uiSfT'), de = document.documentElement, box = document.querySelector('.rstw');
+      const wrapped = [...T.querySelectorAll('td.n, thead tr.hd th, tr.utotal th, .sfst, td.rspmo, .rswas, #uiSfRk button, [data-act=sfby]')].filter(two).map(el => el.textContent.trim().slice(0, 40))
+        .concat([...document.querySelectorAll('[data-act=sfby]')].filter(two).map(el => el.textContent));
+      const cut = [...T.querySelectorAll('td.n, thead tr.hd th, td.rspmo')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent.trim().slice(0, 30));
+      const ctl = [...T.querySelectorAll('tr.sfreq')].slice(0, 3).flatMap(tr => [...tr.querySelectorAll('input[data-act=sfrank], [data-act=sfmv]')]).filter(el => { const r = el.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).length;
+      return { ranked: !!T.classList.contains('sfrk'), wrapped, cut, small: ctl, lit: !!T.querySelector('tr.rsmoved .rswas'), sideways: de.scrollWidth - de.clientWidth, inBox: box.scrollWidth - box.clientWidth,
+        boxed: box.classList.contains('box'), name: Math.round(T.querySelector('thead tr.hd th.lab').getBoundingClientRect().width) };
+    });
+    C.eq('at ' + width + ' px, Ranked 1–N: drawn, the move lit, no figure, heading, PMO or button on two lines, every rank box and ▲ ▼ Top at least 24 px, the page not sideways',
+      J([k.ranked, k.lit, k.wrapped, k.small, k.sideways]), J([true, true, [], 0, 0]));
+    C.chk('at ' + width + ' px, Ranked 1–N: the Requirement column keeps at least 180 px', k.name >= 180, k.name);
+    if (!mobile && !k.boxed) C.eq('at ' + width + ' px, Ranked 1–N: no figure, heading or PMO is cut', J(k.cut), '[]');
+    if (mobile) C.chk('at 390 px, Ranked 1–N: the table scrolls in its own box', k.inBox > 0, k.inBox);
+    if (width >= 1440) C.chk('at ' + width + ' px, Ranked 1–N: the table fits, with no box of its own', !k.boxed);
+    if (OUT && width === 1100) await p.screenshot({ path: join(OUT, 'sfwg-rank-1100.png') });
+    await p.evaluate(() => document.querySelector('[data-act=sfby][data-v=pmo]').click()); await p.waitForTimeout(100);
     // the Unfunded tab: Rack & Stack inside the mode, with no sideways scroll
     await p.evaluate(() => document.querySelector('[data-act=sftab][data-v=ufr]').click()); await p.waitForTimeout(150);
     const u = await p.evaluate(() => ({ rs: !!document.getElementById('uiRsT'), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));

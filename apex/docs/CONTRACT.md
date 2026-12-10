@@ -2274,7 +2274,8 @@ version, so what it leaves out is left out of the file, not only off its screens
   New and Edited marks (which fields, never their old values) and gets a rank key that names nothing; the keeper's ranking is
   written again in those keys, without the lines and titles the copy does not hold. Exec ready? and SFCB action on Mandatory
   lines (§49) and the answers on combining (§67) are kept for the lines the copy has.
-- **Not**: the import history, the last import report, the SFWG's ticks and notes (§70).
+- **Not**: the import history, the last import report, the SFWG's ticks and notes (§70) and its ranking of the funded
+  requirements (§89).
 
 Every view of the copy (each picker at each choice, each opener pressed, the switches off), its Help, every export, every
 spend plan PDF and every picture is exactly what a page holding the keeper's whole plan makes, to the byte (a workbook's clock
@@ -3832,3 +3833,31 @@ them back."*
     shows it: it began at the whole start-of-year plan and showed no line; it now begins at the table's figure, and the
     money reads as new once the pull on screen names its service.
 - Version `2026-12-09.6`.
+
+## §89 SFWG mode ranks the funded requirements 1 to N (Brad, 10 Dec 2026: "For SFWG, can we also add in the ability to rack and stack funded priorities to what we already have"; then "Go on 187")
+
+- **His answers, 10 Dec 2026.** Asked whether the ranking is one list or one per PMO: *"One overall ranking."* Asked
+  whether it shows anywhere outside SFWG mode: *"No."* Asked whether funded and unfunded join one list: *"Keep it separate.
+  I only want to be able to rank the funded items."*
+- **What it does.** SFWG mode's Funded requirements tab has a *Funded list* switch: *By PMO*, as before, and *Ranked 1–N*.
+  Ranked 1–N lists every funded requirement of the appropriation and year in one list, every PMO together, with its rank,
+  its PMO, each service, Total, Running (the total down to that line), Awarded, Still to award, Next award, Status and
+  Discussed. A line moves as a Rack & Stack line moves: a typed rank, ▲ ▼ and Top, a drag, Alt+arrow. The line just
+  moved is lit and the message line says where it went (*rank N of M among the funded requirements*); a rank outside 1 to N
+  goes to the nearer end and says so; a blank rank changes nothing and says so.
+- **Before the first move** the list is largest first (planned dollars, then the title) and the bar says *Not yet ranked*.
+  The first move makes it the SFWG's ranking. A requirement the ranking does not hold (one a later pull brought) follows the
+  ranked ones, largest first, and the bar says so. A ranked requirement no longer funded is named in the bar, kept out of
+  the list and kept in the ranking until *Take it out of the ranking* is pressed. *Back to largest first* asks first and
+  clears the ranking of that appropriation and year; the ticks and notes stay.
+- **Where it is kept.** `state.sfwg.rank`, one list of requirement keys for each appropriation and year (`'om|2027'`), saved
+  in the page's file with the ticks and notes (§70) and brought by Import from last version: a year this page has not
+  ranked takes the last version's ranking, a year it has ranked keeps its own. A plan whose ranking is not a list of its
+  own year's requirement keys, each once, is refused when it is read.
+- **Where it is not.** It changes no figure: the Summary, the model, the PDFs, the workbook and every other view are what
+  they were. It shows only in SFWG mode, By PMO is unchanged, and Rack & Stack's ranking of the unfunded (`ufrRank`) is
+  never read or written by it. A view-only copy has no SFWG mode and carries no ranking; its store refuses one. Show narrows
+  the lines but keeps each line's rank and Running; Sort is hidden while ranked, because the ranking is the order.
+- **Held by** `test/sfwg-rank.test.mjs` (48 checks; each of fourteen planted mistakes turns one red), the Ranked 1–N block
+  of `test/sfwg-layout.test.mjs`, and `test/design.test.mjs`, which measures the ranked list at every width.
+- Version `2026-12-10`.
