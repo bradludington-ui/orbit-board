@@ -581,6 +581,39 @@ had no error, and one warning. It waits for Brad's go.
 - **Checks to hold:** GitHub's run on the pull request that makes the change (the workflow runs on a change to its own file)
   passes every step as it does now, with no warning; `npm run check`.
 
+#### 187. SFWG mode: rack and stack the funded requirements, as the unfunded list already is (Brad, 10 Dec 2026; not built)
+Brad: *"For SFWG, can we also add in the ability to rack and stack funded priorities to what we already have"*. APEX only.
+It waits for Brad's go and his answers to the questions below.
+- **What he sees today** (read from the code and CONTRACT §70, 10 Dec 2026; not yet photographed): SFWG mode has two tabs.
+  *Unfunded · Rack & Stack* ranks the unfunded lines 1 to N for one appropriation and year, every PMO in one list, with ▲, ▼,
+  Top, a rank box, a drag and Alt with an arrow, and a Running total (§68). *Funded requirements* lists the Discretionary
+  requirements grouped by PMO, each PMO with its subtotal; Sort orders each PMO's lines by Largest first, Next award or Late
+  first (`UI_SF_SORT`). Nothing there can be put in an order of the group's own, and nothing ranks across PMOs.
+- **What is needed:** the group can put the funded requirements in priority order, 1 to N, the way it already does the
+  unfunded lines.
+- **Proposed** (each a default for Brad to confirm or change):
+  1. On *Funded requirements*, a choice of **By PMO** (today's view, unchanged) or **Ranked 1–N**: one list of every funded
+     requirement of that appropriation and year, every PMO together, with Rack & Stack's controls (▲, ▼, Top, a rank box, a
+     drag, Alt with an arrow), its "was #N → #M" light on the line just moved, and a Running total ($K) beside Total. The
+     Discussed tick, the note and the plan events stay on each line as they are now.
+  2. The ranking is saved in the file with the SFWG's ticks and notes (`state.sfwg`), kept by the requirement's key as the
+     ticks are, so a new pull keeps it; carried by Import from last version; checked on opening; not in a view-only copy
+     (SFWG mode is not in one).
+  3. A requirement never ranked (new in a later pull, or never moved) comes after the ranked ones, largest first. One the
+     pull no longer has is flagged, with a way to take it out of the ranking, as §43 does for the unfunded list. *Back to
+     largest first* takes the ranking off that appropriation and year, after asking.
+  4. It changes no figure: the spend plan, the Summary, the Overview, the workbook and the PDFs are the same before and after
+     any move. The ranking is shown only in SFWG mode.
+- **Questions for Brad:**
+  - One list across every PMO (as Rack & Stack does), or a rank within each PMO?
+  - Should the funded ranking appear anywhere outside SFWG mode (the PDFs, the workbook, a view-only copy)?
+  - Should funded and unfunded stay two lists, or be one list where unfunded lines can be ranked above funded ones?
+- **Checks to hold:** `sfwg.test.mjs` extended (moves by every control, the ranking saved and reopened, Import from last
+  version, a new pull keeping it, a requirement gone flagged, the figures unchanged by any move, each check proven by a
+  planted mistake); `sfwg-layout.test.mjs` at its widths with the new columns; the design check; photographs before and after
+  at 1440, 1366 and 390 px (§82); a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
+  full run; `npm run check`.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
