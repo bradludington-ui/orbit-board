@@ -583,7 +583,7 @@ had no error, and one warning. It waits for Brad's go.
 
 #### 187. SFWG mode: rack and stack the funded requirements, as the unfunded list already is (Brad, 10 Dec 2026; not built)
 Brad: *"For SFWG, can we also add in the ability to rack and stack funded priorities to what we already have"*. APEX only.
-It waits for Brad's go and his answers to the questions below.
+Brad answered the questions on 10 Dec 2026 (below); it waits for his go.
 - **What he sees today** (read from the code and CONTRACT §70, 10 Dec 2026; not yet photographed): SFWG mode has two tabs.
   *Unfunded · Rack & Stack* ranks the unfunded lines 1 to N for one appropriation and year, every PMO in one list, with ▲, ▼,
   Top, a rank box, a drag and Alt with an arrow, and a Running total (§68). *Funded requirements* lists the Discretionary
@@ -604,10 +604,9 @@ It waits for Brad's go and his answers to the questions below.
      largest first* takes the ranking off that appropriation and year, after asking.
   4. It changes no figure: the spend plan, the Summary, the Overview, the workbook and the PDFs are the same before and after
      any move. The ranking is shown only in SFWG mode.
-- **Questions for Brad:**
-  - One list across every PMO (as Rack & Stack does), or a rank within each PMO?
-  - Should the funded ranking appear anywhere outside SFWG mode (the PDFs, the workbook, a view-only copy)?
-  - Should funded and unfunded stay two lists, or be one list where unfunded lines can be ranked above funded ones?
+- **Brad's answers** (10 Dec 2026): *"One overall ranking."* (one list, every PMO together, as proposed in 1); *"No."* (the
+  funded ranking appears nowhere outside SFWG mode: not in the PDFs, the workbook or a view-only copy); *"Keep it separate. I
+  only want to be able to rank the funded items."* (the funded and unfunded lists stay two lists; Rack & Stack is unchanged).
 - **Checks to hold:** `sfwg.test.mjs` extended (moves by every control, the ranking saved and reopened, Import from last
   version, a new pull keeping it, a requirement gone flagged, the figures unchanged by any move, each check proven by a
   planted mistake); `sfwg-layout.test.mjs` at its widths with the new columns; the design check; photographs before and after
