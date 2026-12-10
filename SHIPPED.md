@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-10: SFWG mode ranks the funded requirements 1 to N -- item 187, built on Brad's "Go on 187" of 10 Dec 2026; not yet merged
+### APEX 2026-12-10: SFWG mode ranks the funded requirements 1 to N -- item 187, built on Brad's "Go on 187" of 10 Dec 2026; merged on his "Merge after GitHub run passes if no errors" of 10 Dec 2026 (PR #111)
 CONTRACT §89 is its record.
 - **What he asked:** *"For SFWG, can we also add in the ability to rack and stack funded priorities to what we already
   have"*, and then: *"One overall ranking."*, *"No."* (shown nowhere outside SFWG mode), *"Keep it separate. I only want to
@@ -19,6 +19,8 @@ CONTRACT §89 is its record.
 - **Checks:** `test/sfwg-rank.test.mjs` (new, 48 checks; fourteen planted mistakes, each caught), a Ranked 1–N block in
   `test/sfwg-layout.test.mjs`, the ranked list measured at every width by `test/design.test.mjs`; photographs before and
   after at 1440, 1366 and 390 px.
+- **Run:** GitHub's run of the APEX tests on the pushed commit (`e0f1fcd9`) passed every step with no errors (one warning,
+  the Node.js 20 notice logged as item 186); merged with a merge commit (`63e50aee`), main's files the tested commit's.
 
 ### APEX 2026-12-09.6: on Plan vs Actual every figure follows the switches, Why it differs with the rest -- built on Brad's words of 9 Dec 2026 ("For plan vs actuals, when I turn off mandatory, I need all the numbers throughout the page to reflect that change.  Under the Why It Differs section, the numbers reflect mandatory"); merged on his "Merge after GitHub run passes if no errors" of 9 Dec 2026 (PR #110)
 An APEX change built on his words as he gave them, as the menu's last two changes were (CONTRACT §83 and §86): it was not a
