@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-09.6';
+SP.VERSION = '2026-12-10';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -338,6 +338,10 @@ function st_checkSfwg(F) {
   if (F.done !== undefined && !(st_isObj(F.done) && Object.keys(F.done).every(k => typeof F.done[k] === 'string'))) return no + 'a Discussed tick is not a time)';
   if (F.note !== undefined && !(st_isObj(F.note) && Object.keys(F.note).every(k => st_isObj(F.note[k]) && typeof F.note[k].t === 'string' && F.note[k].t.length <= ST_SFWG_NOTE_MAX && (F.note[k].at === undefined || typeof F.note[k].at === 'string'))))
     return no + 'a note is not text of up to ' + ST_SFWG_NOTE_MAX + ' characters)';
+  // §89 the funded ranking: {'ap|fy': [key, …]}, each key a requirement's, once
+  if (F.rank !== undefined && !(st_isObj(F.rank) && Object.keys(F.rank).every(g => /^[a-z]+\|\d{4}$/.test(g) && Array.isArray(F.rank[g])
+    && F.rank[g].every(k => st_sfwgKeyOk(k) && k.startsWith(g + '|')) && new Set(F.rank[g]).size === F.rank[g].length)))
+    return no + 'a ranking of the funded requirements is not a list of them, each once)';
   return '';
 }
 // §77 the pulls held as the baseline: {ap: {setAt}}, one an appropriation
@@ -1255,8 +1259,9 @@ SP.takeSettings = function takeSettings(text, name) {
   if (hasUfr) brings.push('the unfunded list' + (n(inc.ufr) === 1 ? '' : 's') + ' for ' + st_list(Object.keys(inc.ufr).sort().map(k => 'FY' + k)));
   if (st_isObj(inc.ufrEdits) && !st_checkUfrEdits(inc.ufrEdits)) { const I = inc.ufrEdits, na = (I.add || []).length, ne = n(I.edit), nd = n(I.del);   // §69
     if (na || ne || nd) brings.push('your own unfunded lines (' + na + ' added, ' + ne + ' edited, ' + nd + ' deleted)'); }
-  if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note);   // §70
-    if (nt || nn) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's') + ')'); }
+  if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note), nr = n(inc.sfwg.rank);   // §70, §89
+    if (nt || nn || nr) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's')
+      + (nr ? ', the funded ranking of ' + nr + ' appropriation' + (nr === 1 ? '' : 's') + ' and year' + (nr === 1 ? '' : 's') : '') + ')'); }
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
@@ -1296,7 +1301,10 @@ SP.takeSettings = function takeSettings(text, name) {
     const F = st_sfwgF();
     for (const k of Object.keys(inc.sfwg.done || {})) if (!st_own(F.done, k)) F.done[k] = inc.sfwg.done[k];
     for (const k of Object.keys(inc.sfwg.note || {})) if (!st_own(F.note, k)) F.note[k] = st_clone(inc.sfwg.note[k]);
-    if (Object.keys(F.done).length || Object.keys(F.note).length) st.sfwg = F;
+    const RK = st_isObj(F.rank) ? F.rank : {};
+    for (const g of Object.keys(inc.sfwg.rank || {})) if (!st_own(RK, g)) RK[g] = inc.sfwg.rank[g].slice();   // §89 a group this page ranks keeps this page's order
+    if (Object.keys(RK).length) F.rank = RK; else delete F.rank;
+    if (!st_sfwgEmpty(F)) st.sfwg = F;
   }
   // §84 new tables, never this page's changed in place: a view that keeps its comparison while the table is the same must see it change
   if (ysTake.length) {
@@ -1587,15 +1595,17 @@ SP.setPublish = function setPublish(patch) {
 // carried by Import from last version, never in a view-only copy. Refused in a view-only copy.
 function st_sfwgF() { const st = SP.state; const F = st_isObj(st.sfwg) ? st.sfwg : {};
   if (!st_isObj(F.done)) F.done = {}; if (!st_isObj(F.note)) F.note = {}; return F; }
+const st_sfwgEmpty = F => !Object.keys(F.done || {}).length && !Object.keys(F.note || {}).length && !Object.keys(F.rank || {}).length;
 function st_sfwgPut(F) {
   const st = SP.state;
-  if (!Object.keys(F.done).length && !Object.keys(F.note).length) delete st.sfwg; else st.sfwg = F;
+  if (st_isObj(F.rank) && !Object.keys(F.rank).length) delete F.rank;
+  if (st_sfwgEmpty(F)) delete st.sfwg; else st.sfwg = F;
   st_changed(false);
 }
 const st_sfwgKeyOk = k => typeof k === 'string' && k.length > 0 && k.length <= 1000;
 // -> the marks, a copy: {done: {key: at}, note: {key: {t, at}}}
 SP.sfwgMarks = function sfwgMarks() { const F = SP.state && st_isObj(SP.state.sfwg) ? SP.state.sfwg : {};
-  return { done: st_isObj(F.done) ? st_clone(F.done) : {}, note: st_isObj(F.note) ? st_clone(F.note) : {} }; };
+  return { done: st_isObj(F.done) ? st_clone(F.done) : {}, note: st_isObj(F.note) ? st_clone(F.note) : {}, rank: st_isObj(F.rank) ? st_clone(F.rank) : {} }; };
 // tick or untick: -> true when it changed something
 SP.sfwgSetDiscussed = function sfwgSetDiscussed(key, on, nowIso) {
   if (SP.isViewOnly() || !st_sfwgKeyOk(key)) return false;
@@ -1626,6 +1636,45 @@ SP.sfwgClearDiscussed = function sfwgClearDiscussed(ap, fy) {
   for (const k of ks) delete F.done[k];
   st_sfwgPut(F);
   return ks.length;
+};
+// §89 THE SFWG'S RANKING OF THE FUNDED REQUIREMENTS (Brad, 10 Dec 2026: "For SFWG, can we also add in the ability to rack and
+// stack funded priorities to what we already have"; "One overall ranking"; not outside SFWG mode; "Keep it separate. I only want
+// to be able to rank the funded items."). One list a group (appropriation|FY): the requirements' keys (SP.requirementsOf's, as
+// the ticks are kept), in the group's order. Saved in the file with the ticks and notes, never in a view-only copy, and it moves
+// no money: nothing outside SFWG mode reads it.
+// the funded requirements of one group in the group's order: the ranked ones first, as ranked, then every one never ranked
+// (new in a later pull, or the group never moved) largest first, then by title. A ranked key the list no longer holds is
+// skipped here and named by SP.sfwgRankGone.
+SP.sfwgRanked = function sfwgRanked(reqs, list) {
+  const at = new Map((Array.isArray(list) ? list : []).map((k, i) => [k, i]));
+  const big = (a, b) => b.planned - a.planned || String(a.title || '').localeCompare(String(b.title || ''), 'en', { sensitivity: 'base' }) || String(a.key).localeCompare(String(b.key));
+  return reqs.filter(r => at.has(r.key)).sort((a, b) => at.get(a.key) - at.get(b.key)).concat(reqs.filter(r => !at.has(r.key)).sort(big));
+};
+// the keys of a group's ranking that are no longer among its funded requirements
+SP.sfwgRankGone = function sfwgRankGone(reqs, list) { const has = new Set(reqs.map(r => r.key)); return (Array.isArray(list) ? list : []).filter(k => !has.has(k)); };
+// one requirement moved to place n (1 to N, past the end is the last) of its group's order as shown: -> the group's new list,
+// every requirement in it (the first move makes the whole group the keeper's, as §43 does), the ranked keys no longer listed
+// kept at the end so Take them out decides; null when nothing would change
+SP.sfwgMove = function sfwgMove(reqs, list, key, n) {
+  const cur = SP.sfwgRanked(reqs, list).map(r => r.key), from = cur.indexOf(key);
+  if (from < 0 || !isFinite(n)) return null;
+  const to = Math.min(Math.max(1, Math.round(n)), cur.length) - 1;
+  const gone = SP.sfwgRankGone(reqs, list), had = Array.isArray(list) && list.length;
+  if (to === from && had) return null;
+  cur.splice(from, 1); cur.splice(to, 0, key);
+  return cur.concat(gone);
+};
+// a group's ranking set (a list of keys) or taken off (null): -> true when it changed something. Refused in a view-only copy.
+SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
+  if (SP.isViewOnly() || !/^[a-z]+\|\d{4}$/.test(String(gk))) return false;
+  if (keys !== null && !(Array.isArray(keys) && keys.every(k => st_sfwgKeyOk(k) && k.startsWith(gk + '|')) && new Set(keys).size === keys.length)) return false;
+  const F = st_sfwgF();
+  if (!st_isObj(F.rank)) F.rank = {};
+  const had = st_own(F.rank, gk) ? JSON.stringify(F.rank[gk]) : null;
+  if (keys === null || !keys.length) { if (had === null) return false; delete F.rank[gk]; }
+  else { if (had === JSON.stringify(keys)) return false; F.rank[gk] = keys.slice(); }
+  st_sfwgPut(F);
+  return true;
 };
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and CARRYING ONLY
 // WHAT ITS SCREENS SHOW (Brad, 5 Dec 2026, on the readiness review: the copy carries no deleted Unfunded lines, no tracker

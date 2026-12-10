@@ -790,6 +790,11 @@ main .sfhead .sfexit:hover{background:var(--gold);border-color:var(--gold);color
 .sfbar .seg + .seg{margin-left:18px}
 .sfctl{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 8px}.sfctl .grow{flex:1}
 .sfcount{color:var(--smut)}
+/* §89 Ranked 1–N: what the order is, and the ranking's two ways back */
+.sfrkbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:0 0 8px}.sfrkw{color:var(--smut)}.sfrkgone{color:var(--wine);font-weight:700}
+table.sft tr.sfnone > td{padding:10px;color:var(--smut)}
+/* the ranked list adds Rank, PMO and Running to the same figures: Rack & Stack's widths and size, so it fits a 1440 px screen */
+table.sft.sfrk col.rscsv{width:70px}table.sft.sfrk col.rsctot{width:96px}table.sft.sfrk col.rscrun{width:94px}table.sft.sfrk col.rscrk{width:124px}table.sft.sfrk col.sfcnx{width:80px}table.sft.sfrk col.sfcst{width:80px}table.sft.sfrk col.sfcdd{width:76px}table.sft.sfrk td.n{font-size:13px}
 .sfrs{margin-bottom:4px}
 .rsstrip.sfstrip{grid-template-columns:repeat(5,minmax(0,1fr))}
 .rsc.sfa{border-left-color:#1f5fa8}.rsc.sfr{border-left-color:#5d6b7b}.rsc.sfl{border-left-color:var(--wine)}

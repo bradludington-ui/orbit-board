@@ -1,6 +1,26 @@
 ## Shipped
 
-### APEX 2026-12-09.6: on Plan vs Actual every figure follows the switches, Why it differs with the rest -- built on Brad's words of 9 Dec 2026 ("For plan vs actuals, when I turn off mandatory, I need all the numbers throughout the page to reflect that change.  Under the Why It Differs section, the numbers reflect mandatory"); it merges on his word
+### APEX 2026-12-10: SFWG mode ranks the funded requirements 1 to N -- item 187, built on Brad's "Go on 187" of 10 Dec 2026; not yet merged
+CONTRACT §89 is its record.
+- **What he asked:** *"For SFWG, can we also add in the ability to rack and stack funded priorities to what we already
+  have"*, and then: *"One overall ranking."*, *"No."* (shown nowhere outside SFWG mode), *"Keep it separate. I only want to
+  be able to rank the funded items."*
+- **What changed:** SFWG mode's Funded requirements tab has a *Funded list* switch, *By PMO* (as before) or *Ranked 1–N*:
+  every funded requirement of the appropriation and year in one list, every PMO together, with Rank, PMO, each service,
+  Total, Running, Awarded, Still to award, Next award, Status and Discussed. A line moves by a typed rank, ▲ ▼ and Top, a
+  drag or Alt+arrow, as in Rack & Stack; the moved line is lit and the message line says where it went.
+- **Before the first move** the list is largest first; a requirement the ranking does not hold follows the ranked ones,
+  largest first; one no longer funded is named in the bar with *Take it out of the ranking*; *Back to largest first* asks,
+  then clears that year's ranking and keeps the ticks and notes.
+- **Kept** in the page's file with the SFWG ticks and notes (`state.sfwg.rank`), brought by Import from last version (a
+  year this page has ranked keeps its own), refused on reading when it is not a list of that year's requirements each once.
+- **Not changed:** no figure moves; the Summary, the PDFs, the workbook and every other view are the same; By PMO and Rack &
+  Stack are unchanged; a view-only copy has no SFWG mode and no ranking.
+- **Checks:** `test/sfwg-rank.test.mjs` (new, 48 checks; fourteen planted mistakes, each caught), a Ranked 1–N block in
+  `test/sfwg-layout.test.mjs`, the ranked list measured at every width by `test/design.test.mjs`; photographs before and
+  after at 1440, 1366 and 390 px.
+
+### APEX 2026-12-09.6: on Plan vs Actual every figure follows the switches, Why it differs with the rest -- built on Brad's words of 9 Dec 2026 ("For plan vs actuals, when I turn off mandatory, I need all the numbers throughout the page to reflect that change.  Under the Why It Differs section, the numbers reflect mandatory"); merged on his "Merge after GitHub run passes if no errors" of 9 Dec 2026 (PR #110)
 An APEX change built on his words as he gave them, as the menu's last two changes were (CONTRACT §83 and §86): it was not a
 queue item, so it has no number. CONTRACT §88 is its record.
 - **What he saw:** on Plan vs Actual with Mandatory turned off, the tables showed the discretionary plan and *Why it differs*
@@ -47,8 +67,8 @@ queue item, so it has no number. CONTRACT §88 is its record.
   earlier, so that neither figure is $0; it and two more like it then turned checks red.
 - **Run** (9 Dec 2026): `node apex/test/run-all.mjs`, all 82 files passed. The design check measured 149 states (every view
   at 1440, 1366, 1024 and 390 px, the keeper's page and a view-only copy, and the top line in its long form) and found
-  nothing. `node apex/build.mjs --check` and `npm run check` pass. GitHub's own run of the tests on the pushed commit had
-  not finished when this was written.
+  nothing. `node apex/build.mjs --check` and `npm run check` pass. GitHub's own run of the tests on the pushed commit
+  (`b806abeb`) passed before the merge.
 - **Photographed** before and after at 1440, 1366 and 390 px, with Mandatory off and with both lanes on, and shown to Brad.
 - **Found while building it, logged and not built:** item 184 (in a plan that keeps O&M FY2025, a budget the BAE report alone
   marks as OBBBA funding is counted on Plan vs Actual where the Summary leaves it out) and item 185 (*Service not identified*
