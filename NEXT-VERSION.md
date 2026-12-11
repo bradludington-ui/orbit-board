@@ -708,6 +708,11 @@ waits for his go.
      Brad, 11 Dec 2026: *"Give me mock ups for the expiring money suggestions so I can see. Include the other noted updates in
      the mockups"*: four printed pages (made-up figures, every change above in place, each one sheet) shown in chat that
      day. With the Late box gone the page has room to spare, so in A, B and C the charts are back to their full height.
+     Then (11 Dec 2026): *"Let's expand to five requirements for the 30, 60, 90 day section. Also let's create some kind of
+     header for that section and the unfunded section so it's easy to differentiate. Update the mock up."* The mockups again:
+     five requirements a month (the item 188 limit of three is lifted), and a dark header bar over each section
+     (*Planned awards: next 30, 60 and 90 days* and *Unfunded: top 5 of each appropriation*, each with a note on its right).
+     Each still prints on one sheet: A and D keep full-height charts; B needs them a little shorter, C much shorter.
 - **Checks to hold:** `outlook.test.mjs` and `outlook-print.test.mjs` changed to the new page (each change proven by a
   planted mistake), still one printed sheet at its fullest; the design check; photographs before and after at 1440, 1366
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
