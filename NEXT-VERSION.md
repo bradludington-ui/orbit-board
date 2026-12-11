@@ -684,7 +684,8 @@ waits for his go.
      The status counts are gone from the page (each row of the table still says its status).
   2. On this page the printed top line is *APEX FY2027 · Data through Nov-2026 · All services, both lanes*: no pull import
      dates and no BAE file name. Every other printed view keeps its line as it is.
-  3. The top 5 unfunded: one row of four columns across the sheet (O&M, Full Fund, Initial Spares, OPN), each five lines.
+  3. The top 5 unfunded: one row of three columns across the sheet (O&M, Full Fund, Initial Spares), each five lines. Brad,
+     11 Dec 2026: *"For number 3 there will not be OPN unfundeds. Just keep it to the other three appropriations."*
   4. No Late box (the Late tile and the table's Late column stay). Three month boxes across the sheet, a third of it each,
      so the name column gets about twice the room. See question A on what each line names.
   5. Expiring money: see question C.
@@ -704,6 +705,9 @@ waits for his go.
      - **C3: the Expiring tile widened** into the space the OSD tile leaves, holding the small table (block, unobligated,
        planned by 30 Sep, not planned); the tiles get taller.
      - **C4: beside the charts.** Four charts and the Expiring box in one row; the charts get narrower.
+     Brad, 11 Dec 2026: *"Give me mock ups for the expiring money suggestions so I can see. Include the other noted updates in
+     the mockups"*: four printed pages (made-up figures, every change above in place, each one sheet) shown in chat that
+     day. With the Late box gone the page has room to spare, so in A, B and C the charts are back to their full height.
 - **Checks to hold:** `outlook.test.mjs` and `outlook-print.test.mjs` changed to the new page (each change proven by a
   planted mistake), still one printed sheet at its fullest; the design check; photographs before and after at 1440, 1366
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
