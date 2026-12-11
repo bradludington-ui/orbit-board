@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-10** (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); before it 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built as APEX 2026-12-11 and not merged (a Monthly Outlook in the keeper's page: the 30-60-90 day outlook and his key execution metrics on one printed page, CONTRACT §90). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-11.2** (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026, not merged, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -613,7 +613,7 @@ Brad answered the questions on 10 Dec 2026 (below) and said "Go on 187" the same
   at 1440, 1366 and 390 px (§82); a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
   full run; `npm run check`.
 
-#### 188. APEX: a Monthly Outlook in the keeper's page, printed on one page each month: the 30-60-90 day outlook and the key execution metrics (Brad, 11 Dec 2026; built 11 Dec 2026 on his "Go on 188", APEX 2026-12-11, CONTRACT §90; not merged)
+#### 188. APEX: a Monthly Outlook in the keeper's page, printed on one page each month: the 30-60-90 day outlook and the key execution metrics (Brad, 11 Dec 2026; built 11 Dec 2026 on his "Go on 188", APEX 2026-12-11, CONTRACT §90; merged 11 Dec 2026, PR #112)
 Brad: *"In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day outlook. I need
 to be able to print this monthly. It needs to show that data and then my key execution metrics. Let's walk through a sample
 of this one pager"*. After the sample (made-up figures, one landscape letter page, shown in chat 11 Dec 2026): *"Add top 5
@@ -667,6 +667,60 @@ appropriation, yes, next three months, Print only"* (below). APEX only. It waits
   planted mistake); it prints as one page (counted in the PDF Chromium makes); absent from a view-only copy; the design check
   at every width; photographs before and after at 1440, 1366 and 390 px (§82) and of the printed page; a CONTRACT section
   with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
+
+#### 189. APEX: the Monthly Outlook's page laid out again: no OSD tile, no import dates, the unfunded in one row, no Late box, wider month lists, expiring money placed another way (Brad, 11 Dec 2026; built 11 Dec 2026 on his "Go on 189", APEX 2026-12-11.2, CONTRACT §91; not merged)
+Brad, of the Monthly Outlook (item 188, APEX 2026-12-11): *"For the one pager let's do the following 1. Remove the Against
+the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at the top but keep the Data Through but. 3. Let's put the
+top 5 Unfundeds across the same row and move the Expiring Money section. Essentially, move Initial Spares unfundeds there. 4.
+Let's remove the Late: planned, not awarded section and expand the 30 60 90 day sections to where we can read more of the
+plan event. Try to maximize the plan event title. We don't have to read it all but I want most of it shown where possible.
+5. I like the expiring money section but we need to find another way to fit it in. Provide suggestions."* APEX only. It
+waits for his go.
+- **What he sees today:** six tiles, the last *Against the OSD goal*; the printed line at the top names each pull's import
+  date and the BAE report's file; the unfunded box holds two appropriations a row beside Expiring money; four boxes under
+  the table (30, 60, 90 days and Late), so each listed name has about a sixth of the sheet and a long one is cut early.
+- **Proposed:**
+  1. Five tiles, the same width each: Obligated, Executed against plan to date, Late, Planned next 90 days, Expiring 30 Sep.
+     The status counts are gone from the page (each row of the table still says its status).
+  2. On this page the printed top line is *APEX FY2027 · Data through Nov-2026 · All services, both lanes*: no pull import
+     dates and no BAE file name. Every other printed view keeps its line as it is.
+  3. The top 5 unfunded: one row of three columns across the sheet (O&M, Full Fund, Initial Spares), each five lines. Brad,
+     11 Dec 2026: *"For number 3 there will not be OPN unfundeds. Just keep it to the other three appropriations."*
+  4. No Late box (the Late tile and the table's Late column stay). Three month boxes across the sheet, a third of it each,
+     so the name column gets about twice the room. See question A on what each line names.
+  5. Expiring money: see question C.
+  6. The page still prints on one sheet, checked as item 188's is; the charts stay.
+- **Questions for Brad:**
+  A. Each line in a month box is today a requirement (its title, with its plan events in that month added together). Should
+     a line be each **plan event** instead (the plan event's name, its requirement's PMO and appropriation, $), as "plan
+     event title" reads? Then a requirement with two events that month is two lines.
+  B. Keep *Approved from the BAE report of 31 Jan 2026* on the top line (the report's own date, not an import date), or drop
+     it too?
+  C. Where expiring money goes (each keeps the Expiring 30 Sep tile):
+     - **C1 (recommended): in the table.** One column, *Not planned by 30 Sep*, filled on the rows in their last year to
+       obligate, with those rows marked; the note under the table names the expired blocks. No new box, and the figure sits
+       on the block it belongs to.
+     - **C2: a line under the tiles.** *Expiring 30 Sep: O&M FY27 390.3 unobligated, 271.6 planned, 118.7 not planned ·
+       Full Fund FY25 …*, one or two lines of words.
+     - **C3: the Expiring tile widened** into the space the OSD tile leaves, holding the small table (block, unobligated,
+       planned by 30 Sep, not planned); the tiles get taller.
+     - **C4: beside the charts.** Four charts and the Expiring box in one row; the charts get narrower.
+     Brad, 11 Dec 2026: *"Give me mock ups for the expiring money suggestions so I can see. Include the other noted updates in
+     the mockups"*: four printed pages (made-up figures, every change above in place, each one sheet) shown in chat that
+     day. With the Late box gone the page has room to spare, so in A, B and C the charts are back to their full height.
+     Then (11 Dec 2026): *"Let's expand to five requirements for the 30, 60, 90 day section. Also let's create some kind of
+     header for that section and the unfunded section so it's easy to differentiate. Update the mock up."* The mockups again:
+     five requirements a month (the item 188 limit of three is lifted), and a dark header bar over each section
+     (*Planned awards: next 30, 60 and 90 days* and *Unfunded: top 5 of each appropriation*, each with a note on its right).
+     Each still prints on one sheet: A and D keep full-height charts; B needs them a little shorter, C much shorter.
+- **Brad's answers** (11 Dec 2026, *"D. Requirement"*): expiring money goes **beside the charts** (C4, mockup D: four charts
+  and the Expiring box in one row, the expired blocks named under its table); each line in a month box stays **a
+  requirement** (its title, with its plan events in that month added together). Question B (the BAE report's date on the
+  top line) was not answered: it is left off, as in the mockups, unless he says otherwise.
+- **Checks to hold:** `outlook.test.mjs` and `outlook-print.test.mjs` changed to the new page (each change proven by a
+  planted mistake), still one printed sheet at its fullest; the design check; photographs before and after at 1440, 1366
+  and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
+  full run; `npm run check`.
 
 ## Later
 

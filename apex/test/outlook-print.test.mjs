@@ -3,7 +3,8 @@
 // its fullest: every appropriation's unfunded list holds seven lines, so five are listed for each, and every name is long. The
 // page is printed as the browser's print window prints it (Letter, landscape, the CUI line in the margins) and must be ONE sheet;
 // on paper every listed name is one line (cut with … where it is longer) and nothing runs off the sheet's side. On screen the
-// same names are whole. APEX_SHOTS=<folder> keeps the printed page as a PDF and a picture of it.
+// same names are whole. Laid out again in §91: five tiles, three months of five requirements, O&M, Full Fund and Initial Spares
+// unfunded in one row (OPN's seven lines are seeded and must not be listed), expiring money in the charts' row. APEX_SHOTS=<folder> keeps the printed page as a PDF and a picture of it.
 //
 //   node apex/test/outlook-print.test.mjs
 process.env.TZ = 'America/New_York';
@@ -61,8 +62,8 @@ try {
     wins: [...document.querySelectorAll('#uiOlHappen section')].map(s => s.querySelectorAll('tr:not(.olmore)').length),
     cut: [...document.querySelectorAll('#uiOlUfr td.olnm')].filter(td => td.scrollWidth > td.clientWidth + 1).length,
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-  C.eq('the page at its fullest: four appropriations, five unfunded lines each', J(scr.groups), J([5, 5, 5, 5]));
-  C.chk('… and each month and Late list three', scr.wins.length === 4 && scr.wins.every(n => n === 3), J(scr.wins));
+  C.eq('the page at its fullest: O&M, Full Fund and Initial Spares, five unfunded lines each (OPN seeded, not listed)', J(scr.groups), J([5, 5, 5]));
+  C.chk('… and each of the three months lists five', scr.wins.length === 3 && scr.wins.every(n => n === 5), J(scr.wins));
   C.eq('on screen every name is whole and the page does not scroll sideways', J([scr.cut, scr.sideways]), J([0, 0]));
 
   // printed: as the print window prints it
@@ -86,13 +87,19 @@ try {
       sign: getComputedStyle(document.querySelector('main.ol .olsign')).display,
       charts: document.querySelectorAll('main.ol .olcharts .ovsvg').length,
       // each row of boxes stays one row on the sheet (a window this narrow would put them in two or three)
-      rows: ['.oltiles > .tile', '.olgrid > section', '.oltwo > section', '.olcharts > *', '.olufrs > .olug'].map(q => {
+      rows: ['.oltiles > .tile', '.olgrid > section', '.olufrs > .olug', '.olcharts > *'].map(q => {
         const els = [...document.querySelectorAll('main.ol ' + q)], tops = new Set(els.map(e => Math.round(e.getBoundingClientRect().top)));
-        return [q, els.length, q === '.olufrs > .olug' ? tops.size <= Math.ceil(els.length / 2) : tops.size === 1]; }),
+        // and the row is filled: its last box ends at the row's right edge (five tiles in six columns would leave one empty)
+        const box = els.length ? els[0].parentElement.getBoundingClientRect() : null, ends = els.map(e => e.getBoundingClientRect().right);
+        return [q, els.length, tops.size === 1, !!box && Math.abs(Math.max(...ends) - box.right) <= 2]; }),
+      last: (document.querySelector('main.ol .olcharts > :last-child') || {}).id,
+      head: (document.getElementById('uiPrintHead') || {}).textContent || '',
     };
   });
-  C.eq('on paper the tiles, the months, the unfunded and expiring boxes and the charts each keep one row; the unfunded two to a row',
-    J(pr.rows), J([['.oltiles > .tile', 6, true], ['.olgrid > section', 4, true], ['.oltwo > section', 2, true], ['.olcharts > *', 4, true], ['.olufrs > .olug', 4, true]]));
+  C.eq('on paper the five tiles, the three months, the three unfunded lists, and the four charts with expiring money each keep one row and fill it',
+    J(pr.rows), J([['.oltiles > .tile', 5, true, true], ['.olgrid > section', 3, true, true], ['.olufrs > .olug', 3, true, true], ['.olcharts > *', 5, true, true]]));
+  C.eq('… expiring money last in the charts’ row', pr.last, 'uiOlExp');
+  C.chk('the printed line names Data through and no import date', /· Data through \w{3}-\d{4} · /.test(pr.head) && !/imported/.test(pr.head), pr.head);
   C.eq('on paper every listed name is one line', J(pr.twoLine), '[]');
   C.chk('… a long one cut with …', pr.cutUfr > 0 && pr.ell === 'ellipsis', J([pr.cutUfr, pr.ell]));
   C.eq('… and nothing runs off the sheet’s side', J(pr.past), '[]');

@@ -1,6 +1,23 @@
 ## Shipped
 
-### APEX 2026-12-11: the Monthly Outlook, 30, 60 and 90 days on one printed page -- item 188, built on Brad's "Go on 188" of 11 Dec 2026; not merged
+### APEX 2026-12-11.2: the Monthly Outlook laid out again -- item 189, built on Brad's "Go on 189" of 11 Dec 2026; not merged (PR #113)
+CONTRACT §91 is its record.
+- **What he asked:** *"1. Remove the Against the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at the top but
+  keep the Data Through … 3. Let's put the top 5 Unfundeds across the same row and move the Expiring Money section … 4. Let's
+  remove the Late: planned, not awarded section and expand the 30 60 90 day sections … 5. I like the expiring money section but
+  we need to find another way to fit it in"*; *"For number 3 there will not be OPN unfundeds"*; *"Let's expand to five
+  requirements for the 30, 60, 90 day section. Also let's create some kind of header for that section and the unfunded
+  section"*; and, on the mockups, *"D. Requirement"*.
+- **What changed:** five tiles (the On track / Within 10 / Behind tile is gone); the printed top line on this page names Data
+  through and what is shown, no import dates; a navy bar over *Planned awards* and one over *Unfunded*; each of the three
+  months lists its five largest requirements, side by side, and the Late list is gone (Late stays a tile and a column); the
+  unfunded is O&M, Full Fund and Initial Spares in one row, no OPN; expiring money is the last box in the charts' row. Still
+  one printed sheet. The Help says the same.
+- **Held by:** `test/outlook.test.mjs` (52 checks) and `test/outlook-print.test.mjs` (14), changed to the new layout; each of
+  25 planted mistakes turns one red. Two rules that did nothing on paper were taken out (a chart height cap that no longer
+  binds, a no-wrap the flex sizes already give).
+
+### APEX 2026-12-11: the Monthly Outlook, 30, 60 and 90 days on one printed page -- item 188, built on Brad's "Go on 188" of 11 Dec 2026; merged on his "Merge" of 11 Dec 2026 (PR #112)
 CONTRACT §90 is its record.
 - **What he asked:** *"In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day
   outlook. I need to be able to print this monthly. It needs to show that data and then my key execution metrics"*; of the

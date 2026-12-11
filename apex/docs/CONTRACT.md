@@ -3899,3 +3899,31 @@ them back."*
   side, each row of boxes one row). Each of sixteen planted mistakes turns one red. `test/design.test.mjs` measures the view at
   every width with the rest.
 - Version `2026-12-11`.
+
+## §91 The Monthly Outlook laid out again (Brad, 11 Dec 2026: "For the one pager let's do the following"; then "Go on 189")
+
+- **His words, 11 Dec 2026.** *"1. Remove the Against the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at
+  the top but keep the Data Through … 3. Let's put the top 5 Unfundeds across the same row and move the Expiring Money
+  section … 4. Let's remove the Late: planned, not awarded section and expand the 30 60 90 day sections to where we can read
+  more of the plan event. Try to maximize the plan event title … 5. I like the expiring money section but we need to find
+  another way to fit it in."* Then *"For number 3 there will not be OPN unfundeds. Just keep it to the other three
+  appropriations"*; on the mockups, *"Let's expand to five requirements for the 30, 60, 90 day section. Also let's create
+  some kind of header for that section and the unfunded section so it's easy to differentiate"*; to the two questions,
+  *"D. Requirement"* (expiring money beside the charts; each line of a month's list a requirement).
+- **Five tiles.** The tile of the blocks On track, Within 10 and Behind is gone (`SP.outlookOf` no longer counts
+  `SP.overviewOf`'s statuses); the five that stay share the row. The table's Status columns are unchanged.
+- **The printed top line** on this page is *APEX FY… · Data through … · what is shown*: the pulls and the BAE report with
+  their import dates are left off this sheet only. Every other page prints them as before.
+- **Planned awards** has a bar of its own (*Planned awards: next 30, 60 and 90 days*), and under it the three months side by
+  side, each its five largest requirements (`SP.OUTLOOK_LIST` 5), the rest as *and N more*. The Late list is gone; Late stays
+  a tile and a column of the table.
+- **Unfunded** has a bar of its own (*Unfunded: top 5 of each appropriation*), and under it O&M, Full Fund and Initial Spares
+  side by side, each its top five. OPN is not listed: it has no unfunded list.
+- **Expiring money** is the last box in the row of the four charts, wider than a chart; what it holds is unchanged.
+- **One printed sheet**, still, with five lines a month: the charts, four and expiring money in one row, are as wide as
+  that row allows and about as tall as in §90. Below 1100 px on screen the boxes stack.
+- The Help says the same. **Held by** `test/outlook.test.mjs` (52 checks: the five tiles, the five a month and no Late
+  list, the two bars, no OPN group though the tracker holds an OPN line, expiring money last in the charts' row, the printed
+  line on this page and on the Summary) and `test/outlook-print.test.mjs` (14 checks: one sheet at its fullest, each row of
+  boxes one row that fills the sheet's width, the printed line). Each of twenty-five planted mistakes turns one red.
+- Version `2026-12-11.2`.
