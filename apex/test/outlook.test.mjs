@@ -2,7 +2,10 @@
 // on one page, a 30-60-90 day outlook. I need to be able to print this monthly. It needs to show that data and then my key
 // execution metrics"; of the sample: "Add top 5 unfunded and expiring money; include prior years"; and "Top 5 per appropriation,
 // yes, next three months, Print only". Invented data; every figure below is written out by hand from the rows. That it prints on
-// one sheet is measured in Chromium by test/outlook-print.test.mjs.
+// one sheet is measured in Chromium by test/outlook-print.test.mjs. Laid out again in CONTRACT §91 (Brad, 11 Dec 2026: "For the
+// one pager let's do the following"; "Let's expand to five requirements for the 30, 60, 90 day section"; "For number 3 there
+// will not be OPN unfundeds"): five tiles, five requirements a month and no Late list, O&M, Full Fund and Initial Spares
+// unfunded only, a bar over each of the two lists, expiring money beside the charts, no import dates on the printed line.
 //
 //   node apex/test/outlook.test.mjs
 process.env.TZ = 'America/New_York';
@@ -33,7 +36,7 @@ const K = k => String(k * 1000);
 //   FY2026 (O&M's second year: expired)
 //     K9 India Deck     AV  2,500 Oct 2025 awarded; 1,000 Dec 2026     Approved 3,500, obligated 2,500, unobligated 1,000
 // Windows: Dec 2026 = Delta 3,000, Alpha 2,000, India 1,000, Echo 800, Foxtrot 600 = 7,400 (5); listed: the three largest, and
-// 2 more for 1,400. Jan 2027 = Charlie 12,000. Feb 2027 = Delta 1,000. Late = Bravo 1,500.
+// none more (§91: five a month). Jan 2027 = Charlie 12,000. Feb 2027 = Delta 1,000. Late = Bravo 1,500.
 // FY2027's Obligation % by month (as its slide block plans it: actual through Nov, then each month's plan added; the late
 // 1,500 in its own month, November): Dec (5,000 + 1,500 + 6,400) / 27,000 = 47.78%; Jan + 12,000 = 92.22%; Feb + 1,000 =
 // 95.93%; against om1's goal, 25.00, 33.33 and 41.67. FY2026: Dec (2,500 + 1,000) / 3,500 = 100.00% against om2's 100.
@@ -55,7 +58,9 @@ const OM = [
 const tl = (rank, title, pmo, ccar, usaf, fy = 2027) => ({ ap: 'om', fy, sheet: 'O&M', row: 9 + rank, rank: String(rank), title, pmo, ccar, cents: [usaf * 100000, 0, 0, 0, 0, 0, 0], total: usaf * 100000, status: 'Unfunded', exec: '', sfcb: '' });
 const TRK = { ok: true, fy: 2027, name: 'UFR FY27.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
   tl(3, 'Unf Three', 'AV', 'U3', 300), tl(1, 'Unf One', 'PP', 'U1', 100), tl(6, 'Unf Six', 'AV', 'U6', 600), tl(2, 'Unf Two', 'AV', 'U2', 200),
-  tl(5, 'Unf Five', 'PP', 'U5', 500), tl(4, 'Unf Four', 'AV', 'U4', 400)] };
+  tl(5, 'Unf Five', 'PP', 'U5', 500), tl(4, 'Unf Four', 'AV', 'U4', 400),
+  // §91 an OPN line of the same year: the outlook lists no OPN unfunded ("Just keep it to the other three appropriations")
+  Object.assign(tl(1, 'Opn Gap Line', 'AV', 'U7', 700), { ap: 'opn', sheet: 'OPN' })] };
 const TRK28 = { ok: true, fy: 2028, name: 'UFR FY28.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [tl(1, 'Next Year Gap', 'AV', 'U9', 9000, 2028)] };
 const NOW = '2026-12-02T12:00:00.000Z';
 const wait = async T => { for (let i = 0; i < 200 && !T.window.document.getElementById('uiMain'); i++) await settle(5); };
@@ -96,6 +101,8 @@ try {
   C.chk('… 6 requirements, Dec to Feb 2027', /^6 requirements, Dec to Feb 2027/.test(tileS('next')), tileS('next'));
   C.eq('Expiring 30 Sep: FY2027’s unobligated 22,000', tile('expiring'), M$(22000));
   C.chk('… in one block', /in 1 block in its last year/.test(tileS('expiring')), tileS('expiring'));
+  C.eq('§91 five tiles, the status tile gone (“Remove the Against the OSD Goal”)', J([...main().querySelectorAll('.oltiles > .tile')].map(t => t.getAttribute('data-tile'))),
+    J(['obligated', 'todate', 'late', 'next', 'expiring']));
 
   // the table: a row a block, in the Summary's order
   const T = [...main().querySelectorAll('#uiOlT tbody tr')].map(tr => [...tr.children].map(x => txt(x)));
@@ -110,34 +117,51 @@ try {
     J([M$(30500), M$(7500), '24.59', M$(1500), M$(7400), M$(12000), M$(1000)]));
   C.eq('the window headings', J([...main().querySelectorAll('#uiOlT th.olw')].map(x => txt(x))), J(['30 days · Dec 2026', '60 days · Jan 2027', '90 days · Feb 2027']));
 
-  // what has to happen: three largest a month, the rest added up
+  // §91 the two lists' bars
+  C.chk('a bar over the planned awards, before the three months', txt(doc.getElementById('uiOlSecPlan')).startsWith('Planned awards: next 30, 60 and 90 days')
+    && !!(doc.getElementById('uiOlSecPlan').compareDocumentPosition(doc.getElementById('uiOlHappen')) & Wd.Node.DOCUMENT_POSITION_FOLLOWING), txt(doc.getElementById('uiOlSecPlan')));
+  C.chk('a bar over the unfunded, naming FY2027', /^Unfunded: top 5 of each appropriation.*FY2027/.test(txt(doc.getElementById('uiOlSecUfr'))), txt(doc.getElementById('uiOlSecUfr')));
+  // what has to happen: five largest a month, the rest added up
   const box = ym => main().querySelector('#uiOlHappen section[data-ym="' + ym + '"]');
   const lines = el => [...el.querySelectorAll('table.olli tr')].map(tr => [...tr.children].map(x => txt(x)));
-  C.eq('Dec 2026: 7,400 across 5 requirements', txt(box('2026-12').querySelector('h3 span')), M$(7400) + ' · 5 requirements');
-  C.eq('… its three largest, then and 2 more for 1,400', J(lines(box('2026-12'))), J([
-    ['Delta Lift', 'PP', 'O&M FY27', M$(3000)], ['Alpha Bundle', 'AV', 'O&M FY27', M$(2000)], ['India Deck', 'AV', 'O&M FY26', M$(1000)], ['and 2 more', M$(1400)]]));
+  C.eq('Dec 2026: 7,400 across 5 requirements', txt(box('2026-12').querySelector('h4 span')), M$(7400) + ' · 5 requirements');
+  C.eq('… all five, largest first, no “and N more”', J(lines(box('2026-12'))), J([
+    ['Delta Lift', 'PP', 'O&M FY27', M$(3000)], ['Alpha Bundle', 'AV', 'O&M FY27', M$(2000)], ['India Deck', 'AV', 'O&M FY26', M$(1000)],
+    ['Echo Gear', 'PP', 'O&M FY27', M$(800)], ['Foxtrot Pad', 'AV', 'O&M FY27', M$(600)]]));
+  C.eq('three month boxes side by side, nothing else in their row', J([...doc.querySelectorAll('#uiOlHappen > *')].map(x => x.getAttribute('data-ym'))), J(['2026-12', '2027-01', '2027-02']));
   C.eq('Jan 2027: Charlie alone', J(lines(box('2027-01'))), J([['Charlie Pool', 'PP', 'O&M FY27', M$(12000)]]));
   C.eq('Feb 2027: Delta’s second event', J(lines(box('2027-02'))), J([['Delta Lift', 'PP', 'O&M FY27', M$(1000)]]));
-  C.eq('Late: Bravo, with its month', J(lines(doc.getElementById('uiOlLate'))), J([['Bravo Kit', 'AV', 'O&M FY27', 'Nov-2026', M$(1500)]]));
+  C.chk('§91 no Late list (Late stays a tile and a column)', !doc.getElementById('uiOlLate') && !/Late: planned, not awarded/.test(txt(main())));
 
   // the top 5 unfunded, in the ranking, FY2027 only
   const ug = main().querySelector('#uiOlUfr .olug[data-ap="om"]');
   C.chk('the unfunded box lists O&M', !!ug);
   C.eq('… its 6 FY2027 lines, 2,100 in all (FY2028’s list is not counted)', txt(ug && ug.querySelector('h4 span')), M$(2100) + ' · 6 lines');
+  C.eq('§91 no OPN group, its line listed nowhere', J([[...main().querySelectorAll('#uiOlUfr .olug')].map(g => g.getAttribute('data-ap')), /Opn Gap Line/.test(txt(main()))]), J([['om'], false]));
   C.eq('… the top 5 in rank order', J(ug ? lines(ug).map(r => r.slice(0, 2)) : []), J([['1', 'Unf One'], ['2', 'Unf Two'], ['3', 'Unf Three'], ['4', 'Unf Four'], ['5', 'Unf Five']]));
 
-  // expiring and expired
+  // expiring and expired, beside the charts (§91 "D")
+  C.chk('expiring money is the last box in the charts’ row', !!doc.getElementById('uiOlExp') && doc.getElementById('uiOlExp').parentElement === doc.getElementById('uiOlCharts')
+    && doc.getElementById('uiOlCharts').lastElementChild === doc.getElementById('uiOlExp'));
   C.eq('Expiring: FY2027, 22,000 unobligated, 21,300 planned by 30 Sep, 700 not', J(lines(doc.getElementById('uiOlExp')).filter(r => r[0] !== 'Block')), J([['O&M FY2027', M$(22000), M$(21300), M$(700)]]));
   C.chk('Expired: FY2026, 1,000 unobligated, named apart', /Expired, no longer to be obligated: O&M FY2026 1\.00 unobligated/.test(txt(doc.getElementById('uiOlExpd'))), txt(doc.getElementById('uiOlExpd')));
 
   // the model the page draws (the same figures, held where a picture or a test reads them)
   const X = S.outlookOf(Wd.eval('ui_model()'), S.requirementsOf(Wd.eval('ui_model()')));
   C.eq('the model: the windows’ cents and counts', J(X.windows.map(w => [w.ym, w.cents, w.n, w.top.length, w.restN, w.restC])),
-    J([['2026-12', 740000000, 5, 3, 2, 140000000], ['2027-01', 1200000000, 1, 1, 0, 0], ['2027-02', 100000000, 1, 1, 0, 0]]));
+    J([['2026-12', 740000000, 5, 5, 0, 0], ['2027-01', 1200000000, 1, 1, 0, 0], ['2027-02', 100000000, 1, 1, 0, 0]]));
   C.eq('… to date', J(X.tiles.toDate), J({ awarded: 750000000, due: 900000000, pct: 750000000 / 900000000 }));
   C.eq('… expiring and expired', J([X.expiring.map(x => [x.fy, x.unobligated, x.toAward, x.noPlan]), X.expired.map(x => [x.fy, x.unobligated])]),
     J([[[2027, 2200000000, 2130000000, 70000000]], [[2026, 100000000]]]));
-  C.eq('… three listed a month and five unfunded', J([S.OUTLOOK_LIST, S.OUTLOOK_TOP]), J([3, 5]));
+  C.eq('… five listed a month and five unfunded', J([S.OUTLOOK_LIST, S.OUTLOOK_TOP]), J([5, 5]));
+  C.chk('… and no status count', !('status' in X.tiles), J(Object.keys(X.tiles)));
+
+  // §91 the printed line: Data through, no import dates on this page; every other page keeps them
+  const ph = () => (doc.getElementById('uiPrintHead') || {}).textContent || '';
+  C.chk('the outlook’s printed line: Data through Nov-2026, no import dates', /^APEX FY2027 · Data through Nov-2026 · /.test(ph()) && !/imported/.test(ph()), ph());
+  await click(doc.querySelector('#uiNav [data-v="summary"]'));
+  C.chk('… the Summary’s printed line still names them', /Data through Nov-2026/.test(ph()) && /imported/.test(ph()), ph());
+  await click(doc.querySelector('#uiNav [data-v="outlook"]'));
 
   // Print: the browser's own print window, nothing else
   let printed = 0; Wd.print = () => { printed++; };

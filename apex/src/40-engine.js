@@ -2092,7 +2092,7 @@ SP.chartsOf = function chartsOf(M, reqs) {
 //                  win: [{cents, n, pct, goal, status}]}],                     the Summary's rows, in its order
 //        total: {approved, obligated, unobligated, oblPct, late, lateN, win: [{cents, n}]},
 //        tiles: {obligated, approved, oblPct, toDate: {awarded, due, pct}, late: {cents, n}, next: {cents, n, reqs},
-//                status: [{status, word, n}], noGoal, noPct, expiring: {cents, n}},
+//                expiring: {cents, n}},
 //        windows: [{ym, label, days, cents, n, top: [{req, cents}], restN, restC}],
 //        late: [{req, cents, ym, age, n}], lateCents,                          SP.chartsOf's late awards, most money first
 //        expiring: [{key, apLabel, fy, unobligated, toAward, noPlan}], expired: [{key, apLabel, fy, unobligated}] }
@@ -2105,11 +2105,10 @@ SP.chartsOf = function chartsOf(M, reqs) {
 // toDate: of the plan events dated in a month up to Data through, the cents awarded over the cents due (awarded and late).
 // ---------------------------------------------------------------------------------------------------------------
 // OUTLOOK_TOP: the unfunded lines listed for each appropriation (Brad: "Top 5 per appropriation"). OUTLOOK_LIST: the
-// largest awards listed in each month and in Late. It is three so the page prints on one sheet with every appropriation's
-// five unfunded lines (the order said to Brad when he answered, 11 Dec 2026: these lists come down to three before
-// anything else gives way); the rest of a month is its "and N more" line.
+// largest awards listed in each month, the rest being its "and N more" line: five (§91, Brad, 11 Dec 2026: "Let's expand to
+// five requirements for the 30, 60, 90 day section"; item 188 had three, to fit the Late box the page no longer has).
 SP.OUTLOOK_TOP = 5;
-SP.OUTLOOK_LIST = 3;
+SP.OUTLOOK_LIST = 5;
 SP.outlookOf = function outlookOf(M, reqs, top) {
   const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
   const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;
@@ -2120,7 +2119,7 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   const colOf = ym => { const n = ymN(ym); if (n === null || !Number.isInteger(E)) return null; const i = n - ((E - 1) * 12 + 9) + 1; return i >= 1 && i <= 12 ? i : null; };
   const months = a === null ? [] : [1, 2, 3].map(k => { const ym = ymOf(a + k); return { ym, label: SP.ymWords(ym), days: 30 * k, index: colOf(ym) }; });
   const rows = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows : [];
-  const C = SP.chartsOf(M, R), O = SP.overviewOf(M, null);
+  const C = SP.chartsOf(M, R);
   const sep = Number.isInteger(E) ? E + '-09' : '';
   const blocks = rows.map(b => {
     const mine = R.filter(r => r.ap === b.ap && r.fy === b.fy);
@@ -2161,7 +2160,7 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   return { asOf, asOfLabel: M ? M.asOfLabel : '', E, months, blocks, total, windows, late: C.late, lateCents: C.lateCents, expiring, expired,
     tiles: { obligated: T.obligated, approved: T.approved, oblPct: T.oblPct, toDate: { awarded, due, pct: due > 0 ? awarded / due : null },
       late: { cents: C.lateCents, n: C.late.length }, next: { cents: C.next3.cents, n: C.next3.n, reqs: nextReqs.size },
-      status: O.status, noGoal: O.noGoal, noPct: O.noPct, expiring: { cents: expiring.reduce((s, x) => s + x.unobligated, 0), n: expiring.length } } };
+      expiring: { cents: expiring.reduce((s, x) => s + x.unobligated, 0), n: expiring.length } } };
 };
 
 // ---------------------------------------------------------------------------------------------------------------
