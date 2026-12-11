@@ -668,6 +668,47 @@ appropriation, yes, next three months, Print only"* (below). APEX only. It waits
   at every width; photographs before and after at 1440, 1366 and 390 px (§82) and of the printed page; a CONTRACT section
   with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
+#### 189. APEX: the Monthly Outlook's page laid out again: no OSD tile, no import dates, the unfunded in one row, no Late box, wider month lists, expiring money placed another way (Brad, 11 Dec 2026; not built)
+Brad, of the Monthly Outlook (item 188, APEX 2026-12-11): *"For the one pager let's do the following 1. Remove the Against
+the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at the top but keep the Data Through but. 3. Let's put the
+top 5 Unfundeds across the same row and move the Expiring Money section. Essentially, move Initial Spares unfundeds there. 4.
+Let's remove the Late: planned, not awarded section and expand the 30 60 90 day sections to where we can read more of the
+plan event. Try to maximize the plan event title. We don't have to read it all but I want most of it shown where possible.
+5. I like the expiring money section but we need to find another way to fit it in. Provide suggestions."* APEX only. It
+waits for his go.
+- **What he sees today:** six tiles, the last *Against the OSD goal*; the printed line at the top names each pull's import
+  date and the BAE report's file; the unfunded box holds two appropriations a row beside Expiring money; four boxes under
+  the table (30, 60, 90 days and Late), so each listed name has about a sixth of the sheet and a long one is cut early.
+- **Proposed:**
+  1. Five tiles, the same width each: Obligated, Executed against plan to date, Late, Planned next 90 days, Expiring 30 Sep.
+     The status counts are gone from the page (each row of the table still says its status).
+  2. On this page the printed top line is *APEX FY2027 · Data through Nov-2026 · All services, both lanes*: no pull import
+     dates and no BAE file name. Every other printed view keeps its line as it is.
+  3. The top 5 unfunded: one row of four columns across the sheet (O&M, Full Fund, Initial Spares, OPN), each five lines.
+  4. No Late box (the Late tile and the table's Late column stay). Three month boxes across the sheet, a third of it each,
+     so the name column gets about twice the room. See question A on what each line names.
+  5. Expiring money: see question C.
+  6. The page still prints on one sheet, checked as item 188's is; the charts stay.
+- **Questions for Brad:**
+  A. Each line in a month box is today a requirement (its title, with its plan events in that month added together). Should
+     a line be each **plan event** instead (the plan event's name, its requirement's PMO and appropriation, $), as "plan
+     event title" reads? Then a requirement with two events that month is two lines.
+  B. Keep *Approved from the BAE report of 31 Jan 2026* on the top line (the report's own date, not an import date), or drop
+     it too?
+  C. Where expiring money goes (each keeps the Expiring 30 Sep tile):
+     - **C1 (recommended): in the table.** One column, *Not planned by 30 Sep*, filled on the rows in their last year to
+       obligate, with those rows marked; the note under the table names the expired blocks. No new box, and the figure sits
+       on the block it belongs to.
+     - **C2: a line under the tiles.** *Expiring 30 Sep: O&M FY27 390.3 unobligated, 271.6 planned, 118.7 not planned ·
+       Full Fund FY25 …*, one or two lines of words.
+     - **C3: the Expiring tile widened** into the space the OSD tile leaves, holding the small table (block, unobligated,
+       planned by 30 Sep, not planned); the tiles get taller.
+     - **C4: beside the charts.** Four charts and the Expiring box in one row; the charts get narrower.
+- **Checks to hold:** `outlook.test.mjs` and `outlook-print.test.mjs` changed to the new page (each change proven by a
+  planted mistake), still one printed sheet at its fullest; the design check; photographs before and after at 1440, 1366
+  and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
+  full run; `npm run check`.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
