@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-11: the Monthly Outlook, 30, 60 and 90 days on one printed page -- item 188, built on Brad's "Go on 188" of 11 Dec 2026; not merged
+### APEX 2026-12-11: the Monthly Outlook, 30, 60 and 90 days on one printed page -- item 188, built on Brad's "Go on 188" of 11 Dec 2026; merged on his "Merge" of 11 Dec 2026 (PR #112)
 CONTRACT §90 is its record.
 - **What he asked:** *"In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day
   outlook. I need to be able to print this monthly. It needs to show that data and then my key execution metrics"*; of the
