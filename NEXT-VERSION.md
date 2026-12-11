@@ -617,7 +617,8 @@ Brad answered the questions on 10 Dec 2026 (below) and said "Go on 187" the same
 Brad: *"In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day outlook. I need
 to be able to print this monthly. It needs to show that data and then my key execution metrics. Let's walk through a sample
 of this one pager"*. After the sample (made-up figures, one landscape letter page, shown in chat 11 Dec 2026): *"Add top 5
-unfunded and expiring money; include prior years; log it"*. APEX only. It waits for his go.
+unfunded and expiring money; include prior years; log it"*. His answers to the questions (11 Dec 2026): *"Top 5 per
+appropriation, yes, next three months, Print only"* (below). APEX only. It waits for his go.
 - **What he sees today:** no one view holds it. The Summary has each block's Obligated, Obl % against the OSD goal and
   status; the Overview the year's tiles; the Calendar each requirement's month; Plan vs Actual the plan against what was
   awarded; Rack & Stack the unfunded ranking. Nothing looks forward 30, 60 or 90 days, and nothing prints as one page.
@@ -638,8 +639,8 @@ unfunded and expiring money; include prior years; log it"*. APEX only. It waits 
      month's goal, and its status. Prior-year blocks under the current year, each appropriation's years together, then a total.
   5. **What has to happen:** the five largest planned awards in each window (requirement, PMO, appropriation, $) with *and N
      more*, and every late requirement with its planned month.
-  6. **Top 5 unfunded** (new, his words): the first five lines of the Rack & Stack ranking, with rank, title, PMO and $,
-     read from Rack & Stack, never ranked again here.
+  6. **Top 5 unfunded per appropriation** (his words): the first five lines of each appropriation's current-year Rack &
+     Stack ranking, with rank, title, PMO and $, read from Rack & Stack, never ranked again here.
   7. **Expiring money** (new, his words): for each block in its last year to obligate, its unobligated $ and the planned
      awards still to come before 30 September, so the gap is plain. A block whose time has passed (O&M in its second year,
      which the Summary already treats as expired) is listed as expired, apart, and not counted as money that can still be
@@ -649,16 +650,15 @@ unfunded and expiring money; include prior years; log it"*. APEX only. It waits 
   9. **Foot:** what each figure means, a notes line and a reviewed line for the printed copy.
   10. Every figure is read from what APEX already works out (the Summary's blocks and goals, the Calendar's months, Rack &
       Stack's ranking): nothing new is worked out a second way, and the page changes no figure.
-- **Questions for Brad:**
-  1. **Top 5 unfunded:** Rack & Stack ranks each appropriation and year on its own. Is it the top 5 of the current year for
-     each appropriation (up to 20 lines, which may not fit one page with the prior years), or one appropriation picked on the
-     page, or the top 5 of a list he names?
-  2. **Expiring:** is "the last year to obligate" O&M in its first year and procurement (Full Fund, Initial Spares, OPN) in
-     its third, ending 30 September, as APEX's goal curves already read them?
-  3. **The windows:** the next three months (proposed, 2), or 30, 60 and 90 days from the print date?
-  4. **Keeping a copy each month:** is Print enough, or also a *Save as PDF* named by the month (*30-60-90 Nov-2026.pdf*)?
-  5. **Fit:** the prior years, top 5 unfunded and expiring money make the page fuller than the sample. If it does not fit
-     at a readable size, which gives way first: the charts, or the *and N more* lines down to three per window?
+- **Brad's answers** (11 Dec 2026, *"Top 5 per appropriation, yes, next three months, Print only"*):
+  1. Top 5 unfunded: **the top 5 of each appropriation's current-year ranking** (up to 20 lines).
+  2. Expiring: **yes**, the last year to obligate is O&M in its first year and procurement (Full Fund, Initial Spares, OPN) in
+     its third, ending 30 September, as APEX's goal curves read them.
+  3. The windows: **the next three months** after Data through.
+  4. **Print only**: no Save as PDF button. (The browser's own print window can still save a PDF; the page adds nothing for it.)
+- **Still open:** fit. With the prior years, 20 unfunded lines and expiring money the page is fuller than the sample. The
+  default, unless Brad says otherwise: the largest awards in each window go down to three before anything else gives way, then
+  the charts; the type never goes below the sample's. The build photographs the printed page and shows it to him first.
 - **Checks to hold:** a test of its own from a made-up plan (each figure against the plan's own numbers: the windows'
   planned awards, Late, the Obl % in each window, expiring money, the top 5 read from Rack & Stack; each check proven by a
   planted mistake); it prints as one page (counted in the PDF Chromium makes); absent from a view-only copy; the design check
