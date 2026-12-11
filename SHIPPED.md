@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-11.2: the Monthly Outlook laid out again -- item 189, built on Brad's "Go on 189" of 11 Dec 2026; not merged (PR #113)
+### APEX 2026-12-11.2: the Monthly Outlook laid out again -- item 189, built on Brad's "Go on 189" of 11 Dec 2026; merged on his "Merge if successful pass" of 11 Dec 2026 (PR #113)
 CONTRACT §91 is its record.
 - **What he asked:** *"1. Remove the Against the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at the top but
   keep the Data Through … 3. Let's put the top 5 Unfundeds across the same row and move the Expiring Money section … 4. Let's
