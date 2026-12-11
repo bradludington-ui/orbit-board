@@ -3861,3 +3861,41 @@ them back."*
 - **Held by** `test/sfwg-rank.test.mjs` (48 checks; each of fourteen planted mistakes turns one red), the Ranked 1–N block
   of `test/sfwg-layout.test.mjs`, and `test/design.test.mjs`, which measures the ranked list at every width.
 - Version `2026-12-10`.
+
+## §90 The Monthly Outlook: 30, 60 and 90 days on one printed page (Brad, 11 Dec 2026: "In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day outlook. I need to be able to print this monthly. It needs to show that data and then my key execution metrics"; then "Go on 188")
+
+- **His words on the sample, 11 Dec 2026.** *"Add top 5 unfunded and expiring money; include prior years; log it"*, and to
+  the questions that followed: *"Top 5 per appropriation, yes, next three months, Print only"*: the top five of each
+  appropriation's unfunded list; expiring is a block in its last year to obligate; the windows are the three months after
+  Data through; one Print button, no Save as PDF.
+- **Where it is.** *Monthly Outlook*, under Briefing after Summary, in the keeper's own file. A view-only copy has no such
+  entry, and a copy asked for it draws the Summary.
+- **What it shows.** Six tiles: Obligated (of Approved), Executed against plan to date (of the plan events dated through
+  Data through, the money awarded over the money awarded and late), Late, Planned in the next 90 days, Expiring 30 Sep, and
+  the blocks On track, Within 10 and Behind. A table, a row a block in the Summary's order, prior years included: Approved,
+  and Now (Obligated, Obl % against the goal, Status), Late, then for each of the three months its Planned awards, its Obl %
+  against that month's OSD goal and the Status. Below it each month's three largest planned awards and Late's three
+  largest, the rest as *and N more*; the top 5 unfunded of each appropriation for the execution year in its Rack & Stack
+  ranking (or a line saying no list is loaded, or which year the list holds); Expiring money (Unobligated, planned by 30
+  Sep, not planned) with the expired blocks named apart; and each appropriation's Obligation % chart from the Overview.
+- **Nothing is a new figure** (`SP.outlookOf`). A block's figures are the Summary's row; a month's Obl % is the block's own
+  for that month as its slide block plans it (late money counts in the month it was planned for, as the slide block counts
+  it); Late and the next three months are `SP.chartsOf`'s; the status counts `SP.overviewOf`'s. With a BAE report, Now is
+  measured against the Summary's Approved while each month's Obl % is the slide block's, against the CCaR plan; the note
+  under the table says so. A month after September has no Obl % (—).
+- **Expiring** is a block on the goal curve `om1` (O&M in its first year) or `p3` (procurement in its third): its last year
+  to obligate, ending 30 Sep. *Planned by 30 Sep* is its plan events not awarded and dated by then, late ones included; *Not
+  planned* is its Unobligated less that. **Expired** is `om2` or `p4`: named, never counted as money that can still be
+  obligated.
+- **One printed sheet.** Print opens the browser's print window (Letter, landscape, the CUI line top and bottom). On paper
+  the type and gaps come down, the bar above the tiles is not printed (the printed line above it says the same), every box
+  keeps its row as on a wide screen, each listed name is one line, cut with … where it is longer (whole on screen), and lines
+  for Notes, Reviewed and Date are drawn. To fit every appropriation's five unfunded lines, each month's list and Late's list
+  three requirements, the order said to Brad when he answered (lists to three before anything else gives way). The charts
+  stay; the type is no smaller than the sample's.
+- **Held by** `test/outlook.test.mjs` (43 checks on a hand-written plan: every tile, every table figure, the lists, the
+  unfunded box, expiring and expired, Print, and the view-only copy) and `test/outlook-print.test.mjs` (12 checks in
+  Chromium: the page at its fullest prints as one sheet, read from a real PDF, each name one line and nothing off the sheet's
+  side, each row of boxes one row). Each of sixteen planted mistakes turns one red. `test/design.test.mjs` measures the view at
+  every width with the rest.
+- Version `2026-12-11`.

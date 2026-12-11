@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-10** on branch `ccr-22d15e7d-rb3zdn`, not yet merged (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89); main's APEX is **2026-12-09.6** (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-10** (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); before it 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built as APEX 2026-12-11 and not merged (a Monthly Outlook in the keeper's page: the 30-60-90 day outlook and his key execution metrics on one printed page, CONTRACT §90). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -581,7 +581,7 @@ had no error, and one warning. It waits for Brad's go.
 - **Checks to hold:** GitHub's run on the pull request that makes the change (the workflow runs on a change to its own file)
   passes every step as it does now, with no warning; `npm run check`.
 
-#### 187. SFWG mode: rack and stack the funded requirements, as the unfunded list already is (Brad, 10 Dec 2026; built 10 Dec 2026 on his "Go on 187", APEX 2026-12-10, CONTRACT §89, not yet merged)
+#### 187. SFWG mode: rack and stack the funded requirements, as the unfunded list already is (Brad, 10 Dec 2026; built 10 Dec 2026 on his "Go on 187", APEX 2026-12-10, CONTRACT §89; merged 10 Dec 2026, PR #111)
 Brad: *"For SFWG, can we also add in the ability to rack and stack funded priorities to what we already have"*. APEX only.
 Brad answered the questions on 10 Dec 2026 (below) and said "Go on 187" the same day. Built as proposed, with his answers; SHIPPED.md has what was built.
 - **What he sees today** (read from the code and CONTRACT §70, 10 Dec 2026; not yet photographed): SFWG mode has two tabs.
@@ -612,6 +612,61 @@ Brad answered the questions on 10 Dec 2026 (below) and said "Go on 187" the same
   planted mistake); `sfwg-layout.test.mjs` at its widths with the new columns; the design check; photographs before and after
   at 1440, 1366 and 390 px (§82); a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
   full run; `npm run check`.
+
+#### 188. APEX: a Monthly Outlook in the keeper's page, printed on one page each month: the 30-60-90 day outlook and the key execution metrics (Brad, 11 Dec 2026; built 11 Dec 2026 on his "Go on 188", APEX 2026-12-11, CONTRACT §90; not merged)
+Brad: *"In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day outlook. I need
+to be able to print this monthly. It needs to show that data and then my key execution metrics. Let's walk through a sample
+of this one pager"*. After the sample (made-up figures, one landscape letter page, shown in chat 11 Dec 2026): *"Add top 5
+unfunded and expiring money; include prior years; log it"*. His answers to the questions (11 Dec 2026): *"Top 5 per
+appropriation, yes, next three months, Print only"* (below). APEX only. It waits for his go.
+- **What he sees today:** no one view holds it. The Summary has each block's Obligated, Obl % against the OSD goal and
+  status; the Overview the year's tiles; the Calendar each requirement's month; Plan vs Actual the plan against what was
+  awarded; Rack & Stack the unfunded ranking. Nothing looks forward 30, 60 or 90 days, and nothing prints as one page.
+- **What is needed:** one view in his own page (never in a view-only copy) that reads on screen and prints on one landscape
+  letter page, every month.
+- **Proposed** (from the sample; each a default for Brad to confirm or change):
+  1. **Where:** *Monthly Outlook*, under Briefing, with a **Print** button (one landscape letter page, the CUI line top and
+     bottom, as the screens). Not in the view-only copy, its menu or its Help. The Services and Lanes switches apply, and the
+     header says what is shown.
+  2. **The windows are months**, since APEX's plan is by month: with Data through November, 30 days is December, 60 is
+     January, 90 is February. The header names the months.
+  3. **Key execution metrics** (tiles): Obligated and its % of Approved; executed against plan to date (obligated ÷
+     (obligated + late)); Late (count and $); planned in the next 90 days (count and $); the blocks On track, Within 10 and
+     Behind against the OSD goal; **expiring money** (new, his words): unobligated money that can no longer be obligated after
+     this fiscal year ends.
+  4. **The outlook table, every open block: the current year and the prior years** (his words): Approved, Obligated, Obl % /
+     goal and status now; Late; then for each window the planned awards, the Obl % if each lands in its month against that
+     month's goal, and its status. Prior-year blocks under the current year, each appropriation's years together, then a total.
+  5. **What has to happen:** the five largest planned awards in each window (requirement, PMO, appropriation, $) with *and N
+     more*, and every late requirement with its planned month.
+  6. **Top 5 unfunded per appropriation** (his words): the first five lines of each appropriation's current-year Rack &
+     Stack ranking, with rank, title, PMO and $, read from Rack & Stack, never ranked again here.
+  7. **Expiring money** (new, his words): for each block in its last year to obligate, its unobligated $ and the planned
+     awards still to come before 30 September, so the gap is plain. A block whose time has passed (O&M in its second year,
+     which the Summary already treats as expired) is listed as expired, apart, and not counted as money that can still be
+     obligated.
+  8. **The Obligation % charts**, one per current-year appropriation: actual through Data through, the plan after it, the
+     OSD goal as a line.
+  9. **Foot:** what each figure means, a notes line and a reviewed line for the printed copy.
+  10. Every figure is read from what APEX already works out (the Summary's blocks and goals, the Calendar's months, Rack &
+      Stack's ranking): nothing new is worked out a second way, and the page changes no figure.
+- **Brad's answers** (11 Dec 2026, *"Top 5 per appropriation, yes, next three months, Print only"*):
+  1. Top 5 unfunded: **the top 5 of each appropriation's current-year ranking** (up to 20 lines).
+  2. Expiring: **yes**, the last year to obligate is O&M in its first year and procurement (Full Fund, Initial Spares, OPN) in
+     its third, ending 30 September, as APEX's goal curves read them.
+  3. The windows: **the next three months** after Data through.
+  4. **Print only**: no Save as PDF button. (The browser's own print window can still save a PDF; the page adds nothing for it.)
+- **Still open:** fit. With the prior years, 20 unfunded lines and expiring money the page is fuller than the sample. The
+  default, unless Brad says otherwise: the largest awards in each window go down to three before anything else gives way, then
+  the charts; the type never goes below the sample's. The build photographs the printed page and shows it to him first.
+  **As built:** each window's list and Late's are three; the charts stay; on paper each listed name is one line, cut with …
+  (whole on screen); the bar above the tiles is not printed, since the printed line above it says the same. At its fullest
+  (four appropriations of five unfunded lines, every name long) the page prints as one sheet.
+- **Checks to hold:** a test of its own from a made-up plan (each figure against the plan's own numbers: the windows'
+  planned awards, Late, the Obl % in each window, expiring money, the top 5 read from Rack & Stack; each check proven by a
+  planted mistake); it prints as one page (counted in the PDF Chromium makes); absent from a view-only copy; the design check
+  at every width; photographs before and after at 1440, 1366 and 390 px (§82) and of the printed page; a CONTRACT section
+  with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
 ## Later
 

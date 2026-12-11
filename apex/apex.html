@@ -893,6 +893,80 @@ table.ufrt .usplit{display:block;font-size:11px;font-weight:400;color:var(--smut
 .ptpblk{margin:18px 0 8px}
 .grid tr.ipt th.ind{padding-left:22px;font-weight:400}
 .note.ptpchk.bad{color:var(--red)}
+.olbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.olbar .l2{flex:1 1 320px;margin:4px 0}
+.oltiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0}
+.oltiles .tile{padding:8px 10px}
+.oltiles .tv{font-size:22px}
+.olsts{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.olsts .stc{padding:1px 6px;font-size:12px;font-weight:700}
+.oltiles .tile[data-tile=status] .tv{font-size:12px;margin:5px 0 3px}
+table.grid.olt{width:100%}
+table.grid.olt thead tr.hd th.olw{background:var(--navy);color:#fff}
+table.olt td.olpg{white-space:nowrap}
+.olnote{margin:2px 0 8px;font-size:12px;color:var(--smut)}
+.olgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.oltwo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin:0 0 8px;align-items:start}
+.olbox{border:1px solid var(--sline);border-radius:8px;padding:6px 8px;background:var(--cell);min-width:0}
+.olbox h3{margin:0 0 4px;font-size:13px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.olbox h3 span,.olug h4 span{font-weight:400;color:var(--smut)}
+.ollate{border-color:var(--wine)}.ollate h3{color:var(--wine)}
+.olbox .none{margin:2px 0;color:var(--smut)}
+table.olli{border-collapse:collapse;width:100%;font-size:12px}
+table.olli td,table.olli th{padding:2px 3px;border-bottom:1px solid var(--sline);vertical-align:top}
+table.olli th{text-align:left;font-weight:600;color:var(--smut)}
+table.olli td.n,table.olli th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.olli td.olnm{overflow-wrap:anywhere}
+table.olli td.olrk{width:1.6em;color:var(--smut)}
+table.olli tr.olmore td{color:var(--smut)}
+table.olli td.olgap{font-weight:700;color:var(--wine)}
+.olufrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.olug h4{margin:2px 0;font-size:12px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}
+.olexpd{margin:4px 0 0;font-size:12px;color:var(--smut)}
+.olcharts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.olc figcaption{font-weight:700;font-size:12px}
+.olsign{display:none}
+@media (max-width:1100px){.oltiles{grid-template-columns:repeat(3,minmax(0,1fr))}.olgrid,.olcharts{grid-template-columns:repeat(2,minmax(0,1fr))}.oltwo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.oltiles{grid-template-columns:repeat(2,minmax(0,1fr))}.olgrid,.olcharts,.olufrs{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  main.ol{font-size:9px;padding:0;background:#fff}
+  body:has(main.ol) .printhead{font-size:9px;margin-bottom:2px}
+  main.ol .oltiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+  main.ol .olgrid,main.ol .olcharts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  main.ol .oltwo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  main.ol .tile{background:#fff}
+  main.ol .olbar,main.ol .l3:not(.filtered){display:none}
+  main.ol h2.title{margin:0 0 2px;padding:3px 8px;font-size:12px}
+  main.ol .l2{margin:0 0 2px}
+  main.ol .oltiles{gap:4px;margin:1px 0 3px}
+  main.ol .oltiles .tile{padding:2px 6px;border-radius:5px}
+  main.ol .tl{font-size:7px}main.ol .ts{font-size:8px;min-height:0}main.ol .tv{font-size:14px;margin:0}
+  main.ol .olsts .stc{font-size:8px;padding:0 4px}
+  main.ol .oltiles .tile[data-tile=status] .tv{font-size:8px;margin:2px 0}
+  main.ol .tw{overflow:visible;margin:0}
+  main.ol table.olt{width:100%;font-size:8.5px}
+  main.ol table.olt th,main.ol table.olt td{padding:0 3px;line-height:1.2}
+  main.ol table.olt caption{font-size:9px}
+  main.ol .olnote{margin:1px 0 3px;font-size:7.5px}
+  main.ol .olgrid{gap:4px;margin:2px 0 4px}main.ol .oltwo{gap:4px;margin:0 0 4px}
+  main.ol .olbox{padding:3px 5px;border-radius:5px;background:#fff}
+  main.ol .olbox h3{font-size:9px;margin:0 0 1px}main.ol .olug h4{font-size:8.5px;margin:1px 0}
+  main.ol table.olli{font-size:8px;line-height:1.2;table-layout:fixed}
+  main.ol table.olli td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main.ol table.olli td.olnm{overflow-wrap:normal}
+  main.ol table.olli td.olrk{width:1.8em}main.ol table.olli td.olpm{width:3em}main.ol table.olli td.olap{width:8.4em}
+  main.ol table.olli td.olwhen{width:4.4em}main.ol table.olli td.n{width:4.2em}
+  main.ol table.olexpt td,main.ol table.olexpt th{width:auto}main.ol table.olexpt{table-layout:auto}main.ol table.olli td,main.ol table.olli th{padding:0 2px}
+  main.ol .olexpd{font-size:8px;margin:2px 0 0}
+  main.ol .olcharts{gap:4px}
+  main.ol .ovc{padding:2px 4px;background:#fff;break-inside:avoid}
+  main.ol .ovsvg{max-height:0.7in}
+  main.ol .olsign{display:flex;gap:6px;margin:4px 0 0;font-size:9px}
+  main.ol .olline{flex:1 1 auto;border-bottom:1px solid #000}main.ol .olline.olshort{flex:0 0 1.3in}
+  main.ol table.olt th.olw,main.ol .ovsvg,main.ol .stc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+table.olli td.olwhen{white-space:nowrap;color:var(--smut)}
+table.olli td.olap{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4313,6 +4387,60 @@ SP.chartsOf = function chartsOf(M, reqs) {
     late, lateCents: late.reduce((s, l) => s + l.cents, 0),
     heat: { rows: pmos.map(p => ({ key: p.key, label: p.label, cells: p.cells, total: p.total })), max: Math.max(0, ...pmos.flatMap(p => p.cells)) },
   };
+};
+
+SP.OUTLOOK_TOP = 5;
+SP.OUTLOOK_LIST = 3;
+SP.outlookOf = function outlookOf(M, reqs, top) {
+  const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
+  const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;
+  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
+  const ymOf = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0');
+  const a = ymN(asOf);
+  const colOf = ym => { const n = ymN(ym); if (n === null || !Number.isInteger(E)) return null; const i = n - ((E - 1) * 12 + 9) + 1; return i >= 1 && i <= 12 ? i : null; };
+  const months = a === null ? [] : [1, 2, 3].map(k => { const ym = ymOf(a + k); return { ym, label: SP.ymWords(ym), days: 30 * k, index: colOf(ym) }; });
+  const rows = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows : [];
+  const C = SP.chartsOf(M, R), O = SP.overviewOf(M, null);
+  const sep = Number.isInteger(E) ? E + '-09' : '';
+  const blocks = rows.map(b => {
+    const mine = R.filter(r => r.ap === b.ap && r.fy === b.fy);
+    let late = 0, lateN = 0;
+    const win = months.map(m => {
+      let cents = 0, n = 0;
+      for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) { cents += c; n++; } }
+      const i = m.index, o = i === null ? null : b.obl[i], st = i === null ? null : b.statusC[i];
+      return { cents, n, pct: o && typeof o.v === 'number' ? o.v : null, goal: i === null || typeof b.goalC[i] !== 'number' ? null : b.goalC[i], status: st ? st.status : null };
+    });
+    for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (e.late) { c += e.cents; hit = true; } if (hit) { late += c; lateN++; } }
+    return { key: b.key, ap: b.ap, apLabel: b.apLabel, fy: b.fy, curve: b.curve, approved: b.approved, obligated: b.obligated, unobligated: b.unobligated,
+      oblPct: b.oblPct, goal: b.goal, status: b.status, late, lateN, win };
+  });
+  const T = M && M.summary ? M.summary.total : {};
+  const total = { approved: T.approved, obligated: T.obligated, unobligated: T.unobligated, oblPct: T.oblPct,
+    late: blocks.reduce((s, b) => s + b.late, 0), lateN: blocks.reduce((s, b) => s + b.lateN, 0),
+    win: months.map((m, k) => ({ cents: blocks.reduce((s, b) => s + b.win[k].cents, 0), n: blocks.reduce((s, b) => s + b.win[k].n, 0) })) };
+  const windows = months.map((m, k) => {
+    const list = [];
+    for (const r of R) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) list.push({ req: r, cents: c }); }
+    list.sort((x, y) => y.cents - x.cents || eng_cmp(x.req.title, y.req.title) || eng_cmp(x.req.key, y.req.key));
+    const shown = list.slice(0, N), rest = list.slice(N);
+    return { ym: m.ym, label: m.label, days: m.days, cents: list.reduce((s, x) => s + x.cents, 0), n: list.length, top: shown, restN: rest.length, restC: rest.reduce((s, x) => s + x.cents, 0) };
+  });
+  let awarded = 0, due = 0;
+  for (const r of R) for (const e of r.events) if (e.ym !== null && asOf !== '' && e.ym <= asOf) { if (e.awarded) { awarded += e.cents; due += e.cents; } else if (e.late) due += e.cents; }
+  const nextReqs = new Set();
+  for (const r of R) for (const e of r.events) if (!e.awarded && months.some(m => m.ym === e.ym)) nextReqs.add(r.key);
+  const isExp = b => b.curve === 'om1' || b.curve === 'p3', isGone = b => b.curve === 'om2' || b.curve === 'p4';
+  const expiring = blocks.filter(isExp).map(b => {
+    let toAward = 0;
+    for (const r of R) if (r.ap === b.ap && r.fy === b.fy) for (const e of r.events) if (!e.awarded && e.ym !== null && e.ym <= sep) toAward += e.cents;
+    return { key: b.key, apLabel: b.apLabel, fy: b.fy, unobligated: b.unobligated, toAward, noPlan: b.unobligated - toAward };
+  });
+  const expired = blocks.filter(isGone).map(b => ({ key: b.key, apLabel: b.apLabel, fy: b.fy, unobligated: b.unobligated }));
+  return { asOf, asOfLabel: M ? M.asOfLabel : '', E, months, blocks, total, windows, late: C.late, lateCents: C.lateCents, expiring, expired,
+    tiles: { obligated: T.obligated, approved: T.approved, oblPct: T.oblPct, toDate: { awarded, due, pct: due > 0 ? awarded / due : null },
+      late: { cents: C.lateCents, n: C.late.length }, next: { cents: C.next3.cents, n: C.next3.n, reqs: nextReqs.size },
+      status: O.status, noGoal: O.noGoal, noPct: O.noPct, expiring: { cents: expiring.reduce((s, x) => s + x.unobligated, 0), n: expiring.length } } };
 };
 
 SP.goalLandingOf = function goalLandingOf(O) {
@@ -8263,7 +8391,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-10';
+SP.VERSION = '2026-12-11';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -10090,7 +10218,7 @@ const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
   { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
   { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
@@ -10100,7 +10228,7 @@ const UI_NAV = [
 const UI_VIEWS = UI_NAV.flatMap(g => g.items);
 const UI_NAV_HIDDEN_VO = ['Data checks', 'Set up'];
 function ui_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly(); }
-function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg') })) : UI_NAV; }
+function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg' && id !== 'outlook') })) : UI_NAV; }
 const UI_CURVES = [
   ['om1', 'O&M, first year'], ['om2', 'O&M, second year or later (expired: fully obligated)'],
   ['p1', 'Procurement, first year'], ['p2', 'Procurement, second year'], ['p3', 'Procurement, third year'],
@@ -11228,6 +11356,83 @@ function ui_vSummary(M) {
     + (M.blocks.length ? ui_topTable(M.summary.rows, { model: M, withAp: true, mergeAp: true, total: M.summary.total, totalLabel: 'TOTAL - Sustainment' })
       : '<p class="none">No appropriation and FY has rows to show.</p>')
     + legend + notes;
+}
+
+function ui_olCan() { return !ui_vo() && ui_fn('outlookOf'); }
+function ui_olPct(x) { return typeof x === 'number' && isFinite(x) ? ui_e(SP.fmtPct(x).replace(/%$/, '')) : '—'; }
+function ui_olPair(p, g) { return '<td class="n olpg">' + ui_olPct(p) + ' / ' + ui_olPct(g) + '</td>'; }
+function ui_olUfr(M) {
+  if (!ui_fn('ufrView')) return [];
+  let all;
+  try { all = ui_ufrData(M, { pmo: null, ap: null, fy: null, status: null, kind: null, q: '' }); } catch (e) { return []; }
+  if (!all.files.length) return null;
+  const groups = all.picks.aps.map(([ap, label]) => {
+    const V = ui_ufrData(M, { pmo: null, ap, fy: String(M.E), status: null, kind: null, q: '' }), g = V.groups[0], lines = g ? g.lines : [];
+    return { ap, label, n: lines.length, sum: lines.reduce((s, l) => s + l.sum, 0), top: lines.slice(0, SP.OUTLOOK_TOP) };
+  }).filter(x => x.n);
+  groups.fys = all.picks.fys.map(f => f[1]);
+  return groups;
+}
+function ui_vOutlook(M) {
+  const X = SP.outlookOf(M, ui_reqs(M)), rep = ui_rep(M), ms = X.months;
+  const head = '<h2 class="title oltitle">Monthly Outlook: 30, 60 and 90 days</h2>'
+    + '<div class="olbar"><p class="l2" id="uiOlWhen">Data through ' + ui_e(M.asOfLabel) + (ms.length ? ' · ' + ms.map(m => m.days + ' days: ' + ui_e(m.label)).join(' · ') : '') + ' · $M'
+    + (rep ? ' · Approved from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</p>'
+    + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
+    + '<p class="l3' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
+  if (!X.blocks.length) return head + '<p class="none" id="uiOlNone">No appropriation and FY has rows to show.</p>';
+  const t = X.tiles, req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
+  const st = '<span class="olsts">' + t.status.map(s => '<span class="stc st st-' + s.status + '" data-st="' + s.status + '">' + s.n + ' ' + ui_e(s.word) + '</span>').join('') + '</span>';
+  const tiles = '<div class="tiles oltiles" id="uiOlTiles">'
+    + ui_tile('obligated', 'Obligated', ui_e(SP.fmtMText(t.obligated)), ui_e(SP.fmtPct(t.oblPct)) + ' of ' + ui_e(SP.fmtMText(t.approved)) + ' Approved', t.obligated)
+    + ui_tile('todate', 'Executed against plan to date', t.toDate.pct === null ? '—' : ui_e(SP.fmtPct(t.toDate.pct)), ui_e(SP.fmtMText(t.toDate.awarded)) + ' awarded of '
+      + ui_e(SP.fmtMText(t.toDate.due)) + ' planned through ' + ui_e(M.asOfLabel))
+    + ui_tile('late', 'Late', ui_e(SP.fmtMText(t.late.cents)), req(t.late.n) + ' planned through ' + ui_e(M.asOfLabel) + ', not awarded', t.late.cents)
+    + ui_tile('next', 'Planned, next 90 days', ui_e(SP.fmtMText(t.next.cents)), req(t.next.reqs) + (ms.length ? ', ' + ui_e(ms[0].label.slice(0, 3)) + ' to ' + ui_e(ms[2].label) : ''), t.next.cents)
+    + ui_tile('expiring', 'Expiring 30 Sep', ui_e(SP.fmtMText(t.expiring.cents)), 'unobligated in ' + SP.fmtInt(t.expiring.n) + (t.expiring.n === 1 ? ' block' : ' blocks') + ' in its last year', t.expiring.cents)
+    + ui_tile('status', 'Against the OSD goal', st, SP.fmtInt(X.blocks.length) + ' blocks' + (t.noGoal ? ', ' + t.noGoal + ' with no OSD goal' : '') + (t.noPct ? ', ' + t.noPct + ' with no Obligation %' : ''))
+    + '</div>';
+  const wh = ms.map(m => '<th scope="colgroup" colspan="3" class="olw">' + m.days + ' days · ' + ui_e(m.label) + '</th>').join('');
+  const thd = '<thead><tr class="hd"><th scope="col" rowspan="2">Appropriation</th><th scope="col" rowspan="2">FY</th><th scope="col" rowspan="2" class="n">Approved</th>'
+    + '<th scope="colgroup" colspan="3">Now (' + ui_e(M.asOfLabel) + ')</th><th scope="col" rowspan="2" class="n">Late</th>' + wh + '</tr>'
+    + '<tr class="hd"><th scope="col" class="n">Obligated</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>'
+    + ms.map(() => '<th scope="col" class="n">Planned</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>').join('') + '</tr></thead>';
+  const body = X.blocks.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>FY' + ui_e(b.fy) + '</td>' + ui_m(b.approved) + ui_m(b.obligated)
+    + ui_olPair(b.oblPct, b.goal) + ui_st(b.status) + ui_m(b.late) + b.win.map(w => ui_m(w.cents) + ui_olPair(w.pct, w.goal) + ui_st(w.status, true)).join('') + '</tr>').join('');
+  const T = X.total;
+  const foot = '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL</th>' + ui_m(T.approved) + ui_m(T.obligated) + '<td class="n olpg">' + ui_olPct(T.oblPct) + '</td><td></td>'
+    + ui_m(T.late) + T.win.map(w => ui_m(w.cents) + '<td></td><td></td>').join('') + '</tr></tfoot>';
+  const table = '<div class="tw oltw"><table class="grid olt" id="uiOlT"><caption>Planned awards, and Obligation % against the OSD goal in each month ($M)</caption>' + thd + '<tbody>' + body + '</tbody>' + foot + '</table></div>'
+    + '<p class="olnote" id="uiOlNote">Obl % in each month is the block’s plan for that month as its slide block states it'
+    + (rep ? ' (measured against the CCaR plan; Now is the Summary’s, against its Approved)' : '') + '; a month after September has none. Late: plan events dated up to '
+    + ui_e(M.asOfLabel) + ' and not awarded. Planned: plan events dated in that month and not awarded.</p>';
+  const li = (rows, more, moreC, span) => '<table class="olli"><tbody>' + rows.join('') + (more ? '<tr class="olmore"><td colspan="' + (span || 3) + '">and ' + SP.fmtInt(more) + ' more</td>' + ui_m(moreC) + '</tr>' : '') + '</tbody></table>';
+  const reqRow = (r, cents, when) => '<tr><td class="olnm">' + ui_e(r.title) + '</td><td class="olpm">' + ui_e(ui_rsPmo(r.pmo)) + '</td><td class="olap">' + ui_e(r.apLabel) + ' FY' + ui_e(String(r.fy).slice(-2)) + '</td>'
+    + (when === undefined ? '' : '<td class="olwhen">' + ui_e(when) + '</td>') + ui_m(cents) + '</tr>';
+  const wins = X.windows.map(w => '<section class="olbox" data-ym="' + ui_e(w.ym) + '"><h3>' + w.days + ' days · ' + ui_e(w.label) + '<span>' + ui_e(SP.fmtMText(w.cents)) + ' · ' + req(w.n) + '</span></h3>'
+    + (w.n ? li(w.top.map(x => reqRow(x.req, x.cents)), w.restN, w.restC) : '<p class="none">Nothing planned.</p>') + '</section>').join('');
+  const L = X.late, lt = L.slice(0, SP.OUTLOOK_LIST), lr = L.slice(SP.OUTLOOK_LIST);
+  const late = '<section class="olbox ollate" id="uiOlLate"><h3>Late: planned, not awarded<span>' + ui_e(SP.fmtMText(X.lateCents)) + ' · ' + req(L.length) + '</span></h3>'
+    + (L.length ? li(lt.map(l => reqRow(l.req, l.cents, l.ym ? SP.asOfLabel(l.ym) : '')), lr.length, lr.reduce((s, l) => s + l.cents, 0), 4)
+      : '<p class="none">Nothing late.</p>') + '</section>';
+  const happen = '<div class="olgrid" id="uiOlHappen">' + wins + late + '</div>';
+  const U = ui_olUfr(M);
+  const ufr = '<section class="olbox olufr" id="uiOlUfr"><h3>Top ' + SP.OUTLOOK_TOP + ' unfunded, FY' + ui_e(M.E) + ', each appropriation in its Rack &amp; Stack ranking</h3>'
+    + (U === null ? '<p class="none">No unfunded list is loaded.</p>' : !U.length ? '<p class="none" id="uiOlUfrNone">No unfunded line for FY' + ui_e(M.E) + '.' + (U.fys.length ? ' The unfunded list holds ' + ui_e(ui_andW(U.fys)) + '; Rack &amp; Stack ranks it there.' : '') + '</p>'
+      : '<div class="olufrs">' + U.map(g => '<div class="olug" data-ap="' + ui_e(g.ap) + '"><h4>' + ui_e(g.label) + '<span>' + ui_e(SP.fmtMText(g.sum)) + ' · ' + SP.fmtInt(g.n) + (g.n === 1 ? ' line' : ' lines') + '</span></h4>'
+        + '<table class="olli"><tbody>' + g.top.map(l => '<tr><td class="olrk">' + ui_e(l.rank) + '</td><td class="olnm">' + ui_e(l.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>' + ui_m(l.sum) + '</tr>').join('')
+        + '</tbody></table></div>').join('') + '</div>') + '</section>';
+  const exp = '<section class="olbox olexp" id="uiOlExp"><h3>Expiring money: last year to obligate, ends 30 Sep ' + ui_e(M.E) + '</h3>'
+    + (X.expiring.length ? '<table class="olli olexpt"><thead><tr><th scope="col">Block</th><th scope="col" class="n">Unobligated</th><th scope="col" class="n">Planned by 30 Sep</th><th scope="col" class="n">Not planned</th></tr></thead><tbody>'
+      + X.expiring.map(x => '<tr data-bk="' + ui_e(x.key) + '"><td>' + ui_e(x.apLabel) + ' FY' + ui_e(x.fy) + '</td>' + ui_m(x.unobligated) + ui_m(x.toAward) + ui_m(x.noPlan, x.noPlan > 0 ? 'olgap' : '') + '</tr>').join('') + '</tbody></table>'
+      : '<p class="none">No block is in its last year to obligate.</p>')
+    + (X.expired.length ? '<p class="olexpd" id="uiOlExpd">Expired, no longer to be obligated: ' + X.expired.map(x => ui_e(x.apLabel) + ' FY' + ui_e(x.fy) + ' ' + ui_e(SP.fmtMText(x.unobligated))).join('; ') + ' unobligated.</p>' : '')
+    + '</section>';
+  const O = SP.overviewOf(M, M.E), cs = O.charts;
+  const charts = cs.length ? '<div class="olcharts" id="uiOlCharts">' + cs.map(c => '<figure class="ovc olc" data-bk="' + ui_e(c.key) + '"><figcaption>' + ui_e(c.apLabel) + ' FY' + ui_e(c.fy) + '</figcaption>' + ui_ovChart(c) + '</figure>').join('')
+    + '</div><p class="olnote">Obligation % by month: actual through ' + ui_e(M.asOfLabel) + ', the plan after it; the line is the OSD goal, as on the Overview.</p>' : '';
+  const sign = '<p class="olsign">Notes: <span class="olline"></span> Reviewed: <span class="olline olshort"></span> Date: <span class="olline olshort"></span></p>';
+  return '<div class="olpage" id="uiOl">' + head + tiles + table + happen + '<div class="oltwo">' + ufr + exp + '</div>' + charts + sign + '</div>';
 }
 
 function ui_ptpData() {
@@ -13165,6 +13370,16 @@ function ui_vHelpAll() {
       + 'added together. To roll another CCaR number up, add it under Settings, Special CCaRs. Its number opens every part of it on Find a requirement.',
       'A requirement’s name in either opens it on Find a requirement.',
     ])
+    + '<h3 class="sub">The Monthly Outlook</h3>' + li([
+      '<strong>Monthly Outlook</strong>, under Briefing, is one page for the month: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
+      + 'in your own file only, never in a view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
+      'Its tiles and its table are the Summary’s blocks: what is obligated now, each month’s planned awards, and each month’s Obligation % against the OSD goal as the '
+      + 'block’s slide block plans it. Late is the plan events dated up to Data through and not awarded.',
+      'Each month lists its three largest planned awards, and Late its three largest; the rest is the “and N more” line. On paper a long name is cut with …; it is whole on the screen.',
+      'The top 5 unfunded of each appropriation are the execution year’s Unfunded lines in their Rack &amp; Stack ranking. <strong>Expiring</strong> is a block in its '
+      + 'last year to obligate (O&amp;M in its first year, procurement in its third), which ends 30 September: its Unobligated, what is planned to award by then, and what is not. '
+      + 'A block past its last year is named apart, as expired.',
+    ])
     + '<h3 class="sub">The unfunded list</h3>' + li([
       '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
       'On the Unfunded page, <strong>Mandatory funding not received</strong> lists every plan event on a Mandatory budget in the CCaR pull as unfunded, one line a plan event, marked Mandatory. It changes that page only: the spend plan pages and the PDFs still count Mandatory as Approved.',
@@ -13693,6 +13908,7 @@ function ui_drawMain(M) {
   if (v === 'charts') return ui_vCharts(M);
   if (v === 'overview') return ui_vOverview(M);
   if (v === 'summary') return ui_vSummary(M);
+  if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vSummary(M);
   if (v === 'ptp') return ui_vPtp(M);
   if (v === 'slides') return ui_vSlides(M);
   if (v === 'publish') return ui_vPublish(M);
@@ -13735,6 +13951,7 @@ function ui_render() {
   try { html = ui_drawMain(M); }
   catch (e) { html = '<p class="err">This view could not be drawn: ' + ui_e((e && e.message) || e) + '</p>'; }
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
+  if (has && M && ui.view === 'outlook') ui.els.main.className = 'sheet ol';
   ui.els.main.innerHTML = html;
   if (ui.els.filters) { ui.els.main.insertBefore(ui.els.filters, ui.els.main.firstChild); ui_placePicks(); }
   if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', (ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead')) || (ui.view === 'sfwg' && !!ui.els.main.querySelector('.sfhead')));
@@ -14155,6 +14372,10 @@ function ui_onClick(ev) {
       ui.focusTo = 'findq';
       ui_render();
       break;
+    case 'olprint': {
+      try { window.print(); } catch (e) { ui_say('This browser could not open its print window.', 'warn'); }
+      break;
+    }
     case 'ovfy': {
       const f = t.getAttribute('data-fy');
       ui.ovFy = f === 'all' ? 'all' : Number(f);

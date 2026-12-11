@@ -82,9 +82,9 @@ try {
   const navOf = doc => [...doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', [...g.querySelectorAll('button')].map(b => b.textContent)]);
   const itemOf = doc => doc.querySelector('#uiNav [data-v="ptp"]');
   const placeOf = doc => { const g = itemOf(doc) && itemOf(doc).closest('.navg'); return g ? g.getAttribute('aria-label') : null; };
-  C.eq('§86 the menu: Briefing is Overview, Summary, Slide Blocks and Spend Plan PDFs; Spend Plans ends OPN, Plan vs Actual',
+  C.eq('§86 the menu: Briefing is Overview, Summary, Monthly Outlook (§90), Slide Blocks and Spend Plan PDFs; Spend Plans ends OPN, Plan vs Actual',
     J(navOf(A.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
-    J([['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
+    J([['Briefing', ['Overview', 'Summary', 'Monthly Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
   C.eq('… it is in the menu once, the item above it is OPN, and nothing in its group is below it',
     J([A.doc.querySelectorAll('#uiNav [data-v="ptp"]').length, ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent, !!(itemOf(A.doc) || {}).nextElementSibling]), J([1, 'OPN', false]));
   // the place a sentence must name is the menu's own heading over the item, never a word kept here
@@ -242,7 +242,7 @@ try {
   Cp.t.close();
   // §86 the copy's own menu: a reader finds the view where the keeper does, and it draws there
   const Vo = await page(voA);
-  C.eq('§86 a view-only copy: Briefing and Spend Plans as the keeper’s page draws them, Plan vs Actual last after OPN', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
+  C.eq('§86 a view-only copy: Briefing and Spend Plans as the keeper’s page draws them but for the Monthly Outlook (§90, the keeper’s own), Plan vs Actual last after OPN', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
     J([['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
   const vm = await Vo.view('ptp');
   C.chk('… pressed there, it is the item pressed, and the view draws O&M FY2027',
