@@ -21,7 +21,7 @@ const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 // PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
 // Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
   // §84 Performance to Plan (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point"), named Plan vs
   // Actual here because the full name wraps in the menu. §86: it is the last item of Spend Plans, after the appropriations (Brad,
@@ -42,7 +42,8 @@ const UI_VIEWS = UI_NAV.flatMap(g => g.items);
 const UI_NAV_HIDDEN_VO = ['Data checks', 'Set up'];
 function ui_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly(); }
 // §70 nor SFWG mode
-function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg') })) : UI_NAV; }
+// §90 nor the Monthly Outlook (Brad: "In my view, not the published view")
+function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg' && id !== 'outlook') })) : UI_NAV; }
 const UI_CURVES = [
   ['om1', 'O&M, first year'], ['om2', 'O&M, second year or later (expired: fully obligated)'],
   ['p1', 'Procurement, first year'], ['p2', 'Procurement, second year'], ['p3', 'Procurement, third year'],
@@ -1444,6 +1445,97 @@ function ui_vSummary(M) {
     + (M.blocks.length ? ui_topTable(M.summary.rows, { model: M, withAp: true, mergeAp: true, total: M.summary.total, totalLabel: 'TOTAL - Sustainment' })
       : '<p class="none">No appropriation and FY has rows to show.</p>')
     + legend + notes;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// §90 THE MONTHLY OUTLOOK (Brad, 11 Dec 2026: "In my view, not the published view, I need to be able to view and print on
+// one page, a 30-60-90 day outlook. I need to be able to print this monthly"). Under Briefing, after the Summary; never in a
+// view-only copy. Every figure is SP.outlookOf's (the Summary's blocks, the Calendar's plan events, Late, the slide blocks'
+// months), the top 5 unfunded are Rack & Stack's own first five of each appropriation's current-year ranking ("Top 5 per
+// appropriation"), and the charts are the Overview's (ui_ovChart). Print prints this page alone on one landscape sheet.
+// ---------------------------------------------------------------------------------------------------------------
+function ui_olCan() { return !ui_vo() && ui_fn('outlookOf'); }
+// a fraction as the table prints it beside its goal: '8.00' (the column says it is a %), '—' with none
+function ui_olPct(x) { return typeof x === 'number' && isFinite(x) ? ui_e(SP.fmtPct(x).replace(/%$/, '')) : '—'; }
+function ui_olPair(p, g) { return '<td class="n olpg">' + ui_olPct(p) + ' / ' + ui_olPct(g) + '</td>'; }
+// the first five of each appropriation's current-year Rack & Stack, as Rack & Stack lists them (its ranking, its switches)
+function ui_olUfr(M) {
+  if (!ui_fn('ufrView')) return [];
+  let all;
+  try { all = ui_ufrData(M, { pmo: null, ap: null, fy: null, status: null, kind: null, q: '' }); } catch (e) { return []; }
+  if (!all.files.length) return null;
+  const groups = all.picks.aps.map(([ap, label]) => {
+    const V = ui_ufrData(M, { pmo: null, ap, fy: String(M.E), status: null, kind: null, q: '' }), g = V.groups[0], lines = g ? g.lines : [];
+    return { ap, label, n: lines.length, sum: lines.reduce((s, l) => s + l.sum, 0), top: lines.slice(0, SP.OUTLOOK_TOP) };
+  }).filter(x => x.n);
+  // the years the loaded lists hold, said when none of them is this year's
+  groups.fys = all.picks.fys.map(f => f[1]);
+  return groups;
+}
+function ui_vOutlook(M) {
+  const X = SP.outlookOf(M, ui_reqs(M)), rep = ui_rep(M), ms = X.months;
+  const head = '<h2 class="title oltitle">Monthly Outlook: 30, 60 and 90 days</h2>'
+    + '<div class="olbar"><p class="l2" id="uiOlWhen">Data through ' + ui_e(M.asOfLabel) + (ms.length ? ' · ' + ms.map(m => m.days + ' days: ' + ui_e(m.label)).join(' · ') : '') + ' · $M'
+    + (rep ? ' · Approved from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</p>'
+    + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
+    + '<p class="l3' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
+  if (!X.blocks.length) return head + '<p class="none" id="uiOlNone">No appropriation and FY has rows to show.</p>';
+  const t = X.tiles, req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
+  const st = '<span class="olsts">' + t.status.map(s => '<span class="stc st st-' + s.status + '" data-st="' + s.status + '">' + s.n + ' ' + ui_e(s.word) + '</span>').join('') + '</span>';
+  const tiles = '<div class="tiles oltiles" id="uiOlTiles">'
+    + ui_tile('obligated', 'Obligated', ui_e(SP.fmtMText(t.obligated)), ui_e(SP.fmtPct(t.oblPct)) + ' of ' + ui_e(SP.fmtMText(t.approved)) + ' Approved', t.obligated)
+    + ui_tile('todate', 'Executed against plan to date', t.toDate.pct === null ? '—' : ui_e(SP.fmtPct(t.toDate.pct)), ui_e(SP.fmtMText(t.toDate.awarded)) + ' awarded of '
+      + ui_e(SP.fmtMText(t.toDate.due)) + ' planned through ' + ui_e(M.asOfLabel))
+    + ui_tile('late', 'Late', ui_e(SP.fmtMText(t.late.cents)), req(t.late.n) + ' planned through ' + ui_e(M.asOfLabel) + ', not awarded', t.late.cents)
+    + ui_tile('next', 'Planned, next 90 days', ui_e(SP.fmtMText(t.next.cents)), req(t.next.reqs) + (ms.length ? ', ' + ui_e(ms[0].label.slice(0, 3)) + ' to ' + ui_e(ms[2].label) : ''), t.next.cents)
+    + ui_tile('expiring', 'Expiring 30 Sep', ui_e(SP.fmtMText(t.expiring.cents)), 'unobligated in ' + SP.fmtInt(t.expiring.n) + (t.expiring.n === 1 ? ' block' : ' blocks') + ' in its last year', t.expiring.cents)
+    + ui_tile('status', 'Against the OSD goal', st, SP.fmtInt(X.blocks.length) + ' blocks' + (t.noGoal ? ', ' + t.noGoal + ' with no OSD goal' : '') + (t.noPct ? ', ' + t.noPct + ' with no Obligation %' : ''))
+    + '</div>';
+  // the outlook table: every block the Summary has, in its order, each appropriation's years together
+  const wh = ms.map(m => '<th scope="colgroup" colspan="3" class="olw">' + m.days + ' days · ' + ui_e(m.label) + '</th>').join('');
+  const thd = '<thead><tr class="hd"><th scope="col" rowspan="2">Appropriation</th><th scope="col" rowspan="2">FY</th><th scope="col" rowspan="2" class="n">Approved</th>'
+    + '<th scope="colgroup" colspan="3">Now (' + ui_e(M.asOfLabel) + ')</th><th scope="col" rowspan="2" class="n">Late</th>' + wh + '</tr>'
+    + '<tr class="hd"><th scope="col" class="n">Obligated</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>'
+    + ms.map(() => '<th scope="col" class="n">Planned</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>').join('') + '</tr></thead>';
+  const body = X.blocks.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>FY' + ui_e(b.fy) + '</td>' + ui_m(b.approved) + ui_m(b.obligated)
+    + ui_olPair(b.oblPct, b.goal) + ui_st(b.status) + ui_m(b.late) + b.win.map(w => ui_m(w.cents) + ui_olPair(w.pct, w.goal) + ui_st(w.status, true)).join('') + '</tr>').join('');
+  const T = X.total;
+  const foot = '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL</th>' + ui_m(T.approved) + ui_m(T.obligated) + '<td class="n olpg">' + ui_olPct(T.oblPct) + '</td><td></td>'
+    + ui_m(T.late) + T.win.map(w => ui_m(w.cents) + '<td></td><td></td>').join('') + '</tr></tfoot>';
+  const table = '<div class="tw oltw"><table class="grid olt" id="uiOlT"><caption>Planned awards, and Obligation % against the OSD goal in each month ($M)</caption>' + thd + '<tbody>' + body + '</tbody>' + foot + '</table></div>'
+    + '<p class="olnote" id="uiOlNote">Obl % in each month is the block’s plan for that month as its slide block states it'
+    + (rep ? ' (measured against the CCaR plan; Now is the Summary’s, against its Approved)' : '') + '; a month after September has none. Late: plan events dated up to '
+    + ui_e(M.asOfLabel) + ' and not awarded. Planned: plan events dated in that month and not awarded.</p>';
+  // what has to happen: the largest awards of each month, and what is late
+  const li = (rows, more, moreC, span) => '<table class="olli"><tbody>' + rows.join('') + (more ? '<tr class="olmore"><td colspan="' + (span || 3) + '">and ' + SP.fmtInt(more) + ' more</td>' + ui_m(moreC) + '</tr>' : '') + '</tbody></table>';
+  const reqRow = (r, cents, when) => '<tr><td class="olnm">' + ui_e(r.title) + '</td><td class="olpm">' + ui_e(ui_rsPmo(r.pmo)) + '</td><td class="olap">' + ui_e(r.apLabel) + ' FY' + ui_e(String(r.fy).slice(-2)) + '</td>'
+    + (when === undefined ? '' : '<td class="olwhen">' + ui_e(when) + '</td>') + ui_m(cents) + '</tr>';
+  const wins = X.windows.map(w => '<section class="olbox" data-ym="' + ui_e(w.ym) + '"><h3>' + w.days + ' days · ' + ui_e(w.label) + '<span>' + ui_e(SP.fmtMText(w.cents)) + ' · ' + req(w.n) + '</span></h3>'
+    + (w.n ? li(w.top.map(x => reqRow(x.req, x.cents)), w.restN, w.restC) : '<p class="none">Nothing planned.</p>') + '</section>').join('');
+  const L = X.late, lt = L.slice(0, SP.OUTLOOK_LIST), lr = L.slice(SP.OUTLOOK_LIST);
+  const late = '<section class="olbox ollate" id="uiOlLate"><h3>Late: planned, not awarded<span>' + ui_e(SP.fmtMText(X.lateCents)) + ' · ' + req(L.length) + '</span></h3>'
+    + (L.length ? li(lt.map(l => reqRow(l.req, l.cents, l.ym ? SP.asOfLabel(l.ym) : '')), lr.length, lr.reduce((s, l) => s + l.cents, 0), 4)
+      : '<p class="none">Nothing late.</p>') + '</section>';
+  const happen = '<div class="olgrid" id="uiOlHappen">' + wins + late + '</div>';
+  // the top 5 unfunded of each appropriation, and the money that expires
+  const U = ui_olUfr(M);
+  const ufr = '<section class="olbox olufr" id="uiOlUfr"><h3>Top ' + SP.OUTLOOK_TOP + ' unfunded, FY' + ui_e(M.E) + ', each appropriation in its Rack &amp; Stack ranking</h3>'
+    + (U === null ? '<p class="none">No unfunded list is loaded.</p>' : !U.length ? '<p class="none" id="uiOlUfrNone">No unfunded line for FY' + ui_e(M.E) + '.' + (U.fys.length ? ' The unfunded list holds ' + ui_e(ui_andW(U.fys)) + '; Rack &amp; Stack ranks it there.' : '') + '</p>'
+      : '<div class="olufrs">' + U.map(g => '<div class="olug" data-ap="' + ui_e(g.ap) + '"><h4>' + ui_e(g.label) + '<span>' + ui_e(SP.fmtMText(g.sum)) + ' · ' + SP.fmtInt(g.n) + (g.n === 1 ? ' line' : ' lines') + '</span></h4>'
+        + '<table class="olli"><tbody>' + g.top.map(l => '<tr><td class="olrk">' + ui_e(l.rank) + '</td><td class="olnm">' + ui_e(l.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>' + ui_m(l.sum) + '</tr>').join('')
+        + '</tbody></table></div>').join('') + '</div>') + '</section>';
+  const exp = '<section class="olbox olexp" id="uiOlExp"><h3>Expiring money: last year to obligate, ends 30 Sep ' + ui_e(M.E) + '</h3>'
+    + (X.expiring.length ? '<table class="olli olexpt"><thead><tr><th scope="col">Block</th><th scope="col" class="n">Unobligated</th><th scope="col" class="n">Planned by 30 Sep</th><th scope="col" class="n">Not planned</th></tr></thead><tbody>'
+      + X.expiring.map(x => '<tr data-bk="' + ui_e(x.key) + '"><td>' + ui_e(x.apLabel) + ' FY' + ui_e(x.fy) + '</td>' + ui_m(x.unobligated) + ui_m(x.toAward) + ui_m(x.noPlan, x.noPlan > 0 ? 'olgap' : '') + '</tr>').join('') + '</tbody></table>'
+      : '<p class="none">No block is in its last year to obligate.</p>')
+    + (X.expired.length ? '<p class="olexpd" id="uiOlExpd">Expired, no longer to be obligated: ' + X.expired.map(x => ui_e(x.apLabel) + ' FY' + ui_e(x.fy) + ' ' + ui_e(SP.fmtMText(x.unobligated))).join('; ') + ' unobligated.</p>' : '')
+    + '</section>';
+  // the Overview's charts of the current-year blocks
+  const O = SP.overviewOf(M, M.E), cs = O.charts;
+  const charts = cs.length ? '<div class="olcharts" id="uiOlCharts">' + cs.map(c => '<figure class="ovc olc" data-bk="' + ui_e(c.key) + '"><figcaption>' + ui_e(c.apLabel) + ' FY' + ui_e(c.fy) + '</figcaption>' + ui_ovChart(c) + '</figure>').join('')
+    + '</div><p class="olnote">Obligation % by month: actual through ' + ui_e(M.asOfLabel) + ', the plan after it; the line is the OSD goal, as on the Overview.</p>' : '';
+  const sign = '<p class="olsign">Notes: <span class="olline"></span> Reviewed: <span class="olline olshort"></span> Date: <span class="olline olshort"></span></p>';
+  return '<div class="olpage" id="uiOl">' + head + tiles + table + happen + '<div class="oltwo">' + ufr + exp + '</div>' + charts + sign + '</div>';
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -3702,6 +3794,17 @@ function ui_vHelpAll() {
       + 'added together. To roll another CCaR number up, add it under Settings, Special CCaRs. Its number opens every part of it on Find a requirement.',
       'A requirement’s name in either opens it on Find a requirement.',
     ])
+    // §90 the Monthly Outlook
+    + '<h3 class="sub">The Monthly Outlook</h3>' + li([
+      '<strong>Monthly Outlook</strong>, under Briefing, is one page for the month: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
+      + 'in your own file only, never in a view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
+      'Its tiles and its table are the Summary’s blocks: what is obligated now, each month’s planned awards, and each month’s Obligation % against the OSD goal as the '
+      + 'block’s slide block plans it. Late is the plan events dated up to Data through and not awarded.',
+      'Each month lists its three largest planned awards, and Late its three largest; the rest is the “and N more” line. On paper a long name is cut with …; it is whole on the screen.',
+      'The top 5 unfunded of each appropriation are the execution year’s Unfunded lines in their Rack &amp; Stack ranking. <strong>Expiring</strong> is a block in its '
+      + 'last year to obligate (O&amp;M in its first year, procurement in its third), which ends 30 September: its Unobligated, what is planned to award by then, and what is not. '
+      + 'A block past its last year is named apart, as expired.',
+    ])
     + '<h3 class="sub">The unfunded list</h3>' + li([
       '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
       'On the Unfunded page, <strong>Mandatory funding not received</strong> lists every plan event on a Mandatory budget in the CCaR pull as unfunded, one line a plan event, marked Mandatory. It changes that page only: the spend plan pages and the PDFs still count Mandatory as Approved.',
@@ -4359,6 +4462,7 @@ function ui_drawMain(M) {
   if (v === 'charts') return ui_vCharts(M);
   if (v === 'overview') return ui_vOverview(M);
   if (v === 'summary') return ui_vSummary(M);
+  if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vSummary(M);   // §90 never in a view-only copy
   if (v === 'ptp') return ui_vPtp(M);
   if (v === 'slides') return ui_vSlides(M);
   if (v === 'publish') return ui_vPublish(M);
@@ -4411,6 +4515,7 @@ function ui_render() {
   // the Overview is drawn on the dark shell; every other view on a light sheet, in v12's colours, as the workbook and the
   // pictures print it (§18)
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
+  if (has && M && ui.view === 'outlook') ui.els.main.className = 'sheet ol';   // §90 printed on one sheet: its print rules key off this
   ui.els.main.innerHTML = html;
   // §78 the bar is the view's first line, and the view's own boxes join it
   if (ui.els.filters) { ui.els.main.insertBefore(ui.els.filters, ui.els.main.firstChild); ui_placePicks(); }
@@ -4911,6 +5016,10 @@ function ui_onClick(ev) {
       ui.focusTo = 'findq';
       ui_render();
       break;
+    case 'olprint': {   // §90 the browser's own print window: this page alone, one landscape sheet
+      try { window.print(); } catch (e) { ui_say('This browser could not open its print window.', 'warn'); }
+      break;
+    }
     case 'ovfy': {
       const f = t.getAttribute('data-fy');
       ui.ovFy = f === 'all' ? 'all' : Number(f);

@@ -1,0 +1,111 @@
+// The Monthly Outlook printed (CONTRACT §90). Brad, 11 Dec 2026: "I need to be able to view and print on one page, a 30-60-90 day
+// outlook". In Chromium, on the design check's plan of invented data (make_fixture.py, a BAE report beside it) with the page at
+// its fullest: every appropriation's unfunded list holds seven lines, so five are listed for each, and every name is long. The
+// page is printed as the browser's print window prints it (Letter, landscape, the CUI line in the margins) and must be ONE sheet;
+// on paper every listed name is one line (cut with … where it is longer) and nothing runs off the sheet's side. On screen the
+// same names are whole. APEX_SHOTS=<folder> keeps the printed page as a PDF and a picture of it.
+//
+//   node apex/test/outlook-print.test.mjs
+process.env.TZ = 'America/New_York';
+import { chromium } from 'playwright-core';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CHROME } from '../../tools/chrome.mjs';
+import { pageHtml, scratchDir, checks } from './harness.mjs';
+
+const C = checks('outlook-print');
+const J = x => JSON.stringify(x);
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = process.env.APEX_SHOTS || '';
+const LONG = 'An invented unfunded requirement with a name far longer than its column on a printed sheet, number ';
+function py(args) {
+  const r = spawnSync('python3', ['-I', ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (r.status !== 0) throw new Error('python3 ' + args[0] + ' failed: ' + r.stderr.slice(-800));
+  return r.stdout;
+}
+// the PDF's pages, counted as a reader counts them: its page objects
+const pagesOf = buf => (buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+
+let browser = null;
+const tmp = scratchDir('apex-olp-');
+try {
+  const FX = join(tmp.dir, 'fx'); mkdirSync(FX);
+  py([join(HERE, 'fixture', 'make_fixture.py'), '--out', FX]);
+  const BAE = join(tmp.dir, 'Report__BAE_ALL_Services_USAF_and_DoN_2026-01-31_120000.xlsx');
+  writeFileSync(BAE, readFileSync(join(FX, 'bae.xlsx')));
+  const PAGE = join(tmp.dir, 'apex.html');
+  writeFileSync(PAGE, pageHtml());
+  browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  const cx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await cx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e)));
+  await p.goto(pathToFileURL(PAGE).href);
+  await p.waitForSelector('#uiMain');
+  await p.setInputFiles('#uiFile', [join(FX, 'pull-all.xlsx'), BAE]);
+  await p.waitForFunction(() => window.SP && SP.state && SP.state.pulls && SP.state.pulls.current && Object.keys(SP.state.pulls.current).length > 0, null, { timeout: 60000 });
+  await p.waitForTimeout(300);
+  // the unfunded list of the execution year, seven lines in each appropriation
+  const fy = await p.evaluate(long => {
+    const E = ui_model().E, lines = [];
+    SP.APS.forEach((a, k) => { for (let i = 0; i < 7; i++) lines.push({ ap: a.id, fy: E, sheet: a.label, row: 10 + i, rank: String(i + 1), title: long + (k * 10 + i + 1), pmo: ['AV', 'PP', 'CDS'][i % 3],
+      ccar: 'TS' + k + i, cents: [4e7 + i * 1e7, 1e7, 0, 0, 0, 0, 0], total: 5e7 + i * 1e7, status: 'Unfunded', exec: '', sfcb: '' }); });
+    SP.setUfr({ ok: true, fy: E, name: 'UFR FY' + E + '.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines }, '2026-12-11T15:00:00.000Z');
+    return E;
+  }, LONG);
+  await p.evaluate(() => { const nb = document.getElementById('uiNavBtn'); if (nb && !nb.hidden && nb.getAttribute('aria-expanded') === 'false') nb.click(); document.querySelector('#uiNav [data-v="outlook"]').click(); });
+  await p.waitForTimeout(400);
+  const scr = await p.evaluate(() => ({
+    groups: [...document.querySelectorAll('#uiOlUfr .olug')].map(g => g.querySelectorAll('tr').length),
+    wins: [...document.querySelectorAll('#uiOlHappen section')].map(s => s.querySelectorAll('tr:not(.olmore)').length),
+    cut: [...document.querySelectorAll('#uiOlUfr td.olnm')].filter(td => td.scrollWidth > td.clientWidth + 1).length,
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+  C.eq('the page at its fullest: four appropriations, five unfunded lines each', J(scr.groups), J([5, 5, 5, 5]));
+  C.chk('… and each month and Late list three', scr.wins.length === 4 && scr.wins.every(n => n === 3), J(scr.wins));
+  C.eq('on screen every name is whole and the page does not scroll sideways', J([scr.cut, scr.sideways]), J([0, 0]));
+
+  // printed: as the print window prints it
+  const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
+  if (OUT) { mkdirSync(OUT, { recursive: true }); writeFileSync(join(OUT, 'outlook-printed.pdf'), pdf); }
+  C.eq('printed, the Monthly Outlook is one sheet', pagesOf(pdf), 1);
+  C.chk('… and the page count is read from a real PDF', pdf.slice(0, 5).toString() === '%PDF-' && /\/Type\s*\/Pages/.test(pdf.toString('latin1')));
+  // what paper draws: the print rules, at the sheet's width (Letter landscape, less the 0.4 in sides: 10.2 in, 979 px)
+  await p.emulateMedia({ media: 'print' });
+  await p.setViewportSize({ width: 979, height: 710 });
+  await p.waitForTimeout(200);
+  const pr = await p.evaluate(() => {
+    const lineH = el => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
+    const names = [...document.querySelectorAll('main.ol table.olli td.olnm')];
+    return {
+      twoLine: names.filter(td => lineH(td) > 1).map(td => td.textContent.slice(0, 30)),
+      cutUfr: [...document.querySelectorAll('#uiOlUfr td.olnm')].filter(td => td.scrollWidth > td.clientWidth + 1).length,
+      ell: getComputedStyle(document.querySelector('#uiOlUfr td.olnm')).textOverflow,
+      past: [...document.querySelectorAll('main.ol *')].filter(el => el.getClientRects().length && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map(el => el.tagName + '.' + el.className).slice(0, 5),
+      bar: getComputedStyle(document.querySelector('main.ol .olbar')).display,
+      sign: getComputedStyle(document.querySelector('main.ol .olsign')).display,
+      charts: document.querySelectorAll('main.ol .olcharts .ovsvg').length,
+      // each row of boxes stays one row on the sheet (a window this narrow would put them in two or three)
+      rows: ['.oltiles > .tile', '.olgrid > section', '.oltwo > section', '.olcharts > *', '.olufrs > .olug'].map(q => {
+        const els = [...document.querySelectorAll('main.ol ' + q)], tops = new Set(els.map(e => Math.round(e.getBoundingClientRect().top)));
+        return [q, els.length, q === '.olufrs > .olug' ? tops.size <= Math.ceil(els.length / 2) : tops.size === 1]; }),
+    };
+  });
+  C.eq('on paper the tiles, the months, the unfunded and expiring boxes and the charts each keep one row; the unfunded two to a row',
+    J(pr.rows), J([['.oltiles > .tile', 6, true], ['.olgrid > section', 4, true], ['.oltwo > section', 2, true], ['.olcharts > *', 4, true], ['.olufrs > .olug', 4, true]]));
+  C.eq('on paper every listed name is one line', J(pr.twoLine), '[]');
+  C.chk('… a long one cut with …', pr.cutUfr > 0 && pr.ell === 'ellipsis', J([pr.cutUfr, pr.ell]));
+  C.eq('… and nothing runs off the sheet’s side', J(pr.past), '[]');
+  C.eq('on paper the bar and its button are not printed, the notes and reviewed lines are, and the charts stay', J([pr.bar, pr.sign, pr.charts]), J(['none', 'flex', 4]));
+  if (OUT) await p.screenshot({ path: join(OUT, 'outlook-printed.png'), fullPage: true });
+  C.eq('no script error', J(errs), '[]');
+  C.chk('the plan’s execution year was read', Number.isInteger(fy) && fy > 2000, String(fy));
+  await cx.close();
+} catch (err) {
+  console.error(err);
+  C.chk('the test ran to its end', false, (err && err.message) || String(err));
+} finally {
+  if (browser) await browser.close();
+  tmp.rm();
+}
+C.done();

@@ -2078,6 +2078,93 @@ SP.chartsOf = function chartsOf(M, reqs) {
 };
 
 // ---------------------------------------------------------------------------------------------------------------
+// §90 THE MONTHLY OUTLOOK (Brad, 11 Dec 2026: "In my view, not the published view, I need to be able to view and print on
+// one page, a 30-60-90 day outlook. I need to be able to print this monthly. It needs to show that data and then my key
+// execution metrics"; of the sample: "Add top 5 unfunded and expiring money; include prior years"; and "Top 5 per
+// appropriation, yes, next three months, Print only"). Nothing here is a new figure or a new rule: every block is the
+// Summary's row, every month's Obligation % its slide block's (as the Overview's charts draw it), every plan event and
+// whether it is awarded or late is SP.requirementsOf's, Late and the next three months are SP.chartsOf's, the status counts
+// SP.overviewOf's. The windows are months, because the plan is by month: 30 days is the month after Data through, 60 the
+// one after it, 90 the third.
+//   M     the model; reqs  SP.requirementsOf(M)
+//   -> { asOf, asOfLabel, E, months: [{ym, label, days, index}],             index: the month's column in M.cols, null past Sep
+//        blocks: [{key, ap, apLabel, fy, curve, approved, obligated, unobligated, oblPct, goal, status, late, lateN,
+//                  win: [{cents, n, pct, goal, status}]}],                     the Summary's rows, in its order
+//        total: {approved, obligated, unobligated, oblPct, late, lateN, win: [{cents, n}]},
+//        tiles: {obligated, approved, oblPct, toDate: {awarded, due, pct}, late: {cents, n}, next: {cents, n, reqs},
+//                status: [{status, word, n}], noGoal, noPct, expiring: {cents, n}},
+//        windows: [{ym, label, days, cents, n, top: [{req, cents}], restN, restC}],
+//        late: [{req, cents, ym, age, n}], lateCents,                          SP.chartsOf's late awards, most money first
+//        expiring: [{key, apLabel, fy, unobligated, toAward, noPlan}], expired: [{key, apLabel, fy, unobligated}] }
+// A window's planned awards are the plan events not awarded and dated in that month; its Obligation %, goal and status are
+// the block's own for that month (the plan as its slide block states it), null for a month past September, where the block
+// has no month of its own. EXPIRING is a block in its last year to obligate: O&M in its first year, procurement in its third
+// (the goal curves' om1 and p3; Brad, 11 Dec 2026: "yes"). Its toAward is every plan event not awarded and dated by 30
+// September of the execution year, late ones too; noPlan is its Unobligated less that (below zero when more is planned than
+// is unobligated). EXPIRED is a block past it (om2, p4): listed apart, never counted as money that can still be obligated.
+// toDate: of the plan events dated in a month up to Data through, the cents awarded over the cents due (awarded and late).
+// ---------------------------------------------------------------------------------------------------------------
+// OUTLOOK_TOP: the unfunded lines listed for each appropriation (Brad: "Top 5 per appropriation"). OUTLOOK_LIST: the
+// largest awards listed in each month and in Late. It is three so the page prints on one sheet with every appropriation's
+// five unfunded lines (the order said to Brad when he answered, 11 Dec 2026: these lists come down to three before
+// anything else gives way); the rest of a month is its "and N more" line.
+SP.OUTLOOK_TOP = 5;
+SP.OUTLOOK_LIST = 3;
+SP.outlookOf = function outlookOf(M, reqs, top) {
+  const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
+  const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;
+  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
+  const ymOf = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0');
+  const a = ymN(asOf);
+  // the month's column, as eng_colOf places a date: Oct of E - 1 is 1, Sep of E is 12
+  const colOf = ym => { const n = ymN(ym); if (n === null || !Number.isInteger(E)) return null; const i = n - ((E - 1) * 12 + 9) + 1; return i >= 1 && i <= 12 ? i : null; };
+  const months = a === null ? [] : [1, 2, 3].map(k => { const ym = ymOf(a + k); return { ym, label: SP.ymWords(ym), days: 30 * k, index: colOf(ym) }; });
+  const rows = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows : [];
+  const C = SP.chartsOf(M, R), O = SP.overviewOf(M, null);
+  const sep = Number.isInteger(E) ? E + '-09' : '';
+  const blocks = rows.map(b => {
+    const mine = R.filter(r => r.ap === b.ap && r.fy === b.fy);
+    let late = 0, lateN = 0;
+    const win = months.map(m => {
+      let cents = 0, n = 0;
+      for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) { cents += c; n++; } }
+      const i = m.index, o = i === null ? null : b.obl[i], st = i === null ? null : b.statusC[i];
+      return { cents, n, pct: o && typeof o.v === 'number' ? o.v : null, goal: i === null || typeof b.goalC[i] !== 'number' ? null : b.goalC[i], status: st ? st.status : null };
+    });
+    for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (e.late) { c += e.cents; hit = true; } if (hit) { late += c; lateN++; } }
+    return { key: b.key, ap: b.ap, apLabel: b.apLabel, fy: b.fy, curve: b.curve, approved: b.approved, obligated: b.obligated, unobligated: b.unobligated,
+      oblPct: b.oblPct, goal: b.goal, status: b.status, late, lateN, win };
+  });
+  const T = M && M.summary ? M.summary.total : {};
+  const total = { approved: T.approved, obligated: T.obligated, unobligated: T.unobligated, oblPct: T.oblPct,
+    late: blocks.reduce((s, b) => s + b.late, 0), lateN: blocks.reduce((s, b) => s + b.lateN, 0),
+    win: months.map((m, k) => ({ cents: blocks.reduce((s, b) => s + b.win[k].cents, 0), n: blocks.reduce((s, b) => s + b.win[k].n, 0) })) };
+  // the largest awards of each month, by requirement: its plan events not awarded and dated that month, added together
+  const windows = months.map((m, k) => {
+    const list = [];
+    for (const r of R) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) list.push({ req: r, cents: c }); }
+    list.sort((x, y) => y.cents - x.cents || eng_cmp(x.req.title, y.req.title) || eng_cmp(x.req.key, y.req.key));
+    const shown = list.slice(0, N), rest = list.slice(N);
+    return { ym: m.ym, label: m.label, days: m.days, cents: list.reduce((s, x) => s + x.cents, 0), n: list.length, top: shown, restN: rest.length, restC: rest.reduce((s, x) => s + x.cents, 0) };
+  });
+  let awarded = 0, due = 0;
+  for (const r of R) for (const e of r.events) if (e.ym !== null && asOf !== '' && e.ym <= asOf) { if (e.awarded) { awarded += e.cents; due += e.cents; } else if (e.late) due += e.cents; }
+  const nextReqs = new Set();
+  for (const r of R) for (const e of r.events) if (!e.awarded && months.some(m => m.ym === e.ym)) nextReqs.add(r.key);
+  const isExp = b => b.curve === 'om1' || b.curve === 'p3', isGone = b => b.curve === 'om2' || b.curve === 'p4';
+  const expiring = blocks.filter(isExp).map(b => {
+    let toAward = 0;
+    for (const r of R) if (r.ap === b.ap && r.fy === b.fy) for (const e of r.events) if (!e.awarded && e.ym !== null && e.ym <= sep) toAward += e.cents;
+    return { key: b.key, apLabel: b.apLabel, fy: b.fy, unobligated: b.unobligated, toAward, noPlan: b.unobligated - toAward };
+  });
+  const expired = blocks.filter(isGone).map(b => ({ key: b.key, apLabel: b.apLabel, fy: b.fy, unobligated: b.unobligated }));
+  return { asOf, asOfLabel: M ? M.asOfLabel : '', E, months, blocks, total, windows, late: C.late, lateCents: C.lateCents, expiring, expired,
+    tiles: { obligated: T.obligated, approved: T.approved, oblPct: T.oblPct, toDate: { awarded, due, pct: due > 0 ? awarded / due : null },
+      late: { cents: C.lateCents, n: C.late.length }, next: { cents: C.next3.cents, n: C.next3.n, reqs: nextReqs.size },
+      status: O.status, noGoal: O.noGoal, noPct: O.noPct, expiring: { cents: expiring.reduce((s, x) => s + x.unobligated, 0), n: expiring.length } } };
+};
+
+// ---------------------------------------------------------------------------------------------------------------
 // §62 WILL IT REACH THE OSD GOAL BY SEPTEMBER (Brad, 24 Nov 2026, of a mock-up: "Go with B and build it"). Each block's
 // own Obligation % month by month, as its slide block and the burn-up print it (actual through Data through, the plan
 // after), read at September against September's OSD goal, and turned into dollars on the same base the % is of (the slide

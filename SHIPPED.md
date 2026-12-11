@@ -1,5 +1,19 @@
 ## Shipped
 
+### APEX 2026-12-11: the Monthly Outlook, 30, 60 and 90 days on one printed page -- item 188, built on Brad's "Go on 188" of 11 Dec 2026; not merged
+CONTRACT §90 is its record.
+- **What he asked:** *"In my view, not the published view, I need to be able to view and print on one page, a 30-60-90 day
+  outlook. I need to be able to print this monthly. It needs to show that data and then my key execution metrics"*; of the
+  sample, *"Add top 5 unfunded and expiring money; include prior years"*; and *"Top 5 per appropriation, yes, next three
+  months, Print only"*.
+- **What changed:** *Monthly Outlook* under Briefing, after Summary, in the keeper's page only. Six tiles; a table of every
+  block, prior years included, with Now and each of the next three months' planned awards and Obl % against the OSD goal;
+  each month's three largest awards and Late's three; the top 5 unfunded of each appropriation in its Rack & Stack ranking;
+  expiring money (last year to obligate) and the expired blocks apart; the Obligation % charts. **Print** prints it on one
+  landscape sheet with lines for notes, reviewed and date.
+- **Held by:** `test/outlook.test.mjs` (43 checks), `test/outlook-print.test.mjs` (12 checks in Chromium; one sheet read from
+  a real PDF), sixteen planted mistakes each caught, and the design check at every width.
+
 ### APEX 2026-12-10: SFWG mode ranks the funded requirements 1 to N -- item 187, built on Brad's "Go on 187" of 10 Dec 2026; merged on his "Merge after GitHub run passes if no errors" of 10 Dec 2026 (PR #111)
 CONTRACT §89 is its record.
 - **What he asked:** *"For SFWG, can we also add in the ability to rack and stack funded priorities to what we already

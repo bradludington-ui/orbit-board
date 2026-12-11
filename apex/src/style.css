@@ -1131,3 +1131,88 @@ table.ufrt .usplit{display:block;font-size:11px;font-weight:400;color:var(--smut
 .ptpblk{margin:18px 0 8px}
 .grid tr.ipt th.ind{padding-left:22px;font-weight:400}
 .note.ptpchk.bad{color:var(--red)}
+
+/* §90 THE MONTHLY OUTLOOK: the keeper's own page, read on screen and printed on one landscape sheet each month. Its
+   controls are the kinds every view uses (§82): Print is the bar's one primary button. */
+.olbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.olbar .l2{flex:1 1 320px;margin:4px 0}
+.oltiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0}
+.oltiles .tile{padding:8px 10px}
+.oltiles .tv{font-size:22px}
+.olsts{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.olsts .stc{padding:1px 6px;font-size:12px;font-weight:700}
+.oltiles .tile[data-tile=status] .tv{font-size:12px;margin:5px 0 3px}
+table.grid.olt{width:100%}
+table.grid.olt thead tr.hd th.olw{background:var(--navy);color:#fff}
+table.olt td.olpg{white-space:nowrap}
+.olnote{margin:2px 0 8px;font-size:12px;color:var(--smut)}
+.olgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.oltwo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin:0 0 8px;align-items:start}
+.olbox{border:1px solid var(--sline);border-radius:8px;padding:6px 8px;background:var(--cell);min-width:0}
+.olbox h3{margin:0 0 4px;font-size:13px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+.olbox h3 span,.olug h4 span{font-weight:400;color:var(--smut)}
+.ollate{border-color:var(--wine)}.ollate h3{color:var(--wine)}
+.olbox .none{margin:2px 0;color:var(--smut)}
+table.olli{border-collapse:collapse;width:100%;font-size:12px}
+table.olli td,table.olli th{padding:2px 3px;border-bottom:1px solid var(--sline);vertical-align:top}
+table.olli th{text-align:left;font-weight:600;color:var(--smut)}
+table.olli td.n,table.olli th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.olli td.olnm{overflow-wrap:anywhere}
+table.olli td.olrk{width:1.6em;color:var(--smut)}
+table.olli tr.olmore td{color:var(--smut)}
+table.olli td.olgap{font-weight:700;color:var(--wine)}
+.olufrs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.olug h4{margin:2px 0;font-size:12px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}
+.olexpd{margin:4px 0 0;font-size:12px;color:var(--smut)}
+.olcharts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.olc figcaption{font-weight:700;font-size:12px}
+.olsign{display:none}
+@media (max-width:1100px){.oltiles{grid-template-columns:repeat(3,minmax(0,1fr))}.olgrid,.olcharts{grid-template-columns:repeat(2,minmax(0,1fr))}.oltwo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.oltiles{grid-template-columns:repeat(2,minmax(0,1fr))}.olgrid,.olcharts,.olufrs{grid-template-columns:minmax(0,1fr)}}
+/* PRINTED: this page alone, on one sheet (Brad: "view and print on one page"). The type and the gaps come down, the
+   table's every column fits the sheet's width, and the notes and reviewed lines are drawn for a pen. */
+@media print{
+  main.ol{font-size:9px;padding:0;background:#fff}
+  /* the printed line of what was imported, at the outlook's own size: it is two lines at 11px */
+  body:has(main.ol) .printhead{font-size:9px;margin-bottom:2px}
+  /* the sheet is about 980 px wide, so the narrow window's rules would apply on paper too: the boxes are set out again */
+  main.ol .oltiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+  main.ol .olgrid,main.ol .olcharts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  main.ol .oltwo{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  main.ol .tile{background:#fff}
+  /* the bar's line says on screen what the printed line above it says on paper (Data through, the BAE report), and its
+     months are the table's headings: on paper it is not printed twice */
+  main.ol .olbar,main.ol .l3:not(.filtered){display:none}
+  main.ol h2.title{margin:0 0 2px;padding:3px 8px;font-size:12px}
+  main.ol .l2{margin:0 0 2px}
+  main.ol .oltiles{gap:4px;margin:1px 0 3px}
+  main.ol .oltiles .tile{padding:2px 6px;border-radius:5px}
+  main.ol .tl{font-size:7px}main.ol .ts{font-size:8px;min-height:0}main.ol .tv{font-size:14px;margin:0}
+  main.ol .olsts .stc{font-size:8px;padding:0 4px}
+  main.ol .oltiles .tile[data-tile=status] .tv{font-size:8px;margin:2px 0}
+  main.ol .tw{overflow:visible;margin:0}
+  main.ol table.olt{width:100%;font-size:8.5px}
+  main.ol table.olt th,main.ol table.olt td{padding:0 3px;line-height:1.2}
+  main.ol table.olt caption{font-size:9px}
+  main.ol .olnote{margin:1px 0 3px;font-size:7.5px}
+  main.ol .olgrid{gap:4px;margin:2px 0 4px}main.ol .oltwo{gap:4px;margin:0 0 4px}
+  main.ol .olbox{padding:3px 5px;border-radius:5px;background:#fff}
+  main.ol .olbox h3{font-size:9px;margin:0 0 1px}main.ol .olug h4{font-size:8.5px;margin:1px 0}
+  main.ol table.olli{font-size:8px;line-height:1.2;table-layout:fixed}
+  /* on paper a name is one line, cut with … where it is longer (the whole name is on screen): every list is then its
+     count of lines high, whatever the names are, and the page stays one sheet */
+  main.ol table.olli td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main.ol table.olli td.olnm{overflow-wrap:normal}
+  main.ol table.olli td.olrk{width:1.8em}main.ol table.olli td.olpm{width:3em}main.ol table.olli td.olap{width:8.4em}
+  main.ol table.olli td.olwhen{width:4.4em}main.ol table.olli td.n{width:4.2em}
+  main.ol table.olexpt td,main.ol table.olexpt th{width:auto}main.ol table.olexpt{table-layout:auto}main.ol table.olli td,main.ol table.olli th{padding:0 2px}
+  main.ol .olexpd{font-size:8px;margin:2px 0 0}
+  main.ol .olcharts{gap:4px}
+  main.ol .ovc{padding:2px 4px;background:#fff;break-inside:avoid}
+  main.ol .ovsvg{max-height:0.7in}
+  main.ol .olsign{display:flex;gap:6px;margin:4px 0 0;font-size:9px}
+  main.ol .olline{flex:1 1 auto;border-bottom:1px solid #000}main.ol .olline.olshort{flex:0 0 1.3in}
+  main.ol table.olt th.olw,main.ol .ovsvg,main.ol .stc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+table.olli td.olwhen{white-space:nowrap;color:var(--smut)}
+table.olli td.olap{white-space:nowrap}

@@ -123,7 +123,7 @@ try {
   // §83 (Brad, 7 Dec 2026): Briefing first, Browse renamed Spend Plans; Tools stays under it
   // §86 (Brad, 9 Dec 2026): Plan vs Actual is the last item of Spend Plans, after OPN
   C.eq('the menu: Briefing, then Spend Plans, then Tools holding Unfunded, CR Cash Needs and SRRB', J(groups.filter(g => ['Spend Plans', 'Tools', 'Briefing'].includes(g[0]))),
-    J([['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB']]]));
+    J([['Briefing', ['Overview', 'Summary', 'Monthly Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB']]]));
   C.chk('one item in the menu, SRRB, last under Tools', !!nav() && nav().textContent === 'SRRB' && nav().closest('.navg').getAttribute('aria-label') === 'Tools' && !nav().nextElementSibling);
   await click(nav());
   C.chk('with a pull that has no SRRB column the page says so', /The CCaR pull loaded has no column headed SRRB/.test(main().querySelector('#uiSrrbEmpty').textContent) && !main().querySelector('#uiSrrbT'));
