@@ -713,6 +713,10 @@ waits for his go.
      five requirements a month (the item 188 limit of three is lifted), and a dark header bar over each section
      (*Planned awards: next 30, 60 and 90 days* and *Unfunded: top 5 of each appropriation*, each with a note on its right).
      Each still prints on one sheet: A and D keep full-height charts; B needs them a little shorter, C much shorter.
+- **Brad's answers** (11 Dec 2026, *"D. Requirement"*): expiring money goes **beside the charts** (C4, mockup D: four charts
+  and the Expiring box in one row, the expired blocks named under its table); each line in a month box stays **a
+  requirement** (its title, with its plan events in that month added together). Question B (the BAE report's date on the
+  top line) was not answered: it is left off, as in the mockups, unless he says otherwise.
 - **Checks to hold:** `outlook.test.mjs` and `outlook-print.test.mjs` changed to the new page (each change proven by a
   planted mistake), still one printed sheet at its fullest; the design check; photographs before and after at 1440, 1366
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
