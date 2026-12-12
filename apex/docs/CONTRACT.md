@@ -3995,3 +3995,33 @@ them back."*
   `"FY"0`, the picker without its chip, Sustainment not read as PSM, an office's tiles counting the whole page, and the
   print rule for the page's own CUI lines taken away.
 - Version `2026-12-12`.
+
+## §97 The Monthly Outlook has no Late: Awarded this month, and Rest of FY (Brad, 12 Dec 2026: "I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify. Prior to month end closeout, my team will push requirements into a future month based on the latest award information we have."; of the options, "B and D"; of the two mock-ups, "Five tiles."; "In the bottom right tile, change Block to Appropriation"; then "Go on 195")
+
+- **Why.** Before month end the team moves a requirement that will not award to a later month, so money dated in a closed month
+  and not awarded is mostly timing between a pull and closeout. The outlook says nothing about Late: no tile, no column, no
+  note. The Calendar, the PMO pages and Charts keep their own Late; this changes only the outlook. This replaces §90's and §91's
+  Late tile and Late column.
+- **The tiles**, five across as before: Obligated · **Awarded this month** · Executed against plan to date · Planned, next 90
+  days · Expiring 30 Sep. *Awarded this month* is the money on plan events CCaR marks awarded and dated in the Data through
+  month, and how many requirements they are (an award dated in an earlier month is not counted, however late it was recorded).
+  *Executed against plan to date* stays at his word, as it was.
+- **The table**: the Late column is gone. **Rest of FY** is the last column, headed with its months (*Mar to Sep*; *Sep* when
+  only September is left): per appropriation and FY and in TOTAL, the plan events not awarded and dated after the 90 days,
+  through 30 September of the execution year. A plan event dated after September is the next year's and in no column. When the
+  90 days already reach September, Rest of FY is a dash, headed with a dash. A plan event dated in a closed month and not
+  awarded is in no column.
+- **The expiring-money box** is headed *Appropriation*, not *Block*.
+- The note under the table and the Help say what Planned and Rest of FY are, and that the page has no Late. It still prints on
+  one sheet.
+- `SP.outlookOf` returns `tiles.awarded {cents, reqs}`, each block's and the total's `rest` and `restN`, and `rest {from, to,
+  label}` (null when no month is left); it no longer returns any Late figure.
+- **Held by** `test/outlook.test.mjs` (97 checks, 18 of them new or changed for §97, every figure written out by hand: on the
+  first pull, nothing awarded in Nov 2026, Rest of FY 400 for FY27 with October 2027's 700 left out, no Late anywhere, the
+  expiring box's headings; on a pull of its own, 1,200 awarded this month on two requirements with October's awards left out,
+  AV alone 900 on one, Rest of FY 750, Sep alone at Data through May 2027, a dash at June) and `test/outlook-print.test.mjs`
+  (one sheet). Eleven planted mistakes each turned a check red: awards to date or last month's counted, Rest of FY past
+  September or from the third month, its label and its last month, the word Block, a Late tile, the Awarded tile gone, the
+  column gone, the note's words.
+- Version `2026-12-12.2`.
+

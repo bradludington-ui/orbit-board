@@ -1,6 +1,17 @@
 ## Shipped
 
-### APEX 2026-12-12: one CUI marking per printed edge, the Monthly Outlook by PMO and in every copy, Sustainment is PSM, fiscal years read FY27 -- items 190–194, built on Brad's "Go on 190–194" of 12 Dec 2026 (PR #114)
+### APEX 2026-12-12.2: the Monthly Outlook has no Late -- item 195, built on Brad's "Go on 195" of 12 Dec 2026 (PR #115)
+CONTRACT §97 is its record.
+- **What he asked:** *"I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify.
+  Prior to month end closeout, my team will push requirements into a future month"*; of the options, *"B and D"*; of the two
+  mock-ups, *"Five tiles."*; *"In the bottom right tile, change Block to Appropriation"*.
+- **What changed:** the Late tile becomes *Awarded this month* (awards dated in the Data through month); the Late column goes and
+  *Rest of FY* (planned after the 90 days, through 30 Sep) is the table's last column; the expiring box is headed Appropriation;
+  the note and the Help say the same. One printed sheet.
+- **Held by:** `test/outlook.test.mjs` (97 checks) and `test/outlook-print.test.mjs` (18); eleven planted mistakes each turned
+  one red.
+
+### APEX 2026-12-12: one CUI marking per printed edge, the Monthly Outlook by PMO and in every copy, Sustainment is PSM, fiscal years read FY27 -- items 190–194, built on Brad's "Go on 190–194" of 12 Dec 2026; merged on his "Merge if successful run" of 12 Dec 2026 (PR #114)
 CONTRACT §92–§96 are its record.
 - **What he asked:** *"Can we remove the double CUI notice? Also for the monthly outlook, can we add a feature to filter by
   PMO?"*; *"A, always to All PMOs to start. B, reflection of just that PMO. C, only reflect what's allocated to that PMO as it's

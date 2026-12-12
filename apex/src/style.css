@@ -1145,6 +1145,9 @@ table.ufrt .usplit{display:block;font-size:11px;font-weight:400;color:var(--smut
 .oltiles .tv{font-size:22px}
 table.grid.olt{width:100%}
 table.grid.olt thead tr.hd th.olw{background:var(--navy);color:#fff}
+/* §97 Rest of FY, the last column: headed like the three months, its months on a second line */
+table.grid.olt thead tr.hd th.olrest{background:var(--navy);color:#fff}
+table.grid.olt th.olrest span{display:block;font-weight:400}
 table.olt td.olpg{white-space:nowrap}
 .olnote{margin:2px 0 8px;font-size:12px;color:var(--smut)}
 /* §91 a section's bar: its name on the left, what it lists on the right (Brad: "some kind of header ... so it's easy to
@@ -1223,5 +1226,5 @@ table.olli td.olwhen{white-space:nowrap;color:var(--smut)}
   main.ol .ovc{padding:2px 4px;background:#fff;break-inside:avoid}
   main.ol .olsign{display:flex;gap:6px;margin:4px 0 0;font-size:9px}
   main.ol .olline{flex:1 1 auto;border-bottom:1px solid #000}main.ol .olline.olshort{flex:0 0 1.3in}
-  main.ol table.olt th.olw,main.ol h3.olsec,main.ol .ovsvg,main.ol .stc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main.ol table.olt th.olw,main.ol table.olt th.olrest,main.ol h3.olsec,main.ol .ovsvg,main.ol .stc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
