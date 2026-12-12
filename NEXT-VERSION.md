@@ -778,6 +778,34 @@ Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filte
   proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px and of the printed
   page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
+#### 192. APEX: a row whose PMO reads *Sustainment* belongs to PSM, everywhere (Brad, 12 Dec 2026; not built)
+Brad, 12 Dec 2026: *"Also, throughout, anything that is listed as Sustainment for the PMO belongs to PSM"*. APEX. It waits
+for his go.
+- **What he sees:** CCaR rows whose PMO column says *Sustainment* show as an office of their own (*Sust…* in the Monthly
+  Outlook's lists), apart from Product Support Management (PSM).
+- **What testing showed (reading the code):** a pull row's office is its PMO column read as written (`30-import.js`, the row's
+  `k.pmo`, `SP.normKey` of the cell). An office that is not one of the seven in `SP.PMO_ORDER` is listed as another office
+  under its own spelling (`eng_pmoIndex`), so *Sustainment* gets its own PMO rows on the Summary, its own PMO tab in the
+  workbook, its own entry in every PMO picker, and its own lines in the outlook, the Unfunded and SRRB views, My PMO, Charts,
+  the PMO scoreboard and Publish. Every one of those reads the row's office from that one key.
+- **Proposed:** one rule, at the door where a pull row's office is read: a PMO cell that reads *Sustainment* (any case or
+  spacing) is PSM's office. Because every surface reads that key, all of them follow. The cell's own text stays on the row
+  (Find and a row's record still show what CCaR wrote). A plan saved before the change opens with the same rule, so no saved
+  file needs editing, and comparing an older pull with a newer one shows no requirement *moved to another PMO* only
+  because of this rule.
+- **Questions for Brad:**
+  A. Only the exact word *Sustainment*, or other spellings too (for example *Sust*, *F-35 Sustainment*)? Recommended: the
+     exact word only, and any other office not on the list of seven keeps showing as its own, so a new spelling is seen and
+     not silently placed.
+  B. The Sub-PMO (the IPT) of those rows stays as CCaR wrote it, under PSM. Right?
+  C. ORBIT too, or APEX only? ORBIT's offices are chosen in one place on the board (Program offices), so this would be a
+     separate change there.
+- **Checks to hold:** a fixture with PSM rows and *Sustainment* rows (and one office off the list, which must stay its own):
+  every PMO surface (Summary PMO rows, PMO tabs, pickers, outlook, Unfunded, SRRB, My PMO, Charts, Publish) shows one PSM
+  whose figures are the sum of both; totals unchanged; a plan saved before the change opens the same way; a pull comparison
+  shows no move; each check proven by a planted mistake; the design check; a CONTRACT section with Brad's words;
+  `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
