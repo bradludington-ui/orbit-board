@@ -826,8 +826,14 @@ FY2027"*. APEX only. It waits for his go.
      same).
   B. File names too (*APEX FY27 - data through Nov-2026 - ….xlsx*, *O&M FY27.png*)? Recommended: yes. A file already
      downloaded keeps its name.
+- **Brad's rule** (12 Dec 2026): *"When speaking to a date I'm okay with 2027. However when we are referencing a fiscal year I
+  wanted to be FY27"*. So a **date** keeps its four-digit year: *Data through Nov-2026*, *31 Jan 2026*, *2026-11-09* in a
+  file name, the calendar's months. A **fiscal year** is *FY27*. Read by that rule: A, a column headed *FY* holds a fiscal
+  year, so it reads *FY27*; B, a file name's fiscal year reads *FY27* and its date stays as it is
+  (*APEX FY27 - data through Nov-2026 - 2026-11-09.xlsx*). He can still say otherwise on either.
 - **Checks to hold:** a page-by-page read in a browser of every view, Help and the printed outlook, and a read of the
-  workbook's every sheet and the Publish PDFs' text, each finding no *FY20xx*; figures unchanged (the full run); each new
+  workbook's every sheet and the Publish PDFs' text, each finding no *FY20xx* and every date still with its four-digit year;
+  figures unchanged (the full run); each new
   check proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px; a CONTRACT
   section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; `npm run check`.
 
