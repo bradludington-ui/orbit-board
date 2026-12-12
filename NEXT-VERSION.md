@@ -931,6 +931,44 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   0.1 s a view. Recommended: build 1 and 3 only if he wants headroom for larger pulls; not needed today.
 - **Decision** (Brad, 12 Dec 2026): *"Leave it queued"*. Nothing is built until he says go.
 
+#### 197. APEX: one rule in one place, and no work done twice (Brad, 12 Dec 2026: "make sure it is efficient with the coding, there's no overlapping code, no double tapping, dead code etc"; reviewed, queued, not built)
+- **What was looked at** (12 Dec 2026): all of `apex/src` (about 18,600 lines) and its stylesheet. Dead code by a call graph
+  over every top-level definition; copy and paste by jscpd; functions with the same body by comparing them whole; unused values
+  by ESLint; work per screen by counting every engine call while each view is opened on a 400-line made-up pull; unused styles
+  by testing every selector against every view at 1440 and 390 px and in the view-only copy, then searching the code for each
+  class that never matched. No real data.
+- **What is already clean:**
+  - **No dead code.** 1,184 top-level definitions; 1,182 are reached. The other two (`SP.savedHtml`, `SP.uiRender`) are hooks
+    the tests use (35 lines). Keep them.
+  - **No unused styles.** Every class the stylesheet names is written by the code (some are built, as `'st-' + status`).
+  - **Almost no copy and paste:** 14 repeated lines in 18,559 (0.08%). The largest repeated blocks do different jobs.
+- **Worth fixing: small rules written more than once.** None gives a wrong figure today; each is a place where a later change
+  could reach one copy and miss the others.
+  1. **An appropriation's name is looked up about 20 times**: three named copies (`imp_apLabel`, `pb_apLabel`, `st_apLabel`),
+     two more inside the exports, and about 13 written inline on the screens. Proposed: one `SP.apLabel(ap)`; the import's
+     wording for an unidentified line stays its own.
+  2. **The fiscal year of a month (October starts the next year) is written three times**: `SP.execYear`, `SP.crFyOf` and
+     once inside the engine. Proposed: one.
+  3. **Today's date as YYYY-MM-DD is written six times**, and the two-digit pad three times (`ex_pad2`, `st_pad`, `ui_pad`).
+     Proposed: one of each in `10-util.js`.
+- **Worth fixing: work done twice.**
+  4. **Every model build reads each line twice.** `SP.buildModel` reads every line once to decide whether it is kept
+     (`eng_keepPulls`) and then again to count it: Publish and SFWG mode read 400 lines 800 times. Proposed: read each line once
+     per build and pass the result along. Goes with item 196, which keeps the publish figures between draws.
+- **Small tidying, no change to anything shown:**
+  5. Two values worked out and never used (`dim` in the CR month count, which works the same thing out twice; `pw` in the
+     screens); one test whose two answers are the same (`ui_edFocus`); one screen element listed twice (`top` in `ui.els`);
+     nine unused parameters.
+  6. The §65 type layer is laid over the earlier styles, so about 25 earlier font, size, weight and padding settings are
+     always overwritten; three rules are written twice side by side. Proposed: fold them into one, with the design check and
+     the photographs proving nothing on screen moves.
+  7. Optional: two month spellings (`SP.ymWords` "Dec 2026", `pb_monthWords` "Dec-2026" for the published files) could be one
+     reader with the separator as a choice; a handful of one-line helpers repeat inside one file (`ymN` twice in the engine,
+     `svcAt` and `num` twice in publish, `st_pick` and the engine's `pick`, `st_pageName` and `st_pageNameKnown`).
+- **Size:** about 150 lines fewer. No figure, word or layout changes; the full run, the design check and photographs before and
+  after at 1440, 1366 and 390 px say so.
+- **Recommended:** 1 to 5 as one version (6 and 7 if he wants them). Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
