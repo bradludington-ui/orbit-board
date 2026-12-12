@@ -873,6 +873,21 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   Brad's words saying it replaces §90's view-only rule; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
   `npm run check`.
 
+#### 195. APEX: the Monthly Outlook says nothing about Late (Brad, 12 Dec 2026; queued, not built)
+- **What he said:** *"I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify.
+  Prior to month end closeout, my team will push requirements into a future month based on the latest award information we
+  have."* and *"Send me a mock up of what this final version will look like for the monthly Outlook"*.
+- **What the outlook shows now** (CONTRACT §90, §91): a *Late* tile (plan events dated up to Data through and not awarded), a
+  *Late* column in the table between *Now* and *30 days*, with its TOTAL, and the note under the table defining Late.
+- **Why it is hard to justify:** before month end the team moves a requirement that will not award to a later month, so a
+  plan event dated in a closed month and not awarded is mostly timing between a pull and closeout, not a fact about execution.
+- **The proposed fix (mocked up 12 Dec 2026):** on the outlook only, take off the Late tile (four tiles across, two on a
+  phone), the Late column and its TOTAL, and the note's Late sentence. The Help's outlook paragraph loses its Late sentence.
+  Nothing else changes: *Executed against plan to date* stays (awarded of what is planned through Data through, so it follows
+  the team's moves), and the Calendar, PMO pages and Charts keep their own Late, which this item does not touch. Still one
+  printed sheet. `SP.outlookOf` stops returning `late` for the outlook, or keeps it unread; the tests and CONTRACT §90/§91's
+  lines about Late are changed with it, and a new CONTRACT section quotes him.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
