@@ -888,6 +888,28 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   printed sheet. `SP.outlookOf` stops returning `late` for the outlook, or keeps it unread; the tests and CONTRACT §90/§91's
   lines about Late are changed with it, and a new CONTRACT section quotes him.
 
+#### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued, not built)
+- **What was measured** (12 Dec 2026, Chromium, on the made-up pull and on copies of it 10 and 30 times as long; no real data):
+  at the test pull's size (about 600 lines) APEX opens in 0.2 s, imports in 0.2 s and draws every view in under 0.1 s. At 30
+  times (about 19,000 lines): import 1.6 s; Publish 0.66–0.74 s, SFWG mode 0.55–0.76 s, the Monthly Outlook 0.2–0.34 s, every
+  other view under 0.15 s.
+- **Where the time goes**, by profile:
+  1. **The publish figures are worked out again on every draw.** `SP.publishData` takes about 230 ms at 30× each time Publish,
+     SFWG mode, the outlook's unfunded lists or the UFR view is drawn, though nothing it reads has changed. Proposed: keep the
+     last answer, keyed on the plan's change count (`st_gen`), the switches and the inputs' identity, and work it out again on
+     any change. A wrong cache is a wrong figure, so a test changes each input in turn and proves the answer moves with it.
+  2. **Laying out the long tables measures and writes in turn.** `ui_layout` toggles a class and then reads a width, table
+     after table, so the browser lays the page out again for each: 160–250 ms on Publish and SFWG at 30×. Proposed: read every
+     width first, then write every class, one layout instead of many. The design check (`design.test.mjs`) holds that nothing
+     on screen moves.
+  3. **Reading a workbook unescapes every cell with seven passes**, even the cells with no `&` in them (`xr_unesc`, 150 ms of
+     the 30× import). Proposed: return a cell with no `&` as it is. The reader's tests hold the text read.
+  4. Smaller: the import copies the whole plan through JSON (`st_clone`, 110 ms at 30×); the publish tally allocates a fresh
+     zero row per figure (`pb_zeros`). Looked at once 1 to 3 are done; left as they are if the gain is small.
+- **Expected:** at 30× each of Publish and SFWG mode from about 0.7 s to about 0.3 s, the import from 1.6 s to about 1.4 s; at
+  the test pull's size nothing a person would notice. No figure, word or layout changes; the full run, the design check and
+  the photographs before and after say so.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
