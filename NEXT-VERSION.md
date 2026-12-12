@@ -863,6 +863,9 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   A. The header's words: *F-35 Sustainment Portfolio* (the program name APEX already prints on Publish), or *Sustainment
      Portfolio* alone, or other words?
   B. With one PMO chosen (item 191): *F-35 Sustainment Portfolio · PSM · Monthly Outlook…*, or the office alone?
+- **Brad's answers** (12 Dec 2026, *"F-35 Sustainment Portfolio, keep the office with it"*): A, the header reads
+  **F-35 Sustainment Portfolio**; B, with one PMO chosen the portfolio stays and the office is added
+  (*F-35 Sustainment Portfolio · PSM · Monthly Outlook: 30, 60 and 90 days*), on screen and on paper.
 - **Checks to hold:** a published view-only copy has the entry and the page, its figures number for number the keeper's
   (all PMOs); the header on screen and on the printed page; still one printed sheet; the outlook tests' view-only checks
   changed from *absent* to *present* (proven by a planted mistake that hides it again); the design check on the copy too;
