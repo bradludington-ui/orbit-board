@@ -887,6 +887,18 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   the team's moves), and the Calendar, PMO pages and Charts keep their own Late, which this item does not touch. Still one
   printed sheet. `SP.outlookOf` stops returning `late` for the outlook, or keeps it unread; the tests and CONTRACT §90/§91's
   lines about Late are changed with it, and a new CONTRACT section quotes him.
+- **What goes in its place** (talked through 12 Dec 2026). Found while talking it through: the *Executed against plan to date*
+  tile is Late in another form (awarded over awarded plus Late), so it rises when the team pushes a requirement out of a closed
+  month. Offered: A *To award by 30 Sep*, B *Awarded this month*, C against the start-of-year plan (tiles); D *Rest of FY*,
+  E *Unobligated*, F nothing (column). His choice: *"B and D"*.
+  - **Tiles**: Obligated · **Awarded this month** (plan events CCaR marks awarded and dated in the Data through month; their
+    money and how many requirements) · Planned, next 90 days · Expiring 30 Sep. Both the Late tile and *Executed against plan
+    to date* go; four tiles across, two on a phone.
+  - **Table**: the Late column goes; **Rest of FY** is the last column: plan events not awarded, dated after the third month
+    through 30 Sep, per block and in TOTAL, headed with its months (*Mar to Sep*); a dash when the 90 days reach September.
+    Now, 30, 60, 90 and Rest of FY then hold every award still planned this fiscal year.
+  - The note under the table says what Planned and Rest of FY are; the Help likewise.
+  - Mocked up 12 Dec 2026 from a scratch copy of APEX, one printed sheet. Not built.
 
 #### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued, not built)
 - **What was measured** (12 Dec 2026, Chromium, on the made-up pull and on copies of it 10 and 30 times as long; no real data):
