@@ -804,6 +804,33 @@ APEX only"*. It waits for his go.
   the same way; each check proven by a planted mistake; the design check; a CONTRACT section with Brad's words;
   `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
+#### 193. APEX: the fiscal year written one way everywhere, *FY27*, never *FY2027* (Brad, 12 Dec 2026; not built)
+Brad, 12 Dec 2026: *"Let's be consistent with the way we speak to the fiscal year in APEX. I want it to read as FY27 vs
+FY2027"*. APEX only. It waits for his go.
+- **What he sees:** both forms. Most of APEX writes *FY2027* (the top bar, the block names such as *O&M FY2027*, chart titles,
+  table cells, the Plan vs Actual and PMO pages, the workbook's titles and sheets, the Publish PDFs, picture names, file
+  names such as *APEX FY2027 - data through …xlsx*). A few places already write *FY27* (the Summary's *Top-Line Snapshot
+  (FY27Q1)*, the *FY28+* column, the Publish PDF's year tags).
+- **What testing showed (reading the code):** about 240 places in `apex/src` put *FY* before a year, each spelling it itself
+  (`'FY' + b.fy` and the like, 77 in `90-ui.js` alone); three already shorten it, each its own way. The tests name the long
+  form about 1,100 times. Some workbook columns headed *FY* hold the year as a number (2027), not as words.
+- **Proposed:** one helper, `SP.fyText(fy)` → *FY27*, and every place that writes a fiscal year for a person to read goes
+  through it: the screen, Help, prints, the workbook, the Publish PDFs, the slide pictures and the file names. A range reads
+  *FY25 to FY27*; the quarter stays *FY27Q1*. What APEX **reads** is not changed: a CCaR pull's FY column, a tracker titled
+  *FY2027 UNFUNDED REQUIREMENTS* and a year typed either way are read as today. The plan file stores the year as a number,
+  so no saved plan changes. The tests change to the short form in the same commit, and a check that no surface prints
+  *FY20xx* any more.
+- **Questions for Brad:**
+  A. The workbook columns headed *FY* that hold the year as a number (2027): write *FY27* in them too, or keep the number so
+     Excel sorts and filters it as a number? Recommended: *FY27*, for the consistency asked for (in one century it sorts the
+     same).
+  B. File names too (*APEX FY27 - data through Nov-2026 - ….xlsx*, *O&M FY27.png*)? Recommended: yes. A file already
+     downloaded keeps its name.
+- **Checks to hold:** a page-by-page read in a browser of every view, Help and the printed outlook, and a read of the
+  workbook's every sheet and the Publish PDFs' text, each finding no *FY20xx*; figures unchanged (the full run); each new
+  check proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px; a CONTRACT
+  section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; `npm run check`.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
