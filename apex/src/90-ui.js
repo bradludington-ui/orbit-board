@@ -15,7 +15,6 @@
 const UI_SVC = SP.SERVICES.concat([SP.SVC_UNKNOWN]);
 const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
-const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 // THE MENU (CONTRACT §20), grouped by what a reader is looking for. The page opens on the Summary (UI_HOME, §29).
 // §83 (Brad, 7 Dec 2026: "Let's move Briefing to the top of the menu, change Browse to Spend Plans. For the requirements, My
 // PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
@@ -105,13 +104,12 @@ const ui = {
 // SMALL HELPERS
 // ---------------------------------------------------------------------------------------------------------------
 function ui_e(s) { return SP.esc(s); }
-function ui_pad(n) { return String(n).padStart(2, '0'); }
 // an ISO timestamp -> this computer's calendar day, which is the day the person imported it
 function ui_day(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d.getTime())) return String(iso).slice(0, 10);
-  return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate());
+  return SP.localDay(d);
 }
 function ui_today() { return ui_day(new Date().toISOString()); }
 // 'YYYY-MM-DD' -> '21 Nov 2026', as §30's pill says a day; '' for anything else
@@ -120,7 +118,7 @@ function ui_dayWords(d) { return SP.dayWords(String(d || '')); }
 function ui_when(iso, sec) {
   const d = new Date(iso);
   if (!iso || isNaN(d.getTime())) return ui_day(iso);
-  return ui_day(iso) + ' ' + ui_pad(d.getHours()) + ':' + ui_pad(d.getMinutes()) + (sec ? ':' + ui_pad(d.getSeconds()) : '');
+  return ui_day(iso) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes()) + (sec ? ':' + SP.pad2(d.getSeconds()) : '');
 }
 // two imports named so they can be told apart: by day, else by time, else to the second ("pull of 2026-11-09 → pull of
 // 2026-11-09" said nothing when both came in on one day, review S11)
@@ -518,8 +516,8 @@ function ui_topTable(rows, opts) {
     if (withAp && opts.mergeAp) while (j + 1 < rows.length && rows[j + 1].ap === rows[i].ap) j++;
     for (let k = i; k <= j; k++) {
       const r = rows[k];
-      const apCell = !withAp ? '' : !opts.mergeAp ? '<td>' + ui_e(UI_AP_LABEL[r.ap] || r.ap) + '</td>'
-        : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_e(UI_AP_LABEL[r.ap] || r.ap) + '</th>' : '';
+      const apCell = !withAp ? '' : !opts.mergeAp ? '<td>' + ui_e(SP.apLabel(r.ap)) + '</td>'
+        : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_e(SP.apLabel(r.ap)) + '</th>' : '';
       // § beside an Approved that is the CCaR plan because the BAE report has no figure for that block (§14.5); never
       // with no report, where every Approved is the plan and no row has an approvedSrc
       body.push('<tr data-bk="' + ui_e(SP.blockKey(r.ap, r.fy)) + '">' + apCell + '<td>' + ui_e(SP.fyText(r.fy)) + '</td>'
@@ -609,7 +607,7 @@ function ui_ovDonut(byAp) {
   if (!byAp.length || byAp.some(a => !(a.approved > 0))) return '';
   const r = 40, C = 2 * Math.PI * r;
   let off = 0, arcs = '';
-  byAp.forEach((a, i) => {
+  byAp.forEach(a => {
     const len = a.share * C;
     arcs += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + UI_OV_AP[SP.APS.findIndex(x => x.id === a.ap) % UI_OV_AP.length] + '" stroke-width="18" stroke-dasharray="'
       + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"/>';
@@ -832,7 +830,7 @@ function ui_keepPicks(F, P, fs) {
     if (v === null || v === undefined) continue;
     const o = opts.find(x => x[0] === v);
     if (o) { names[f] = [v, o[1]]; continue; }
-    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? UI_AP_LABEL[v] || v : f === 'fy' ? SP.fyText(v) : '(the PMO chosen)';
+    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? SP.apLabel(v) : f === 'fy' ? SP.fyText(v) : '(the PMO chosen)';
     out[list[f]] = opts.concat([[v, w + UI_LOST]]);
     lost.push(w);
   }
@@ -855,7 +853,7 @@ function ui_pickSel(act, cur, f, label, opts, noAll, narrow) {
 }
 function ui_ymAdd(ym, n) {
   const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n;
-  return (y + Math.floor(m / 12)) + '-' + ui_pad(((m % 12) + 12) % 12 + 1);
+  return (y + Math.floor(m / 12)) + '-' + SP.pad2(((m % 12) + 12) % 12 + 1);
 }
 function ui_reqBtn(r, all, key) {
   return '<button type="button" class="tg" data-act="reqopen" data-i="' + all.indexOf(r) + '" data-fkey="' + key + ':' + all.indexOf(r) + '">' + ui_e(r.title) + '</button>';
@@ -1045,7 +1043,7 @@ function ui_niceStep(max, n) {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
 }
 function ui_chBars(C, M) {
-  const n = C.cols.length, L = 52, R = 10, T = 44, B = 28, step = 74, W = L + R + n * step, H = 300, pw = W - L - R, ph = H - T - B, bw = 46;
+  const n = C.cols.length, L = 52, R = 10, T = 44, B = 28, step = 74, W = L + R + n * step, H = 300, ph = H - T - B, bw = 46;
   const maxM = Math.max(0, ...C.cols.map(c => c.total)) / 1e8;       // cents to $M
   const sM = maxM > 0 ? ui_niceStep(maxM, 4) : 1, topM = Math.max(sM, Math.ceil(maxM / sM - 1e-9) * sM), top = topM * 1e8;
   const y = v => T + ph - Math.max(0, v) / top * ph, dec = sM < 1 ? 2 : sM % 1 ? 1 : 0;
@@ -1212,13 +1210,12 @@ function ui_chMoved(M, F, list, all) {
       + '<text class="chv" x="' + (mid + sc(p.later) + 5).toFixed(1) + '" y="' + (y + 15) + '">' + m(p.later) + '</text>';
   });
   const svg = '<svg class="chsvg chmvsvg" viewBox="0 0 ' + W + ' ' + Hh + '" style="max-width:' + W + 'px" role="img" aria-label="Money that moved between months since the last pull, by PMO: earlier to the left, later to the right.">' + g + '</svg>';
-  const apName = id => (SP.APS.find(a => a.id === id) || { label: id }).label;
   // the months a line's money left or reached, most money first: two at most, then how many more
   const mons = L => ui_e(L.slice(0, 2).map(x => SP.ymWords(x.ym)).join(', ') + (L.length > 2 ? ' +' + (L.length - 2) + ' more' : ''));
   const rows = X.top.map(t => {
     const i = all.findIndex(x => x.key === ui_lineReq(t.line));
     return '<tr><th scope="row" class="lab">' + (i < 0 ? ui_e(t.line.title) : '<button type="button" class="tg" data-act="reqopen" data-i="' + i + '" data-fkey="chmv:' + i + '">' + ui_e(t.line.title) + '</button>')
-      + '<span class="fsub">' + ui_e(t.line.pmo) + ' · ' + ui_e(apName(t.line.ap)) + ' ' + SP.fyText(t.line.fy) + '</span></th>'
+      + '<span class="fsub">' + ui_e(t.line.pmo) + ' · ' + ui_e(SP.apLabel(t.line.ap)) + ' ' + SP.fyText(t.line.fy) + '</span></th>'
       + '<td class="lab">' + ui_e(t.line.pe) + '</td><td class="lab">' + mons(t.was) + '</td><td class="lab">' + mons(t.now) + '</td><td class="n" data-c="' + t.cents + '">' + m(t.cents) + '</td></tr>';
   }).join('');
   const tbl = X.top.length ? '<div class="tw"><table class="cht chmvt" id="uiChMoved"><caption>Biggest moves later ($M)</caption><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col" class="lab">Plan event</th>'
@@ -1356,7 +1353,7 @@ function ui_vCharts(M) {
 // column for each fiscal year shown, earliest first, so a block is always found at its appropriation's row under its
 // year; a year an appropriation has no block for is an empty place, never closed up. With one year picked the
 // appropriations run down a single column.
-function ui_ovGrid(O, M) {
+function ui_ovGrid(O) {
   const fys = [...new Set(O.charts.map(c => c.fy))].sort((a, b) => a - b);
   const head = fys.length > 1 ? fys.map((f, i) => '<div class="ovfyh" style="grid-column:' + (i + 1) + '">' + SP.fyText(f) + '</div>').join('') : '';
   const rows = SP.APS.map(a => {
@@ -1411,7 +1408,7 @@ function ui_vOverview(M) {
     // plan (§14.3 rule 6), so one block can read two Obligation % and two statuses on this page: said here in the words
     // the Slide blocks view and the Slide Snapshots sheet use (review MC-2)
     + (rep ? '<p class="cardnote bae-plan">' + ui_e(SP.SLIDES_PLAN_NOTE) + ' The tiles and the status counts above are the Summary’s, measured against its Approved.</p>' : '')
-    + ui_ovGrid(O, M)
+    + ui_ovGrid(O)
     + '<p class="ovleg"><span class="k ka"></span>Actual <span class="k kp"></span>Plan <span class="k kg"></span>OSD goal</p></section>';
   const aps = '<section class="card"><h3>Approved by appropriation' + (O.fy === null ? '' : ', ' + SP.fyText(O.fy)) + '</h3><div class="ovap">' + ui_ovDonut(O.byAp)
     + '<table class="ovaps"><tbody>' + O.byAp.map(a => '<tr data-ap="' + ui_e(a.ap) + '"><th scope="row"><span class="k" style="background:'
@@ -1836,7 +1833,7 @@ function ui_ufrPairsHtml(m, edit) {
   if (!cb.length && !pd.length && !ap.length) return '';
   const can = edit && !ui_vo() && ui_fn('setUfrPair');
   ui.reg.ufrPair = [];
-  const where = x => SP.APS.some(a => a.id === x.ap) ? (SP.APS.find(a => a.id === x.ap).label + ' ' + SP.fyText(x.fy)) : x.ap + ' ' + SP.fyText(x.fy);
+  const where = x => SP.apLabel(x.ap) + ' ' + SP.fyText(x.fy);
   const btn = (x, v, label, cls) => { if (!can) return ''; const i = ui.reg.ufrPair.length; ui.reg.ufrPair.push({ key: x.key, v, x });
     return '<button type="button" class="' + cls + '" data-act="ufrpair" data-i="' + i + '" data-fkey="ufrpair:' + ui_e(x.key) + ':' + v + '">' + label + '</button>'; };
   const pair = (x, btns) => '<li class="upair"><span class="upt"><b>' + ui_e(x.ccar) + '</b> (' + ui_e(where(x)) + '): tracker “' + ui_e(x.trk) + '” and Mandatory “' + ui_e(x.mand) + '”</span>' + btns + '</li>';
@@ -1893,7 +1890,7 @@ function ui_vRackStack(M, SF) {
   const P = ui_rsPick(M, SF), U = ui.rs;
   const V = P.ap && P.fy ? ui_ufrData(M, { pmo: null, ap: P.ap, fy: P.fy, status: null, kind: null, q: '' }) : null;
   const g = V && V.groups[0], gk = P.ap + '|' + P.fy, RK = (V && V.rank) || { groups: {} }, G = RK.groups[gk] || { order: [], n: g ? g.lines.length : 0, mine: false };
-  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, (SP.APS.find(a => a.id === P.ap) || { label: P.ap }).label])[1], where = apLabel + ' ' + SP.fyText(P.fy);
+  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, SP.apLabel(P.ap)])[1], where = apLabel + ' ' + SP.fyText(P.fy);
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
   const row = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows.find(r => r.ap === P.ap && String(r.fy) === String(P.fy)) : null;
   const lines = g ? g.lines : [], S = ui_rsStrip(lines, row ? row.approved : null);
@@ -2195,7 +2192,7 @@ function ui_edRead() {
   F.k = UI_UFR_SVC.map((_, i) => { const x = v('k' + i); return x === undefined ? F.k[i] : x; });
   return F;
 }
-function ui_edFormHtml(M) {
+function ui_edFormHtml() {
   const F = ui.ufrEd;
   if (!F) return '';
   const add = F.mode === 'add', nm = add ? 'Add a line to the unfunded list' : 'Edit “' + (F.was && F.was.title || F.title || '(no title)') + '”';
@@ -2208,7 +2205,7 @@ function ui_edFormHtml(M) {
   const where = add
     ? fld('ap', 'Appropriation', '<select data-act="ufredf" data-f="ap" data-fkey="ufred:ap">' + SP.APS.map(a => '<option value="' + ui_e(a.id) + '"' + (a.id === F.ap ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select>')
       + fld('fy', 'Fiscal year', '<input type="number" min="2000" max="2100" step="1" data-act="ufredf" data-f="fy" data-fkey="ufred:fy" value="' + ui_e(F.fy) + '">', 'ufy')
-    : '<p class="ufwhere">' + ui_e((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label + ' ' + SP.fyText(F.fy)) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
+    : '<p class="ufwhere">' + ui_e(SP.apLabel(F.ap) + ' ' + SP.fyText(F.fy)) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
   const trkNote = !add && !F.added ? '<p class="cardnote">Your edit sits on top of the tracker: importing the tracker again does not undo it, and the line keeps its rank. '
     + (F.mandParts && F.mandParts.length ? 'These are the tracker’s amounts alone; the Mandatory plan event' + (F.mandParts.length === 1 ? ' “' + ui_e(F.mandParts[0]) + '” added in is' : 's added in are') + ' CCaR’s, and stay as they are. ' : '')
     + (F.edited ? 'The tracker has: “' + ui_e(F.was.title) + '”, CCaR ' + ui_e(F.was.ccar || 'none') + ', PMO ' + ui_e(F.was.pmo || 'none') + ', ' + ui_e('$' + (SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0)) === '-' ? '0' : SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0))) + 'K') + '.' : '') + '</p>' : '';
@@ -2225,7 +2222,7 @@ function ui_edFormHtml(M) {
     + (!add ? '<button type="button" class="udel" data-act="ufreddel" data-fkey="ufred:del">Delete this line</button>' : '') + '</div>'
     + (add ? '<p class="cardnote">A line you add goes to the bottom of its appropriation and year; move it with the rank like any other. It is yours: importing the tracker does not touch it.</p>' : '') + '</section>';
 }
-function ui_edFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiUfrEd'); if (!r) return; const f = r.querySelector('#uiUfrEdErr') ? r.querySelector('#uiUfrEdTitle') : r.querySelector('#uiUfrEdTitle'); r.scrollIntoView && r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) { /* jsdom */ } }
+function ui_edFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiUfrEd'); if (!r) return; const f = r.querySelector('#uiUfrEdTitle'); if (r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) { /* jsdom */ } }
 function ui_edSave() {
   const F = ui_edRead();
   if (!F) return;
@@ -2237,7 +2234,7 @@ function ui_edSave() {
   if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
   const t = String(F.title).trim();
   ui.ufrEd = null;
-  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + ((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label) + ' ' + SP.fyText(F.fy) + ', at the bottom of its list. Save to keep it in this file.'
+  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + (SP.apLabel(F.ap)) + ' ' + SP.fyText(F.fy) + ', at the bottom of its list. Save to keep it in this file.'
     : r.same ? 'Nothing changed on “' + t + '”.' : 'Saved your changes to “' + t + '”. It keeps its rank. Save to keep them in this file.', 'ok');
   ui_render();
 }
@@ -2249,8 +2246,8 @@ function ui_edBelowHtml(V) {
   ui.reg.ufrDel = D.deleted.map(d => d.key); ui.reg.ufrOrph = D.orphan.map(o => o.key);
   const day = s => ui_e(String(s || '').slice(0, 16).replace('T', ' '));
   const del = D.deleted.length ? '<section class="card udelcard" id="uiUfrDeleted"><h3>Deleted lines (' + D.deleted.length + ')</h3><table class="grid udelt"><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">Where</th><th scope="col">CCaR</th><th scope="col" class="n">Total ($K)</th><th scope="col">Deleted</th><th scope="col"></th></tr></thead><tbody>'
-    + D.deleted.map((d, i) => { const l = d.line || {}, a = SP.APS.find(x => x.id === l.ap);
-      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e((a ? a.label : l.ap) + ' ' + SP.fyText(l.fy)) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
+    + D.deleted.map((d, i) => { const l = d.line || {};
+      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e(SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy)) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
         + '<td><button type="button" data-act="ufrrestore" data-i="' + i + '" data-fkey="ufrrestore:' + i + '">Restore</button></td></tr>'; }).join('') + '</tbody></table></section>' : '';
   const chg = D.flags.length || D.orphan.length ? '<section class="card urankchk" id="uiUfrEdChk"><h3>Your edits: to check (' + (D.flags.length + D.orphan.length) + ')</h3><ul class="speclist">'
     + D.flags.map(f => '<li>' + ui_e(f) + '</li>').join('')
@@ -2266,7 +2263,7 @@ function ui_vUfr(M) {
   if (ui_rsOn()) { const V0 = ui_ufrData(M); if (V0.files.length) return ui_vRackStack(M); }
   const V = ui_ufrData(M), U = ui.ufr, vo = ui_vo();
   if (!V.files.length) return '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2></div><p class="none" id="uiUfrEmpty">No unfunded list is loaded'
-    + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here' + (ui_edCan() ? ', or <button type="button" class="tg" data-act="ufradd" data-v="list" data-fkey="ufradd:empty" id="uiUfrAdd">add a line yourself</button>' : '') + '.') + '</p>' + ui_edFormHtml(M) + ui_ufrMandCard(V, vo);
+    + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here' + (ui_edCan() ? ', or <button type="button" class="tg" data-act="ufradd" data-v="list" data-fkey="ufradd:empty" id="uiUfrAdd">add a line yourself</button>' : '') + '.') + '</p>' + ui_edFormHtml() + ui_ufrMandCard(V, vo);
   const sel = (f, label, opts, cur) => ui_pickSel('ufrf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.status !== null || !!U.kind || U.q !== '';
   // §49 the appropriation as one button each (Brad: "a filter for unfundeds to select each Appropriation")
@@ -2281,7 +2278,7 @@ function ui_vUfr(M) {
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? SP.fyText(f.fy) + ' Mandatory plan events from the CCaR pull' : SP.fyText(f.fy) + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml(M) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml() + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
 }
 // the Find box narrows as it is typed in: only what is below the bar is drawn again, so the box keeps the keyboard
 // §43 one line moved to a rank: the group's whole order is kept as the keeper's from then on. typed: from the rank box, whose
@@ -2389,7 +2386,7 @@ function ui_srrbRedraw() {
 // requirements under it, by the CR's columns (SP.crCols: the start month whole, every later month in halves). The figures are
 // SP.crView's; nothing here adds them up again. The dates are this browser's to remember (sfcbsp.cr), never the file's.
 const UI_CR_KEY = 'sfcbsp.cr';
-function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
+function ui_crToday() { return SP.localDay(); }
 // a CR date the boxes take: a real day from 1 Jan 1990 to 31 Dec 2100, the boxes' own min and max
 function ui_crOk(v) { return typeof v === 'string' && v >= '1990-01-01' && v <= '2100-12-31' && SP.crFyOf(v) !== null; }
 // the dates shown: those remembered, else today through the end of the fourth month after (Brad's example: 12 Dec to April).
@@ -2402,7 +2399,7 @@ function ui_crDates() {
   }
   if (!C.start) C.start = ui_crToday();
   if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
-    C.end = yy + '-' + ui_pad(mm) + '-' + ui_pad(new Date(Date.UTC(yy, mm, 0)).getUTCDate()); }
+    C.end = yy + '-' + SP.pad2(mm) + '-' + SP.pad2(new Date(Date.UTC(yy, mm, 0)).getUTCDate()); }
   return C;
 }
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) { /* kept for this page only */ } }
@@ -2565,7 +2562,7 @@ function ui_listDownload(kind) {
   ui_busy('the list', async () => {
     const L = ui_listOf(kind, M);
     if (!L) { ui_say('There is nothing listed to download.', 'warn'); return; }
-    const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); })();
+    const today = SP.localDay();
     L.today = today;
     const bytes = await SP.listBytes(L), name = SP.listFileName(M, UI_LIST_PAGE[kind], today);
     SP.download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -2587,7 +2584,7 @@ function ui_pubModel(M) {
 // check. Drawn in Settings with its controls and on Publish PDFs as what is loaded.
 function ui_ufrNotes(P, D) {
   return Object.keys(P.ufr).sort().flatMap(k => (P.ufr[k].notes || []).map(n => SP.fyText(k) + ' tracker, ' + n)).concat(D.flags).concat(P.rank ? P.rank.flags : [])
-    .concat(D.ufrSkipped.map(x => UI_AP_LABEL[x.ap] + ' ' + SP.fyText(x.fy) + ': ' + SP.fmtInt(x.n) + ' unfunded line' + (x.n === 1 ? ' is' : 's are') + ' not shown, because APEX shows no figures for that appropriation and year.'));
+    .concat(D.ufrSkipped.map(x => SP.apLabel(x.ap) + ' ' + SP.fyText(x.fy) + ': ' + SP.fmtInt(x.n) + ' unfunded line' + (x.n === 1 ? ' is' : 's are') + ' not shown, because APEX shows no figures for that appropriation and year.'));
 }
 function ui_ufrBlock(P, D, o) {
   const fks = Object.keys(P.ufr).sort(), out = [];
@@ -2709,7 +2706,7 @@ function ui_vPublish(M) {
   else {
     out.push('<div class="tw"><table class="grid pubdocs" id="uiPubDocs"><thead><tr class="hd"><th scope="col">Document</th><th scope="col">Covers</th><th scope="col">CCaR records</th>'
       + '<th scope="col">Unfunded lines (Discretionary / Discretionary + Mandatory)</th>' + (vo ? '' : '<th scope="col">Descriptions</th>') + '<th scope="col">Discretionary</th><th scope="col">Discretionary + Mandatory</th></tr></thead><tbody>'
-      + D.docs.map((d, i) => '<tr data-doc="' + ui_e(d.id) + '"><th scope="row">' + ui_e(d.file.replace(/\.pdf$/, '')) + '</th><td>'
+      + D.docs.map(d => '<tr data-doc="' + ui_e(d.id) + '"><th scope="row">' + ui_e(d.file.replace(/\.pdf$/, '')) + '</th><td>'
         + ui_e((d.kind === 'ap' ? 'Consolidated, every PMO' : 'That PMO only, ' + [...new Set(d.sections.map(s => s.apLabel))].join(', ')) + ' · ' + [...new Set(d.sections.map(s => SP.fyText(s.fy)))].join(', '))
         + '</td><td class="n">' + SP.fmtInt(d.nRecords) + '</td><td class="n">' + (dOf(d.id) ? SP.fmtInt(dOf(d.id).ufr.length) : '-') + ' / ' + SP.fmtInt(d.ufr.length) + '</td><td>'
         + (vo ? '' : (d.missing ? SP.fmtInt(d.nDesc - d.missing) + ' typed, ' + SP.fmtInt(d.missing) + ' list plan events' : 'all typed') + '</td><td>') + (dOf(d.id) ? '<button type="button" data-act="pubdoc" data-m="d" data-k="' + ui_e(d.id) + '" data-fkey="pubdoc:d:' + ui_e(d.id) + '" aria-label="Download ' + ui_e(d.file.replace(/\.pdf$/, '')) + ', Discretionary">Download PDF</button>' : '')
@@ -2869,7 +2866,7 @@ async function ui_embImport(fileList) {
 }
 
 function ui_vAp(M, ap) {
-  const label = UI_AP_LABEL[ap];
+  const label = SP.apLabel(ap);
   const A = M.aps.find(a => a.ap === ap);
   const p = ui_pulls()[ap];
   const when = p && p.importedAt ? ui_day(p.importedAt) : '';
@@ -3081,7 +3078,7 @@ function ui_vNa(M) {
   for (const it of items) cents += it.cents;
   const none = ' (no items shown)';
   const apOpts = aps.slice();
-  if (lostAp) apOpts.push({ id: F.ap, label: (UI_AP_LABEL[F.ap] || F.ap) + none });
+  if (lostAp) apOpts.push({ id: F.ap, label: SP.apLabel(F.ap) + none });
   const fyOpts = fys.slice();
   if (lostFy) fyOpts.push(Number(F.fy));
   const filt = '<div class="acts filt" role="group" aria-label="Filter the list">'
@@ -3094,7 +3091,7 @@ function ui_vNa(M) {
     + pm.map((k, i) => '<option value="' + i + '"' + (F.pmo === 'k:' + k ? ' selected' : '') + '>' + ui_e(R.naPmoLabels[i]) + (own.has(k) ? '' : none) + '</option>').join('')
     + '</select></label>'
     + '<button type="button" data-act="naclear" data-fkey="naclear">Clear filters</button></div>';
-  const lost = [lostAp ? UI_AP_LABEL[F.ap] || F.ap : '', lostFy ? SP.fyText(F.fy) : '', lostPmo ? P.label : ''].filter(Boolean);
+  const lost = [lostAp ? SP.apLabel(F.ap) : '', lostFy ? SP.fyText(F.fy) : '', lostPmo ? P.label : ''].filter(Boolean);
   return '<h2 class="title">' + ui_e(SP.UNOB_HEAD) + ' - every appropriation and FY</h2>'
     + ui_shown(M, 'Only rows those switches show are listed.')
     + '<p class="l2">Rows that count and are not marked Actual Execution, grouped by column, status and plan event (a special CCaR is one item).'
@@ -3231,7 +3228,7 @@ function ui_baeRead(M) {
             // §15.4: its only pull rows are FY2025 OBBBA funding, which is left out (the sheet's line says the same)
             : SP.isObbbaNoBlock(M, k) ? SP.OBBBA_NOBLOCK_WHERE
             : 'The CCaR pull has no rows for it, so no block is shown';
-        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[ap] || ap) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
+        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(SP.apLabel(ap)) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
           + '<td class="wrap">' + ui_e(where) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
     : '<p class="none">The report holds no sustainment budget that could be read.</p>'));
@@ -3242,7 +3239,7 @@ function ui_baeRead(M) {
       + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a block’s Approved and its CCaR plan count only the services and lanes shown, '
         + 'so a switch can flag a block here or take its flag away.</p>')
       + '<ul class="notes planshort">' + X.planShort.map(p =>
-      '<li data-bk="' + ui_e(p.ap + '|' + p.fy) + '">' + ui_e((UI_AP_LABEL[p.ap] || p.ap) + ' ' + SP.fyText(p.fy) + ': the CCaR plan is $' + SP.fmtMText(p.planned) + 'M, the report’s Approved $'
+      '<li data-bk="' + ui_e(p.ap + '|' + p.fy) + '">' + ui_e(SP.apLabel(p.ap) + ' ' + SP.fyText(p.fy) + ': the CCaR plan is $' + SP.fmtMText(p.planned) + 'M, the report’s Approved $'
         + SP.fmtMText(p.approved) + 'M. Obl % is measured against the report’s figure; the slide block measures the plan.') + '</li>').join('') + '</ul>');
   }
   // a name list as the files spell them
@@ -3264,7 +3261,7 @@ function ui_baeRead(M) {
     + 'the block’s CCaR plan and Obligated count them, its Approved never can, so Obl % counts their obligations against an Approved without them.</p>'
     + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a row of a service or lane switched off is not listed.</p>')
     + (offItems.length ? '<ul class="notes offreport">' + offItems.map(({ o, t }) => '<li data-bk="' + ui_e(o.ap + '|' + o.fy) + '" data-kind="' + ui_e(t.kind) + '">'
-      + ui_e((UI_AP_LABEL[o.ap] || o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + ui_rowsN(t.rows) + ')' : t.name) + ' ('
+      + ui_e(SP.apLabel(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + ui_rowsN(t.rows) + ')' : t.name) + ' ('
         + (SP.OFF_REPORT_KIND[t.kind] || t.kind) + '): CCaR plan $' + SP.fmtMText(t.planned) + 'M, obligated $' + SP.fmtMText(t.obligated) + 'M.') + '</li>').join('') + '</ul>'
       : '<p class="none">None: every row the pull counts on a covered block is on a budget the report’s Approved can hold.</p>'));
   // §16.2 how the PMO tabs share the report, in the sheet's words (SP.pmoSplitLists): the budgets several PMOs' plan events
@@ -3336,7 +3333,7 @@ function ui_vChanges(M) {
     // nothing after it, as if the list had failed to draw (review SEAM-7); two imports on one day read alike (review BP-6)
     const when = ui_whens(hist.map(h => h.importedAt));
     out.push('<h3 class="sub">Imports this file holds</h3><ul class="notes">' + hist.map(h => {
-      const aps = (Array.isArray(h.aps) ? h.aps : []).map(a => UI_AP_LABEL[a] || a);
+      const aps = (Array.isArray(h.aps) ? h.aps : []).map(a => SP.apLabel(a));
       // an import that brought a BAE report says so (§14.7): one holding only a report placed no pull row, and read as
       // "no pull (only rows whose appropriation was not identified)" it named rows it never brought
       if (h.bae && typeof h.bae === 'object') aps.push('BAE report' + (Number.isInteger(h.bae.rows) ? ' (' + SP.fmtInt(h.bae.rows) + ' readable ' + (h.bae.rows === 1 ? 'row' : 'rows') + ')' : ''));
@@ -3490,7 +3487,7 @@ function ui_baeChanges() {
   out.push('<div class="tw"><table class="grid baeby"><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Approved before</th>'
     + '<th scope="col" class="n">Approved after</th><th scope="col" class="n">Change</th><th scope="col" class="n">Authorized before</th><th scope="col" class="n">Authorized after</th>'
     + '<th scope="col" class="n">Change</th></tr></thead><tbody>'
-    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[x.ap] || x.ap) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
+    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(SP.apLabel(x.ap)) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
       + ui_m(x.approved[0]) + ui_m(x.approved[1]) + ui_m(x.approved[1] - x.approved[0]) + ui_m(x.authorized[0]) + ui_m(x.authorized[1]) + ui_m(x.authorized[1] - x.authorized[0]) + '</tr>'; }).join('')
     + '</tbody></table></div>');
   // a budget's FYs in words: those that moved, for a changed budget; those it holds, for one new or gone
@@ -3678,7 +3675,7 @@ function ui_vSettings(M) {
           + '<option value="">By rule: ' + ui_e(SP.LANE_WORDS[b.laneRule] || b.laneRule) + '</option>'
           + UI_LANES.map(([l, w]) => '<option value="' + l + '"' + (ov.lane === l ? ' selected' : '') + '>' + w + '</option>').join('') + '</select>';
         return '<tr' + (b.unknown ? ' class="unknown"' : '') + '><td class="wrap">' + ui_e(b.name || '(blank)')
-          + (b.unknown ? ' <span class="flag">Service not identified</span>' : '') + '</td><td>' + ui_e(b.aps.map(a => UI_AP_LABEL[a] || 'not identified').join(', '))
+          + (b.unknown ? ' <span class="flag">Service not identified</span>' : '') + '</td><td>' + ui_e(b.aps.map(a => SP.APS.some(x => x.id === a) ? SP.apLabel(a) : 'not identified').join(', '))
           + '</td><td class="n">' + ui_e(SP.fmtInt(b.rows)) + '</td>' + ui_m(b.cents) + '<td>' + svcSel + '</td><td>' + laneSel + '</td></tr>';
       }).join('') + '</tbody></table></div>');
   } else out.push('<p class="none">No budget names yet.</p>');
@@ -4041,7 +4038,7 @@ function ui_skeleton() {
     upd: document.getElementById('uiUpd'), pulls: document.getElementById('uiPulls'), msg: document.getElementById('uiMsg'), nav: document.getElementById('uiNav'), navBtn: document.getElementById('uiNavBtn'), shell: document.getElementById('uiShell'),
     filters: document.getElementById('uiFilters'), main: document.getElementById('uiMain'), file: document.getElementById('uiFile'),
     msgx: document.getElementById('uiMsgX'), printHead: document.getElementById('uiPrintHead'),
-    vo: document.getElementById('uiVo'), more: document.getElementById('uiMore'), top: document.getElementById('uiTop'), asOfText: document.getElementById('uiAsOfText'), manage: document.getElementById('uiManage'), manageBtn: document.getElementById('uiManageBtn'),
+    vo: document.getElementById('uiVo'), more: document.getElementById('uiMore'), asOfText: document.getElementById('uiAsOfText'), manage: document.getElementById('uiManage'), manageBtn: document.getElementById('uiManageBtn'),
   };
 }
 
@@ -4503,7 +4500,7 @@ function ui_drawMain(M) {
   if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vSummary(M);
   if (v === 'srrb') return ui_vSrrb(M);
   if (v === 'cr') return ui_vCr(M);
-  if (UI_AP_LABEL[v]) return ui_vAp(M, v);
+  if (SP.APS.some(a => a.id === v)) return ui_vAp(M, v);
   if (v === 'pmos') return ui_vPmos(M);
   if (v === 'na') return ui_vNa(M);
   if (v === 'report') return ui_vReport(M);
@@ -4836,7 +4833,7 @@ function ui_authChanged(el) {
   const S = ui_settings();
   const au = ui_copy(S.authorized && typeof S.authorized === 'object' ? S.authorized : {});
   if (r.err) { ui_say(r.err + ' Authorized was not changed.', 'err'); el.value = Object.prototype.hasOwnProperty.call(au, key) ? ui_mText(au[key]) : ''; return; }
-  const [ap, fy] = key.split('|'), name = (UI_AP_LABEL[ap] || ap) + ' ' + SP.fyText(fy);
+  const [ap, fy] = key.split('|'), name = SP.apLabel(ap) + ' ' + SP.fyText(fy);
   // With a BAE report loaded, what stands in for a typed figure is the report's where it has one for the block (rule 8),
   // so the message says which, and how much: "Approved is shown in its place" would be untrue there. Whether the report
   // covers a block, and its figure, do not depend on what is typed, so the model on screen answers both.
@@ -5172,10 +5169,10 @@ function ui_onClick(ev) {
       return;
     }
     case 'sfrkoff': {
-      const gk = ui.sfwg.ap + '|' + ui.sfwg.fy, a = SP.APS.find(x => x.id === ui.sfwg.ap);
+      const gk = ui.sfwg.ap + '|' + ui.sfwg.fy;
       let yes = false;
-      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
-      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
+      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + SP.apLabel(ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
+      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + SP.apLabel(ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
       ui_render(); break;
     }
     case 'sfrkgone': {
@@ -5191,12 +5188,12 @@ function ui_onClick(ev) {
     case 'sfopen': { const e = ui.reg.sf && ui.reg.sf[Number(t.getAttribute('data-i'))]; if (e) { if (ui.sfwg.open.has(e.key)) ui.sfwg.open.delete(e.key); else ui.sfwg.open.add(e.key); ui_render(); } break; }
     case 'sfpmo': { const k = t.getAttribute('data-k'); if (ui.sfwg.closed.has(k)) ui.sfwg.closed.delete(k); else ui.sfwg.closed.add(k); ui_render(); break; }
     case 'sfclear': {
-      const ap = ui.sfwg.ap, fy = ui.sfwg.fy, a = SP.APS.find(x => x.id === ap);
+      const ap = ui.sfwg.ap, fy = ui.sfwg.fy;
       let yes = false;
-      try { yes = !!window.confirm('Take every Discussed tick off ' + (a ? a.label : ap) + ' ' + SP.fyText(fy) + '? The notes stay.'); } catch (e) { yes = false; }
+      try { yes = !!window.confirm('Take every Discussed tick off ' + SP.apLabel(ap) + ' ' + SP.fyText(fy) + '? The notes stay.'); } catch (e) { yes = false; }
       if (!yes || !ui_fn('sfwgClearDiscussed')) break;
       const n = SP.sfwgClearDiscussed(ap, fy);
-      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + (a ? a.label : ap) + ' ' + SP.fyText(fy) + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
+      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + SP.apLabel(ap) + ' ' + SP.fyText(fy) + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
       ui.focusTo = 'sfsort'; ui_render(); break;
     }
     case 'rsap': { ui.rs.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui_render(); break; }

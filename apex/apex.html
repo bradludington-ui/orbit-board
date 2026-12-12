@@ -1089,6 +1089,13 @@ SP.normKey = function normKey(s) {
   }
   return k;
 };
+SP.apLabel = function apLabel(ap) { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); };
+SP.fyOfMonth = function fyOfMonth(y, m) { return m >= 10 ? y + 1 : y; };
+SP.pad2 = function pad2(n) { return String(n).padStart(2, '0'); };
+SP.localDay = function localDay(d) {
+  d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
+  return d.getFullYear() + '-' + SP.pad2(d.getMonth() + 1) + '-' + SP.pad2(d.getDate());
+};
 SP.fyText = function fyText(fy) {
   const s = String(fy ?? '').trim();
   return 'FY' + (/^\d{4}$/.test(s) ? s.slice(2) : s);
@@ -1208,7 +1215,7 @@ SP.isoDate = function isoDate(y, m, d) {
   if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) || y < 1 || y > 9999 || m < 1 || m > 12 || d < 1) return '';
   const dim = [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
   if (d > dim) return '';
-  return String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  return String(y).padStart(4, '0') + '-' + SP.pad2(m) + '-' + SP.pad2(d);
 };
 SP.excelSerialToIso = function excelSerialToIso(n, date1904) {
   if (typeof n !== 'number' || !isFinite(n)) return '';
@@ -1589,7 +1596,7 @@ const IMP_FY = 0, IMP_MONTH = 1, IMP_CCAR = 2, IMP_TITLE = 3, IMP_BUDGET = 4, IM
   IMP_ALLOC = 10, IMP_PMO = 18;
 const IMP_HDR_ROWS = 15;
 const IMP_AP_IDS = SP.APS.map(a => a.id);
-function imp_apLabel(id) { const a = SP.APS.find(x => x.id === id); return a ? a.label : id === 'unidentified' ? 'Appropriation not identified' : String(id); }
+function imp_apLabel(id) { return id === 'unidentified' && !SP.APS.some(x => x.id === id) ? 'Appropriation not identified' : SP.apLabel(id); }
 function imp_plural(n, one, many) { return SP.fmtInt(n) + ' ' + (n === 1 ? one : (many || one + 's')); }
 function imp_isBlank(v) { return v === null || v === undefined || (typeof v === 'string' && v.trim() === ''); }
 function imp_q(s) { return '“' + s + '”'; }
@@ -2275,8 +2282,8 @@ function imp_where(s) { return imp_q(s.file) + ' › ' + imp_q(s.sheet); }
 function imp_localWhen(iso) {
   const t = typeof iso === 'string' ? Date.parse(iso) : NaN;
   if (isNaN(t)) return String(iso ?? '');
-  const d = new Date(t), p2 = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const d = new Date(t);
+  return SP.localDay(d) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes());
 }
 
 SP.parseFiles = async function parseFiles(files, opts) {
@@ -2794,8 +2801,8 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
     if (!p || typeof p !== 'object' || !Array.isArray(p.rows)) continue;
     if (Object.prototype.hasOwnProperty.call(by, ap) && (ap === 'unidentified' || p.importedAt === at)) continue;
     const files = Array.isArray(p.files) ? p.files.filter(f => f && typeof f === 'object') : [];
-    const fileOf = r => (files.length === 1 ? String(files[0].name) : files.length ? 'one of ' + files.map(f => String(f.name)).join(', ') : 'a file not recorded');
-    const where = r => imp_where({ file: fileOf(r), sheet: Array.isArray(r.src) && r.src[1] !== undefined ? String(r.src[1]) : '?' })
+    const fileName = files.length === 1 ? String(files[0].name) : files.length ? 'one of ' + files.map(f => String(f.name)).join(', ') : 'a file not recorded';
+    const where = r => imp_where({ file: fileName, sheet: Array.isArray(r.src) && r.src[1] !== undefined ? String(r.src[1]) : '?' })
       + ' row ' + (Array.isArray(r.src) && r.src[2] !== undefined ? r.src[2] : '?');
     let cents = 0;
     const bad = [], dates = [];
@@ -2827,7 +2834,7 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
     if (dg.length) {
       L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
       for (const g of dg) {
-        L.push('    ' + imp_dupLine(imp_where({ file: fileOf(g[0]), sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
+        L.push('    ' + imp_dupLine(imp_where({ file: fileName, sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
           imp_apLabel(ap), imp_dupRec(g)));
       }
     }
@@ -2842,7 +2849,6 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
 const ENG_COL_IDS = ['prior', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12', 'next', 'nodate'];
 const ENG_NC = 15, ENG_NEXT = 13, ENG_NODATE = 14;
 const ENG_AP_IDS = SP.APS.map(a => a.id);
-const ENG_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const ENG_AP_TYPE = Object.fromEntries(SP.APS.map(a => [a.id, a.type]));
 const ENG_PMO_TAB_ORDER = ['ff', 'sp', 'om', 'opn'];
 const ENG_LANES = ['disc', 'mand'];
@@ -2951,7 +2957,7 @@ function eng_ym(asOf) {
   const m = typeof asOf === 'string' && /^(\d{4})-(0[1-9]|1[0-2])$/.exec(asOf);
   return m ? { y: Number(m[1]), m: Number(m[2]) } : null;
 }
-SP.execYear = function execYear(asOf) { const a = eng_ym(asOf); return a ? (a.m >= 10 ? a.y + 1 : a.y) : null; };
+SP.execYear = function execYear(asOf) { const a = eng_ym(asOf); return a ? SP.fyOfMonth(a.y, a.m) : null; };
 SP.asOfLabel = function asOfLabel(asOf) { const a = eng_ym(asOf); return a ? SP.CAL_MONTHS[a.m - 1] + '-' + a.y : ''; };
 function eng_nextLabel(E) { return SP.fyText(E + 1) + '+'; }
 
@@ -2967,7 +2973,7 @@ SP.lastFullMonth = function lastFullMonth(when) {
     y = d.getFullYear(); m = d.getMonth() + 1;
   }
   if (!(m >= 1 && m <= 12)) { const d = new Date(); y = d.getFullYear(); m = d.getMonth() + 1; }
-  return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+  return m === 1 ? (y - 1) + '-12' : y + '-' + SP.pad2(m - 1);
 };
 
 SP.defaultSettings = function defaultSettings(importDateIso) {
@@ -3032,9 +3038,9 @@ function eng_shown(V, present) {
 
 function eng_ctx(S) {
   const { y, m } = S.ym;
-  const E = m >= 10 ? y + 1 : y;
+  const E = SP.fyOfMonth(y, m);
   const asOfIndex = ((m + 2) % 12) + 1;
-  const asOfNext = m === 12 ? (y + 1) + '-01-01' : y + '-' + String(m + 1).padStart(2, '0') + '-01';
+  const asOfNext = m === 12 ? (y + 1) + '-01-01' : y + '-' + SP.pad2(m + 1) + '-01';
   const cols = ENG_COL_IDS.map((id, i) => ({
     id, index: i,
     label: i === 0 ? 'Prior Yr' : i <= 12 ? SP.MONTHS[i - 1] : i === ENG_NEXT ? eng_nextLabel(E) : 'No date',
@@ -3103,7 +3109,7 @@ function eng_figures(rows, ap, fy, cx, S, auth) {
   }
   obl[ENG_NODATE] = { v: null, kind: null }; goalC[ENG_NODATE] = null; statusC[ENG_NODATE] = { status: null, kind: null };
   const authorized = auth.entered ? auth.cents : approved;
-  return { key: ap + '|' + fy, ap, apLabel: ENG_AP_LABEL[ap], fy, n, curve, approved, unprog, obligated,
+  return { key: ap + '|' + fy, ap, apLabel: SP.apLabel(ap), fy, n, curve, approved, unprog, obligated,
     unobligated: approved - obligated, authorized, authorizedEntered: auth.entered, oblPct, goal, delta,
     status: SP.statusOf(oblPct, goal), execAfterAsOf: after, execAfterAsOfRows: afterRows, execNoDate: noDate,
     execNoDateRows: noDateRows, nRows: rows.length,
@@ -3256,10 +3262,9 @@ function eng_localDay(iso) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const t = Date.parse(iso);
   if (isNaN(t)) return '';
-  const d = new Date(t);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return SP.localDay(new Date(t));
 }
-function eng_fyName(b) { return ENG_AP_LABEL[b.ap] + ' ' + SP.fyText(b.fy); }
+function eng_fyName(b) { return SP.apLabel(b.ap) + ' ' + SP.fyText(b.fy); }
 function eng_dollars(c) { return '$' + SP.fmtM(c) + 'M'; }
 function eng_rowsWord(n) { return SP.fmtInt(n) + (n === 1 ? ' row' : ' rows'); }
 function eng_dollarsT(c) { return '$' + SP.fmtMText(c) + 'M'; }
@@ -3344,7 +3349,7 @@ SP.KEEP_ZERO_DEFAULT = false;
 SP.keepZeroOf = function keepZeroOf(settings) {
   return settings && typeof settings === 'object' && typeof settings.keepZero === 'boolean' ? settings.keepZero : SP.KEEP_ZERO_DEFAULT === true;
 };
-function eng_keepPulls(pulls, settings) {
+function eng_keepPulls(pulls, settings, seen) {
   const L = SP.leftOutOf(settings), out = {}, zero = {}, dropZero = !SP.keepZeroOf(settings);
   if ((!L.size && !dropZero) || !pulls || typeof pulls !== 'object') return { pulls, out, zero };
   let kept = pulls;
@@ -3353,6 +3358,7 @@ function eng_keepPulls(pulls, settings) {
     const p = pulls[ap];
     if (!p || !Array.isArray(p.rows) || (!dropZero && !lAps.has(ap))) continue;
     const rows = p.rows.filter(row => { const d = SP.deriveRow(row, settings), fy = d.fy, k = ap + '|' + fy;
+      if (seen) seen.set(row, d);
       if (Number.isInteger(fy) && L.has(k)) { out[k] = (out[k] || 0) + 1; return false; }
       if (dropZero && !d.bad && d.cents === 0) { zero[ap] = (zero[ap] || 0) + 1; return false; }
       return true; });
@@ -3482,7 +3488,8 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   S.specialSet = new Set(S.special);
   const V = eng_view(view);
   const cx = eng_ctx(S);
-  const keptB = eng_keepBae(bae, settings), keptP = eng_keepPulls(pulls, settings);
+  const read = new Map(), keptB = eng_keepBae(bae, settings), keptP = eng_keepPulls(pulls, settings, read);
+  const derive = row => read.get(row) || SP.deriveRow(row, settings);
   const B = eng_baeOf(keptB.bae);
   pulls = keptP.pulls && typeof keptP.pulls === 'object' ? keptP.pulls : {};
   const rowsByAp = {};
@@ -3514,7 +3521,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
     if (!p || !Array.isArray(p.rows)) continue;
     rowsByAp[ap] = p.rows.length;
     for (const row of p.rows) {
-      const d = SP.deriveRow(row, settings);
+      const d = derive(row);
       const named = SP.obbbaWord(d.budget), ob = SP.isObbba25(d.budget, d.fy, ap, obMarks.has(SP.normKey(d.budget)));
       if (named) wordLoaded = true;
       if (!obLoaded && ob) obLoaded = true;
@@ -3574,7 +3581,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   if (un && Array.isArray(un.rows)) {
     rowsByAp.unidentified = un.rows.length;
     for (const row of un.rows) {
-      const d = SP.deriveRow(row, settings);
+      const d = derive(row);
       if (SP.obbbaWord(d.budget)) wordLoaded = true;
       if (B) pullKeys.add(SP.normKey(d.budget));
       if (!eng_readable(d)) excluded.unreadable.rows++;
@@ -3709,7 +3716,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   const aps = [];
   for (const ap of ENG_AP_IDS) {
     const list = blocks.filter(b => b.ap === ap);
-    if (list.length) aps.push({ ap, label: ENG_AP_LABEL[ap], blocks: list, total: B ? eng_baeTot(eng_tot(list), list) : eng_tot(list) });
+    if (list.length) aps.push({ ap, label: SP.apLabel(ap), blocks: list, total: B ? eng_baeTot(eng_tot(list), list) : eng_tot(list) });
   }
   const tabOrder = (a, b) => ENG_PMO_TAB_ORDER.indexOf(a.ap) - ENG_PMO_TAB_ORDER.indexOf(b.ap) || a.fy - b.fy;
   const pmos = [];
@@ -3831,7 +3838,7 @@ function eng_baeModel(B, R, idx, K) {
     unreadable: R.filter(x => !x.readable).map(x => ({ rowNo: x.rowNo, name: x.name, fields: eng_baeBadFields(x), bad: x.bad ? x.bad.slice() : [] })),
     counted: R.map(x => [x.rowNo, x.why]),
     derived: R.map(x => ({ rowNo: x.rowNo, name: x.name, key: x.key, fy: x.fy, approved: x.approved, authorized: x.authorized, ap: x.ap,
-      apLabel: x.ap ? ENG_AP_LABEL[x.ap] : '', scope: x.scope, ...(x.obbbaBy ? { obbbaBy: x.obbbaBy } : {}), svc: x.svc, lane: x.lane, pmo: x.pmo, pmoLabel: lbl(x.pmo),
+      apLabel: x.ap ? SP.apLabel(x.ap) : '', scope: x.scope, ...(x.obbbaBy ? { obbbaBy: x.obbbaBy } : {}), svc: x.svc, lane: x.lane, pmo: x.pmo, pmoLabel: lbl(x.pmo),
       readable: x.readable, counts: x.counts, why: x.why, goes: goes(x) })),
     budgets, pullBudgetPmo, pmoIndex: idx,
     split: (K.split || []).map(e => Object.assign({}, e, { pmos: e.pmos.map(p => Object.assign({}, p)) })),
@@ -3960,7 +3967,7 @@ function eng_baeNotes(M, X, notes, every) {
   const nbo = X.noBlock.filter(t => !t.obbba);
   if (nbo.length) {
     const one = nbo.length === 1;
-    notes.push('The BAE report holds money for ' + nbo.map(t => ENG_AP_LABEL[t.ap] + ' ' + SP.fyText(t.fy) + ' (' + eng_dollarsT(t.approved) + ' Approved, '
+    notes.push('The BAE report holds money for ' + nbo.map(t => SP.apLabel(t.ap) + ' ' + SP.fyText(t.fy) + ' (' + eng_dollarsT(t.approved) + ' Approved, '
       + eng_dollarsT(t.authorized) + ' Authorized)').join('; ') + ', which the CCaR pull has no rows for: no block is shown for ' + (one ? 'it' : 'them') + '.');
   }
   for (const t of X.noBlock.filter(x => x.obbba)) {
@@ -3981,11 +3988,11 @@ SP.leftOutLines = function leftOutLines(M) {
   const L = M && Array.isArray(M.leftOut) ? M.leftOut : [];
   const n = (x, one, many) => SP.fmtInt(x) + ' ' + (x === 1 ? one : many);
   const Z = M && Array.isArray(M.zeroOut) ? M.zeroOut : [];
-  const lines = L.map(l => (ENG_AP_LABEL[l.ap] || l.ap) + ' ' + SP.fyText(l.fy) + ': ' + n(l.rows, 'CCaR pull row', 'CCaR pull rows')
+  const lines = L.map(l => SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ': ' + n(l.rows, 'CCaR pull row', 'CCaR pull rows')
     + (l.reportRows ? ' and ' + n(l.reportRows, 'BAE report row', 'BAE report rows') : '')
     + '. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.');
   if (Z.length) lines.push('Plan events of $0.00 (placeholders): ' + n(Z.reduce((s, z) => s + z.rows, 0), 'CCaR pull row', 'CCaR pull rows') + ' ('
-    + Z.map(z => (ENG_AP_LABEL[z.ap] || z.ap) + ' ' + SP.fmtInt(z.rows)).join(', ') + '). They add nothing to any dollar figure and are in no list, count or sheet; the files and the saved plan still hold them.');
+    + Z.map(z => SP.apLabel(z.ap) + ' ' + SP.fmtInt(z.rows)).join(', ') + '). They add nothing to any dollar figure and are in no list, count or sheet; the files and the saved plan still hold them.');
   return lines;
 };
 SP.obbbaLines = function obbbaLines(M) {
@@ -4001,7 +4008,7 @@ SP.obbbaLines = function obbbaLines(M) {
     L.push('In the CCaR pulls: ' + eng_rowsWord(ob.rows) + ' on ' + SP.fmtInt(nb) + (nb === 1 ? ' budget' : ' budgets') + ' ('
       + ob.blocks.map(eng_fyName).join(', ') + '):');
     for (const t of ob.budgets) {
-      L.push('  “' + t.name + '” (' + ENG_AP_LABEL[t.ap] + ')' + (t.by === 'report' ? ', marked in the BAE report’s Budget Flex 02' : '') + ': '
+      L.push('  “' + t.name + '” (' + SP.apLabel(t.ap) + ')' + (t.by === 'report' ? ', marked in the BAE report’s Budget Flex 02' : '') + ': '
         + eng_rowsWord(t.rows) + ', plan ' + SP.fmtUsd(t.cents) + ', obligated ' + SP.fmtUsd(t.obligated) + '.');
     }
     L.push('  Total: ' + eng_rowsWord(ob.rows) + ', plan ' + SP.fmtUsd(ob.cents) + ', obligated ' + SP.fmtUsd(ob.obligated) + '.');
@@ -4197,7 +4204,7 @@ SP.diffPulls = function diffPulls(prevPulls, curPulls, settings) {
       else if (x.what.length) lChanged.push(x);
     }
     [lNew, lGone, lChanged, lUnread].forEach(l => l.sort(eng_bigFirst));
-    out[ap] = { ap, label: ENG_AP_LABEL[ap], importedAt: [p0.importedAt || null, p1.importedAt || null], byBlock, totals,
+    out[ap] = { ap, label: SP.apLabel(ap), importedAt: [p0.importedAt || null, p1.importedAt || null], byBlock, totals,
       ccarsNew, ccarsGone, pmoMoves, unread: [a.unread, b.unread], leaves: { new: lNew, gone: lGone, changed: lChanged, unread: lUnread } };
   }
   return out;
@@ -4364,7 +4371,7 @@ SP.chartsOf = function chartsOf(M, reqs) {
   const colAt = new Map(cols.map((c, i) => [c.index, i]));
   const goalOf = new Map(M.blocks.map(b => [b.key, typeof b.goal === 'number' && isFinite(b.goal) ? b.goal : null]));
   const pm = new Map(), lateBy = new Map(), next3 = { from: null, to: null, cents: 0, n: 0 };
-  if (asOfN !== null) { const w = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0'); next3.from = w(asOfN + 1); next3.to = w(asOfN + 3); }
+  if (asOfN !== null) { const w = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1); next3.from = w(asOfN + 1); next3.to = w(asOfN + 3); }
   for (const r of R) {
     let p = pm.get(r.pmoKey);
     if (!p) pm.set(r.pmoKey, p = { key: r.pmoKey, label: r.pmo, n: 0, planned: 0, awarded: 0, gPlan: 0, gAwd: 0, gSum: 0, gW: 0, cells: cols.map(() => 0), total: 0 });
@@ -4413,7 +4420,7 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
   const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;
   const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
-  const ymOf = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0');
+  const ymOf = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1);
   const a = ymN(asOf);
   const colOf = ym => { const n = ymN(ym); if (n === null || !Number.isInteger(E)) return null; const i = n - ((E - 1) * 12 + 9) + 1; return i >= 1 && i <= 12 ? i : null; };
   const months = a === null ? [] : [1, 2, 3].map(k => { const ym = ymOf(a + k); return { ym, label: SP.ymWords(ym), days: 30 * k, index: colOf(ym) }; });
@@ -4439,7 +4446,7 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   const total = { approved: T.approved, obligated: T.obligated, unobligated: T.unobligated, oblPct: T.oblPct,
     win: months.map((m, k) => ({ cents: blocks.reduce((s, b) => s + b.win[k].cents, 0), n: blocks.reduce((s, b) => s + b.win[k].n, 0) })),
     rest: rest === null ? null : blocks.reduce((s, b) => s + b.rest, 0), restN: rest === null ? null : blocks.reduce((s, b) => s + b.restN, 0) };
-  const windows = months.map((m, k) => {
+  const windows = months.map(m => {
     const list = [];
     for (const r of R) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) list.push({ req: r, cents: c }); }
     list.sort((x, y) => y.cents - x.cents || eng_cmp(x.req.title, y.req.title) || eng_cmp(x.req.key, y.req.key));
@@ -4514,7 +4521,7 @@ SP.movedOf = function movedOf(D, keep, max) {
   return out;
 };
 
-function eng_ptpSide(b, cx) {
+function eng_ptpSide(b) {
   const money = eng_zeros(), exec = eng_zeros(), pmos = new Map();
   for (const r of b ? b.rows : []) {
     money[r.col] += r.cents;
@@ -4546,7 +4553,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
   const out = { aps: [], missing: [], blocks: [], total: null };
   const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
   const both = ENG_AP_IDS.filter(ap => S0[ap] && C0[ap]);
-  for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: ENG_AP_LABEL[ap] });
+  for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: SP.apLabel(ap) });
   if (!both.length) return out;
   const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
   const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
@@ -4557,14 +4564,14 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     return o; };
   const D = SP.diffPulls(seen(S0), seen(C0), settings);
   const lim = Number.isInteger(max) && max > 0 ? max : 10;
-  for (const ap of both) out.aps.push({ ap, label: ENG_AP_LABEL[ap], startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
+  for (const ap of both) out.aps.push({ ap, label: SP.apLabel(ap), startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
   const keys = [...new Set([...Ms.blocks, ...Mn.blocks].map(b => b.key))];
   const order = k => { const i = k.indexOf('|'); return [ENG_AP_IDS.indexOf(k.slice(0, i)), Number(k.slice(i + 1))]; };
   keys.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1]; });
   const tot = { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 };
   for (const key of keys) {
     const bs = Ms.blocks.find(b => b.key === key) || null, bn = Mn.blocks.find(b => b.key === key) || null, any = bn || bs;
-    const s = eng_ptpSide(bs, cx), n = eng_ptpSide(bn, cx);
+    const s = eng_ptpSide(bs), n = eng_ptpSide(bn);
     const f = eng_ptpFigs(s, n, cx);
     const months = [];
     let cp = 0, ca = 0;
@@ -4620,7 +4627,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     why.top = lines.slice(0, lim);
     why.restN = Math.max(0, lines.length - lim);
     why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
-    const blk = Object.assign({ key, ap: any.ap, apLabel: ENG_AP_LABEL[any.ap], fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
+    const blk = Object.assign({ key, ap: any.ap, apLabel: SP.apLabel(any.ap), fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
     out.blocks.push(blk);
     for (const k of Object.keys(tot)) tot[k] += f[k];
   }
@@ -4679,7 +4686,6 @@ function pb_major(map, blank) {
   return best === null ? blank : best;
 }
 function pb_txt(v) { return v === null || v === undefined ? '' : String(v).replace(/\s+/g, ' ').trim(); }
-function pb_apLabel(ap) { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); }
 const PB_AP_LONG = Object.freeze({ om: 'Operations & Maintenance', ff: 'Full Fund', sp: 'Initial Spares', opn: 'Other Procurement, Navy (OPN)' });
 const PB_PRIME_COLOR = '#8EAADB';
 const PB_PMO_COLORS = Object.freeze(['#B9D7B0', '#EBD79B', '#CDBFE3', '#A8D5D3', '#F0C2A6', '#E9B9C4', '#C9D29B']);
@@ -4747,7 +4753,7 @@ SP.readUfr = function readUfr(wb, fileName) {
     }
     const where = 'the “' + sh.name + '” tab';
     if (hi < 0) return { ok: false, why: where + ' is titled as a UFR tracker but has no heading row naming Requirement Title and CCaR Record' };
-    if (tabs.some(t => t.ap === ap)) return { ok: false, why: 'two tabs are for ' + pb_apLabel(ap) + ' (“' + tabs.find(t => t.ap === ap).sheet + '” and “' + sh.name + '”)' };
+    if (tabs.some(t => t.ap === ap)) return { ok: false, why: 'two tabs are for ' + SP.apLabel(ap) + ' (“' + tabs.find(t => t.ap === ap).sheet + '” and “' + sh.name + '”)' };
     if (fy !== null && tfy !== fy) return { ok: false, why: 'its tabs are for different fiscal years (' + SP.fyText(fy) + ' and ' + SP.fyText(tfy) + '): load one tracker per fiscal year' };
     fy = tfy;
     const head = rows[hi].map(pb_hkey), col = {};
@@ -4909,7 +4915,7 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
       }
       continue;
     }
-    const ccarKey = SP.normKey(l.ccar), where = pb_apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ' “' + (l.title || '(no title)') + '”' + (l.ccar ? ' (CCaR ' + l.ccar + ')' : '');
+    const ccarKey = SP.normKey(l.ccar), where = SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ' “' + (l.title || '(no title)') + '”' + (l.ccar ? ' (CCaR ' + l.ccar + ')' : '');
     const inPlan = planPmo.get(l.ap + '|' + ccarKey);
     const sust = !l.mand && SP.normKey(l.pmo) === PB_SUST && byName.has(PB_PSM_CODE);
     let pk = sust ? byName.get(PB_PSM_CODE) : byName.get(SP.normKey(l.pmo));
@@ -5001,7 +5007,7 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
       if (rest.length) groups.push({ label: pmoLabel.get(pk), prime: false, pmoKey: pk, color: SP.publishColor(pk, false), records: rest.map(a => record([a])).sort(recSort) });
     }
     const all = groups.flatMap(g => g.records), s = sumFig(all);
-    return { ap, apLabel: pb_apLabel(ap), fy, groups, total: s.total, svc: s.svc, n: all.length, ufrOnly: all.filter(r => r.ufrOnly).length };
+    return { ap, apLabel: SP.apLabel(ap), fy, groups, total: s.total, svc: s.svc, n: all.length, ufrOnly: all.filter(r => r.ufrOnly).length };
   };
   const ufrSort = (x, y) => SP.APS.findIndex(a => a.id === x.ap) - SP.APS.findIndex(a => a.id === y.ap) || x.fy - y.fy
     || (Number(x.rank) || 1e9) - (Number(y.rank) || 1e9) || pb_cmp(SP.normKey(x.title), SP.normKey(y.title)) || x.row - y.row;
@@ -5094,7 +5100,7 @@ SP.publishPages = function publishPages(doc, ctx) {
   const prog = pb_txt(C.program);
   const docLine = doc.kind === 'ap' ? doc.long : doc.label;
   const fmOf = ap => pb_txt(C.fm && typeof C.fm === 'object' ? C.fm[ap] : '');
-  const whoOf = aps => { const one = aps.length === 1; return aps.filter(ap => fmOf(ap)).map(ap => (one ? pb_apLabel(ap) + ' FM Lead: ' : pb_apLabel(ap) + ': ') + fmOf(ap)); };
+  const whoOf = aps => { const one = aps.length === 1; return aps.filter(ap => fmOf(ap)).map(ap => (one ? SP.apLabel(ap) + ' FM Lead: ' : SP.apLabel(ap) + ': ') + fmOf(ap)); };
   const whoText = aps => { const w = whoOf(aps); return !w.length ? '' : aps.length === 1 ? w[0] : 'FM Leads: ' + w.join(' | '); };
   const asOf = [C.dataDay ? 'Data uploaded ' + pb_isoWords(C.dataDay) : '', C.asOfLabel ? 'Data through ' + C.asOfLabel : '', 'Printed ' + pb_isoWords(C.today)].filter(Boolean).join('  |  ');
 
@@ -5384,7 +5390,7 @@ SP.publishPages = function publishPages(doc, ctx) {
     let cur = null, part = [];
     const closePart = () => { if (cur !== null && part.length) sumRow('Subtotal - ' + cur, part, false); part = []; };
     for (const l of U) {
-      const k = pb_apLabel(l.ap) + ' ' + SP.fyText(l.fy);
+      const k = SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy);
       if (k !== cur) {
         closePart(); cur = k;
         if (y + 11 + 12 > PB.bodyEnd) uTop(true);
@@ -5393,7 +5399,7 @@ SP.publishPages = function publishPages(doc, ctx) {
       }
       const tl = SP.pdfWrap(l.title || '(no title)', 6.3, false, ux[3] - ux[2] - 6, 3);
       const sl = SP.pdfWrap(l.both ? (l.status ? l.status + ' + Mandatory' : 'Mandatory') : l.status, 6, false, ux[13] - ux[12] - 4, 3), al = SP.pdfWrap(l.sfcb, 6, false, ux[15] - ux[14] - 4, 3);
-      const pl = SP.pdfWrap(doc.kind === 'ap' ? l.pmoLabel : pb_apLabel(l.ap), 6, false, ux[4] - ux[3] - 4, 3);
+      const pl = SP.pdfWrap(doc.kind === 'ap' ? l.pmoLabel : SP.apLabel(l.ap), 6, false, ux[4] - ux[3] - 4, 3);
       const h = Math.max(10, Math.max(tl.length, sl.length, al.length, pl.length) * 7.2 + 3.5);
       if (y + h > PB.bodyEnd) { uTop(true); Rc(ux[0], y, ux[15] - ux[0], 11, { fill: PB.band, stroke: PB.rule, lw: 0.4 }); T(ux[0] + 4, y + 7.8, k + ' (continued)', { size: 7, bold: true }); y += 11; }
       for (let i = 0; i < 15; i++) Rc(ux[i], y, ux[i + 1] - ux[i], h, { stroke: PB.rule, lw: 0.4 });
@@ -5612,7 +5618,7 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
   const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
   const ED = X.edit && typeof X.edit === 'object' ? X.edit : {}, DL = X.del && typeof X.del === 'object' ? X.del : {}, AD = Array.isArray(X.add) ? X.add : [];
   const out = {}, used = new Set(), deleted = [], flags = [], num = r => { const n = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(n) ? n : 1e9; };
-  const where = (ap, fy) => pb_apLabel(ap) + ' ' + SP.fyText(fy);
+  const where = (ap, fy) => SP.apLabel(ap) + ' ' + SP.fyText(fy);
   const byGroup = new Map();
   for (const fk of Object.keys(src)) {
     const f = src[fk];
@@ -5699,7 +5705,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     const have = new Map(ls.map(l => [l.rk, l])), at = new Set(mine.map(e => e.k));
     const absorbed = new Set(ls.flatMap(l => Array.isArray(l.absorbed) ? l.absorbed : []).concat(delRk));
     const order = mine.filter(e => have.has(e.k)).map(e => have.get(e.k)).concat(ls.filter(l => !at.has(l.rk)));
-    const where = pb_apLabel(ls[0].ap) + ' ' + SP.fyText(ls[0].fy);
+    const where = SP.apLabel(ls[0].ap) + ' ' + SP.fyText(ls[0].fy);
     g.order = order.map(l => l.rk);
     order.forEach((l, i) => {
       l.rank = String(i + 1);
@@ -5715,7 +5721,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     if (byGroup.has(gk) || !Array.isArray(R[gk]) || !R[gk].length) continue;
     const [ap, fy] = gk.split('|');
     groups[gk] = { n: 0, mine: true, order: [], gone: R[gk].length };
-    flags.push(pb_apLabel(ap) + ' ' + SP.fyText(fy) + ': your ranking of ' + R[gk].length + ' line' + (R[gk].length === 1 ? '' : 's') + ' is kept, and no unfunded list is loaded for it.');
+    flags.push(SP.apLabel(ap) + ' ' + SP.fyText(fy) + ': your ranking of ' + R[gk].length + ' line' + (R[gk].length === 1 ? '' : 's') + ' is kept, and no unfunded list is loaded for it.');
   }
   return { ufr: out, groups, flags };
 };
@@ -5779,7 +5785,7 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
   const lines = mandLaneOn ? shown : shown.filter(l => !l.mand), mandHidden = shown.length - lines.length + shown.reduce((n, l) => n + (l.mandHid || 0), 0);
   const sumOf = ls => ls.reduce((n, l) => n + l.sum, 0);
   const groups = [];
-  for (const l of lines) { const g = groups[groups.length - 1]; if (g && g.ap === l.ap && g.fy === l.fy) g.lines.push(l); else groups.push({ ap: l.ap, apLabel: pb_apLabel(l.ap), fy: l.fy, lines: [l] }); }
+  for (const l of lines) { const g = groups[groups.length - 1]; if (g && g.ap === l.ap && g.fy === l.fy) g.lines.push(l); else groups.push({ ap: l.ap, apLabel: SP.apLabel(l.ap), fy: l.fy, lines: [l] }); }
   const byPmo = picks.pmos.map(([key, label]) => ({ key, label, sum: sumOf(lines.filter(l => l.pmoKey === key)), color: SP.publishColor(key, false) })).filter(x => x.sum !== 0)
     .sort((a, b) => b.sum - a.sum || pb_cmp(a.label, b.label));
   const files = Object.keys(ufr && typeof ufr === 'object' ? ufr : {}).sort().map(k => ({ fy: ufr[k].fy, name: ufr[k].name || '', at: ufr[k].importedAt || '', mandOnly: ufr[k].mandOnly === true }));
@@ -5802,8 +5808,8 @@ function cr_ok(s) {
   return { y, mo, d };
 }
 function cr_dim(y, mo) { return new Date(Date.UTC(y, mo, 0)).getUTCDate(); }
-function cr_iso(y, mo, d) { return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
-SP.crFyOf = function crFyOf(iso) { const a = cr_ok(iso); return a ? (a.mo >= 10 ? a.y + 1 : a.y) : null; };
+function cr_iso(y, mo, d) { return y + '-' + SP.pad2(mo) + '-' + SP.pad2(d); }
+SP.crFyOf = function crFyOf(iso) { const a = cr_ok(iso); return a ? SP.fyOfMonth(a.y, a.mo) : null; };
 SP.crCols = function crCols(start, end) {
   const a = cr_ok(start), b = cr_ok(end);
   if (!a || !b) return { ok: false, why: 'Enter the date the CR starts and the date it ends.' };
@@ -5821,7 +5827,7 @@ SP.crCols = function crCols(start, end) {
   for (;;) {
     mo++; if (mo > 12) { mo = 1; y++; }
     if (y > b.y || (y === b.y && mo > b.mo)) break;
-    const last = y === b.y && mo === b.mo ? b.d : cr_dim(y, mo), dim = cr_dim(y, mo);
+    const last = y === b.y && mo === b.mo ? b.d : cr_dim(y, mo);
     push(y, mo, 1, Math.min(15, last), false);
     if (last > 15) push(y, mo, 16, last, false);
   }
@@ -6936,10 +6942,8 @@ function ex_cell(v, s) {
   if (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) return s ? { s } : null;
   return s ? { v, s } : { v };
 }
-function ex_pad2(n) { return String(n).padStart(2, '0'); }
 function ex_today(d) {
-  d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
-  return d.getFullYear() + '-' + ex_pad2(d.getMonth() + 1) + '-' + ex_pad2(d.getDate());
+  return SP.localDay(d);
 }
 function ex_localDate(iso) {
   if (typeof iso !== 'string') return '';
@@ -6951,7 +6955,7 @@ function ex_localWhen(iso) {
   const t = typeof iso === 'string' ? Date.parse(iso) : NaN;
   if (isNaN(t)) return '';
   const d = new Date(t);
-  return ex_today(d) + ' ' + ex_pad2(d.getHours()) + ':' + ex_pad2(d.getMinutes());
+  return ex_today(d) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes());
 }
 function ex_rng(r1, c1, r2, c2) { return SP.colLetter(c1) + r1 + ':' + SP.colLetter(c2) + r2; }
 function ex_own(o, k) { return !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k); }
@@ -7105,7 +7109,7 @@ function ex_totCells(t, mark, amark) {
 }
 function ex_apFyRows(K, rows) {
   let r0 = 0, prev = null, last = 0;
-  rows.forEach((x, j) => {
+  rows.forEach(x => {
     const startsGroup = x.apLabel !== prev;
     const cells = [startsGroup ? { v: x.apLabel, s: EXS.tApLab } : { s: EXS.tApLab }, { v: SP.fyCell(x.fy), s: EXS.tFy }].concat(ex_figCells(x, x.mark, x.amark));
     last = ex_push(K, cells);
@@ -7450,7 +7454,6 @@ SP.baeModelLines = function baeModelLines(M) {
   if (!X) return [];
   const L = [];
   const rw = n => SP.fmtInt(n) + (n === 1 ? ' row' : ' rows');
-  const apL = ap => { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); };
   const q = s => '“' + String(s ?? '') + '”';
   const r = X.rows || {};
   const sw = M.shown && !M.shown.all ? ', with the switches as they are (' + M.shown.text + ')' : '';
@@ -7464,14 +7467,14 @@ SP.baeModelLines = function baeModelLines(M) {
   for (const k of bb) {
     const v = X.byBlock[k], i = k.indexOf('|');
     const ob = SP.isObbbaNoBlock(M, k);
-    L.push('    ' + apL(k.slice(0, i)) + ' ' + SP.fyText(k.slice(i + 1)) + ': Approved ' + SP.fmtUsd(v.approved) + ', Authorized ' + SP.fmtUsd(v.authorized)
+    L.push('    ' + SP.apLabel(k.slice(0, i)) + ' ' + SP.fyText(k.slice(i + 1)) + ': Approved ' + SP.fmtUsd(v.approved) + ', Authorized ' + SP.fmtUsd(v.authorized)
       + (ob ? '; ' + SP.OBBBA_NOBLOCK_WHERE : '') + '.');
   }
   const ps = Array.isArray(X.planShort) ? X.planShort : [];
   L.push('  Blocks whose CCaR plan is under half the BAE report’s Approved (flagged, never hidden: Obl % is measured against the report’s figure)' + sw + ': '
     + (ps.length ? SP.fmtInt(ps.length) + '.' : 'none.'));
   for (const b of ps) {
-    L.push('    ' + apL(b.ap) + ' ' + SP.fyText(b.fy) + ': the CCaR plan ' + SP.fmtUsd(b.planned) + ' is ' + SP.planShortPct(b.planned, b.approved)
+    L.push('    ' + SP.apLabel(b.ap) + ' ' + SP.fyText(b.fy) + ': the CCaR plan ' + SP.fmtUsd(b.planned) + ' is ' + SP.planShortPct(b.planned, b.approved)
       + ' of the report’s Approved ' + SP.fmtUsd(b.approved) + '.');
   }
   const po = Array.isArray(X.pullOnlyNames) ? X.pullOnlyNames : [];
@@ -7486,7 +7489,7 @@ SP.baeModelLines = function baeModelLines(M) {
   L.push('  Budgets the CCaR pull counts on a block the BAE report covers, which its Approved leaves out (Flyaway (production), a budget that names '
     + 'no appropriation, or a row with no Budget: the plan and Obligated count them, Approved never can)' + sw + ': ' + (items.length ? SP.fmtInt(items.length) + '.' : 'none.'));
   for (const { o, t } of items) {
-    L.push('    ' + apL(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + rw(t.rows) + ')' : q(t.name)) + ' (' + (SP.OFF_REPORT_KIND[t.kind] || t.kind)
+    L.push('    ' + SP.apLabel(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + rw(t.rows) + ')' : q(t.name)) + ' (' + (SP.OFF_REPORT_KIND[t.kind] || t.kind)
       + '): CCaR plan ' + SP.fmtUsd(t.planned) + ', obligated ' + SP.fmtUsd(t.obligated) + '.');
   }
   const pl = SP.pmoSplitLists(M);
@@ -7605,7 +7608,6 @@ function ex_settingsBae(K, M, s, auth, kv) {
   ex_blank(K);
   ex_push(K, [{ v: 'Authorized by block ($M): typed, in the BAE report, and the figure used', s: EXS.h11 }]);
   ex_headRow(K, ['Block', 'Typed', 'BAE report', 'Used']);
-  const apL = ap => { const a = SP.APS.find(x => x.id === ap); return a ? a.label : ap; };
   const typed = new Set(auth);
   const used = { dag: false, ddag: false };
   for (const b of M.blocks) {
@@ -7619,7 +7621,7 @@ function ex_settingsBae(K, M, s, auth, kv) {
   }
   for (const k of [...typed].sort()) {
     const [ap, fy] = k.split('|');
-    ex_push(K, [{ v: apL(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM), { s: EXS.lText }, { v: 'No block in the pull', s: EXS.lText }]);
+    ex_push(K, [{ v: SP.apLabel(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM), { s: EXS.lText }, { v: 'No block in the pull', s: EXS.lText }]);
   }
   for (const [m, on] of [['†', used.dag], ['‡', used.ddag]]) {
     if (!on) continue;
@@ -7669,8 +7671,8 @@ function ex_settingsSheet(M, pulls, settings) {
       ex_headRow(K, ['Appropriation | FY', '$M']);
       auth.sort();
       for (const k of auth) {
-        const [ap, fy] = k.split('|'), a = SP.APS.find(x => x.id === ap);
-        ex_push(K, [{ v: (a ? a.label : ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM)]);
+        const [ap, fy] = k.split('|');
+        ex_push(K, [{ v: SP.apLabel(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM)]);
       }
     }
   }
@@ -8419,7 +8421,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-12.2';
+SP.VERSION = '2026-12-12.3';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -8473,20 +8475,15 @@ function st_fire() {
   for (const f of st_subs.slice()) { try { f(); } catch (e) {   } }
 }
 
-function st_pad(n) { return String(n).padStart(2, '0'); }
 function st_day(iso) {
   const d = new Date(Date.parse(iso));
   if (isNaN(d.getTime())) return typeof iso === 'string' ? iso.slice(0, 10) : '';
-  return d.getFullYear() + '-' + st_pad(d.getMonth() + 1) + '-' + st_pad(d.getDate());
+  return SP.localDay(d);
 }
 function st_when(iso) {
   const d = new Date(Date.parse(iso));
   if (isNaN(d.getTime())) return String(iso);
-  return st_day(iso) + ' ' + st_pad(d.getHours()) + ':' + st_pad(d.getMinutes());
-}
-function st_apLabel(ap) {
-  const a = SP.APS.find(x => x.id === ap);
-  return a ? a.label : ap;
+  return st_day(iso) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes());
 }
 function st_list(words) {
   if (words.length <= 1) return words.join('');
@@ -8495,7 +8492,7 @@ function st_list(words) {
 function st_rows(n) { return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + (n === 1 ? ' row' : ' rows'); }
 function st_apRows(ap, n, cents) {
   const w = ap === 'unidentified' ? (n === 1 ? ' row whose appropriation was not identified' : ' rows whose appropriation was not identified')
-    : ' ' + st_apLabel(ap) + (n === 1 ? ' row' : ' rows');
+    : ' ' + SP.apLabel(ap) + (n === 1 ? ' row' : ' rows');
   return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + w + ' (' + st_usd(cents) + ')';
 }
 const ST_FY = SP.RAW_HEADERS.indexOf('FY'), ST_AMT = SP.RAW_HEADERS.indexOf('Amount');
@@ -8524,12 +8521,11 @@ function st_sameName(a, b) {
 function st_whenPair(a, b) {
   const wa = st_when(a), wb = st_when(b);
   if (wa !== wb) return [wa, wb];
-  const sec = iso => { const d = new Date(Date.parse(iso)); return isNaN(d.getTime()) ? '' : ':' + st_pad(d.getSeconds()); };
+  const sec = iso => { const d = new Date(Date.parse(iso)); return isNaN(d.getTime()) ? '' : ':' + SP.pad2(d.getSeconds()); };
   return [wa + sec(a), wb + sec(b)];
 }
 function st_copyName() {
-  const d = new Date();
-  return st_pageName().replace(/\.html?$/i, '') + ' - copy ' + d.getFullYear() + '-' + st_pad(d.getMonth() + 1) + '-' + st_pad(d.getDate()) + '.html';
+  return st_pageName().replace(/\.html?$/i, '') + ' - copy ' + SP.localDay() + '.html';
 }
 function st_say(text) {
   if (typeof SP.say === 'function') { try { SP.say(text, 'info'); } catch (e) {} }
@@ -8559,7 +8555,7 @@ function st_checkPulls(side, name) {
   for (const k of Object.keys(side)) {
     if (!ST_PULL_KEYS.includes(k)) return 'its ' + name + ' pulls hold “' + k + '”, which is not an appropriation';
     const p = side[k];
-    const where = 'the ' + name + ' ' + (k === 'unidentified' ? 'unidentified rows' : st_apLabel(k) + ' pull');
+    const where = 'the ' + name + ' ' + (k === 'unidentified' ? 'unidentified rows' : SP.apLabel(k) + ' pull');
     if (!st_isObj(p)) return where + ' is not a pull';
     const bad = st_checkRows(p.rows, where);
     if (bad) return bad;
@@ -9002,7 +8998,7 @@ SP.applyImport = function applyImport(parsed) {
   const st = SP.state;
   const before = {};
   for (const a of SP.APS) if (st.pulls.current[a.id]) before[a.id] = st.pulls.current[a.id];
-  const sheetFor = x => (typeof SP.sheetNamedFor === 'function' ? SP.sheetNamedFor(x) : st_apLabel(x.sheetAp));
+  const sheetFor = x => (typeof SP.sheetNamedFor === 'function' ? SP.sheetNamedFor(x) : SP.apLabel(x.sheetAp));
 
   const strays = (Array.isArray(report.strays) ? report.strays : []).filter(x => st_isObj(x) && keys.includes(x.ap));
   const shrinks = [];
@@ -9029,7 +9025,7 @@ SP.applyImport = function applyImport(parsed) {
   }
   if (worry.length || baeShrink) {
     const para = ap => {
-      const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap), cur = before[ap], lab = st_apLabel(ap);
+      const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap), cur = before[ap], lab = SP.apLabel(ap);
       const bits = [];
       let n = 0;
       if (x) {
@@ -9064,11 +9060,11 @@ SP.applyImport = function applyImport(parsed) {
       + (oneStray ? 'its' : 'their') + ' Budget, or take ' + (oneStray ? 'it' : 'them') + ' out of this file: a row belongs in its own '
       + 'appropriation’s pull, which is imported whole. Given a sheet of ' + (oneStray ? 'its' : 'their') + ' own in this file, '
       + (oneStray ? 'it' : 'they') + ' would still replace that whole pull.');
-    const shrinkOnly = shrinks.filter(z => !strays.some(x => x.ap === z.ap)).map(z => st_apLabel(z.ap));
+    const shrinkOnly = shrinks.filter(z => !strays.some(x => x.ap === z.ap)).map(z => SP.apLabel(z.ap));
     if (shrinkOnly.length) adv.push('If ' + (shrinkOnly.length === 1 ? 'this is not the whole ' + shrinkOnly[0] + ' pull' : 'these are not the whole '
       + st_list(shrinkOnly) + ' pulls') + ' (a file cut short, a pull filtered in CCaR, a misfiled row, or Amounts saved as formulas without their '
       + 'results), press Cancel: nothing is imported, and the ' + (shrinkOnly.length === 1 ? 'pull' : 'pulls') + ' on screen stay.');
-    const fallOnly = falls.filter(y => !strays.some(x => x.ap === y.ap)).map(y => st_apLabel(y.ap)).filter((x, i, a) => a.indexOf(x) === i);
+    const fallOnly = falls.filter(y => !strays.some(x => x.ap === y.ap)).map(y => SP.apLabel(y.ap)).filter((x, i, a) => a.indexOf(x) === i);
     if (fallOnly.length) adv.push('If ' + (fallOnly.length === 1 ? 'this is not the newest ' + fallOnly[0] + ' pull' : 'these are not the newest ' + st_list(fallOnly) + ' pulls')
       + ', press Cancel: nothing is imported, and the ' + (fallOnly.length === 1 ? 'pull' : 'pulls') + ' on screen stay. A deobligation or a CCaR correction can lower Obligated: then import anyway.');
     const paras = worry.map(para);
@@ -9087,13 +9083,13 @@ SP.applyImport = function applyImport(parsed) {
     if (!yes) {
       const why = worry.map(ap => {
         const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap);
-        if (x) return '“' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x) + ', holds every ' + st_apLabel(ap) + ' row in the import ('
+        if (x) return '“' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x) + ', holds every ' + SP.apLabel(ap) + ' row in the import ('
           + st_rows(x.rows) + ', ' + st_usd(x.cents) + ')';
-        if (!z) return 'the import’s ' + st_apLabel(ap) + ' Obligated is less than the pull on screen’s (' + falls.filter(y => y.ap === ap).map(y => SP.fyText(y.fy) + ' ' + st_usd(y.drop) + ' less').join('; ') + ')';
-        return 'the import’s ' + st_apLabel(ap) + ' pull has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
+        if (!z) return 'the import’s ' + SP.apLabel(ap) + ' Obligated is less than the pull on screen’s (' + falls.filter(y => y.ap === ap).map(y => SP.fyText(y.fy) + ' ' + st_usd(y.drop) + ' less').join('; ') + ')';
+        return 'the import’s ' + SP.apLabel(ap) + ' pull has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
           + '), fewer than half the ' + SP.fmtInt(z.was.rows) + ' of the one on screen';
       });
-      const targets = worry.map(ap => 'the ' + st_apLabel(ap) + ' pull');
+      const targets = worry.map(ap => 'the ' + SP.apLabel(ap) + ' pull');
       if (baeShrink) {
         why.push('the import’s BAE report has ' + SP.fmtInt(baeShrink.now.rows) + ' readable row' + (baeShrink.now.rows === 1 ? '' : 's') + ' (Approved '
           + st_usd(baeShrink.now.approved) + '), fewer than half the ' + SP.fmtInt(baeShrink.was.rows) + ' of the one on screen');
@@ -9166,7 +9162,7 @@ SP.applyImport = function applyImport(parsed) {
   const said = [];
   let warn = false;
   if (aps.length) {
-    said.push('Imported ' + st_list(aps.map(ap => st_apLabel(ap) + ' (' + st_rows(st.pulls.current[ap].rows.length) + ')')) + '.');
+    said.push('Imported ' + st_list(aps.map(ap => SP.apLabel(ap) + ' (' + st_rows(st.pulls.current[ap].rows.length) + ')')) + '.');
   } else if (keys.length) said.push('No row in this import could be placed in an appropriation.');
   const baeRep = st_isObj(report.bae) ? report.bae : {};
   if (baeIn) {
@@ -9196,12 +9192,12 @@ SP.applyImport = function applyImport(parsed) {
   }
   for (const x of strays) {
     warn = true;
-    said.push('Check: every ' + st_apLabel(x.ap) + ' row came from “' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x)
-      + ' (' + st_rows(x.rows) + ', ' + st_usd(x.cents) + '), and ' + (x.rows === 1 ? 'it is' : 'they are') + ' now the whole ' + st_apLabel(x.ap) + ' pull.');
+    said.push('Check: every ' + SP.apLabel(x.ap) + ' row came from “' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x)
+      + ' (' + st_rows(x.rows) + ', ' + st_usd(x.cents) + '), and ' + (x.rows === 1 ? 'it is' : 'they are') + ' now the whole ' + SP.apLabel(x.ap) + ' pull.');
   }
   for (const z of shrinks) {
     warn = true;
-    said.push('Check: the ' + st_apLabel(z.ap) + ' pull now has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
+    said.push('Check: the ' + SP.apLabel(z.ap) + ' pull now has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
       + '), where the pull it replaced had ' + SP.fmtInt(z.was.rows) + ' (' + st_usd(z.was.cents) + ').');
   }
   if (baeShrink) {
@@ -9246,13 +9242,13 @@ SP.applyImport = function applyImport(parsed) {
       + 'imported whole, whatever Excel shows (see the Import report).');
   }
   const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
-  if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
+  if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(SP.apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
     + ' (release it on What Changed to compare with the last pull again).');
   const replaced = aps.filter(ap => before[ap] && !same.includes(ap) && !SP.holdOf(ap));
-  if (replaced.length) said.push('The ' + st_list(replaced.map(st_apLabel)) + ' pull' + (replaced.length === 1 ? ' it replaces is' : 's it replaces are')
+  if (replaced.length) said.push('The ' + st_list(replaced.map(SP.apLabel)) + ' pull' + (replaced.length === 1 ? ' it replaces is' : 's it replaces are')
     + ' kept for What changed.');
   const sameWith = same.filter(k => st.pulls.previous[k]), sameAlone = same.filter(k => !st.pulls.previous[k]);
-  const sameLead = ks => 'The ' + st_list(ks.map(st_apLabel)) + ' pull' + (ks.length === 1 ? ' is the same as the one' : 's are the same as the ones') + ' on screen, row for row';
+  const sameLead = ks => 'The ' + st_list(ks.map(SP.apLabel)) + ' pull' + (ks.length === 1 ? ' is the same as the one' : 's are the same as the ones') + ' on screen, row for row';
   if (sameWith.length) said.push(sameLead(sameWith) + ', so What changed still compares ' + (sameWith.length === 1 ? 'it' : 'each')
     + ' with the pull before it, and says nothing changed since.');
   if (sameAlone.length) said.push(sameLead(sameAlone) + '; there is no earlier ' + (sameAlone.length === 1 ? 'pull' : 'pull of ' + (sameAlone.length === 2 ? 'either' : 'any'))
@@ -9266,7 +9262,7 @@ SP.applyImport = function applyImport(parsed) {
     const byDay = new Map();
     for (const a of kept) {
       const at = before[a.id].importedAt;
-      const sec = x => { const t = new Date(Date.parse(x)); return isNaN(t.getTime()) ? '' : ':' + st_pad(t.getSeconds()); };
+      const sec = x => { const t = new Date(Date.parse(x)); return isNaN(t.getTime()) ? '' : ':' + SP.pad2(t.getSeconds()); };
       const d = (!st_day(at) || st_day(at) !== st_day(importedAt) ? st_day(at)
         : st_when(at) !== st_when(importedAt) ? st_when(at) : st_when(at) + sec(at)) || 'an unknown date';
       if (!byDay.has(d)) byDay.set(d, []);
@@ -9279,7 +9275,7 @@ SP.applyImport = function applyImport(parsed) {
   if (unread.length) {
     warn = true;
     const n = unread.reduce((a, [, k]) => a + k, 0);
-    said.push(st_list(unread.map(([ap, k]) => SP.fmtInt(k) + ' ' + st_apLabel(ap))) + ' row' + (n === 1 ? '' : 's')
+    said.push(st_list(unread.map(([ap, k]) => SP.fmtInt(k) + ' ' + SP.apLabel(ap))) + ' row' + (n === 1 ? '' : 's')
       + ' could not be read (FY or Amount): ' + (n === 1 ? 'it is' : 'they are') + ' kept and counted nowhere (see the Import report).');
   }
   const baeBad = baeIn ? st.bae.current.rows.filter(r => r.bad && r.bad.length).length : 0;
@@ -9296,7 +9292,7 @@ SP.applyImport = function applyImport(parsed) {
     for (const d of db) if (d.column === 'Date' && aps.includes(d.ap) && Number.isSafeInteger(d.cents)) inNo.set(d.ap, (inNo.get(d.ap) || 0) + d.cents);
     const share = [...inNo].map(([ap, c]) => {
       const tot = st_pullCents(st.pulls.current[ap]);
-      return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
+      return st_usd(c) + ' of ' + SP.apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
     });
     said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
       + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (the Import report lists each one).');
@@ -9535,8 +9531,7 @@ function st_ufrPut(E) {
   st_changed(false);
 }
 function st_ufrLog(E, at, act, ap, fy, title, said) {
-  const a = SP.APS.find(x => x.id === ap);
-  E.log.push({ at, act, where: (a ? a.label : String(ap)) + ' ' + SP.fyText(fy), title: String(title || ''), said: String(said || '') });
+  E.log.push({ at, act, where: SP.apLabel(ap) + ' ' + SP.fyText(fy), title: String(title || ''), said: String(said || '') });
   if (E.log.length > ST_UFR_LOG_MAX) E.log.splice(0, E.log.length - ST_UFR_LOG_MAX);
 }
 function st_ufrFields(f, needWhere) {
@@ -9920,7 +9915,7 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
 };
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
-  if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + (a ? a.label : ap) + '.' };
+  if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + SP.apLabel(ap) + '.' };
   if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot release a held pull.' };
   delete st.hold[ap];
   if (!Object.keys(st.hold).length) delete st.hold;
@@ -9955,7 +9950,7 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
 SP.clearYearStart = function clearYearStart(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   const was = a ? SP.yearStartOf(ap) : null;
-  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + (a ? a.label : ap) + '.' };
+  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + SP.apLabel(ap) + '.' };
   if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot clear the start of the year.' };
   const P = Object.assign({}, st.pulls.yearStart), R = Object.assign({}, st.yearStart);
   delete P[ap]; delete R[ap];
@@ -10244,7 +10239,6 @@ async function st_saveCopy() {
 const UI_SVC = SP.SERVICES.concat([SP.SVC_UNKNOWN]);
 const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
-const UI_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const UI_NAV = [
   { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
@@ -10310,19 +10304,18 @@ const ui = {
 };
 
 function ui_e(s) { return SP.esc(s); }
-function ui_pad(n) { return String(n).padStart(2, '0'); }
 function ui_day(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d.getTime())) return String(iso).slice(0, 10);
-  return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate());
+  return SP.localDay(d);
 }
 function ui_today() { return ui_day(new Date().toISOString()); }
 function ui_dayWords(d) { return SP.dayWords(String(d || '')); }
 function ui_when(iso, sec) {
   const d = new Date(iso);
   if (!iso || isNaN(d.getTime())) return ui_day(iso);
-  return ui_day(iso) + ' ' + ui_pad(d.getHours()) + ':' + ui_pad(d.getMinutes()) + (sec ? ':' + ui_pad(d.getSeconds()) : '');
+  return ui_day(iso) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes()) + (sec ? ':' + SP.pad2(d.getSeconds()) : '');
 }
 function ui_pullPair(a, b) {
   if (ui_day(a) !== ui_day(b)) return [ui_day(a), ui_day(b)];
@@ -10639,8 +10632,8 @@ function ui_topTable(rows, opts) {
     if (withAp && opts.mergeAp) while (j + 1 < rows.length && rows[j + 1].ap === rows[i].ap) j++;
     for (let k = i; k <= j; k++) {
       const r = rows[k];
-      const apCell = !withAp ? '' : !opts.mergeAp ? '<td>' + ui_e(UI_AP_LABEL[r.ap] || r.ap) + '</td>'
-        : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_e(UI_AP_LABEL[r.ap] || r.ap) + '</th>' : '';
+      const apCell = !withAp ? '' : !opts.mergeAp ? '<td>' + ui_e(SP.apLabel(r.ap)) + '</td>'
+        : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_e(SP.apLabel(r.ap)) + '</th>' : '';
       body.push('<tr data-bk="' + ui_e(SP.blockKey(r.ap, r.fy)) + '">' + apCell + '<td>' + ui_e(SP.fyText(r.fy)) + '</td>'
         + ui_appr(r.approved, opts.authAlways ? '' : SP.approvedMark(r, opts.model), opts.model)
         + ui_auth(r.authorized, opts.authAlways ? '' : SP.authMark(r, opts.model), opts.model) + ui_m(r.obligated) + ui_m(r.unobligated) + ui_p(r.oblPct) + ui_p(r.goal)
@@ -10703,7 +10696,7 @@ function ui_ovDonut(byAp) {
   if (!byAp.length || byAp.some(a => !(a.approved > 0))) return '';
   const r = 40, C = 2 * Math.PI * r;
   let off = 0, arcs = '';
-  byAp.forEach((a, i) => {
+  byAp.forEach(a => {
     const len = a.share * C;
     arcs += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + UI_OV_AP[SP.APS.findIndex(x => x.id === a.ap) % UI_OV_AP.length] + '" stroke-width="18" stroke-dasharray="'
       + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"/>';
@@ -10877,7 +10870,7 @@ function ui_keepPicks(F, P, fs) {
     if (v === null || v === undefined) continue;
     const o = opts.find(x => x[0] === v);
     if (o) { names[f] = [v, o[1]]; continue; }
-    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? UI_AP_LABEL[v] || v : f === 'fy' ? SP.fyText(v) : '(the PMO chosen)';
+    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? SP.apLabel(v) : f === 'fy' ? SP.fyText(v) : '(the PMO chosen)';
     out[list[f]] = opts.concat([[v, w + UI_LOST]]);
     lost.push(w);
   }
@@ -10897,7 +10890,7 @@ function ui_pickSel(act, cur, f, label, opts, noAll, narrow) {
 }
 function ui_ymAdd(ym, n) {
   const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n;
-  return (y + Math.floor(m / 12)) + '-' + ui_pad(((m % 12) + 12) % 12 + 1);
+  return (y + Math.floor(m / 12)) + '-' + SP.pad2(((m % 12) + 12) % 12 + 1);
 }
 function ui_reqBtn(r, all, key) {
   return '<button type="button" class="tg" data-act="reqopen" data-i="' + all.indexOf(r) + '" data-fkey="' + key + ':' + all.indexOf(r) + '">' + ui_e(r.title) + '</button>';
@@ -11049,7 +11042,7 @@ function ui_niceStep(max, n) {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
 }
 function ui_chBars(C, M) {
-  const n = C.cols.length, L = 52, R = 10, T = 44, B = 28, step = 74, W = L + R + n * step, H = 300, pw = W - L - R, ph = H - T - B, bw = 46;
+  const n = C.cols.length, L = 52, R = 10, T = 44, B = 28, step = 74, W = L + R + n * step, H = 300, ph = H - T - B, bw = 46;
   const maxM = Math.max(0, ...C.cols.map(c => c.total)) / 1e8;
   const sM = maxM > 0 ? ui_niceStep(maxM, 4) : 1, topM = Math.max(sM, Math.ceil(maxM / sM - 1e-9) * sM), top = topM * 1e8;
   const y = v => T + ph - Math.max(0, v) / top * ph, dec = sM < 1 ? 2 : sM % 1 ? 1 : 0;
@@ -11187,12 +11180,11 @@ function ui_chMoved(M, F, list, all) {
       + '<text class="chv" x="' + (mid + sc(p.later) + 5).toFixed(1) + '" y="' + (y + 15) + '">' + m(p.later) + '</text>';
   });
   const svg = '<svg class="chsvg chmvsvg" viewBox="0 0 ' + W + ' ' + Hh + '" style="max-width:' + W + 'px" role="img" aria-label="Money that moved between months since the last pull, by PMO: earlier to the left, later to the right.">' + g + '</svg>';
-  const apName = id => (SP.APS.find(a => a.id === id) || { label: id }).label;
   const mons = L => ui_e(L.slice(0, 2).map(x => SP.ymWords(x.ym)).join(', ') + (L.length > 2 ? ' +' + (L.length - 2) + ' more' : ''));
   const rows = X.top.map(t => {
     const i = all.findIndex(x => x.key === ui_lineReq(t.line));
     return '<tr><th scope="row" class="lab">' + (i < 0 ? ui_e(t.line.title) : '<button type="button" class="tg" data-act="reqopen" data-i="' + i + '" data-fkey="chmv:' + i + '">' + ui_e(t.line.title) + '</button>')
-      + '<span class="fsub">' + ui_e(t.line.pmo) + ' · ' + ui_e(apName(t.line.ap)) + ' ' + SP.fyText(t.line.fy) + '</span></th>'
+      + '<span class="fsub">' + ui_e(t.line.pmo) + ' · ' + ui_e(SP.apLabel(t.line.ap)) + ' ' + SP.fyText(t.line.fy) + '</span></th>'
       + '<td class="lab">' + ui_e(t.line.pe) + '</td><td class="lab">' + mons(t.was) + '</td><td class="lab">' + mons(t.now) + '</td><td class="n" data-c="' + t.cents + '">' + m(t.cents) + '</td></tr>';
   }).join('');
   const tbl = X.top.length ? '<div class="tw"><table class="cht chmvt" id="uiChMoved"><caption>Biggest moves later ($M)</caption><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col" class="lab">Plan event</th>'
@@ -11308,7 +11300,7 @@ function ui_vCharts(M) {
   return head + count + cardB + cardH + cardG + '<div class="chtwo">' + cardC + cardD + '</div>' + cardF + cardA;
 }
 
-function ui_ovGrid(O, M) {
+function ui_ovGrid(O) {
   const fys = [...new Set(O.charts.map(c => c.fy))].sort((a, b) => a - b);
   const head = fys.length > 1 ? fys.map((f, i) => '<div class="ovfyh" style="grid-column:' + (i + 1) + '">' + SP.fyText(f) + '</div>').join('') : '';
   const rows = SP.APS.map(a => {
@@ -11354,7 +11346,7 @@ function ui_vOverview(M) {
     + '<p class="cardnote">Each block as its slide block states it: an actual through '
     + (O.stale.length ? 'the month or import its label names' : ui_e(M.cols[M.asOfIndex].label)) + ', the plan after. Bars are Obligation %; the line is the OSD goal.</p>'
     + (rep ? '<p class="cardnote bae-plan">' + ui_e(SP.SLIDES_PLAN_NOTE) + ' The tiles and the status counts above are the Summary’s, measured against its Approved.</p>' : '')
-    + ui_ovGrid(O, M)
+    + ui_ovGrid(O)
     + '<p class="ovleg"><span class="k ka"></span>Actual <span class="k kp"></span>Plan <span class="k kg"></span>OSD goal</p></section>';
   const aps = '<section class="card"><h3>Approved by appropriation' + (O.fy === null ? '' : ', ' + SP.fyText(O.fy)) + '</h3><div class="ovap">' + ui_ovDonut(O.byAp)
     + '<table class="ovaps"><tbody>' + O.byAp.map(a => '<tr data-ap="' + ui_e(a.ap) + '"><th scope="row"><span class="k" style="background:'
@@ -11709,7 +11701,7 @@ function ui_ufrPairsHtml(m, edit) {
   if (!cb.length && !pd.length && !ap.length) return '';
   const can = edit && !ui_vo() && ui_fn('setUfrPair');
   ui.reg.ufrPair = [];
-  const where = x => SP.APS.some(a => a.id === x.ap) ? (SP.APS.find(a => a.id === x.ap).label + ' ' + SP.fyText(x.fy)) : x.ap + ' ' + SP.fyText(x.fy);
+  const where = x => SP.apLabel(x.ap) + ' ' + SP.fyText(x.fy);
   const btn = (x, v, label, cls) => { if (!can) return ''; const i = ui.reg.ufrPair.length; ui.reg.ufrPair.push({ key: x.key, v, x });
     return '<button type="button" class="' + cls + '" data-act="ufrpair" data-i="' + i + '" data-fkey="ufrpair:' + ui_e(x.key) + ':' + v + '">' + label + '</button>'; };
   const pair = (x, btns) => '<li class="upair"><span class="upt"><b>' + ui_e(x.ccar) + '</b> (' + ui_e(where(x)) + '): tracker “' + ui_e(x.trk) + '” and Mandatory “' + ui_e(x.mand) + '”</span>' + btns + '</li>';
@@ -11753,7 +11745,7 @@ function ui_vRackStack(M, SF) {
   const P = ui_rsPick(M, SF), U = ui.rs;
   const V = P.ap && P.fy ? ui_ufrData(M, { pmo: null, ap: P.ap, fy: P.fy, status: null, kind: null, q: '' }) : null;
   const g = V && V.groups[0], gk = P.ap + '|' + P.fy, RK = (V && V.rank) || { groups: {} }, G = RK.groups[gk] || { order: [], n: g ? g.lines.length : 0, mine: false };
-  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, (SP.APS.find(a => a.id === P.ap) || { label: P.ap }).label])[1], where = apLabel + ' ' + SP.fyText(P.fy);
+  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, SP.apLabel(P.ap)])[1], where = apLabel + ' ' + SP.fyText(P.fy);
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
   const row = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows.find(r => r.ap === P.ap && String(r.fy) === String(P.fy)) : null;
   const lines = g ? g.lines : [], S = ui_rsStrip(lines, row ? row.approved : null);
@@ -12025,7 +12017,7 @@ function ui_edRead() {
   F.k = UI_UFR_SVC.map((_, i) => { const x = v('k' + i); return x === undefined ? F.k[i] : x; });
   return F;
 }
-function ui_edFormHtml(M) {
+function ui_edFormHtml() {
   const F = ui.ufrEd;
   if (!F) return '';
   const add = F.mode === 'add', nm = add ? 'Add a line to the unfunded list' : 'Edit “' + (F.was && F.was.title || F.title || '(no title)') + '”';
@@ -12037,7 +12029,7 @@ function ui_edFormHtml(M) {
   const where = add
     ? fld('ap', 'Appropriation', '<select data-act="ufredf" data-f="ap" data-fkey="ufred:ap">' + SP.APS.map(a => '<option value="' + ui_e(a.id) + '"' + (a.id === F.ap ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select>')
       + fld('fy', 'Fiscal year', '<input type="number" min="2000" max="2100" step="1" data-act="ufredf" data-f="fy" data-fkey="ufred:fy" value="' + ui_e(F.fy) + '">', 'ufy')
-    : '<p class="ufwhere">' + ui_e((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label + ' ' + SP.fyText(F.fy)) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
+    : '<p class="ufwhere">' + ui_e(SP.apLabel(F.ap) + ' ' + SP.fyText(F.fy)) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
   const trkNote = !add && !F.added ? '<p class="cardnote">Your edit sits on top of the tracker: importing the tracker again does not undo it, and the line keeps its rank. '
     + (F.mandParts && F.mandParts.length ? 'These are the tracker’s amounts alone; the Mandatory plan event' + (F.mandParts.length === 1 ? ' “' + ui_e(F.mandParts[0]) + '” added in is' : 's added in are') + ' CCaR’s, and stay as they are. ' : '')
     + (F.edited ? 'The tracker has: “' + ui_e(F.was.title) + '”, CCaR ' + ui_e(F.was.ccar || 'none') + ', PMO ' + ui_e(F.was.pmo || 'none') + ', ' + ui_e('$' + (SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0)) === '-' ? '0' : SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0))) + 'K') + '.' : '') + '</p>' : '';
@@ -12053,7 +12045,7 @@ function ui_edFormHtml(M) {
     + (!add ? '<button type="button" class="udel" data-act="ufreddel" data-fkey="ufred:del">Delete this line</button>' : '') + '</div>'
     + (add ? '<p class="cardnote">A line you add goes to the bottom of its appropriation and year; move it with the rank like any other. It is yours: importing the tracker does not touch it.</p>' : '') + '</section>';
 }
-function ui_edFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiUfrEd'); if (!r) return; const f = r.querySelector('#uiUfrEdErr') ? r.querySelector('#uiUfrEdTitle') : r.querySelector('#uiUfrEdTitle'); r.scrollIntoView && r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) {   } }
+function ui_edFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiUfrEd'); if (!r) return; const f = r.querySelector('#uiUfrEdTitle'); if (r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) {   } }
 function ui_edSave() {
   const F = ui_edRead();
   if (!F) return;
@@ -12065,7 +12057,7 @@ function ui_edSave() {
   if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
   const t = String(F.title).trim();
   ui.ufrEd = null;
-  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + ((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label) + ' ' + SP.fyText(F.fy) + ', at the bottom of its list. Save to keep it in this file.'
+  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + (SP.apLabel(F.ap)) + ' ' + SP.fyText(F.fy) + ', at the bottom of its list. Save to keep it in this file.'
     : r.same ? 'Nothing changed on “' + t + '”.' : 'Saved your changes to “' + t + '”. It keeps its rank. Save to keep them in this file.', 'ok');
   ui_render();
 }
@@ -12076,8 +12068,8 @@ function ui_edBelowHtml(V) {
   ui.reg.ufrDel = D.deleted.map(d => d.key); ui.reg.ufrOrph = D.orphan.map(o => o.key);
   const day = s => ui_e(String(s || '').slice(0, 16).replace('T', ' '));
   const del = D.deleted.length ? '<section class="card udelcard" id="uiUfrDeleted"><h3>Deleted lines (' + D.deleted.length + ')</h3><table class="grid udelt"><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">Where</th><th scope="col">CCaR</th><th scope="col" class="n">Total ($K)</th><th scope="col">Deleted</th><th scope="col"></th></tr></thead><tbody>'
-    + D.deleted.map((d, i) => { const l = d.line || {}, a = SP.APS.find(x => x.id === l.ap);
-      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e((a ? a.label : l.ap) + ' ' + SP.fyText(l.fy)) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
+    + D.deleted.map((d, i) => { const l = d.line || {};
+      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e(SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy)) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
         + '<td><button type="button" data-act="ufrrestore" data-i="' + i + '" data-fkey="ufrrestore:' + i + '">Restore</button></td></tr>'; }).join('') + '</tbody></table></section>' : '';
   const chg = D.flags.length || D.orphan.length ? '<section class="card urankchk" id="uiUfrEdChk"><h3>Your edits: to check (' + (D.flags.length + D.orphan.length) + ')</h3><ul class="speclist">'
     + D.flags.map(f => '<li>' + ui_e(f) + '</li>').join('')
@@ -12093,7 +12085,7 @@ function ui_vUfr(M) {
   if (ui_rsOn()) { const V0 = ui_ufrData(M); if (V0.files.length) return ui_vRackStack(M); }
   const V = ui_ufrData(M), U = ui.ufr, vo = ui_vo();
   if (!V.files.length) return '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2></div><p class="none" id="uiUfrEmpty">No unfunded list is loaded'
-    + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here' + (ui_edCan() ? ', or <button type="button" class="tg" data-act="ufradd" data-v="list" data-fkey="ufradd:empty" id="uiUfrAdd">add a line yourself</button>' : '') + '.') + '</p>' + ui_edFormHtml(M) + ui_ufrMandCard(V, vo);
+    + (vo ? ' in this copy.' : '. Import the UFR tracker in <button type="button" class="tg" data-act="view" data-v="settings" data-fkey="ufr:settings">Settings</button>, and it is listed here' + (ui_edCan() ? ', or <button type="button" class="tg" data-act="ufradd" data-v="list" data-fkey="ufradd:empty" id="uiUfrAdd">add a line yourself</button>' : '') + '.') + '</p>' + ui_edFormHtml() + ui_ufrMandCard(V, vo);
   const sel = (f, label, opts, cur) => ui_pickSel('ufrf', cur, f, label, opts);
   const filtered = U.pmo !== null || U.ap !== null || U.fy !== null || U.status !== null || !!U.kind || U.q !== '';
   const apBtns = '<span class="seg" role="group" aria-label="Appropriation" data-narrow>' + [[null, 'All appropriations']].concat(V.picks.aps).map(([v, w]) => '<button type="button" data-act="ufrap" data-v="' + ui_e(v === null ? '' : v)
@@ -12106,7 +12098,7 @@ function ui_vUfr(M) {
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
     + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? SP.fyText(f.fy) + ' Mandatory plan events from the CCaR pull' : SP.fyText(f.fy) + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml(M) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml() + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
 }
 function ui_ufrRank(e, to, typed) {
   const st = ui_state() || {}, n = Math.round(Number(to)), draw = typed ? ui_schedule : ui_render;
@@ -12199,7 +12191,7 @@ function ui_srrbRedraw() {
 }
 
 const UI_CR_KEY = 'sfcbsp.cr';
-function ui_crToday() { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); }
+function ui_crToday() { return SP.localDay(); }
 function ui_crOk(v) { return typeof v === 'string' && v >= '1990-01-01' && v <= '2100-12-31' && SP.crFyOf(v) !== null; }
 function ui_crDates() {
   const C = ui.cr;
@@ -12208,7 +12200,7 @@ function ui_crDates() {
   }
   if (!C.start) C.start = ui_crToday();
   if (!C.end) { const y = Number(C.start.slice(0, 4)), m = Number(C.start.slice(5, 7)) + 4, yy = y + Math.floor((m - 1) / 12), mm = (m - 1) % 12 + 1;
-    C.end = yy + '-' + ui_pad(mm) + '-' + ui_pad(new Date(Date.UTC(yy, mm, 0)).getUTCDate()); }
+    C.end = yy + '-' + SP.pad2(mm) + '-' + SP.pad2(new Date(Date.UTC(yy, mm, 0)).getUTCDate()); }
   return C;
 }
 function ui_crKeep() { try { window.localStorage.setItem(UI_CR_KEY, JSON.stringify({ start: ui.cr.start, end: ui.cr.end })); } catch (e) {   } }
@@ -12363,7 +12355,7 @@ function ui_listDownload(kind) {
   ui_busy('the list', async () => {
     const L = ui_listOf(kind, M);
     if (!L) { ui_say('There is nothing listed to download.', 'warn'); return; }
-    const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ui_pad(d.getMonth() + 1) + '-' + ui_pad(d.getDate()); })();
+    const today = SP.localDay();
     L.today = today;
     const bytes = await SP.listBytes(L), name = SP.listFileName(M, UI_LIST_PAGE[kind], today);
     SP.download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -12379,7 +12371,7 @@ function ui_pubModel(M) {
 }
 function ui_ufrNotes(P, D) {
   return Object.keys(P.ufr).sort().flatMap(k => (P.ufr[k].notes || []).map(n => SP.fyText(k) + ' tracker, ' + n)).concat(D.flags).concat(P.rank ? P.rank.flags : [])
-    .concat(D.ufrSkipped.map(x => UI_AP_LABEL[x.ap] + ' ' + SP.fyText(x.fy) + ': ' + SP.fmtInt(x.n) + ' unfunded line' + (x.n === 1 ? ' is' : 's are') + ' not shown, because APEX shows no figures for that appropriation and year.'));
+    .concat(D.ufrSkipped.map(x => SP.apLabel(x.ap) + ' ' + SP.fyText(x.fy) + ': ' + SP.fmtInt(x.n) + ' unfunded line' + (x.n === 1 ? ' is' : 's are') + ' not shown, because APEX shows no figures for that appropriation and year.'));
 }
 function ui_ufrBlock(P, D, o) {
   const fks = Object.keys(P.ufr).sort(), out = [];
@@ -12479,7 +12471,7 @@ function ui_vPublish(M) {
   else {
     out.push('<div class="tw"><table class="grid pubdocs" id="uiPubDocs"><thead><tr class="hd"><th scope="col">Document</th><th scope="col">Covers</th><th scope="col">CCaR records</th>'
       + '<th scope="col">Unfunded lines (Discretionary / Discretionary + Mandatory)</th>' + (vo ? '' : '<th scope="col">Descriptions</th>') + '<th scope="col">Discretionary</th><th scope="col">Discretionary + Mandatory</th></tr></thead><tbody>'
-      + D.docs.map((d, i) => '<tr data-doc="' + ui_e(d.id) + '"><th scope="row">' + ui_e(d.file.replace(/\.pdf$/, '')) + '</th><td>'
+      + D.docs.map(d => '<tr data-doc="' + ui_e(d.id) + '"><th scope="row">' + ui_e(d.file.replace(/\.pdf$/, '')) + '</th><td>'
         + ui_e((d.kind === 'ap' ? 'Consolidated, every PMO' : 'That PMO only, ' + [...new Set(d.sections.map(s => s.apLabel))].join(', ')) + ' · ' + [...new Set(d.sections.map(s => SP.fyText(s.fy)))].join(', '))
         + '</td><td class="n">' + SP.fmtInt(d.nRecords) + '</td><td class="n">' + (dOf(d.id) ? SP.fmtInt(dOf(d.id).ufr.length) : '-') + ' / ' + SP.fmtInt(d.ufr.length) + '</td><td>'
         + (vo ? '' : (d.missing ? SP.fmtInt(d.nDesc - d.missing) + ' typed, ' + SP.fmtInt(d.missing) + ' list plan events' : 'all typed') + '</td><td>') + (dOf(d.id) ? '<button type="button" data-act="pubdoc" data-m="d" data-k="' + ui_e(d.id) + '" data-fkey="pubdoc:d:' + ui_e(d.id) + '" aria-label="Download ' + ui_e(d.file.replace(/\.pdf$/, '')) + ', Discretionary">Download PDF</button>' : '')
@@ -12627,7 +12619,7 @@ async function ui_embImport(fileList) {
 }
 
 function ui_vAp(M, ap) {
-  const label = UI_AP_LABEL[ap];
+  const label = SP.apLabel(ap);
   const A = M.aps.find(a => a.ap === ap);
   const p = ui_pulls()[ap];
   const when = p && p.importedAt ? ui_day(p.importedAt) : '';
@@ -12794,7 +12786,7 @@ function ui_vNa(M) {
   for (const it of items) cents += it.cents;
   const none = ' (no items shown)';
   const apOpts = aps.slice();
-  if (lostAp) apOpts.push({ id: F.ap, label: (UI_AP_LABEL[F.ap] || F.ap) + none });
+  if (lostAp) apOpts.push({ id: F.ap, label: SP.apLabel(F.ap) + none });
   const fyOpts = fys.slice();
   if (lostFy) fyOpts.push(Number(F.fy));
   const filt = '<div class="acts filt" role="group" aria-label="Filter the list">'
@@ -12807,7 +12799,7 @@ function ui_vNa(M) {
     + pm.map((k, i) => '<option value="' + i + '"' + (F.pmo === 'k:' + k ? ' selected' : '') + '>' + ui_e(R.naPmoLabels[i]) + (own.has(k) ? '' : none) + '</option>').join('')
     + '</select></label>'
     + '<button type="button" data-act="naclear" data-fkey="naclear">Clear filters</button></div>';
-  const lost = [lostAp ? UI_AP_LABEL[F.ap] || F.ap : '', lostFy ? SP.fyText(F.fy) : '', lostPmo ? P.label : ''].filter(Boolean);
+  const lost = [lostAp ? SP.apLabel(F.ap) : '', lostFy ? SP.fyText(F.fy) : '', lostPmo ? P.label : ''].filter(Boolean);
   return '<h2 class="title">' + ui_e(SP.UNOB_HEAD) + ' - every appropriation and FY</h2>'
     + ui_shown(M, 'Only rows those switches show are listed.')
     + '<p class="l2">Rows that count and are not marked Actual Execution, grouped by column, status and plan event (a special CCaR is one item).'
@@ -12911,7 +12903,7 @@ function ui_baeRead(M) {
           : Number(fy) < M.firstFY ? 'Before ' + SP.fyText(M.firstFY) + ': counted nowhere'
             : SP.isObbbaNoBlock(M, k) ? SP.OBBBA_NOBLOCK_WHERE
             : 'The CCaR pull has no rows for it, so no block is shown';
-        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[ap] || ap) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
+        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(SP.apLabel(ap)) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
           + '<td class="wrap">' + ui_e(where) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
     : '<p class="none">The report holds no sustainment budget that could be read.</p>'));
@@ -12920,7 +12912,7 @@ function ui_baeRead(M) {
       + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a block’s Approved and its CCaR plan count only the services and lanes shown, '
         + 'so a switch can flag a block here or take its flag away.</p>')
       + '<ul class="notes planshort">' + X.planShort.map(p =>
-      '<li data-bk="' + ui_e(p.ap + '|' + p.fy) + '">' + ui_e((UI_AP_LABEL[p.ap] || p.ap) + ' ' + SP.fyText(p.fy) + ': the CCaR plan is $' + SP.fmtMText(p.planned) + 'M, the report’s Approved $'
+      '<li data-bk="' + ui_e(p.ap + '|' + p.fy) + '">' + ui_e(SP.apLabel(p.ap) + ' ' + SP.fyText(p.fy) + ': the CCaR plan is $' + SP.fmtMText(p.planned) + 'M, the report’s Approved $'
         + SP.fmtMText(p.approved) + 'M. Obl % is measured against the report’s figure; the slide block measures the plan.') + '</li>').join('') + '</ul>');
   }
   const names = (list, cls, none) => list.length
@@ -12939,7 +12931,7 @@ function ui_baeRead(M) {
     + 'the block’s CCaR plan and Obligated count them, its Approved never can, so Obl % counts their obligations against an Approved without them.</p>'
     + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a row of a service or lane switched off is not listed.</p>')
     + (offItems.length ? '<ul class="notes offreport">' + offItems.map(({ o, t }) => '<li data-bk="' + ui_e(o.ap + '|' + o.fy) + '" data-kind="' + ui_e(t.kind) + '">'
-      + ui_e((UI_AP_LABEL[o.ap] || o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + ui_rowsN(t.rows) + ')' : t.name) + ' ('
+      + ui_e(SP.apLabel(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + ui_rowsN(t.rows) + ')' : t.name) + ' ('
         + (SP.OFF_REPORT_KIND[t.kind] || t.kind) + '): CCaR plan $' + SP.fmtMText(t.planned) + 'M, obligated $' + SP.fmtMText(t.obligated) + 'M.') + '</li>').join('') + '</ul>'
       : '<p class="none">None: every row the pull counts on a covered block is on a budget the report’s Approved can hold.</p>'));
   const pl = SP.pmoSplitLists(M);
@@ -13000,7 +12992,7 @@ function ui_vChanges(M) {
   if (hist.length) {
     const when = ui_whens(hist.map(h => h.importedAt));
     out.push('<h3 class="sub">Imports this file holds</h3><ul class="notes">' + hist.map(h => {
-      const aps = (Array.isArray(h.aps) ? h.aps : []).map(a => UI_AP_LABEL[a] || a);
+      const aps = (Array.isArray(h.aps) ? h.aps : []).map(a => SP.apLabel(a));
       if (h.bae && typeof h.bae === 'object') aps.push('BAE report' + (Number.isInteger(h.bae.rows) ? ' (' + SP.fmtInt(h.bae.rows) + ' readable ' + (h.bae.rows === 1 ? 'row' : 'rows') + ')' : ''));
       return '<li>' + ui_e(when(h.importedAt) || 'date unknown') + ': ' + ui_e(aps.length ? aps.join(', ') : 'no pull (only rows whose appropriation was not identified)') + '</li>';
     }).join('') + '</ul>');
@@ -13126,7 +13118,7 @@ function ui_baeChanges() {
   out.push('<div class="tw"><table class="grid baeby"><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Approved before</th>'
     + '<th scope="col" class="n">Approved after</th><th scope="col" class="n">Change</th><th scope="col" class="n">Authorized before</th><th scope="col" class="n">Authorized after</th>'
     + '<th scope="col" class="n">Change</th></tr></thead><tbody>'
-    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[x.ap] || x.ap) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
+    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(SP.apLabel(x.ap)) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
       + ui_m(x.approved[0]) + ui_m(x.approved[1]) + ui_m(x.approved[1] - x.approved[0]) + ui_m(x.authorized[0]) + ui_m(x.authorized[1]) + ui_m(x.authorized[1] - x.authorized[0]) + '</tr>'; }).join('')
     + '</tbody></table></div>');
   const fys = (e, kind) => Object.keys(e.byFy).map(fy => {
@@ -13290,7 +13282,7 @@ function ui_vSettings(M) {
           + '<option value="">By rule: ' + ui_e(SP.LANE_WORDS[b.laneRule] || b.laneRule) + '</option>'
           + UI_LANES.map(([l, w]) => '<option value="' + l + '"' + (ov.lane === l ? ' selected' : '') + '>' + w + '</option>').join('') + '</select>';
         return '<tr' + (b.unknown ? ' class="unknown"' : '') + '><td class="wrap">' + ui_e(b.name || '(blank)')
-          + (b.unknown ? ' <span class="flag">Service not identified</span>' : '') + '</td><td>' + ui_e(b.aps.map(a => UI_AP_LABEL[a] || 'not identified').join(', '))
+          + (b.unknown ? ' <span class="flag">Service not identified</span>' : '') + '</td><td>' + ui_e(b.aps.map(a => SP.APS.some(x => x.id === a) ? SP.apLabel(a) : 'not identified').join(', '))
           + '</td><td class="n">' + ui_e(SP.fmtInt(b.rows)) + '</td>' + ui_m(b.cents) + '<td>' + svcSel + '</td><td>' + laneSel + '</td></tr>';
       }).join('') + '</tbody></table></div>');
   } else out.push('<p class="none">No budget names yet.</p>');
@@ -13612,7 +13604,7 @@ function ui_skeleton() {
     upd: document.getElementById('uiUpd'), pulls: document.getElementById('uiPulls'), msg: document.getElementById('uiMsg'), nav: document.getElementById('uiNav'), navBtn: document.getElementById('uiNavBtn'), shell: document.getElementById('uiShell'),
     filters: document.getElementById('uiFilters'), main: document.getElementById('uiMain'), file: document.getElementById('uiFile'),
     msgx: document.getElementById('uiMsgX'), printHead: document.getElementById('uiPrintHead'),
-    vo: document.getElementById('uiVo'), more: document.getElementById('uiMore'), top: document.getElementById('uiTop'), asOfText: document.getElementById('uiAsOfText'), manage: document.getElementById('uiManage'), manageBtn: document.getElementById('uiManageBtn'),
+    vo: document.getElementById('uiVo'), more: document.getElementById('uiMore'), asOfText: document.getElementById('uiAsOfText'), manage: document.getElementById('uiManage'), manageBtn: document.getElementById('uiManageBtn'),
   };
 }
 
@@ -13962,7 +13954,7 @@ function ui_drawMain(M) {
   if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vSummary(M);
   if (v === 'srrb') return ui_vSrrb(M);
   if (v === 'cr') return ui_vCr(M);
-  if (UI_AP_LABEL[v]) return ui_vAp(M, v);
+  if (SP.APS.some(a => a.id === v)) return ui_vAp(M, v);
   if (v === 'pmos') return ui_vPmos(M);
   if (v === 'na') return ui_vNa(M);
   if (v === 'report') return ui_vReport(M);
@@ -14221,7 +14213,7 @@ function ui_authChanged(el) {
   const S = ui_settings();
   const au = ui_copy(S.authorized && typeof S.authorized === 'object' ? S.authorized : {});
   if (r.err) { ui_say(r.err + ' Authorized was not changed.', 'err'); el.value = Object.prototype.hasOwnProperty.call(au, key) ? ui_mText(au[key]) : ''; return; }
-  const [ap, fy] = key.split('|'), name = (UI_AP_LABEL[ap] || ap) + ' ' + SP.fyText(fy);
+  const [ap, fy] = key.split('|'), name = SP.apLabel(ap) + ' ' + SP.fyText(fy);
   const M = ui_model(), b = ui_rep(M) ? M.blocks.find(x => x.key === key) : null;
   const repFig = b && b.covered ? '$' + SP.fmtMText(b.reportAuthorized) + 'M' : '';
   if (r.blank) {
@@ -14534,10 +14526,10 @@ function ui_onClick(ev) {
       return;
     }
     case 'sfrkoff': {
-      const gk = ui.sfwg.ap + '|' + ui.sfwg.fy, a = SP.APS.find(x => x.id === ui.sfwg.ap);
+      const gk = ui.sfwg.ap + '|' + ui.sfwg.fy;
       let yes = false;
-      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
-      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
+      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + SP.apLabel(ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
+      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + SP.apLabel(ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
       ui_render(); break;
     }
     case 'sfrkgone': {
@@ -14553,12 +14545,12 @@ function ui_onClick(ev) {
     case 'sfopen': { const e = ui.reg.sf && ui.reg.sf[Number(t.getAttribute('data-i'))]; if (e) { if (ui.sfwg.open.has(e.key)) ui.sfwg.open.delete(e.key); else ui.sfwg.open.add(e.key); ui_render(); } break; }
     case 'sfpmo': { const k = t.getAttribute('data-k'); if (ui.sfwg.closed.has(k)) ui.sfwg.closed.delete(k); else ui.sfwg.closed.add(k); ui_render(); break; }
     case 'sfclear': {
-      const ap = ui.sfwg.ap, fy = ui.sfwg.fy, a = SP.APS.find(x => x.id === ap);
+      const ap = ui.sfwg.ap, fy = ui.sfwg.fy;
       let yes = false;
-      try { yes = !!window.confirm('Take every Discussed tick off ' + (a ? a.label : ap) + ' ' + SP.fyText(fy) + '? The notes stay.'); } catch (e) { yes = false; }
+      try { yes = !!window.confirm('Take every Discussed tick off ' + SP.apLabel(ap) + ' ' + SP.fyText(fy) + '? The notes stay.'); } catch (e) { yes = false; }
       if (!yes || !ui_fn('sfwgClearDiscussed')) break;
       const n = SP.sfwgClearDiscussed(ap, fy);
-      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + (a ? a.label : ap) + ' ' + SP.fyText(fy) + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
+      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + SP.apLabel(ap) + ' ' + SP.fyText(fy) + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
       ui.focusTo = 'sfsort'; ui_render(); break;
     }
     case 'rsap': { ui.rs.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui_render(); break; }

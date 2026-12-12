@@ -30,7 +30,6 @@ function pb_major(map, blank) {
   return best === null ? blank : best;
 }
 function pb_txt(v) { return v === null || v === undefined ? '' : String(v).replace(/\s+/g, ' ').trim(); }
-function pb_apLabel(ap) { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); }
 const PB_AP_LONG = Object.freeze({ om: 'Operations & Maintenance', ff: 'Full Fund', sp: 'Initial Spares', opn: 'Other Procurement, Navy (OPN)' });
 // §33.9 THE COLOUR DOWN THE LEFT SIDE (Brad, 17 Nov 2026: "Let's vary the Prime Contract and PMO colors on the left side.
 // Let's keep them uniform or standardized across all versions"). Prime Contracts has its own colour and each PMO has its
@@ -117,7 +116,7 @@ SP.readUfr = function readUfr(wb, fileName) {
     }
     const where = 'the “' + sh.name + '” tab';
     if (hi < 0) return { ok: false, why: where + ' is titled as a UFR tracker but has no heading row naming Requirement Title and CCaR Record' };
-    if (tabs.some(t => t.ap === ap)) return { ok: false, why: 'two tabs are for ' + pb_apLabel(ap) + ' (“' + tabs.find(t => t.ap === ap).sheet + '” and “' + sh.name + '”)' };
+    if (tabs.some(t => t.ap === ap)) return { ok: false, why: 'two tabs are for ' + SP.apLabel(ap) + ' (“' + tabs.find(t => t.ap === ap).sheet + '” and “' + sh.name + '”)' };
     if (fy !== null && tfy !== fy) return { ok: false, why: 'its tabs are for different fiscal years (' + SP.fyText(fy) + ' and ' + SP.fyText(tfy) + '): load one tracker per fiscal year' };
     fy = tfy;
     const head = rows[hi].map(pb_hkey), col = {};
@@ -306,7 +305,7 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
       }
       continue;
     }
-    const ccarKey = SP.normKey(l.ccar), where = pb_apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ' “' + (l.title || '(no title)') + '”' + (l.ccar ? ' (CCaR ' + l.ccar + ')' : '');
+    const ccarKey = SP.normKey(l.ccar), where = SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ' “' + (l.title || '(no title)') + '”' + (l.ccar ? ' (CCaR ' + l.ccar + ')' : '');
     const inPlan = planPmo.get(l.ap + '|' + ccarKey);
     // §94 SUSTAINMENT IS PSM (Brad, 12 Dec 2026: "anything that is listed as Sustainment for the PMO belongs to PSM"; "It's
     // only affected by the UFR upload right now. Stick with the exact spelling. They should keep their sub PMO"). A tracker
@@ -420,7 +419,7 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
       if (rest.length) groups.push({ label: pmoLabel.get(pk), prime: false, pmoKey: pk, color: SP.publishColor(pk, false), records: rest.map(a => record([a])).sort(recSort) });
     }
     const all = groups.flatMap(g => g.records), s = sumFig(all);
-    return { ap, apLabel: pb_apLabel(ap), fy, groups, total: s.total, svc: s.svc, n: all.length, ufrOnly: all.filter(r => r.ufrOnly).length };
+    return { ap, apLabel: SP.apLabel(ap), fy, groups, total: s.total, svc: s.svc, n: all.length, ufrOnly: all.filter(r => r.ufrOnly).length };
   };
   const ufrSort = (x, y) => SP.APS.findIndex(a => a.id === x.ap) - SP.APS.findIndex(a => a.id === y.ap) || x.fy - y.fy
     || (Number(x.rank) || 1e9) - (Number(y.rank) || 1e9) || pb_cmp(SP.normKey(x.title), SP.normKey(y.title)) || x.row - y.row;
@@ -537,7 +536,7 @@ SP.publishPages = function publishPages(doc, ctx) {
   // each Appropriation, so I need to input four names. I don't need the extra BFM input"). A page about one appropriation
   // names that appropriation's FM Lead; a PMO's stoplight page, which covers several, names each of theirs.
   const fmOf = ap => pb_txt(C.fm && typeof C.fm === 'object' ? C.fm[ap] : '');
-  const whoOf = aps => { const one = aps.length === 1; return aps.filter(ap => fmOf(ap)).map(ap => (one ? pb_apLabel(ap) + ' FM Lead: ' : pb_apLabel(ap) + ': ') + fmOf(ap)); };
+  const whoOf = aps => { const one = aps.length === 1; return aps.filter(ap => fmOf(ap)).map(ap => (one ? SP.apLabel(ap) + ' FM Lead: ' : SP.apLabel(ap) + ': ') + fmOf(ap)); };
   const whoText = aps => { const w = whoOf(aps); return !w.length ? '' : aps.length === 1 ? w[0] : 'FM Leads: ' + w.join(' | '); };
   // WHEN, ON EVERY PAGE (review I82): the day the data came in, by the OLDEST CCaR pull behind it (§30: a figure is only as
   // fresh as the oldest pull), then the month it runs through, then the day this PDF was made. It was the print day under
@@ -874,7 +873,7 @@ SP.publishPages = function publishPages(doc, ctx) {
     let cur = null, part = [];
     const closePart = () => { if (cur !== null && part.length) sumRow('Subtotal - ' + cur, part, false); part = []; };
     for (const l of U) {
-      const k = pb_apLabel(l.ap) + ' ' + SP.fyText(l.fy);
+      const k = SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy);
       if (k !== cur) {
         closePart(); cur = k;
         if (y + 11 + 12 > PB.bodyEnd) uTop(true);
@@ -883,7 +882,7 @@ SP.publishPages = function publishPages(doc, ctx) {
       }
       const tl = SP.pdfWrap(l.title || '(no title)', 6.3, false, ux[3] - ux[2] - 6, 3);
       const sl = SP.pdfWrap(l.both ? (l.status ? l.status + ' + Mandatory' : 'Mandatory') : l.status, 6, false, ux[13] - ux[12] - 4, 3), al = SP.pdfWrap(l.sfcb, 6, false, ux[15] - ux[14] - 4, 3);
-      const pl = SP.pdfWrap(doc.kind === 'ap' ? l.pmoLabel : pb_apLabel(l.ap), 6, false, ux[4] - ux[3] - 4, 3);
+      const pl = SP.pdfWrap(doc.kind === 'ap' ? l.pmoLabel : SP.apLabel(l.ap), 6, false, ux[4] - ux[3] - 4, 3);
       const h = Math.max(10, Math.max(tl.length, sl.length, al.length, pl.length) * 7.2 + 3.5);
       if (y + h > PB.bodyEnd) { uTop(true); Rc(ux[0], y, ux[15] - ux[0], 11, { fill: PB.band, stroke: PB.rule, lw: 0.4 }); T(ux[0] + 4, y + 7.8, k + ' (continued)', { size: 7, bold: true }); y += 11; }
       for (let i = 0; i < 15; i++) Rc(ux[i], y, ux[i + 1] - ux[i], h, { stroke: PB.rule, lw: 0.4 });
@@ -1189,7 +1188,7 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
   const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
   const ED = X.edit && typeof X.edit === 'object' ? X.edit : {}, DL = X.del && typeof X.del === 'object' ? X.del : {}, AD = Array.isArray(X.add) ? X.add : [];
   const out = {}, used = new Set(), deleted = [], flags = [], num = r => { const n = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(n) ? n : 1e9; };
-  const where = (ap, fy) => pb_apLabel(ap) + ' ' + SP.fyText(fy);
+  const where = (ap, fy) => SP.apLabel(ap) + ' ' + SP.fyText(fy);
   const byGroup = new Map();
   for (const fk of Object.keys(src)) {
     const f = src[fk];
@@ -1303,7 +1302,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     // §67 a Mandatory plan event ranked before it was combined into a tracker line is in that line now, not gone
     const absorbed = new Set(ls.flatMap(l => Array.isArray(l.absorbed) ? l.absorbed : []).concat(delRk));
     const order = mine.filter(e => have.has(e.k)).map(e => have.get(e.k)).concat(ls.filter(l => !at.has(l.rk)));
-    const where = pb_apLabel(ls[0].ap) + ' ' + SP.fyText(ls[0].fy);
+    const where = SP.apLabel(ls[0].ap) + ' ' + SP.fyText(ls[0].fy);
     g.order = order.map(l => l.rk);
     order.forEach((l, i) => {
       l.rank = String(i + 1);
@@ -1322,7 +1321,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     if (byGroup.has(gk) || !Array.isArray(R[gk]) || !R[gk].length) continue;
     const [ap, fy] = gk.split('|');
     groups[gk] = { n: 0, mine: true, order: [], gone: R[gk].length };
-    flags.push(pb_apLabel(ap) + ' ' + SP.fyText(fy) + ': your ranking of ' + R[gk].length + ' line' + (R[gk].length === 1 ? '' : 's') + ' is kept, and no unfunded list is loaded for it.');
+    flags.push(SP.apLabel(ap) + ' ' + SP.fyText(fy) + ': your ranking of ' + R[gk].length + ' line' + (R[gk].length === 1 ? '' : 's') + ' is kept, and no unfunded list is loaded for it.');
   }
   return { ufr: out, groups, flags };
 };
@@ -1412,7 +1411,7 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
   const lines = mandLaneOn ? shown : shown.filter(l => !l.mand), mandHidden = shown.length - lines.length + shown.reduce((n, l) => n + (l.mandHid || 0), 0);
   const sumOf = ls => ls.reduce((n, l) => n + l.sum, 0);
   const groups = [];
-  for (const l of lines) { const g = groups[groups.length - 1]; if (g && g.ap === l.ap && g.fy === l.fy) g.lines.push(l); else groups.push({ ap: l.ap, apLabel: pb_apLabel(l.ap), fy: l.fy, lines: [l] }); }
+  for (const l of lines) { const g = groups[groups.length - 1]; if (g && g.ap === l.ap && g.fy === l.fy) g.lines.push(l); else groups.push({ ap: l.ap, apLabel: SP.apLabel(l.ap), fy: l.fy, lines: [l] }); }
   const byPmo = picks.pmos.map(([key, label]) => ({ key, label, sum: sumOf(lines.filter(l => l.pmoKey === key)), color: SP.publishColor(key, false) })).filter(x => x.sum !== 0)
     .sort((a, b) => b.sum - a.sum || pb_cmp(a.label, b.label));
   const files = Object.keys(ufr && typeof ufr === 'object' ? ufr : {}).sort().map(k => ({ fy: ufr[k].fy, name: ufr[k].name || '', at: ufr[k].importedAt || '', mandOnly: ufr[k].mandOnly === true }));
@@ -1456,8 +1455,8 @@ function cr_ok(s) {
   return { y, mo, d };
 }
 function cr_dim(y, mo) { return new Date(Date.UTC(y, mo, 0)).getUTCDate(); }
-function cr_iso(y, mo, d) { return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
-SP.crFyOf = function crFyOf(iso) { const a = cr_ok(iso); return a ? (a.mo >= 10 ? a.y + 1 : a.y) : null; };
+function cr_iso(y, mo, d) { return y + '-' + SP.pad2(mo) + '-' + SP.pad2(d); }
+SP.crFyOf = function crFyOf(iso) { const a = cr_ok(iso); return a ? SP.fyOfMonth(a.y, a.mo) : null; };
 SP.crCols = function crCols(start, end) {
   const a = cr_ok(start), b = cr_ok(end);
   if (!a || !b) return { ok: false, why: 'Enter the date the CR starts and the date it ends.' };
@@ -1476,7 +1475,7 @@ SP.crCols = function crCols(start, end) {
   for (;;) {
     mo++; if (mo > 12) { mo = 1; y++; }
     if (y > b.y || (y === b.y && mo > b.mo)) break;
-    const last = y === b.y && mo === b.mo ? b.d : cr_dim(y, mo), dim = cr_dim(y, mo);
+    const last = y === b.y && mo === b.mo ? b.d : cr_dim(y, mo);
     push(y, mo, 1, Math.min(15, last), false);
     if (last > 15) push(y, mo, 16, last, false);
   }

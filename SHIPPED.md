@@ -1,6 +1,22 @@
 ## Shipped
 
-### APEX 2026-12-12.2: the Monthly Outlook has no Late -- item 195, built on Brad's "Go on 195" of 12 Dec 2026 (PR #115)
+### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; not merged
+CONTRACT §98 is its record.
+- **What he asked:** *"make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"*;
+  of the review, *"Let's go for it"*.
+- **What changed:**
+  - An appropriation's name, a month's fiscal year, two-digit padding and today's date are each written once, in `10-util.js`.
+    Before, they were written 3 to 20 times across the modules.
+  - A model build reads each line of a pull once, not twice.
+  - Unused values and inputs are taken out, and so are a choice with two equal answers and an element listed twice.
+  - Nothing a person sees changes.
+  - **Size:** level (146 lines in, 145 out), not the 150 fewer the review estimated: each copy became a one-line call
+    in place, and the four shared helpers and their note add back about what the removed helpers took out.
+- **Held by:** `test/one-rule.test.mjs` (18 checks); nine planted mistakes each turned one red; the full run and the design
+  check (159 states). The first full run failed 27 files on four lookups that had lost their call's name (Summary and the PMO
+  page could not be drawn); fixed, and the test now opens every view.
+
+### APEX 2026-12-12.2: the Monthly Outlook has no Late -- item 195, built on Brad's "Go on 195" of 12 Dec 2026; merged on his "Merge if successful run" of 12 Dec 2026 (PR #115)
 CONTRACT §97 is its record.
 - **What he asked:** *"I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify.
   Prior to month end closeout, my team will push requirements into a future month"*; of the options, *"B and D"*; of the two

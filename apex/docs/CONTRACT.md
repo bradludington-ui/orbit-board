@@ -4025,3 +4025,47 @@ them back."*
   column gone, the note's words.
 - Version `2026-12-12.2`.
 
+
+## §98 One rule in one place, and no work done twice
+
+Brad, 12 Dec 2026: *"I want to take a look at the code the program everything about Apex as a whole to make sure it is
+efficient with the coating there's no overlapping code no double tapping dead code etc"*; of the review (NEXT-VERSION item
+197): *"Let's go for it"*, items 1 to 5. Nothing a person sees changes: no figure, word or layout.
+
+- **The review found no dead code and no unused styles**, and copy and paste in 14 lines of 18,559. What it found was small rules
+  written more than once, and one piece of work done twice.
+- **Each of these is written once, in `10-util.js`, and read everywhere:**
+  - `SP.apLabel(ap)`: an appropriation's name (*om* → *O&M*); anything else is said as given. It replaces three named copies, two
+    tables (`ENG_AP_LABEL`, `UI_AP_LABEL`) and about 15 lookups written inline. The import's *Appropriation not identified*
+    stays its own wording.
+  - `SP.fyOfMonth(y, m)`: the fiscal year a month falls in (October starts the next). It is read by `SP.execYear`,
+    `SP.crFyOf` and the engine's calendar.
+  - `SP.pad2(n)` and `SP.localDay(d)`: two digits, and a day on this computer's calendar as YYYY-MM-DD (today when no date is
+    given). They replace three pad helpers and six date writers. Money's cents and a colour's hex keep their own padding.
+- **A model build reads each line of a pull once.** `SP.buildModel` used to read every line to decide whether it is kept (a
+  year left out, a $0 line) and then read it again to count it. The first reading is now kept for the second, for that build
+  only, so a change to the pull or the settings is read afresh.
+- **Leftovers taken out:**
+  - two values worked out and never used;
+  - a choice whose two answers were the same (`ui_edFocus`);
+  - a screen element listed twice;
+  - unused inputs to eight functions;
+  - the file name in the import's report, which is now worked out once, not once per line.
+  `SP.approvedMark(row, model)` keeps its unused `model` on purpose: it matches `SP.authMark`'s, and every caller passes it.
+- **The first full run failed 27 test files**: four lookups written `ui_e(UI_AP_LABEL[x] || x)` had lost the name of their
+  call (`ui_eSP.apLabel(x)`), so Summary, the PMO page and two Settings tables could not be drawn. Fixed, and `one-rule`
+  now opens every view in the menu and tries each of its pickers, and fails on a view that cannot be drawn.
+- **Held by** `test/one-rule.test.mjs` (18 checks). Each helper's answers are written out by hand: names, September against
+  October, 9:30 pm in Virginia. Reading the source, no module keeps its own copy of the name lookup, the fiscal-year rule, the
+  date or the padding. A build reads 40 lines 40 times, with $0 lines taken out, with a year left out as well, and with nothing
+  taken out. Every view draws. Nine planted mistakes each turned a check red:
+  - a line read twice;
+  - October read as this year;
+  - the day in UTC;
+  - a name table put back;
+  - the fiscal-year rule copied into the CR;
+  - a date writer copied into the screens;
+  - an unknown appropriation said as nothing.
+  - a lookup that lost its call's name, as in the first run.
+  The full run and the design check (159 states) say nothing else moved.
+- Version `2026-12-12.3`.

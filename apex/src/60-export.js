@@ -205,11 +205,9 @@ function ex_cell(v, s) {
   if (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) return s ? { s } : null;
   return s ? { v, s } : { v };
 }
-function ex_pad2(n) { return String(n).padStart(2, '0'); }
 // this browser's calendar date: a file exported at 9 pm in Virginia is dated that day, not tomorrow's in UTC
 function ex_today(d) {
-  d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
-  return d.getFullYear() + '-' + ex_pad2(d.getMonth() + 1) + '-' + ex_pad2(d.getDate());
+  return SP.localDay(d);
 }
 // an import time -> its local date; a plain 'YYYY-MM-DD' is that date as written
 function ex_localDate(iso) {
@@ -223,7 +221,7 @@ function ex_localWhen(iso) {
   const t = typeof iso === 'string' ? Date.parse(iso) : NaN;
   if (isNaN(t)) return '';
   const d = new Date(t);
-  return ex_today(d) + ' ' + ex_pad2(d.getHours()) + ':' + ex_pad2(d.getMinutes());
+  return ex_today(d) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes());
 }
 function ex_rng(r1, c1, r2, c2) { return SP.colLetter(c1) + r1 + ':' + SP.colLetter(c2) + r2; }
 function ex_own(o, k) { return !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k); }
@@ -421,7 +419,7 @@ function ex_totCells(t, mark, amark) {
 // last row
 function ex_apFyRows(K, rows) {
   let r0 = 0, prev = null, last = 0;
-  rows.forEach((x, j) => {
+  rows.forEach(x => {
     const startsGroup = x.apLabel !== prev;
     const cells = [startsGroup ? { v: x.apLabel, s: EXS.tApLab } : { s: EXS.tApLab }, { v: SP.fyCell(x.fy), s: EXS.tFy }].concat(ex_figCells(x, x.mark, x.amark));
     last = ex_push(K, cells);
@@ -870,7 +868,6 @@ SP.baeModelLines = function baeModelLines(M) {
   if (!X) return [];
   const L = [];
   const rw = n => SP.fmtInt(n) + (n === 1 ? ' row' : ' rows');
-  const apL = ap => { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); };
   const q = s => '“' + String(s ?? '') + '”';
   const r = X.rows || {};
   // The planShort blocks, the pull's budgets with no report row and the money a covered block's Approved leaves out are
@@ -890,14 +887,14 @@ SP.baeModelLines = function baeModelLines(M) {
     const v = X.byBlock[k], i = k.indexOf('|');
     // §15.4 an (ap, fy) whose only pull rows are FY2025 OBBBA funding: the words the view's table says of it
     const ob = SP.isObbbaNoBlock(M, k);
-    L.push('    ' + apL(k.slice(0, i)) + ' ' + SP.fyText(k.slice(i + 1)) + ': Approved ' + SP.fmtUsd(v.approved) + ', Authorized ' + SP.fmtUsd(v.authorized)
+    L.push('    ' + SP.apLabel(k.slice(0, i)) + ' ' + SP.fyText(k.slice(i + 1)) + ': Approved ' + SP.fmtUsd(v.approved) + ', Authorized ' + SP.fmtUsd(v.authorized)
       + (ob ? '; ' + SP.OBBBA_NOBLOCK_WHERE : '') + '.');
   }
   const ps = Array.isArray(X.planShort) ? X.planShort : [];
   L.push('  Blocks whose CCaR plan is under half the BAE report’s Approved (flagged, never hidden: Obl % is measured against the report’s figure)' + sw + ': '
     + (ps.length ? SP.fmtInt(ps.length) + '.' : 'none.'));
   for (const b of ps) {
-    L.push('    ' + apL(b.ap) + ' ' + SP.fyText(b.fy) + ': the CCaR plan ' + SP.fmtUsd(b.planned) + ' is ' + SP.planShortPct(b.planned, b.approved)
+    L.push('    ' + SP.apLabel(b.ap) + ' ' + SP.fyText(b.fy) + ': the CCaR plan ' + SP.fmtUsd(b.planned) + ' is ' + SP.planShortPct(b.planned, b.approved)
       + ' of the report’s Approved ' + SP.fmtUsd(b.approved) + '.');
   }
   const po = Array.isArray(X.pullOnlyNames) ? X.pullOnlyNames : [];
@@ -913,7 +910,7 @@ SP.baeModelLines = function baeModelLines(M) {
   L.push('  Budgets the CCaR pull counts on a block the BAE report covers, which its Approved leaves out (Flyaway (production), a budget that names '
     + 'no appropriation, or a row with no Budget: the plan and Obligated count them, Approved never can)' + sw + ': ' + (items.length ? SP.fmtInt(items.length) + '.' : 'none.'));
   for (const { o, t } of items) {
-    L.push('    ' + apL(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + rw(t.rows) + ')' : q(t.name)) + ' (' + (SP.OFF_REPORT_KIND[t.kind] || t.kind)
+    L.push('    ' + SP.apLabel(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + rw(t.rows) + ')' : q(t.name)) + ' (' + (SP.OFF_REPORT_KIND[t.kind] || t.kind)
       + '): CCaR plan ' + SP.fmtUsd(t.planned) + ', obligated ' + SP.fmtUsd(t.obligated) + '.');
   }
   // §16.2 how the PMO tabs share the report: the budgets several PMOs' plan events use, and the money no plan event takes
@@ -1056,7 +1053,6 @@ function ex_settingsBae(K, M, s, auth, kv) {
   ex_blank(K);
   ex_push(K, [{ v: 'Authorized by block ($M): typed, in the BAE report, and the figure used', s: EXS.h11 }]);
   ex_headRow(K, ['Block', 'Typed', 'BAE report', 'Used']);
-  const apL = ap => { const a = SP.APS.find(x => x.id === ap); return a ? a.label : ap; };
   const typed = new Set(auth);
   // Used carries the mark every table prints beside that Authorized (SP.authMark: ‡ typed, † Approved standing in), with a
   // line for each mark used under the table, as the Settings view draws it. It was a plain figure here under a note that
@@ -1074,7 +1070,7 @@ function ex_settingsBae(K, M, s, auth, kv) {
   // typed for an appropriation and FY with no block: kept in the file, used nowhere until the pull has a block for it
   for (const k of [...typed].sort()) {
     const [ap, fy] = k.split('|');
-    ex_push(K, [{ v: apL(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM), { s: EXS.lText }, { v: 'No block in the pull', s: EXS.lText }]);
+    ex_push(K, [{ v: SP.apLabel(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM), { s: EXS.lText }, { v: 'No block in the pull', s: EXS.lText }]);
   }
   for (const [m, on] of [['†', used.dag], ['‡', used.ddag]]) {
     if (!on) continue;
@@ -1133,8 +1129,8 @@ function ex_settingsSheet(M, pulls, settings) {
       ex_headRow(K, ['Appropriation | FY', '$M']);
       auth.sort();
       for (const k of auth) {
-        const [ap, fy] = k.split('|'), a = SP.APS.find(x => x.id === ap);
-        ex_push(K, [{ v: (a ? a.label : ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM)]);
+        const [ap, fy] = k.split('|');
+        ex_push(K, [{ v: SP.apLabel(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM)]);
       }
     }
   }
