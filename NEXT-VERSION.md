@@ -722,6 +722,58 @@ waits for his go.
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
   full run; `npm run check`.
 
+#### 190. APEX: a printed page carries the CUI marking twice at its top and twice at its bottom (Brad, 12 Dec 2026; not built)
+Brad, 12 Dec 2026, with a photograph of the printed Monthly Outlook: *"Can we remove the double CUI notice?"* APEX only. It
+waits for his go.
+- **What he sees:** two *CUI//REL TO US DoW* lines at the foot of the page (and two at its head). Item 189's printed outlook,
+  made in Chromium on 11 Dec, has them too: four CUI lines on one sheet.
+- **What testing showed:** the marking is printed two ways on purpose (style.css, the `@page` rule, review SCR2-2). The page's
+  margin boxes (`@top-center`, `@bottom-center`) put it on every page, and the page's own two lines (`.cui-top`,
+  `.cui-bottom`, in `shell.html`) print too, kept "for a browser that draws no margin boxes". Edge and Chrome draw margin boxes,
+  so on a one-page print the two meet: the page's line under the margin box at the top, and over it at the foot. Every view
+  printed with Ctrl+P or Print does this, not only the outlook. The PDFs that Publish makes are drawn by APEX itself and are
+  not affected.
+- **What is needed:** exactly one marking at the top and one at the foot of every printed page, in every browser someone may
+  print from. Dropping either way outright is not safe: without the margin boxes, a print of several pages has no marking
+  between its first page and its last (the reason they were added); without the page's lines, a browser that draws no margin
+  boxes prints no marking at all.
+- **Proposed:** in print, hide the page's own two lines where the browser draws margin boxes (Edge and Chrome, which APEX
+  can tell when it opens), and keep them in any other browser. On screen nothing changes.
+- **Checks to hold:** a print check in Chromium that every page of a one-page view (the outlook) and of a long one (a sheet
+  over several pages) carries exactly one marking at its top and one at its foot, read from the PDF's text; a planted mistake
+  that brings the double back and one that removes a marking, each caught; the design check; a photograph of the printed page
+  before and after; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
+  `npm run check`.
+
+#### 191. APEX: the Monthly Outlook filtered to one PMO (Brad, 12 Dec 2026; not built)
+Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filter by PMO?"* APEX only. It waits for his go.
+- **What he sees:** the outlook covers every PMO together. It follows the Filter's services and lanes, but it has no PMO choice.
+  The Unfunded, SRRB, Requirements and My PMO views each have a PMO picker.
+- **What testing showed (reading the code):** every requirement carries its PMO (`pmoKey`), so the parts of the page built from
+  requirements can be cut to one office directly: the 30, 60 and 90 day lists and their totals, Planned next 90 days, Late,
+  Executed against plan to date, and the top 5 unfunded (the unfunded list already filters by PMO). The obligation figures
+  (Approved, Obligated, Obl %, status, Expiring money) come from the Summary's appropriation blocks; each block also holds its
+  PMO rows (`pmoRows`), so an office's Approved and Obligated can be read from those, but the OSD goal is set for the whole
+  appropriation, and the burn-up charts are drawn per appropriation.
+- **Proposed:** a *PMO* picker beside Print (*All PMOs*, then each office), opening on All. With one office chosen:
+  1. The title and the printed top line name the office (*Monthly Outlook: <PMO>*), so a printed page cannot be mistaken
+     for the whole program's.
+  2. The tiles, the table, the month lists, the top 5 unfunded and Expiring money count that office's requirements and
+     its PMO rows alone.
+  3. Each row's Obl % is read against the appropriation's OSD goal, and the page says the goal is the appropriation's.
+  4. The charts: see question B.
+  5. Still one printed sheet; the choice is not saved in the plan file.
+- **Questions for Brad:**
+  A. Should the picker open on the office chosen on My PMO, or always on All PMOs?
+  B. The charts with one office chosen: **B1 (recommended)** the office's own burn-up (its obligations against its plan, with
+     the appropriation's OSD goal line), or **B2** keep the appropriation's charts and say so under them.
+  C. A requirement split between two offices: count its share by office (as the PMO tabs do), or only under the office that
+     owns it?
+- **Checks to hold:** figures checked from a fixture with two offices whose numbers differ, so the wrong office's numbers fail
+  the check; all PMOs gives today's page, number for number; still one printed sheet with the fullest office; each check
+  proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px and of the printed
+  page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
