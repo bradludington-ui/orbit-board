@@ -1,5 +1,23 @@
 ## Shipped
 
+### APEX 2026-12-12: one CUI marking per printed edge, the Monthly Outlook by PMO and in every copy, Sustainment is PSM, fiscal years read FY27 -- items 190–194, built on Brad's "Go on 190–194" of 12 Dec 2026 (PR #114)
+CONTRACT §92–§96 are its record.
+- **What he asked:** *"Can we remove the double CUI notice? Also for the monthly outlook, can we add a feature to filter by
+  PMO?"*; *"A, always to All PMOs to start. B, reflection of just that PMO. C, only reflect what's allocated to that PMO as it's
+  a PMO specific view"*; *"anything that is listed as Sustainment for the PMO belongs to PSM"* (*"It's only affected by the UFR
+  upload right now. Stick with the exact spelling. They should keep their sub PMO. APEX only"*); *"I want it to read as FY27 vs
+  FY2027"* (*"When speaking to a date I'm okay with 2027"*); *"Let's make the Monthly Outlook available to all PMOs … a header
+  … as a Sustainment Portfolio"* (*"F-35 Sustainment Portfolio, keep the office with it"*).
+- **What changed:** where Edge or Chrome 131+ prints its margin line, the page's own CUI lines are left off the paper (§92); the
+  outlook has a PMO picker that starts on All PMOs and shows only that office's share everywhere on the page, with its chip
+  and Clear all (§93); an unfunded-list line whose PMO is Sustainment is placed under PSM and keeps its Sub-PMO (§94); the
+  outlook is in every view-only copy, headed *F-35 Sustainment Portfolio · [office ·] Monthly Outlook* (§95); every fiscal
+  year APEX writes reads FY27, and a workbook's FY cell holds 27 shown FY27 (§96).
+- **Held by:** `outlook`, `outlook-print`, `clear-all`, `ufr-sustainment` (new), `screens-review2`, `view-only` and `e2e`;
+  fifty-five test files follow FY27, and the checks against an older APEX apply §96 to its source first. Six planted
+  mistakes each turned a check red. `cr-typing` held its own clock: on 12 Dec 2026 its picked dates equalled the default and
+  it failed on main alike.
+
 ### APEX 2026-12-11.2: the Monthly Outlook laid out again -- item 189, built on Brad's "Go on 189" of 11 Dec 2026; merged on his "Merge if successful pass" of 11 Dec 2026 (PR #113)
 CONTRACT §91 is its record.
 - **What he asked:** *"1. Remove the Against the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at the top but

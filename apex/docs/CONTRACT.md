@@ -3927,3 +3927,71 @@ them back."*
   line on this page and on the Summary) and `test/outlook-print.test.mjs` (14 checks: one sheet at its fullest, each row of
   boxes one row that fills the sheet's width, the printed line). Each of twenty-five planted mistakes turns one red.
 - Version `2026-12-11.2`.
+
+
+## §92 One CUI marking at the top and one at the foot of every printed page (Brad, 12 Dec 2026: "Can we remove the double CUI notice?"; then "Go on 190–194")
+
+- **What he saw.** A printed page carried CUI twice at the top and twice at the foot: the page's margin line (`@page`'s
+  `@top-center` and `@bottom-center`, §41) and the page's own CUI lines (`.cui-top`, `.cui-bottom`). Chromium 131 and later
+  (Edge and Chrome) print the margin lines; older browsers and Firefox do not, which is why both were there.
+- **Now** the page's own lines are left off the print only where the browser prints the margin lines
+  (`ui_cuiMarginBoxes(navigator.userAgent)`, from version 131 (`UI_CUI_MB_FROM`), which puts the class `cuimb` on the page).
+  Every other browser still prints the page's own lines, so no printed page is ever unmarked. The screen is unchanged.
+- **Held by** `test/screens-review2.test.mjs` (SCR2-2 reads each printed page with `pdftotext` and finds exactly one CUI in
+  its top margin, one in its foot and none between; the browser list, Edge and Chrome 131 yes, Chrome 130, Firefox,
+  Safari, Chrome on an iPhone and a blank no; and with the class taken off, every page carries both again), and
+  `test/outlook-print.test.mjs` (the outlook's one sheet: one at the top, one at the foot).
+
+## §93 The Monthly Outlook for one PMO (Brad, 12 Dec 2026: "Also for the monthly outlook, can we add a feature to filter by PMO?"; to the questions, "A, always to All PMOs to start. B, reflection of just that PMO. C, only reflect what's allocated to that PMO as it's a PMO specific view"; then "Go on 190–194")
+
+- **A picker** in the outlook's bar, before Print: *All PMOs* and each PMO the plan holds. The outlook opens on All PMOs
+  every time it is opened; the choice is not saved.
+- **One PMO** shows that office's own money everywhere on the page: the tiles, the table, the charts (that office's
+  obligation against the appropriation's OSD goal), expiring money, the three months' requirements and the unfunded lists
+  (the tracker lines APEX places under it, §36). It is `SP.outlookPmoModel(M, key)`: the office's own blocks, its share of
+  each, as the PMO view and the Spend Plan by PMO already count them (§6). A CCaR record split between two offices counts in
+  each only by what that office is allocated.
+- **The header names it**: *F-35 Sustainment Portfolio · AV · Monthly Outlook: 30, 60 and 90 days*, on screen and on paper,
+  and each office prints on one sheet.
+- **Held by** `test/outlook.test.mjs` (the figures for two offices worked out by hand from the fixture: tiles, table,
+  months, unfunded lists, expiring, the chart; the offices add up to the whole; the model of the whole unchanged; opening
+  again starts on All PMOs), `test/clear-all.test.mjs` (the PMO picked has its chip; Clear all puts it back at All PMOs and
+  says so) and `test/outlook-print.test.mjs` (each office on one printed sheet, its header naming it).
+
+## §94 A tracker line whose PMO is Sustainment belongs to PSM (Brad, 12 Dec 2026: "Also, throughout, anything that is listed as Sustainment for the PMO belongs to PSM"; to the questions, "It's only affected by the UFR upload right now. Stick with the exact spelling. They should keep their sub PMO. APEX only"; then "Go on 190–194")
+
+- **The unfunded list (UFR tracker)** is the only place APEX reads a PMO named Sustainment. A line whose PMO is
+  *Sustainment*, in any case or spacing, is placed under PSM, ahead of the plan's PMO for its CCaR record (§36). Any
+  other spelling (*Sustainment Office*) is its own office, as before.
+- **Its Sub-PMO is kept.** The import's notes say once: *The unfunded list's PMO "Sustainment" is read as PSM: Sustainment is
+  PSM.* A mandatory line keeps its own rule.
+- **Held by** `test/ufr-sustainment.test.mjs` (16 checks: four spellings placed under PSM, a near spelling and an unknown
+  office kept apart, the PMO picker, PSM's total, the note said once, the Sub-PMO kept, a saved plan opening the same).
+
+## §95 The Monthly Outlook in every view-only copy, headed F-35 Sustainment Portfolio (Brad, 12 Dec 2026: "Let's make the Monthly Outlook available to all PMOs. We do need a header at the top that refences this pull as a Sustainment Portfolio."; to the question, "F-35 Sustainment Portfolio, keep the office with it"; then "Go on 190–194")
+
+- **This replaces §90's "in my view, not the published view".** The outlook is under Briefing after Summary in the keeper's
+  file and in every view-only copy, the same page with the same figures, its PMO picker (§93) and Print.
+- **The header** is *F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days*, with the office between them when one
+  is picked (§93).
+- **Held by** `test/outlook.test.mjs` (the copy lists it after Summary; its title, tiles, table, months, unfunded lists,
+  expiring money and charts read as the keeper's; Print and the picker are there and picking an office works).
+
+## §96 A fiscal year reads FY27 (Brad, 12 Dec 2026: "Let's be consistent with the way we speak to the fiscal year in APEX. I want it to read as FY27 vs FY2027"; then "When speaking to a date I'm okay with 2027. However when we are referencing a fiscal year I wanted to be FY27"; then "Go on 190–194")
+
+- **Every fiscal year APEX writes** goes through `SP.fyText(fy)`: on screen, in the Help, on paper, in the PDFs, the
+  pictures, the workbook's titles, bars and notes, the messages and the file names (*APEX FY27 - data through Oct-2026 -
+  2026-11-09.xlsx*). A workbook's FY column holds the year's last two digits as a number shown *FY27* (`SP.fyCell`,
+  number format `"FY"00`), so it still sorts and filters as a number.
+- **A date keeps four digits** (Oct-2026, 2026-11-09, 11 Dec 2026), and so does the First FY box, where a year is typed.
+- **Nothing that reads changes**: a pull's FY, a tracker's title and a typed year are read as before, FY2027 or FY27 alike.
+  Find takes either.
+- **Held by** `test/e2e.test.mjs` (on every view, in its text, labels and titles and the page's title, no fiscal year written
+  FY2027 and one written FY27, while dates keep four digits; in the workbook, no FY2027 outside the Raw Data sheet, which keeps
+  the pull's own words, and every FY cell a number from 20 to 40 shown `"FY"00`; the file name *APEX FY27 - …*). The checks
+  that compare with an older APEX apply this rule to the older source first (`fy96Source` in `test/harness.mjs`), so they
+  still compare figure for figure. The Help and `apex/README.md` say FY27 too.
+- **Each was proved by a planted mistake** that turned its check red: the fiscal year written whole, the FY cell's format
+  `"FY"0`, the picker without its chip, Sustainment not read as PSM, an office's tiles counting the whole page, and the
+  print rule for the page's own CUI lines taken away.
+- Version `2026-12-12`.
