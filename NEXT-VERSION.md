@@ -931,7 +931,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   0.1 s a view. Recommended: build 1 and 3 only if he wants headroom for larger pulls; not needed today.
 - **Decision** (Brad, 12 Dec 2026): *"Leave it queued"*. Nothing is built until he says go.
 
-#### 197. APEX: one rule in one place, and no work done twice (Brad, 12 Dec 2026: "make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"; built 1 to 5 on his "Let's go for it" of 12 Dec 2026 as APEX 2026-12-12.3, CONTRACT §98; 6 and 7 not built)
+#### 197. APEX: one rule in one place, and no work done twice (Brad, 12 Dec 2026: "make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"; built 1 to 5 on his "Let's go for it" of 12 Dec 2026 as APEX 2026-12-12.3, CONTRACT §98; merged 12 Dec 2026 as PR #116; 6 and 7 not built)
 - **What was looked at** (12 Dec 2026): all of `apex/src` (about 18,600 lines) and its stylesheet. Dead code by a call graph
   over every top-level definition; copy and paste by jscpd; functions with the same body by comparing them whole; unused values
   by ESLint; work per screen by counting every engine call while each view is opened on a 400-line made-up pull; unused styles

@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; not merged
+### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; merged on his "Merge" of 12 Dec 2026, 6:35 PM EST (PR #116)
 CONTRACT §98 is its record.
 - **What he asked:** *"make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"*;
   of the review, *"Let's go for it"*.
