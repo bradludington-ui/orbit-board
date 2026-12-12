@@ -68,9 +68,9 @@ try {
   const two = SP.ufrRanked({ 2027: Object.assign({}, T1, { lines: [line('om', 10, 1, 'Bravo Two', 'C2', 10), line('om', 11, 2, 'Bravo', 'C2', 20)] }) }, { 'om|2027': [{ k: keyOf('Bravo'), c: 'C2', t: 'Bravo' }] });
   C.eq('the same CCaR record under another title is another line: the ranked Bravo is 1, Bravo Two is new and 2', J(ranksOf(two, 'om').map(r => [r[0], r[1]]).concat([two.ufr[2027].lines.map(l => !!l.rankNew)])), J([['1', 'Bravo'], ['2', 'Bravo Two'], [true, false]]));
   C.eq('every disconnect is flagged: lines not ranked and a ranked line that is gone, never a rank that differs (§73)', J(X.flags), J([
-    'O&M FY2027: “Foxtrot” (CCaR C6) is on the tracker and not in your ranking; it is 4, after the lines you ranked.',
-    'O&M FY2027: “Alpha” (CCaR C9) is on the tracker and not in your ranking; it is 5, after the lines you ranked.',
-    'O&M FY2027: “Charlie” (CCaR C3) is in your ranking and is no longer on the tracker; it is not listed.']));
+    'O&M FY27: “Foxtrot” (CCaR C6) is on the tracker and not in your ranking; it is 4, after the lines you ranked.',
+    'O&M FY27: “Alpha” (CCaR C9) is on the tracker and not in your ranking; it is 5, after the lines you ranked.',
+    'O&M FY27: “Charlie” (CCaR C3) is in your ranking and is no longer on the tracker; it is not listed.']));
   C.eq('the group says how many of its ranked lines are gone', X.groups['om|2027'].gone, 1);
   // moving a line after that import keeps Charlie in the ranking, after the lines the tracker has
   const R2 = SP.ufrMove(U2, R, 'om|2027', X.ufr[2027].lines.find(l => l.title === 'Foxtrot').rk, 1);
@@ -81,7 +81,7 @@ try {
   C.chk('two lines with the same record and title have keys of their own', new Set(kk).size === 3);
   C.eq('and the second can be ranked above the first', J(ranksOf(SP.ufrRanked(twin, { 'om|2027': SP.ufrMove(twin, undefined, 'om|2027', kk[1], 1) }), 'om').map(r => r[3])), J([200, 100, 300]));
   // a ranking with no list loaded for it is kept and said
-  C.eq('a ranking whose list is not loaded is kept, and flagged', J(SP.ufrRanked({}, R).flags), J(['O&M FY2027: your ranking of 4 lines is kept, and no unfunded list is loaded for it.']));
+  C.eq('a ranking whose list is not loaded is kept, and flagged', J(SP.ufrRanked({}, R).flags), J(['O&M FY27: your ranking of 4 lines is kept, and no unfunded list is loaded for it.']));
 
   // ---- the published plan follows the ranking
   SP.storeInit();
@@ -132,7 +132,7 @@ try {
   C.eq('1 typed in Delta’s box: Delta, Alpha, Bravo, Charlie, and no tracker position under any rank (§73)', J(rows()), J([['1', 'Delta', ''], ['2', 'Alpha', ''], ['3', 'Bravo', ''], ['4', 'Charlie', ''], ['1', 'Echo', '']]));
   C.chk('the message says where it went, and the plan is unsaved', /“Delta” is rank 1 of 4\./.test(doc.querySelector('.msg').textContent) && S.isDirty(), doc.querySelector('.msg').textContent);
   C.chk('the group says it is in your ranking and offers the tracker’s ranks back; the other group does not', (() => { const g = [...main().querySelectorAll('tr.ugrp')].map(x => x.textContent);
-    return /^O&M FY2027 · 4 lines, ranked 1 to 4 across every PMO in your ranking Use the tracker’s ranks$/.test(g[0]) && g[1] === 'Initial Spares FY2027 · 1 line, in the UFR tracker’s ranks'; })(), [...main().querySelectorAll('tr.ugrp')].map(x => x.textContent).join(' | '));
+    return /^O&M FY27 · 4 lines, ranked 1 to 4 across every PMO in your ranking Use the tracker’s ranks$/.test(g[0]) && g[1] === 'Initial Spares FY27 · 1 line, in the UFR tracker’s ranks'; })(), [...main().querySelectorAll('tr.ugrp')].map(x => x.textContent).join(' | '));
   C.eq('a rank that differs from the tracker’s is not listed on the page (§73)', J([...main().querySelectorAll('#uiUfrRankChk li')].map(li => li.textContent.replace(/:.*/, ''))), '[]');
   // §49 no ▲ ▼: a line is dragged by its title (jsdom has no layout, so a clientY of -1 is the top half of a row, 1 the bottom)
   C.chk('§49 no up or down buttons, and each line of a list of two or more can be dragged', !main().querySelector('[data-act=ufrup], [data-act=ufrdown], .urkb')

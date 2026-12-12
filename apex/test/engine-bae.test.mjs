@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTool, checks, scratchDir } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAKE = join(HERE, 'fixture', 'make_fixture.py');
@@ -450,13 +451,13 @@ try {
   // the budgets it marks (summed here from the tool's pull rows, picked by the generator's marks).
   {
     const M = models['bae-obbba2'], o = M.excluded.obbba, Mn = SP.buildModel(stO2.current, settingsFor('2026-10', 2025), viewFor());
-    C.chk('bae-obbba2: excluded.obbba is O&M FY2025 alone, with budgets marked by their name and by the report',
+    C.chk('bae-obbba2: excluded.obbba is O&M FY25 alone, with budgets marked by their name and by the report',
       o.blocks.map(b => b.ap + '|' + b.fy).join() === 'om|2025' && o.budgets.some(t => t.by === 'name') && o.budgets.some(t => t.by === 'report'), J(o));
     same('bae-obbba2: each budget left out by:\'report\' is one the generator says the report marks, and only those',
       o.budgets.filter(t => t.by === 'report').map(t => t.key).sort(), o.budgets.filter(t => MARKS2.has(t.key) && !/\bOBBBA\b/i.test(t.name)).map(t => t.key).sort());
     C.chk('bae-obbba2: report rows of scope obbba marked by name and by Budget Flex 02 alone',
       M.bae.derived.some(d => d.obbbaBy === 'name') && M.bae.derived.some(d => d.obbbaBy === 'flex02'), J(M.bae.derived.filter(d => d.obbbaBy).map(d => [d.rowNo, d.obbbaBy])));
-    C.chk('bae-obbba2: OBBBA money outside O&M is listed for Initial Spares, Full Fund and OPN FY2025, with report rows by Budget Flex 02',
+    C.chk('bae-obbba2: OBBBA money outside O&M is listed for Initial Spares, Full Fund and OPN FY25, with report rows by Budget Flex 02',
       ['sp', 'ff', 'opn'].every(a => (M.obbbaElsewhere || []).some(e => e.ap === a && e.fy === 2025)) && (M.obbbaElsewhere || []).some(e => e.report.byFlex02 > 0), J(M.obbbaElsewhere));
     const omRows = stO2.current.om.rows.filter(r => !(r.bad && r.bad.length) && r.c[FY_I] === 2025 && MARKS2.has(normKey(r.c[BUD_I])) && !/\bOBBBA\b/i.test(String(r.c[BUD_I])));
     const marked = sum(omRows.map(r => SP.deriveRow(r, settingsFor('2026-10', 2025)).cents));
@@ -466,8 +467,8 @@ try {
       const want = b.key === 'om|2025' ? b.approved - marked : b.approved;
       if (!w || w.planned !== want) bad.push(b.key + ' planned ' + (w && w.planned) + ', want ' + want);
     }
-    C.chk('bae-obbba2: the report moves the plan on O&M FY2025 alone, by exactly the pull rows of the budgets its Budget Flex 02 marks', !bad.length && marked > 0 && omRows.length > 0, bad.join('; ') + ' marked ' + marked);
-    C.chk('bae-obbba2: and O&M FY2025 keeps its block (ordinary rows remain)', M.blocks.some(b => b.key === 'om|2025'));
+    C.chk('bae-obbba2: the report moves the plan on O&M FY25 alone, by exactly the pull rows of the budgets its Budget Flex 02 marks', !bad.length && marked > 0 && omRows.length > 0, bad.join('; ') + ' marked ' + marked);
+    C.chk('bae-obbba2: and O&M FY25 keeps its block (ordinary rows remain)', M.blocks.some(b => b.key === 'om|2025'));
   }
 
   // ============================================================================================ the switches move the
@@ -578,19 +579,19 @@ try {
     C.chk('notes: the report, its date, its rows and its total row checked', /^Approved and Authorized come from the BAE report of \S+.* \(bae\.xlsx\) wherever it has figures for a block: it holds 92 rows of sustainment budgets/m.test(N)
       && N.includes('Counted nowhere: 7 Flyaway (production) rows, 11 rows naming no appropriation and 1 row that could not be read.')
       && N.includes('Its total row agrees with the rows read.'), N);
-    C.chk('notes: the blocks the report does not cover, marked §', N.includes('The BAE report has no figure for Full Fund FY2025 and Initial Spares FY2025: Approved there is the CCaR plan (marked §).'), N);
+    C.chk('notes: the blocks the report does not cover, marked §', N.includes('The BAE report has no figure for Full Fund FY25 and Initial Spares FY25: Approved there is the CCaR plan (marked §).'), N);
     for (const p of M.bae.planShort) {
       const pct = Math.round(100 * p.planned / p.approved);
-      C.chk('notes: ' + AP_LABEL[p.ap] + ' FY' + p.fy + ' flagged short of half', N.includes(AP_LABEL[p.ap] + ' FY' + p.fy + ': the CCaR plan ($' + SP.fmtMText(p.planned) + 'M) is ' + pct
+      C.chk('notes: ' + AP_LABEL[p.ap] + ' ' + fy2(p.fy) + ' flagged short of half', N.includes(AP_LABEL[p.ap] + ' ' + fy2(p.fy) + ': the CCaR plan ($' + SP.fmtMText(p.planned) + 'M) is ' + pct
         + '% of the BAE report’s Approved ($' + SP.fmtMText(p.approved) + 'M); Obl % is measured against the report’s figure.'), N);
     }
     C.chk('notes: † says neither entered nor in the report, and names only the blocks it marks',
-      N.includes('Authorized was neither entered nor in the BAE report for Full Fund FY2025, Initial Spares FY2025; Approved is shown in its place (marked †).') && !N.includes('Authorized was not entered'), N);
+      N.includes('Authorized was neither entered nor in the BAE report for Full Fund FY25, Initial Spares FY25; Approved is shown in its place (marked †).') && !N.includes('Authorized was not entered'), N);
     const N0 = M0.summary.notes.join('\n');
     C.chk('notes with no report say nothing of one', !/BAE/.test(N0) && N0.includes('Authorized was not entered for any block'));
     const Na = models['bae-asof-2027-10'];
     C.chk('notes (E = 2028): the report’s money for a year with no block, named', Na.bae.noBlock.length > 0
-      && Na.summary.notes.some(n => n.startsWith('The BAE report holds money for ') && Na.bae.noBlock.every(x => n.includes(AP_LABEL[x.ap] + ' FY' + x.fy + ' ($' + SP.fmtMText(x.approved) + 'M Approved, $' + SP.fmtMText(x.authorized) + 'M Authorized)'))),
+      && Na.summary.notes.some(n => n.startsWith('The BAE report holds money for ') && Na.bae.noBlock.every(x => n.includes(AP_LABEL[x.ap] + ' ' + fy2(x.fy) + ' ($' + SP.fmtMText(x.approved) + 'M Approved, $' + SP.fmtMText(x.authorized) + 'M Authorized)'))),
       Na.summary.notes.join(' / '));
     C.chk('notes (filtered): the first note names the report’s whole totals as an exception', models['bae-usaf-off'].summary.notes[0].includes('the note below on the BAE report as a whole')
       && models['bae-usaf-off'].summary.notes.some(n => n.startsWith('Approved and Authorized come from the BAE report ') && n.endsWith('This counts every service and lane, whatever the switches show.')));
@@ -602,11 +603,11 @@ try {
       blank: ['row with no Budget', 'rows with no Budget'] };
     const offWords = bs => { const w = []; for (const k of ['flyaway', 'noap', 'blank']) { const of = bs.filter(t => t.kind === k), c = k === 'blank' ? sum(of.map(t => t.rows)) : of.length;
       if (c) w.push(c + ' ' + KIND[k][c === 1 ? 0 : 1]); } return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]; };
-    const offNote = o => AP_LABEL[o.ap] + ' FY' + o.fy + ': the CCaR plan counts $' + SP.fmtMText(o.planned) + 'M on ' + offWords(o.budgets) + ', which the BAE report’s Approved leaves out'
+    const offNote = o => AP_LABEL[o.ap] + ' ' + fy2(o.fy) + ': the CCaR plan counts $' + SP.fmtMText(o.planned) + 'M on ' + offWords(o.budgets) + ', which the BAE report’s Approved leaves out'
       + (o.obligated !== 0 ? '; $' + SP.fmtMText(o.obligated) + 'M of it is obligated, so Obligated and Obl % count money that Approved does not.' : ', so the plan counts money that Approved does not.')
       + ' See the Import report.';
     for (const sc of Object.keys(models)) for (const o of models[sc].bae.offReport) {
-      C.chk(sc + ' notes: ' + AP_LABEL[o.ap] + ' FY' + o.fy + ' names the plan and Obligated its Approved leaves out (M4-6)', models[sc].summary.notes.includes(offNote(o)),
+      C.chk(sc + ' notes: ' + AP_LABEL[o.ap] + ' ' + fy2(o.fy) + ' names the plan and Obligated its Approved leaves out (M4-6)', models[sc].summary.notes.includes(offNote(o)),
         offNote(o) + ' | ' + models[sc].summary.notes.join(' / '));
     }
     C.chk('notes: no such note on a block without that money', M.summary.notes.filter(x => / which the BAE report’s Approved leaves out/.test(x)).length === M.bae.offReport.length);
@@ -619,18 +620,18 @@ try {
     const unLine = (p, Mx) => {
       const us = p.rows.filter(r => r.covered).map(r => Mx.bae.unassigned.find(u => u.ap + '|' + u.fy === r.key))
         .filter(u => u && (u.approved !== 0 || u.authorized !== 0));
-      return us.length ? [us.map(u => AP_LABEL[u.ap] + ' FY' + u.fy + ' $' + SP.fmtMText(u.approved) + 'M').join('; ')
+      return us.length ? [us.map(u => AP_LABEL[u.ap] + ' ' + fy2(u.fy) + ' $' + SP.fmtMText(u.approved) + 'M').join('; ')
         + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).'] : [];
     };
     const offLine = p => { const o = p.rows.filter(r => r.covered && r.offObligated !== 0); return o.length ? ['Obligated includes money executed on budgets the BAE report’s '
-      + 'Approved leaves out (Flyaway (production), a budget that names no appropriation, or no Budget at all): ' + o.map(r => AP_LABEL[r.ap] + ' FY' + r.fy + ' $'
+      + 'Approved leaves out (Flyaway (production), a budget that names no appropriation, or no Budget at all): ' + o.map(r => AP_LABEL[r.ap] + ' ' + fy2(r.fy) + ' $'
       + SP.fmtMText(r.offObligated) + 'M').join('; ') + '. Obl % there counts it against an Approved that does not.'] : []; };
     const av = M.pmos.find(p => p.code === 'AV');
     same('PMO tab lines: what its figures count, and the money no plan event uses on its blocks', SP.pmoTabNotes(av, M), [PE_LINE].concat(unLine(av, M), offLine(av)));
     C.chk('fixture: AV’s tab shows blocks with money no plan event uses, so that line is there to see', unLine(av, M).length === 1, J(SP.pmoTabNotes(av, M)));
     const Me = models['bae-entered'], ave = Me.pmos.find(p => p.code === 'AV');
     same('PMO tab lines: a typed Authorized on a block the tab shows is said to be never split', SP.pmoTabNotes(ave, Me), [PE_LINE].concat(unLine(ave, Me), offLine(ave),
-      ['Authorized is entered for O&M FY2026 as a whole and is never split among the PMOs: this tab shows the BAE report’s Authorized for that block.']));
+      ['Authorized is entered for O&M FY26 as a whole and is never split among the PMOs: this tab shows the BAE report’s Authorized for that block.']));
     same('PMO tab lines with no report: none', SP.pmoTabNotes(M0.pmos[0], M0), []);
     // every tab: (no PMO) is the plan events with no PMO and says what every tab says (review M4-3's sentence on budgets whose
     // name ends in no code went with rules 4 and 7), and (M4-6) a tab whose own executed rows hold money Approved leaves out says so
@@ -682,7 +683,7 @@ try {
     const S = settingsFor('2026-10', 2025);
     const M = SP.buildModel(pulls, S, viewFor(), BAE), M0 = SP.buildModel(pulls, S, viewFor());
     const b = M.blocks.find(x => x.key === 'om|2027'), u = M.blocks.find(x => x.key === 'om|2026');
-    same('hand: a report adds no block (Full Fund FY2027 has report money and no pull row)', M.blocks.map(x => x.key), ['om|2026', 'om|2027']);
+    same('hand: a report adds no block (Full Fund FY27 has report money and no pull row)', M.blocks.map(x => x.key), ['om|2026', 'om|2027']);
     same('hand: the covered block: planned, the report’s Approved and Authorized, Obligated on the plan, short of half',
       [b.covered, b.planned, b.approved, b.authorized, b.authorizedSrc, b.obligated, b.unobligated, b.planShort],
       [true, 457000000, 1730000000, 1330000000, 'report', 150000000, 1580000000, true]);
@@ -719,13 +720,13 @@ try {
     // the words
     const N = M.summary.notes;
     same('hand: the Summary’s notes with a report', N, [
-      'Approved and Authorized come from the BAE report of 2026-01-31 12:00 (Report__BAE_x_2026-01-31_120000.xlsx) wherever it has figures for a block: it holds 7 rows of sustainment budgets (6 budgets), $19.00M Approved and $14.30M Authorized over every FY. Counted nowhere: 1 Flyaway (production) row, 1 row naming no appropriation, 1 row that could not be read and 1 row before FY2025. Its total row agrees with the rows read.',
-      'The BAE report has no figure for O&M FY2026: Approved there is the CCaR plan (marked §).',
-      'O&M FY2027: the CCaR plan ($4.57M) is 26% of the BAE report’s Approved ($17.30M); Obl % is measured against the report’s figure.',
-      'The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. O&M FY2027 $2.30M Approved and $0.30M Authorized of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up to the Summary less it.',
-      'The BAE report holds money for Full Fund FY2027 ($0.70M Approved, $0.00M Authorized), which the CCaR pull has no rows for: no block is shown for it.',
-      'Unprogrammed money is counted in the CCaR plan: O&M FY2027 $0.07M.',
-      'Authorized was neither entered nor in the BAE report for O&M FY2026; Approved is shown in its place (marked †).',
+      'Approved and Authorized come from the BAE report of 2026-01-31 12:00 (Report__BAE_x_2026-01-31_120000.xlsx) wherever it has figures for a block: it holds 7 rows of sustainment budgets (6 budgets), $19.00M Approved and $14.30M Authorized over every FY. Counted nowhere: 1 Flyaway (production) row, 1 row naming no appropriation, 1 row that could not be read and 1 row before FY25. Its total row agrees with the rows read.',
+      'The BAE report has no figure for O&M FY26: Approved there is the CCaR plan (marked §).',
+      'O&M FY27: the CCaR plan ($4.57M) is 26% of the BAE report’s Approved ($17.30M); Obl % is measured against the report’s figure.',
+      'The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. O&M FY27 $2.30M Approved and $0.30M Authorized of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up to the Summary less it.',
+      'The BAE report holds money for Full Fund FY27 ($0.70M Approved, $0.00M Authorized), which the CCaR pull has no rows for: no block is shown for it.',
+      'Unprogrammed money is counted in the CCaR plan: O&M FY27 $0.07M.',
+      'Authorized was neither entered nor in the BAE report for O&M FY26; Approved is shown in its place (marked †).',
       '3 rows marked Actual Execution ($1.70M) are dated after Oct-2026, the data-through month; they are counted as obligated.']);
     same('hand: line 2 names the report’s date', SP.summaryLine2(M), 'Data through Oct-2026 | Approved, Authorized = BAE report of 2026-01-31 12:00 (sustainment budgets)' + LINE2_TAIL);
     same('hand: the TOTAL carries † and §, never ‡ with nothing typed', SP.authMarks(M.summary.rows, M), { dag: true, ddag: false, sect: true });
@@ -835,21 +836,21 @@ try {
     same('§16 hand: the BAE Report sheet’s PMO column, row by row', M.bae.derived.map(d => d.goes), [
       PSML + ' 57.1%; ' + PPL + ' 28.6%; ' + AVL + ' 14.3%', AVL + ' 100.0%', 'No plan event uses it', TSSL + ' 50.0%; ' + AOL + ' 50.0%', 'No plan event uses it']);
     same('§16 hand: the Summary’s note', M.summary.notes.filter(x => x.startsWith('The PMO tabs share')), ['The PMO tabs share each budget’s Approved and Authorized among the PMOs '
-      + 'whose plan events use it, by their CCaR plan on it. O&M FY2027 $0.05M Approved and $0.04M Authorized of the BAE report’s money is on budgets no plan event uses, '
+      + 'whose plan events use it, by their CCaR plan on it. O&M FY27 $0.05M Approved and $0.04M Authorized of the BAE report’s money is on budgets no plan event uses, '
       + 'so the PMO tabs add up to the Summary less it.']);   // review P5-2: its Authorized too
     same('§16 hand: under a PMO tab', SP.pmoTabLines(M.pmos.find(p => p.code === 'CDS'), M), [
       'Approved and Authorized are the BAE report’s figures for the budgets this PMO’s plan events are assigned to; a budget the plan events of several PMOs use is split among them by each one’s CCaR plan on it. Obligated counts this PMO’s plan events.',
-      'O&M FY2027 $0.05M of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).']);
+      'O&M FY27 $0.05M of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).']);
     const L = SP.pmoSplitLists(M);
     same('§16 hand: the Import report’s two lists', [L.split.head, L.split.items.map(i => i.text), L.unassigned.head, L.unassigned.items.map(i => [i.why, i.text])], [
       'Budgets split among PMOs by their plan events', [
-        'O&M FY2027: “' + H('AV') + '” (Approved $1,000,000.00, Authorized $0.10), by each PMO’s CCaR plan on it, largest share first: ' + PSML + ', plan $40,000.00: Approved $571,428.57, '
+        'O&M FY27: “' + H('AV') + '” (Approved $1,000,000.00, Authorized $0.10), by each PMO’s CCaR plan on it, largest share first: ' + PSML + ', plan $40,000.00: Approved $571,428.57, '
           + 'Authorized $0.06; ' + PPL + ', plan $20,000.00: Approved $285,714.29, Authorized $0.03; ' + AVL + ', plan $10,000.00: Approved $142,857.14, Authorized $0.01.',
-        'O&M FY2027: “' + H('BOP') + '” (Approved $0.03, Authorized -$0.03), by each PMO’s CCaR plan on it, largest share first: ' + TSSL + ', plan $10,000.00: Approved $0.02, '
+        'O&M FY27: “' + H('BOP') + '” (Approved $0.03, Authorized -$0.03), by each PMO’s CCaR plan on it, largest share first: ' + TSSL + ', plan $10,000.00: Approved $0.02, '
           + 'Authorized -$0.02; ' + AOL + ', plan $10,000.00: Approved $0.01, Authorized -$0.01.'],
       'BAE report money no plan event uses (on no PMO tab)', [
-        ['nopull', 'O&M FY2027: “' + H('CDS') + '” (Approved $12,345.00, Authorized $0.00): no plan event uses it in this block.'],
-        ['noplan', 'O&M FY2027: “' + H('PP') + '” (Approved $40,000.00, Authorized $40,000.00): its plan events’ plan is not above zero.']]]);
+        ['nopull', 'O&M FY27: “' + H('CDS') + '” (Approved $12,345.00, Authorized $0.00): no plan event uses it in this block.'],
+        ['noplan', 'O&M FY27: “' + H('PP') + '” (Approved $40,000.00, Authorized $40,000.00): its plan events’ plan is not above zero.']]]);
     // the switches: with TSS off its plan events are hidden, so B5's whole goes to Alpha Office; the report rows of a service
     // switched off count nowhere, as every report row does
     const Mt = SP.buildModel(pulls, S, viewFor(['USAF']), BAE);
@@ -901,11 +902,11 @@ try {
         { key: normKey(FLY), name: FLY, kind: 'flyaway', rows: 1, planned: 10000000000, obligated: 10000000000 },
         { key: normKey(MOD), name: MOD, kind: 'noap', rows: 2, planned: 500000000, obligated: 200000000 },
         { key: '', name: '', kind: 'blank', rows: 2, planned: 75000000, obligated: 70000000 }] });
-    same('M4-6: model.bae.offReport lists the covered block alone (FY2027 is not covered: its Approved is its plan)', M.bae.offReport.map(o => [o.ap, o.fy, o.planned, o.obligated, o.budgets.length]),
+    same('M4-6: model.bae.offReport lists the covered block alone (FY27 is not covered: its Approved is its plan)', M.bae.offReport.map(o => [o.ap, o.fy, o.planned, o.obligated, o.budgets.length]),
       [['ff', 2026, 10575000000, 10270000000, 3]]);
     same('M4-6: an uncovered block has nothing to name', [u.covered, u.offReport], [false, null]);
-    same('M4-6: the Summary’s note, in its words', M.summary.notes.filter(x => x.startsWith('Full Fund FY2026: the CCaR plan counts')),
-      ['Full Fund FY2026: the CCaR plan counts $105.75M on 1 Flyaway (production) budget, 1 budget that names no appropriation and 2 rows with no Budget, which the BAE report’s Approved leaves out; $102.70M of it is obligated, so Obligated and Obl % count money that Approved does not. See the Import report.']);
+    same('M4-6: the Summary’s note, in its words', M.summary.notes.filter(x => x.startsWith('Full Fund FY26: the CCaR plan counts')),
+      ['Full Fund FY26: the CCaR plan counts $105.75M on 1 Flyaway (production) budget, 1 budget that names no appropriation and 2 rows with no Budget, which the BAE report’s Approved leaves out; $102.70M of it is obligated, so Obligated and Obl % count money that Approved does not. See the Import report.']);
     // §16.1: AV's Obligated (its own plan events' executed rows) holds the Flyaway and Modifications money; PP's the rows with
     // no Budget, which its PMO column names (rule 7 put them under (no PMO), by their blank budget)
     const pr = (code, key) => { const p = M.pmos.find(x => x.code === code); return p && p.rows.find(r => r.key === key); };
@@ -914,11 +915,11 @@ try {
       [14200000000, 10200000000, 70000000, 70000000, 0, 5000000000, 0]);
     same('M4-6: the AV tab says so under its table', SP.pmoTabNotes(M.pmos.find(p => p.code === 'AV'), M), [
       'Approved and Authorized are the BAE report’s figures for the budgets this PMO’s plan events are assigned to; a budget the plan events of several PMOs use is split among them by each one’s CCaR plan on it. Obligated counts this PMO’s plan events.',
-      'Obligated includes money executed on budgets the BAE report’s Approved leaves out (Flyaway (production), a budget that names no appropriation, or no Budget at all): Full Fund FY2026 $102.00M. Obl % there counts it against an Approved that does not.']);
+      'Obligated includes money executed on budgets the BAE report’s Approved leaves out (Flyaway (production), a budget that names no appropriation, or no Budget at all): Full Fund FY26 $102.00M. Obl % there counts it against an Approved that does not.']);
     // a block whose such money is planned only: the plan, not Obligated, holds it
     const Mp = SP.buildModel({ ff: { rows: [row({ budget: SUPT, cents: 4000000000 }), row({ budget: MOD, alloc: 'Not Allocated', cents: 300000000 })] } }, S, viewFor(), BAE);
-    same('M4-6: money planned and not obligated is named as the plan’s', Mp.summary.notes.filter(x => x.startsWith('Full Fund FY2026: the CCaR plan counts')),
-      ['Full Fund FY2026: the CCaR plan counts $3.00M on 1 budget that names no appropriation, which the BAE report’s Approved leaves out, so the plan counts money that Approved does not. See the Import report.']);
+    same('M4-6: money planned and not obligated is named as the plan’s', Mp.summary.notes.filter(x => x.startsWith('Full Fund FY26: the CCaR plan counts')),
+      ['Full Fund FY26: the CCaR plan counts $3.00M on 1 budget that names no appropriation, which the BAE report’s Approved leaves out, so the plan counts money that Approved does not. See the Import report.']);
     C.chk('M4-6: and no PMO tab claims Obligated it does not hold', Mp.pmos.every(p => SP.pmoTabNotes(p, Mp).length <= 1));
     // controls: every row on a budget the report can count names nothing; with no report, nothing of this is on the model
     const Mc = SP.buildModel({ ff: { rows: [row({ budget: SUPT, cents: 4000000000 })] } }, S, viewFor(), BAE);
@@ -945,7 +946,7 @@ try {
       [['om|2026', [1010, 1500], [510, 500]], ['om|2027', [300, 70], [300, 0]]]);
     same('diffBae: new and gone by name; a Flyaway budget is in neither; one whose only row could not be read is not new', [X.budgetsNew.map(e => e.key), X.budgetsGone.map(e => e.key)],
       [[normKey(D)], [normKey(Bn)]]);
-    same('diffBae: one whose FY2027 $0 row went is changed; largest first', X.budgetsChanged.map(e => [e.key, e.size, e.approved, e.authorized]),
+    same('diffBae: one whose FY27 $0 row went is changed; largest first', X.budgetsChanged.map(e => [e.key, e.size, e.approved, e.authorized]),
       [[normKey(A), 500, [1000, 1500], [500, 500]]]);
     // review I4-3: listed as changed, a budget whose row stopped reading read as cut to $0, its readable Approved included
     same('diffBae: a budget whose row stopped reading, and one new with only such a row, are listed apart, never new, gone or changed, with their unread rows',

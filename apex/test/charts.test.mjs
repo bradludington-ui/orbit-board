@@ -142,10 +142,10 @@ try {
     return /rgba\(5, ?87, ?149, ?1(\.0+)?\)|rgb\(5, ?87, ?149\)/.test(big.style.background) && big.classList.contains('hot') && tds.filter(td => td.getAttribute('data-c') === '0').every(td => !td.style.background && td.textContent === ''); })());
   C.eq('burn-up: one for each block, in the Overview’s order', [...m.querySelectorAll('.chburn')].map(f => f.getAttribute('data-bk')), SP.overviewOf(M, null).charts.map(c => c.key));
   { const f = m.querySelector('.chburn[data-bk="om|2027"]'), b = M.blocks.find(x => x.key === 'om|2027'), want = b.obl[M.asOfIndex].v - b.goalC[M.asOfIndex];
-    C.chk('burn-up, O&M FY2027: the gap said is the slide block’s Obligation % less its OSD goal for October (4.0 of 12.2 awarded, 32.79%, against 8.33%)',
+    C.chk('burn-up, O&M FY27: the gap said is the slide block’s Obligation % less its OSD goal for October (4.0 of 12.2 awarded, 32.79%, against 8.33%)',
       Math.abs(Number(f.querySelector('.chgap').getAttribute('data-gap')) - want) < 1e-12 && Math.abs(want - (4 / 12.2 - 0.0833)) < 1e-9 && /^Oct: 32\.79%, 24\.5 points ahead of the goal\.$/.test(f.querySelector('.chgap').textContent),
       f.querySelector('.ovlab').textContent); }
-  C.chk('burn-up, O&M FY2026 (a second-year block, goal 100%): behind, in words', /points behind the goal/.test(m.querySelector('.chburn[data-bk="om|2026"] .chgap.behind').textContent));
+  C.chk('burn-up, O&M FY26 (a second-year block, goal 100%): behind, in words', /points behind the goal/.test(m.querySelector('.chburn[data-bk="om|2026"] .chgap.behind').textContent));
   // against the Award calendar: a month's three parts are its Total cell
   { const tot = (await T.view('cal')).querySelectorAll('.calt tr.calt-tot td'); const cal = [...tot].slice(0, -1).map(td => Number(td.getAttribute('data-c')));
     C.eq('each month’s three parts add to the Award calendar’s Total row', X.cols.map(c => c.awarded + c.late + c.projected), cal); }
@@ -156,8 +156,8 @@ try {
   C.chk('… the late card says nothing is late, and the burn-up still shows every block (it is a block’s figure)', /Nothing is past its projected date/.test(m.querySelector('[data-ch=late]').textContent) && m.querySelectorAll('.chburn').length === 3);
   await pickIn('pmo', 'All'); m = await pickIn('ap', 'Initial Spares');
   C.eq('the Appropriation picker reaches the burn-up too', [[...m.querySelectorAll('.chburn')].map(f => f.getAttribute('data-bk')), T.doc.getElementById('uiChCount').textContent], [['sp|2027'], '1 requirement']);
-  await pickIn('ap', 'All'); m = await pickIn('fy', 'FY2026');
-  C.eq('the FY picker: FY2026’s two requirements and its one block', [T.doc.getElementById('uiChCount').textContent, rects(), [...m.querySelectorAll('.chburn')].map(f => f.getAttribute('data-bk'))],
+  await pickIn('ap', 'All'); m = await pickIn('fy', 'FY26');
+  C.eq('the FY picker: FY26’s two requirements and its one block', [T.doc.getElementById('uiChCount').textContent, rects(), [...m.querySelectorAll('.chburn')].map(f => f.getAttribute('data-bk'))],
     ['2 requirements', [['Prior Yr', 'awarded', D(2e6)], ['Dec', 'projected', D(2e6)]], ['om|2026']]);
   m = await pickIn('fy', 'All');
   // the ways on

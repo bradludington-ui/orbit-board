@@ -146,7 +146,7 @@ FY. Import it beside the CCaR pull to fill the stoplight tables with the budgets
     name carries no date is known by the day you imported it.
   - The page asks first when the new report has fewer than half the readable rows of the one on screen.
   - The message says how many of the report's rows count (its sustainment budgets of the First FY or later, in the services
-    and lanes shown, FY2025 O&M OBBBA funding left out) and why the others do not.
+    and lanes shown, FY25 O&M OBBBA funding left out) and why the others do not.
   - Imported before any pull, the report waits for one, and *No data yet* shows its import report: the rows that could not
     be read and the check against its own total row.
   - A workbook this tool exported can be imported again: its *BAE Report* sheet is read as the report, and the five columns
@@ -290,14 +290,14 @@ What changed); *Set up* (Settings). The **filter bar** at the top of each view h
 
 - **Services ▾** and **Lanes ▾** each open a list of checkboxes (services grouped Air Force, then Marine Corps and Navy, with
   *All* and *None*). The button says what is counted: *All 6*, *5 of 6*, *Both*, *Discretionary*.
-- The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY2027
+- The view's own boxes (PMO, Appropriation, FY, and IPT on Charts) sit beside them. Each screen keeps its own: picking FY27
   on Requirements does not change the Calendar. My PMO's PMO box always shows one PMO, so it has no *All*.
 - On Requirements, the Calendar, Charts, SRRB and My PMO, a pick stays picked when the switches leave it nothing to show,
   as it always has on Unobligated. Pick Propulsion, then turn every service off: the box says *Propulsion (PP) (no items shown)*,
   the page says the filter stays chosen, and when you tick USAF the list comes back as Propulsion's USAF requirements, not
   every PMO's. Its chip's ✕, or Clear all, takes it off. My PMO's office has no chip: pick another office to move off it.
 - Anything that narrows the page gets a **chip** under the bar, whether it sits in the bar or on the page itself: *USAF left
-  out*, *Mandatory not counted*, *FY: FY2027*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
+  out*, *Mandatory not counted*, *FY: FY27*, *Projected award: Past its projected date*, *Find: “Lark”*, *Show: Unobligated
   only*. A box that narrows is outlined. A chip's **✕** puts that one back, and the keyboard moves to the next chip (or
   to Services ▾ once none is left). **Clear all** puts back everything on that screen at once: every service and lane
   counted, every box and button back at *All*, every Find box emptied. The message line says exactly what it put back, and
@@ -568,20 +568,20 @@ The filter bar has a box for each service and one for each lane (Discretionary a
 ## Data through and First FY
 
 - **Data through** is the last month whose data counts as actual. The execution year is the FY of that month. For
-  example, Data through Oct-2026 makes the execution year FY2027.
+  example, Data through Oct-2026 makes the execution year FY27.
   - It takes a month from January 1990 to December 2100. While you type a year, nothing changes until the year is whole.
     If you leave the box with a year not finished, or empty, it goes back to the month in use and the message line says so.
-- **First FY** is the oldest money year shown. It starts at FY2025. Money for earlier years is counted nowhere, and the
+- **First FY** is the oldest money year shown. It starts at FY25. Money for earlier years is counted nowhere, and the
   Summary's notes say how much there is.
 - **A plan event of $0.00 is left out** (Brad, 13 Nov 2026): a CCaR pull row whose Amount is exactly zero is a placeholder.
   It is in no list, count, calendar or sheet, and no dollar figure moves. The Import report says how many there are.
-- **O&M FY2025 is left out entirely** (Brad, 13 Nov 2026): none of its CCaR pull rows and none of the BAE report's rows
+- **O&M FY25 is left out entirely** (Brad, 13 Nov 2026): none of its CCaR pull rows and none of the BAE report's rows
   for it is shown or counted on any view, in the workbook or in a picture. The files and the saved plan still hold them;
-  the Import report says how many rows were left out, and nothing else names it. FY2025 of every other appropriation is
-  unchanged. This covers the rule below, which now has no O&M FY2025 row left to act on.
-- **FY2025 O&M OBBBA funding is left out** of every figure, block, list and picture, whatever the switches show (Brad, 11
+  the Import report says how many rows were left out, and nothing else names it. FY25 of every other appropriation is
+  unchanged. This covers the rule below, which now has no O&M FY25 row left to act on.
+- **FY25 O&M OBBBA funding is left out** of every figure, block, list and picture, whatever the switches show (Brad, 11
   Nov 2026: *"Just leave FY25 OBBBA funding out. Although it's active technically, it's not a reporting year."*, and then
-  *"Yes, leave out OBBBA funding for O&M but leave it in for Spares."*). A row is FY2025 O&M OBBBA funding when its
+  *"Yes, leave out OBBBA funding for O&M but leave it in for Spares."*). A row is FY25 O&M OBBBA funding when its
   appropriation is O&M, its FY is 2025, and it is marked OBBBA: the word OBBBA, in any case, is in its Budget (a BAE report
   row's Budget Name), or
   - for a BAE report row, in its *Budget Flex 02* column (found by its heading; the report marks most of its OBBBA money
@@ -591,7 +591,7 @@ The filter bar has a box for each service and one for each lane (Discretionary a
     row is judged by its own Budget alone.
   - It is a fixed rule, not a setting. OBBBA funding of every other appropriation (Initial Spares, Full Fund, OPN) counts
     like any other money. An OBBBA budget of any other FY counts like any row, and so does a name where OBBBA is only part
-    of a longer word. The Import report lists the FY2025 OBBBA money outside O&M that counts (while First FY is 2025 or
+    of a longer word. The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is FY25 or
     earlier): the CCaR pull's rows whose Budget holds the word, and the BAE report's rows whose Budget Name or Budget
     Flex 02 holds it. OBBBA money of any other FY is not listed.
   - It is treated as money before First FY is: an appropriation and FY whose only rows it is has no block, and under a
@@ -600,7 +600,7 @@ The filter bar has a box for each service and one for each lane (Discretionary a
   - When such rows are loaded, the Summary's notes say how much is left out, Settings states the rule under First FY, and
     the Import report lists each budget with its rows, plan and obligated dollars (naming those left out because the BAE
     report marks them), and the BAE report's rows of it, named OBBBA and marked in Budget Flex 02 only. The raw data sheets
-    and the *BAE Report* sheet list every such row, with *FY2025 O&M OBBBA funding (not a reporting year)* as the reason it
+    and the *BAE Report* sheet list every such row, with *FY25 O&M OBBBA funding (not a reporting year)* as the reason it
     is not counted, adding *marked in Budget Flex 02* (a report row) or *marked in the BAE report's Budget Flex 02* (a pull
     row) where the row's own name does not hold the word. **What changed** compares the pulls row for row, these included,
     and says so when the pulls it compares hold any; it leaves them out of the BAE report's comparison as it leaves
@@ -637,7 +637,7 @@ data too). Nothing about the figures changes, and on a computer the page looks a
 
 ## Export Excel
 
-**Export Excel** downloads a workbook named `APEX FY2027 - data through Oct-2026 - 2026-11-09.xlsx`, for
+**Export Excel** downloads a workbook named `APEX FY27 - data through Oct-2026 - 2026-11-09.xlsx`, for
 example. Your browser puts it in its downloads folder, or asks where to save it, as it does the pictures.
 
 - It holds the Summary, Slide Snapshots, a sheet per appropriation, a tab per PMO, Unobligated, the raw data sheets,
@@ -659,7 +659,7 @@ example. Your browser puts it in its downloads folder, or asks where to save it,
 after the page's pickers, its Find box and the filter bar's switches, in the order shown, with the same columns and figures
 (numbers, not text: $M on Requirements, My PMO and SRRB, $K on Unfunded). The sheet is marked CUI at the top and the bottom
 and in its printed header and footer, and says which pickers were set, what the filter bar shows and the Data through month.
-The file is named like the workbook, with the page: `APEX FY2027 - Unfunded list - data through Oct-2026 - 2026-11-22.xlsx`.
+The file is named like the workbook, with the page: `APEX FY27 - Unfunded list - data through Oct-2026 - 2026-11-22.xlsx`.
 It works in a view-only copy too, changes nothing in the plan, and is not there when nothing is listed. It is not printed.
 
 ## Pictures for slides
@@ -753,7 +753,7 @@ way is wider for its height than the slide region; size it by its width.
   - **Behind** (red): more than 10 points behind.
   - In the month columns after Data through, the status is the plan's, shown in italic.
 - **Which rows count:** a row counts when its FY and Amount can be read, its appropriation is known, its FY is at least
-  First FY, it is not FY2025 O&M OBBBA funding (see *Data through and First FY*), and the switches show its service and
+  First FY, it is not FY25 O&M OBBBA funding (see *Data through and First FY*), and the switches show its service and
   lane.
 - **Unobligated Requirements** lists every counted row that is not *Actual Execution*.
   - Items are grouped by column, status and plan event. Each item shows its dollars, largest first within each month.

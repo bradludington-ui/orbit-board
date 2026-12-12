@@ -22,7 +22,7 @@ const K = k => k * 100000;
 const tl = (rank, title, pmo, ccar, k) => ({ ap: 'om', fy: 2027, sheet: 'O&M', row: 9 + rank, rank: String(rank), title, pmo, ccar, cents: [K(k), 0, 0, 0, 0, 0, 0], total: K(k), status: 'Unfunded', exec: 'Yes', sfcb: '' });
 const TRK = { ok: true, fy: 2027, name: 'UFR Tracker FY27.xlsx', unit: 1000, tabs: [{ sheet: 'O&M' }], notes: [], ignored: [],
   lines: [tl(1, 'Depot tooling', 'AV', 'TS9', 900), tl(2, 'Field kits', 'PP', 'TS8', 500), tl(3, 'Test sets', 'AV', 'TS7', 300)] };
-const ASK = 'Remove the FY2027 unfunded list, “UFR Tracker FY27.xlsx”: its 3 lines, $1,700,000.00, as the tracker has them? Only importing the tracker again brings them back. '
+const ASK = 'Remove the FY27 unfunded list, “UFR Tracker FY27.xlsx”: its 3 lines, $1,700,000.00, as the tracker has them? Only importing the tracker again brings them back. '
   + 'Lines added by hand, ranks and changes made to its lines are kept.';
 
 const tt = loadTool({ html: pageHtml({}) });
@@ -53,7 +53,7 @@ try {
   click(main().querySelector('button[data-act=ufrdel][data-fy="2027"]')); await settle();
   C.eq('Remove asks first, naming the year, the file, its lines and their total, and what is kept', asked, [ASK]);
   C.eq('Cancel: the plan is as it was, nothing is marked unsaved, and nothing is said', [J(SP.state) === state0, SP.isDirty() === dirty0, doc.getElementById('uiMsg').textContent === msg0], [true, true, true]);
-  C.chk('… and Settings still lists the FY2027 list, with its Remove', /^FY2027: “UFR Tracker FY27\.xlsx”/.test(main().querySelector('#uiUfrList li').textContent) && !!main().querySelector('button[data-act=ufrdel][data-fy="2027"]'),
+  C.chk('… and Settings still lists the FY27 list, with its Remove', /^FY27: “UFR Tracker FY27\.xlsx”/.test(main().querySelector('#uiUfrList li').textContent) && !!main().querySelector('button[data-act=ufrdel][data-fy="2027"]'),
     main().querySelector('#uiUfrList').textContent);
 
   // ---------------------------------------------------------------- Remove, then OK: the tracker's lines go, the rest is kept
@@ -61,9 +61,9 @@ try {
   click(main().querySelector('button[data-act=ufrdel][data-fy="2027"]')); await settle();
   C.eq('OK: asked again, the same question', asked, [ASK, ASK]);
   C.chk('… the tracker’s list is out of the plan, and Settings says the year holds only the line added by hand, with no Remove',
-    !SP.state.ufr && main().querySelector('#uiUfrList').textContent.trim() === 'FY2027: no tracker loaded · 1 line added by hand · $100,000.00' && !main().querySelector('button[data-act=ufrdel]'),
+    !SP.state.ufr && main().querySelector('#uiUfrList').textContent.trim() === 'FY27: no tracker loaded · 1 line added by hand · $100,000.00' && !main().querySelector('button[data-act=ufrdel]'),
     J([!!SP.state.ufr, main().querySelector('#uiUfrList').textContent]));
-  C.eq('… and the message says so', doc.getElementById('uiMsg').textContent.trim(), 'The FY2027 unfunded list was removed. Required on FY2027 lines is Approved again.');
+  C.eq('… and the message says so', doc.getElementById('uiMsg').textContent.trim(), 'The FY27 unfunded list was removed. Required on FY27 lines is Approved again.');
   C.eq('… the ranks and the changes made to its lines are kept, as the question said', [J(SP.state.ufrRank) === rank0, J(SP.state.ufrEdits) === edits0], [true, true]);
   await view('ufr');
   C.chk('… and the Unfunded page lists only the line added by hand', ufrTitles().length === 1 && /Added kit/.test(ufrTitles()[0]), J(ufrTitles()));

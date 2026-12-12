@@ -65,7 +65,7 @@ try {
   // the plan events stay largest first under the moved title
   await change(sec().querySelector('select[data-act=lvl]'), '3');
   C.eq('Tessa C’s plan events stay in the standard order (largest first)', J(labs(3).slice(labs(3).indexOf('E3'), labs(3).indexOf('E3') + 2)), J(['E3', 'E4']));
-  C.eq('kept in this browser: Propulsion first for O&M FY2027', J(JSON.parse(W.localStorage.getItem('sfcbsp.order')).pmo['om|2027'][0]), J(SP.normKey('Propulsion (PP)')));
+  C.eq('kept in this browser: Propulsion first for O&M FY27', J(JSON.parse(W.localStorage.getItem('sfcbsp.order')).pmo['om|2027'][0]), J(SP.normKey('Propulsion (PP)')));
   C.chk('the saved plan holds no order', !/"order"|sfcbsp\.order/.test(JSON.stringify(SP.state)));
   // the PMO page shows Air Vehicle's titles in the same order
   await click(doc.querySelector('#uiNav [data-v=pmos]'));

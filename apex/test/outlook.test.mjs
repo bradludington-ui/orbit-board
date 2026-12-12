@@ -85,7 +85,7 @@ try {
   const sum0 = J(Wd.eval('ui_model()').summary);
 
   await click(doc.querySelector('#uiNav [data-v="outlook"]'));
-  C.chk('it opens: its title and its own sheet', txt(main().querySelector('h2.oltitle')) === 'Monthly Outlook: 30, 60 and 90 days' && /\bol\b/.test(main().className), main().className);
+  C.chk('it opens: its title, under the portfolio’s name (§95), and its own sheet', txt(main().querySelector('h2.oltitle')) === 'F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days' && /\bol\b/.test(main().className), txt(main().querySelector('h2.oltitle')));
   C.chk('the bar names Data through and the three months', /Data through Nov-2026 · 30 days: Dec 2026 · 60 days: Jan 2027 · 90 days: Feb 2027 · \$M/.test(txt(doc.getElementById('uiOlWhen'))), txt(doc.getElementById('uiOlWhen')));
 
   // the tiles
@@ -99,18 +99,18 @@ try {
   C.chk('… one requirement', /^1 requirement\b/.test(tileS('late')), tileS('late'));
   C.eq('Planned, next 90 days: 20,400', tile('next'), M$(20400));
   C.chk('… 6 requirements, Dec to Feb 2027', /^6 requirements, Dec to Feb 2027/.test(tileS('next')), tileS('next'));
-  C.eq('Expiring 30 Sep: FY2027’s unobligated 22,000', tile('expiring'), M$(22000));
+  C.eq('Expiring 30 Sep: FY27’s unobligated 22,000', tile('expiring'), M$(22000));
   C.chk('… in one block', /in 1 block in its last year/.test(tileS('expiring')), tileS('expiring'));
   C.eq('§91 five tiles, the status tile gone (“Remove the Against the OSD Goal”)', J([...main().querySelectorAll('.oltiles > .tile')].map(t => t.getAttribute('data-tile'))),
     J(['obligated', 'todate', 'late', 'next', 'expiring']));
 
   // the table: a row a block, in the Summary's order
   const T = [...main().querySelectorAll('#uiOlT tbody tr')].map(tr => [...tr.children].map(x => txt(x)));
-  C.eq('the table’s rows: O&M FY2026, then FY2027', J(T.map(r => r.slice(0, 2))), J([['O&M', 'FY2026'], ['O&M', 'FY2027']]));
-  C.eq('FY2026 (expired): Approved, Obligated, Obl % / goal now, Late; then each month: Planned, Obl % / goal', J(T[0].filter((x, i) => ![5, 9, 12, 15].includes(i))),
-    J(['O&M', 'FY2026', M$(3500), M$(2500), '71.43 / 100.00', '-', M$(1000), '100.00 / 100.00', '-', '100.00 / 100.00', '-', '100.00 / 100.00']));
-  C.eq('FY2027 (first year): Dec 6,400 (Delta, Alpha, Echo, Foxtrot), Jan 12,000, Feb 1,000, each month’s % against om1’s goal', J(T[1].filter((x, i) => ![5, 9, 12, 15].includes(i))),
-    J(['O&M', 'FY2027', M$(27000), M$(5000), '18.52 / 16.67', M$(1500), M$(6400), '47.78 / 25.00', M$(12000), '92.22 / 33.33', M$(1000), '95.93 / 41.67']));
+  C.eq('the table’s rows: O&M FY26, then FY27', J(T.map(r => r.slice(0, 2))), J([['O&M', 'FY26'], ['O&M', 'FY27']]));
+  C.eq('FY26 (expired): Approved, Obligated, Obl % / goal now, Late; then each month: Planned, Obl % / goal', J(T[0].filter((x, i) => ![5, 9, 12, 15].includes(i))),
+    J(['O&M', 'FY26', M$(3500), M$(2500), '71.43 / 100.00', '-', M$(1000), '100.00 / 100.00', '-', '100.00 / 100.00', '-', '100.00 / 100.00']));
+  C.eq('FY27 (first year): Dec 6,400 (Delta, Alpha, Echo, Foxtrot), Jan 12,000, Feb 1,000, each month’s % against om1’s goal', J(T[1].filter((x, i) => ![5, 9, 12, 15].includes(i))),
+    J(['O&M', 'FY27', M$(27000), M$(5000), '18.52 / 16.67', M$(1500), M$(6400), '47.78 / 25.00', M$(12000), '92.22 / 33.33', M$(1000), '95.93 / 41.67']));
   C.eq('… each month’s status', J([T[1][9], T[1][12], T[1][15]]), J(['On track', 'On track', 'On track']));
   const foot = [...main().querySelectorAll('#uiOlT tfoot tr.total > *')].map(x => txt(x));
   C.eq('TOTAL: Approved, Obligated, Obl %, Late and each month’s Planned', J([foot[1], foot[2], foot[3], foot[5], foot[6], foot[9], foot[12]]),
@@ -120,7 +120,7 @@ try {
   // §91 the two lists' bars
   C.chk('a bar over the planned awards, before the three months', txt(doc.getElementById('uiOlSecPlan')).startsWith('Planned awards: next 30, 60 and 90 days')
     && !!(doc.getElementById('uiOlSecPlan').compareDocumentPosition(doc.getElementById('uiOlHappen')) & Wd.Node.DOCUMENT_POSITION_FOLLOWING), txt(doc.getElementById('uiOlSecPlan')));
-  C.chk('a bar over the unfunded, naming FY2027', /^Unfunded: top 5 of each appropriation.*FY2027/.test(txt(doc.getElementById('uiOlSecUfr'))), txt(doc.getElementById('uiOlSecUfr')));
+  C.chk('a bar over the unfunded, naming FY27', /^Unfunded: top 5 of each appropriation.*FY27/.test(txt(doc.getElementById('uiOlSecUfr'))), txt(doc.getElementById('uiOlSecUfr')));
   // what has to happen: five largest a month, the rest added up
   const box = ym => main().querySelector('#uiOlHappen section[data-ym="' + ym + '"]');
   const lines = el => [...el.querySelectorAll('table.olli tr')].map(tr => [...tr.children].map(x => txt(x)));
@@ -136,15 +136,70 @@ try {
   // the top 5 unfunded, in the ranking, FY2027 only
   const ug = main().querySelector('#uiOlUfr .olug[data-ap="om"]');
   C.chk('the unfunded box lists O&M', !!ug);
-  C.eq('… its 6 FY2027 lines, 2,100 in all (FY2028’s list is not counted)', txt(ug && ug.querySelector('h4 span')), M$(2100) + ' · 6 lines');
+  C.eq('… its 6 FY27 lines, 2,100 in all (FY28’s list is not counted)', txt(ug && ug.querySelector('h4 span')), M$(2100) + ' · 6 lines');
   C.eq('§91 no OPN group, its line listed nowhere', J([[...main().querySelectorAll('#uiOlUfr .olug')].map(g => g.getAttribute('data-ap')), /Opn Gap Line/.test(txt(main()))]), J([['om'], false]));
   C.eq('… the top 5 in rank order', J(ug ? lines(ug).map(r => r.slice(0, 2)) : []), J([['1', 'Unf One'], ['2', 'Unf Two'], ['3', 'Unf Three'], ['4', 'Unf Four'], ['5', 'Unf Five']]));
 
   // expiring and expired, beside the charts (§91 "D")
   C.chk('expiring money is the last box in the charts’ row', !!doc.getElementById('uiOlExp') && doc.getElementById('uiOlExp').parentElement === doc.getElementById('uiOlCharts')
     && doc.getElementById('uiOlCharts').lastElementChild === doc.getElementById('uiOlExp'));
-  C.eq('Expiring: FY2027, 22,000 unobligated, 21,300 planned by 30 Sep, 700 not', J(lines(doc.getElementById('uiOlExp')).filter(r => r[0] !== 'Block')), J([['O&M FY2027', M$(22000), M$(21300), M$(700)]]));
-  C.chk('Expired: FY2026, 1,000 unobligated, named apart', /Expired, no longer to be obligated: O&M FY2026 1\.00 unobligated/.test(txt(doc.getElementById('uiOlExpd'))), txt(doc.getElementById('uiOlExpd')));
+  C.eq('Expiring: FY27, 22,000 unobligated, 21,300 planned by 30 Sep, 700 not', J(lines(doc.getElementById('uiOlExp')).filter(r => r[0] !== 'Block')), J([['O&M FY27', M$(22000), M$(21300), M$(700)]]));
+  C.chk('Expired: FY26, 1,000 unobligated, named apart', /Expired, no longer to be obligated: O&M FY26 1\.00 unobligated/.test(txt(doc.getElementById('uiOlExpd'))), txt(doc.getElementById('uiOlExpd')));
+
+  // §93 ONE PMO (Brad, 12 Dec 2026: "can we add a feature to filter by PMO?"; "always to All PMOs to start"; "reflection of just
+  // that PMO"; "only reflect what's allocated to that PMO"). Written out by hand from the rows above, office by office:
+  //   AV  FY2027 Alpha 5,000 awarded + 2,000 Dec, Bravo 1,500 late, Foxtrot 600 Dec, Golf 400 Mar, Hotel 700 Oct 2027:
+  //            Approved 10,200, obligated 5,000, 49.02%; Dec planned 2,600, its plan (5,000 + 1,500 + 2,600) / 10,200 = 89.22%
+  //       FY2026 India 2,500 awarded + 1,000 Dec: Approved 3,500, obligated 2,500
+  //       tiles: obligated 7,500 of 13,700; to date 7,500 of 9,000; late 1,500 (1); next 90 days Dec 3,600 (Alpha, India,
+  //       Foxtrot) = 3 requirements; expiring FY2027 5,200 unobligated, 4,500 planned by 30 Sep (2,000 + 1,500 + 600 + 400), 700 not
+  //       unfunded: Unf Two, Three, Four, Six = 1,500 in 4 lines
+  //   PP  FY2027 Charlie 12,000 Jan, Delta 3,000 Dec + 1,000 Feb, Echo 800 Dec: Approved 16,800, obligated 0; nothing to date;
+  //       no late; next 90 days 3,800 + 12,000 + 1,000 = 16,800 (3 requirements); expiring 16,800, all planned; no FY2026
+  //       unfunded: Unf One, Five = 600 in 2 lines
+  // The two offices add to the whole page's 30,500 Approved, and differ from each other and from it in every figure checked.
+  const pmoSel = () => doc.getElementById('uiOlPmo');
+  C.eq('the PMO picker: All PMOs, then each office', J([...(pmoSel() || { options: [] }).options].map(o => o.textContent)), J(['All PMOs', AV, PP]));
+  C.eq('… opening on All PMOs', (pmoSel() || {}).value, '*');
+  const pickPmo = async label => { const sl = pmoSel(); sl.value = [...sl.options].find(o => o.textContent === label).value; sl.dispatchEvent(new Wd.Event('change', { bubbles: true })); await settle(); };
+  await pickPmo(AV);
+  C.eq('AV: the title names the portfolio and the office', txt(main().querySelector('h2.oltitle')), 'F-35 Sustainment Portfolio · AV · Monthly Outlook: 30, 60 and 90 days');
+  C.eq('AV: the tiles', J(['obligated', 'todate', 'late', 'next', 'expiring'].map(tile)), J([M$(7500), '83.33%', M$(1500), M$(3600), M$(5200)]));
+  C.chk('AV: … of 13,700 Approved; 3 requirements in the next 90 days', tileS('obligated').includes(M$(13700) + ' Approved') && /^3 requirements,/.test(tileS('next')), tileS('obligated') + ' | ' + tileS('next'));
+  const TA = [...main().querySelectorAll('#uiOlT tbody tr')].map(tr => [...tr.children].map(x => txt(x)));
+  C.eq('AV: the table, its own blocks: FY26 and FY27', J(TA.map(r => r.slice(0, 2))), J([['O&M', 'FY26'], ['O&M', 'FY27']]));
+  C.eq('AV: FY27’s Approved, Obligated, Obl % / goal now, Late, Dec’s Planned and Obl % against the appropriation’s goal', J([TA[1][2], TA[1][3], TA[1][4], TA[1][6], TA[1][7], TA[1][8]]),
+    J([M$(10200), M$(5000), '49.02 / 16.67', M$(1500), M$(2600), '89.22 / 25.00']));
+  C.eq('AV: Dec lists its own three', J(lines(box('2026-12')).map(r => r[0])), J(['Alpha Bundle', 'India Deck', 'Foxtrot Pad']));
+  C.chk('AV: Jan and Feb have nothing planned', /Nothing planned/.test(txt(box('2027-01'))) && /Nothing planned/.test(txt(box('2027-02'))));
+  const ugA = main().querySelector('#uiOlUfr .olug[data-ap="om"]');
+  C.eq('AV: its unfunded lines alone, in the ranking', J([txt(ugA && ugA.querySelector('h4 span')), ugA ? lines(ugA).map(r => r.slice(0, 2)) : []]),
+    J([M$(1500) + ' · 4 lines', [['2', 'Unf Two'], ['3', 'Unf Three'], ['4', 'Unf Four'], ['6', 'Unf Six']]]));
+  C.chk('AV: the unfunded bar names the office', /^Unfunded: top 5 of each appropriation, AV/.test(txt(doc.getElementById('uiOlSecUfr'))), txt(doc.getElementById('uiOlSecUfr')));
+  C.eq('AV: expiring, its own money', J(lines(doc.getElementById('uiOlExp')).filter(r => r[0] !== 'Block')), J([['O&M FY27', M$(5200), M$(4500), M$(700)]]));
+  const avChart = Wd.eval('SP.overviewOf(SP.outlookPmoModel(ui_model(), ' + J(Wd.eval('ui_model()').pmos.find(p => p.label === 'Air Vehicle (AV)').key) + '), ui_model().E).charts');
+  C.eq('AV: its own burn-up (FY27, Dec’s plan 89.22%) against the appropriation’s goal', J(avChart.map(c => [c.fy, Math.round(c.months[2].v * 10000) / 100, Math.round(c.months[2].goal * 10000) / 100])), J([[2027, 89.22, 25]]));
+  C.eq('AV: the page draws that chart, one of it', main().querySelectorAll('#uiOlCharts figure.olc').length, 1);
+  await pickPmo(PP);
+  C.eq('PP: the title', txt(main().querySelector('h2.oltitle')), 'F-35 Sustainment Portfolio · PP · Monthly Outlook: 30, 60 and 90 days');
+  C.eq('PP: the tiles (nothing to date: —)', J(['obligated', 'todate', 'late', 'next', 'expiring'].map(tile)), J([M$(0), '—', M$(0), M$(16800), M$(16800)]));
+  C.eq('PP: the table, FY27 alone', J([...main().querySelectorAll('#uiOlT tbody tr')].map(tr => txt(tr.children[1]) + ' ' + txt(tr.children[2]))), J(['FY27 ' + M$(16800)]));
+  C.eq('PP: the months: Delta and Echo; Charlie; Delta', J(['2026-12', '2027-01', '2027-02'].map(ym => lines(box(ym)).map(r => r[0]))), J([['Delta Lift', 'Echo Gear'], ['Charlie Pool'], ['Delta Lift']]));
+  const ugP = main().querySelector('#uiOlUfr .olug[data-ap="om"]');
+  C.eq('PP: its unfunded lines', J(ugP ? lines(ugP).map(r => r.slice(0, 2)) : []), J([['1', 'Unf One'], ['5', 'Unf Five']]));
+  C.chk('PP: no expired block (FY26 is AV’s)', !doc.getElementById('uiOlExpd'));
+  // the two offices are the page, split: Approved adds up, and the Summary is untouched
+  const Mw = Wd.eval('ui_model()'), keys = Mw.pmos.map(p => p.key);
+  const sumA = keys.reduce((n, k) => n + S.outlookPmoModel(Mw, k).summary.total.approved, 0);
+  C.eq('AV and PP’s Approved add to the whole page’s 30,500', sumA, Mw.summary.total.approved);
+  C.eq('… and the model is not changed by reading an office', J(Wd.eval('ui_model()').summary), sum0);
+  C.chk('a PMO the model does not have is null', S.outlookPmoModel(Mw, 'no such office') === null);
+  // the printed line under it says nothing new; the title names the office on paper (the bar with the picker is not printed)
+  C.chk('the picker sits in the bar that is not printed', !!pmoSel() && !!pmoSel().closest('.olbar'));
+  // back to All, then away and back: All PMOs each time the page is opened ("always to All PMOs to start")
+  await click(doc.querySelector('#uiNav [data-v="summary"]'));
+  await click(doc.querySelector('#uiNav [data-v="outlook"]'));
+  C.eq('opened again: All PMOs, the whole page', J([(pmoSel() || {}).value, txt(main().querySelector('h2.oltitle')), tile('obligated')]), J(['*', 'F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days', M$(7500)]));
 
   // the model the page draws (the same figures, held where a picture or a test reads them)
   const X = S.outlookOf(Wd.eval('ui_model()'), S.requirementsOf(Wd.eval('ui_model()')));
@@ -158,7 +213,7 @@ try {
 
   // §91 the printed line: Data through, no import dates on this page; every other page keeps them
   const ph = () => (doc.getElementById('uiPrintHead') || {}).textContent || '';
-  C.chk('the outlook’s printed line: Data through Nov-2026, no import dates', /^APEX FY2027 · Data through Nov-2026 · /.test(ph()) && !/imported/.test(ph()), ph());
+  C.chk('the outlook’s printed line: Data through Nov-2026, no import dates', /^APEX FY27 · Data through Nov-2026 · /.test(ph()) && !/imported/.test(ph()), ph());
   await click(doc.querySelector('#uiNav [data-v="summary"]'));
   C.chk('… the Summary’s printed line still names them', /Data through Nov-2026/.test(ph()) && /imported/.test(ph()), ph());
   await click(doc.querySelector('#uiNav [data-v="outlook"]'));
@@ -182,18 +237,23 @@ try {
   await open2();
   C.chk('no unfunded list loaded: the box says so', /No unfunded list is loaded\./.test(txt(d2.getElementById('uiOlUfr'))), txt(d2.getElementById('uiOlUfr')));
   A2.SP.setUfr(TRK28, '2026-12-02T13:00:00.000Z'); await settle(60); await open2();
-  C.chk('only FY2028’s list: no line for FY2027, and the year it holds is named', /No unfunded line for FY2027\. The unfunded list holds FY2028; Rack & Stack ranks it there\./.test(txt(d2.getElementById('uiOlUfrNone'))), txt(d2.getElementById('uiOlUfr')));
+  C.chk('only FY28’s list: no line for FY27, and the year it holds is named', /No unfunded line for FY27\. The unfunded list holds FY28; Rack & Stack ranks it there\./.test(txt(d2.getElementById('uiOlUfrNone'))), txt(d2.getElementById('uiOlUfr')));
   A2.close();
 
-  // not in the published view
+  // §95 IN THE PUBLISHED VIEW (Brad, 12 Dec 2026: "Let's make the Monthly Outlook available to all PMOs"; §90 had kept it out)
+  const kept = { tiles: txt(main().querySelector('#uiOlTiles')), table: txt(doc.getElementById('uiOlT')), happen: txt(doc.getElementById('uiOlHappen')),
+    ufr: txt(doc.getElementById('uiOlUfr')), exp: txt(doc.getElementById('uiOlExp')), charts: main().querySelectorAll('#uiOlCharts figure.olc').length };
   const vo = loadTool({ html: S.viewOnlyHtml('2026-12-03T13:00:00.000Z') }); await wait(vo);
-  const vd = vo.window.document;
-  C.chk('a view-only copy has no Monthly Outlook in its menu', !vd.querySelector('#uiNav [data-v="outlook"]') && !!vd.querySelector('#uiNav [data-v="summary"]'));
-  vo.window.eval("ui_setView('outlook')"); await settle(60);
-  C.chk('… and asked for it, draws the Summary, never the outlook', !vd.getElementById('uiOlT') && !vd.querySelector('h2.oltitle') && !vd.getElementById('uiOlPrint'));
-  // and the drawing itself refuses it, whatever reached it (a second guard behind the menu's)
-  const drawn = String(vo.window.eval("ui.view = 'outlook'; ui_drawMain(ui_model())"));
-  C.chk('… and drawn directly, the page drawn is the Summary, not the outlook', !/uiOlT|oltitle|uiOlPrint/.test(drawn) && drawn.length > 200, drawn.slice(0, 120));
+  const vd = vo.window.document, vm = () => vd.getElementById('uiMain');
+  const vnb = [...vd.querySelectorAll('#uiNav [data-v]')].map(b => b.getAttribute('data-v'));
+  C.chk('a view-only copy lists the Monthly Outlook under Briefing, right after Summary', vnb.indexOf('outlook') === vnb.indexOf('summary') + 1 && vnb.indexOf('summary') >= 0, J(vnb));
+  vd.querySelector('#uiNav [data-v="outlook"]').dispatchEvent(new vo.window.MouseEvent('click', { bubbles: true })); await settle(60);
+  C.eq('… it opens there, under the same title', txt(vm().querySelector('h2.oltitle')), 'F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days');
+  C.eq('… its figures the keeper’s, part by part', J({ tiles: txt(vm().querySelector('#uiOlTiles')), table: txt(vd.getElementById('uiOlT')), happen: txt(vd.getElementById('uiOlHappen')),
+    ufr: txt(vd.getElementById('uiOlUfr')), exp: txt(vd.getElementById('uiOlExp')), charts: vm().querySelectorAll('#uiOlCharts figure.olc').length }), J(kept));
+  C.chk('… with its Print and its PMO picker', !!vd.getElementById('uiOlPrint') && !!vd.getElementById('uiOlPmo'));
+  const vs = vd.getElementById('uiOlPmo'); vs.value = [...vs.options].find(o => o.textContent === AV).value; vs.dispatchEvent(new vo.window.Event('change', { bubbles: true })); await settle(60);
+  C.eq('… and the picker works there: AV', J([txt(vm().querySelector('h2.oltitle')), txt(vm().querySelector('.tile[data-tile="obligated"] .tv'))]), J(['F-35 Sustainment Portfolio · AV · Monthly Outlook: 30, 60 and 90 days', M$(7500)]));
   vo.close();
   A.close();
 } catch (e) { C.fail('the run threw', String(e && e.stack || e)); }

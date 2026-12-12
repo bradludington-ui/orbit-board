@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-11.2** (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026, not merged, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-11.2** (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -668,7 +668,7 @@ appropriation, yes, next three months, Print only"* (below). APEX only. It waits
   at every width; photographs before and after at 1440, 1366 and 390 px (§82) and of the printed page; a CONTRACT section
   with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
-#### 189. APEX: the Monthly Outlook's page laid out again: no OSD tile, no import dates, the unfunded in one row, no Late box, wider month lists, expiring money placed another way (Brad, 11 Dec 2026; built 11 Dec 2026 on his "Go on 189", APEX 2026-12-11.2, CONTRACT §91; not merged)
+#### 189. APEX: the Monthly Outlook's page laid out again: no OSD tile, no import dates, the unfunded in one row, no Late box, wider month lists, expiring money placed another way (Brad, 11 Dec 2026; built 11 Dec 2026 on his "Go on 189", APEX 2026-12-11.2, CONTRACT §91; merged 11 Dec 2026, PR #113)
 Brad, of the Monthly Outlook (item 188, APEX 2026-12-11): *"For the one pager let's do the following 1. Remove the Against
 the OSD Goal. Adjust the boxes to fit. 2. Remove the import dates at the top but keep the Data Through but. 3. Let's put the
 top 5 Unfundeds across the same row and move the Expiring Money section. Essentially, move Initial Spares unfundeds there. 4.
@@ -721,6 +721,172 @@ waits for his go.
   planted mistake), still one printed sheet at its fullest; the design check; photographs before and after at 1440, 1366
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
   full run; `npm run check`.
+
+#### 190. APEX: a printed page carries the CUI marking twice at its top and twice at its bottom (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §92)
+Brad, 12 Dec 2026, with a photograph of the printed Monthly Outlook: *"Can we remove the double CUI notice?"* APEX only. It
+waits for his go.
+- **What he sees:** two *CUI//REL TO US DoW* lines at the foot of the page (and two at its head). Item 189's printed outlook,
+  made in Chromium on 11 Dec, has them too: four CUI lines on one sheet.
+- **What testing showed:** the marking is printed two ways on purpose (style.css, the `@page` rule, review SCR2-2). The page's
+  margin boxes (`@top-center`, `@bottom-center`) put it on every page, and the page's own two lines (`.cui-top`,
+  `.cui-bottom`, in `shell.html`) print too, kept "for a browser that draws no margin boxes". Edge and Chrome draw margin boxes,
+  so on a one-page print the two meet: the page's line under the margin box at the top, and over it at the foot. Every view
+  printed with Ctrl+P or Print does this, not only the outlook. The PDFs that Publish makes are drawn by APEX itself and are
+  not affected.
+- **What is needed:** exactly one marking at the top and one at the foot of every printed page, in every browser someone may
+  print from. Dropping either way outright is not safe: without the margin boxes, a print of several pages has no marking
+  between its first page and its last (the reason they were added); without the page's lines, a browser that draws no margin
+  boxes prints no marking at all.
+- **Proposed:** in print, hide the page's own two lines where the browser draws margin boxes (Edge and Chrome, which APEX
+  can tell when it opens), and keep them in any other browser. On screen nothing changes.
+- **Checks to hold:** a print check in Chromium that every page of a one-page view (the outlook) and of a long one (a sheet
+  over several pages) carries exactly one marking at its top and one at its foot, read from the PDF's text; a planted mistake
+  that brings the double back and one that removes a marking, each caught; the design check; a photograph of the printed page
+  before and after; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
+  `npm run check`.
+
+#### 191. APEX: the Monthly Outlook filtered to one PMO (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §93)
+Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filter by PMO?"* APEX only. It waits for his go.
+- **What he sees:** the outlook covers every PMO together. It follows the Filter's services and lanes, but it has no PMO choice.
+  The Unfunded, SRRB, Requirements and My PMO views each have a PMO picker.
+- **What testing showed (reading the code):** every requirement carries its PMO (`pmoKey`), so the parts of the page built from
+  requirements can be cut to one office directly: the 30, 60 and 90 day lists and their totals, Planned next 90 days, Late,
+  Executed against plan to date, and the top 5 unfunded (the unfunded list already filters by PMO). The obligation figures
+  (Approved, Obligated, Obl %, status, Expiring money) come from the Summary's appropriation blocks; each block also holds its
+  PMO rows (`pmoRows`), so an office's Approved and Obligated can be read from those, but the OSD goal is set for the whole
+  appropriation, and the burn-up charts are drawn per appropriation.
+- **Proposed:** a *PMO* picker beside Print (*All PMOs*, then each office), opening on All. With one office chosen:
+  1. The title and the printed top line name the office (*Monthly Outlook: <PMO>*), so a printed page cannot be mistaken
+     for the whole program's.
+  2. The tiles, the table, the month lists, the top 5 unfunded and Expiring money count that office's requirements and
+     its PMO rows alone.
+  3. Each row's Obl % is read against the appropriation's OSD goal, and the page says the goal is the appropriation's.
+  4. The charts: see question B.
+  5. Still one printed sheet; the choice is not saved in the plan file.
+- **Questions for Brad:**
+  A. Should the picker open on the office chosen on My PMO, or always on All PMOs?
+  B. The charts with one office chosen: **B1 (recommended)** the office's own burn-up (its obligations against its plan, with
+     the appropriation's OSD goal line), or **B2** keep the appropriation's charts and say so under them.
+  C. A requirement split between two offices: count its share by office (as the PMO tabs do), or only under the office that
+     owns it?
+- **Brad's answers** (12 Dec 2026): A, *"always to All PMOs to start"*: the picker opens on All PMOs every time. B, *"reflection
+  of just that PMO"*: B1, the office's own burn-up (its obligations against its plan, with the appropriation's OSD goal
+  line). C, *"only reflect what's allocated to that PMO as it's a PMO specific view"*: a requirement split between offices
+  counts only the share allocated to the chosen office, as the PMO tabs count it. It still waits for his go.
+- **Checks to hold:** figures checked from a fixture with two offices (one requirement split between them) whose numbers differ, so the wrong office's numbers fail
+  the check; all PMOs gives today's page, number for number; still one printed sheet with the fullest office; each check
+  proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px and of the printed
+  page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
+
+#### 192. APEX: an unfunded line whose PMO reads *Sustainment* belongs to PSM (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §94)
+Brad, 12 Dec 2026: *"Also, throughout, anything that is listed as Sustainment for the PMO belongs to PSM"*, then, of the
+questions: *"It's only affected by the UFR upload right now. Stick with the exact spelling. They should keep their sub PMO.
+APEX only"*. It waits for his go.
+- **What he sees:** unfunded lines from the uploaded unfunded list (the tracker) whose PMO column says *Sustainment* show as an
+  office of their own (*Sust…* in the Monthly Outlook's top 5 unfunded), apart from Product Support Management (PSM).
+- **What testing showed (reading the code):** the tracker's PMO is placed in one spot (`46-publish.js`, the loop over the
+  unfunded lines, after `const inPlan`). It tries, in order: a PMO's full name, its code, a short form of the name
+  (`pb_pmoShort`: a word the name begins with, so *PROP* is Propulsion), then the PMO the spend plan has that CCaR record under
+  (when there is exactly one, with a note). *Sustainment* is none of PSM's name, code or short form, so a line whose CCaR
+  record the spend plan holds under one office is placed there with a note, and any other is listed under *Sustainment* as an
+  office APEX does not know, with its own lines on every surface that reads the unfunded list. CCaR pull rows are not affected
+  (Brad: only the UFR upload).
+- **Proposed:** in that spot, before the other rules: a tracker PMO that reads exactly *Sustainment* (any case, spaces
+  trimmed) is PSM. It is said once among the upload's notes (*The unfunded list's PMO "Sustainment" is read as Product Support
+  Management (PSM).*), as a short form is. As for any line with a known PMO, where the spend plan holds that CCaR record under
+  another office, the line stays under PSM and the existing note names the difference. Any other spelling keeps today's
+  rules. The tracker's own text stays on the line. The tracker has no Sub-PMO column: the IPT shown for those lines stays
+  what it is today, read from the CCaR record (Brad: *"They should keep their sub PMO"*). APEX only.
+- **Checks to hold:** a fixture tracker with a *PSM* line, a *Sustainment* line (one whose CCaR record the plan holds under
+  PSM, one under another office, one the plan does not hold), a *Sustainment Office*-style other spelling (must keep today's
+  placement) and an unknown office (must stay its own): each placed as above on the Unfunded view, the outlook's top 5, the
+  SRRB view, Publish and the workbook; totals unchanged; the note said once; a saved plan holding the uploaded tracker opens
+  the same way; each check proven by a planted mistake; the design check; a CONTRACT section with Brad's words;
+  `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
+
+#### 193. APEX: the fiscal year written one way everywhere, *FY27*, never *FY2027* (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §96)
+Brad, 12 Dec 2026: *"Let's be consistent with the way we speak to the fiscal year in APEX. I want it to read as FY27 vs
+FY2027"*. APEX only. It waits for his go.
+- **What he sees:** both forms. Most of APEX writes *FY2027* (the top bar, the block names such as *O&M FY2027*, chart titles,
+  table cells, the Plan vs Actual and PMO pages, the workbook's titles and sheets, the Publish PDFs, picture names, file
+  names such as *APEX FY2027 - data through …xlsx*). A few places already write *FY27* (the Summary's *Top-Line Snapshot
+  (FY27Q1)*, the *FY28+* column, the Publish PDF's year tags).
+- **What testing showed (reading the code):** about 240 places in `apex/src` put *FY* before a year, each spelling it itself
+  (`'FY' + b.fy` and the like, 77 in `90-ui.js` alone); three already shorten it, each its own way. The tests name the long
+  form about 1,100 times. Some workbook columns headed *FY* hold the year as a number (2027), not as words.
+- **Proposed:** one helper, `SP.fyText(fy)` → *FY27*, and every place that writes a fiscal year for a person to read goes
+  through it: the screen, Help, prints, the workbook, the Publish PDFs, the slide pictures and the file names. A range reads
+  *FY25 to FY27*; the quarter stays *FY27Q1*. What APEX **reads** is not changed: a CCaR pull's FY column, a tracker titled
+  *FY2027 UNFUNDED REQUIREMENTS* and a year typed either way are read as today. The plan file stores the year as a number,
+  so no saved plan changes. The tests change to the short form in the same commit, and a check that no surface prints
+  *FY20xx* any more.
+- **Questions for Brad:**
+  A. The workbook columns headed *FY* that hold the year as a number (2027): write *FY27* in them too, or keep the number so
+     Excel sorts and filters it as a number? Recommended: *FY27*, for the consistency asked for (in one century it sorts the
+     same).
+  B. File names too (*APEX FY27 - data through Nov-2026 - ….xlsx*, *O&M FY27.png*)? Recommended: yes. A file already
+     downloaded keeps its name.
+- **Brad's rule** (12 Dec 2026): *"When speaking to a date I'm okay with 2027. However when we are referencing a fiscal year I
+  wanted to be FY27"*. So a **date** keeps its four-digit year: *Data through Nov-2026*, *31 Jan 2026*, *2026-11-09* in a
+  file name, the calendar's months. A **fiscal year** is *FY27*. Read by that rule: A, a column headed *FY* holds a fiscal
+  year, so it reads *FY27*; B, a file name's fiscal year reads *FY27* and its date stays as it is
+  (*APEX FY27 - data through Nov-2026 - 2026-11-09.xlsx*). He can still say otherwise on either.
+- **Checks to hold:** a page-by-page read in a browser of every view, Help and the printed outlook, and a read of the
+  workbook's every sheet and the Publish PDFs' text, each finding no *FY20xx* and every date still with its four-digit year;
+  figures unchanged (the full run); each new
+  check proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px; a CONTRACT
+  section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; `npm run check`.
+
+#### 194. APEX: the Monthly Outlook in every view-only copy, under a *Sustainment Portfolio* header (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §95)
+Brad, 12 Dec 2026: *"Let's make the Monthly Outlook available to all PMOs. We do need a header at the top that refences this
+pull as a Sustainment Portfolio."* APEX only. It waits for his go.
+- **This departs from a contract decision, on his word:** item 188 (CONTRACT §90) kept the outlook out of view-only copies
+  (Brad, 11 Dec 2026: *"In my view, not the published view"*). The PMOs read APEX through the view-only copy the keeper
+  publishes, so making it available to them means showing it there.
+- **What he sees:** in the keeper's file, *Monthly Outlook* under Briefing; in a view-only copy, no such entry
+  (`ui_nav` drops it and `ui_olCan()` refuses it). The page's title reads *Monthly Outlook: 30, 60 and 90 days* and names
+  no portfolio.
+- **What testing showed (reading the code):** every figure on the page is read from what a copy already carries (the
+  Summary's blocks, the plan events, the Overview's charts, the unfunded list's ranking, which a copy already shows as
+  *chosen by whoever keeps this plan*). To be confirmed while building, on a published copy: each part of the page draws the
+  same figures in the copy as in the keeper's file.
+- **Proposed:**
+  1. *Monthly Outlook* under Briefing in every view-only copy, as in the keeper's file, with Print. Nothing on it can be
+     changed in a copy (it changes nothing in the keeper's file either).
+  2. A header at the top of the page, on screen and on paper, naming the pull as the Sustainment portfolio:
+     **F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days**, the line under it as today (Data through, the
+     months, $M). See question A.
+  3. With item 191's PMO picker, the copy has it too (opening on All PMOs); with one office chosen the header keeps the
+     portfolio and adds the office (question B).
+  4. Help says the outlook is in the copy.
+- **Questions for Brad:**
+  A. The header's words: *F-35 Sustainment Portfolio* (the program name APEX already prints on Publish), or *Sustainment
+     Portfolio* alone, or other words?
+  B. With one PMO chosen (item 191): *F-35 Sustainment Portfolio · PSM · Monthly Outlook…*, or the office alone?
+- **Brad's answers** (12 Dec 2026, *"F-35 Sustainment Portfolio, keep the office with it"*): A, the header reads
+  **F-35 Sustainment Portfolio**; B, with one PMO chosen the portfolio stays and the office is added
+  (*F-35 Sustainment Portfolio · PSM · Monthly Outlook: 30, 60 and 90 days*), on screen and on paper.
+- **Checks to hold:** a published view-only copy has the entry and the page, its figures number for number the keeper's
+  (all PMOs); the header on screen and on the printed page; still one printed sheet; the outlook tests' view-only checks
+  changed from *absent* to *present* (proven by a planted mistake that hides it again); the design check on the copy too;
+  photographs before and after at 1440, 1366 and 390 px, keeper and copy, and of the printed page; a CONTRACT section with
+  Brad's words saying it replaces §90's view-only rule; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
+  `npm run check`.
+
+#### 195. APEX: the Monthly Outlook says nothing about Late (Brad, 12 Dec 2026; queued, not built)
+- **What he said:** *"I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify.
+  Prior to month end closeout, my team will push requirements into a future month based on the latest award information we
+  have."* and *"Send me a mock up of what this final version will look like for the monthly Outlook"*.
+- **What the outlook shows now** (CONTRACT §90, §91): a *Late* tile (plan events dated up to Data through and not awarded), a
+  *Late* column in the table between *Now* and *30 days*, with its TOTAL, and the note under the table defining Late.
+- **Why it is hard to justify:** before month end the team moves a requirement that will not award to a later month, so a
+  plan event dated in a closed month and not awarded is mostly timing between a pull and closeout, not a fact about execution.
+- **The proposed fix (mocked up 12 Dec 2026):** on the outlook only, take off the Late tile (four tiles across, two on a
+  phone), the Late column and its TOTAL, and the note's Late sentence. The Help's outlook paragraph loses its Late sentence.
+  Nothing else changes: *Executed against plan to date* stays (awarded of what is planned through Data through, so it follows
+  the team's moves), and the Calendar, PMO pages and Charts keep their own Late, which this item does not touch. Still one
+  printed sheet. `SP.outlookOf` stops returning `late` for the outlook, or keeps it unread; the tests and CONTRACT §90/§91's
+  lines about Late are changed with it, and a new CONTRACT section quotes him.
 
 ## Later
 

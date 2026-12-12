@@ -42,8 +42,9 @@ const UI_VIEWS = UI_NAV.flatMap(g => g.items);
 const UI_NAV_HIDDEN_VO = ['Data checks', 'Set up'];
 function ui_vo() { return typeof SP.isViewOnly === 'function' && SP.isViewOnly(); }
 // §70 nor SFWG mode
-// §90 nor the Monthly Outlook (Brad: "In my view, not the published view")
-function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg' && id !== 'outlook') })) : UI_NAV; }
+// §95 the Monthly Outlook IS in a copy (Brad, 12 Dec 2026: "Let's make the Monthly Outlook available to all PMOs"), where §90
+// had kept it out ("In my view, not the published view")
+function ui_nav() { return ui_vo() ? UI_NAV.filter(g => !UI_NAV_HIDDEN_VO.includes(g.h)).map(g => ({ h: g.h, items: g.items.filter(([id]) => id !== 'sfwg') })) : UI_NAV; }
 const UI_CURVES = [
   ['om1', 'O&M, first year'], ['om2', 'O&M, second year or later (expired: fully obligated)'],
   ['p1', 'Procurement, first year'], ['p2', 'Procurement, second year'], ['p3', 'Procurement, third year'],
@@ -72,6 +73,7 @@ const ui = {
   ovFy: undefined,          // the Overview's fiscal year: undefined until picked (the execution year, if it has a block), 'all', or an FY
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
+  ol: { pmo: null },   // §93 the Monthly Outlook's PMO, null for All PMOs: never saved, and All each time the page is opened
   rs: { on: false, ap: null, fy: null, moved: null },
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },   // §89 by: 'pmo' or 'rank' (Ranked 1–N), not saved; moved: the line just moved   // §70 SFWG mode: its tab, appropriation and year, order, Show, what is open, and the view it came from
   sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
@@ -486,7 +488,7 @@ function ui_naTable(M, items, withBlock) {
   const head = (withBlock ? '<th scope="col">Appropriation</th><th scope="col">FY</th>' : '')
     + '<th scope="col">Column</th><th scope="col">Item</th><th scope="col">Status</th><th scope="col">CCaR(s)</th><th scope="col">PMO(s)</th>'
     + (withBlock ? '<th scope="col">Title(s)</th>' : '') + '<th scope="col" class="n">$M</th>';
-  const body = items.map(it => '<tr>' + (withBlock ? '<td>' + ui_e(it.apLabel) + '</td><td>FY' + ui_e(it.fy) + '</td>' : '')
+  const body = items.map(it => '<tr>' + (withBlock ? '<td>' + ui_e(it.apLabel) + '</td><td>' + ui_e(SP.fyText(it.fy)) + '</td>' : '')
     + '<td>' + ui_e(M.cols[it.colIndex] ? M.cols[it.colIndex].label : it.col) + '</td><td class="wrap">' + ui_e(it.label) + '</td><td>' + ui_e(it.statusLabel)
     + '</td><td class="wrap">' + ui_e(it.ccars.join('; ')) + '</td><td class="wrap">' + ui_e(it.pmos.join('; ')) + '</td>'
     + (withBlock ? '<td class="wrap">' + ui_e(it.titles.join('; ')) + '</td>' : '') + ui_m(it.cents) + '</tr>').join('');
@@ -520,7 +522,7 @@ function ui_topTable(rows, opts) {
         : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_e(UI_AP_LABEL[r.ap] || r.ap) + '</th>' : '';
       // § beside an Approved that is the CCaR plan because the BAE report has no figure for that block (§14.5); never
       // with no report, where every Approved is the plan and no row has an approvedSrc
-      body.push('<tr data-bk="' + ui_e(SP.blockKey(r.ap, r.fy)) + '">' + apCell + '<td>FY' + ui_e(r.fy) + '</td>'
+      body.push('<tr data-bk="' + ui_e(SP.blockKey(r.ap, r.fy)) + '">' + apCell + '<td>' + ui_e(SP.fyText(r.fy)) + '</td>'
         + ui_appr(r.approved, opts.authAlways ? '' : SP.approvedMark(r, opts.model), opts.model)
         + ui_auth(r.authorized, opts.authAlways ? '' : SP.authMark(r, opts.model), opts.model) + ui_m(r.obligated) + ui_m(r.unobligated) + ui_p(r.oblPct) + ui_p(r.goal)
         + ui_d(r.delta) + ui_st(r.status, false) + '</tr>');
@@ -601,7 +603,7 @@ function ui_ovChart(c) {
     c.later && c.later.v !== 0 ? 'Obligation % in the ' + c.later.label + ' column: ' + SP.fmtPct(c.later.v) : ''].filter(Boolean) : [];
   why.forEach((w, i) => { g += '<text class="ovnone" x="' + (L + pw / 2) + '" y="' + (T + ph / 2 - 12 + i * 14) + '" text-anchor="middle">' + ui_e(w) + '</text>'; });
   if (pts.length) g += '<polyline class="gline" points="' + pts.map(p => p.join(',')).join(' ') + '"/>' + pts.map(p => '<circle class="gdot" cx="' + p[0] + '" cy="' + p[1] + '" r="2"/>').join('');
-  return '<svg class="ovsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' FY' + c.fy + ': Obligation % by month against the OSD goal' + (why.length ? '. ' + why[0] + ' ' + why.slice(1).join('. ') : '')) + '">' + g + '</svg>';
+  return '<svg class="ovsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' ' + SP.fyText(c.fy) + ': Obligation % by month against the OSD goal' + (why.length ? '. ' + why[0] + ' ' + why.slice(1).join('. ') : '')) + '">' + g + '</svg>';
 }
 function ui_ovDonut(byAp) {
   if (!byAp.length || byAp.some(a => !(a.approved > 0))) return '';
@@ -638,7 +640,7 @@ function ui_reqs(M) {
 // what the search reads: the title, CCaR number, PMO, appropriation, FY, budgets and plan events, and (review I52) each plan
 // event's description, the PID and the Sub-PMO. Never a person's name.
 function ui_reqHay(r) {
-  if (!r.hay) Object.defineProperty(r, 'hay', { value: [r.title, r.ccar, r.pmo, r.apLabel, 'FY' + r.fy].concat(r.budgets, r.events.map(e => e.pe), r.events.flatMap(e => e.desc || []),
+  if (!r.hay) Object.defineProperty(r, 'hay', { value: [r.title, r.ccar, r.pmo, r.apLabel, SP.fyText(r.fy), 'FY' + r.fy].concat(r.budgets, r.events.map(e => e.pe), r.events.flatMap(e => e.desc || []),
     r.pid || [], r.sub || []).join('\n').toLowerCase(), enumerable: false });
   return r.hay;
 }
@@ -704,7 +706,7 @@ function ui_findDetail(r) {
   const refs = [pid.length ? SP.fmtInt(pid.length) + (pid.length === 1 ? ' PID' : ' PIDs') : '', r.budgets.length ? SP.fmtInt(r.budgets.length) + (r.budgets.length === 1 ? ' budget' : ' budgets') : ''].filter(Boolean).join(' · ');
   const refOpen = pid.some(hit) || r.budgets.some(hit);
   return '<aside class="card finddet" id="uiFindDet" aria-label="' + ui_e(r.title) + '"><h3 id="uiFindDetH" tabindex="-1">' + ui_e(r.title) + '</h3>'
-    + '<p class="fctx">' + ui_e(r.ccar) + ' · ' + ui_e(r.apLabel) + ' FY' + r.fy + ' · ' + ui_e(r.pmo) + (sub.length ? ' › ' + sub.map(ui_e).join(', ') : '') + '</p>'
+    + '<p class="fctx">' + ui_e(r.ccar) + ' · ' + ui_e(r.apLabel) + ' ' + SP.fyText(r.fy) + ' · ' + ui_e(r.pmo) + (sub.length ? ' › ' + sub.map(ui_e).join(', ') : '') + '</p>'
     + '<div class="ffig"><div><span>Planned ($M)</span><b>' + M(r.planned) + '</b></div><div><span>Awarded ($M)</span><b>' + M(r.awarded) + '</b></div><div><span>Still to award ($M)</span><b>' + M(r.remaining) + '</b></div></div>'
     + '<div class="fbar" role="img" aria-label="' + pct + '% of the planned money awarded"><i style="width:' + pct + '%"></i></div>'
     + '<h4 class="fev">Plan events</h4>' + (evs || '<p class="cardnote">None.</p>')
@@ -731,7 +733,7 @@ function ui_findRes(M) {
   const also = list.lead > 0 && list.lead < shown.length ? list.lead : -1;
   const rows = shown.map((r, i) => (i === also ? '<tr class="fgrp"><th colspan="6" scope="colgroup">Also matched a plan event, description, PID, budget or PMO</th></tr>' : '') + '<tr data-rk="' + all.indexOf(r) + '"' + (sel === r ? ' class="cur"' : '') + '><th scope="row" class="lab"><button type="button" class="tg" data-act="findsel" data-i="'
     + all.indexOf(r) + '" data-fkey="findsel:' + all.indexOf(r) + '" aria-expanded="' + (sel === r ? 'true' : 'false') + '">' + ui_e(r.title) + '</button><span class="fsub">' + ui_e(r.ccar) + ' · ' + ui_e(r.pmo) + '</span></th>'
-    + '<td>' + ui_e(r.apLabel) + ' FY' + r.fy + '</td>' + ui_m(r.planned) + ui_m(r.awarded) + ui_m(r.remaining) + '<td class="fw">' + ui_reqWhen(r) + '</td></tr>').join('');
+    + '<td>' + ui_e(r.apLabel) + ' ' + SP.fyText(r.fy) + '</td>' + ui_m(r.planned) + ui_m(r.awarded) + ui_m(r.remaining) + '<td class="fw">' + ui_reqWhen(r) + '</td></tr>').join('');
   return count + ui_listBtn('find', 'the requirements listed') + '<div class="findtwo"><div class="fsheet tw"><table class="grid findt"><thead><tr class="hd"><th scope="col" class="lab">Requirement</th><th scope="col">Appropriation</th>'
     + '<th scope="col" class="n">Planned ($M)</th><th scope="col" class="n">Awarded ($M)</th><th scope="col" class="n">Still to award ($M)</th><th scope="col">Projected award</th></tr></thead><tbody>'
     + rows + '</tbody></table></div>' + ui_findDetail(sel) + '</div>';
@@ -747,7 +749,7 @@ function ui_vFind(M) {
   for (const r of all) if (!seen.has(r.pmoKey)) { seen.add(r.pmoKey); pmos.push([r.pmoKey, r.pmo]); }
   pmos.sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   const aps = SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]);
-  const fys = [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
+  const fys = [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), SP.fyText(f)]);
   // a pick the plan no longer holds (a switch went off, a new pull came in) is kept, and said (ui_keepPicks, review B6)
   const K = ui_keepPicks(F, { pmos, aps, fys }, ['pmo', 'ap', 'fy']);
   const pick = (f, label, opts, narrow) => '<label>' + label + ' <select data-act="findf" data-f="' + f + '" data-fkey="findf:' + f + '"' + (narrow ? ' data-narrow' : '') + '><option value="' + UI_FIND_ALL + '">All</option>'
@@ -812,7 +814,7 @@ function ui_reqPicks(all) {
   for (const r of all) if (!seen.has(r.pmoKey)) { seen.add(r.pmoKey); pmos.push([r.pmoKey, r.pmo]); }
   pmos.sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   return { pmos, aps: SP.APS.filter(a => all.some(r => r.ap === a.id)).map(a => [a.id, a.label]),
-    fys: [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]) };
+    fys: [...new Set(all.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), SP.fyText(f)]) };
 }
 // A PICK IS KEPT WHILE NOTHING IT NAMES IS SHOWN (review B6), the rule the Unobligated list has kept since SEAM-10 (ui_vNa).
 // Requirements, the Award calendar, Charts and SRRB set a PMO, appropriation or FY back to All the moment a switch (or a new
@@ -830,7 +832,7 @@ function ui_keepPicks(F, P, fs) {
     if (v === null || v === undefined) continue;
     const o = opts.find(x => x[0] === v);
     if (o) { names[f] = [v, o[1]]; continue; }
-    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? UI_AP_LABEL[v] || v : f === 'fy' ? 'FY' + v : '(the PMO chosen)';
+    const w = names[f] && names[f][0] === v ? names[f][1] : f === 'ap' ? UI_AP_LABEL[v] || v : f === 'fy' ? SP.fyText(v) : '(the PMO chosen)';
     out[list[f]] = opts.concat([[v, w + UI_LOST]]);
     lost.push(w);
   }
@@ -875,7 +877,7 @@ function ui_myPmoSel(M) {
   ui.pmoKey = S.key;     // By PMO opens on the same office
   const label = ui.pmoLabel || '(the PMO chosen)', pmos = lostKey ? P.pmos.concat([[S.key, label + UI_LOST]]) : P.pmos;
   const mine0 = all.filter(r => r.pmoKey === S.key);
-  const fys0 = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), 'FY' + f]);
+  const fys0 = [...new Set(mine0.map(r => r.fy))].sort((a, b) => a - b).map(f => [String(f), SP.fyText(f)]);
   // the FY is the office's: another office without that year takes it off, as before; a switch leaving the year nothing keeps it
   if (S.fy !== null && S.fyFor !== S.key && !fys0.some(p => p[0] === S.fy)) S.fy = null;
   const K = ui_keepPicks(S, { fys: fys0 }, ['fy']);
@@ -926,7 +928,7 @@ function ui_vMyPmo(M) {
       const key = k + '|' + x.e.ym;
       let g = at.get(key);
       if (!g) { at.set(key, g = { sp: true, key: k, r: x.r, n: 0, titles: new Map(), where: new Set(), e: { ym: x.e.ym, cents: 0 } }); out.push(g); }
-      g.n++; g.e.cents += x.e.cents; g.titles.set(x.r.title, (g.titles.get(x.r.title) || 0) + x.e.cents); g.where.add(x.r.apLabel + ' FY' + x.r.fy);
+      g.n++; g.e.cents += x.e.cents; g.titles.set(x.r.title, (g.titles.get(x.r.title) || 0) + x.e.cents); g.where.add(x.r.apLabel + ' ' + SP.fyText(x.r.fy));
     }
     // a line is named by the title that carries the most of its money (the first of them where two tie)
     for (const g of out) if (g.sp) g.title = [...g.titles].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
@@ -938,9 +940,9 @@ function ui_vMyPmo(M) {
     ? '<li data-sp="' + ui_e(x.key) + '"><span class="fd">' + ui_e(SP.ymWords(x.e.ym)) + '</span><span class="fp"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(x.r.ccar) + '" data-fkey="pmo' + id + 'sp:' + ui_e(x.key) + ':' + ui_e(x.e.ym) + '">'
       + ui_e(x.title) + (x.titles.size > 1 ? ' (+' + (x.titles.size - 1) + ' more)' : '') + '</button><span class="fsub">' + ui_e(x.r.ccar) + ' · ' + ui_e([...x.where].join(', ')) + ' · <strong>' + SP.fmtInt(x.n) + (x.n === 1 ? ' plan event' : ' plan events, added together')
       + '</strong></span></span>'
-    : '<li><span class="fd">' + ui_e(SP.ymWords(x.e.ym)) + '</span><span class="fp">' + ui_reqBtn(x.r, all, 'pmo' + id) + '<span class="fsub">' + ui_e(x.r.ccar) + ' · ' + ui_e(x.r.apLabel) + ' FY' + x.r.fy + ' · ' + ui_e(x.e.pe) + '</span></span>')
+    : '<li><span class="fd">' + ui_e(SP.ymWords(x.e.ym)) + '</span><span class="fp">' + ui_reqBtn(x.r, all, 'pmo' + id) + '<span class="fsub">' + ui_e(x.r.ccar) + ' · ' + ui_e(x.r.apLabel) + ' ' + SP.fyText(x.r.fy) + ' · ' + ui_e(x.e.pe) + '</span></span>')
     + '<span class="fa" data-c="' + x.e.cents + '">' + ui_e(SP.fmtMText(x.e.cents)) + '</span></li>').join('') + '</ul>' : '<p class="cardnote">' + none + '</p>') + '</section>'; };
-  const rows = mine.map(r => '<tr><th scope="row" class="lab">' + ui_reqBtn(r, all, 'pmoall') + '<span class="fsub">' + ui_e(r.ccar) + '</span></th><td>' + ui_e(r.apLabel) + ' FY' + r.fy + '</td>'
+  const rows = mine.map(r => '<tr><th scope="row" class="lab">' + ui_reqBtn(r, all, 'pmoall') + '<span class="fsub">' + ui_e(r.ccar) + '</span></th><td>' + ui_e(r.apLabel) + ' ' + SP.fyText(r.fy) + '</td>'
     + ui_m(r.planned) + ui_m(r.awarded) + ui_m(r.remaining) + '<td class="fw">' + ui_reqWhen(r) + '</td></tr>').join('');
   // the pickers come first, at the left, above the office's name (Brad, 16 Nov 2026)
   return '<div class="findbar pmobar">' + ui_pickSel('pmof', S.key, 'pmo', 'Choose your PMO', X.pmos, true) + ui_pickSel('pmof', S.fy, 'fy', 'FY', fys)
@@ -970,7 +972,7 @@ function ui_vCal(M) {
   const all = ui_reqs(M), F = ui.cal, P = ui_keepPicks(F, ui_reqPicks(all), ['pmo', 'ap', 'fy']);   // a pick nothing shown is kept (review B6)
   const list = all.filter(r => (F.pmo === null || r.pmoKey === F.pmo) && (F.ap === null || r.ap === F.ap) && (F.fy === null || String(r.fy) === F.fy));
   const cols = M.cols.filter(c => c.id !== 'nodate' || list.some(r => r.events.some(e => e.ym === null)));
-  const head = '<div class="ovhead"><h2 class="ovtitle">Award calendar, FY' + M.E + '</h2><span class="ovsub">Each requirement’s money in the month it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
+  const head = '<div class="ovhead"><h2 class="ovtitle">Award calendar, ' + SP.fyText(M.E) + '</h2><span class="ovsub">Each requirement’s money in the month it is projected to award. Data through ' + ui_e(M.asOfLabel) + '.</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
     + '<div class="findbar">' + ui_pickSel('calf', F.pmo, 'pmo', 'PMO', P.pmos) + ui_pickSel('calf', F.ap, 'ap', 'Appropriation', P.aps) + ui_pickSel('calf', F.fy, 'fy', 'FY', P.fys) + '</div>'
     + ui_lostNote(P.lost, 'requirement');
@@ -991,7 +993,7 @@ function ui_vCal(M) {
   const rolled = spKeys.map(k => {
     const mine = list.filter(r => SP.normKey(r.ccar) === k);
     if (!mine.length) return null;
-    const titles = [...new Set(mine.map(r => r.title))], where = [...new Set(mine.map(r => r.apLabel + ' FY' + r.fy))], pmos = [...new Set(mine.map(r => r.pmo))];
+    const titles = [...new Set(mine.map(r => r.title))], where = [...new Set(mine.map(r => r.apLabel + ' ' + SP.fyText(r.fy)))], pmos = [...new Set(mine.map(r => r.pmo))];
     return { key: k, ccar: mine[0].ccar, title: titles[0] + (titles.length > 1 ? ' (+' + (titles.length - 1) + ' more)' : ''), where, pmos, n: mine.length,
       events: mine.flatMap(r => r.events), planned: mine.reduce((s, r) => s + r.planned, 0) };
   }).filter(Boolean);
@@ -1009,7 +1011,7 @@ function ui_vCal(M) {
   }
   for (const r of [...shown].sort((a, b) => (a.pmo < b.pmo ? -1 : a.pmo > b.pmo ? 1 : 0))) {
     if (r.pmoKey !== lastPmo) { body += '<tr class="calg"><th scope="colgroup" colspan="' + (cols.length + 2) + '"><span class="calgl">' + ui_e(r.pmo) + '</span></th></tr>'; lastPmo = r.pmoKey; zeb = 0; }
-    body += '<tr data-rk="' + all.indexOf(r) + '"' + (zeb++ % 2 ? ' class="alt"' : '') + '><th scope="row" class="lab">' + ui_reqBtn(r, all, 'cal') + '<span class="fsub">' + ui_e(r.ccar) + ' · ' + ui_e(r.apLabel) + ' FY' + r.fy + '</span></th>'
+    body += '<tr data-rk="' + all.indexOf(r) + '"' + (zeb++ % 2 ? ' class="alt"' : '') + '><th scope="row" class="lab">' + ui_reqBtn(r, all, 'cal') + '<span class="fsub">' + ui_e(r.ccar) + ' · ' + ui_e(r.apLabel) + ' ' + SP.fyText(r.fy) + '</span></th>'
       + cols.map(c => cell(r, c)).join('') + '<td class="n tot" data-c="' + r.planned + '">' + ui_e(SP.fmtMText(r.planned)) + '</td></tr>';
   }
   return head + '<p class="findcount" id="uiCalCount" role="status">' + SP.fmtInt(list.length) + (list.length === 1 ? ' requirement' : ' requirements')
@@ -1091,7 +1093,7 @@ function ui_chBurn(c) {
   if (act.length === 1) g += '<circle class="bdot" cx="' + act[0][0] + '" cy="' + act[0][1] + '" r="3"/>';
   ms.forEach((m, i) => { if (num(m.v)) g += '<circle class="bhit" cx="' + x(i).toFixed(1) + '" cy="' + y(m.v).toFixed(1) + '" r="6"><title>' + ui_e(m.label + ': ' + SP.fmtPct(m.v) + (m.kind === 'plan' ? ' planned' : ' actual')
     + (num(m.goal) ? '; OSD goal ' + SP.fmtPct(m.goal) : '')) + '</title></circle>'; });
-  return '<svg class="chsvg burn" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' FY' + c.fy + ': Obligation % to date and planned, against the OSD goal') + '">' + g + '</svg>';
+  return '<svg class="chsvg burn" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' ' + SP.fyText(c.fy) + ': Obligation % to date and planned, against the OSD goal') + '">' + g + '</svg>';
 }
 // OBLIGATED, BY MONTH AND IN ALL (review I84). The burn-up's line counts Actual Execution dated through the Data through
 // month; the Summary's Obligated, and the slide block's Total, count every row CCaR marks Actual Execution, also those
@@ -1216,7 +1218,7 @@ function ui_chMoved(M, F, list, all) {
   const rows = X.top.map(t => {
     const i = all.findIndex(x => x.key === ui_lineReq(t.line));
     return '<tr><th scope="row" class="lab">' + (i < 0 ? ui_e(t.line.title) : '<button type="button" class="tg" data-act="reqopen" data-i="' + i + '" data-fkey="chmv:' + i + '">' + ui_e(t.line.title) + '</button>')
-      + '<span class="fsub">' + ui_e(t.line.pmo) + ' · ' + ui_e(apName(t.line.ap)) + ' FY' + t.line.fy + '</span></th>'
+      + '<span class="fsub">' + ui_e(t.line.pmo) + ' · ' + ui_e(apName(t.line.ap)) + ' ' + SP.fyText(t.line.fy) + '</span></th>'
       + '<td class="lab">' + ui_e(t.line.pe) + '</td><td class="lab">' + mons(t.was) + '</td><td class="lab">' + mons(t.now) + '</td><td class="n" data-c="' + t.cents + '">' + m(t.cents) + '</td></tr>';
   }).join('');
   const tbl = X.top.length ? '<div class="tw"><table class="cht chmvt" id="uiChMoved"><caption>Biggest moves later ($M)</caption><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col" class="lab">Plan event</th>'
@@ -1239,7 +1241,7 @@ function ui_chGoal(M, O, F) {
   const W = 1000, L = 170, bw = 560, rowH = 32, Hh = 10 + G.length * rowH + 28, x = v => L + Math.max(0, Math.min(1.05, v)) / 1.05 * bw;
   let g = '';
   G.forEach((b, i) => {
-    const y = 8 + i * rowH, nm = b.apLabel + ' FY' + b.fy;
+    const y = 8 + i * rowH, nm = b.apLabel + ' ' + SP.fyText(b.fy);
     g += '<g class="glrow" data-bk="' + ui_e(b.key) + '"><text x="' + (L - 8) + '" y="' + (y + 15) + '" text-anchor="end">' + ui_e(nm) + '</text>'
       + '<rect class="gl-bg" x="' + L + '" y="' + (y + 3) + '" width="' + bw + '" height="16"/>'
       + (b.land > b.now ? '<rect class="chb-projected" x="' + x(b.now).toFixed(1) + '" y="' + (y + 3) + '" width="' + (x(b.land) - x(b.now)).toFixed(1) + '" height="16"><title>' + ui_e(nm + ': planned by 30 Sep ' + SP.fmtPct(b.land)) + '</title></rect>' : '')
@@ -1256,13 +1258,13 @@ function ui_chGoal(M, O, F) {
   const short = G.filter(b => b.short > 0);
   if (F.fy === null) {
     h += '<p class="glline" id="uiChGoalLine">' + (short.length ? 'Pick an FY above to see, quarter by quarter, what has to award to stay on the goal. Short: '
-      + short.map(b => '<strong>' + ui_e(b.apLabel) + ' FY' + b.fy + '</strong> (' + m(b.short) + ')').join(', ') + '.' : 'Every appropriation and year shown reaches its September goal on the plan as written.') + '</p>';
+      + short.map(b => '<strong>' + ui_e(b.apLabel) + ' ' + SP.fyText(b.fy) + '</strong> (' + m(b.short) + ')').join(', ') + '.' : 'Every appropriation and year shown reaches its September goal on the plan as written.') + '</p>';
   } else if (short.length) {
-    h += short.map(b => '<div class="tw"><table class="cht chgoalt" data-bk="' + ui_e(b.key) + '"><caption>' + ui_e(b.apLabel) + ' FY' + b.fy + ': what has to award to stay on the goal ($M)</caption><thead><tr><th scope="col" class="lab"><span class="vh">Figure</span></th>'
+    h += short.map(b => '<div class="tw"><table class="cht chgoalt" data-bk="' + ui_e(b.key) + '"><caption>' + ui_e(b.apLabel) + ' ' + SP.fyText(b.fy) + ': what has to award to stay on the goal ($M)</caption><thead><tr><th scope="col" class="lab"><span class="vh">Figure</span></th>'
       + b.quarters.map(q => '<th scope="col" class="n">By ' + ui_e(q.label) + '</th>').join('') + '</tr></thead><tbody>'
       + [['OSD goal', 'goal'], ['Planned to have awarded', 'plan'], ['Short of the goal', 'short']].map(([w, k]) => '<tr' + (k === 'short' ? ' class="glshort"' : '') + '><th scope="row" class="lab">' + w + '</th>'
         + b.quarters.map(q => '<td class="n" data-k="' + k + '" data-c="' + q[k] + '">' + (k === 'short' && q.short === 0 ? '-' : m(q[k])) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>').join('');
-  } else h += '<p class="glline" id="uiChGoalLine">Every appropriation shown for FY' + ui_e(F.fy) + ' reaches its September goal on the plan as written.</p>';
+  } else h += '<p class="glline" id="uiChGoalLine">Every appropriation shown for ' + ui_e(SP.fyText(F.fy)) + ' reaches its September goal on the plan as written.</p>';
   return h + '</section>';
 }
 function ui_vCharts(M) {
@@ -1319,7 +1321,7 @@ function ui_vCharts(M) {
   const cardD = '<section class="card chcard" data-ch="late"><h3>Late awards, most money first</h3><p class="cardnote">Not awarded, and past its projected date. '
     + (C.late.length ? '<strong id="uiChLate" data-c="' + C.lateCents + '">' + m(C.lateCents) + ' ($M) on ' + SP.fmtInt(C.late.length) + (C.late.length === 1 ? ' requirement' : ' requirements') + '.</strong> Darker is older.' : '') + '</p>'
     + (C.late.length ? '<table class="cht chlate"><thead><tr><th scope="col" class="lab">Requirement</th><th scope="col">Not awarded ($M)</th><th scope="col">Was due</th></tr></thead><tbody>'
-      + lateTop.map(l => '<tr data-rk="' + allAt(l.req) + '"><th scope="row" class="lab">' + reqBtn(l.req, 'chlate') + '<span class="fsub">' + ui_e(l.req.ccar) + ' · ' + ui_e(l.req.pmo) + ' · ' + ui_e(l.req.apLabel) + ' FY' + l.req.fy + '</span></th>'
+      + lateTop.map(l => '<tr data-rk="' + allAt(l.req) + '"><th scope="row" class="lab">' + reqBtn(l.req, 'chlate') + '<span class="fsub">' + ui_e(l.req.ccar) + ' · ' + ui_e(l.req.pmo) + ' · ' + ui_e(l.req.apLabel) + ' ' + SP.fyText(l.req.fy) + '</span></th>'
         + '<td class="chbarc"><span class="' + (UI_CH_AGE[Math.min(4, l.age)] || 'chlbar') + '" style="width:' + (l.cents / lmax * 70).toFixed(1) + '%"></span><span class="chpct" data-c="' + l.cents + '">' + m(l.cents) + '</span></td>'
         + '<td class="chdue" data-age="' + l.age + '">' + ui_e(SP.ymWords(l.ym)) + '<span class="fsub">' + (l.age === 0 ? 'the month just closed' : l.age === 1 ? '1 month ago' : l.age + ' months ago') + '</span></td></tr>').join('')
       + '</tbody></table>' + (rest.length ? '<p class="cardnote" id="uiChLateMore">And ' + SP.fmtInt(rest.length) + ' more, ' + m(rest.reduce((s, l) => s + l.cents, 0)) + ' ($M): My PMO lists every one.</p>' : '')
@@ -1337,7 +1339,7 @@ function ui_vCharts(M) {
     + (burn.length ? '<div class="chburns">' + burn.map(c => { const b = O.rows.find(r => r.key === c.key), sl = SP.slideOf(b);
       const lastI = c.months.reduce((a, x, i) => (x.kind === 'actual' && num(x.v) ? i : a), -1), lm = lastI >= 0 ? c.months[lastI] : null;
       const gap = lm && num(lm.goal) ? lm.v - lm.goal : null, end = [...c.months].reverse().find(x => num(x.v));
-      return '<figure class="ovc chburn" data-bk="' + ui_e(c.key) + '"><figcaption><button type="button" class="ovopen" data-act="view" data-v="' + ui_e(b.ap) + '" data-fkey="chb:' + ui_e(c.key) + '">' + ui_e(c.apLabel) + ' FY' + c.fy + '</button>'
+      return '<figure class="ovc chburn" data-bk="' + ui_e(c.key) + '"><figcaption><button type="button" class="ovopen" data-act="view" data-v="' + ui_e(b.ap) + '" data-fkey="chb:' + ui_e(c.key) + '">' + ui_e(c.apLabel) + ' ' + SP.fyText(c.fy) + '</button>'
         + (sl && sl.status ? '<span class="stc st st-' + sl.status + '">' + ui_e(SP.statusWord(sl.status)) + '</span>' : '') + '</figcaption>' + ui_chBurn(c)
         + '<p class="ovlab">' + (gap === null ? 'No OSD goal for ' + ui_e(M.asOfLabel) + '.' : '<span class="chgap' + (gap < 0 ? ' behind' : '') + '" data-gap="' + gap + '">' + ui_e(lm.label) + ': ' + ui_e(SP.fmtPct(lm.v)) + ', '
           + ui_e((Math.abs(gap) * 100).toFixed(1)) + ' points ' + (gap < 0 ? 'behind' : 'ahead of') + ' the goal.</span>')
@@ -1356,14 +1358,14 @@ function ui_vCharts(M) {
 // appropriations run down a single column.
 function ui_ovGrid(O, M) {
   const fys = [...new Set(O.charts.map(c => c.fy))].sort((a, b) => a - b);
-  const head = fys.length > 1 ? fys.map((f, i) => '<div class="ovfyh" style="grid-column:' + (i + 1) + '">FY' + f + '</div>').join('') : '';
+  const head = fys.length > 1 ? fys.map((f, i) => '<div class="ovfyh" style="grid-column:' + (i + 1) + '">' + SP.fyText(f) + '</div>').join('') : '';
   const rows = SP.APS.map(a => {
     const mine = O.charts.filter(c => O.rows.find(r => r.key === c.key).ap === a.id).sort((x, y) => x.fy - y.fy);
     if (!mine.length) return '';
     return '<h4 class="ovaph" data-ap="' + ui_e(a.id) + '">' + ui_e(a.label) + '</h4>' + mine.map(c => {
       const b = O.rows.find(r => r.key === c.key), sl = SP.slideOf(b);
       return '<figure class="ovc" data-bk="' + ui_e(c.key) + '" style="grid-column:' + (fys.indexOf(c.fy) + 1) + '"><figcaption><button type="button" class="ovopen" data-act="view" data-v="'
-        + ui_e(b.ap) + '" data-fkey="ov:' + ui_e(c.key) + '">' + ui_e(c.apLabel) + ' FY' + c.fy + '</button>'
+        + ui_e(b.ap) + '" data-fkey="ov:' + ui_e(c.key) + '">' + ui_e(c.apLabel) + ' ' + SP.fyText(c.fy) + '</button>'
         + (sl && sl.status ? '<span class="stc st st-' + sl.status + '">' + ui_e(SP.statusWord(sl.status)) + '</span>' : '')
         + '<span class="ovpct">' + (sl && sl.oblPct !== null && sl.oblPct !== undefined ? ui_e(SP.fmtPct(sl.oblPct)) : '') + '</span></figcaption>' + ui_ovChart(c)
         + '<p class="ovlab">' + ui_e(c.label) + '</p></figure>';
@@ -1374,7 +1376,7 @@ function ui_ovGrid(O, M) {
 function ui_vOverview(M) {
   const O = SP.overviewOf(M, ui_ovFy(M)), t = O.total, rep = ui_rep(M);
   const seg = '<div class="seg" role="group" aria-label="Fiscal year">' + O.fys.map(f => '<button type="button" data-act="ovfy" data-fy="' + f + '" data-fkey="ovfy:' + f
-    + '" aria-pressed="' + (O.fy === f ? 'true' : 'false') + '">FY' + f + '</button>').join('')
+    + '" aria-pressed="' + (O.fy === f ? 'true' : 'false') + '">' + SP.fyText(f) + '</button>').join('')
     + '<button type="button" data-act="ovfy" data-fy="all" data-fkey="ovfy:all" aria-pressed="' + (O.fy === null ? 'true' : 'false') + '">All</button></div>';
   const head = '<div class="ovhead"><h2 class="ovtitle">Overview</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel)
     + (rep ? ' · Approved and Authorized from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</span><span class="grow"></span>' + seg + '</div>'
@@ -1382,7 +1384,7 @@ function ui_vOverview(M) {
   if (!O.rows.length) return head + '<p class="none">No appropriation and FY has rows to show.</p>';
   const of = (x, w) => (x === null || x === undefined ? '' : ui_e(SP.fmtPct(x)) + ' of ' + w);
   const tiles = '<div class="tiles">'
-    + ui_ovTile('approved', 'Approved ($M)', t.approved, O.marks.sect ? '§' : '', O.fy === null ? 'every FY shown' : 'FY' + O.fy, M)
+    + ui_ovTile('approved', 'Approved ($M)', t.approved, O.marks.sect ? '§' : '', O.fy === null ? 'every FY shown' : SP.fyText(O.fy), M)
     + ui_ovTile('authorized', 'Authorized ($M)', t.authorized, (O.marks.dag ? '†' : '') + (O.marks.ddag ? '‡' : ''), of(t.approved !== 0 ? t.authorized / t.approved : null, 'Approved'), M)
     + ui_ovTile('obligated', 'Obligated ($M)', t.obligated, '', of(t.oblPct, 'Approved'), M)
     + ui_ovTile('unobligated', 'Unobligated ($M)', t.unobligated, '', 'Approved - Obligated', M)
@@ -1411,7 +1413,7 @@ function ui_vOverview(M) {
     + (rep ? '<p class="cardnote bae-plan">' + ui_e(SP.SLIDES_PLAN_NOTE) + ' The tiles and the status counts above are the Summary’s, measured against its Approved.</p>' : '')
     + ui_ovGrid(O, M)
     + '<p class="ovleg"><span class="k ka"></span>Actual <span class="k kp"></span>Plan <span class="k kg"></span>OSD goal</p></section>';
-  const aps = '<section class="card"><h3>Approved by appropriation' + (O.fy === null ? '' : ', FY' + O.fy) + '</h3><div class="ovap">' + ui_ovDonut(O.byAp)
+  const aps = '<section class="card"><h3>Approved by appropriation' + (O.fy === null ? '' : ', ' + SP.fyText(O.fy)) + '</h3><div class="ovap">' + ui_ovDonut(O.byAp)
     + '<table class="ovaps"><tbody>' + O.byAp.map(a => '<tr data-ap="' + ui_e(a.ap) + '"><th scope="row"><span class="k" style="background:'
       + UI_OV_AP[SP.APS.findIndex(x => x.id === a.ap) % UI_OV_AP.length] + '"></span>' + ui_e(a.label) + '</th><td class="n" data-c="' + a.approved + '">' + ui_e(SP.fmtMText(a.approved)) + (a.sect ? ui_markSpan('§', M) : '')
       + '</td><td class="n">' + (a.share === null ? '' : ui_e(SP.fmtPct(a.share))) + '</td></tr>').join('') + '</tbody></table></div></section>';
@@ -1439,7 +1441,7 @@ function ui_vSummary(M) {
   const l2 = ui_rep(M) ? ui_e(SP.summaryLine2(M).replace('"Actual Execution"', '“Actual Execution”'))
     : 'Data through ' + ui_e(M.asOfLabel) + ' | Approved = total planned ($M from the CCaR pull) | Authorized = entered, else Approved'
       + ' | Obligated = CCaR status “Actual Execution” | Unobligated = Approved - Obligated | Delta = Obl% - OSD%';
-  return ui_summaryGo(M) + '<h2 class="title">F-35 Sustainment Financial Execution - Top-Line Snapshot (FY' + ui_pad(M.E % 100) + 'Q' + ui_quarter(M) + ')</h2>'
+  return ui_summaryGo(M) + '<h2 class="title">F-35 Sustainment Financial Execution - Top-Line Snapshot (' + SP.fyText(M.E) + 'Q' + ui_quarter(M) + ')</h2>'
     + '<p class="l2">' + l2 + '</p>'
     + '<p class="l3' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
     + (M.blocks.length ? ui_topTable(M.summary.rows, { model: M, withAp: true, mergeAp: true, total: M.summary.total, totalLabel: 'TOTAL - Sustainment' })
@@ -1449,12 +1451,12 @@ function ui_vSummary(M) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // §90 THE MONTHLY OUTLOOK (Brad, 11 Dec 2026: "In my view, not the published view, I need to be able to view and print on
-// one page, a 30-60-90 day outlook. I need to be able to print this monthly"). Under Briefing, after the Summary; never in a
-// view-only copy. Every figure is SP.outlookOf's (the Summary's blocks, the Calendar's plan events, Late, the slide blocks'
+// one page, a 30-60-90 day outlook. I need to be able to print this monthly"). Under Briefing, after the Summary; in a
+// view-only copy too since §95 (Brad, 12 Dec 2026: "Let's make the Monthly Outlook available to all PMOs"). Every figure is SP.outlookOf's (the Summary's blocks, the Calendar's plan events, Late, the slide blocks'
 // months), the top 5 unfunded are Rack & Stack's own first five of each appropriation's current-year ranking ("Top 5 per
 // appropriation"), and the charts are the Overview's (ui_ovChart). Print prints this page alone on one landscape sheet.
 // ---------------------------------------------------------------------------------------------------------------
-function ui_olCan() { return !ui_vo() && ui_fn('outlookOf'); }
+function ui_olCan() { return ui_fn('outlookOf'); }
 // a fraction as the table prints it beside its goal: '8.00' (the column says it is a %), '—' with none
 function ui_olPct(x) { return typeof x === 'number' && isFinite(x) ? ui_e(SP.fmtPct(x).replace(/%$/, '')) : '—'; }
 function ui_olPair(p, g) { return '<td class="n olpg">' + ui_olPct(p) + ' / ' + ui_olPct(g) + '</td>'; }
@@ -1462,27 +1464,41 @@ function ui_olPair(p, g) { return '<td class="n olpg">' + ui_olPct(p) + ' / ' + 
 // §91 the unfunded of O&M, Full Fund and Initial Spares (Brad, 11 Dec 2026: "there will not be OPN unfundeds. Just keep it to
 // the other three appropriations"): an OPN line in a list is not shown here (Rack & Stack still lists it)
 const UI_OL_UFR_APS = ['om', 'ff', 'sp'];
-function ui_olUfr(M) {
+// §93 with one PMO chosen, that office's lines alone, in the same ranking (the first five of its lines)
+function ui_olUfr(M, pmo) {
   if (!ui_fn('ufrView')) return [];
   let all;
   try { all = ui_ufrData(M, { pmo: null, ap: null, fy: null, status: null, kind: null, q: '' }); } catch (e) { return []; }
   if (!all.files.length) return null;
   const groups = all.picks.aps.map(([ap, label]) => {
-    const V = ui_ufrData(M, { pmo: null, ap, fy: String(M.E), status: null, kind: null, q: '' }), g = V.groups[0], lines = g ? g.lines : [];
+    const V = ui_ufrData(M, { pmo: pmo === undefined ? null : pmo, ap, fy: String(M.E), status: null, kind: null, q: '' }), g = V.groups[0], lines = g ? g.lines : [];
     return { ap, label, n: lines.length, sum: lines.reduce((s, l) => s + l.sum, 0), top: lines.slice(0, SP.OUTLOOK_TOP) };
   }).filter(x => x.n && UI_OL_UFR_APS.includes(x.ap));
   // the years the loaded lists hold, said when none of them is this year's
   groups.fys = all.picks.fys.map(f => f[1]);
   return groups;
 }
-function ui_vOutlook(M) {
-  const X = SP.outlookOf(M, ui_reqs(M)), rep = ui_rep(M), ms = X.months;
-  const head = '<h2 class="title oltitle">Monthly Outlook: 30, 60 and 90 days</h2>'
+// §95 the page's header names the portfolio (Brad, 12 Dec 2026: "We do need a header at the top that refences this pull as a
+// Sustainment Portfolio"; "F-35 Sustainment Portfolio, keep the office with it"): with one PMO chosen the office follows it,
+// by its letters where its name has them ("PSM"), else its name
+const UI_OL_PORTFOLIO = 'F-35 Sustainment Portfolio';
+function ui_olOffice(P) { return P ? (/\(/.test(P.label) && P.code ? P.code : P.label) : ''; }
+function ui_vOutlook(M0) {
+  // §93 the PMO picker: All PMOs, then each office of the model, in its order; a choice the model no longer holds is All
+  const offices = (M0.pmos || []).map(p => ({ key: p.key, label: p.label, code: p.code }));
+  if (ui.ol.pmo !== null && !offices.some(p => p.key === ui.ol.pmo)) ui.ol.pmo = null;
+  const P = ui.ol.pmo === null ? null : offices.find(p => p.key === ui.ol.pmo);
+  const M = P ? SP.outlookPmoModel(M0, P.key) : M0;
+  const X = SP.outlookOf(M, ui_reqs(M0).filter(r => !P || r.pmoKey === P.key)), rep = ui_rep(M), ms = X.months;
+  // §93 it narrows the page, so it has its chip and Clear all puts it back (§78), as every other box that narrows does
+  const pick = '<label>PMO <select data-act="olpmo" data-f="pmo" data-fkey="olpmo" id="uiOlPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P && P.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>';
+  const head = '<h2 class="title oltitle" id="uiOlTitle">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Monthly Outlook: 30, 60 and 90 days</h2>'
     + '<div class="olbar"><p class="l2" id="uiOlWhen">Data through ' + ui_e(M.asOfLabel) + (ms.length ? ' · ' + ms.map(m => m.days + ' days: ' + ui_e(m.label)).join(' · ') : '') + ' · $M'
     + (rep ? ' · Approved from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</p>'
-    + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
+    + (offices.length ? pick : '') + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
     + '<p class="l3' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
-  if (!X.blocks.length) return head + '<p class="none" id="uiOlNone">No appropriation and FY has rows to show.</p>';
+  if (!X.blocks.length) return head + '<p class="none" id="uiOlNone">No appropriation and FY has rows to show' + (P ? ' for ' + ui_e(P.label) : '') + '.</p>';
   const t = X.tiles, req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
   const tiles = '<div class="tiles oltiles" id="uiOlTiles">'
     + ui_tile('obligated', 'Obligated', ui_e(SP.fmtMText(t.obligated)), ui_e(SP.fmtPct(t.oblPct)) + ' of ' + ui_e(SP.fmtMText(t.approved)) + ' Approved', t.obligated)
@@ -1498,7 +1514,7 @@ function ui_vOutlook(M) {
     + '<th scope="colgroup" colspan="3">Now (' + ui_e(M.asOfLabel) + ')</th><th scope="col" rowspan="2" class="n">Late</th>' + wh + '</tr>'
     + '<tr class="hd"><th scope="col" class="n">Obligated</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>'
     + ms.map(() => '<th scope="col" class="n">Planned</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>').join('') + '</tr></thead>';
-  const body = X.blocks.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>FY' + ui_e(b.fy) + '</td>' + ui_m(b.approved) + ui_m(b.obligated)
+  const body = X.blocks.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>' + ui_e(SP.fyText(b.fy)) + '</td>' + ui_m(b.approved) + ui_m(b.obligated)
     + ui_olPair(b.oblPct, b.goal) + ui_st(b.status) + ui_m(b.late) + b.win.map(w => ui_m(w.cents) + ui_olPair(w.pct, w.goal) + ui_st(w.status, true)).join('') + '</tr>').join('');
   const T = X.total;
   const foot = '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL</th>' + ui_m(T.approved) + ui_m(T.obligated) + '<td class="n olpg">' + ui_olPct(T.oblPct) + '</td><td></td>'
@@ -1512,30 +1528,31 @@ function ui_vOutlook(M) {
   const band = (id, words, note) => '<h3 class="olsec" id="' + id + '">' + words + '<span>' + note + '</span></h3>';
   // what has to happen: the largest awards of each month (§91: five, and no Late box; Late is the tile and the table's column)
   const li = (rows, more, moreC, span) => '<table class="olli"><tbody>' + rows.join('') + (more ? '<tr class="olmore"><td colspan="' + (span || 3) + '">and ' + SP.fmtInt(more) + ' more</td>' + ui_m(moreC) + '</tr>' : '') + '</tbody></table>';
-  const reqRow = (r, cents, when) => '<tr><td class="olnm">' + ui_e(r.title) + '</td><td class="olpm">' + ui_e(ui_rsPmo(r.pmo)) + '</td><td class="olap">' + ui_e(r.apLabel) + ' FY' + ui_e(String(r.fy).slice(-2)) + '</td>'
+  const reqRow = (r, cents, when) => '<tr><td class="olnm">' + ui_e(r.title) + '</td><td class="olpm">' + ui_e(ui_rsPmo(r.pmo)) + '</td><td class="olap">' + ui_e(r.apLabel) + ' ' + ui_e(SP.fyText(r.fy)) + '</td>'
     + (when === undefined ? '' : '<td class="olwhen">' + ui_e(when) + '</td>') + ui_m(cents) + '</tr>';
   const wins = X.windows.map(w => '<section class="olbox" data-ym="' + ui_e(w.ym) + '"><h4>' + w.days + ' days · ' + ui_e(w.label) + '<span>' + ui_e(SP.fmtMText(w.cents)) + ' · ' + req(w.n) + '</span></h4>'
     + (w.n ? li(w.top.map(x => reqRow(x.req, x.cents)), w.restN, w.restC) : '<p class="none">Nothing planned.</p>') + '</section>').join('');
   const happen = band('uiOlSecPlan', 'Planned awards: next 30, 60 and 90 days', 'the ' + (SP.OUTLOOK_LIST === 5 ? 'five' : SP.fmtInt(SP.OUTLOOK_LIST)) + ' largest requirements each month, $M')
     + '<div class="olgrid" id="uiOlHappen">' + wins + '</div>';
   // the top 5 unfunded of each appropriation, and the money that expires
-  const U = ui_olUfr(M);
-  const ufr = band('uiOlSecUfr', 'Unfunded: top ' + SP.OUTLOOK_TOP + ' of each appropriation', 'FY' + ui_e(M.E) + ', in each appropriation’s Rack &amp; Stack ranking, $M')
+  const U = ui_olUfr(M0, P ? P.key : null);
+  const ufr = band('uiOlSecUfr', 'Unfunded: top ' + SP.OUTLOOK_TOP + ' of each appropriation' + (P ? ', ' + ui_e(ui_olOffice(P)) : ''), ui_e(SP.fyText(M.E)) + ', in each appropriation’s Rack &amp; Stack ranking, $M')
     + '<section class="olbox olufr" id="uiOlUfr" aria-labelledby="uiOlSecUfr">'
-    + (U === null ? '<p class="none">No unfunded list is loaded.</p>' : !U.length ? '<p class="none" id="uiOlUfrNone">No unfunded line for FY' + ui_e(M.E) + '.' + (U.fys.length ? ' The unfunded list holds ' + ui_e(ui_andW(U.fys)) + '; Rack &amp; Stack ranks it there.' : '') + '</p>'
+    + (U === null ? '<p class="none">No unfunded list is loaded.</p>' : !U.length ? '<p class="none" id="uiOlUfrNone">No unfunded line for ' + ui_e(SP.fyText(M.E)) + (P ? ' under ' + ui_e(P.label) : '') + '.' + (U.fys.length ? ' The unfunded list holds ' + ui_e(ui_andW(U.fys)) + '; Rack &amp; Stack ranks it there.' : '') + '</p>'
       : '<div class="olufrs">' + U.map(g => '<div class="olug" data-ap="' + ui_e(g.ap) + '"><h4>' + ui_e(g.label) + '<span>' + ui_e(SP.fmtMText(g.sum)) + ' · ' + SP.fmtInt(g.n) + (g.n === 1 ? ' line' : ' lines') + '</span></h4>'
         + '<table class="olli"><tbody>' + g.top.map(l => '<tr><td class="olrk">' + ui_e(l.rank) + '</td><td class="olnm">' + ui_e(l.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>' + ui_m(l.sum) + '</tr>').join('')
         + '</tbody></table></div>').join('') + '</div>') + '</section>';
   const exp = '<section class="olbox olexp" id="uiOlExp"><h3>Expiring money: last year to obligate, ends 30 Sep ' + ui_e(M.E) + '</h3>'
     + (X.expiring.length ? '<table class="olli olexpt"><thead><tr><th scope="col">Block</th><th scope="col" class="n">Unobligated</th><th scope="col" class="n">Planned by 30 Sep</th><th scope="col" class="n">Not planned</th></tr></thead><tbody>'
-      + X.expiring.map(x => '<tr data-bk="' + ui_e(x.key) + '"><td>' + ui_e(x.apLabel) + ' FY' + ui_e(x.fy) + '</td>' + ui_m(x.unobligated) + ui_m(x.toAward) + ui_m(x.noPlan, x.noPlan > 0 ? 'olgap' : '') + '</tr>').join('') + '</tbody></table>'
+      + X.expiring.map(x => '<tr data-bk="' + ui_e(x.key) + '"><td>' + ui_e(x.apLabel) + ' ' + ui_e(SP.fyText(x.fy)) + '</td>' + ui_m(x.unobligated) + ui_m(x.toAward) + ui_m(x.noPlan, x.noPlan > 0 ? 'olgap' : '') + '</tr>').join('') + '</tbody></table>'
       : '<p class="none">No block is in its last year to obligate.</p>')
-    + (X.expired.length ? '<p class="olexpd" id="uiOlExpd">Expired, no longer to be obligated: ' + X.expired.map(x => ui_e(x.apLabel) + ' FY' + ui_e(x.fy) + ' ' + ui_e(SP.fmtMText(x.unobligated))).join('; ') + ' unobligated.</p>' : '')
+    + (X.expired.length ? '<p class="olexpd" id="uiOlExpd">Expired, no longer to be obligated: ' + X.expired.map(x => ui_e(x.apLabel) + ' ' + ui_e(SP.fyText(x.fy)) + ' ' + ui_e(SP.fmtMText(x.unobligated))).join('; ') + ' unobligated.</p>' : '')
     + '</section>';
   // the Overview's charts of the current-year blocks, and beside them the money that expires (§91, Brad, 11 Dec 2026: "D")
-  const O = SP.overviewOf(M, M.E), cs = O.charts;
-  const charts = '<div class="olcharts" id="uiOlCharts">' + cs.map(c => '<figure class="ovc olc" data-bk="' + ui_e(c.key) + '"><figcaption>' + ui_e(c.apLabel) + ' FY' + ui_e(c.fy) + '</figcaption>' + ui_ovChart(c) + '</figure>').join('')
-    + exp + '</div>' + (cs.length ? '<p class="olnote">Obligation % by month: actual through ' + ui_e(M.asOfLabel) + ', the plan after it; the line is the OSD goal, as on the Overview.</p>' : '');
+  const O = SP.overviewOf(M, M.E), cs = O.charts;   // §93 with one PMO chosen, its own blocks' burn-up against the OSD goal
+  const charts = '<div class="olcharts" id="uiOlCharts">' + cs.map(c => '<figure class="ovc olc" data-bk="' + ui_e(c.key) + '"><figcaption>' + ui_e(c.apLabel) + ' ' + ui_e(SP.fyText(c.fy)) + '</figcaption>' + ui_ovChart(c) + '</figure>').join('')
+    + exp + '</div>' + (cs.length ? '<p class="olnote">Obligation % by month' + (P ? ' of ' + ui_e(P.label) + '’s own money' : '') + ': actual through ' + ui_e(M.asOfLabel) + ', the plan after it; the line is the '
+      + (P ? 'appropriation’s ' : '') + 'OSD goal, as on the Overview.</p>' : '');
   const sign = '<p class="olsign">Notes: <span class="olline"></span> Reviewed: <span class="olline olshort"></span> Date: <span class="olline olshort"></span></p>';
   return '<div class="olpage" id="uiOl">' + head + tiles + table + happen + ufr + charts + sign + '</div>';
 }
@@ -1563,7 +1580,7 @@ function ui_ptpFy(X, M) {
   return { fys, fy: fys.includes(M.E) ? M.E : null };
 }
 function ui_ptpTopRows(list) {
-  return list.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>FY' + ui_e(b.fy) + '</td>'
+  return list.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>' + ui_e(SP.fyText(b.fy)) + '</td>'
     + ui_m(b.planYear) + ui_m(b.planToDate) + ui_m(b.actualToDate) + ui_m(b.diffToDate) + ui_p(b.pctToDate) + ui_m(b.obligated) + ui_p(b.pctOfPlan)
     + ui_p(b.goal) + ui_st(b.status) + '</tr>').join('');
 }
@@ -1579,7 +1596,7 @@ function ui_vPtp(M) {
     + ui_e(where) + '</p>';
   const { fys, fy } = ui_ptpFy(X, M);
   const seg = '<div class="seg" role="group" aria-label="Fiscal year">' + fys.map(f => '<button type="button" data-act="ptpfy" data-fy="' + f + '" data-fkey="ptpfy:' + f
-    + '" aria-pressed="' + (fy === f ? 'true' : 'false') + '">FY' + f + '</button>').join('')
+    + '" aria-pressed="' + (fy === f ? 'true' : 'false') + '">' + SP.fyText(f) + '</button>').join('')
     + '<button type="button" data-act="ptpfy" data-fy="all" data-fkey="ptpfy:all" aria-pressed="' + (fy === null ? 'true' : 'false') + '">All</button></div>';
   const pairs = X.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return ui_e(a.label) + ': the pull of ' + ui_e(w0 || 'an unknown date') + ' against the pull of ' + ui_e(w1 || 'an unknown date'); });
   const l2 = '<p class="l2">' + ui_e(SP.ptpHow(X)) + '</p>'
@@ -1591,7 +1608,7 @@ function ui_vPtp(M) {
     + '<th scope="col" class="n">Actual to date</th><th scope="col" class="n">Difference</th><th scope="col" class="n">% of plan to date</th><th scope="col" class="n">Obligated now</th>'
     + '<th scope="col" class="n">% of the year’s plan</th><th scope="col" class="n">OSD Goal %</th><th scope="col">Status</th></tr></thead>';
   const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
-    + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' FY' + fy) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
+    + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' ' + SP.fyText(fy)) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
     + ui_p(T.planToDate ? T.actualToDate / T.planToDate : null) + ui_m(T.obligated) + ui_p(T.planYear ? T.obligated / T.planYear : null) + '<td></td><td></td></tr></tfoot></table></div>';
   const secs = list.map(b => ui_ptpBlock(b, M, X)).join('');
   return head + '<div class="ptpbar">' + seg + '</div>' + l2 + shown + miss + top + secs;
@@ -1601,7 +1618,7 @@ function ui_ptpBlock(b, M, X) {
   // To date and Year (review, 9 Dec 2026: one Total column summed the year's plan, the actual of closed months and No date, and
   // the difference to date, three different spans under one word): To date is the closed months, as the first table's; Year is
   // every column, and an obligation dated in a month not yet closed is shown in its month, so the Year of Actual is obligated now
-  const hd = '<tr class="hd"><th scope="col" class="lab">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + '</th>' + cols.map(m => '<th scope="col" class="n">' + ui_e(m.label) + '</th>').join('')
+  const hd = '<tr class="hd"><th scope="col" class="lab">' + ui_e(b.apLabel) + ' ' + ui_e(SP.fyText(b.fy)) + '</th>' + cols.map(m => '<th scope="col" class="n">' + ui_e(m.label) + '</th>').join('')
     + '<th scope="col" class="n tot">To date</th><th scope="col" class="n tot">Year</th></tr>';
   const row = (lab, f, cell, tot, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + ' data-r="' + f + '"><th scope="row" class="lab">' + ui_e(lab) + '</th>' + cols.map(m => cell(m[f])).join('') + tot + '</tr>';
   const pc = x => ui_p(x), two = (d, y) => ui_m(d, 'tot') + ui_m(y, 'tot'), none = '<td class="n tot"></td><td class="n tot"></td>';
@@ -1641,11 +1658,11 @@ function ui_ptpBlock(b, M, X) {
   const pi = ui.reg.ptp.push(b) - 1, pn = SP.pictureName(b, { ptp: true });
   const pics = '<div class="slidebtns"><button type="button" data-act="ptppic" data-w="copy" data-i="' + pi + '" data-fkey="ptpcp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
     + '<button type="button" data-act="ptppic" data-w="save" data-i="' + pi + '" data-fkey="ptpsp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>';
-  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' FY' + ui_e(b.fy) + ': plan against actual</h3>' + pics + months + pmos
+  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' ' + ui_e(SP.fyText(b.fy)) + ': plan against actual</h3>' + pics + months + pmos
     + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.ptpWhyNote(X)) + '</p>'
     + whyTiles + whyPmo + lines + '</section>';
 }
-function ui_pictureName(b) { return b.apLabel + ' FY' + b.fy + '.png'; }
+function ui_pictureName(b) { return b.apLabel + ' ' + SP.fyText(b.fy) + '.png'; }
 function ui_vSlides(M) {
   const R = ui.reg;
   const out = ['<h2 class="title">Slide Snapshots - picture-ready blocks for PowerPoint</h2>',
@@ -1662,7 +1679,7 @@ function ui_vSlides(M) {
   if (!M.blocks.length) out.push('<p class="none">No appropriation and FY has rows to show.</p>');
   M.blocks.forEach((b, i) => {
     R.blocks[i] = b;
-    const name = b.apLabel + ' FY' + b.fy;
+    const name = b.apLabel + ' ' + SP.fyText(b.fy);
     out.push('<section class="slide" aria-label="' + ui_e(name) + '">'
       + '<div class="slidebtns"><button type="button" data-act="copypic" data-b="' + i + '" data-fkey="cp:' + i + '" aria-label="Copy picture of ' + ui_e(name) + '">Copy picture</button>'
       + '<button type="button" data-act="savepic" data-b="' + i + '" data-fkey="sp:' + i + '" aria-label="Save picture of ' + ui_e(name) + '">Save picture</button></div>'
@@ -1742,7 +1759,7 @@ function ui_ufrBody(M, V) {
     // how many lines the group holds and whose ranks these are (review I37): 1 to N runs across every PMO of the appropriation and
     // year, so a PMO picked shows gaps; a group the keeper has not ranked keeps the tracker's own numbers, which may skip
     const nAll = G.n, nShown = g.lines.length;
-    return '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' FY' + g.fy
+    return '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' ' + SP.fyText(g.fy)
       + ' <span class="ugn">· ' + SP.fmtInt(nAll) + (nAll === 1 ? ' line' : ' lines') + (nShown < nAll ? ' (' + SP.fmtInt(nShown) + ' shown)' : '') + ', '
       + (G.mine ? 'ranked 1 to ' + SP.fmtInt(nAll) + ' across every PMO' + (edit ? '' : ' by the file’s keeper') : 'in the UFR tracker’s ranks') + '</span>'
       + (edit && G.mine ? ' <span class="urkm">in your ranking</span> <button type="button" class="urkreset" data-act="ufrreset" data-g="' + ui_e(gk) + '" data-fkey="ufrreset:' + ui_e(gk) + '">Use the tracker’s ranks</button>' : '')
@@ -1763,12 +1780,12 @@ function ui_ufrBody(M, V) {
         + (l.both ? '<p class="ubdet"><strong>One line for the tracker’s shortfall and Mandatory funding not received:</strong> the tracker’s ' + ui_e(K(l.sum - l.mandSum)) + ' beyond Mandatory, plus '
           + l.parts.map(p => '“' + ui_e(p.title || '(no title)') + '” ' + ui_e(K(p.total))).join(', ') + ' on Mandatory budgets in the CCaR pull. The Mandatory switch in Lanes, off, leaves the tracker’s part alone.</p>' : '')
         + (l.mand
-        ? '<strong>A Mandatory plan event in the CCaR pull</strong>' + (l.record ? ', of ' + ui_e(l.record) : '') + ': ' + ui_e(K(l.sum)) + ' on Mandatory budgets in ' + ui_e(g.apLabel) + ' FY' + g.fy
+        ? '<strong>A Mandatory plan event in the CCaR pull</strong>' + (l.record ? ', of ' + ui_e(l.record) : '') + ': ' + ui_e(K(l.sum)) + ' on Mandatory budgets in ' + ui_e(g.apLabel) + ' ' + SP.fyText(g.fy)
           + (l.plan && l.plan.obligated ? ', ' + ui_e(K(l.plan.obligated)) + ' of it marked awarded' : '') + '. It is listed here as unfunded because Mandatory funding has not been received. The spend plan pages and the PDFs still count it as Approved.'
         : l.plan
-        ? '<strong>In the spend plan (' + ui_e(g.apLabel) + ' FY' + g.fy + '):</strong> ' + apw + ' ' + ui_e(K(l.plan.approved)) + ' · Obligated ' + ui_e(K(l.plan.obligated)) + ' · Remaining ' + ui_e(K(l.plan.approved - l.plan.obligated))
+        ? '<strong>In the spend plan (' + ui_e(g.apLabel) + ' ' + SP.fyText(g.fy) + '):</strong> ' + apw + ' ' + ui_e(K(l.plan.approved)) + ' · Obligated ' + ui_e(K(l.plan.obligated)) + ' · Remaining ' + ui_e(K(l.plan.approved - l.plan.obligated))
           + ' · <strong>Required ' + ui_e(K(l.plan.approved + l.sum)) + '</strong> (' + apw + ' + this unfunded ' + ui_e(K(l.sum)) + ') · Delta (' + ui_e(SP.fmtK(l.sum) === '-' ? '0' : SP.fmtK(l.sum)) + ')'
-        : '<strong>Not in the spend plan:</strong> no plan event in ' + ui_e(g.apLabel) + ' FY' + g.fy + ' carries this CCaR record' + (l.prime ? '' : ' under ' + ui_e(l.pmoLabel)) + ', so Approved is $0 and Required is this unfunded ' + ui_e(K(l.sum)) + '.')
+        : '<strong>Not in the spend plan:</strong> no plan event in ' + ui_e(g.apLabel) + ' ' + SP.fyText(g.fy) + ' carries this CCaR record' + (l.prime ? '' : ' under ' + ui_e(l.pmoLabel)) + ', so Approved is $0 and Required is this unfunded ' + ui_e(K(l.sum)) + '.')
         // a line with no plan event has no requirement to open (review I14: the button landed on "No requirement matches"); the
         // words above already say it is not in the spend plan. The button names the line's own appropriation and year.
         + (() => { const ei = ui_edReg(l); return ei < 0 ? '' : '<div class="acts uedacts"><button type="button" data-act="ufredit" data-i="' + ei + '" data-fkey="ufredit:' + ui_e(l.id) + '">Edit or delete this line</button>'
@@ -1777,7 +1794,7 @@ function ui_ufrBody(M, V) {
           + (l.prime ? '<span class="cardnote">A prime contract: its spend plan figures are over every PMO.</span>' : '') + '</div>' : '') + '</div></td></tr>' : '');
   }).join('')
     // §49 the group's own totals, by service and in all, under its last line
-    + '<tr class="band usub"><th colspan="4" scope="row">Subtotal, ' + ui_e(g.apLabel) + ' FY' + g.fy + (nShown < nAll ? ' (the lines shown)' : '') + '</th>'
+    + '<tr class="band usub"><th colspan="4" scope="row">Subtotal, ' + ui_e(g.apLabel) + ' ' + SP.fyText(g.fy) + (nShown < nAll ? ' (the lines shown)' : '') + '</th>'
     + V.svc.map((_, k) => ui_k(g.lines.reduce((n, l) => n + l.amt[k], 0))).join('') + ui_k(g.lines.reduce((n, l) => n + l.sum, 0)) + '<td colspan="4"></td></tr>'; }).join('');
   // the disconnects between the keeper's ranking and the tracker (§43), for the keeper only
   const gone = Object.keys(RK.groups).reduce((n, k) => n + (RK.groups[k].gone || 0), 0);
@@ -1815,7 +1832,7 @@ function ui_ufrPairsHtml(m, edit) {
   if (!cb.length && !pd.length && !ap.length) return '';
   const can = edit && !ui_vo() && ui_fn('setUfrPair');
   ui.reg.ufrPair = [];
-  const where = x => SP.APS.some(a => a.id === x.ap) ? (SP.APS.find(a => a.id === x.ap).label + ' FY' + x.fy) : x.ap + ' FY' + x.fy;
+  const where = x => SP.APS.some(a => a.id === x.ap) ? (SP.APS.find(a => a.id === x.ap).label + ' ' + SP.fyText(x.fy)) : x.ap + ' ' + SP.fyText(x.fy);
   const btn = (x, v, label, cls) => { if (!can) return ''; const i = ui.reg.ufrPair.length; ui.reg.ufrPair.push({ key: x.key, v, x });
     return '<button type="button" class="' + cls + '" data-act="ufrpair" data-i="' + i + '" data-fkey="ufrpair:' + ui_e(x.key) + ':' + v + '">' + label + '</button>'; };
   const pair = (x, btns) => '<li class="upair"><span class="upt"><b>' + ui_e(x.ccar) + '</b> (' + ui_e(where(x)) + '): tracker “' + ui_e(x.trk) + '” and Mandatory “' + ui_e(x.mand) + '”</span>' + btns + '</li>';
@@ -1872,7 +1889,7 @@ function ui_vRackStack(M, SF) {
   const P = ui_rsPick(M, SF), U = ui.rs;
   const V = P.ap && P.fy ? ui_ufrData(M, { pmo: null, ap: P.ap, fy: P.fy, status: null, kind: null, q: '' }) : null;
   const g = V && V.groups[0], gk = P.ap + '|' + P.fy, RK = (V && V.rank) || { groups: {} }, G = RK.groups[gk] || { order: [], n: g ? g.lines.length : 0, mine: false };
-  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, (SP.APS.find(a => a.id === P.ap) || { label: P.ap }).label])[1], where = apLabel + ' FY' + P.fy;
+  const apLabel = (P.aps.find(a => a[0] === P.ap) || [P.ap, (SP.APS.find(a => a.id === P.ap) || { label: P.ap }).label])[1], where = apLabel + ' ' + SP.fyText(P.fy);
   const K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
   const row = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows.find(r => r.ap === P.ap && String(r.fy) === String(P.fy)) : null;
   const lines = g ? g.lines : [], S = ui_rsStrip(lines, row ? row.approved : null);
@@ -1882,7 +1899,7 @@ function ui_vRackStack(M, SF) {
     + '<button type="button" class="rsback" data-act="rs" data-v="off" data-fkey="rs:back">Back to the full list</button></div>'
     + '<p class="cardnote rsnote" id="uiRsHow">Rack &amp; Stack: one appropriation and year at a time, every PMO, in rank order. Drag a line by its ⠿, type a rank, or use ▲ ▼ Top. Each move is the same ranking as the full list, the PDFs and a view-only copy.</p>'
     + '<div class="findbar rsbar"><span class="seg" role="group" aria-label="Appropriation">' + P.aps.map(([v, w]) => '<button type="button" data-act="rsap" data-v="' + ui_e(v) + '" data-fkey="rsap:' + ui_e(v) + '" aria-pressed="' + (v === P.ap ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
-    + '<label class="rsfy">Fiscal year <select data-act="rsfy" data-fkey="rsfy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label></div>' + ui_edFormHtml(M);
+    + '<label class="rsfy">Fiscal year <select data-act="rsfy" data-fkey="rsfy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>' + ui_e(SP.fyText(y)) + '</option>').join('') + '</select></label></div>' + ui_edFormHtml(M);
   // §70 inside SFWG mode its own bar picks the appropriation and year, and nothing here leaves the mode
   const headS = '<div class="ovhead rshead sfrs"><span class="grow"></span>' + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="rs" data-fkey="ufradd:rs" id="uiRsAdd">＋ Add a line</button>' : '') + '</div>'
     + '<p class="cardnote rsnote" id="uiRsHow">Rack &amp; Stack: every PMO, in rank order. Drag a line by its ⠿, type a rank, or use ▲ ▼ Top. Each move is the same ranking as the Unfunded page, the PDFs and a view-only copy.</p>' + ui_edFormHtml(M);
@@ -2011,12 +2028,12 @@ function ui_vSfwg(M) {
   const P = ui_sfPick(M), U = ui.sfwg, K = c => '$' + (SP.fmtK(c) === '-' ? '0' : SP.fmtK(c)) + 'K';
   const S0 = ui_settings(), asOf = S0 && S0.asOf ? SP.asOfLabel(S0.asOf) : '';
   const tab = ui_rsCan() && U.tab === 'ufr' ? 'ufr' : 'funded';
-  const apLabel = P.ap ? (P.aps.find(a => a[0] === P.ap) || [P.ap, P.ap])[1] : '', where = P.ap ? apLabel + ' FY' + P.fy : '';
+  const apLabel = P.ap ? (P.aps.find(a => a[0] === P.ap) || [P.ap, P.ap])[1] : '', where = P.ap ? apLabel + ' ' + SP.fyText(P.fy) : '';
   const seg = (lab, items, act, cur) => '<span class="seg" role="group" aria-label="' + lab + '">' + items.map(([v, w]) => '<button type="button" data-act="' + act + '" data-v="' + ui_e(v) + '" data-fkey="' + act + ':' + ui_e(v) + '" aria-pressed="' + (v === cur ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>';
   const head = '<div class="sfhead" id="uiSfHead"><h2 class="sftitle">SFWG session</h2><span class="sfsub">' + (asOf ? 'Data through ' + ui_e(asOf) + ' · ' : '') + 'money in $K</span><span class="grow"></span>'
     + '<button type="button" class="sfexit" data-act="sfwg" data-v="off" data-fkey="sfwg:off">Exit SFWG mode</button></div>'
     + '<div class="findbar sfbar" id="uiSfBar">' + (P.aps.length ? seg('Appropriation', P.aps, 'sfap', P.ap)
-      + '<label class="rsfy">Fiscal year <select data-act="sffy" data-fkey="sffy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>FY' + ui_e(y) + '</option>').join('') + '</select></label>' : '')
+      + '<label class="rsfy">Fiscal year <select data-act="sffy" data-fkey="sffy">' + P.fys.map(y => '<option value="' + ui_e(y) + '"' + (y === P.fy ? ' selected' : '') + '>' + ui_e(SP.fyText(y)) + '</option>').join('') + '</select></label>' : '')
     + seg('SFWG tab', [['funded', 'Funded requirements']].concat(ui_rsCan() ? [['ufr', 'Unfunded · Rack & Stack']] : []), 'sftab', tab) + '</div>';
   if (!P.ap) return head + '<p class="none" id="uiSfNone">No Discretionary money in the spend plan and no unfunded line to show.</p>';
   if (tab === 'ufr') { ui.rs.ap = P.ap; ui.rs.fy = P.fy; return head + ui_vRackStack(M, { ap: P.ap, fy: P.fy }); }
@@ -2187,7 +2204,7 @@ function ui_edFormHtml(M) {
   const where = add
     ? fld('ap', 'Appropriation', '<select data-act="ufredf" data-f="ap" data-fkey="ufred:ap">' + SP.APS.map(a => '<option value="' + ui_e(a.id) + '"' + (a.id === F.ap ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select>')
       + fld('fy', 'Fiscal year', '<input type="number" min="2000" max="2100" step="1" data-act="ufredf" data-f="fy" data-fkey="ufred:fy" value="' + ui_e(F.fy) + '">', 'ufy')
-    : '<p class="ufwhere">' + ui_e((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label + ' FY' + F.fy) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
+    : '<p class="ufwhere">' + ui_e((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label + ' ' + SP.fyText(F.fy)) + (F.added ? ' · a line you added' : ' · a line from the UFR tracker') + '</p>';
   const trkNote = !add && !F.added ? '<p class="cardnote">Your edit sits on top of the tracker: importing the tracker again does not undo it, and the line keeps its rank. '
     + (F.mandParts && F.mandParts.length ? 'These are the tracker’s amounts alone; the Mandatory plan event' + (F.mandParts.length === 1 ? ' “' + ui_e(F.mandParts[0]) + '” added in is' : 's added in are') + ' CCaR’s, and stay as they are. ' : '')
     + (F.edited ? 'The tracker has: “' + ui_e(F.was.title) + '”, CCaR ' + ui_e(F.was.ccar || 'none') + ', PMO ' + ui_e(F.was.pmo || 'none') + ', ' + ui_e('$' + (SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0)) === '-' ? '0' : SP.fmtK(F.was.cents.reduce((a, c) => a + c, 0))) + 'K') + '.' : '') + '</p>' : '';
@@ -2216,7 +2233,7 @@ function ui_edSave() {
   if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
   const t = String(F.title).trim();
   ui.ufrEd = null;
-  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + ((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label) + ' FY' + F.fy + ', at the bottom of its list. Save to keep it in this file.'
+  ui_say(F.mode === 'add' ? 'Added “' + t + '” to ' + ((SP.APS.find(a => a.id === F.ap) || { label: F.ap }).label) + ' ' + SP.fyText(F.fy) + ', at the bottom of its list. Save to keep it in this file.'
     : r.same ? 'Nothing changed on “' + t + '”.' : 'Saved your changes to “' + t + '”. It keeps its rank. Save to keep them in this file.', 'ok');
   ui_render();
 }
@@ -2229,7 +2246,7 @@ function ui_edBelowHtml(V) {
   const day = s => ui_e(String(s || '').slice(0, 16).replace('T', ' '));
   const del = D.deleted.length ? '<section class="card udelcard" id="uiUfrDeleted"><h3>Deleted lines (' + D.deleted.length + ')</h3><table class="grid udelt"><thead><tr class="hd"><th scope="col">Requirement</th><th scope="col">Where</th><th scope="col">CCaR</th><th scope="col" class="n">Total ($K)</th><th scope="col">Deleted</th><th scope="col"></th></tr></thead><tbody>'
     + D.deleted.map((d, i) => { const l = d.line || {}, a = SP.APS.find(x => x.id === l.ap);
-      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e((a ? a.label : l.ap) + ' FY' + l.fy) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
+      return '<tr><th scope="row" class="lab">' + ui_e(l.title || '(no title)') + (l.added ? ' <span class="utag unew">yours</span>' : '') + '</th><td>' + ui_e((a ? a.label : l.ap) + ' ' + SP.fyText(l.fy)) + '</td><td>' + ui_e(l.ccar || '') + '</td><td class="n">' + ui_e(SP.fmtK(l.total || 0)) + '</td><td>' + day(d.at) + '</td>'
         + '<td><button type="button" data-act="ufrrestore" data-i="' + i + '" data-fkey="ufrrestore:' + i + '">Restore</button></td></tr>'; }).join('') + '</tbody></table></section>' : '';
   const chg = D.flags.length || D.orphan.length ? '<section class="card urankchk" id="uiUfrEdChk"><h3>Your edits: to check (' + (D.flags.length + D.orphan.length) + ')</h3><ul class="speclist">'
     + D.flags.map(f => '<li>' + ui_e(f) + '</li>').join('')
@@ -2258,7 +2275,7 @@ function ui_vUfr(M) {
     + ui_pickSel('ufrf', U.status, 'status', 'Funding status', V.picks.statuses, false, true)
     + '<label>Find <input type="search" id="uiUfrQ" data-fkey="ufrq" data-narrow="Find" value="' + ui_e(U.q) + '" placeholder="title or CCaR number" size="22"></label>'
     + '<span class="grow"></span><button type="button" data-act="ufrclear" data-fkey="ufrclear"' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>'
-    + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? 'FY' + f.fy + ' Mandatory plan events from the CCaR pull' : 'FY' + f.fy + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
+    + '<div class="ovhead"><h2 class="ovtitle">Unfunded requirements (UFR)</h2>' + (ui_rsCan() ? '<button type="button" class="rsbtn" data-act="rs" data-v="on" data-fkey="rs:off" aria-pressed="false" id="uiRsBtn">Rack &amp; Stack</button>' : '') + (ui_edCan() ? '<button type="button" class="uaddbtn" data-act="ufradd" data-v="list" data-fkey="ufradd:list" id="uiUfrAdd">＋ Add a line</button>' : '') + '<span class="ovsub" id="uiUfrSub">' + ui_e(V.files.map(f => (f.mandOnly ? SP.fyText(f.fy) + ' Mandatory plan events from the CCaR pull' : SP.fyText(f.fy) + ' UFR tracker, loaded ' + ui_day(f.at))).join(' · ')) + ' · '
     + '<span id="uiUfrN">' + (V.n === V.all ? SP.fmtInt(V.all) + (V.all === 1 ? ' line' : ' lines') : SP.fmtInt(V.n) + ' of ' + SP.fmtInt(V.all) + ' lines') + '</span></span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>' + ui_ufrMandCard(V, vo) + ui_edFormHtml(M) + '<div id="uiUfrRes">' + ui_ufrBody(M, V) + '</div>' + ui_edBelowHtml(V);
 }
@@ -2308,7 +2325,7 @@ function ui_srrbBody(M, V) {
     : !V.all ? 'No plan event is marked Yes in the SRRB column' + (M.shown.all ? '' : ' among what the filter bar shows') + '.' : 'No SRRB requirement matches. Clear filters shows the whole list.') + '</p>';
   const cols = 5 + V.svc.length;
   let zebra = 0;
-  const rows = V.groups.map(g => '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' FY' + g.fy + '</th></tr>' + g.lines.map(l => {
+  const rows = V.groups.map(g => '<tr class="ugrp"><th colspan="' + cols + '" scope="colgroup">' + ui_e(g.apLabel) + ' ' + SP.fyText(g.fy) + '</th></tr>' + g.lines.map(l => {
     const alt = (zebra++ % 2) ? 'alt' : '';
     return '<tr class="' + alt + '" data-srrb="' + ui_e(l.id) + '"><th scope="row" class="lab"><button type="button" class="tg" data-act="reqfind" data-q="' + ui_e(l.title) + '" data-ap="' + ui_e(l.ap) + '" data-fy="' + ui_e(l.fy) + '" data-fkey="srrbopen:' + ui_e(l.id) + '">' + ui_e(l.title) + '</button>'
       + '<span class="fsub">' + ui_e(l.ccars.length ? l.ccars.join(', ') : 'no CCaR record') + '</span>'
@@ -2403,7 +2420,7 @@ function ui_crOutWords(V) {
   if (o.after) out.push(f(o.after) + ' dated after the CR ends');
   if (o.prior) out.push(f(o.prior) + ' of earlier fiscal years dated inside the CR (a CR does not limit it)');
   if (o.mand) out.push(f(o.mand) + ' of Mandatory dated inside the CR');
-  if (o.obligated) out.push(f(o.obligated) + ' of FY' + V.fy + ' Discretionary dated inside the CR and already obligated (Actual Execution)');
+  if (o.obligated) out.push(f(o.obligated) + ' of ' + SP.fyText(V.fy) + ' Discretionary dated inside the CR and already obligated (Actual Execution)');
   return out;
 }
 function ui_crTable(V, A) {
@@ -2418,13 +2435,13 @@ function ui_crTable(V, A) {
     + '<td>' + ui_e(l.pmo) + '</td><td class="crev">' + ui_e(ui_crEvents(l)) + '</td>' + l.amt.map(m).join('') + '<td class="n utot" data-c="' + l.sum + '">' + ui_e(SP.fmtM(l.sum)) + '</td></tr>').join('')
     + '<tr class="usub"><th colspan="3" scope="row">Subtotal, ' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('');
   return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrT">' + head + '<tbody>' + body
-    + '<tr class="utotal band"><th colspan="3" scope="row">Total, ' + ui_e(A.apLabel) + ' FY' + V.fy + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr></tbody></table></div>';
+    + '<tr class="utotal band"><th colspan="3" scope="row">Total, ' + ui_e(A.apLabel) + ' ' + SP.fyText(V.fy) + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr></tbody></table></div>';
 }
 function ui_crSummary(V) {
   const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>';
   const head = '<thead><tr class="hd"><th scope="col" class="lab">Appropriation and service</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(SP.dayWords(c.from) + ' to ' + SP.dayWords(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
     + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
-  const body = V.aps.map(A => '<tr class="ugrp"><th colspan="' + (V.cols.length + 2) + '" scope="colgroup">' + ui_e(A.apLabel) + ' FY' + V.fy + '</th></tr>'
+  const body = V.aps.map(A => '<tr class="ugrp"><th colspan="' + (V.cols.length + 2) + '" scope="colgroup">' + ui_e(A.apLabel) + ' ' + SP.fyText(V.fy) + '</th></tr>'
     + A.svcs.map(S => '<tr><th scope="row" class="lab">' + ui_e(S.label) + '</th>' + S.amt.map(m).join('') + m(S.sum) + '</tr>').join('')
     + '<tr class="usub"><th scope="row">Subtotal, ' + ui_e(A.apLabel) + '</th>' + A.amt.map(m).join('') + m(A.sum) + '</tr>').join('');
   return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrS">' + head + '<tbody>' + body
@@ -2437,13 +2454,13 @@ function ui_vCr(M) {
     + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
   if (!V.ok) return html + '</div><p class="none" id="uiCrBad">' + ui_e(V.why) + '</p>';
-  html += '<span class="ovsub">FY' + V.fy + ' Discretionary not yet obligated, by award date · ' + ui_e(SP.dayWords(V.start)) + ' to ' + ui_e(SP.dayWords(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
+  html += '<span class="ovsub">' + SP.fyText(V.fy) + ' Discretionary not yet obligated, by award date · ' + ui_e(SP.dayWords(V.start)) + ' to ' + ui_e(SP.dayWords(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
     + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
   const outs = ui_crOutWords(V);
-  const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s FY' + V.fy + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
+  const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s ' + SP.fyText(V.fy) + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
     + 'The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. '
-    + (outs.length ? 'Not counted: ' + ui_e(outs.join('; ')) + '.' : 'Nothing else of FY' + V.fy + ' Discretionary is left out.') + ' Press a requirement to open it in Requirements.</p>';
-  if (!V.n) return html + '<p class="none" id="uiCrNone">No FY' + V.fy + ' Discretionary money still to obligate has an award date in this CR.</p>' + note;
+    + (outs.length ? 'Not counted: ' + ui_e(outs.join('; ')) + '.' : 'Nothing else of ' + SP.fyText(V.fy) + ' Discretionary is left out.') + ' Press a requirement to open it in Requirements.</p>';
+  if (!V.n) return html + '<p class="none" id="uiCrNone">No ' + SP.fyText(V.fy) + ' Discretionary money still to obligate has an award date in this CR.</p>' + note;
   const tabs = [['', 'Summary']].concat(V.aps.map(A => [A.ap, A.apLabel]));
   if (!tabs.some(x => x[0] === ui.cr.tab)) ui.cr.tab = '';
   const A = V.aps.find(x => x.ap === ui.cr.tab);
@@ -2565,8 +2582,8 @@ function ui_pubModel(M) {
 // THE UNFUNDED LIST (§33.3, §39): the lists loaded, and for the keeper of the plan the import button, Remove and what to
 // check. Drawn in Settings with its controls and on Publish PDFs as what is loaded.
 function ui_ufrNotes(P, D) {
-  return Object.keys(P.ufr).sort().flatMap(k => (P.ufr[k].notes || []).map(n => 'FY' + k + ' tracker, ' + n)).concat(D.flags).concat(P.rank ? P.rank.flags : [])
-    .concat(D.ufrSkipped.map(x => UI_AP_LABEL[x.ap] + ' FY' + x.fy + ': ' + SP.fmtInt(x.n) + ' unfunded line' + (x.n === 1 ? ' is' : 's are') + ' not shown, because APEX shows no figures for that appropriation and year.'));
+  return Object.keys(P.ufr).sort().flatMap(k => (P.ufr[k].notes || []).map(n => SP.fyText(k) + ' tracker, ' + n)).concat(D.flags).concat(P.rank ? P.rank.flags : [])
+    .concat(D.ufrSkipped.map(x => UI_AP_LABEL[x.ap] + ' ' + SP.fyText(x.fy) + ': ' + SP.fmtInt(x.n) + ' unfunded line' + (x.n === 1 ? ' is' : 's are') + ' not shown, because APEX shows no figures for that appropriation and year.'));
 }
 function ui_ufrBlock(P, D, o) {
   const fks = Object.keys(P.ufr).sort(), out = [];
@@ -2578,8 +2595,8 @@ function ui_ufrBlock(P, D, o) {
   const raw = (ui_state() || {}).ufr || {};
   out.push(fks.length ? '<ul class="speclist" id="' + o.id + '">' + fks.map(k => {
     const f = P.ufr[k], tot = f.lines.reduce((n, l) => n + l.total, 0), lns = SP.fmtInt(f.lines.length) + ' line' + (f.lines.length === 1 ? '' : 's');
-    if (!Object.prototype.hasOwnProperty.call(raw, k)) return '<li>FY' + ui_e(k) + ': no tracker loaded · ' + lns + ' added by hand · ' + ui_e(SP.fmtUsd(tot)) + '</li>';
-    return '<li>FY' + ui_e(k) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + lns + ' · '
+    if (!Object.prototype.hasOwnProperty.call(raw, k)) return '<li>' + ui_e(SP.fyText(k)) + ': no tracker loaded · ' + lns + ' added by hand · ' + ui_e(SP.fmtUsd(tot)) + '</li>';
+    return '<li>' + ui_e(SP.fyText(k)) + ': “' + ui_e(f.name || 'unnamed file') + '”, loaded ' + ui_e(ui_day(f.importedAt)) + ' · ' + lns + ' · '
       + ui_e(SP.fmtUsd(tot)) + (o.edit ? ' <button type="button" data-act="ufrdel" data-fy="' + ui_e(k) + '" data-fkey="ufrdel:' + ui_e(k) + '">Remove</button>' : '') + '</li>';
   }).join('') + '</ul>' : '<p class="none" id="' + o.id + '">No unfunded list is loaded: Required equals Approved on every line.</p>');
   if (o.edit) out.push('<p class="acts"><button type="button" data-act="ufrpick" data-fkey="ufrpick">Import unfunded list…</button>'
@@ -2681,7 +2698,7 @@ function ui_vPublish(M) {
     + '<strong>Discretionary and Mandatory</strong>: the spend plan is both, and the unfunded list at the end is your UFR tracker’s lines alone.</p>'];
   const ticked = y => ui.pub.fys === null || ui.pub.fys.includes(y);
   out.push('<div class="acts pmobar pubbar" role="group" aria-label="What to publish"><span class="fl">Fiscal years</span>'
-    + D.allFys.map(y => '<label class="chk"><input type="checkbox" data-act="pubfy" data-fy="' + y + '" data-fkey="pubfy:' + y + '"' + (ticked(y) ? ' checked' : '') + '> FY' + y + '</label>').join('')
+    + D.allFys.map(y => '<label class="chk"><input type="checkbox" data-act="pubfy" data-fy="' + y + '" data-fkey="pubfy:' + y + '"' + (ticked(y) ? ' checked' : '') + '> ' + SP.fyText(y) + '</label>').join('')
     + '<span class="grow"></span><button type="button" class="primary" data-act="pubzip" data-m="d" data-fkey="pubzip:d"' + (Rd.D.docs.length ? '' : ' disabled') + '>Download all: Discretionary (.zip)</button>'
     + '<button type="button" class="primary" data-act="pubzip" data-m="dm" data-fkey="pubzip:dm"' + (D.docs.length ? '' : ' disabled') + '>Download all: Discretionary + Mandatory (.zip)</button></div>');
   if (!D.docs.length) out.push('<p class="none">Nothing to publish for the fiscal years ticked.</p>');
@@ -2689,7 +2706,7 @@ function ui_vPublish(M) {
     out.push('<div class="tw"><table class="grid pubdocs" id="uiPubDocs"><thead><tr class="hd"><th scope="col">Document</th><th scope="col">Covers</th><th scope="col">CCaR records</th>'
       + '<th scope="col">Unfunded lines (Discretionary / Discretionary + Mandatory)</th>' + (vo ? '' : '<th scope="col">Descriptions</th>') + '<th scope="col">Discretionary</th><th scope="col">Discretionary + Mandatory</th></tr></thead><tbody>'
       + D.docs.map((d, i) => '<tr data-doc="' + ui_e(d.id) + '"><th scope="row">' + ui_e(d.file.replace(/\.pdf$/, '')) + '</th><td>'
-        + ui_e((d.kind === 'ap' ? 'Consolidated, every PMO' : 'That PMO only, ' + [...new Set(d.sections.map(s => s.apLabel))].join(', ')) + ' · ' + [...new Set(d.sections.map(s => 'FY' + s.fy))].join(', '))
+        + ui_e((d.kind === 'ap' ? 'Consolidated, every PMO' : 'That PMO only, ' + [...new Set(d.sections.map(s => s.apLabel))].join(', ')) + ' · ' + [...new Set(d.sections.map(s => SP.fyText(s.fy)))].join(', '))
         + '</td><td class="n">' + SP.fmtInt(d.nRecords) + '</td><td class="n">' + (dOf(d.id) ? SP.fmtInt(dOf(d.id).ufr.length) : '-') + ' / ' + SP.fmtInt(d.ufr.length) + '</td><td>'
         + (vo ? '' : (d.missing ? SP.fmtInt(d.nDesc - d.missing) + ' typed, ' + SP.fmtInt(d.missing) + ' list plan events' : 'all typed') + '</td><td>') + (dOf(d.id) ? '<button type="button" data-act="pubdoc" data-m="d" data-k="' + ui_e(d.id) + '" data-fkey="pubdoc:d:' + ui_e(d.id) + '" aria-label="Download ' + ui_e(d.file.replace(/\.pdf$/, '')) + ', Discretionary">Download PDF</button>' : '')
           + '</td><td><button type="button" data-act="pubdoc" data-m="dm" data-k="' + ui_e(d.id) + '" data-fkey="pubdoc:dm:' + ui_e(d.id) + '" aria-label="Download ' + ui_e(d.file.replace(/\.pdf$/, '')) + ', Discretionary and Mandatory">Download PDF</button></td></tr>').join('')
@@ -2796,8 +2813,8 @@ async function ui_ufrImport(fileList) {
       if (!r.ok) { bad = true; said.push('“' + f.name + '” was not imported: ' + r.why + '. Nothing was changed by it.'); continue; }
       const had = !!ui_pubState().ufr[String(r.fy)];
       SP.setUfr(r, new Date().toISOString());
-      said.push('“' + f.name + '”: the FY' + r.fy + ' unfunded list, ' + SP.fmtInt(r.lines.length) + ' line' + (r.lines.length === 1 ? '' : 's') + ' from ' + r.tabs.map(t => t.sheet).join(', ')
-        + (had ? ', replacing the FY' + r.fy + ' list loaded before' : '') + (r.notes.length ? '; ' + r.notes.length + ' to check, listed below' : '') + '.');
+      said.push('“' + f.name + '”: the ' + SP.fyText(r.fy) + ' unfunded list, ' + SP.fmtInt(r.lines.length) + ' line' + (r.lines.length === 1 ? '' : 's') + ' from ' + r.tabs.map(t => t.sheet).join(', ')
+        + (had ? ', replacing the ' + SP.fyText(r.fy) + ' list loaded before' : '') + (r.notes.length ? '; ' + r.notes.length + ' to check, listed below' : '') + '.');
     }
     ui_say(said.join(' '), bad ? 'err' : 'ok');
     ui_render();
@@ -2862,8 +2879,8 @@ function ui_vAp(M, ap) {
     // (§15.4, §17.3).
     const ob = p && Array.isArray(M.obbbaNoBlock) && M.obbbaNoBlock.some(t => t.ap === ap);
     out.push('<p class="none"' + (ob ? ' data-obbba="1"' : '') + '>' + (ob ? 'No ' + ui_e(label) + ' block is shown: the current pull’s only ' + ui_e(label)
-      + ' rows from FY' + ui_e(M.firstFY) + ' on are FY' + ui_e(SP.OBBBA_FY) + ' O&amp;M OBBBA funding, which is left out: it is not a reporting year.'
-      : p ? 'No ' + ui_e(label) + ' rows from FY' + ui_e(M.firstFY) + ' on in the current pull.' : 'No ' + ui_e(label) + ' pull has been imported yet.') + '</p>');
+      + ' rows from ' + ui_e(SP.fyText(M.firstFY)) + ' on are ' + ui_e(SP.fyText(SP.OBBBA_FY)) + ' O&amp;M OBBBA funding, which is left out: it is not a reporting year.'
+      : p ? 'No ' + ui_e(label) + ' rows from ' + ui_e(SP.fyText(M.firstFY)) + ' on in the current pull.' : 'No ' + ui_e(label) + ' pull has been imported yet.') + '</p>');
     return out.join('');
   }
   out.push(ui_topTable(A.blocks, { model: M, withAp: false, total: A.total, totalLabel: 'Total - All FYs' }));
@@ -2871,9 +2888,9 @@ function ui_vAp(M, ap) {
     const scope = 'ap|' + b.key;
     const rows = [];
     ui_tree(M, scope, b.tree, rows, b.key);
-    out.push('<section class="blk-sec" aria-label="' + ui_e(label + ' FY' + b.fy) + '">'
-      + '<div class="bar">FY' + ui_e(b.fy) + ' - Spend Plan by PMO / Title / Plan Event / CCaR</div>'
-      + '<div class="blkctl">' + ui_levelPick(scope, label + ' FY' + b.fy) + ui_ordBtns(scope, b.key, label + ' FY' + b.fy) + '</div>'
+    out.push('<section class="blk-sec" aria-label="' + ui_e(label + ' ' + SP.fyText(b.fy)) + '">'
+      + '<div class="bar">' + ui_e(SP.fyText(b.fy)) + ' - Spend Plan by PMO / Title / Plan Event / CCaR</div>'
+      + '<div class="blkctl">' + ui_levelPick(scope, label + ' ' + SP.fyText(b.fy)) + ui_ordBtns(scope, b.key, label + ' ' + SP.fyText(b.fy)) + '</div>'
       + '<div class="tw treew"><table class="grid blk tree"><thead>' + ui_hdr(M, 'PMO / Title / Plan Event / CCaR') + '</thead><tbody>'
       + (rows.length ? rows.join('') : '<tr><td colspan="' + ui_ncols(M) + '" class="none">No rows shown.</td></tr>')
       + ui_band(M, b) + '</tbody></table></div>'
@@ -2888,7 +2905,7 @@ function ui_vAp(M, ap) {
 // fold is opened first. The slide blocks and By PMO keep their short one-line-a-month lists as they were.
 const UI_NA_OPEN = new Set();
 function ui_naFold(M, b, label) {
-  const head = '<h3 class="nabar">' + ui_e(SP.UNOB_HEAD) + ' — ' + ui_e(label) + ' FY' + ui_e(b.fy) + '</h3>';
+  const head = '<h3 class="nabar">' + ui_e(SP.UNOB_HEAD) + ' — ' + ui_e(label) + ' ' + ui_e(SP.fyText(b.fy)) + '</h3>';
   if (SP.NA_FOLD === false) return head + ui_naTable(M, b.na, false);
   const n = b.na.length, sum = b.na.reduce((t, it) => t + it.cents, 0);
   // with a BAE report loaded the table above measures Unobligated from the report's Approved, and this list adds up the CCaR
@@ -3004,13 +3021,13 @@ function ui_vPmos(M) {
     const sp = SP.pmoStripParts(b, M);
     const strip = ui_e(sp.head) + sp.parts.map(([w, c, mk]) => '&nbsp; | &nbsp;' + w + ' ' + ui_e(SP.fmtMText(c)) + 'M' + (mk ? ui_markSpan(mk, M) : '')).join('');
     // §41 a picture of this PMO's block, as the Slide blocks page gives one of each appropriation's
-    const pi = R.pblocks.length, pn = SP.pictureName ? SP.pictureName(b, { pmo: P }) : P.label + ' ' + b.apLabel + ' FY' + b.fy;
+    const pi = R.pblocks.length, pn = SP.pictureName ? SP.pictureName(b, { pmo: P }) : P.label + ' ' + b.apLabel + ' ' + SP.fyText(b.fy);
     R.pblocks.push({ pmo: P, block: b });
-    out.push('<section class="blk-sec" aria-label="' + ui_e(b.apLabel + ' FY' + b.fy) + '">'
+    out.push('<section class="blk-sec" aria-label="' + ui_e(b.apLabel + ' ' + SP.fyText(b.fy)) + '">'
       + (SP.PMO_PICTURES === false ? '' : '<div class="slidebtns"><button type="button" data-act="copypic" data-p="' + pi + '" data-fkey="cpp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
       + '<button type="button" data-act="savepic" data-p="' + pi + '" data-fkey="spp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>')
-      + '<div class="bar bar2">' + ui_e(b.apLabel) + ' - FY' + ui_e(b.fy) + '</div>'
-      + '<div class="blkctl">' + ui_levelPick(scope, P.label + ', ' + b.apLabel + ' FY' + b.fy) + ui_ordBtns(scope, b.key, P.label + ', ' + b.apLabel + ' FY' + b.fy) + '</div>'
+      + '<div class="bar bar2">' + ui_e(b.apLabel) + ' - ' + ui_e(SP.fyText(b.fy)) + '</div>'
+      + '<div class="blkctl">' + ui_levelPick(scope, P.label + ', ' + b.apLabel + ' ' + SP.fyText(b.fy)) + ui_ordBtns(scope, b.key, P.label + ', ' + b.apLabel + ' ' + SP.fyText(b.fy)) + '</div>'
       + '<div class="tw treew"><table class="grid blk tree"><thead>' + ui_hdr(M, 'PMO / Title / Plan Event / CCaR') + '</thead><tbody>'
       + '<tr class="strip"><td colspan="' + ui_ncols(M) + '">' + strip + '</td></tr>'
       + rows.join('') + ui_band(M, b) + '</tbody></table></div>' + ui_naLines(M, b.na) + '</section>');
@@ -3067,13 +3084,13 @@ function ui_vNa(M) {
     + '<label>Appropriation <select data-act="naf" data-f="ap" data-fkey="naf:ap"><option value="">All</option>'
     + apOpts.map(a => '<option value="' + ui_e(a.id) + '"' + (F.ap === a.id ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select></label>'
     + '<label>FY <select data-act="naf" data-f="fy" data-fkey="naf:fy"><option value="">All</option>'
-    + fyOpts.map(y => '<option value="' + ui_e(y) + '"' + (String(F.fy) === String(y) ? ' selected' : '') + '>FY' + ui_e(y) + (lostFy && String(F.fy) === String(y) ? none : '')
+    + fyOpts.map(y => '<option value="' + ui_e(y) + '"' + (String(F.fy) === String(y) ? ' selected' : '') + '>' + ui_e(SP.fyText(y)) + (lostFy && String(F.fy) === String(y) ? none : '')
       + '</option>').join('') + '</select></label>'
     + '<label>PMO <select data-act="naf" data-f="pmo" data-fkey="naf:pmo"><option value="">All</option>'
     + pm.map((k, i) => '<option value="' + i + '"' + (F.pmo === 'k:' + k ? ' selected' : '') + '>' + ui_e(R.naPmoLabels[i]) + (own.has(k) ? '' : none) + '</option>').join('')
     + '</select></label>'
     + '<button type="button" data-act="naclear" data-fkey="naclear">Clear filters</button></div>';
-  const lost = [lostAp ? UI_AP_LABEL[F.ap] || F.ap : '', lostFy ? 'FY' + F.fy : '', lostPmo ? P.label : ''].filter(Boolean);
+  const lost = [lostAp ? UI_AP_LABEL[F.ap] || F.ap : '', lostFy ? SP.fyText(F.fy) : '', lostPmo ? P.label : ''].filter(Boolean);
   return '<h2 class="title">' + ui_e(SP.UNOB_HEAD) + ' - every appropriation and FY</h2>'
     + ui_shown(M, 'Only rows those switches show are listed.')
     + '<p class="l2">Rows that count and are not marked Actual Execution, grouped by column, status and plan event (a special CCaR is one item).'
@@ -3180,13 +3197,13 @@ function ui_baeRead(M) {
   const off = X.derived.filter(d => d.why === SP.BAE_COUNTED_WHY.off).length;
   const out = ['<section class="baeread" aria-labelledby="ui-baeread-h"><h3 class="sub" id="ui-baeread-h">The BAE report as the figures read it</h3>',
     '<p class="l2">A budget row counts in Approved and Authorized when its name places it in O&amp;M, Full Fund, Initial Spares or OPN, it is not Flyaway '
-    + '(production), its FY is FY' + ui_e(M.firstFY) + ' or later' + ('obbba' in r ? ', it is not ' + ui_e(SP.OBBBA_WHY) : '')
+    + '(production), its FY is ' + ui_e(SP.fyText(M.firstFY)) + ' or later' + ('obbba' in r ? ', it is not ' + ui_e(SP.OBBBA_WHY) : '')
     + ', and the switches show its service and lane. A PMO’s row takes the budgets its plan events are assigned to; a budget the plan events '
     + 'of several PMOs use is split among them by each one’s CCaR plan on it, and money no plan event uses is on no PMO’s row (both listed below).</p>',
     '<ul class="notes baerows">'
     + '<li data-scope="in">Sustainment budgets: ' + rows(r.in) + ' (' + ui_e(SP.fmtInt(X.budgetsIn)) + (X.budgetsIn === 1 ? ' budget' : ' budgets') + '), Approved '
     + usd(X.cents.approved) + ' and Authorized ' + usd(X.cents.authorized) + ' over every FY'
-    + (before ? '; of them, ' + rows(before) + ' before FY' + ui_e(M.firstFY) + (before === 1 ? ' counts' : ' count') + ' nowhere' : '')
+    + (before ? '; of them, ' + rows(before) + ' before ' + ui_e(SP.fyText(M.firstFY)) + (before === 1 ? ' counts' : ' count') + ' nowhere' : '')
     + (off ? '; ' + rows(off) + ' of a service or lane switched off ' + (off === 1 ? 'is' : 'are') + ' not counted while the switches show what they do' : '') + '.</li>'
     + '<li data-scope="flyaway">Flyaway (production), counted nowhere: ' + rows(r.flyaway) + '.</li>'
     + '<li data-scope="noap">Naming no appropriation (Advance Procurement, Modifications, RDT&amp;E, squadron budgets), counted nowhere: ' + rows(r.noap) + '.</li>'
@@ -3206,11 +3223,11 @@ function ui_baeRead(M) {
         // differ (review P4-4)
         const where = b ? 'Its figures fill this block' + (b.planShort ? (M.shown.all ? ' (the CCaR plan is under half of it)'
           : ' (with the switches as they are, the CCaR plan is under half the block’s Approved)') : '')
-          : Number(fy) < M.firstFY ? 'Before FY' + M.firstFY + ': counted nowhere'
+          : Number(fy) < M.firstFY ? 'Before ' + SP.fyText(M.firstFY) + ': counted nowhere'
             // §15.4: its only pull rows are FY2025 OBBBA funding, which is left out (the sheet's line says the same)
             : SP.isObbbaNoBlock(M, k) ? SP.OBBBA_NOBLOCK_WHERE
             : 'The CCaR pull has no rows for it, so no block is shown';
-        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[ap] || ap) + '</td><td>FY' + ui_e(fy) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
+        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[ap] || ap) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
           + '<td class="wrap">' + ui_e(where) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
     : '<p class="none">The report holds no sustainment budget that could be read.</p>'));
@@ -3221,7 +3238,7 @@ function ui_baeRead(M) {
       + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a block’s Approved and its CCaR plan count only the services and lanes shown, '
         + 'so a switch can flag a block here or take its flag away.</p>')
       + '<ul class="notes planshort">' + X.planShort.map(p =>
-      '<li data-bk="' + ui_e(p.ap + '|' + p.fy) + '">' + ui_e((UI_AP_LABEL[p.ap] || p.ap) + ' FY' + p.fy + ': the CCaR plan is $' + SP.fmtMText(p.planned) + 'M, the report’s Approved $'
+      '<li data-bk="' + ui_e(p.ap + '|' + p.fy) + '">' + ui_e((UI_AP_LABEL[p.ap] || p.ap) + ' ' + SP.fyText(p.fy) + ': the CCaR plan is $' + SP.fmtMText(p.planned) + 'M, the report’s Approved $'
         + SP.fmtMText(p.approved) + 'M. Obl % is measured against the report’s figure; the slide block measures the plan.') + '</li>').join('') + '</ul>');
   }
   // a name list as the files spell them
@@ -3230,7 +3247,7 @@ function ui_baeRead(M) {
   out.push('<h4 class="sub" data-n="' + X.pullOnly.length + '">Budgets the CCaR pull counts that have no row in the BAE report: ' + ui_e(SP.fmtInt(X.pullOnly.length)) + '</h4>'
     + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a budget of a service or lane switched off is not listed.</p>')
     + names(X.pullOnlyNames, 'pullonly', 'None: every budget the pull counts has a row in the report.'));
-  out.push('<h4 class="sub" data-n="' + X.reportOnly.length + '">Sustainment budgets of the BAE report with money for FY' + ui_e(M.firstFY) + ' to FY' + ui_e(M.E)
+  out.push('<h4 class="sub" data-n="' + X.reportOnly.length + '">Sustainment budgets of the BAE report with money for ' + ui_e(SP.fyText(M.firstFY)) + ' to ' + ui_e(SP.fyText(M.E))
     + ' that no CCaR pull row names: ' + ui_e(SP.fmtInt(X.reportOnly.length)) + '</h4>'
     + names(X.reportOnlyNames, 'reportonly', 'None: every such budget is named on a row of the pull.'));
   // review M4-6: a covered block's plan and Obligated count every row the pull places in it, while its Approved holds the
@@ -3243,7 +3260,7 @@ function ui_baeRead(M) {
     + 'the block’s CCaR plan and Obligated count them, its Approved never can, so Obl % counts their obligations against an Approved without them.</p>'
     + (M.shown.all ? '' : '<p class="note">Counted with the switches as they are: a row of a service or lane switched off is not listed.</p>')
     + (offItems.length ? '<ul class="notes offreport">' + offItems.map(({ o, t }) => '<li data-bk="' + ui_e(o.ap + '|' + o.fy) + '" data-kind="' + ui_e(t.kind) + '">'
-      + ui_e((UI_AP_LABEL[o.ap] || o.ap) + ' FY' + o.fy + ': ' + (t.name === '' ? '(no Budget, ' + ui_rowsN(t.rows) + ')' : t.name) + ' ('
+      + ui_e((UI_AP_LABEL[o.ap] || o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + ui_rowsN(t.rows) + ')' : t.name) + ' ('
         + (SP.OFF_REPORT_KIND[t.kind] || t.kind) + '): CCaR plan $' + SP.fmtMText(t.planned) + 'M, obligated $' + SP.fmtMText(t.obligated) + 'M.') + '</li>').join('') + '</ul>'
       : '<p class="none">None: every row the pull counts on a covered block is on a budget the report’s Approved can hold.</p>'));
   // §16.2 how the PMO tabs share the report, in the sheet's words (SP.pmoSplitLists): the budgets several PMOs' plan events
@@ -3304,7 +3321,7 @@ function ui_obbbaCompared(prev, cur, aps) {
 function ui_vChanges(M) {
   const st = ui_state();
   const head = ob => '<p class="l2">Every row of every FY is compared, whatever the switches show and whatever the First FY'
-    + (ob ? ', FY' + ui_e(SP.OBBBA_FY) + ' O&amp;M OBBBA funding (left out of every other figure) included' : '') + ', because the question is what the new pull holds.'
+    + (ob ? ', ' + ui_e(SP.fyText(SP.OBBBA_FY)) + ' O&amp;M OBBBA funding (left out of every other figure) included' : '') + ', because the question is what the new pull holds.'
     + ' A row that could not be read (FY or Amount) counts in no figure, here as everywhere, but it is still in its pull: its CCaR and its line are not'
     + ' called new or gone because of it.</p>';
   const ys = ui_sinceStart();
@@ -3372,7 +3389,7 @@ function ui_vChanges(M) {
     const bk = Object.keys(d.byBlock);
     out.push('<div class="tw"><table class="grid"><thead><tr class="hd"><th scope="col">FY</th><th scope="col" class="n">' + planW + ' before</th><th scope="col" class="n">' + planW + ' after</th>'
       + '<th scope="col" class="n">Change</th><th scope="col" class="n">Obligated before</th><th scope="col" class="n">Obligated after</th><th scope="col" class="n">Change</th></tr></thead><tbody>'
-      + bk.map(k => { const x = d.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><th scope="row">FY' + ui_e(x.fy) + '</th>' + ui_m(x.approved[0]) + ui_m(x.approved[1]) + ui_m(x.approved[1] - x.approved[0])
+      + bk.map(k => { const x = d.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>' + ui_m(x.approved[0]) + ui_m(x.approved[1]) + ui_m(x.approved[1] - x.approved[0])
         + ui_m(x.obligated[0]) + ui_m(x.obligated[1]) + ui_m(x.obligated[1] - x.obligated[0]) + '</tr>'; }).join('') + '</tbody></table></div>');
     const ccTable = (title, list, kind) => '<h4 class="sub" data-n="' + list.length + '" data-list="' + kind + '">' + ui_e(title) + ': ' + ui_e(SP.fmtInt(list.length)) + '</h4>' + (list.length
       ? '<div class="tw"><table class="grid"><thead><tr class="hd"><th scope="col">CCaR</th><th scope="col">PMO</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
@@ -3403,7 +3420,7 @@ function ui_vChanges(M) {
         out.push('<div class="tw"><table class="grid" data-leaves="' + kind + '"><thead><tr class="hd"><th scope="col">FY</th><th scope="col">PMO</th><th scope="col">Title</th><th scope="col">Plan Event</th>'
           + '<th scope="col">CCaR</th><th scope="col" class="n">Before</th><th scope="col" class="n">After</th><th scope="col" class="n">Change</th>'
           + '<th scope="col" class="n">Obligated before</th><th scope="col" class="n">Obligated after</th><th scope="col">What changed</th></tr></thead><tbody>'
-          + list.map(l => '<tr><td>FY' + ui_e(l.fy) + '</td><td class="wrap">' + ui_e(l.pmo) + '</td><td class="wrap">' + ui_e(l.title) + '</td><td class="wrap">' + ui_e(l.pe)
+          + list.map(l => '<tr><td>' + ui_e(SP.fyText(l.fy)) + '</td><td class="wrap">' + ui_e(l.pmo) + '</td><td class="wrap">' + ui_e(l.title) + '</td><td class="wrap">' + ui_e(l.pe)
             + '</td><td>' + ui_e(l.ccar) + '</td>' + ui_m(l.before) + ui_m(l.after) + ui_m(l.change) + ui_m(l.obligated[0]) + ui_m(l.obligated[1])
             + '<td class="wrap what">' + ui_e(ui_leafWhat(l)) + '</td></tr>').join('') + '</tbody></table></div>');
       }
@@ -3469,15 +3486,15 @@ function ui_baeChanges() {
   out.push('<div class="tw"><table class="grid baeby"><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Approved before</th>'
     + '<th scope="col" class="n">Approved after</th><th scope="col" class="n">Change</th><th scope="col" class="n">Authorized before</th><th scope="col" class="n">Authorized after</th>'
     + '<th scope="col" class="n">Change</th></tr></thead><tbody>'
-    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[x.ap] || x.ap) + '</td><th scope="row">FY' + ui_e(x.fy) + '</th>'
+    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(UI_AP_LABEL[x.ap] || x.ap) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
       + ui_m(x.approved[0]) + ui_m(x.approved[1]) + ui_m(x.approved[1] - x.approved[0]) + ui_m(x.authorized[0]) + ui_m(x.authorized[1]) + ui_m(x.authorized[1] - x.authorized[0]) + '</tr>'; }).join('')
     + '</tbody></table></div>');
   // a budget's FYs in words: those that moved, for a changed budget; those it holds, for one new or gone
   const fys = (e, kind) => Object.keys(e.byFy).map(fy => {
     const f = e.byFy[fy], ma = f.approved[0] !== f.approved[1], mu = f.authorized[0] !== f.authorized[1];
-    if (kind === 'new' || kind === 'gone') { const k = kind === 'new' ? 1 : 0; return 'FY' + fy + ' Approved ' + SP.fmtMText(f.approved[k]) + ', Authorized ' + SP.fmtMText(f.authorized[k]); }
+    if (kind === 'new' || kind === 'gone') { const k = kind === 'new' ? 1 : 0; return SP.fyText(fy) + ' Approved ' + SP.fmtMText(f.approved[k]) + ', Authorized ' + SP.fmtMText(f.authorized[k]); }
     if (!ma && !mu) return '';
-    return 'FY' + fy + (ma ? ' Approved ' + SP.fmtMText(f.approved[0]) + ' → ' + SP.fmtMText(f.approved[1]) : '')
+    return SP.fyText(fy) + (ma ? ' Approved ' + SP.fmtMText(f.approved[0]) + ' → ' + SP.fmtMText(f.approved[1]) : '')
       + (ma && mu ? ',' : '') + (mu ? ' Authorized ' + SP.fmtMText(f.authorized[0]) + ' → ' + SP.fmtMText(f.authorized[1]) : '');
   }).filter(Boolean).join('; ');
   // a budget listed apart says first how many of its rows each report could not read: its figures are only the rows that read
@@ -3563,7 +3580,7 @@ function ui_authBae(M, au) {
   const marks = { dag: false, ddag: false, sect: false };
   const body = M.blocks.map((b, i) => {
     const has = Object.prototype.hasOwnProperty.call(au, b.key) && Number.isSafeInteger(au[b.key]);
-    const name = b.apLabel + ' FY' + b.fy, m = SP.authMark(b, M);
+    const name = b.apLabel + ' ' + SP.fyText(b.fy), m = SP.authMark(b, M);
     if (m === '†') marks.dag = true;
     if (m === '‡') marks.ddag = true;
     const src = b.authorizedSrc === 'entered' ? 'typed' : b.authorizedSrc === 'report' ? 'BAE report' : 'Approved';
@@ -3617,8 +3634,8 @@ function ui_vSettings(M) {
       : '<div class="tw"><table class="grid auth"><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Approved ($M)</th>'
         + '<th scope="col">Authorized ($M)</th></tr></thead><tbody>' + M.blocks.map((b, i) => {
           const has = Object.prototype.hasOwnProperty.call(au, b.key) && Number.isSafeInteger(au[b.key]);
-          return '<tr><td>' + ui_e(b.apLabel) + '</td><td>FY' + ui_e(b.fy) + '</td>' + ui_m(b.approved) + '<td><input type="text" inputmode="decimal" class="amt" data-act="auth" data-i="' + i
-            + '" data-fkey="auth:' + i + '" value="' + (has ? ui_e(ui_mText(au[b.key])) : '') + '" placeholder="(Approved)" aria-label="Authorized for ' + ui_e(b.apLabel + ' FY' + b.fy) + ', $M"></td></tr>';
+          return '<tr><td>' + ui_e(b.apLabel) + '</td><td>' + ui_e(SP.fyText(b.fy)) + '</td>' + ui_m(b.approved) + '<td><input type="text" inputmode="decimal" class="amt" data-act="auth" data-i="' + i
+            + '" data-fkey="auth:' + i + '" value="' + (has ? ui_e(ui_mText(au[b.key])) : '') + '" placeholder="(Approved)" aria-label="Authorized for ' + ui_e(b.apLabel + ' ' + SP.fyText(b.fy)) + ', $M"></td></tr>';
         }).join('') + '</tbody></table></div>');
   }
   // special CCaRs
@@ -3748,29 +3765,29 @@ function ui_vHelpAll() {
       'To move a plan into a new copy of this tool, import the saved plan’s .html file on its own: the page takes its pulls, earlier pulls, history and settings, '
       + 'and works every figure out again by its own rules. Save to keep it.'])
     + '<h3 class="sub">Which rows count</h3>' + li([
-      'A row counts when its FY and Amount read, its appropriation is identified, its FY is at least <strong>First FY</strong>, it is not ' + (ui_lo25() ? 'O&amp;M FY' + SP.OBBBA_FY
-      : 'FY' + SP.OBBBA_FY + ' O&amp;M OBBBA funding') + ', and the switches show its service and lane.',
+      'A row counts when its FY and Amount read, its appropriation is identified, its FY is at least <strong>First FY</strong>, it is not ' + (ui_lo25() ? 'O&amp;M ' + SP.fyText(SP.OBBBA_FY)
+      : SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA funding') + ', and the switches show its service and lane.',
       // §24: the placeholders
       SP.keepZeroOf(ui_settings()) ? '' : '<strong>A plan event of $0.00 is left out</strong> (Brad, 13 Nov 2026): a CCaR pull row whose Amount is exactly zero is a placeholder. '
       + 'It adds nothing to any dollar figure, and it is in no list, count, calendar or sheet. The files and the saved plan still hold them, and the Import report says how many there are.',
       // §23: O&M FY2025 left out entirely, in place of §15's rule on its OBBBA funding, which it covers
-      ui_lo25() ? '<strong>O&amp;M FY' + SP.OBBBA_FY + ' is left out entirely</strong> (Brad, 13 Nov 2026): none of its CCaR pull rows and none of the BAE report’s rows for it is '
+      ui_lo25() ? '<strong>O&amp;M ' + SP.fyText(SP.OBBBA_FY) + ' is left out entirely</strong> (Brad, 13 Nov 2026): none of its CCaR pull rows and none of the BAE report’s rows for it is '
       + 'shown or counted on any view, in the workbook or in a picture. The files and the saved plan still hold them, and the Import report says how many rows that is. '
-      + 'FY' + SP.OBBBA_FY + ' of every other appropriation is unchanged, and OBBBA funding of every other appropriation counts like any other money.'
+      + SP.fyText(SP.OBBBA_FY) + ' of every other appropriation is unchanged, and OBBBA funding of every other appropriation counts like any other money.'
       // §15.1, §17.1: the fixed rule, stated always
-      : '<strong>FY' + SP.OBBBA_FY + ' O&amp;M OBBBA funding is left out</strong> of every figure, block, list and picture, whatever the switches show: an O&amp;M '
-      + 'row whose FY is ' + SP.OBBBA_FY + ' and whose Budget (a BAE report row’s Budget Name) holds the word OBBBA; a BAE report row of O&amp;M FY' + SP.OBBBA_FY
-      + ' whose Budget Flex 02 holds it; and the CCaR pull’s O&amp;M FY' + SP.OBBBA_FY + ' rows of a budget the BAE report marks so, while that report is loaded. '
-      + 'FY' + SP.OBBBA_FY + ' is not a reporting year (Brad, 11 Nov 2026). It is a fixed rule, not a setting: OBBBA funding of every other appropriation '
-      + '(Initial Spares, Full Fund, OPN) counts like any other money, and so does an OBBBA budget of any other FY. The Import report lists the FY' + SP.OBBBA_FY
+      : '<strong>' + SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA funding is left out</strong> of every figure, block, list and picture, whatever the switches show: an O&amp;M '
+      + 'row whose FY is ' + SP.fyText(SP.OBBBA_FY) + ' and whose Budget (a BAE report row’s Budget Name) holds the word OBBBA; a BAE report row of O&amp;M ' + SP.fyText(SP.OBBBA_FY)
+      + ' whose Budget Flex 02 holds it; and the CCaR pull’s O&amp;M ' + SP.fyText(SP.OBBBA_FY) + ' rows of a budget the BAE report marks so, while that report is loaded. '
+      + SP.fyText(SP.OBBBA_FY) + ' is not a reporting year (Brad, 11 Nov 2026). It is a fixed rule, not a setting: OBBBA funding of every other appropriation '
+      + '(Initial Spares, Full Fund, OPN) counts like any other money, and so does an OBBBA budget of any other FY. The Import report lists the ' + SP.fyText(SP.OBBBA_FY)
       // review P6-2: what the list holds, no more: FY2025 only, from First FY on, by the pull's own Budget and the report's two marks
-      + ' OBBBA money outside O&amp;M that counts (while First FY is ' + SP.OBBBA_FY + ' or earlier): the CCaR pull’s rows whose Budget holds the word, and the '
+      + ' OBBBA money outside O&amp;M that counts (while First FY is ' + SP.fyText(SP.OBBBA_FY) + ' or earlier): the CCaR pull’s rows whose Budget holds the word, and the '
       + 'BAE report’s rows whose Budget Name or Budget Flex 02 holds it; OBBBA money of any other FY is not listed. Where rows the rule leaves out are loaded, '
       + 'the Summary’s notes and the Import report say how much is left out, Settings states the rule, and an appropriation and FY whose only rows they are '
       + 'has no block. Under a later First FY they are before the First FY instead.',
       'The service and lane switches are this browser’s view, not saved in the file. They drive every figure and every list on every view, the export and the '
       + 'pictures, with two exceptions that cover every service and lane: an entered Authorized, which is entered for an appropriation and FY as a whole and saved '
-      + 'in the file (marked ‡ while some switch is off), and the notes on rows not counted (money before First FY, ' + (ui_lo25() ? '' : 'FY' + SP.OBBBA_FY + ' O&amp;M OBBBA funding, ') + 'rows whose appropriation is not identified, '
+      + 'in the file (marked ‡ while some switch is off), and the notes on rows not counted (money before First FY, ' + (ui_lo25() ? '' : SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA funding, ') + 'rows whose appropriation is not identified, '
       + 'rows that could not be read). The Import report and What changed show every row, whatever the switches.'])
     + '<h3 class="sub">Finding a requirement</h3>' + li([
       'The page opens on the <strong>Summary</strong>. <strong>Find a requirement</strong> is Requirements, first under Explore in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
@@ -3781,7 +3798,7 @@ function ui_vHelpAll() {
       '<strong>Projected award</strong> is the earliest plan event date in the CCaR pull that is not yet awarded. “Was” means that month has closed (it is the Data '
       + 'through month or earlier) and it is not awarded; “No date” means nothing left to award carries a date.',
       'Click a requirement’s name to list its plan events by month.',
-      'It counts the rows every other view counts: ' + (ui_lo25() ? 'the switches and First FY apply' : 'the switches, First FY and the FY2025 O&amp;M OBBBA rule apply') + '. The BAE report does not change it.',
+      'It counts the rows every other view counts: ' + (ui_lo25() ? 'the switches and First FY apply' : 'the switches, First FY and the ' + SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA rule apply') + '. The BAE report does not change it.',
     ])
     + '<h3 class="sub">My PMO and the Award calendar</h3>' + li([
       '<strong>My PMO</strong> is one office’s requirements: its Planned, Awarded and Still to award, what is projected to award in the months after the Data through '
@@ -3798,13 +3815,16 @@ function ui_vHelpAll() {
     ])
     // §90 the Monthly Outlook
     + '<h3 class="sub">The Monthly Outlook</h3>' + li([
-      '<strong>Monthly Outlook</strong>, under Briefing, is one page for the month: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
-      + 'in your own file only, never in a view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
+      '<strong>Monthly Outlook</strong>, under Briefing, is one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
+      + 'in your own file and in every view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
+      'The <strong>PMO</strong> picker beside Print shows one office alone, and the header names it: its own money, requirements and unfunded lines, and its own '
+      + 'burn-up against the appropriation’s OSD goal, as its PMO tab counts them. It starts on All PMOs each time the page is opened, and is never saved.',
       'Its tiles and its table are the Summary’s blocks: what is obligated now, each month’s planned awards, and each month’s Obligation % against the OSD goal as the '
       + 'block’s slide block plans it. Late is the plan events dated up to Data through and not awarded; it is a tile and a column of the table.',
       'Under <strong>Planned awards</strong>, each month lists its five largest requirements; the rest is the “and N more” line. On paper a long name is cut with …; it is whole on the screen. '
       + 'The line printed at the top of the sheet names Data through and what is shown, not the dates each file was imported.',
       'Under <strong>Unfunded</strong>, the top 5 of O&amp;M, Full Fund and Initial Spares are the execution year’s Unfunded lines in their Rack &amp; Stack ranking, side by side. '
+      + 'A tracker line whose PMO is Sustainment is PSM’s. '
       + '<strong>Expiring money</strong>, beside the charts, is a block in its '
       + 'last year to obligate (O&amp;M in its first year, procurement in its third), which ends 30 September: its Unobligated, what is planned to award by then, and what is not. '
       + 'A block past its last year is named apart, as expired.',
@@ -3896,7 +3916,7 @@ function ui_vHelpAll() {
       + 'its column headings. Its amounts are read as dollars; a new report replaces the one on screen whole, and <strong>What changed</strong> compares the two.',
       'Where it has figures for an appropriation and FY, <strong>Approved</strong> and <strong>Authorized</strong> in the Summary and the appropriation and PMO '
       + 'tables are the report’s, from its sustainment budgets: every budget whose name places it in O&amp;M, Full Fund, Initial Spares or OPN, except Full '
-      + 'Fund Flyaway and ' + (ui_lo25() ? 'O&amp;M FY' + SP.OBBBA_FY + ', which is left out entirely' : 'FY' + SP.OBBBA_FY + ' O&amp;M OBBBA funding') + '. Obl %, Unobligated and Status are measured against that Approved. The switches reach the report’s budgets as they reach the pull’s rows.',
+      + 'Fund Flyaway and ' + (ui_lo25() ? 'O&amp;M ' + SP.fyText(SP.OBBBA_FY) + ', which is left out entirely' : SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA funding') + '. Obl %, Unobligated and Status are measured against that Approved. The switches reach the report’s budgets as they reach the pull’s rows.',
       'A PMO’s tab is built from its plan events (the rows whose PMO column names it; the (no PMO) tab is the plan events with no PMO). Its Approved and '
       + 'Authorized are the report’s figures for the budgets its plan events are assigned to, and its Obligated counts its plan events’ executed rows. A budget '
       + 'the plan events of several PMOs use is split among them by each one’s CCaR plan on it, to the cent. Report money no plan event uses (a budget no '
@@ -4174,7 +4194,7 @@ function ui_saveText() {
 function ui_drawTop(M) {
   const E = ui.els, has = ui_hasData(), S = ui_settings();
   const ey = M ? M.E : SP.execYear(S.asOf);
-  E.ey.textContent = has && ey ? 'FY' + ey : '';
+  E.ey.textContent = has && ey ? SP.fyText(ey) : '';
   // a box being typed in keeps what is being typed; the redraw writes it only when the person is elsewhere
   if (document.activeElement !== E.asOf) E.asOf.value = has && S.asOf ? S.asOf : '';
   if (document.activeElement !== E.first) E.first.value = has ? String(Number.isInteger(S.firstFY) ? S.firstFY : (M ? M.firstFY : 2025)) : '';
@@ -4233,7 +4253,7 @@ function ui_drawTop(M) {
     // §91 the Monthly Outlook's sheet names Data through and no import dates (Brad, 11 Dec 2026: "Remove the import dates at
     // the top but keep the Data Through")
     const olSheet = ui.view === 'outlook' && ui_olCan();
-    ui.printBase = has ? 'APEX' + (ey ? ' FY' + ey : '') + ' · Data through ' + (S.asOf ? SP.asOfLabel(S.asOf) : 'not set')
+    ui.printBase = has ? 'APEX' + (ey ? ' ' + SP.fyText(ey) : '') + ' · Data through ' + (S.asOf ? SP.asOfLabel(S.asOf) : 'not set')
       + (olSheet ? '' : ' · ' + E.pulls.textContent) + (M ? ' · ' + M.shown.text : '') : '';
     E.printHead.textContent = ui.printBase;
   }
@@ -4469,7 +4489,7 @@ function ui_drawMain(M) {
   if (v === 'charts') return ui_vCharts(M);
   if (v === 'overview') return ui_vOverview(M);
   if (v === 'summary') return ui_vSummary(M);
-  if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vSummary(M);   // §90 never in a view-only copy
+  if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vSummary(M);   // §95 in a view-only copy too (§90 kept it out)
   if (v === 'ptp') return ui_vPtp(M);
   if (v === 'slides') return ui_vSlides(M);
   if (v === 'publish') return ui_vPublish(M);
@@ -4537,7 +4557,7 @@ function ui_render() {
     // one title rule (reviews I10, I58, I64): the marking first, then the view, the year, and in a view-only copy the data
     // month and the publish day, so two copies in two tabs can be told apart. With no data it is the page's name, marked.
     const vo = ui_vo(), S0 = ui_settings();
-    document.title = has && cur ? 'CUI - ' + cur[1] + ' - APEX' + (ey ? ' FY' + ey : '')
+    document.title = has && cur ? 'CUI - ' + cur[1] + ' - APEX' + (ey ? ' ' + SP.fyText(ey) : '')
       + (vo ? ' (view only)' + (S0 && S0.asOf ? ' · data through ' + SP.asOfLabel(S0.asOf) : '') + (ui.pubDay ? ' · published ' + ui.pubDay : '') : '') : 'CUI - APEX';
   } catch (e) { /* the title stays as it was */ }
   // the keyboard goes back to the control it was on; if that control is gone, to the one the action named (ui.focusTo),
@@ -4756,7 +4776,7 @@ const UI_ASOF_MIN = '1990-01', UI_ASOF_MAX = '2100-12';
 function ui_asOfOk(v) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= UI_ASOF_MIN && v <= UI_ASOF_MAX; }
 function ui_asOfBox() {
   return { el: ui.els.asOf, key: 'asof', ok: ui_asOfOk, cur: () => ui_settings().asOf, back: cur => (ui_hasData() && cur ? cur : ''),
-    take: v => ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is FY' + SP.execYear(v) + '.'),
+    take: v => ui_setSettings({ asOf: v }, 'Data through set to ' + SP.asOfLabel(v) + '; the execution year is ' + SP.fyText(SP.execYear(v)) + '.'),
     name: 'Data through', need: 'a month and a year from 1990 to 2100', must: 'Data through must be a month and year from January 1990 to December 2100',
     as: v => SP.asOfLabel(v), uses: cur => 'the figures use ' + (cur ? SP.asOfLabel(cur) : 'the month they had') };
 }
@@ -4769,7 +4789,7 @@ function ui_firstChanged() {
     ui_say('First FY must be a year from 1990 to 2100. It was not changed.', 'err'); ui_drawTop(ui_model()); return;
   }
   if (n === ui_settings().firstFY) return;
-  ui_setSettings({ firstFY: n }, 'First FY set to FY' + n + '. Money for earlier years is counted nowhere and named in the Summary’s notes.');
+  ui_setSettings({ firstFY: n }, 'First FY set to ' + SP.fyText(n) + '. Money for earlier years is counted nowhere and named in the Summary’s notes.');
 }
 
 function ui_goalChanged(el) {
@@ -4810,7 +4830,7 @@ function ui_authChanged(el) {
   const S = ui_settings();
   const au = ui_copy(S.authorized && typeof S.authorized === 'object' ? S.authorized : {});
   if (r.err) { ui_say(r.err + ' Authorized was not changed.', 'err'); el.value = Object.prototype.hasOwnProperty.call(au, key) ? ui_mText(au[key]) : ''; return; }
-  const [ap, fy] = key.split('|'), name = (UI_AP_LABEL[ap] || ap) + ' FY' + fy;
+  const [ap, fy] = key.split('|'), name = (UI_AP_LABEL[ap] || ap) + ' ' + SP.fyText(fy);
   // With a BAE report loaded, what stands in for a typed figure is the report's where it has one for the block (rule 8),
   // so the message says which, and how much: "Approved is shown in its place" would be untrue there. Whether the report
   // covers a block, and its figure, do not depend on what is typed, so the model on screen answers both.
@@ -4861,7 +4881,7 @@ async function ui_picture(kind, i, pi) {
   const M = ui_model(), pb = pi === null || pi === undefined ? null : ui.reg.pblocks[pi];
   const b = pb ? pb.block : ui.reg.blocks[i], opt = pb ? { pmo: pb.pmo } : undefined;
   if (!M || !b) return;
-  const what = pb ? SP.pictureName(b, opt) : b.apLabel + ' FY' + b.fy;
+  const what = pb ? SP.pictureName(b, opt) : b.apLabel + ' ' + SP.fyText(b.fy);
   if (kind === 'copy') {
     if (!ui_need('copyBlockPicture', 'Copy picture')) return;
     await ui_busy('copying the picture', async () => {
@@ -4901,7 +4921,7 @@ async function ui_zip() {
     const nPic = M.blocks.length + (M.pmos || []).reduce((n, p) => n + p.blocks.length, 0);
     ui_say('Drawing ' + nPic + ' pictures…', 'info');
     const blob = await SP.allPicturesZip(M);
-    const name = SP.download('APEX pictures FY' + M.E + ' - data through ' + M.asOfLabel + ' - ' + ui_today()
+    const name = SP.download('APEX pictures ' + SP.fyText(M.E) + ' - data through ' + M.asOfLabel + ' - ' + ui_today()
       + (M.shown.all ? '' : ' [filtered]') + '.zip', blob, 'application/zip');
     ui_say('Saved “' + name + '” (' + nPic + ' pictures) as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
   });
@@ -4915,6 +4935,7 @@ function ui_onClick(ev) {
     case 'view': {
       const v = t.getAttribute('data-v'), moved = v !== ui.view;
       if (v === 'sfwg' && ui.view !== 'sfwg') ui.sfwg.back = ui.view;   // §70 Exit SFWG mode goes back here
+      if (v === 'outlook' && moved) ui.ol.pmo = null;   // §93 Brad: "always to All PMOs to start"
       ui.view = v;
       ui.navOpen = false;   // a view chosen from the phone's menu folds it again
       ui_render();
@@ -5147,8 +5168,8 @@ function ui_onClick(ev) {
     case 'sfrkoff': {
       const gk = ui.sfwg.ap + '|' + ui.sfwg.fy, a = SP.APS.find(x => x.id === ui.sfwg.ap);
       let yes = false;
-      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' FY' + ui.sfwg.fy + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
-      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' FY' + ui.sfwg.fy + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
+      try { yes = window.confirm('Take the SFWG’s ranking off the funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + '? They go back to largest first. The ticks and notes stay.'); } catch (e) { yes = false; }
+      if (yes && ui_sfRankCan() && SP.sfwgSetRank(gk, null)) { ui.sfwg.moved = null; ui_say('The funded requirements of ' + (a ? a.label : ui.sfwg.ap) + ' ' + SP.fyText(ui.sfwg.fy) + ' are back to largest first. Save to keep that in this page’s file.', 'ok'); }
       ui_render(); break;
     }
     case 'sfrkgone': {
@@ -5166,10 +5187,10 @@ function ui_onClick(ev) {
     case 'sfclear': {
       const ap = ui.sfwg.ap, fy = ui.sfwg.fy, a = SP.APS.find(x => x.id === ap);
       let yes = false;
-      try { yes = !!window.confirm('Take every Discussed tick off ' + (a ? a.label : ap) + ' FY' + fy + '? The notes stay.'); } catch (e) { yes = false; }
+      try { yes = !!window.confirm('Take every Discussed tick off ' + (a ? a.label : ap) + ' ' + SP.fyText(fy) + '? The notes stay.'); } catch (e) { yes = false; }
       if (!yes || !ui_fn('sfwgClearDiscussed')) break;
       const n = SP.sfwgClearDiscussed(ap, fy);
-      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + (a ? a.label : ap) + ' FY' + fy + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
+      ui_say(n ? SP.fmtInt(n) + ' Discussed tick' + (n === 1 ? '' : 's') + ' taken off ' + (a ? a.label : ap) + ' ' + SP.fyText(fy) + '. The notes stay. Save to keep it in this page’s file.' : 'No Discussed tick to take off.', 'ok');
       ui.focusTo = 'sfsort'; ui_render(); break;
     }
     case 'rsap': { ui.rs.ap = t.getAttribute('data-v') || null; ui.rs.moved = null; ui_render(); break; }
@@ -5210,10 +5231,10 @@ function ui_onClick(ev) {
       const n = f.lines.length, tot = f.lines.reduce((s, l) => s + (Number(l.total) || 0), 0);
       let yes = false;
       try {
-        yes = !!window.confirm('Remove the FY' + fy + ' unfunded list, “' + (f.name || 'unnamed file') + '”: its ' + SP.fmtInt(n) + ' line' + (n === 1 ? '' : 's') + ', ' + SP.fmtUsd(tot)
+        yes = !!window.confirm('Remove the ' + SP.fyText(fy) + ' unfunded list, “' + (f.name || 'unnamed file') + '”: its ' + SP.fmtInt(n) + ' line' + (n === 1 ? '' : 's') + ', ' + SP.fmtUsd(tot)
           + ', as the tracker has ' + (n === 1 ? 'it' : 'them') + '? Only importing the tracker again brings ' + (n === 1 ? 'it' : 'them') + ' back. Lines added by hand, ranks and changes made to its lines are kept.');
       } catch (e) { yes = false; }
-      if (yes && SP.removeUfr(fy)) { ui_say('The FY' + fy + ' unfunded list was removed. Required on FY' + fy + ' lines is Approved again.', 'ok'); ui_render(); }
+      if (yes && SP.removeUfr(fy)) { ui_say('The ' + SP.fyText(fy) + ' unfunded list was removed. Required on ' + SP.fyText(fy) + ' lines is Approved again.', 'ok'); ui_render(); }
       break;
     }
     case 'naclear': ui.naF = { ap: '', fy: '', pmo: '', pmoLabel: '' }; ui_render(); break;
@@ -5326,6 +5347,11 @@ function ui_onChange(ev) {
       ui_schedule(); return;   // a text box left with Tab: the redraw waits for the keyboard (review B4)
     }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
+    case 'olpmo': {   // §93 the Monthly Outlook's PMO
+      ui.ol.pmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
     case 'ufrf': {
       const f = t.getAttribute('data-f');
       if (['pmo', 'ap', 'fy', 'status'].includes(f)) { ui.ufr[f] = t.value === UI_FIND_ALL ? null : t.value.slice(1); ui_render(); }
@@ -5449,8 +5475,22 @@ function ui_onKey(ev) {
 // BOOT. The store goes first: it captures the page as it was loaded, before anything is drawn, because that capture
 // is what Save writes back (§11). Then the page is drawn once and waits for the person.
 // ---------------------------------------------------------------------------------------------------------------
+// §92 ONE CUI MARKING AT EACH EDGE OF A PRINTED PAGE (Brad, 12 Dec 2026: "Can we remove the double CUI notice?"). The
+// marking prints two ways (style.css, §6 item 14, review SCR2-2): the page's margin boxes put it on every page, and the
+// page's own two lines (.cui-top, .cui-bottom) are there for a browser that draws no margin boxes. Edge and Chrome draw
+// them from version 131, so there the two met and every printed page said it twice at its top and twice at its foot. In
+// those browsers the page's lines are left off paper (html.cuimb, style.css); anywhere else, or where the version cannot
+// be read, they print as before, so no browser prints a page with no marking. On screen nothing changes.
+function ui_cuiMarginBoxes(ua) {
+  const s = String(ua ?? '');
+  if (/Firefox\/|FxiOS|CriOS|EdgiOS/.test(s)) return false;   // Firefox, and Chrome or Edge on iOS, which is Safari underneath
+  const m = /\b(?:Chrome|Chromium|HeadlessChrome)\/(\d+)\./.exec(s);
+  return !!m && Number(m[1]) >= UI_CUI_MB_FROM;
+}
+const UI_CUI_MB_FROM = 131;
 function ui_boot() {
   if (ui.els) return;
+  try { if (ui_cuiMarginBoxes(navigator.userAgent)) document.documentElement.classList.add('cuimb'); } catch (e) { /* the lines print, as before */ }
   let r = null;
   if (ui_fn('storeInit')) {
     try { r = SP.storeInit(); }

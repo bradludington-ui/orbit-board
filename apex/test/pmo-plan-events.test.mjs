@@ -30,7 +30,8 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, keepEveryYear } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, keepEveryYear, fy96Source } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -206,10 +207,10 @@ const EXP_USN = {
   split: EXP.split.filter(e => e[2] !== B7),
   goes: EXP.goes.map((g, i) => (i === 5 ? '' : g)),
 };
-const splitText = ([ap, fy, name, a, u, ps]) => AP[ap] + ' FY' + fy + ': “' + name + '” (Approved ' + usd(a) + ', Authorized ' + usd(u)
+const splitText = ([ap, fy, name, a, u, ps]) => AP[ap] + ' ' + fy2(fy) + ': “' + name + '” (Approved ' + usd(a) + ', Authorized ' + usd(u)
   + '), by each PMO’s CCaR plan on it, largest share first: ' + ps.map(([l, w, pa, pu]) => l + ', plan ' + usd(w) + ': Approved ' + usd(pa)
   + ', Authorized ' + usd(pu)).join('; ') + '.';
-const unText = (u, t) => AP[u.ap] + ' FY' + u.fy + ': “' + t.name + '” (Approved ' + usd(t.approved) + ', Authorized ' + usd(t.authorized) + '): ' + WHY[t.why] + '.';
+const unText = (u, t) => AP[u.ap] + ' ' + fy2(u.fy) + ': “' + t.name + '” (Approved ' + usd(t.approved) + ', Authorized ' + usd(t.authorized) + '): ' + WHY[t.why] + '.';
 // a tab's lines (§16.2 then §14.4): what its figures count, the money no plan event uses on its covered blocks in the tab's
 // order, and §8.6's note narrowed to its rows the report does not cover. No row here carries Obligated on a budget the
 // report's Approved leaves out, and no Authorized is typed, so neither of those lines is said.
@@ -217,10 +218,10 @@ const unOf = k => EXP.unassigned.find(u => u.ap + '|' + u.fy === k);
 function tabLines(rows) {
   const cov = rows.filter(r => r[4] === 'planEvent').map(r => r[0]);
   const un = cov.map(unOf).filter(Boolean);
-  return [PE_LINE].concat(un.length ? [un.map(u => AP[u.ap] + ' FY' + u.fy + ' $' + mText(u.approved) + 'M').join('; ') + UN_TAIL] : [],
+  return [PE_LINE].concat(un.length ? [un.map(u => AP[u.ap] + ' ' + fy2(u.fy) + ' $' + mText(u.approved) + 'M').join('; ') + UN_TAIL] : [],
     rows.some(r => r[4] === 'row') ? [NARROW] : []);
 }
-const SUMMARY_NOTE = SUMMARY_HEAD + EXP.unassigned.map(u => AP[u.ap] + ' FY' + u.fy + ' $' + mText(u.approved) + 'M Approved and $' + mText(u.authorized) + 'M Authorized')
+const SUMMARY_NOTE = SUMMARY_HEAD + EXP.unassigned.map(u => AP[u.ap] + ' ' + fy2(u.fy) + ' $' + mText(u.approved) + 'M Approved and $' + mText(u.authorized) + 'M Authorized')
   .join('; ') + SUMMARY_TAIL;
 
 C.chk('the fixture: the hand-worked shares add up to each budget, to the cent', EXP.split.every(([, , , a, u, ps]) => sum(ps.map(p => p[2])) === a && sum(ps.map(p => p[3])) === u));
@@ -257,7 +258,7 @@ async function assembleBefore() {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), r.stdout);
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble;
@@ -432,7 +433,7 @@ try {
           const r = R[3 + j] || [];
           // the appropriation's name on the first of its rows (merged down them, as every table of blocks prints it)
           const first = j === 0 || rs[j - 1][0].split('|')[0] !== k.split('|')[0];
-          const want = [first ? AP[k.split('|')[0]] : undefined, Number(k.split('|')[1]), a / 1e8, u / 1e8, o / 1e8, (a - o) / 1e8];
+          const want = [first ? AP[k.split('|')[0]] : undefined, Number(k.split('|')[1]) % 100, a / 1e8, u / 1e8, o / 1e8, (a - o) / 1e8];   // §96: the FY cell holds 27, shown "FY"00
           if (r[0] !== want[0] || r[1] !== want[1] || [2, 3, 4, 5].some(c => typeof r[c] !== 'number' || Math.abs(r[c] - want[c]) > 1e-9)) bad.push(k + ' ' + J(r.slice(0, 6)) + ' want ' + J(want));
           const op = a ? o / a : null;
           if (op === null ? r[6] != null && r[6] !== '' : typeof r[6] !== 'number' || Math.abs(r[6] - op) > 1e-12) bad.push(k + ' Obl % ' + r[6]);
@@ -516,10 +517,10 @@ try {
   // adds model.obbbaElsewhere: the hand-built report's one OBBBA row is O&M (BOB), so no figure moves. Those words and fields
   // are taken back to §15's on this side only, and the rest must still be the code before §16's. obbba.test.mjs and
   // obbba-om.test.mjs hold §17's own.
-  const RULE17 = 'FY2025 O&M OBBBA funding is left out of every figure: it is not a reporting year. OBBBA funding of every other appropriation counts '
+  const RULE17 = 'FY25 O&M OBBBA funding is left out of every figure: it is not a reporting year. OBBBA funding of every other appropriation counts '
     + 'like any other money (Brad, 11 Nov 2026).';
-  const RULE15 = 'FY2025 OBBBA funding is left out of every figure: it is not a reporting year (Brad, 11 Nov 2026).';
-  const as15 = s => s.split(RULE17).join(RULE15).replace(/FY2025 O&M OBBBA/g, 'FY2025 OBBBA');
+  const RULE15 = 'FY25 OBBBA funding is left out of every figure: it is not a reporting year (Brad, 11 Nov 2026).';
+  const as15 = s => s.split(RULE17).join(RULE15).replace(/FY25 O&M OBBBA/g, 'FY25 OBBBA');
   const ex15 = e => { const x = JSON.parse(J(e)); if (x.obbba) for (const b of x.obbba.budgets) delete b.by; return J(x); };
   function asBefore(w, SPb, Pn, Pb, sn, sb, vn, vb, reach = true) {
     const Mr = SP.buildModel(Pn.pulls, sn, vn, withBae(Pn)), Mrb = SPb.buildModel(Pb.pulls, sb, vb, withBae(Pb));

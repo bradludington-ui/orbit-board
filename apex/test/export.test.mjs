@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTool, checks, scratchDir } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAKE = join(HERE, 'fixture', 'make_fixture.py');
@@ -138,7 +139,7 @@ function blockLayout(X) {
   const ids = COLS.slice(0, 14).concat(X.showNoDate ? ['nodate'] : []);
   const at = {};
   ids.forEach((id, j) => { at[id] = 2 + j; });
-  const labels = ['Prior Yr'].concat(MONTHS, ['FY' + pad2((X.E + 1) % 100) + '+'], X.showNoDate ? ['No date'] : []);
+  const labels = ['Prior Yr'].concat(MONTHS, [fy2(pad2((X.E + 1) % 100)) + '+'], X.showNoDate ? ['No date'] : []);
   return { ids, at, last: 2 + ids.length, labels, W: 3 + ids.length };
 }
 
@@ -308,7 +309,7 @@ try {
 
     // ------------------------------------------------------------------------------- the file name and the shown text
     const fname = SP.excelFileName(model, TODAY);
-    C.eq(sc.name + ': the file name', fname, 'APEX FY' + X.E + ' - data through Oct-' + (X.E - 1) + ' - ' + TODAY
+    C.eq(sc.name + ': the file name', fname, 'APEX ' + fy2(X.E) + ' - data through Oct-' + (X.E - 1) + ' - ' + TODAY
       + (X.shown.all ? '' : ' [filtered]') + '.xlsx');
     if (sc.name === 'usaf-off') C.chk('usaf-off: the shown text says USAF is off', !SX.includes('USAF,') && SX.startsWith('Services shown: USAF ANG'), SX);
 
@@ -341,7 +342,7 @@ try {
     // ------------------------------------------------------------------------------- §8.1 Summary
     {
       const S = sheetView(B, 'Summary'), rows = S.rows;
-      C.eq(sc.name + ' Summary: title', rows[0].v(0), 'F-35 Sustainment Financial Execution - Top-Line Snapshot (FY' + pad2(X.E % 100) + 'Q' + Math.ceil(X.asOfIndex / 3) + ')');
+      C.eq(sc.name + ' Summary: title', rows[0].v(0), 'F-35 Sustainment Financial Execution - Top-Line Snapshot (' + fy2(pad2(X.E % 100)) + 'Q' + Math.ceil(X.asOfIndex / 3) + ')');
       C.eq(sc.name + ' Summary: line 2 says the data-through month and the rules', rows[1].v(0), 'Data through Oct-' + (X.E - 1)
         + ' | Approved = total planned ($M from the CCaR pull) | Authorized = entered, else Approved | Obligated = CCaR status "Actual Execution"'
         + ' | Unobligated = Approved - Obligated | Delta = Obl% - OSD%');
@@ -359,9 +360,9 @@ try {
           if (row.v(0) !== AP_LABEL[x.ap]) bad.push(k + ' label ' + row.v(0));
           apNow = x.ap; groupStart = 5 + j;
         } else if (row.v(0) !== null) bad.push(k + ' repeats its appropriation label');
-        if (row.v(1) !== x.fy) bad.push(k + ' FY ' + row.v(1));
+        if (row.v(1) !== x.fy % 100) bad.push(k + ' FY ' + row.v(1));  // §96: the cell holds 27, shown "FY"00
         // the FY is the number, shown as v12 shows it: FY2025 (review XP-5)
-        if ((row.st(1) || [])[4] !== '"FY"0') bad.push(k + ' FY format ' + show(row.st(1)));
+        if ((row.st(1) || [])[4] !== '"FY"00') bad.push(k + ' FY format ' + show(row.st(1)));
         if (!moneyOk(row.v(2), x.approved)) bad.push(k + ' approved ' + row.v(2));
         if (!moneyOk(row.v(3), x.authorized)) bad.push(k + ' authorized ' + row.v(3));
         if (!moneyOk(row.v(4), x.obligated)) bad.push(k + ' obligated ' + row.v(4));
@@ -395,7 +396,7 @@ try {
         [['On track', '00B050', 'Green — at or above the OSD goal'], ['Within 10', 'FFD700', 'Yellow — within 10 points of it'], ['Behind', 'C00000', 'Red — more than 10 points behind']]);
       const notes = rows.findIndex(r => r.v(0) === 'Notes:');
       const ns = notes < 0 ? [] : rows.slice(notes + 1).map(r => r.v(0)).filter(Boolean);
-      C.chk(sc.name + ' Summary: the notes name the money before the first FY, by FY', ns.some(n => /^Money before FY2025 is not shown: FY2024 \$/.test(n)), ns.join(' / '));
+      C.chk(sc.name + ' Summary: the notes name the money before the first FY, by FY', ns.some(n => /^Money before FY25 is not shown: FY24 \$/.test(n)), ns.join(' / '));
       C.chk(sc.name + ' Summary: the notes name the rows not counted', ns.some(n => /could not be read/.test(n)) && ns.some(n => /names no appropriation/.test(n)), ns.join(' / '));
       if (!X.shown.all) C.chk(sc.name + ' Summary: the notes say what is shown', ns.some(n => n.startsWith(SX)), ns.join(' / '));
     }
@@ -417,7 +418,7 @@ try {
       const lastCol = String.fromCharCode(64 + L.W);
       const bars = rows.map((r, i) => [i, r.v(0)]).filter(([i, v]) => typeof v === 'string' && / - Spend Plan \(PMO Summary, slide-ready\)$/.test(v));
       C.eq(sc.name + ' Slides: one block per block, in model order', bars.map(b => b[1]),
-        Object.values(X.blocks).map(x => AP_LABEL[x.ap] + ' FY' + x.fy + ' - Spend Plan (PMO Summary, slide-ready)'));
+        Object.values(X.blocks).map(x => AP_LABEL[x.ap] + ' ' + fy2(x.fy) + ' - Spend Plan (PMO Summary, slide-ready)'));
       const shapes = [];
       bars.forEach(([i], j) => {
         const k = Object.keys(X.blocks)[j], x = X.blocks[k], w = 'Slides ' + sc.name + ' ' + k;
@@ -465,10 +466,10 @@ try {
       const bad = [];
       keys.forEach((k, j) => {
         const x = X.blocks[k], row = rows[3 + j];
-        if (!row || row.v(0) !== x.fy) { bad.push(k + ' FY ' + (row && row.v(0))); return; }
-        // v12's FY cell here: FY2024, 11 pt bold navy (review XP-5)
+        if (!row || row.v(0) !== x.fy % 100) { bad.push(k + ' FY ' + (row && row.v(0))); return; }  // §96: the cell holds 27, shown "FY"00
+        // v12's FY cell here: FY2024, 11 pt bold navy (review XP-5); since §96 FY24, its number 24 shown "FY"00
         const fs = row.st(0) || [];
-        if (!(fs[4] === '"FY"0' && fs[2] === true && fs[5] === 11 && fs[1] === '1F3A68')) bad.push(k + ' FY cell ' + show(fs));
+        if (!(fs[4] === '"FY"00' && fs[2] === true && fs[5] === 11 && fs[1] === '1F3A68')) bad.push(k + ' FY cell ' + show(fs));
         if (!moneyOk(row.v(1), x.approved) || !moneyOk(row.v(2), x.authorized) || !moneyOk(row.v(3), x.obligated) || !moneyOk(row.v(4), x.unobligated)) bad.push(k + ' money');
         if (!pctOk(row.v(5), x.oblPct) || !pctOk(row.v(6), x.goal) || !pctOk(row.v(7), x.delta)) bad.push(k + ' pct');
         const sw = row.v(8), sf = row.st(8) && row.st(8)[0];
@@ -484,8 +485,8 @@ try {
       // level 0, so button 4 opens the CCaRs. With the PMO at level 1 Excel drew five, and button 4 stopped at Plan Event
       // (review XP-1).
       C.eq(w0 + ': four outline buttons (outline levels 0 to 3)', S.s.outlineLevelRow, 3);
-      const bars = rows.map((r, i) => [i, r.v(0)]).filter(([i, v]) => typeof v === 'string' && /^FY\d{4} - Spend Plan by PMO \/ Title \/ Plan Event \/ CCaR {2}\(1\/2\/3\/4 in left margin\)$/.test(v));
-      C.eq(w0 + ': one block per FY', bars.map(b => b[1].slice(2, 6)), keys.map(k => String(X.blocks[k].fy)));
+      const bars = rows.map((r, i) => [i, r.v(0)]).filter(([i, v]) => typeof v === 'string' && /^FY\d{2} - Spend Plan by PMO \/ Title \/ Plan Event \/ CCaR {2}\(1\/2\/3\/4 in left margin\)$/.test(v));
+      C.eq(w0 + ': one block per FY', bars.map(b => b[1].slice(2, 4)), keys.map(k => String(X.blocks[k].fy).slice(-2)));   // §96: FY27
       bars.forEach(([i], j) => {
         const k = keys[j], x = X.blocks[k], w = w0 + ' ' + k;
         if (!x) return;
@@ -539,8 +540,8 @@ try {
         const x = tab[k], ap = k.split('|')[0], row = rows[3 + j];
         if (!row) { bad.push(k + ' missing'); return; }
         if (ap !== apNow) { if (row.v(0) !== AP_LABEL[ap]) bad.push(k + ' label ' + row.v(0)); apNow = ap; }
-        if (row.v(1) !== Number(k.split('|')[1])) bad.push(k + ' FY ' + row.v(1));
-        if ((row.st(1) || [])[4] !== '"FY"0') bad.push(k + ' FY format ' + show(row.st(1)));
+        if (row.v(1) !== Number(k.split('|')[1]) % 100) bad.push(k + ' FY ' + row.v(1));  // §96: the FY cell holds 27, shown "FY"00
+        if ((row.st(1) || [])[4] !== '"FY"00') bad.push(k + ' FY format ' + show(row.st(1)));
         if (!moneyOk(row.v(2), x.approved) || !moneyOk(row.v(3), x.approved) || !moneyOk(row.v(4), x.obligated) || !moneyOk(row.v(5), x.unobligated)) bad.push(k + ' money ' + [2, 3, 4, 5].map(i => row.v(i)).join('|'));
         if (!pctOk(row.v(6), x.oblPct) || !pctOk(row.v(7), x.goal) || !pctOk(row.v(8), x.delta)) bad.push(k + ' pct');
         if (x.status ? row.v(9) !== STATUS_WORD[x.status] || (row.st(9) && row.st(9)[0]) !== STATUS_FILL[x.status] : row.v(9) !== null) bad.push(k + ' status ' + row.v(9));
@@ -555,13 +556,13 @@ try {
       C.eq(w0 + ': four outline buttons (outline levels 0 to 3), as on the appropriation sheets', S.s.outlineLevelRow, 3);
       const bars = rows.map((r, i) => [i, r.v(0), r.st(0)]).filter(([i, v, st]) => typeof v === 'string' && st && st[0] === '305496');
       C.eq(w0 + ': one block per block, in Full Fund, Spares, O&M, OPN then FY order', bars.map(b => b[1]),
-        keys.map(k => AP_LABEL[k.split('|')[0]] + ' - FY' + k.split('|')[1]));
+        keys.map(k => AP_LABEL[k.split('|')[0]] + ' - ' + fy2(k.split('|')[1])));
       bars.forEach(([i], j) => {
         const k = keys[j], x = tab[k], w = w0 + ' ' + k;
         if (!x) return;
         checkHeader(w, rows[i + 1], 'PMO / Title / Plan Event / CCaR', L);
         const ap = k.split('|')[0], fy = k.split('|')[1];
-        C.eq(w + ': the summary strip', rows[i + 2].v(0), AP_LABEL[ap] + ' FY' + fy + ' Summary  |  Approved ' + mSent(x.approved) + 'M  |  Authorized '
+        C.eq(w + ': the summary strip', rows[i + 2].v(0), AP_LABEL[ap] + ' ' + fy2(fy) + ' Summary  |  Approved ' + mSent(x.approved) + 'M  |  Authorized '
           + mSent(x.approved) + 'M  |  Obligated ' + mSent(x.obligated) + 'M  |  Unobligated ' + mSent(x.unobligated) + 'M');
         C.chk(w + ': the strip is light blue', rows[i + 2].st(0) && rows[i + 2].st(0)[0] === 'BDD7EE');
         const pm = rows[i + 3];
@@ -599,7 +600,7 @@ try {
       for (const [k, x] of Object.entries(X.blocks)) {
         for (const [col, group, key, cents, label] of x.na) {
           const ci = COLS.indexOf(col);
-          want.push([AP_LABEL[x.ap], x.fy, ci === 0 ? 'Prior Yr' : ci <= 12 ? MONTHS[ci - 1] : ci === 13 ? L.labels[13] : 'No date', label, statusWordOf(group), cents]);
+          want.push([AP_LABEL[x.ap], x.fy % 100, ci === 0 ? 'Prior Yr' : ci <= 12 ? MONTHS[ci - 1] : ci === 13 ? L.labels[13] : 'No date', label, statusWordOf(group), cents]);
         }
       }
       const got = rows.slice(h + 1).filter(r => !isBlank(r));
@@ -611,7 +612,7 @@ try {
         const gv = [0, 1, 2, 3, 4].map(i => g.v(i));
         if (JSON.stringify(gv) !== JSON.stringify(wr.slice(0, 5)) || !moneyOk(g.v(8), wr[5])) bad.push('row ' + g.r + ' ' + show(gv.concat(g.v(8))) + ' want ' + show(wr));
         if (![5, 6, 7].every(i => typeof g.v(i) === 'string' && g.v(i).length)) bad.push('row ' + g.r + ' lacks its CCaR(s), PMO(s) or Title(s)');
-        if ((g.st(1) || [])[4] !== '"FY"0') bad.push('row ' + g.r + ' FY format ' + show(g.st(1)));
+        if ((g.st(1) || [])[4] !== '"FY"00') bad.push('row ' + g.r + ' FY format ' + show(g.st(1)));
       });
       C.chk(sc.name + ' Not Allocated: every item of every block, in §5 order, against the oracle', !bad.length, bad.slice(0, 4).join('; '));
     }
@@ -681,7 +682,7 @@ try {
       for (const u of unid) {
         const line = IR.find(l => l.includes('“' + u.ccar + '”') && l.includes('“' + u.title + '”'));
         if (!line) { ub.push(u.id + ' not listed'); continue; }
-        for (const want of ['“' + u.budget + '”', '“' + u.pe + '”', 'FY' + u.fy, '$' + commas(String(Math.floor(u.cents / 100))) + '.' + pad2(u.cents % 100), 'row ']) {
+        for (const want of ['“' + u.budget + '”', '“' + u.pe + '”', fy2(u.fy), '$' + commas(String(Math.floor(u.cents / 100))) + '.' + pad2(u.cents % 100), 'row ']) {
           if (!line.includes(want)) ub.push(u.id + ' lacks ' + want + ': ' + line);
         }
       }
@@ -690,8 +691,8 @@ try {
       C.eq(sc.name + ' Import Report: the import’s time is this computer’s', IR.find(l => /^Import of /.test(l)), 'Import of ' + localWhen(NOW) + ' (this computer’s time): 1 file.');
       const ST = sheetView(B, 'Settings').rows;
       const kv = k => { const r = ST.find(x => x.v(0) === k); return r ? r.v(1) : undefined; };
-      C.eq(sc.name + ' Settings: data through, execution year, first FY', [kv('Data through'), String(kv('Execution year')).slice(0, 6), kv('First FY shown')],
-        ['Oct-' + (X.E - 1) + ' (' + X.asOf + ')', 'FY' + X.E, X.firstFY]);
+      C.eq(sc.name + ' Settings: data through, execution year, first FY', [kv('Data through'), String(kv('Execution year')).slice(0, 4), kv('First FY shown')],
+        ['Oct-' + (X.E - 1) + ' (' + X.asOf + ')', fy2(X.E), X.firstFY]);
       C.eq(sc.name + ' Settings: the switches', SERVICES.map(s => kv(s)), SERVICES.map(s => (X.shown.services.includes(s) ? 'Shown' : 'Hidden')));
       const om1 = ST.find(x => x.v(0) === 'O&M, first year (om1)');
       C.eq(sc.name + ' Settings: the goal curve om1', om1 ? Array.from({ length: 13 }, (_, i) => om1.v(1 + i)) : null, [0, .0833, .1667, .25, .3333, .4167, .5, .5833, .6667, .75, .8333, .9167, 1]);
@@ -752,7 +753,7 @@ try {
     console.log('  ' + sc.name + ': ' + names.length + ' sheets, ' + Math.round(bytes.length / 1024) + ' KB, written in ' + ms + ' ms');
     if (sc.auth) {
       const ST = sheetView(B, 'Settings').rows;
-      const got = Object.keys(sc.auth).map(k => { const r = ST.find(x => x.v(0) === AP_LABEL[k.split('|')[0]] + ' FY' + k.split('|')[1]); return r ? r.v(1) : null; });
+      const got = Object.keys(sc.auth).map(k => { const r = ST.find(x => x.v(0) === AP_LABEL[k.split('|')[0]] + ' ' + fy2(k.split('|')[1])); return r ? r.v(1) : null; });
       C.eq('auth Settings: each Authorized entry in $M', got, Object.values(sc.auth).map(c => c / 1e8));
       const SR = sheetView(B, 'Summary').rows;
       for (const k of Object.keys(sc.auth)) {
@@ -778,7 +779,7 @@ try {
     const spec = SP.excelSpec(allModel, parsed.pulls, allSettings, { report: parsed.report, today: TODAY });
     b.na = saved;
     const sl = spec.sheets.find(x => x.name === 'Slide Snapshots').rows;
-    const bar = b.apLabel + ' FY' + b.fy + ' - Spend Plan (PMO Summary, slide-ready)';
+    const bar = b.apLabel + ' ' + fy2(b.fy) + ' - Spend Plan (PMO Summary, slide-ready)';
     const at = sl.findIndex(r => r.cells[0] && r.cells[0].v === bar);
     const na = sl.findIndex((r, i) => i > at && r.cells[0] && r.cells[0].v === 'Unobligated Requirements');
     const lines = [];
@@ -803,7 +804,7 @@ try {
     const spec = SP.excelSpec(allModel, parsed.pulls, allSettings, { report: parsed.report, today: TODAY });
     p.cols = saved;
     const sl = spec.sheets.find(x => x.name === 'Slide Snapshots').rows;
-    const at = sl.findIndex(r => r.cells[0] && r.cells[0].v === b.apLabel + ' FY' + b.fy + ' - Spend Plan (PMO Summary, slide-ready)');
+    const at = sl.findIndex(r => r.cells[0] && r.cells[0].v === b.apLabel + ' ' + fy2(b.fy) + ' - Spend Plan (PMO Summary, slide-ready)');
     const row = sl.find((r, i) => i > at && r.cells[0] && r.cells[0].v === p.label);
     // columns: A label, B Total, C Prior Yr, D Oct …: model column k is cell 2 + k
     const got = edge.map((c, j) => { const cell = row && row.cells[2 + 1 + j]; return cell && cell.s ? cell.s.fmt : null; });
@@ -849,7 +850,7 @@ try {
     const d = new Date(), today = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     C.chk('exportExcel downloads one workbook', caught.length === 1 && caught[0].bytes[0] === 0x50 && /spreadsheetml/.test(caught[0].mime), show(caught.map(c => c.name)));
     C.eq('exportExcel names it with the date, the data-through month and [filtered]', caught[0] && caught[0].name,
-      'APEX FY2027 - data through Oct-2026 - ' + today + ' [filtered].xlsx');
+      'APEX FY27 - data through Oct-2026 - ' + today + ' [filtered].xlsx');
     C.chk('exportExcel says what it wrote, and that it is filtered', res && res.ok === true && res.message.includes(caught[0] && caught[0].name)
       && res.message.includes('filtered') && res.message.includes('Services shown: USAF ANG'), show(res));
     settings.asOf = 'October';

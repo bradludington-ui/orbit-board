@@ -77,7 +77,7 @@ try {
     ['2', 'Alpha Bundle', 'AV', '5,000', '-', '-', '2,000', '-', '-', '7,000', '22,000', '5,000', '2,000', 'Jan 2027', 'On track'],
     ['3', 'Bravo Kit', 'AV', '-', '1,500', '-', '-', '-', '-', '1,500', '23,500', '-', '1,500', 'Oct 2026', 'Late']]));
   const tot = () => [...main().querySelector('#uiSfT tr.utotal').children].map(x => x.textContent);
-  C.eq('… and its total row', J(tot()), J(['Total, O&M FY2027 · 3 requirements', '17,000', '1,500', '-', '2,000', '-', '3,000', '23,500', '', '5,000', '18,500', '']));
+  C.eq('… and its total row', J(tot()), J(['Total, O&M FY27 · 3 requirements', '17,000', '1,500', '-', '2,000', '-', '3,000', '23,500', '', '5,000', '18,500', '']));
   C.chk('… it says it is not yet ranked, and looking ranked nothing', /Not yet ranked: largest first/.test(main().querySelector('#uiSfRk').textContent) && S.state.sfwg === undefined && !main().querySelector('[data-act=sfrkoff]'));
   const names = () => rowsOf().map(r => r[1]);
   const mv = (t, w) => [...main().querySelectorAll('#uiSfT tr.sfreq')].find(tr => tr.textContent.includes(t)).querySelector('[data-act=sfmv][data-to=' + w + ']');
@@ -135,7 +135,7 @@ try {
   C.chk('the funded list remembers Ranked 1–N was not chosen when it was left (the choice is not saved)', by()[0][1] === 'true');
   await click(main().querySelector('[data-act=sfby][data-v=rank]'));
   await change(main().querySelector('select[data-act=sffy]'), '2028');
-  C.eq('FY2028 is a list of its own, not ranked', J([names(), /Not yet ranked/.test(main().querySelector('#uiSfRk').textContent)]), J([['Echo Spares'], true]));
+  C.eq('FY28 is a list of its own, not ranked', J([names(), /Not yet ranked/.test(main().querySelector('#uiSfRk').textContent)]), J([['Echo Spares'], true]));
   await change(main().querySelector('select[data-act=sffy]'), '2027');
   await click(main().querySelector('[data-act=sfwg][data-v=off]'));
   C.chk('after every move, the Summary reads the same', sumTxt() === s0);
@@ -180,7 +180,7 @@ try {
   C.eq('after a new pull without Alpha Bundle and with two new requirements: the ranked ones first (Charlie, Bravo), then the new ones largest first (Foxglove 20,000, Hazel 500)',
     J(rowsOf().map(r => [r[0], r[1], r[9], r[10]])), J([['1', 'Charlie Pool', '15,000', '15,000'], ['2', 'Bravo Kit', '1,500', '16,500'], ['3', 'Foxglove Repair', '20,000', '36,500'], ['4', 'Hazel Kit', '500', '37,000']]));
   const bar = () => main().querySelector('#uiSfRk').textContent;
-  C.chk('… the bar says requirements never ranked follow, and that 1 ranked requirement is no longer funded', /requirements never ranked follow, largest first/.test(bar()) && /1 ranked requirement is no longer funded in O&M FY2027/.test(bar()), bar());
+  C.chk('… the bar says requirements never ranked follow, and that 1 ranked requirement is no longer funded', /requirements never ranked follow, largest first/.test(bar()) && /1 ranked requirement is no longer funded in O&M FY27/.test(bar()), bar());
   C.eq('… the ranking itself is unchanged until someone decides', J(S.state.sfwg.rank[GK]), J([kC, kA, kB]));
   const R2 = S.requirementsOf(Wd.eval('ui_model()')), k2 = c => (R2.find(x => x.ccar === c) || { key: 'missing ' + c }).key;
   await click(mv('Hazel', 'top'));

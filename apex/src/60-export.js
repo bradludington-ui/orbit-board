@@ -2,7 +2,7 @@
 //
 //   await SP.excelBytes(model, pulls, settings, meta)  -> Uint8Array, the workbook
 //   SP.excelSpec(model, pulls, settings, meta)         -> the spec SP.writeXlsx is given (what the tests read before bytes)
-//   SP.excelFileName(model, today)                     -> 'APEX FY2027 - data through Oct-2026 - 2026-11-09.xlsx'
+//   SP.excelFileName(model, today)                     -> 'APEX FY27 - data through Oct-2026 - 2026-11-09.xlsx'
 //   await SP.exportExcel()                             -> {ok, message, name}: the UI action (build, download, say what)
 //
 //   meta = {report?: the last import's report, today?: 'YYYY-MM-DD' (the date in the file name; this browser's today),
@@ -31,7 +31,7 @@ const EX_FM = '#,##0.00;(#,##0.00);-';     // $M, negatives in parentheses, zero
 // block, so its Approved is the CCaR plan while the rows around it are the report's.
 function ex_markFmt(mark) { return '#,##0.00"' + mark + '";(#,##0.00)"' + mark + '";-"' + mark + '"'; }
 const EX_MARKS = ['†', '‡', '†‡', '§'];
-const EX_FP = '0.00%', EX_FD = '+0.00%;-0.00%;0.00%', EX_FUSD = '#,##0.00', EX_FYF = '"FY"0';
+const EX_FP = '0.00%', EX_FD = '+0.00%;-0.00%;0.00%', EX_FUSD = '#,##0.00', EX_FYF = '"FY"00';
 // §2: "nothing non-zero reads as zero". #,##0.00 shows a non-zero amount under $5,000 as 0.00 or (0.00), where the screens
 // and the pictures print fmtM's '<0.01' for the same figure (review XP-6). Such a cell keeps its number and takes this
 // format instead, marked as its column is (ex_mc).
@@ -423,7 +423,7 @@ function ex_apFyRows(K, rows) {
   let r0 = 0, prev = null, last = 0;
   rows.forEach((x, j) => {
     const startsGroup = x.apLabel !== prev;
-    const cells = [startsGroup ? { v: x.apLabel, s: EXS.tApLab } : { s: EXS.tApLab }, { v: x.fy, s: EXS.tFy }].concat(ex_figCells(x, x.mark, x.amark));
+    const cells = [startsGroup ? { v: x.apLabel, s: EXS.tApLab } : { s: EXS.tApLab }, { v: SP.fyCell(x.fy), s: EXS.tFy }].concat(ex_figCells(x, x.mark, x.amark));
     last = ex_push(K, cells);
     if (startsGroup) { if (prev !== null && last - 1 > r0) K.sh.merges.push(ex_rng(r0, 0, last - 1, 0)); r0 = last; prev = x.apLabel; }
   });
@@ -454,8 +454,8 @@ const EX_FIG_HEADS = ['Approved ($M)', 'Authorized ($M)', 'Obligated ($M)', 'Uno
 // ---------------------------------------------------------------------------------------------------------------
 function ex_summary(M) {
   const K = ex_sheet('Summary', [22.059, 7.934, 16.008, 16.008, 16.008, 16.008, 11.027, 13.047, 13.047, 13.047], { freeze: 'A5' });
-  const E2 = ex_pad2(((M.E % 100) + 100) % 100), q = Math.ceil(M.asOfIndex / 3);
-  ex_title(K, 'F-35 Sustainment Financial Execution - Top-Line Snapshot (FY' + E2 + 'Q' + q + ')');
+  const q = Math.ceil(M.asOfIndex / 3);
+  ex_title(K, 'F-35 Sustainment Financial Execution - Top-Line Snapshot (' + SP.fyText(M.E) + 'Q' + q + ')');
   // line 2 in the one wording the screen prints (SP.summaryLine2): §8.1's, or with a BAE report §14.5's
   ex_subLine(K, SP.summaryLine2(M));
   ex_shownLine(K, M);
@@ -510,7 +510,7 @@ function ex_slides(M) {
     const top = ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
     if (b !== M.blocks[0]) breaks.push(top);
     if (!M.shown.all) ex_shownLine(K, M);
-    ex_bar(K, b.apLabel + ' FY' + b.fy + ' - Spend Plan (PMO Summary, slide-ready)', EXS.barSlide, 25.5);
+    ex_bar(K, b.apLabel + ' ' + SP.fyText(b.fy) + ' - Spend Plan (PMO Summary, slide-ready)', EXS.barSlide, 25.5);
     ex_blockHead(K, M, 'PMO');
     for (const p of b.pmoRows) {
       ex_moneyRow(K, p.label, EXS.treeLab[0], p.cols, p.total, EXS.treeCell[0], EXS.treeTot[0],
@@ -538,7 +538,7 @@ function ex_apSheet(M, a, pulls) {
   ex_title(K, SP.apTitle(a.label, when, M, true));
   ex_shownLine(K, M);
   ex_headRow(K, ['FY'].concat(EX_FIG_HEADS), 30);
-  for (const b of a.blocks) ex_push(K, [{ v: b.fy, s: EXS.tFyAp }].concat(ex_figCells(b, SP.authMark(b, M), SP.approvedMark(b, M))));
+  for (const b of a.blocks) ex_push(K, [{ v: SP.fyCell(b.fy), s: EXS.tFyAp }].concat(ex_figCells(b, SP.authMark(b, M), SP.approvedMark(b, M))));
   const am = SP.authMarks(a.blocks, M);
   const tr = ex_push(K, [{ v: 'Total - All FYs', s: EXS.totLabC }].concat(ex_totCells(a.total, ex_totMark(am), ex_totAMark(am))));
   K.sh.freeze = 'A' + (tr + 1);
@@ -548,7 +548,7 @@ function ex_apSheet(M, a, pulls) {
   ex_markLines(K, am, M);
   ex_blank(K);
   for (const b of a.blocks) {
-    ex_bar(K, 'FY' + b.fy + ' - Spend Plan by PMO / Title / Plan Event / CCaR  (1/2/3/4 in left margin)', EXS.barAp, 21.75);
+    ex_bar(K, SP.fyText(b.fy) + ' - Spend Plan by PMO / Title / Plan Event / CCaR  (1/2/3/4 in left margin)', EXS.barAp, 21.75);
     ex_blockHead(K, M, 'PMO / Title / Plan Event / CCaR');
     ex_tree(K, b.tree, 0);
     ex_blank(K);
@@ -590,7 +590,7 @@ function ex_pmoSheet(M, p) {
   }
   ex_blank(K);
   for (const b of p.blocks) {
-    ex_bar(K, b.apLabel + ' - FY' + b.fy, EXS.barPmo, 21.75);
+    ex_bar(K, b.apLabel + ' - ' + SP.fyText(b.fy), EXS.barPmo, 21.75);
     ex_blockHead(K, M, 'PMO / Title / Plan Event / CCaR');
     // the strip is the table's row for this block (§14.4), so it carries that row's marks; none with no report. One
     // wording with the screen's (SP.pmoStrip), which printed the figures and not the marks (review M4-5, P4-5)
@@ -626,7 +626,7 @@ function ex_naSheet(M) {
   if (!M.naAll.length) { ex_span(K, 'No ' + SP.UNOB_WORD + ' items.', EXS.text, 0, K.W - 1); return K.sh; }
   for (const it of M.naAll) {
     const col = M.cols[it.colIndex];
-    ex_push(K, [{ v: it.apLabel, s: EXS.lText }, { v: it.fy, s: EXS.lFyY }, { v: col ? col.label : it.col, s: EXS.lText },
+    ex_push(K, [{ v: it.apLabel, s: EXS.lText }, { v: SP.fyCell(it.fy), s: EXS.lFyY }, { v: col ? col.label : it.col, s: EXS.lText },
       { v: String(it.label ?? ''), s: EXS.lText }, { v: String(it.statusLabel ?? ''), s: EXS.lText },
       { v: (it.ccars || []).join('; '), s: EXS.lText }, { v: (it.pmos || []).join('; '), s: EXS.lText },
       { v: (it.titles || []).join('; '), s: EXS.lText }, ex_mc(it.cents, EXS.lM)]);
@@ -647,7 +647,7 @@ function ex_counted(d, M, svcOn, laneOn, ap, marks) {
   if (d.bad || !Number.isInteger(d.fy) || !Number.isSafeInteger(d.cents)) {
     return 'No: could not be read (' + (d.bad && d.bad.length ? d.bad.join('; ') : 'FY or Amount') + ')';
   }
-  if (d.fy < M.firstFY) return 'No: FY' + d.fy + ' is before the first FY shown (FY' + M.firstFY + ')';
+  if (d.fy < M.firstFY) return 'No: ' + SP.fyText(d.fy) + ' is before the first FY shown (' + SP.fyText(M.firstFY) + ')';
   // §15.2 condition 4, after condition 3: a FY2025 O&M OBBBA row under a later First FY is before the First FY. §17.3: one
   // whose own name does not mark it was marked by the report's Budget Flex 02, and says so
   if (SP.isObbba25(d.budget, d.fy, ap, marks.has(SP.normKey(d.budget)))) return 'No: ' + (SP.obbbaWord(d.budget) ? SP.OBBBA_WHY : SP.OBBBA_WHY_REPORT);
@@ -737,7 +737,7 @@ function ex_ptpSheet(X) {
     '% of the year’s plan', 'OSD Goal %', 'Status'], 30.75);
   for (const b of X.blocks) {
     const st = b.status && EXS.tStatus[b.status] ? b.status : null;
-    ex_push(K, [{ v: b.apLabel, s: EXS.tApLab }, { v: b.fy, s: EXS.tFy }, m(b.planYear), m(b.planToDate), m(b.actualToDate), m(b.diffToDate), pc(b.pctToDate),
+    ex_push(K, [{ v: b.apLabel, s: EXS.tApLab }, { v: SP.fyCell(b.fy), s: EXS.tFy }, m(b.planYear), m(b.planToDate), m(b.actualToDate), m(b.diffToDate), pc(b.pctToDate),
       m(b.obligated), pc(b.pctOfPlan), ex_cell(ex_num(b.goal), EXS.tGoal), st ? { v: ex_statusWord(st), s: EXS.tStatus[st] } : { s: EXS.tBlank }]);
   }
   const T = X.total;
@@ -745,7 +745,7 @@ function ex_ptpSheet(X) {
     ex_mc(T.diffToDate, EXS.totM), ex_cell(ex_num(T.pctToDate), EXS.totP), ex_mc(T.obligated, EXS.totM), ex_cell(ex_num(T.pctOfPlan), EXS.totP), { s: EXS.totBlank }, { s: EXS.totBlank }]);
   for (const b of X.blocks) {
     ex_blank(K);
-    ex_bar(K, b.apLabel + ' FY' + b.fy + ' - plan against actual', EXS.barAp, 21);
+    ex_bar(K, b.apLabel + ' ' + SP.fyText(b.fy) + ' - plan against actual', EXS.barAp, 21);
     // the months: No date only where it holds money, as the view shows it; To date and Year as the view has them (SP.ptpHow)
     const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
     ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['To date', 'Year']), 24);
@@ -890,21 +890,21 @@ SP.baeModelLines = function baeModelLines(M) {
     const v = X.byBlock[k], i = k.indexOf('|');
     // §15.4 an (ap, fy) whose only pull rows are FY2025 OBBBA funding: the words the view's table says of it
     const ob = SP.isObbbaNoBlock(M, k);
-    L.push('    ' + apL(k.slice(0, i)) + ' FY' + k.slice(i + 1) + ': Approved ' + SP.fmtUsd(v.approved) + ', Authorized ' + SP.fmtUsd(v.authorized)
+    L.push('    ' + apL(k.slice(0, i)) + ' ' + SP.fyText(k.slice(i + 1)) + ': Approved ' + SP.fmtUsd(v.approved) + ', Authorized ' + SP.fmtUsd(v.authorized)
       + (ob ? '; ' + SP.OBBBA_NOBLOCK_WHERE : '') + '.');
   }
   const ps = Array.isArray(X.planShort) ? X.planShort : [];
   L.push('  Blocks whose CCaR plan is under half the BAE report’s Approved (flagged, never hidden: Obl % is measured against the report’s figure)' + sw + ': '
     + (ps.length ? SP.fmtInt(ps.length) + '.' : 'none.'));
   for (const b of ps) {
-    L.push('    ' + apL(b.ap) + ' FY' + b.fy + ': the CCaR plan ' + SP.fmtUsd(b.planned) + ' is ' + SP.planShortPct(b.planned, b.approved)
+    L.push('    ' + apL(b.ap) + ' ' + SP.fyText(b.fy) + ': the CCaR plan ' + SP.fmtUsd(b.planned) + ' is ' + SP.planShortPct(b.planned, b.approved)
       + ' of the report’s Approved ' + SP.fmtUsd(b.approved) + '.');
   }
   const po = Array.isArray(X.pullOnlyNames) ? X.pullOnlyNames : [];
   L.push('  Budgets the CCaR pull counts that have no row in the BAE report' + sw + ': ' + (po.length ? SP.fmtInt(po.length) + '.' : 'none.'));
   for (const n of po) L.push('    ' + q(n));
   const ro = Array.isArray(X.reportOnlyNames) ? X.reportOnlyNames : [];
-  L.push('  Sustainment budgets the BAE report holds money for, FY' + M.firstFY + ' to FY' + M.E + ', that no CCaR pull row names (every service and lane, '
+  L.push('  Sustainment budgets the BAE report holds money for, ' + SP.fyText(M.firstFY) + ' to ' + SP.fyText(M.E) + ', that no CCaR pull row names (every service and lane, '
     + 'whatever the switches show): ' + (ro.length ? SP.fmtInt(ro.length) + '.' : 'none.'));
   for (const n of ro) L.push('    ' + q(n));
   // review M4-6: money a covered block's plan and Obligated count that its Approved never can (the screen's list, in its order)
@@ -913,7 +913,7 @@ SP.baeModelLines = function baeModelLines(M) {
   L.push('  Budgets the CCaR pull counts on a block the BAE report covers, which its Approved leaves out (Flyaway (production), a budget that names '
     + 'no appropriation, or a row with no Budget: the plan and Obligated count them, Approved never can)' + sw + ': ' + (items.length ? SP.fmtInt(items.length) + '.' : 'none.'));
   for (const { o, t } of items) {
-    L.push('    ' + apL(o.ap) + ' FY' + o.fy + ': ' + (t.name === '' ? '(no Budget, ' + rw(t.rows) + ')' : q(t.name)) + ' (' + (SP.OFF_REPORT_KIND[t.kind] || t.kind)
+    L.push('    ' + apL(o.ap) + ' ' + SP.fyText(o.fy) + ': ' + (t.name === '' ? '(no Budget, ' + rw(t.rows) + ')' : q(t.name)) + ' (' + (SP.OFF_REPORT_KIND[t.kind] || t.kind)
       + '): CCaR plan ' + SP.fmtUsd(t.planned) + ', obligated ' + SP.fmtUsd(t.obligated) + '.');
   }
   // §16.2 how the PMO tabs share the report: the budgets several PMOs' plan events use, and the money no plan event takes
@@ -1034,7 +1034,7 @@ function ex_noSwitchLine(M, pulls, settings) {
   if (!n) return 'No such rows (no switch)';
   const rw = k => SP.fmtInt(k) + (k === 1 ? ' row' : ' rows');
   const parts = [];
-  if (before) parts.push(rw(before) + ' before the first FY shown (FY' + M.firstFY + ')');
+  if (before) parts.push(rw(before) + ' before the first FY shown (' + SP.fyText(M.firstFY) + ')');
   if (obbba) parts.push(rw(obbba) + ' of ' + SP.OBBBA_WHY);
   if (unread) parts.push(rw(unread) + ' that could not be read');
   if (unid) parts.push(rw(unid) + ' whose appropriation was not identified (see the Import Report)');
@@ -1068,13 +1068,13 @@ function ex_settingsBae(K, M, s, auth, kv) {
     const m = SP.authMark(b, M);
     if (m === '†') used.dag = true;
     if (m === '‡') used.ddag = true;
-    ex_push(K, [{ v: b.apLabel + ' FY' + b.fy, s: EXS.lText }, ex_mc(auth.includes(k) ? s.authorized[k] : null, EXS.lM),
+    ex_push(K, [{ v: b.apLabel + ' ' + SP.fyText(b.fy), s: EXS.lText }, ex_mc(auth.includes(k) ? s.authorized[k] : null, EXS.lM),
       typeof b.reportAuthorized === 'number' ? ex_mc(b.reportAuthorized, EXS.lM) : { v: 'No figure', s: EXS.lText }, ex_mc(b.authorized, EXS.lMMark[m] || EXS.lM)]);
   }
   // typed for an appropriation and FY with no block: kept in the file, used nowhere until the pull has a block for it
   for (const k of [...typed].sort()) {
     const [ap, fy] = k.split('|');
-    ex_push(K, [{ v: apL(ap) + ' FY' + fy, s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM), { s: EXS.lText }, { v: 'No block in the pull', s: EXS.lText }]);
+    ex_push(K, [{ v: apL(ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM), { s: EXS.lText }, { v: 'No block in the pull', s: EXS.lText }]);
   }
   for (const [m, on] of [['†', used.dag], ['‡', used.ddag]]) {
     if (!on) continue;
@@ -1096,7 +1096,7 @@ function ex_settingsSheet(M, pulls, settings) {
   ex_title(K, 'Settings used for this workbook');
   const kv = (k, v, sv) => ex_push(K, [{ v: k, s: EXS.lineB }, ex_cell(v, sv || EXS.line)]);
   kv('Data through', M.asOfLabel + ' (' + M.asOf + ')');
-  kv('Execution year', 'FY' + M.E + ': ' + M.window.start + ' up to ' + M.window.end);
+  kv('Execution year', SP.fyText(M.E) + ': ' + M.window.start + ' up to ' + M.window.end);
   kv('First FY shown', M.firstFY, EXS.line);
   // §15.4 the fixed rule, under First FY, when a row it leaves out is loaded (the view says it in the same words)
   if (SP.obbbaLoaded(M)) ex_push(K, [{ v: SP.OBBBA_RULE, s: EXS.line }]);
@@ -1134,7 +1134,7 @@ function ex_settingsSheet(M, pulls, settings) {
       auth.sort();
       for (const k of auth) {
         const [ap, fy] = k.split('|'), a = SP.APS.find(x => x.id === ap);
-        ex_push(K, [{ v: (a ? a.label : ap) + ' FY' + fy, s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM)]);
+        ex_push(K, [{ v: (a ? a.label : ap) + ' ' + SP.fyText(fy), s: EXS.lText }, ex_mc(s.authorized[k], EXS.lM)]);
       }
     }
   }
@@ -1193,11 +1193,11 @@ SP.excelSpec = function excelSpec(model, pulls, settings, meta) {
 SP.excelBytes = async function excelBytes(model, pulls, settings, meta) {
   return SP.writeXlsx(SP.excelSpec(model, pulls, settings, meta));
 };
-// 'APEX FY2027 - data through Oct-2026 - 2026-11-09.xlsx', and ' [filtered]' before the extension when the
+// 'APEX FY27 - data through Oct-2026 - 2026-11-09.xlsx', and ' [filtered]' before the extension when the
 // switches hide anything: a filtered workbook emailed on must say so in the one place everyone reads, its name
 SP.excelFileName = function excelFileName(model, today) {
   const day = typeof today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : ex_today();
-  return 'APEX FY' + model.E + ' - data through ' + model.asOfLabel + ' - ' + day
+  return 'APEX ' + SP.fyText(model.E) + ' - data through ' + model.asOfLabel + ' - ' + day
     + (model.shown && model.shown.all ? '' : ' [filtered]') + '.xlsx';
 };
 
@@ -1247,7 +1247,7 @@ SP.exportExcel = async function exportExcel() {
 //   L = {page, title, asOfLabel, today, picks, shown, cols:[{h, w, t:'s'|'m'|'k'|'n'}],
 //        rows:[{k:'line'|'group'|'sub'|'total', c:[text | cents | number]}]}
 //   SP.listSpec(L)                       -> the spec SP.writeXlsx is given (one sheet)
-//   SP.listFileName(M, page, today)      -> 'APEX FY2027 - Unfunded list - data through Oct-2026 - 2026-11-22.xlsx'
+//   SP.listFileName(M, page, today)      -> 'APEX FY27 - Unfunded list - data through Oct-2026 - 2026-11-22.xlsx'
 // ---------------------------------------------------------------------------------------------------------------
 const EX_FK = '#,##0;(#,##0);-';   // $K, whole thousands, as SP.fmtK prints them
 const EXL = (() => {
@@ -1294,7 +1294,7 @@ SP.listBytes = async function listBytes(L) { return SP.writeXlsx(SP.listSpec(L))
 // the Filter hid anything (the pickers are named inside, on the sheet)
 SP.listFileName = function listFileName(model, page, today) {
   const day = typeof today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : ex_today();
-  return 'APEX FY' + model.E + ' - ' + String(page).replace(/[\\/:*?"<>|]/g, '-') + ' list - data through ' + model.asOfLabel + ' - ' + day
+  return 'APEX ' + SP.fyText(model.E) + ' - ' + String(page).replace(/[\\/:*?"<>|]/g, '-') + ' list - data through ' + model.asOfLabel + ' - ' + day
     + (model.shown && model.shown.all ? '' : ' [filtered]') + '.xlsx';
 };
 // a requirement's Projected award as the page words it (Awarded, Was Dec-2026, a month, No date)
@@ -1312,7 +1312,7 @@ SP.srrbMonthsText = function srrbMonthsText(l) {
 };
 const EX_REQ_COLS = Object.freeze([{ h: 'Requirement', w: 44, t: 's' }, { h: 'CCaR', w: 14, t: 's' }, { h: 'PMO', w: 24, t: 's' }, { h: 'Appropriation', w: 20, t: 's' },
   { h: 'Planned ($M)', w: 13, t: 'm' }, { h: 'Awarded ($M)', w: 13, t: 'm' }, { h: 'Still to award ($M)', w: 13, t: 'm' }, { h: 'Projected award', w: 16, t: 's' }]);
-function ex_reqLine(r) { return { k: 'line', c: [r.title, r.ccar, r.pmo, r.apLabel + ' FY' + r.fy, r.planned, r.awarded, r.remaining, SP.listWhen(r)] }; }
+function ex_reqLine(r) { return { k: 'line', c: [r.title, r.ccar, r.pmo, r.apLabel + ' ' + SP.fyText(r.fy), r.planned, r.awarded, r.remaining, SP.listWhen(r)] }; }
 function ex_reqTotal(list, label) {
   const sum = f => list.reduce((s, r) => s + r[f], 0);
   return { k: 'total', c: [label, '', '', '', sum('planned'), sum('awarded'), sum('remaining'), ''] };
@@ -1343,12 +1343,12 @@ SP.listOfUfr = function listOfUfr(V) {
   const rows = [], RK = V.rank && V.rank.groups ? V.rank.groups : {};
   for (const g of V.groups) {
     const G = RK[g.ap + '|' + g.fy], nAll = G && typeof G.n === 'number' ? G.n : g.lines.length;
-    rows.push({ k: 'group', c: [g.apLabel + ' FY' + g.fy] });
+    rows.push({ k: 'group', c: [g.apLabel + ' ' + SP.fyText(g.fy)] });
     for (const l of g.lines) {
       const rk = /^\s*\d+\s*$/.test(String(l.rank)) ? Number(l.rank) : l.rank;
       rows.push({ k: 'line', c: [rk, (l.title || '(no title)'), l.ccar || '', l.pmoLabel].concat(l.amt, [l.sum, l.statusOut || l.status, l.exec, l.sfcb, l.plan ? l.plan.approved : 'Unfunded only']) });
     }
-    rows.push({ k: 'sub', c: ['', 'Subtotal, ' + g.apLabel + ' FY' + g.fy + (g.lines.length < nAll ? ' (the lines shown)' : ''), '', ''].concat(V.svc.map((_, k) => g.lines.reduce((n, l) => n + l.amt[k], 0)),
+    rows.push({ k: 'sub', c: ['', 'Subtotal, ' + g.apLabel + ' ' + SP.fyText(g.fy) + (g.lines.length < nAll ? ' (the lines shown)' : ''), '', ''].concat(V.svc.map((_, k) => g.lines.reduce((n, l) => n + l.amt[k], 0)),
       [g.lines.reduce((n, l) => n + l.sum, 0)], pad(4)) });
   }
   rows.push({ k: 'total', c: ['', 'Total unfunded' + (V.groups.length > 1 ? ', every list shown' : ''), '', ''].concat(V.total.amt, [V.total.sum], pad(4)) });
@@ -1363,7 +1363,7 @@ SP.listOfSrrb = function listOfSrrb(V) {
     .concat(V.unob ? [{ h: 'Not counted: obligated ($M)', w: 14, t: 'm' }] : []);
   const rows = [];
   for (const g of V.groups) {
-    rows.push({ k: 'group', c: [g.apLabel + ' FY' + g.fy] });
+    rows.push({ k: 'group', c: [g.apLabel + ' ' + SP.fyText(g.fy)] });
     for (const l of g.lines) rows.push({ k: 'line', c: [l.title, l.ccars.join(', '), l.pmos.map(p => p.label).join(', '), SP.srrbMonthsText(l)].concat(l.amt, [l.sum, 'Yes', l.other || ''], V.unob ? [l.obl || ''] : []) });
   }
   rows.push({ k: 'total', c: ['Total', '', '', ''].concat(V.total.amt, [V.total.sum, '', ''], V.unob ? [''] : []) });
@@ -1422,7 +1422,7 @@ function ex_crCum(a) { let t = 0; return a.map(c => (t += c)); }
 function ex_crTop(K, V, meta, title) {
   ex_span(K, SP.CUI, EXS.cui, 0, K.W - 1);
   ex_span(K, title, EXC.title, 0, K.W - 1, { ht: 30 });
-  ex_span(K, 'CR ' + SP.dayWords(V.start) + ' to ' + SP.dayWords(V.end) + '  ·  FY' + V.fy + ' Discretionary funding not yet obligated, by award date  ·  $M', EXC.sub, 0, K.W - 1, { ht: 20 });
+  ex_span(K, 'CR ' + SP.dayWords(V.start) + ' to ' + SP.dayWords(V.end) + '  ·  ' + SP.fyText(V.fy) + ' Discretionary funding not yet obligated, by award date  ·  $M', EXC.sub, 0, K.W - 1, { ht: 20 });
   ex_span(K, 'Data through ' + (meta.asOfLabel || '') + '  ·  Downloaded ' + (meta.today || ex_today()) + '  ·  Filter: ' + (meta.shown || ''), EXC.meta, 0, K.W - 1);
   ex_push(K, [], { ht: 8 });
 }
@@ -1467,7 +1467,7 @@ SP.crSpec = function crSpec(V, meta) {
     const name = String(A.apLabel).replace(/[\\/?*[\]:]/g, '-').slice(0, 31);
     const K = ex_sheet(name, [38, 18, 28].concat(colW, [12]), { tabColor: EX_MID, page: EX_CR_PAGE });
     const c0 = 3, cT = c0 + P, L = i => SP.colLetter(c0 + i);
-    ex_crTop(K, V, mt, A.apLabel + ' FY' + V.fy + ' — CR Cash Needs');
+    ex_crTop(K, V, mt, A.apLabel + ' ' + SP.fyText(V.fy) + ' — CR Cash Needs');
     const kpi = { s: EXC.kpiVal };
     const r0 = ex_push(K, [{ v: A.apLabel + ' total', s: EXC.kpiLab }, kpi, { v: A.svcs.map(x => x.label).join('   ·   ') + '   (' + SP.fmtInt(A.n) + (A.n === 1 ? ' requirement line)' : ' requirement lines)'), s: EXC.kpiNote }], { ht: 30 });
     for (let i = 3; i < K.W; i++) K.sh.rows[r0 - 1].cells.push({ s: EXC.kpiNote });
@@ -1494,7 +1494,7 @@ SP.crSpec = function crSpec(V, meta) {
       const sl = [{ v: 'Subtotal, ' + x.label, s: EXC.subt.s }, { s: EXC.subt.s }, { s: EXC.subt.s }];
       subs.push(first ? ex_crLive(K, sl, EXC.subt, x.amt, x.sum, i => 'SUM(' + L(i) + first + ':' + L(i) + last + ')') : ex_crRow(K, sl, EXC.subt, x.amt, x.sum));
     }
-    const tr = ex_crLive(K, [{ v: 'Total, ' + A.apLabel + ' FY' + V.fy, s: EXC.total.s }, { s: EXC.total.s }, { s: EXC.total.s }], EXC.total, A.amt, A.sum,
+    const tr = ex_crLive(K, [{ v: 'Total, ' + A.apLabel + ' ' + SP.fyText(V.fy), s: EXC.total.s }, { s: EXC.total.s }, { s: EXC.total.s }], EXC.total, A.amt, A.sum,
       i => 'SUM(' + subs.map(r => L(i) + r).join(',') + ')', { ht: 20 });
     ex_crCumLive(K, [{ v: 'Cumulative cash need', s: EXC.cum.s }, { s: EXC.cum.s }, { s: EXC.cum.s }], EXC.cum, A.amt, A.sum, tr, c0);
     Object.assign(kpi, ex_fm(L(P) + tr, A.sum, EXC.kpiVal));
@@ -1507,7 +1507,7 @@ SP.crSpec = function crSpec(V, meta) {
   // THE SUMMARY: each service's row is its appropriation sheet's subtotal, each appropriation's row adds up its services
   const S = ex_sheet('Summary', [36].concat(colW, [13]), { tabColor: EX_NAVY, page: EX_CR_PAGE });
   const sw = i => SP.colLetter(1 + i);
-  ex_crTop(S, V, mt, 'FY' + V.fy + ' Continuing Resolution (CR) Cash Needs');
+  ex_crTop(S, V, mt, SP.fyText(V.fy) + ' Continuing Resolution (CR) Cash Needs');
   // the headline: the total, then each appropriation (their figures are read from the table below once it is written)
   const kv = (lab, sLab, sVal, note, ht) => {
     // the figure over two columns, the words after it (on a CR of one period there is no room for them: the sheet is three wide)
@@ -1525,7 +1525,7 @@ SP.crSpec = function crSpec(V, meta) {
   const apRows = [];
   V.aps.forEach((A, a) => {
     const r = S.sh.rows.length + 1, n = A.svcs.length;
-    apRows.push(ex_crLive(S, [{ v: A.apLabel + ' FY' + V.fy, s: EXC.ap.s }], EXC.ap, A.amt, A.sum, i => n ? 'SUM(' + sw(i) + (r + 1) + ':' + sw(i) + (r + n) + ')' : '0'));
+    apRows.push(ex_crLive(S, [{ v: A.apLabel + ' ' + SP.fyText(V.fy), s: EXC.ap.s }], EXC.ap, A.amt, A.sum, i => n ? 'SUM(' + sw(i) + (r + 1) + ':' + sw(i) + (r + n) + ')' : '0'));
     A.svcs.forEach((x, k) => ex_crLive(S, [{ v: x.label, s: EXC.svc[k % 2].s }], EXC.svc[k % 2], x.amt, x.sum, i => ex_ref(apAt[a].name, 3 + i, apAt[a].subs[k])));
     Object.assign(kAp[a], ex_fm(sw(P) + r, A.sum, EXC.kpiVal2));
   });
@@ -1576,6 +1576,6 @@ SP.crSpec = function crSpec(V, meta) {
 SP.crBytes = async function crBytes(V, meta) { return SP.writeXlsx(SP.crSpec(V, meta)); };
 SP.crFileName = function crFileName(V, model, today) {
   const day = typeof today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : ex_today();
-  return 'APEX FY' + V.fy + ' - CR cash needs ' + V.start + ' to ' + V.end + ' - data through ' + model.asOfLabel + ' - ' + day
+  return 'APEX ' + SP.fyText(V.fy) + ' - CR cash needs ' + V.start + ' to ' + V.end + ' - data through ' + model.asOfLabel + ' - ' + day
     + (model.shown && model.shown.all ? '' : ' [filtered]') + '.xlsx';
 };

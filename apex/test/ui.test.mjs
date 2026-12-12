@@ -24,6 +24,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
 import { pageHtml, loadTool, scratchDir, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const C = checks('ui');
@@ -184,7 +185,7 @@ C.chk('import: Unsaved changes', (await text(P, '#uiSave')) === 'Unsaved changes
 C.chk('import: the four import dates are shown', /O&M imported .*Full Fund imported .*Initial Spares imported .*OPN imported/.test(await text(P, '#uiPulls')), await text(P, '#uiPulls'));
 // the as-of month an import picks is the last full month before today; the oracle's is 2026-10, so it is set to that
 await P.fill('#uiAsOf', '2026-10');
-await P.waitForFunction(() => document.querySelector('#uiEy').textContent === 'FY2027');
+await P.waitForFunction(() => document.querySelector('#uiEy').textContent === 'FY27');
 await clean(A, 'import');
 
 // ------------------------------------------------------------------------ the Summary against the oracle
@@ -326,20 +327,20 @@ await clean(A, 'filters and picker');
 
 // ------------------------------------------------------------------------------------ Data through redraws
 await P.fill('#uiAsOf', '2026-03');
-C.chk('Data through 2026-03: the execution year is FY2026', await until(P, () => document.querySelector('#uiEy').textContent === 'FY2026'));
+C.chk('Data through 2026-03: the execution year is FY26', await until(P, () => document.querySelector('#uiEy').textContent === 'FY26'));
 await view(P, 'summary');
 C.chk('Data through 2026-03: the Summary is FY26Q2', /\(FY26Q2\)/.test(await text(P, 'h2.title')), await text(P, 'h2.title'));
 await summaryMatches(O.asof, 'summary (asof-2026-03)');
 await P.fill('#uiAsOf', '2026-10');
-C.chk('Data through 2026-10: back to FY2027', await until(P, () => document.querySelector('#uiEy').textContent === 'FY2027'));
+C.chk('Data through 2026-10: back to FY27', await until(P, () => document.querySelector('#uiEy').textContent === 'FY27'));
 await P.fill('#uiFirst', '2026');
 await P.press('#uiFirst', 'Tab');
 // §23: O&M FY2025 is left out entirely, so the FY2025 block watched here is Initial Spares'
 await until(P, () => !document.querySelector('tr[data-bk="sp|2025"]'));
-C.chk('First FY 2026: FY2025 blocks leave the Summary', !(await P.$('tr[data-bk="sp|2025"]')) && !!(await P.$('tr[data-bk="om|2026"]')));
+C.chk('First FY 2026: FY25 blocks leave the Summary', !(await P.$('tr[data-bk="sp|2025"]')) && !!(await P.$('tr[data-bk="om|2026"]')));
 await P.fill('#uiFirst', '2025');
 await P.press('#uiFirst', 'Tab');
-C.chk('First FY 2025: FY2025 blocks come back, and O&M FY2025 does not (§23)', await until(P, () => !!document.querySelector('tr[data-bk="sp|2025"]')) && !(await P.$('tr[data-bk="om|2025"]')));
+C.chk('First FY 2025: FY25 blocks come back, and O&M FY25 does not (§23)', await until(P, () => !!document.querySelector('tr[data-bk="sp|2025"]')) && !(await P.$('tr[data-bk="om|2025"]')));
 await P.fill('#uiFirst', '1066');
 await P.press('#uiFirst', 'Tab');
 C.chk('First FY 1066 is refused with a reason', /First FY must be a year/.test(await text(P, '#uiMsg')) && (await P.inputValue('#uiFirst')) === '2025');
@@ -365,12 +366,12 @@ async function pressed(sel, label, fn, download) {
 }
 await view(P, 'summary');
 const xl = await pressed('[data-act=export]', 'Export Excel', 'exportExcel', true);
-if (xl) C.chk('Export Excel: a .xlsx named for the plan', /^APEX FY2027 - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(xl.suggestedFilename()), xl.suggestedFilename());
+if (xl) C.chk('Export Excel: a .xlsx named for the plan', /^APEX FY27 - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(xl.suggestedFilename()), xl.suggestedFilename());
 await view(P, 'slides');
 const png = await pressed('[data-act=savepic][data-b="0"]', 'Save picture', 'blockPng', true);
 if (png) {
   const f = join(tmp.dir, 'pic.png'); await png.saveAs(f);
-  C.chk('Save picture: a PNG named for its block', /^O&M FY\d{4}\.png$/.test(png.suggestedFilename()) && readFileSync(f).subarray(1, 4).toString() === 'PNG', png.suggestedFilename());
+  C.chk('Save picture: a PNG named for its block', /^O&M FY\d{2}\.png$/.test(png.suggestedFilename()) && readFileSync(f).subarray(1, 4).toString() === 'PNG', png.suggestedFilename());
 }
 const zip = await pressed('[data-act=zip]', 'Save all pictures', 'allPicturesZip', true);
 if (zip) { const f = join(tmp.dir, 'pics.zip'); await zip.saveAs(f); C.chk('Save all pictures: a zip', readFileSync(f).subarray(0, 2).toString() === 'PK'); }
@@ -448,7 +449,7 @@ await clean(A, 'keyboard');
   const rt = await text(P, '#uiMain');
   const man = JSON.parse(readFileSync(join(FX, 'manifest.json'), 'utf8'));
   const unid = man.gen1.filter(i => i.ap === null);
-  const miss = unid.filter(u => !['“' + u.ccar + '”', '“' + u.title + '”', '“' + u.budget + '”', '“' + u.pe + '”', 'FY' + u.fy].every(w => rt.includes(w)));
+  const miss = unid.filter(u => !['“' + u.ccar + '”', '“' + u.title + '”', '“' + u.budget + '”', '“' + u.pe + '”', fy2(u.fy)].every(w => rt.includes(w)));
   C.chk('the Import report names every row whose appropriation is not identified', unid.length === 2 && !miss.length,
     miss.map(u => u.id).join(', ') + ' not named');
 }

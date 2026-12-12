@@ -55,7 +55,7 @@ const PY = `
 import sys
 from openpyxl import Workbook
 wb = Workbook()
-s = wb.active; s.title = 'SUMMARY'; s['A1'] = 'FY2027 UFR summary'
+s = wb.active; s.title = 'SUMMARY'; s['A1'] = 'FY27 UFR summary'
 om = wb.create_sheet('O&M')
 om['A1'] = 'FY2027  UNFUNDED REQUIREMENTS (UFR) TRACKER  —  Operations & Maintenance (O&M)'
 om.append([None, 'FY26 FUNDING POSTURE', None, None, None, 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total Amount ($K)'])
@@ -123,7 +123,7 @@ try {
   const H = ['Rank', 'Requirement Title', 'PMO', 'CCaR Record', 'Total Amount ($K)', 'USAF'];
   const T27 = 'FY2027 UNFUNDED REQUIREMENTS (UFR) TRACKER — Full Fund Support', T28 = 'FY2028 UNFUNDED REQUIREMENTS (UFR) TRACKER — Initial Spares';
   const ref = (s, re, what) => { const r = SP.readUfr({ sheets: s }, 'x.xlsx'); C.chk('refused: ' + what, r.ok === false && re.test(r.why), J(r)); };
-  ref([sheet('Full Fund', T27, H, []), sheet('Initial Spares', T28, H, [])], /different fiscal years \(FY2027 and FY2028\)/, 'tabs of two fiscal years');
+  ref([sheet('Full Fund', T27, H, []), sheet('Initial Spares', T28, H, [])], /different fiscal years \(FY27 and FY28\)/, 'tabs of two fiscal years');
   ref([sheet('Full Fund', T27, ['Rank', 'Requirement Title', 'CCaR Record', 'USAF'], [])], /“Full Fund” tab has no PMO column/, 'a tab with no PMO column');
   ref([sheet('Full Fund', T27, ['Rank', 'Requirement Title', 'PMO', 'CCaR Record'], [])], /has no service column/, 'a tab with no service column');
   ref([sheet('Full Fund', T27, H, []), sheet('FF', T27, H, [])], /two tabs are for Full Fund/, 'two tabs for one appropriation');
@@ -155,7 +155,7 @@ try {
   C.eq('the O&M document: each fiscal year its own section, earliest first', J(om.sections.map(s => [s.ap, s.fy, s.n])), J([['om', 2026, 1], ['om', 2027, 5]]));
   const A_PRIME = D$(3000000.40) + D$(1000000), A_TB = D$(5000000) + D$(500000.60) + D$(250000);
   C.eq('an award date is its month, written Dec-2025', J(secOf(om, 'om', 2026).groups[0].records[0].dates), J(['Dec-2025']));
-  C.eq('O&M FY2027: Prime Contracts first (the prime over both PMOs), then each PMO; Required = Approved + unfunded, Delta = Approved - Required',
+  C.eq('O&M FY27: Prime Contracts first (the prime over both PMOs), then each PMO; Required = Approved + unfunded, Delta = Approved - Required',
     J(shape(secOf(om, 'om', 2027))), J([
       ['Prime Contracts', [['Prime Alpha', 'JSF6654', fig(A_PRIME, D$(3000000.40), D$(2500000)), ['Oct-2026', 'Mar-2027'], false]]],
       [AV, [['Garnet Rework', 'TS0007', fig(0, 0, D$(100000)), [], true],
@@ -197,19 +197,19 @@ try {
   const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   C.chk('the black label reads on every one of them (7:1 or better)', SP.PMO_ORDER.map(n => SP.publishColor(n, false)).concat([SP.publishColor('', true), SP.publishColor('a', false), SP.publishColor('b', false), SP.publishColor('c', false), SP.publishColor('d', false)])
     .every(h => (lum(h) + 0.05) / 0.05 >= 7));
-  C.eq('the AV document: O&M FY2026 and FY2027', J(av.sections.map(s => [s.ap, s.fy])), J([['om', 2026], ['om', 2027]]));
-  C.eq('AV, O&M FY2027: its share of the prime (with the unfunded line that names AV), then its own records',
+  C.eq('the AV document: O&M FY26 and FY27', J(av.sections.map(s => [s.ap, s.fy])), J([['om', 2026], ['om', 2027]]));
+  C.eq('AV, O&M FY27: its share of the prime (with the unfunded line that names AV), then its own records',
     J(shape(secOf(av, 'om', 2027))), J([
       ['Prime Contracts', [['Prime Alpha', 'JSF6654', fig(D$(3000000.40), D$(3000000.40), D$(2500000)), ['Oct-2026'], false]]],
       [AV, [['Garnet Rework', 'TS0007', fig(0, 0, D$(100000)), [], true], ['Tessa B', 'TS0002', fig(A_TB, D$(500000.60), D$(300000)), ['Oct-2026', 'No date'], false]]]]));
-  C.eq('PP: O&M FY2027 then Initial Spares FY2027; its share of the prime carries no unfunded amount',
+  C.eq('PP: O&M FY27 then Initial Spares FY27; its share of the prime carries no unfunded amount',
     J(pp.sections.map(s => [s.ap, s.fy, shape(s)])), J([
       ['om', 2027, [['Prime Contracts', [['Prime Alpha', 'JSF6654', fig(D$(1000000), 0, 0), ['Mar-2027'], false]]],
         [PP, [['Garnet Rework', 'TS0007', fig(D$(700000), 0, 0), ['Dec-2026'], false], ['New thing', 'TS0099', fig(0, 0, D$(400000)), [], true]]]]],
       ['sp', 2027, [[PP, [['Tessa E', 'TS0005', fig(D$(1000000), 0, 0), ['Jun-2027'], false]]]]]]));
   C.eq('a PMO’s unfunded list is its own lines', J([av.ufr.map(l => l.rank), pp.ufr.map(l => l.rank)]), J([['1', '2', '4'], ['3']]));
   C.eq('a PMO’s stoplight is its own rows, by appropriation then year', J(pp.stoplight.rows.map(r => [r.ap, r.fy, r.approved])), J([['om', 2027, D$(1700000)], ['sp', 2027, D$(1000000)]]));
-  C.eq('the two PMOs’ sections of O&M FY2027 add to the appropriation’s', secOf(av, 'om', 2027).total.required + secOf(pp, 'om', 2027).total.required, secOf(om, 'om', 2027).total.required);
+  C.eq('the two PMOs’ sections of O&M FY27 add to the appropriation’s', secOf(av, 'om', 2027).total.required + secOf(pp, 'om', 2027).total.required, secOf(om, 'om', 2027).total.required);
   C.eq('three things to check: the record with no plan event, and the PMO that differs (which also has no plan event there)', D.flags.length, 3);
   C.chk('flag: no plan event carries the CCaR record', D.flags.some(f => /New thing.*CCaR TS0099.*no plan event.*Approved \$0/.test(f)), J(D.flags));
   C.chk('flag: the unfunded list and the spend plan name different PMOs', D.flags.some(f => /Garnet Rework.*unfunded list says Air Vehicle \(AV\), the spend plan has that CCaR record under Propulsion \(PP\)/.test(f)), J(D.flags));
@@ -219,7 +219,7 @@ try {
   C.eq('descriptions missing, per document', J(D.docs.map(d => d.missing)), J([4, 1, 3, 3]));
   // one fiscal year only
   const D27 = SP.publishData(M, ufr, pub, { fys: [2027], settings: SP.state.settings });
-  C.eq('FY2027 alone: FY2026 is in no section and no stoplight', J(D27.docs.map(d => [d.id, d.sections.map(s => s.fy), d.stoplight.rows.map(r => r.fy)])),
+  C.eq('FY27 alone: FY26 is in no section and no stoplight', J(D27.docs.map(d => [d.id, d.sections.map(s => s.fy), d.stoplight.rows.map(r => r.fy)])),
     J([['ap:om', [2027], [2027]], ['ap:sp', [2027], [2027]], ['pmo:air vehicle (av)', [2027], [2027]], ['pmo:propulsion (pp)', [2027, 2027], [2027, 2027]]]));
   // no unfunded list: Required is Approved
   const D0 = SP.publishData(M, null, null, {});
@@ -271,7 +271,7 @@ try {
   const all = p => texts(p).join(' ');     // a label that wraps in its cell is read across its lines
   C.eq('O&M: a stoplight page, then for each fiscal year a break page and its page, then the unfunded list', J(Pall.pages.map(p => p.kind || '')), J(['', 'break', '', 'break', '', '']));
   const brk = Pall.pages.filter(p => p.kind === 'break');
-  C.chk('a break page says which fiscal year and appropriation follows, large, with the program above', J(brk.map(p => [has(p, 'FY2026 Spend Plan'), has(p, 'FY2027 Spend Plan'), has(p, 'Operations & Maintenance'), has(p, 'Tessa Program')])) === J([[true, false, true, true], [false, true, true, true]])
+  C.chk('a break page says which fiscal year and appropriation follows, large, with the program above', J(brk.map(p => [has(p, 'FY26 Spend Plan'), has(p, 'FY27 Spend Plan'), has(p, 'Operations & Maintenance'), has(p, 'Tessa Program')])) === J([[true, false, true, true], [false, true, true, true]])
     && brk.every(p => p.ops.find(o => o.t === 'text' && /Spend Plan$/.test(o.s) && o.size === 34 && o.align === 'c' && o.x === 396)));
   C.chk('and the section’s size and totals, its FM Lead and the dates', texts(brk[1]).includes('5 requirements (2 unfunded only, no plan event)   |   Required $13,750,001   |   Approved $10,450,001   |   Obligated $3,500,001') && has(brk[1], 'O&M FM Lead: O. Lead')
     && has(brk[1], 'Data uploaded 9 Nov 2026  |  Data through Oct-2026  |  Printed 17 Nov 2026'), J(texts(brk[1])));
@@ -287,7 +287,7 @@ try {
   C.chk('no figure runs out of its cell to the left (a right-aligned figure’s width is inside the page’s left margin)',
     P.pages.every(p => p.ops.every(o => o.t !== 'text' || o.align !== 'r' || o.x - SP.pdfTextWidth(o.s, o.size, o.bold) >= 18)));
   const p1 = P.pages[0];
-  C.chk('page 1: the title, the appropriation, the band, who and when', has(p1, 'Tessa Program - Spend Plan') && has(p1, 'Operations & Maintenance') && has(p1, 'Execution status - FY2026, FY2027')
+  C.chk('page 1: the title, the appropriation, the band, who and when', has(p1, 'Tessa Program - Spend Plan') && has(p1, 'Operations & Maintenance') && has(p1, 'Execution status - FY26, FY27')
     && has(p1, 'O&M FM Lead: O. Lead') && has(p1, 'Data uploaded 9 Nov 2026  |  Data through Oct-2026  |  Printed 17 Nov 2026'), J(texts(p1).slice(0, 8)));
   C.chk('page 1: the emblem is placed, inside its 54 pt box, its shape kept', p1.ops.some(o => o.t === 'img' && o.name === 'emblem' && o.w === 54 && o.h === 27));
   // §33.7 the emblem sits in the band: the band runs out from behind it, from the emblem's blue into the band's colour
@@ -301,20 +301,20 @@ try {
   C.chk('page 1: the stoplight prints the block’s own figures and status word, in its colour',
     has(p1, SP.fmtM(blk27.approved) + '†') && has(p1, SP.fmtPct(blk27.oblPct)) && p1.ops.some(o => o.t === 'text' && o.s === SP.statusWord(blk27.status) && o.bold), J(texts(p1)));
   C.chk('page 1: each PMO’s row, the legend, the † words and how to read the plan', has(p1, 'Each PMO in O&M') && has(p1, PP) && has(p1, SP.STATUS_LEGEND_TEXT)
-    && texts(p1).some(s => s.startsWith('† ' + SP.markText('†', M).slice(0, 30))) && texts(p1).some(s => /Required = Approved \+ the unfunded list/.test(s)) && texts(p1).some(s => /Unfunded list: FY2027 loaded 14 Nov 2026 \(UFR Tracker FY27\.xlsx\)/.test(s)));
+    && texts(p1).some(s => s.startsWith('† ' + SP.markText('†', M).slice(0, 30))) && texts(p1).some(s => /Required = Approved \+ the unfunded list/.test(s)) && texts(p1).some(s => /Unfunded list: FY27 loaded 14 Nov 2026 \(UFR Tracker FY27\.xlsx\)/.test(s)));
   const p3 = P.pages[2];
-  C.chk('the FY2027 page: its title lines and band', has(p3, 'Tessa Program - FY27 Spend Plan') && has(p3, 'Operations & Maintenance') && has(p3, 'Consolidated Sustainment Spend Plan'));
-  C.chk('the FY2027 page: the columns of the template', ['PMO', 'Requirement Title', 'Description', 'Award Date', 'Service', 'Required', 'Approved', 'Obligated', 'Remaining', 'Delta (+/-)'].every(h => has(p3, h)));
-  C.chk('the FY2027 page: Prime Contracts, then the divider, then each PMO', /Prime Contracts/.test(all(p3)) && has(p3, 'All Other O&M Contracts - separated by PMO') && /Air Vehicle \(AV\)/.test(all(p3)) && /Propulsion \(PP\)/.test(all(p3)), all(p3).slice(0, 400));
-  C.chk('the FY2027 page: the prime’s title, CCaR number, description and award dates', has(p3, 'Prime Alpha') && has(p3, 'CCaR JSF6654') && has(p3, 'The prime contract') && has(p3, 'Oct-2026') && has(p3, 'Mar-2027') && has(p3, 'No date'));
-  C.chk('the FY2027 page: the prime’s Required, Approved, Obligated and Remaining in whole dollars', ['6,500,000', '4,000,000', '3,000,000', '1,000,000'].every(s => has(p3, s)), J(texts(p3).filter(s => /^[\d,()]+$/.test(s)).slice(0, 30)));
-  C.chk('the FY2027 page: a Delta below zero is in parentheses and red', p3.ops.some(o => o.t === 'text' && o.s === '(2,500,000)' && o.color === '#B00000'));
-  C.chk('the FY2027 page: the section’s totals, top right', has(p3, 'TOTAL') && has(p3, SP.fmtWhole(SEC_A + SEC_U)) && has(p3, SP.fmtWhole(SEC_A)));
-  C.eq('the FY2027 page: six service rows and a Total for each of its five records', J([texts(p3).filter(s => s === 'USAF ANG').length, texts(p3).filter(s => s === 'Total').length]), J([6, 5]));
-  C.eq('the FY2027 page: the left side is drawn in each group’s colour, top to bottom', J(p3.ops.filter(o => o.t === 'rect' && o.x === 18 && o.w === 58 && o.y > 100).map(o => o.fill)), J(['#8EAADB', '#B9D7B0', '#E9B9C4']));
+  C.chk('the FY27 page: its title lines and band', has(p3, 'Tessa Program - FY27 Spend Plan') && has(p3, 'Operations & Maintenance') && has(p3, 'Consolidated Sustainment Spend Plan'));
+  C.chk('the FY27 page: the columns of the template', ['PMO', 'Requirement Title', 'Description', 'Award Date', 'Service', 'Required', 'Approved', 'Obligated', 'Remaining', 'Delta (+/-)'].every(h => has(p3, h)));
+  C.chk('the FY27 page: Prime Contracts, then the divider, then each PMO', /Prime Contracts/.test(all(p3)) && has(p3, 'All Other O&M Contracts - separated by PMO') && /Air Vehicle \(AV\)/.test(all(p3)) && /Propulsion \(PP\)/.test(all(p3)), all(p3).slice(0, 400));
+  C.chk('the FY27 page: the prime’s title, CCaR number, description and award dates', has(p3, 'Prime Alpha') && has(p3, 'CCaR JSF6654') && has(p3, 'The prime contract') && has(p3, 'Oct-2026') && has(p3, 'Mar-2027') && has(p3, 'No date'));
+  C.chk('the FY27 page: the prime’s Required, Approved, Obligated and Remaining in whole dollars', ['6,500,000', '4,000,000', '3,000,000', '1,000,000'].every(s => has(p3, s)), J(texts(p3).filter(s => /^[\d,()]+$/.test(s)).slice(0, 30)));
+  C.chk('the FY27 page: a Delta below zero is in parentheses and red', p3.ops.some(o => o.t === 'text' && o.s === '(2,500,000)' && o.color === '#B00000'));
+  C.chk('the FY27 page: the section’s totals, top right', has(p3, 'TOTAL') && has(p3, SP.fmtWhole(SEC_A + SEC_U)) && has(p3, SP.fmtWhole(SEC_A)));
+  C.eq('the FY27 page: six service rows and a Total for each of its five records', J([texts(p3).filter(s => s === 'USAF ANG').length, texts(p3).filter(s => s === 'Total').length]), J([6, 5]));
+  C.eq('the FY27 page: the left side is drawn in each group’s colour, top to bottom', J(p3.ops.filter(o => o.t === 'rect' && o.x === 18 && o.w === 58 && o.y > 100).map(o => o.fill)), J(['#8EAADB', '#B9D7B0', '#E9B9C4']));
   const descX = 204 + 4, evX = descX + 6;
   const evOf = p => p.ops.filter(o => o.t === 'text' && o.x === evX).sort((a, b) => a.y - b.y);
-  C.eq('the FY2027 page: a record with no typed description lists its plan event titles, in order (Tessa B)', J(evOf(p3).filter(o => /^T2/.test(o.s)).map(o => o.s)), J(['T2b', 'T2a', 'T2c']));
+  C.eq('the FY27 page: a record with no typed description lists its plan event titles, in order (Tessa B)', J(evOf(p3).filter(o => /^T2/.test(o.s)).map(o => o.s)), J(['T2b', 'T2a', 'T2c']));
   C.chk('each title has its own bullet, level with it', evOf(p3).filter(o => /^T2/.test(o.s)).every(o => p3.ops.some(b => b.t === 'text' && b.s === '\u2022' && b.x === descX && b.y === o.y)));
   { const ys = evOf(p3).filter(o => /^T2/.test(o.s)).map(o => o.y); C.chk('with a little air between one title and the next', Math.abs((ys[1] - ys[0]) - 8.6) < 0.01, J(ys)); }
   // a prime with no typed description carries its Requirement Title over, never its plan events
@@ -327,17 +327,17 @@ try {
   C.chk('and a typed description replaces the list (the prime): its plan events are not printed', has(p3, 'The prime contract') && !has(p3, 'P1') && !has(p3, 'P2'));
   const p4 = P.pages[3];
   C.chk('the last page: the unfunded list, filtered to this document, with its columns', has(p4, 'Unfunded requirements') && ['Rank', 'Requirement Title', 'PMO', 'CCaR Record', 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total', 'Funding Status', 'Exec Ready?', 'SFCB Action'].every(h => has(p4, h)));
-  C.chk('the last page: a line’s amounts, status and action; the subtotal and the total', has(p4, 'O&M FY2027') && has(p4, 'New thing') && has(p4, 'TS0099') && has(p4, '400,000') && has(p4, 'Pending') && has(p4, 'Approved 12 Nov')
-    && has(p4, 'Subtotal - O&M FY2027') && has(p4, 'Total unfunded') && texts(p4).filter(s => s === '3,300,000').length === 2, J(texts(p4)));
+  C.chk('the last page: a line’s amounts, status and action; the subtotal and the total', has(p4, 'O&M FY27') && has(p4, 'New thing') && has(p4, 'TS0099') && has(p4, '400,000') && has(p4, 'Pending') && has(p4, 'Approved 12 Nov')
+    && has(p4, 'Subtotal - O&M FY27') && has(p4, 'Total unfunded') && texts(p4).filter(s => s === '3,300,000').length === 2, J(texts(p4)));
   C.chk('every page of the O&M plan names the O&M FM Lead and no other', P.pages.slice(0, 3).every(p => has(p, 'O&M FM Lead: O. Lead')) && !P.pages.some(p => texts(p).some(s => /S\. Lead/.test(s))));
   const PppAll = SP.publishPages(pp, ctx), Ppp = noBreak(PppAll);
   C.chk('a PMO’s plan: a break page before each appropriation and year, naming the PMO too', J(PppAll.pages.map(p => p.kind || '')) === J(['', 'break', '', 'break', '', ''])
-    && has(PppAll.pages[3], 'Initial Spares') && has(PppAll.pages[3], 'FY2027 Spend Plan') && has(PppAll.pages[3], 'Propulsion (PP)') && has(PppAll.pages[3], 'Initial Spares FM Lead: S. Lead'), J(texts(PppAll.pages[3])));
+    && has(PppAll.pages[3], 'Initial Spares') && has(PppAll.pages[3], 'FY27 Spend Plan') && has(PppAll.pages[3], 'Propulsion (PP)') && has(PppAll.pages[3], 'Initial Spares FM Lead: S. Lead'), J(texts(PppAll.pages[3])));
   C.chk('a PMO’s plan: its stoplight page names the FM Lead of each appropriation it covers; each section’s pages name their own',
     has(Ppp.pages[0], 'FM Leads: O&M: O. Lead | Initial Spares: S. Lead') && has(Ppp.pages[1], 'O&M FM Lead: O. Lead') && has(Ppp.pages[2], 'Initial Spares FM Lead: S. Lead'), J(Ppp.pages.map(p => texts(p).filter(s => /Lead/.test(s)))));
   C.chk('a PMO’s document: one stoplight at the front, a page per appropriation and year, then its unfunded list',
     Ppp.pages.length === 4 && texts(Ppp.pages[0]).includes('Propulsion (PP) by appropriation and fiscal year') && texts(Ppp.pages[1]).includes('Propulsion (PP) - Operations & Maintenance')
-    && texts(Ppp.pages[2]).includes('Propulsion (PP) - Initial Spares') && texts(Ppp.pages[2]).includes('PMO Spend Plan - Initial Spares FY2027') && texts(Ppp.pages[3]).includes('Unfunded requirements'),
+    && texts(Ppp.pages[2]).includes('Propulsion (PP) - Initial Spares') && texts(Ppp.pages[2]).includes('PMO Spend Plan - Initial Spares FY27') && texts(Ppp.pages[3]).includes('Unfunded requirements'),
     J(Ppp.pages.map(p => texts(p).slice(0, 4))));
   C.eq('only its first page is a stoplight', Ppp.pages.filter(p => texts(p).some(s => /^Execution status/.test(s))).length, 1);
   const P0 = noBreak(SP.publishPages(D0.docs[0], Object.assign({}, ctx, { ufrFiles: [], emblem: null, fm: {}, program: '' })));
@@ -389,7 +389,7 @@ try {
   const pages = pt.stdout.split('\f').filter(s => s.trim() !== '');
   C.eq('six pages', pages.length, 6);
   C.chk('each page’s text holds the CUI marking twice', pages.every(s => s.split(SP.CUI).length === 3));
-  C.chk('the text can be searched: the prime’s line, to the dollar, the mark †, and the break page’s heading', /Prime Alpha/.test(pages[4]) && /\$\s+6,500,000\s+\$\s+4,000,000\s+\$\s+3,000,000\s+\$\s+1,000,000\s+\$\s+\(2,500,000\)/.test(pages[4]) && /†/.test(pages[0]) && /FY2027 Spend Plan/.test(pages[3]), pages[4].slice(0, 1500));
+  C.chk('the text can be searched: the prime’s line, to the dollar, the mark †, and the break page’s heading', /Prime Alpha/.test(pages[4]) && /\$\s+6,500,000\s+\$\s+4,000,000\s+\$\s+3,000,000\s+\$\s+1,000,000\s+\$\s+\(2,500,000\)/.test(pages[4]) && /†/.test(pages[0]) && /FY27 Spend Plan/.test(pages[3]), pages[4].slice(0, 1500));
   const py = spawnSync('python3', ['-c', 'import sys,pypdf\nr=pypdf.PdfReader(sys.argv[1])\nx=r.pages[0].images\nprint(len(r.pages), r.metadata.title, len(x), x[0].image.size if x else None, [float(v) for v in r.pages[1].mediabox[2:]], all(float(p.mediabox[2]) > float(p.mediabox[3]) and not p.get("/Rotate") for p in r.pages), r.trailer["/Root"]["/ViewerPreferences"]["/PickTrayByPDFSize"])', join(tmp.dir, 'om.pdf')], { encoding: 'utf8' });
   C.eq('pypdf reads the same: its pages, title, the emblem’s picture, the page size, every page wider than tall and not turned, and the printing hint', py.stdout.trim() + py.stderr, '6 APEX Spend Plan - O&M 1 (40, 20) [792.0, 612.0] True True');
   const strange = SP.pdfBytes({ title: 'x', pages: [{ w: 200, h: 100, ops: [{ t: 'text', x: 10, y: 20, s: 'a(b)c\\d — “é” 例', size: 9 }] }] });
@@ -422,8 +422,8 @@ try {
   // a saved plan whose list is damaged is refused whole, as any other damaged part is
   const good = JSON.parse(J(SP.state)); good.savedAt = NOW;
   for (const [what, mut, re] of [
-    ['a line with six amounts', s => { s.ufr = { 2027: { fy: 2027, lines: [Object.assign({}, L[0], { cents: [1, 2, 3, 4, 5, 6] })] } }; }, /unfunded list for FY2027.*whole cents by service/],
-    ['a list filed under another year', s => { s.ufr = { 2028: { fy: 2027, lines: [] } }; }, /unfunded list for FY2028.*fiscal year/],
+    ['a line with six amounts', s => { s.ufr = { 2027: { fy: 2027, lines: [Object.assign({}, L[0], { cents: [1, 2, 3, 4, 5, 6] })] } }; }, /unfunded list for FY27.*whole cents by service/],
+    ['a list filed under another year', s => { s.ufr = { 2028: { fy: 2027, lines: [] } }; }, /unfunded list for FY28.*fiscal year/],
     ['descriptions that are not text', s => { s.publish = { desc: { a: 5 } }; }, /descriptions are not text/],
     ['an emblem that is not a JPEG', s => { s.publish = { emblem: 'data:image/svg+xml;base64,AAAA' }; }, /emblem is not a JPEG/],
     ['FM Leads that are not names', s => { s.publish = { fm: { om: 7 } }; }, /FM Leads are not names by appropriation/],
@@ -456,10 +456,10 @@ try {
   C.eq('the page’s title', main().querySelector('h2.title').textContent, 'Publish spend plan');
   const docRows = () => [...main().querySelectorAll('#uiPubDocs tbody tr')].map(tr => [...tr.children].slice(0, 5).map(td => td.textContent));
   C.eq('the documents, before any unfunded list', J(docRows()), J([
-    ['APEX Spend Plan - O&M', 'Consolidated, every PMO · FY2026, FY2027', '4', '0 / 0', '0 typed, 4 list plan events'],
-    ['APEX Spend Plan - Initial Spares', 'Consolidated, every PMO · FY2027', '1', '0 / 0', '0 typed, 1 list plan events'],
-    ['APEX Spend Plan - PMO AV', 'That PMO only, O&M · FY2026, FY2027', '3', '0 / 0', '0 typed, 3 list plan events'],
-    ['APEX Spend Plan - PMO PP', 'That PMO only, O&M, Initial Spares · FY2027', '3', '0 / 0', '0 typed, 3 list plan events']]));
+    ['APEX Spend Plan - O&M', 'Consolidated, every PMO · FY26, FY27', '4', '0 / 0', '0 typed, 4 list plan events'],
+    ['APEX Spend Plan - Initial Spares', 'Consolidated, every PMO · FY27', '1', '0 / 0', '0 typed, 1 list plan events'],
+    ['APEX Spend Plan - PMO AV', 'That PMO only, O&M · FY26, FY27', '3', '0 / 0', '0 typed, 3 list plan events'],
+    ['APEX Spend Plan - PMO PP', 'That PMO only, O&M, Initial Spares · FY27', '3', '0 / 0', '0 typed, 3 list plan events']]));
   C.chk('with no list it says Required equals Approved', /No unfunded list is loaded: Required equals Approved/.test(main().querySelector('#uiPubUfr').textContent));
   // the unfunded list is imported in Settings (CONTRACT §39): Publish PDFs shows what is loaded and opens Settings
   C.chk('Publish PDFs has no import button, no Remove and no file box; it has a button that opens Settings',
@@ -476,12 +476,12 @@ try {
   for (let i = 0; i < 200 && !S2.state.ufr; i++) await settle(10);
   await settle(40);
   C.chk('importing the tracker keeps it in the plan and marks the plan unsaved', !!S2.state.ufr && S2.state.ufr['2027'].lines.length === 8 && S2.isDirty());
-  C.chk('the page lists it: its year, file, lines and total', /FY2027: “UFR Tracker FY27\.xlsx”, loaded \d{4}-\d\d-\d\d · 8 lines · \$3,349,345\.60/.test(main().querySelector('#uiUfrList').textContent), main().querySelector('#uiUfrList').textContent);
-  C.chk('the message says what came in', /the FY2027 unfunded list, 8 lines from O&M, OPN; 5 to check/.test(doc2.querySelector('.msg').textContent), doc2.querySelector('.msg').textContent);
+  C.chk('the page lists it: its year, file, lines and total', /FY27: “UFR Tracker FY27\.xlsx”, loaded \d{4}-\d\d-\d\d · 8 lines · \$3,349,345\.60/.test(main().querySelector('#uiUfrList').textContent), main().querySelector('#uiUfrList').textContent);
+  C.chk('the message says what came in', /the FY27 unfunded list, 8 lines from O&M, OPN; 5 to check/.test(doc2.querySelector('.msg').textContent), doc2.querySelector('.msg').textContent);
   C.chk('what to check is listed in Settings: the tracker’s own notes and the placements', main().querySelectorAll('#uiUfrNotes li').length === 5 + 3 + 4, String(main().querySelectorAll('#uiUfrNotes li').length));
   C.chk('Settings has Remove beside the list', main().querySelectorAll('#uiUfrList button[data-act=ufrdel]').length === 1);
   click(doc2.querySelector('#uiNav [data-act=view][data-v="publish"]')); await settle();
-  C.chk('Publish PDFs lists the same list, with no Remove, and says how many things there are to check in Settings', /FY2027: “UFR Tracker FY27\.xlsx”, loaded \d{4}-\d\d-\d\d · 8 lines · \$3,349,345\.60/.test(main().querySelector('#uiPubUfr').textContent)
+  C.chk('Publish PDFs lists the same list, with no Remove, and says how many things there are to check in Settings', /FY27: “UFR Tracker FY27\.xlsx”, loaded \d{4}-\d\d-\d\d · 8 lines · \$3,349,345\.60/.test(main().querySelector('#uiPubUfr').textContent)
     && !main().querySelector('[data-act=ufrdel]') && !main().querySelector('#uiUfrNotes') && /^12 to check on the unfunded list, listed in Settings\.$/.test(main().querySelector('#uiPubUfrN').textContent), main().querySelector('#uiPubUfr').textContent);
   C.eq('the documents now carry the unfunded lines, and OPN has a document of its own (unfunded only)', J(docRows().map(r => [r[0], r[2], r[3]])), J([
     ['APEX Spend Plan - O&M', '6', '4 / 4'], ['APEX Spend Plan - Initial Spares', '1', '0 / 0'], ['APEX Spend Plan - OPN', '4', '4 / 4'], ['APEX Spend Plan - PMO AV', '4', '3 / 3'], ['APEX Spend Plan - PMO PP', '8', '5 / 5']]));   // §55 Discretionary / Disc. and Mand.: this plan has no Mandatory money
@@ -501,7 +501,7 @@ try {
   C.chk('a name typed is kept, under its appropriation', J(S2.state.publish.fm) === J({ om: 'O. Lead', opn: 'N. Lead' }) && main().querySelector('input[data-act=pubfm][data-ap=om]').value === 'O. Lead');
   // one fiscal year
   const fy26 = main().querySelector('input[data-act=pubfy][data-fy="2026"]'); fy26.checked = false; change(fy26); await settle();
-  C.eq('FY2026 unticked: the documents cover FY2027 only', J(docRows().map(r => r[1].split(' · ')[1])), J(['FY2027', 'FY2027', 'FY2027', 'FY2027', 'FY2027']));
+  C.eq('FY26 unticked: the documents cover FY27 only', J(docRows().map(r => r[1].split(' · ')[1])), J(['FY27', 'FY27', 'FY27', 'FY27', 'FY27']));
   const fy26b = main().querySelector('input[data-act=pubfy][data-fy="2026"]'); fy26b.checked = true; change(fy26b); await settle();
   // downloads: what the page hands the browser
   const got = [];

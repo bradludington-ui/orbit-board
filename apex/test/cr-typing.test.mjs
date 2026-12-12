@@ -34,6 +34,10 @@ try {
   const cx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const p = await cx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e)));
+  // The CR dates default to today through the end of the fourth month after, so on 12 Dec 2026 the default WAS the two dates
+  // this test picks, a pick changed nothing and nothing was kept (it failed that day on main as well). The browser's clock is
+  // held on a day of its own, so what is picked always differs from the default, whatever day the test runs.
+  await p.clock.setFixedTime(new Date('2026-11-14T15:00:00'));
   await p.goto(pathToFileURL(file).href);
   await p.waitForSelector('#uiMain');
   await p.evaluate(async text => { SP.applyImport(await SP.parseFiles([{ name: 'om.csv', data: text }], { now: '2026-11-09T12:00:00.000Z' })); SP.setSettings({ asOf: '2026-11' }); }, csv(OM));
@@ -118,6 +122,7 @@ try {
   writeFileSync(file2, pageHtml({ state }));
   const p2 = await cx.newPage(), errs2 = [];
   p2.on('pageerror', e => errs2.push(String(e)));
+  await p2.clock.setFixedTime(new Date('2026-11-14T15:00:00'));
   await p2.goto(pathToFileURL(file2).href);
   await p2.waitForSelector('#uiNav button[data-v=cr]', { state: 'attached' });
   // seeded from the loaded page (never from an init script), as an earlier APEX left it, then opened again

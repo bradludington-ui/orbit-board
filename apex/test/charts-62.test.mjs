@@ -5,6 +5,7 @@
 //   node apex/test/charts-62.test.mjs
 process.env.TZ = 'America/New_York';
 import { loadTool, pageHtml, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const C = checks('charts-62');
 const J = x => JSON.stringify(x);
@@ -94,8 +95,8 @@ try {
     [['Tessa B', 'T2', 'Mar 2027', 'May 2027', '5.00']]);
   C.chk('… its requirement opens from it', !!doc.querySelector('#uiChMoved .tg[data-act=reqopen]'));
   C.chk('… the bars carry the PMO’s moves in words', /Air Vehicle \(AV\): moved later 5\.00 \(\$M\)/.test(main().querySelector('.chmvsvg').textContent) && /moved earlier 2\.00/.test(main().querySelector('.chmvsvg').textContent));
-  await pick('fy', 'FY2027');
-  C.eq('FY2027 picked: Tessa D (FY2026) leaves the earlier tile', tiles(), [D(5e6), 0, D(1.5e6), D(0.7e6), D(0.25e6)]);
+  await pick('fy', 'FY27');
+  C.eq('FY27 picked: Tessa D (FY26) leaves the earlier tile', tiles(), [D(5e6), 0, D(1.5e6), D(0.7e6), D(0.25e6)]);
   await pick('fy', 'All');
 
   // IPT: offered once a PMO with a named Sub-PMO is picked
@@ -118,8 +119,8 @@ try {
   const short = G.filter(b => b.short > 0);
   C.chk('the fixture has a block that falls short, so the table can be seen', short.length > 0, J(G.map(b => [b.key, b.land, b.goal])));
   C.chk('FY on All: one line naming the short years, and no quarter table', !!doc.getElementById('uiChGoalLine') && !main().querySelector('.chgoalt')
-    && short.every(b => doc.getElementById('uiChGoalLine').textContent.includes(b.apLabel + ' FY' + b.fy + ' (' + SP.fmtMText(b.short) + ')')), doc.getElementById('uiChGoalLine') && doc.getElementById('uiChGoalLine').textContent);
-  await pick('fy', 'FY' + short[0].fy);
+    && short.every(b => doc.getElementById('uiChGoalLine').textContent.includes(b.apLabel + ' ' + fy2(b.fy) + ' (' + SP.fmtMText(b.short) + ')')), doc.getElementById('uiChGoalLine') && doc.getElementById('uiChGoalLine').textContent);
+  await pick('fy', fy2(short[0].fy));
   const tbl = main().querySelector('.chgoalt[data-bk="' + short[0].key + '"]');
   C.chk('an FY picked: the quarter table of the year that falls short, and no line', !!tbl && !doc.getElementById('uiChGoalLine'));
   C.eq('… its cells are the quarters’ goal, plan and short', ['goal', 'plan', 'short'].map(k => [...tbl.querySelectorAll('td[data-k=' + k + ']')].map(td => Number(td.getAttribute('data-c')))),

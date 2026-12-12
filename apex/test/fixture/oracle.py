@@ -142,7 +142,7 @@ EPS = 1e-12
 # \b and the case-folding are JavaScript's for /\bOBBBA\b/i (ASCII word characters, ASCII letters folded), so re.ASCII.
 OBBBA_FY = 2025
 OBBBA_RE = re.compile(r'\bOBBBA\b', re.I | re.A)
-OBBBA_WHY = 'FY2025 O&M OBBBA funding (not a reporting year)'                   # §15.4 as §17.3 words it
+OBBBA_WHY = 'FY25 O&M OBBBA funding (not a reporting year)'                   # §15.4 as §17.3 words it
 OBBBA_WHY_FLEX = OBBBA_WHY + ', marked in Budget Flex 02'                      # §17.3: a report row marked by Flex 02 alone
 FLEX02 = 'budget flex 02'      # §17.1: the column's header, compared as §14.1 compares the four it reads
 

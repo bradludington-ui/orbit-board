@@ -202,11 +202,11 @@ try {
   T.click(T.main().querySelector('tr.udetail [data-act=reqfind]')); await settle();
   C.eq('I14: a line in the plan lands on its one requirement, in its own appropriation and year, opened',
     [T.pressed(), doc.getElementById('uiFindQ').value, T.main().querySelector('select[data-f=ap]').selectedOptions[0].textContent, T.main().querySelector('select[data-f=fy]').selectedOptions[0].textContent,
-      T.rows(), (det().querySelector('h3') || {}).textContent + ' ' + ((det().querySelector('.fctx') || {}).textContent || '').split(' · ')[0]], ['find', 'TS0006', 'O&M', 'FY2027', ['Tessa F'], 'Tessa F TS0006']);
+      T.rows(), (det().querySelector('h3') || {}).textContent + ' ' + ((det().querySelector('.fctx') || {}).textContent || '').split(' · ')[0]], ['find', 'TS0006', 'O&M', 'FY27', ['Tessa F'], 'Tessa F TS0006']);
   C.chk('I14: … the keyboard is on the requirement, never in the search box', doc.activeElement !== doc.getElementById('uiFindQ') && doc.activeElement === T.main().querySelector('#uiFindRes tr.cur [data-act=findsel]'));
   m = await T.view('srrb');
   T.click([...T.main().querySelectorAll('#uiSrrbT [data-act=reqfind]')].find(b => b.textContent === 'Depot Work')); await settle();
-  C.eq('I14: an SRRB line lands in its own year: "Depot Work" of O&M FY2026 is Tessa D alone (FY2027’s Tessa B shares the name)',
+  C.eq('I14: an SRRB line lands in its own year: "Depot Work" of O&M FY26 is Tessa D alone (FY27’s Tessa B shares the name)',
     [T.pressed(), doc.getElementById('uiFindQ').value, T.rows(), (det().querySelector('h3') || {}).textContent + ' ' + ((det().querySelector('.fctx') || {}).textContent || '').split(' · ')[0]], ['find', 'Depot Work', ['Tessa D'], 'Tessa D TS0004']);
   // a Special CCaR line keeps listing every part, with nothing narrowing (§21, §28)
   { await T.view('find'); T.SP.setSettings({ special: ['TS0002'] }); await settle(40);
@@ -218,9 +218,9 @@ try {
 
   // ================================================================ I37 an Unfunded group says how many and whose ranks
   m = await T.view('ufr');
-  C.eq('I37: the group heading, keeper’s page, nothing ranked', [...m.querySelectorAll('#uiUfrT tr.ugrp')].map(x => x.textContent), ['O&M FY2027 · 3 lines, in the UFR tracker’s ranks']);
+  C.eq('I37: the group heading, keeper’s page, nothing ranked', [...m.querySelectorAll('#uiUfrT tr.ugrp')].map(x => x.textContent), ['O&M FY27 · 3 lines, in the UFR tracker’s ranks']);
   m = await T.pick('select[data-act=ufrf][data-f=pmo]', PP);
-  C.eq('I37: a PMO picked: the whole group is still counted, and how many are shown', [...m.querySelectorAll('#uiUfrT tr.ugrp')].map(x => x.textContent), ['O&M FY2027 · 3 lines (1 shown), in the UFR tracker’s ranks']);
+  C.eq('I37: a PMO picked: the whole group is still counted, and how many are shown', [...m.querySelectorAll('#uiUfrT tr.ugrp')].map(x => x.textContent), ['O&M FY27 · 3 lines (1 shown), in the UFR tracker’s ranks']);
   C.chk('I37: the note says a rank runs across every PMO', /across every PMO, so a PMO picked shows gaps/.test(m.textContent));
   C.chk('I12: Unfunded keeps its rank order, whatever order Find was put in', (await T.pick('select[data-act=ufrf][data-f=pmo]', 'All'),
     J([...T.main().querySelectorAll('#uiUfrT tr[data-ufr] .urank')].map(td => (td.querySelector('input') || td).value || td.textContent))) === J(['1', '2', '3']));

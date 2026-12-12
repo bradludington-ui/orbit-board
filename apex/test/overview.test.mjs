@@ -5,6 +5,7 @@
 //   node apex/test/overview.test.mjs
 process.env.TZ = 'America/New_York';
 import { loadTool, pageHtml, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const C = checks('overview');
 const J = x => JSON.stringify(x);
@@ -87,23 +88,23 @@ try {
       && T.doc.getElementById('uiShell').contains(T.doc.getElementById('uiNav')) && T.doc.getElementById('uiShell').contains(m));
     // the execution year is FY2027 (Data through Oct-2026): the Overview opens on it
     C.eq('it opens on the execution year', [...m.querySelectorAll('[data-act=ovfy]')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')),
-      ['FY2026:false', 'FY2027:true', 'All:false']);
-    C.eq('FY2027 tiles: Approved 9.0M, Authorized 9.0M, Obligated 3.0M, Unobligated 6.0M',
+      ['FY26:false', 'FY27:true', 'All:false']);
+    C.eq('FY27 tiles: Approved 9.0M, Authorized 9.0M, Obligated 3.0M, Unobligated 6.0M',
       ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(9e6), D(9e6), D(3e6), D(6e6)]);
-    C.chk('FY2027 tiles print $M as the tables do, and Obligated says 33.33% of Approved', /9\.00/.test(tileText(m, 'approved')) && /3\.00/.test(tileText(m, 'obligated'))
+    C.chk('FY27 tiles print $M as the tables do, and Obligated says 33.33% of Approved', /9\.00/.test(tileText(m, 'approved')) && /3\.00/.test(tileText(m, 'obligated'))
       && /33\.33% of Approved/.test(tileText(m, 'obligated')), tileText(m, 'obligated'));
     C.chk('an Authorized nobody entered carries †, and the mark is explained under the tiles', /†/.test(tileText(m, 'authorized'))
       && !!m.querySelector('.ovnotes .mark-note[data-mark=dag]') && !/†|‡|§/.test(tileText(m, 'approved')));
-    C.eq('FY2027 by appropriation: O&M 8.0M (88.89%), Initial Spares 1.0M (11.11%)',
+    C.eq('FY27 by appropriation: O&M 8.0M (88.89%), Initial Spares 1.0M (11.11%)',
       [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c')), tr.querySelectorAll('td')[1].textContent]),
       [['om', D(8e6), '88.89%'], ['sp', D(1e6), '11.11%']]);
     C.chk('the split is drawn, one arc per appropriation', m.querySelectorAll('svg.donut circle').length === 2);
-    C.eq('FY2027 has a chart for each of its blocks', [...m.querySelectorAll('.ovc')].map(f => f.getAttribute('data-bk')), ['om|2027', 'sp|2027']);
+    C.eq('FY27 has a chart for each of its blocks', [...m.querySelectorAll('.ovc')].map(f => f.getAttribute('data-bk')), ['om|2027', 'sp|2027']);
     // O&M FY2027 by month: October is closed, 3.0M of 8.0M obligated = 37.50% actual; November to February the plan is
     // still 3.0M of 8.0M; from March the plan is the whole 8.0M
     const O = T.SP.overviewOf(T.SP.buildModel(T.SP.state.pulls.current, T.SP.state.settings, T.SP.defaultView(), null), 2027);
     const om = O.charts.find(c => c.key === 'om|2027').months;
-    C.eq('O&M FY2027 by month: 37.50% actual in October, the plan after', om.map(x => [x.label, x.kind, x.v === null ? null : Math.round(x.v * 10000)]),
+    C.eq('O&M FY27 by month: 37.50% actual in October, the plan after', om.map(x => [x.label, x.kind, x.v === null ? null : Math.round(x.v * 10000)]),
       [['Oct', 'actual', 3750], ['Nov', 'plan', 3750], ['Dec', 'plan', 3750], ['Jan', 'plan', 3750], ['Feb', 'plan', 3750], ['Mar', 'plan', 10000],
         ['Apr', 'plan', 10000], ['May', 'plan', 10000], ['Jun', 'plan', 10000], ['Jul', 'plan', 10000], ['Aug', 'plan', 10000], ['Sep', 'plan', 10000]]);
     const bars = [...m.querySelectorAll('.ovc[data-bk="om|2027"] svg rect.b')];
@@ -134,7 +135,7 @@ try {
         const AP = { om: 'O&M', ff: 'Full Fund', sp: 'Initial Spares', opn: 'OPN' };
         const seq = [...m.querySelectorAll('.ovcharts > *')].map(e => (e.classList.contains('ovfyh') ? 'fy:' + e.textContent + '@' + e.getAttribute('style')
           : e.classList.contains('ovaph') ? 'ap:' + e.textContent : 'c:' + e.getAttribute('data-bk') + '@' + e.getAttribute('style')));
-        const want = (fys.length > 1 ? fys.map((y, i) => 'fy:FY' + y + '@grid-column:' + (i + 1)) : []).concat(['om', 'ff', 'sp', 'opn'].flatMap(a => {
+        const want = (fys.length > 1 ? fys.map((y, i) => 'fy:' + fy2(y) + '@grid-column:' + (i + 1)) : []).concat(['om', 'ff', 'sp', 'opn'].flatMap(a => {
           const ks = mine.filter(r => r.k.startsWith(a + '|')).map(r => r.k).sort((x, y) => Number(x.split('|')[1]) - Number(y.split('|')[1]));
           return ks.length ? ['ap:' + AP[a]].concat(ks.map(k => 'c:' + k + '@grid-column:' + (fys.indexOf(Number(k.split('|')[1])) + 1))) : [];
         }));
@@ -146,7 +147,7 @@ try {
     C.eq('every FY: the tiles are the Summary’s TOTAL row', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), sum.find(r => r.k === 'total').c);
     C.eq('every FY, worked by hand: 13.0M, 13.0M, 5.0M, 8.0M', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(13e6), D(13e6), D(5e6), D(8e6)]);
     m = await T.fy('2026');
-    C.eq('FY2026, worked by hand: 4.0M, 4.0M, 2.0M, 2.0M', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(4e6), D(4e6), D(2e6), D(2e6)]);
+    C.eq('FY26, worked by hand: 4.0M, 4.0M, 2.0M, 2.0M', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(4e6), D(4e6), D(2e6), D(2e6)]);
     // its two ways out
     T.click(m.querySelector('.ovc[data-bk="om|2026"] .ovopen')); await settle();
     C.chk('a chart’s name opens its appropriation', T.doc.querySelector('#uiNav [data-v=om]').getAttribute('aria-pressed') === 'true' && T.main().className === 'sheet');
@@ -162,7 +163,7 @@ try {
       && /Services shown/.test(m.querySelector('.ovshown').textContent) && !m.querySelector('svg.donut'));
     C.eq('no script error', T.errors(), []);
     // the workbook and the pictures are named APEX
-    C.chk('the workbook is named APEX', /^APEX FY2027 - data through Oct-2026 - 2026-11-09/.test(T.SP.excelFileName(T.SP.buildModel(T.SP.state.pulls.current, T.SP.state.settings, T.SP.defaultView(), null), '2026-11-09')));
+    C.chk('the workbook is named APEX', /^APEX FY27 - data through Oct-2026 - 2026-11-09/.test(T.SP.excelFileName(T.SP.buildModel(T.SP.state.pulls.current, T.SP.state.settings, T.SP.defaultView(), null), '2026-11-09')));
     T.t.close();
   }
 
@@ -173,7 +174,7 @@ try {
     const m = T.main();
     C.chk('the report is on screen', !!(T.SP.state.bae && T.SP.state.bae.current) && /BAE report/.test(m.querySelector('.ovsub').textContent));
     // Approved 10.0M + the plan's 1.0M (§); Authorized 6.0M + 1.0M standing in (†); Obligated 3.0M; Unobligated 8.0M
-    C.eq('FY2027 with the report: Approved 11.0M, Authorized 7.0M, Obligated 3.0M, Unobligated 8.0M',
+    C.eq('FY27 with the report: Approved 11.0M, Authorized 7.0M, Obligated 3.0M, Unobligated 8.0M',
       ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(11e6), D(7e6), D(3e6), D(8e6)]);
     C.chk('… Approved carries § and Authorized †, each explained', /§/.test(tileText(m, 'approved')) && /†/.test(tileText(m, 'authorized'))
       && !!m.querySelector('.ovnotes .mark-note[data-mark=sect]') && !!m.querySelector('.ovnotes .mark-note[data-mark=dag]'));
@@ -226,7 +227,7 @@ try {
     const sumOff = summaryRows(await T.view('summary'));
     const goalOf = k => { const tr = [...T.main().querySelectorAll('table.top tr[data-bk]')].find(x => x.getAttribute('data-bk') === k); return tr.querySelectorAll('td')[tr.querySelectorAll('td').length - 3].textContent; };
     const goals = ['om|2027', 'sp|2027', 'om|2028'].map(goalOf);
-    C.chk('MC-1: with USAF off the Summary still prints an OSD goal for O&M FY2027 and Initial Spares FY2027, and none for FY2028',
+    C.chk('MC-1: with USAF off the Summary still prints an OSD goal for O&M FY27 and Initial Spares FY27, and none for FY28',
       /%$/.test(goals[0]) && /%$/.test(goals[1]) && goals[2] === '' && sumOff.filter(r => r.k !== 'total' && !r.st).length === 3, J(goals));
     m = await T.view('overview');
     C.eq('MC-1: the Overview says 2 with no Obligation % and 1 with no OSD goal, not 3 with no OSD goal',
@@ -250,8 +251,8 @@ try {
     T.SP.setSettings({ firstFY: 2027 }); await settle(40);
     m = await T.view('overview');
     C.eq('MC-7: a picked FY that First FY drops falls back to the execution year, not to every FY',
-      [...m.querySelectorAll('[data-act=ovfy]')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), ['FY2027:true', 'FY2028:false', 'All:false']);
-    C.eq('… and the tiles are FY2027’s', tile(m, 'approved'), D(9e6));
+      [...m.querySelectorAll('[data-act=ovfy]')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), ['FY27:true', 'FY28:false', 'All:false']);
+    C.eq('… and the tiles are FY27’s', tile(m, 'approved'), D(9e6));
     C.eq('review blocks: no script error', T.errors(), []);
     T.t.close();
   }
@@ -268,7 +269,7 @@ try {
     const rects = [...m.querySelectorAll('.ovc[data-bk="sp|2027"] svg rect.b')];
     C.chk('MC-7: a bar above 100% says 200.00% and stays inside the plot', rects[0].querySelector('title').textContent.startsWith('Oct: 200.00% actual')
       && rects.every(r => Number(r.getAttribute('y')) >= 8 && Number(r.getAttribute('y')) + Number(r.getAttribute('height')) <= 112.05), J(rects.slice(0, 2).map(r => [r.getAttribute('y'), r.getAttribute('height')])));
-    C.chk('… and FY2027 alone, every share above zero, draws the split', m.querySelectorAll('svg.donut circle').length === 2);
+    C.chk('… and FY27 alone, every share above zero, draws the split', m.querySelectorAll('svg.donut circle').length === 2);
     m = await T.fy('all');
     C.eq('MC-7: with a negative Approved (O&M -2.0M) the table still lists both', [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]),
       [['om', D(-2e6)], ['sp', D(2e6)]]);

@@ -71,6 +71,37 @@ try {
   if (OUT) { mkdirSync(OUT, { recursive: true }); writeFileSync(join(OUT, 'outlook-printed.pdf'), pdf); }
   C.eq('printed, the Monthly Outlook is one sheet', pagesOf(pdf), 1);
   C.chk('… and the page count is read from a real PDF', pdf.slice(0, 5).toString() === '%PDF-' && /\/Type\s*\/Pages/.test(pdf.toString('latin1')));
+  // §92 the CUI marking once at the sheet's top and once at its foot (Brad, 12 Dec 2026: "Can we remove the double CUI notice?"),
+  // and §95 the header naming the portfolio on paper, read from the PDF's text as a reader reads it
+  const PF = join(tmp.dir, 'ol.pdf'); writeFileSync(PF, pdf);
+  const cuiAt = f => {
+    const bb = spawnSync('pdftotext', ['-bbox-layout', f, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '';
+    return bb.split('<page ').slice(1).map(pg => {
+      const H = Number((/^[^>]*height="([\d.]+)"/.exec(pg) || [])[1]);
+      const ls = [...pg.matchAll(/<line xMin="[\d.]+" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)]
+        .map(m => ({ y0: +m[1], y1: +m[2], t: [...m[3].matchAll(/>([^<]*)<\/word>/g)].map(x => x[1]).join(' ') }));
+      const c = ls.filter(l => l.t === 'CUI//REL TO US DoW');
+      return { top: c.filter(l => l.y0 < 54).length, foot: c.filter(l => l.y1 > H - 54).length, all: c.length, text: ls.map(l => l.t).join('\n') };
+    });
+  };
+  const pc = cuiAt(PF);
+  C.eq('§92 printed, the sheet says CUI once at its top and once at its foot, nowhere else', J(pc.map(x => [x.top, x.foot, x.all])), J([[1, 1, 2]]));
+  C.chk('§95 on paper the header names the portfolio', /F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days/.test(pc[0] ? pc[0].text : ''), (pc[0] ? pc[0].text : '').slice(0, 200));
+  // §93 each office alone, printed: still one sheet, its header naming the office
+  const offices = await p.evaluate(() => [...document.querySelectorAll('#uiOlPmo option')].map(o => [o.value, o.textContent]).filter(o => o[0] !== '*'));
+  C.chk('(the plan has offices to choose)', offices.length >= 2, J(offices));
+  const each = [];
+  for (const [v, label] of offices) {
+    await p.selectOption('#uiOlPmo', v);
+    await p.waitForTimeout(150);
+    const f = join(tmp.dir, 'ol-' + each.length + '.pdf'), b = await p.pdf({ preferCSSPageSize: true, printBackground: true });
+    writeFileSync(f, b);
+    const t = cuiAt(f), code = (/\(([^()]*)\)/.exec(label) || [])[1] || label;
+    each.push([label, pagesOf(b), t.length && t[0].text.includes('F-35 Sustainment Portfolio · ' + code + ' · Monthly Outlook')]);
+  }
+  C.eq('§93 every office printed alone is one sheet whose header names it', J(each.filter(x => x[1] !== 1 || !x[2])), '[]');
+  await p.selectOption('#uiOlPmo', '*');
+  await p.waitForTimeout(150);
   // what paper draws: the print rules, at the sheet's width (Letter landscape, less the 0.4 in sides: 10.2 in, 979 px)
   await p.emulateMedia({ media: 'print' });
   await p.setViewportSize({ width: 979, height: 710 });

@@ -162,6 +162,18 @@ SP.normKey = function normKey(s) {
   }
   return k;
 };
+// §96 A FISCAL YEAR IS WRITTEN FY27 (Brad, 12 Dec 2026: "Let's be consistent with the way we speak to the fiscal year in APEX.
+// I want it to read as FY27 vs FY2027" and "When speaking to a date I'm okay with 2027. However when we are referencing a
+// fiscal year I wanted to be FY27"). Every fiscal year APEX shows, prints, writes into a workbook or names a file by goes
+// through here: 2027 -> 'FY27', '2027' -> 'FY27'. A date keeps its four digits (Oct-2026, 2026-11-09); nothing that READS
+// a year (SP.readFY, the tracker's title) changes, and it still takes FY2027 as well as FY27. Anything else is said as given.
+SP.fyText = function fyText(fy) {
+  const s = String(fy ?? '').trim();
+  return 'FY' + (/^\d{4}$/.test(s) ? s.slice(2) : s);
+};
+// §96 the number a workbook's FY cell holds, shown "FY"00: 2027 -> 27, so the cell reads FY27 and still sorts and filters as
+// a number (review XP-5). Anything else is kept as it is.
+SP.fyCell = function fyCell(fy) { return typeof fy === 'number' && Number.isInteger(fy) && fy >= 1000 && fy <= 9999 ? fy % 100 : fy; };
 // 1875 -> '1,875' (counts in messages and the import report)
 SP.fmtInt = function fmtInt(n) {
   if (typeof n !== 'number' || !isFinite(n)) return '';

@@ -72,13 +72,13 @@ try {
   await click(navSf);
   const shell = doc.getElementById('uiShell');
   C.chk('SFWG mode: its head, Exit SFWG mode, and the left menu folded away', !!main().querySelector('#uiSfHead') && !!main().querySelector('[data-act=sfwg][data-v=off]') && shell.classList.contains('rsfold'));
-  C.eq('one appropriation and year: O&M (the only one with money or lines), FY2027 (the execution year) of FY2027 and FY2028; two tabs, Funded chosen',
+  C.eq('one appropriation and year: O&M (the only one with money or lines), FY27 (the execution year) of FY27 and FY28; two tabs, Funded chosen',
     J([[...main().querySelectorAll('[data-act=sfap]')].map(b => [b.textContent, b.getAttribute('aria-pressed')]), [...main().querySelectorAll('select[data-act=sffy] option')].map(o => [o.textContent, o.selected]),
       [...main().querySelectorAll('[data-act=sftab]')].map(b => [b.textContent, b.getAttribute('aria-pressed')])]),
-    J([[['O&M', 'true']], [['FY2027', true], ['FY2028', false]], [['Funded requirements', 'true'], ['Unfunded · Rack & Stack', 'false']]]));
+    J([[['O&M', 'true']], [['FY27', true], ['FY28', false]], [['Funded requirements', 'true'], ['Unfunded · Rack & Stack', 'false']]]));
   const tiles = () => [...main().querySelectorAll('#uiSfStrip .rsc')].map(x => [x.querySelector('.rsl').textContent, x.querySelector('.rsv').textContent, x.querySelector('.rss').textContent]);
   C.eq('the strip: in the spend plan (Discretionary), Awarded, Still to award, Late and the unfunded total', J(tiles()), J([
-    ['O&M FY2027 · in the spend plan', '$23,500K', 'Discretionary, 3 requirements'], ['Awarded', '$5,000K', 'marked Actual Execution in CCaR'],
+    ['O&M FY27 · in the spend plan', '$23,500K', 'Discretionary, 3 requirements'], ['Awarded', '$5,000K', 'marked Actual Execution in CCaR'],
     ['Still to award', '$18,500K', 'in the spend plan, not yet awarded'], ['Late', '1 requirement', 'a month to award at Oct-2026 or earlier'], ['Unfunded · Rack & Stack', '$850K', 'the other tab']]));
   const heads = () => [...main().querySelectorAll('#uiSfT thead tr.hd th')].map(x => x.textContent);
   C.eq('the columns: #, the requirement, each service, Total, Awarded, Still to award, Next award, Status, Discussed', J(heads()),
@@ -90,7 +90,7 @@ try {
     ['2', '▸ Bravo Kit K2', '-', '1,500', '-', '-', '-', '-', '1,500', '-', '1,500', 'Oct 2026', 'Late', '☐'],
     ['▾ Propulsion (PP) 1 requirement', '12,000', '-', '-', '-', '-', '3,000', '15,000', '-', '15,000', ''],
     ['3', '▸ Charlie Pool K3', '12,000', '-', '-', '-', '-', '3,000', '15,000', '-', '15,000', 'Mar 2027', 'On track', '☐'],
-    ['Total, O&M FY2027 · 3 requirements', '17,000', '1,500', '-', '2,000', '-', '3,000', '23,500', '5,000', '18,500', '']]));
+    ['Total, O&M FY27 · 3 requirements', '17,000', '1,500', '-', '2,000', '-', '3,000', '23,500', '5,000', '18,500', '']]));
   C.chk('… and no requirement on it carries Mandatory money', !/Delta Lift|Mandatory part/.test(main().querySelector('#uiSfT').textContent));
 
   // ---- a requirement opened: its plan events (Discretionary) and its note
@@ -117,7 +117,7 @@ try {
   C.chk('ticked Discussed: kept by the requirement’s key, and “1 of 3 discussed”', !!S.state.sfwg.done[key1] && main().querySelector('#uiSfCount').textContent === '1 of 3 discussed' && chk('Alpha Bundle').checked);
   await change(main().querySelector('select[data-act=sfshow]'), 'todo');
   C.eq('Show “Not yet discussed”: Alpha Bundle is left out, and AV says how many are shown', J(body().map(r => r[1] === undefined ? r[0] : r[0] + ' ' + r[1])),
-    J(['▾ Air Vehicle (AV) 2 requirements, 1 shown 5,000', '1 ▸ Bravo Kit K2', '▾ Propulsion (PP) 1 requirement 12,000', '2 ▸ Charlie Pool K3', 'Total, O&M FY2027 · 3 requirements 17,000']));
+    J(['▾ Air Vehicle (AV) 2 requirements, 1 shown 5,000', '1 ▸ Bravo Kit K2', '▾ Propulsion (PP) 1 requirement 12,000', '2 ▸ Charlie Pool K3', 'Total, O&M FY27 · 3 requirements 17,000']));
   C.eq('… and the strip and the PMO sums are still the whole list', J(tiles()[0][1]), J('$23,500K'));
   await change(main().querySelector('select[data-act=sfshow]'), 'late');
   C.eq('Show “Late only”: Bravo Kit alone', J(body().filter(r => /^\d+$/.test(r[0])).map(r => r[1])), J(['▸ Bravo Kit K2']));
@@ -129,17 +129,17 @@ try {
   await change(main().querySelector('select[data-act=sfsort]'), 'big');
   // a PMO folded
   await click(main().querySelector('[data-act=sfpmo]'));
-  C.eq('AV folded: its sums stay, its requirements are hidden, and the numbers run on', J(body().map(r => r[0])), J(['▸ Air Vehicle (AV) 2 requirements', '▾ Propulsion (PP) 1 requirement', '3', 'Total, O&M FY2027 · 3 requirements']));
+  C.eq('AV folded: its sums stay, its requirements are hidden, and the numbers run on', J(body().map(r => r[0])), J(['▸ Air Vehicle (AV) 2 requirements', '▾ Propulsion (PP) 1 requirement', '3', 'Total, O&M FY27 · 3 requirements']));
   await click(main().querySelector('[data-act=sfpmo]'));
   // the other year
   await change(main().querySelector('select[data-act=sffy]'), '2028');
-  C.eq('FY2028: Echo Spares alone, under AV', J(body().map(r => r[0] + (r[1] && /^\d/.test(r[0]) ? ' ' + r[1] : ''))), J(['▾ Air Vehicle (AV) 1 requirement', '1 ▸ Echo Spares K5', 'Total, O&M FY2028 · 1 requirement']));
+  C.eq('FY28: Echo Spares alone, under AV', J(body().map(r => r[0] + (r[1] && /^\d/.test(r[0]) ? ' ' + r[1] : ''))), J(['▾ Air Vehicle (AV) 1 requirement', '1 ▸ Echo Spares K5', 'Total, O&M FY28 · 1 requirement']));
   C.eq('… its strip: $1,000K, and no unfunded line that year', J([tiles()[0][1], tiles()[4][1]]), J(['$1,000K', '$0K']));
   await change(main().querySelector('select[data-act=sffy]'), '2027');
 
   // ---- the Unfunded tab: Rack & Stack for the same appropriation and year, inside the mode
   await click(main().querySelector('[data-act=sftab][data-v=ufr]'));
-  C.chk('the Unfunded tab is Rack & Stack for O&M FY2027, inside the mode: no Back, no own appropriation picker, the menu still folded',
+  C.chk('the Unfunded tab is Rack & Stack for O&M FY27, inside the mode: no Back, no own appropriation picker, the menu still folded',
     !!main().querySelector('#uiSfHead') && !!main().querySelector('#uiRsT') && !main().querySelector('.rsback') && !main().querySelector('[data-act=rsap]') && !main().querySelector('[data-act=rsfy]') && shell.classList.contains('rsfold'));
   const rsNames = () => [...main().querySelectorAll('#uiRsT tbody tr.rsrow .rsnmt')].map(x => x.textContent);
   C.eq('… its lines in rank order', J(rsNames()), J(['Foxtrot Gap', 'Golf Gap']));
@@ -149,7 +149,7 @@ try {
   C.chk('… the move is lit, and SFWG mode is still on its Unfunded tab', /was #1 → #2/.test(main().querySelector('#uiRsT').textContent) && main().querySelector('[data-act=sftab][data-v=ufr]').getAttribute('aria-pressed') === 'true');
   await click(main().querySelector('#uiRsAdd'));
   const ed = main().querySelector('.ufred');
-  C.chk('＋ Add a line opens the form for O&M FY2027', !!ed && /O&M/.test(ed.querySelector('select[data-f=ap] option:checked') ? ed.querySelector('select[data-f=ap] option:checked').textContent : 'O&M') && !!main().querySelector('#uiSfHead'));
+  C.chk('＋ Add a line opens the form for O&M FY27', !!ed && /O&M/.test(ed.querySelector('select[data-f=ap] option:checked') ? ed.querySelector('select[data-f=ap] option:checked').textContent : 'O&M') && !!main().querySelector('#uiSfHead'));
   await click(main().querySelector('[data-act=ufredcancel]') || main().querySelector('[data-act=sftab][data-v=funded]'));
   await click(main().querySelector('[data-act=sftab][data-v=funded]'));
   C.chk('back on the Funded tab, the tick is still there', chk('Alpha Bundle').checked);
@@ -188,7 +188,7 @@ try {
   await click(doc.querySelector('#uiNav [data-v="sfwg"]'));
   Wd.confirm = () => true;
   await click(main().querySelector('[data-act=sfclear]'));
-  C.chk('Clear the ticks takes the tick off O&M FY2027 and leaves the note', !(S.state.sfwg.done || {})[key1] && S.state.sfwg.note[key1].t === 'Group agreed: award on time.' && main().querySelector('#uiSfCount').textContent === '0 of 3 discussed');
+  C.chk('Clear the ticks takes the tick off O&M FY27 and leaves the note', !(S.state.sfwg.done || {})[key1] && S.state.sfwg.note[key1].t === 'Group agreed: award on time.' && main().querySelector('#uiSfCount').textContent === '0 of 3 discussed');
   // a note cleared, with no tick left, removes the marks from the plan entirely
   await click(reqBtn('Alpha Bundle'));
   await change(det().querySelector('textarea[data-act=sfnote]'), '   ');

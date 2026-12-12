@@ -21,6 +21,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTool, checks, scratchDir } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const C = checks('money-review');
@@ -122,11 +123,11 @@ const decode = s => String(s).replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').repl
     const i = [...sel().options].findIndex(o => o.textContent === SUP);
     T.choose(sel(), sel().options[i].value);
     const fy = T.doc.querySelector('select[data-act=naf][data-f=fy]');
-    const j = [...fy.options].findIndex(o => o.textContent === 'FY2027');
-    C.chk('R2: FY2027 is a choice although its one item nets to $0 across PMOs', j > 0, [...fy.options].map(o => o.textContent).join(','));
+    const j = [...fy.options].findIndex(o => o.textContent === 'FY27');
+    C.chk('R2: FY27 is a choice although its one item nets to $0 across PMOs', j > 0, [...fy.options].map(o => o.textContent).join(','));
     if (j > 0) {
       T.choose(fy, fy.options[j].value);
-      C.chk('R2: ' + SUP + ' in FY2027 lists its own $3.00M', sumRows() === dollars('3000000') && count().includes('$3.00M'), count());
+      C.chk('R2: ' + SUP + ' in FY27 lists its own $3.00M', sumRows() === dollars('3000000') && count().includes('$3.00M'), count());
     }
     T.click('button[data-act=naclear]');
     C.chk('R2: Clear filters goes back to every item', sumRows() === ALL && sel().value === '', count());
@@ -167,7 +168,7 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
   const M = SP.buildModel(SP.state.pulls.current, SP.state.settings, view);
   const M0 = SP.buildModel(SP.state.pulls.current, SP.state.settings, SP.defaultView());
   const b = M.blocks.find(x => x.key === 'om|2026');
-  C.chk('R3: with USAF off, O&M FY2026 Approved is the Navy rows only', b && b.approved === dollars('10000000'), b && b.approved);
+  C.chk('R3: with USAF off, O&M FY26 Approved is the Navy rows only', b && b.approved === dollars('10000000'), b && b.approved);
   C.chk('R3: an entered Authorized stays as entered (§4.5)', b && b.authorized === AUTH && b.authorizedEntered === true);
   C.eq('R3: the mark beside Authorized: ‡ under a switch, nothing with every switch on, † where not entered',
     typeof SP.authMark !== 'function' ? 'SP.authMark is missing'
@@ -177,13 +178,13 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
   C.chk('R3: the first note says what is shown', first.startsWith(M.shown.text), first);
   C.chk('R3: the first note does not claim every figure counts only these without naming the exceptions',
     !/Every figure counts only these\.$/.test(first) && first.includes('‡') && /every service and lane/.test(first), first);
-  const bf = N.find(n => /^Money before FY2025/.test(n)), un = N.find(n => /names no appropriation/.test(n)), ur = N.find(n => /could not be read/.test(n));
+  const bf = N.find(n => /^Money before FY25/.test(n)), un = N.find(n => /names no appropriation/.test(n)), ur = N.find(n => /could not be read/.test(n));
   C.chk('R3: the before-first note is there and counts both services (USAF is off)', !!bf && bf.includes('$' + mText(dollars('7000000')) + 'M'), bf);
   for (const [what, n] of [['money before the first FY', bf], ['rows not identified', un], ['unreadable rows', ur]]) {
     C.chk('R3: the note on ' + what + ' says it covers every service and lane', !!n && /every service and lane/.test(n), n);
   }
   C.chk('R3: a note says the entered Authorized covers every service and lane, and is marked ‡',
-    N.some(n => /^Authorized/.test(n) && n.includes('‡') && /O&M FY2026/.test(n) && /every service and lane/.test(n)), N.join(' / '));
+    N.some(n => /^Authorized/.test(n) && n.includes('‡') && /O&M FY26/.test(n) && /every service and lane/.test(n)), N.join(' / '));
   const N0 = M0.summary.notes.join('\n');
   C.chk('R3: with every switch on, no ‡ and no "every service and lane" caveat', !/‡|every service and lane/.test(N0), N0);
   // the screen: the mark beside the figure, on the Summary and the O&M view, the TOTAL too
@@ -207,13 +208,14 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
   const sheet = name => spec.sheets.find(s => s.name === name);
   const fmtOf = c => (c && c.s && c.s.fmt) || '';
   const sm = sheet('Summary');
-  const smRow = sm.rows.find(r => r.cells[1] && r.cells[1].v === 2026), smTot = sm.rows.find(r => r.cells[0] && r.cells[0].v === 'TOTAL - Sustainment');
+  const smRow = sm.rows.find(r => r.cells[1] && r.cells[1].v === 26)   // §96: the FY cell holds 26, shown "FY"00
+ , smTot = sm.rows.find(r => r.cells[0] && r.cells[0].v === 'TOTAL - Sustainment');
   C.chk('R3: workbook Summary: the entered Authorized cell is the figure, its format marks ‡', !!smRow && smRow.cells[3].v === AUTH / 1e8 && fmtOf(smRow.cells[3]).includes('‡'), JSON.stringify(smRow && smRow.cells[3]));
   C.chk('R3: workbook Summary: the TOTAL Authorized is marked ‡', !!smTot && fmtOf(smTot.cells[3]).includes('‡'), JSON.stringify(smTot && smTot.cells[3]));
   const texts = sh => sh.rows.flatMap(r => r.cells.map(c => (c && typeof c.v === 'string' ? c.v : ''))).join('\n');
   C.chk('R3: workbook Summary: a legend line explains ‡', /^‡$/m.test(texts(sm)) && /every service and lane/.test(texts(sm)));
   const oms = sheet('O&M');
-  const omRow = oms.rows.find(r => r.cells[0] && r.cells[0].v === 2026 && r.cells[2]);
+  const omRow = oms.rows.find(r => r.cells[0] && r.cells[0].v === 26 && r.cells[2]);
   C.chk('R3: workbook O&M sheet: the entered Authorized is marked ‡, and the mark explained', !!omRow && fmtOf(omRow.cells[2]).includes('‡') && /‡/.test(texts(oms)) && /every service and lane/.test(texts(oms)),
     JSON.stringify(omRow && omRow.cells[2]));
   C.chk('R3: workbook Settings: the switches line names what they do not reach', !/every figure counts only what is shown\)/.test(texts(sheet('Settings'))), texts(sheet('Settings')).split('\n').filter(x => /Switches/.test(x)).join(' / '));
@@ -331,7 +333,7 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
     const pic = (w.pic_layout(ctx, pb, M).rows.find(r => r.kind === 'band' && /^Obligation %/.test(r.cells[0].t)) || { cells: [{}] }).cells[0].t;
     C.eq('R7: ' + k + ': the Obligation % label on the screen, the workbook and the picture', [scr, wb, pic], [want, want, want]);
     // the PMO strip: screen and workbook
-    const strip = pb.apLabel + ' FY' + pb.fy + ' Summary  |  Approved ' + WANT[k] + 'M  |  Authorized ' + WANT[k] + 'M  |  Obligated 0.00M  |  Unobligated ' + WANT[k] + 'M';
+    const strip = pb.apLabel + ' ' + fy2(pb.fy) + ' Summary  |  Approved ' + WANT[k] + 'M  |  Authorized ' + WANT[k] + 'M  |  Obligated 0.00M  |  Unobligated ' + WANT[k] + 'M';
     T.click('button[data-act=view][data-v=pmos]');
     const ps = T.doc.querySelector('select[data-act=pmo]');
     const i = [...ps.options].findIndex(o => o.textContent === label);

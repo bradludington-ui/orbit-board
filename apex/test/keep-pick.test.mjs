@@ -120,13 +120,13 @@ try {
 
   // ==================================================================== two picks kept at once
   await view('cal');
-  await pick('calf:pmo', AV); await pick('calf:fy', 'FY2028');
-  C.eq('Award calendar, AV in FY2028: Finch Kit', LIST.cal(), ['Finch Kit']);
+  await pick('calf:pmo', AV); await pick('calf:fy', 'FY28');
+  C.eq('Award calendar, AV in FY28: Finch Kit', LIST.cal(), ['Finch Kit']);
   await svc(svcI('USAF'), false);
-  C.eq('USAF left out: both kept, both said', [picked('calf:pmo'), picked('calf:fy'), (note() || [])[0], LIST.cal()], [AV + ' (no items shown)', 'FY2028 (no items shown)', AV + '|FY2028', []]);
-  C.chk('… in one sentence', ((note() || [])[1] || '').startsWith(many(AV + ' and FY2028', 'requirement')), J(note()));
+  C.eq('USAF left out: both kept, both said', [picked('calf:pmo'), picked('calf:fy'), (note() || [])[0], LIST.cal()], [AV + ' (no items shown)', 'FY28 (no items shown)', AV + '|FY28', []]);
+  C.chk('… in one sentence', ((note() || [])[1] || '').startsWith(many(AV + ' and FY28', 'requirement')), J(note()));
   await svc(svcI('USAF'), true);
-  C.eq('USAF back: both picks hold, and the list is Finch Kit again', [picked('calf:pmo'), picked('calf:fy'), LIST.cal(), note()], [AV, 'FY2028', ['Finch Kit'], null]);
+  C.eq('USAF back: both picks hold, and the list is Finch Kit again', [picked('calf:pmo'), picked('calf:fy'), LIST.cal(), note()], [AV, 'FY28', ['Finch Kit'], null]);
 
   // ==================================================================== My PMO: its office and its FY
   // An office this browser remembers that the data never had still falls back to the first office (a control). A switch that
@@ -135,21 +135,21 @@ try {
   tt.ev("ui.pmo.key = 'no such office'");
   await view('mypmo');
   C.eq('My PMO, remembering an office this data has not got: the first office, and nothing kept', [picked('pmof:pmo'), note()], [AV, null]);
-  await pick('pmof:fy', 'FY2028');
-  C.eq('My PMO, Air Vehicle (AV) in FY2028: Finch Kit', [...main().querySelectorAll('table.findt tbody .tg')].map(b => b.textContent), ['Finch Kit']);
+  await pick('pmof:fy', 'FY28');
+  C.eq('My PMO, Air Vehicle (AV) in FY28: Finch Kit', [...main().querySelectorAll('table.findt tbody .tg')].map(b => b.textContent), ['Finch Kit']);
   await svc(svcI('USAF'), false);
   C.eq('USAF left out: the office and its FY are kept, each said to show nothing, and the heading is still the office',
     [picked('pmof:pmo'), picked('pmof:fy'), (note() || [])[0], main().querySelector('h2.ovtitle').textContent, main().querySelectorAll('table.findt tbody tr').length],
-    [AV + ' (no items shown)', 'FY2028 (no items shown)', AV + '|FY2028', AV, 0]);
+    [AV + ' (no items shown)', 'FY28 (no items shown)', AV + '|FY28', AV, 0]);
   C.chk('… and the page says so: another pick, not Clear all, moves off the office', ((note() || [])[1] || '') === 'The PMO chosen, ' + AV + ', has no requirement that counts with these switches. It stays chosen, '
-    + 'and so does FY2028, so its requirements come back when the switches show them; pick another PMO to see that one.', J(note()));
+    + 'and so does FY28, so its requirements come back when the switches show them; pick another PMO to see that one.', J(note()));
   C.chk('… and the other offices are still offered', [...box('pmof:pmo').options].map(o => o.textContent.trim()).join('|') === [PP, SE, AV + ' (no items shown)'].join('|'), J([...box('pmof:pmo').options].map(o => o.textContent)));
   await svc(svcI('USAF'), true);
-  C.eq('USAF back: Air Vehicle (AV) in FY2028 again, Finch Kit', [picked('pmof:pmo'), picked('pmof:fy'), [...main().querySelectorAll('table.findt tbody .tg')].map(b => b.textContent), note()], [AV, 'FY2028', ['Finch Kit'], null]);
+  C.eq('USAF back: Air Vehicle (AV) in FY28 again, Finch Kit', [picked('pmof:pmo'), picked('pmof:fy'), [...main().querySelectorAll('table.findt tbody .tg')].map(b => b.textContent), note()], [AV, 'FY28', ['Finch Kit'], null]);
   await pick('pmof:pmo', PP);
-  C.eq('another office with no FY2028 takes the FY off, as before', [picked('pmof:pmo'), picked('pmof:fy'), note()], [PP, 'All', null]);
-  await pick('pmof:fy', 'FY2027'); await pick('pmof:pmo', AV);
-  C.eq('… and one with that year keeps it, as before', [picked('pmof:pmo'), picked('pmof:fy')], [AV, 'FY2027']);
+  C.eq('another office with no FY28 takes the FY off, as before', [picked('pmof:pmo'), picked('pmof:fy'), note()], [PP, 'All', null]);
+  await pick('pmof:fy', 'FY27'); await pick('pmof:pmo', AV);
+  C.eq('… and one with that year keeps it, as before', [picked('pmof:pmo'), picked('pmof:fy')], [AV, 'FY27']);
   await pick('pmof:fy', 'All');
 
   // ==================================================================== a new pull without the PMO picked

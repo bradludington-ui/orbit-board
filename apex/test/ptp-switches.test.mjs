@@ -173,7 +173,7 @@ try {
   ];
   for (const [on, why, pmo, table, shown] of HAND) {
     const X = ptp(on), b = blk(X), t = name(on);
-    C.chk(t + ': the O&M FY2027 block is there', !!b);
+    C.chk(t + ': the O&M FY27 block is there', !!b);
     if (!b) continue;
     C.eq(t + ': Why it differs is the hand-worked [start, new, dropped, in place, unreadable, now, later, earlier] ($K)', whyOf(b), why);
     C.eq(t + ': … and its start is the first table’s plan for the year, its end the plan now of the rows shown', [b.planYear / K(1), b.why.start / K(1), b.why.now / K(1)], [why[0], why[0], why[5]]);
@@ -221,7 +221,7 @@ try {
 
   // ---- 3. What changed is as it was: every row, whatever the switches, so a line can differ from Plan vs Actual's while one is off
   const D = S.diffPulls(YS, CUR, SET).om;
-  C.eq('What changed (the engine’s own reading) still compares every row: O&M FY2027 is 820 and 840 ($K), whatever is shown', D.byBlock['om|2027'].approved, [K(820), K(840)]);
+  C.eq('What changed (the engine’s own reading) still compares every row: O&M FY27 is 820 and 840 ($K), whatever is shown', D.byBlock['om|2027'].approved, [K(820), K(840)]);
   C.chk('… and Lot 6, dropped on Plan vs Actual with Mandatory off, is no line of it (the same 70 in the same month), which is why the words after “And N more” change while a switch is off',
     !['new', 'gone', 'changed', 'unread'].some(k => D.leaves[k].some(l => l.pe === 'Lot 6')), J(D.leaves.changed.map(l => l.pe)));
   C.eq('the words after “And N more”: every one with everything shown; the lines counted for every service and lane while a switch is off', [S.ptpMore(ptp(ALL)), S.ptpMore(ptp(off('mand'))), S.ptpMore(ptp(off('USN')))], [MORE, MORE_OFF, MORE_OFF]);
@@ -288,7 +288,7 @@ try {
     C.eq(t + ': its third line is what is shown, and nothing more', first[2], every ? 'All services, both lanes' : 'Services shown: all; lanes shown: Discretionary');
     C.chk(t + ': the note over Why it differs is the page’s', first.includes(every ? NOTE : NOTE + ' ' + NOTE_OFF), first.filter(x => /^The plan at the start/.test(x)).join(' ¦ '));
     C.chk(t + ': no line of the sheet says Why it differs reads every row', !first.some(x => OLD_WORDS.test(x)), first.filter(x => OLD_WORDS.test(x)).join(' ¦ '));
-    const top = sh.rows.find(r => r.cells[0] && r.cells[0].v === 'O&M' && r.cells[1] && r.cells[1].v === 2027);
+    const top = sh.rows.find(r => r.cells[0] && r.cells[0].v === 'O&M' && r.cells[1] && r.cells[1].v === 27);
     const at = first.indexOf('Why it differs, by PMO ($M)'), tot = sh.rows.slice(at).find(r => r.cells[0] && r.cells[0].v === 'TOTAL');
     C.eq(t + ': the first table’s plan for the year, and Why it differs’ TOTAL [start, new, dropped, in place, unreadable, now, later, earlier, ✓] ($M)', [top ? vals(top)[2] : null, tot ? vals(tot).slice(1) : null],
       [o.start / 1000, [o.start / 1000, o.added / 1000, -o.dropped / 1000, o.inPlace / 1000, 0, o.now / 1000, o.later / 1000, o.earlier / 1000, '✓']]);
@@ -315,7 +315,7 @@ try {
   // that puts it back): its OBBBA funding is in no figure of the page (§15), Why it differs included
   const SET25 = Object.assign(copy(S.state.settings), { leftOut: [] });
   const b25 = blk(ptp(ALL, copy(S.state.pulls.current), SET25), 'om|2025');
-  C.chk('O&M FY2025 put back: its block is on Plan vs Actual', !!b25);
+  C.chk('O&M FY25 put back: its block is on Plan vs Actual', !!b25);
   // FY2025: Lot 9 is 90 at the start and 120 now, changed in place +30; Lot 11 is 20 and 20. Lot 10 (500, then 450) is OBBBA
   // funding: in no figure.
   C.eq('… the plan for the year is 110, and Why it differs is 110, +30 in place, 140: the OBBBA funding (500, then 450) is in neither ($K)', [b25 && b25.planYear / K(1), whyOf(b25), linesOf(b25, S)],
@@ -378,7 +378,7 @@ rows = [list(r) for r in ws.iter_rows(values_only=True)]
 a = [r[0] if isinstance(r[0], str) else '' for r in rows]
 at = a.index('Why it differs, by PMO ($M)')
 tot = next(r for r in rows[at:] if r[0] == 'TOTAL')
-top = next(r for r in rows if r[0] == 'O&M' and r[1] == 2027)
+top = next(r for r in rows if r[0] == 'O&M' and r[1] == 27)
 print(json.dumps({'line3': a[2], 'note': [x for x in a if x.startswith('The plan at the start')], 'old': [x for x in a if 'reads every row' in x or 'whatever the switches' in x],
   'top': top[2], 'total': list(tot[1:10]), 'pmo': {r[0]: list(r[1:9]) for r in rows[at + 1:rows.index(tot)]}}))`, xl]).toString());
   C.eq('Chromium, Export Excel with Mandatory off (read by openpyxl): the file says [filtered]; the sheet’s third line, its note, the first table’s plan for the year, and Why it differs’ TOTAL and PMO rows ($M)',

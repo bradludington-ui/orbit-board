@@ -129,3 +129,24 @@ export function switchesOf(T) {
   return [...T.doc.querySelectorAll('#uiFilters input[data-act=svc], #uiFilters input[data-act=lane]')]
     .map(i => [i.getAttribute('data-act'), i.getAttribute('data-i') || i.getAttribute('data-l'), i.checked, (i.closest('label') || i).textContent.trim()].join(':')).join('|');
 }
+
+// CONTRACT §96 (Brad, 12 Dec 2026: "When speaking to a date I'm okay with 2027. However when we are referencing a fiscal year
+// I wanted to be FY27"). A test that holds this APEX to what an older commit drew, cell for cell or byte for byte, builds that
+// older APEX from git; every fiscal year it writes is then written FY27 by this rewrite of its source, and nothing else is
+// touched, so the comparison still holds every other cell, pixel and word to the code before. It is the same rewrite §96
+// made to src/: 'FY' + year -> SP.fyText(year), a workbook's FY cell -> SP.fyCell, its number format "FY"0 -> "FY"00.
+export function fy96Source(name, text) {
+  if (!/\.js$/.test(name)) return text;
+  let s = String(text);
+  const ID = String.raw`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[[\w$]+\])*`;
+  s = s.replace(/'FY' \+ String\(\(?([\w$. +]+?)\)? % 100\)\.padStart\(2, '0'\)/g, 'SP.fyText($1)');
+  s = s.replace(/FY' \+ (?:E2|ui_pad\(M\.E % 100\)) \+ /g, "' + SP.fyText(M.E) + ");
+  s = s.replace(new RegExp(String.raw`'((?:[^'\\\n]|\\.)*?)FY' \+ ui_e\((${ID})\)(?=\s*[+),;:?\]'])`, 'g'), (m, pre, x) => (pre ? "'" + pre + "' + " : '') + 'ui_e(SP.fyText(' + x + '))');
+  s = s.replace(new RegExp(String.raw`'((?:[^'\\\n]|\\.)*?)FY' \+ (${ID}(?:\([^()]*\))?)(?=\s*[+),;:?\]'])`, 'g'), (m, pre, x) => (pre ? "'" + pre + "' + " : '') + 'SP.fyText(' + x + ')');
+  s = s.replace(/'"FY"0'/g, `'"FY"00'`);
+  s = s.replace(/\{ v: ([\w$.]+\.fy), s: EXS\.(tFy|tFyAp|lFyY)\b/g, '{ v: SP.fyCell($1), s: EXS.$2');
+  s = s.replace(/(['>( ])FY20(\d\d)(?=[ ’'<,.)])/g, '$1FY$2');
+  if (/^SP\.normKey = /m.test(s) && !/SP\.fyText = /.test(s)) s += "\nSP.fyText = function fyText(fy) { const s = String(fy ?? '').trim(); return 'FY' + (/^\\d{4}$/.test(s) ? s.slice(2) : s); };\n"
+    + "SP.fyCell = function fyCell(fy) { return typeof fy === 'number' && Number.isInteger(fy) && fy >= 1000 && fy <= 9999 ? fy % 100 : fy; };\n";
+  return s;
+}

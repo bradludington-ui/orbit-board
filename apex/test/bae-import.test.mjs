@@ -100,7 +100,7 @@ R = [
   ('USN APN Spares Initial Discretionary CDS', 2027, Amt(5000000000), Amt('$0.000'), {'Budget Service': 'USN', 'Budget Exec Years': 3}),
   ('USN OPN Ship Alts Discretionary MxS', 2026, Amt(12345), Amt(12345), {'Budget Service': 'USN', 'Budget Exec Years': 3, 'Project Description': ' Spaced note '}),
   ('USAF RDT&E Fixture Discretionary', 2026, Amt(777700), Amt(0), {'Budget Service': 'USAF', 'Budget Exec Years': 2}),
-  ('USAF O&M- Fixture Line Discretionary BOP', 'FY2026', Amt(123450), Amt(123450), {'Budget Service': 'USAF', 'Budget Exec Years': 1}),
+  ('USAF O&M- Fixture Line Discretionary BOP', 'FY26', Amt(123450), Amt(123450), {'Budget Service': 'USAF', 'Budget Exec Years': 1}),
   ('  USN O&M Fixture Line Discretionary TSS  ', 2026, Amt('$0.000'), Amt('$0.000'), {'Budget Service': 'USN', 'Budget Exec Years': 1}),
   ('USMC CV APN Spares Fixture Discretionary PP', 2026, Amt(('num', 10.125)), Amt(1013), {'Budget Service': 'USMC', 'Budget Exec Years': 3}),
   (HOSTILE, 2026, Amt(500000000), Amt(500000000), {'Budget Service': 'USAF', 'Budget Exec Years': 1}),
@@ -490,7 +490,7 @@ try {
     // §14.7 the rows COUNTED (review I4-6): 9 sustainment budgets of FY2025 or later (the First FY a first pull will give an
     // empty page), never the rows read and the whole report's money, which matched nothing a table shows
     C.chk('… the message names the report, its date and the rows it counts, and why the rest do not', has(r1.message, 'Imported the BAE report “' + RE.name
-      + '” › “Sheet1”, dated 2026-01-31 12:00: 11 rows, 9 of them counted (sustainment budgets of FY2025 or later); not counted: 1 Flyaway (production) and 1 that names no appropriation.')
+      + '” › “Sheet1”, dated 2026-01-31 12:00: 11 rows, 9 of them counted (sustainment budgets of FY25 or later); not counted: 1 Flyaway (production) and 1 that names no appropriation.')
       && !has(r1.message, 'Approved $'), r1.message);
     C.eq('… its count is the rows the model counts', S.buildModel({}, S.defaultSettings(T1), S.getView(), S.state.bae.current).bae.counted.filter(x => x[1] === 'Yes').length, 9);
     C.chk('… and is not a warning: every row was read and the total agrees', r1.warn === false, J(r1));
@@ -538,7 +538,7 @@ try {
       && has(r4.message, 'Check: the BAE report’s own total row (row 11) does not agree'), r4.message);
     C.chk('… it names the report it replaces, kept for What changed', has(r4.message, 'The BAE report it replaces, “' + RE.name + '” › “Sheet1” (dated 2026-01-31 12:00), is kept for What changed.'), r4.message);
     C.chk('… it names no date the report does not have, and counts the rows that read', has(r4.message, '“' + UE.name
-      + '” › “Sheet1”, which has no date in its file name: 9 rows, 2 of them counted (sustainment budgets of FY2025 or later); not counted: 7 that could not be read.'), r4.message);
+      + '” › “Sheet1”, which has no date in its file name: 9 rows, 2 of them counted (sustainment budgets of FY25 or later); not counted: 7 that could not be read.'), r4.message);
     C.chk('… Data through stays where the person put it, and the message says so', has(r4.message, 'Data through stays Mar-2026'), r4.message);
     C.eq('… the history entry records the readable rows', J(S.state.history[S.state.history.length - 1].bae), J({ rows: 2, approved: UE.sum[0], authorized: UE.sum[1] }));
     C.chk('… the pulls kept are said to be kept', has(r4.message, 'O&M keeps its pull of'), r4.message);
@@ -609,14 +609,14 @@ try {
     S.storeInit();
     const v = S.getView(); v.svc.USAF = false; S.setView(v);
     const r = S.applyImport(await S.parseFiles(files(RE.name), { now: T1 }));
-    C.chk('USAF off: the message counts the rows the switches show, and names those they hide', has(r.message, ': 11 rows, 5 of them counted (sustainment budgets of FY2025 or later, '
+    C.chk('USAF off: the message counts the rows the switches show, and names those they hide', has(r.message, ': 11 rows, 5 of them counted (sustainment budgets of FY25 or later, '
       + 'in the services and lanes shown); not counted: 1 Flyaway (production), 1 that names no appropriation and 4 in a service or lane switched off.'), r.message);
     C.eq('USAF off: … the model counts the same rows', S.buildModel({}, S.defaultSettings(T1), S.getView(), S.state.bae.current).bae.counted.filter(x => x[1] === 'Yes').length, 5);
     S.setSettings(Object.assign(S.defaultSettings(T1), { firstFY: 2026 }));
     S.setView(S.defaultView());
     const r2 = S.applyImport(await S.parseFiles(files(RE.name), { now: T2 }));
-    C.chk('First FY 2026: the FY2025 row is named as before it', has(r2.message, ': 11 rows, 8 of them counted (sustainment budgets of FY2026 or later); not counted: 1 Flyaway (production), '
-      + '1 that names no appropriation and 1 before FY2026.'), r2.message);
+    C.chk('First FY 2026: the FY25 row is named as before it', has(r2.message, ': 11 rows, 8 of them counted (sustainment budgets of FY26 or later); not counted: 1 Flyaway (production), '
+      + '1 that names no appropriation and 1 before FY26.'), r2.message);
     s.close();
   }
 
@@ -639,7 +639,7 @@ try {
     const x1 = await book(S, S.state);
     const b1 = await sheet(x1, 'BAE Report');
     C.eq('export (control): the BAE Report sheet is the file’s columns, then the tool’s five', b1[0], E.h28.concat(TAIL));
-    const rx = await S.parseFiles([{ name: 'SFCB Spend Plan FY2027 - data through Oct-2026 - 2026-11-09.xlsx', data: buf(x1) }], { now: T2 });
+    const rx = await S.parseFiles([{ name: 'SFCB Spend Plan FY27 - data through Oct-2026 - 2026-11-09.xlsx', data: buf(x1) }], { now: T2 });
     C.eq('I4-1: the export read back keeps the report’s own columns and not the tool’s five', rx.bae.headers, E.h28);
     C.chk('I4-1: … no row carries one of the five as a column of the report', rx.bae.rows.every(r => TAIL.every(h => !(h in r.x))) && !('x' in (rx.bae.total || {})),
       J(rx.bae.rows[0].x));

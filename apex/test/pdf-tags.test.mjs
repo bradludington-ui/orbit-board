@@ -150,7 +150,7 @@ try {
     if (docN === 1) {
       C.eq(who + 'the headings, in order: the status page, its table, the section opener, the section, the unfunded list', J(heads),
         J(['H1 Tessa Program - Spend Plan / Operations & Maintenance', 'H2 O&M by fiscal year', 'H2 Each PMO in O&M',
-          'H1 FY2027 Spend Plan / Operations & Maintenance', 'H2 Tessa Program - FY27 Spend Plan / Operations & Maintenance', 'H1 Unfunded requirements']));
+          'H1 FY27 Spend Plan / Operations & Maintenance', 'H2 Tessa Program - FY27 Spend Plan / Operations & Maintenance', 'H1 Unfunded requirements']));
       // 7 the spend plan table runs onto more pages, and its column headings are read once
       const sp = []; each(T.top, el => { if (el.role === 'Table' && el.kids[0] && words(el.kids[0]).includes('Award Date')) sp.push(el); });
       const pagesOfSp = new Set(); each(sp[0], el => { for (const [pg] of el.mc) pagesOfSp.add(pg); });
@@ -169,10 +169,10 @@ try {
       const ut = []; each(T.top, el => { if (el.role === 'Table' && el.kids[0] && words(el.kids[0]).includes('Funding Status')) ut.push(el); });
       C.eq(who + 'the unfunded table: headings, the group, each line (title a row heading), the subtotal and the total', J(ut[0].kids.map(tr => tr.kids.map(c => c.role + ':' + words(c).join(' ')).filter(x => !/^T[DH]:$/.test(x)))),
         J([['TH:FY', 'TH:Rank', 'TH:Requirement Title', 'TH:PMO', 'TH:CCaR Record', 'TH:USAF', 'TH:ANG', 'TH:AFRC', 'TH:STOVL', 'TH:USMC CV', 'TH:USN CV', 'TH:Total', 'TH:Funding Status', 'TH:Exec Ready?', 'TH:SFCB Action'],
-          ['TD:O&M FY2027'],
+          ['TD:O&M FY27'],
           ['TD:FY27', 'TD:1', 'TH:Tessa 03', 'TD:Propulsion (PP)', 'TD:TS03', 'TD:300,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:300,000', 'TD:Unfunded', 'TD:Yes'],
           ['TD:FY27', 'TD:2', 'TH:New thing', 'TD:Air Vehicle (AV)', 'TD:TS99', 'TD:100,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:100,000', 'TD:Pending', 'TD:Deferred'],
-          ['TH:Subtotal - O&M FY2027', 'TD:400,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:400,000'],
+          ['TH:Subtotal - O&M FY27', 'TD:400,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:400,000'],
           ['TH:Total unfunded', 'TD:400,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:400,000']]));
       // 10 another program reads it as tagged, with no complaint
       writeFileSync(join(tmp.dir, 'om.pdf'), bytes);

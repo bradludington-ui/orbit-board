@@ -1002,7 +1002,7 @@ OBBBA_NAMES = {
 OBBBA_FILES = {'pull-om': 'obbba/pull-om.xlsx', 'pull-ff': 'obbba/pull-ff.csv', 'bae': 'obbba/bae.xlsx'}
 # CONTRACT §14.6 and §15.4, the BAE Report sheet's Counted words, restated for the manifest's "meant"
 OBBBA_BAE_WHY = {'bad': 'Could not be read', 'flyaway': 'Flyaway (production)', 'noap': 'Names no appropriation',
-                 'before': 'Before the first FY', 'obbba': 'FY2025 OBBBA funding (not a reporting year)', 'yes': 'Yes'}
+                 'before': 'Before the first FY', 'obbba': 'FY25 OBBBA funding (not a reporting year)', 'yes': 'Yes'}
 
 
 def obbba_word(name):
@@ -1270,8 +1270,8 @@ OBBBA2_FILES = {'pull-om': 'obbba2/pull-om.xlsx', 'pull-ff': 'obbba2/pull-ff.csv
                 'bae': 'obbba2/bae.xlsx'}
 # CONTRACT §14.6, §15.4 and §17.3, the BAE Report sheet's Counted words, restated for the manifest's "meant"
 OBBBA2_BAE_WHY = {'bad': 'Could not be read', 'flyaway': 'Flyaway (production)', 'noap': 'Names no appropriation',
-                  'before': 'Before the first FY', 'name': 'FY2025 O&M OBBBA funding (not a reporting year)',
-                  'flex02': 'FY2025 O&M OBBBA funding (not a reporting year), marked in Budget Flex 02', 'yes': 'Yes'}
+                  'before': 'Before the first FY', 'name': 'FY25 O&M OBBBA funding (not a reporting year)',
+                  'flex02': 'FY25 O&M OBBBA funding (not a reporting year), marked in Budget Flex 02', 'yes': 'Yes'}
 
 
 def obbba2_marked(name):

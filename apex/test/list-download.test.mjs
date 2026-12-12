@@ -116,8 +116,8 @@ try {
   const lines = d => d.slice(0, -1);
   C.eq('… every line is the screen’s, in its order, figures back to the cent', J(lines(L.data).map(r => [r[0], r[1], r[2], r[3], M(r[4]), M(r[5]), M(r[6]), r[7]])), J(findScreen()));
   C.eq('… and as written by hand: Tessa B, C and F, planned $300,000, $500,000, $700,000, nothing awarded', J(lines(L.data).map(r => [r[0], r[1], r[3], M(r[4]), M(r[5]), M(r[6]), r[7]])),
-    J([['Tessa B', 'C2', 'O&M FY2027', 30000000, 0, 30000000, 'Jan 2027'], ['Tessa C', 'C3', 'O&M FY2027', 50000000, 0, 50000000, 'No date'],
-      ['Tessa F', 'C6', 'Initial Spares FY2027', 70000000, 0, 70000000, 'Mar 2027']]));
+    J([['Tessa B', 'C2', 'O&M FY27', 30000000, 0, 30000000, 'Jan 2027'], ['Tessa C', 'C3', 'O&M FY27', 50000000, 0, 50000000, 'No date'],
+      ['Tessa F', 'C6', 'Initial Spares FY27', 70000000, 0, 70000000, 'Mar 2027']]));
   C.eq('… the money is numbers, not text', J(lines(L.data).map(r => [typeof r[4], typeof r[5], typeof r[6]])), J([['number', 'number', 'number'], ['number', 'number', 'number'], ['number', 'number', 'number']]));
   C.eq('… a total row of the lines listed', J([L.data[L.data.length - 1][0], M(L.data[L.data.length - 1][4])]), J(['Total, 3 requirements listed', 150000000]));
   C.eq('… the sheet starts and ends with the CUI marking', J([R.rows[0][0], R.rows[R.rows.length - 1][0]]), J([CUI, CUI]));
@@ -125,7 +125,7 @@ try {
     && R.rows[3][0] === 'Picked on the page: PMO: ' + PP && /^Filter: /.test(R.rows[4][0]), J(R.rows.slice(1, 5).map(r => r[0])));
   const parts = unzip(R.bytes), sx = parts['xl/worksheets/sheet1.xml'] || '';
   C.chk('… the sheet’s printed header and footer carry the CUI marking, as the workbook’s do', sx.includes('<oddHeader>&amp;C&amp;"Calibri,Bold"' + CUI + '</oddHeader>') && sx.includes('<oddFooter>&amp;C&amp;"Calibri,Bold"' + CUI + '&amp;RPage &amp;P of &amp;N</oddFooter>'), sx.slice(-600));
-  C.chk('… the file name follows the workbook’s pattern, naming the page', /^APEX FY2027 - Requirements list - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(R.name) && R.mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', R.name);
+  C.chk('… the file name follows the workbook’s pattern, naming the page', /^APEX FY27 - Requirements list - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(R.name) && R.mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', R.name);
   // the Find box too
   const fq = doc.getElementById('uiFindQ'); fq.value = 'field'; fq.dispatchEvent(new A.W.Event('input', { bubbles: true })); await settle(400);
   R = await A.press('find'); L = body(R);
@@ -159,7 +159,7 @@ try {
     J([['Tessa A', 100000000, 0, 100000000, 'Dec 2026'], ['Tessa D', 90000000, 90000000, 0, 'Awarded']]));
   C.eq('… its total, and the pickers line names the office and the year', J([L.data[L.data.length - 1][0], M(L.data[L.data.length - 1][3]), M(L.data[L.data.length - 1][4]), R.rows[3][0]]),
     J(['Total, 2 requirements', 190000000, 90000000, 'Picked on the page: PMO: ' + AV + ' · FY: All']));
-  C.chk('… the file name', /^APEX FY2027 - My PMO list - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(R.name), R.name);
+  C.chk('… the file name', /^APEX FY27 - My PMO list - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(R.name), R.name);
   await A.pick('select[data-act=pmof][data-f=pmo]', PP);
   R = await A.press('pmo'); L = body(R);
   C.eq('My PMO, Propulsion: Tessa B, C and F, as on screen', J([lines(L.data).map(r => r[0]), pmoScreen().map(r => r[0])]), J([['Tessa B', 'Tessa C', 'Tessa F'], ['Tessa B', 'Tessa C', 'Tessa F']]));
@@ -183,14 +183,14 @@ try {
   C.eq('Unfunded, Propulsion picked: the header row (Rank, Requirement, CCaR Record, PMO, a column a service in $K, then the rest)', J([L.head.slice(0, 4), L.head.slice(4, 4 + NS).every(h => / \(\$K\)$/.test(h)), L.head.slice(4 + NS)]),
     J([['Rank', 'Requirement', 'CCaR Record', 'PMO'], true, ['Total ($K)', 'Funding status', 'Exec ready?', 'SFCB Action', 'Approved in plan ($K)']]));
   C.eq('… the service columns are the screen’s', J(L.head.slice(4, 4 + NS).map(h => h.replace(/ \(\$K\)$/, ''))), J([...A.main().querySelectorAll('#uiUfrT thead th')].slice(4, 4 + NS).map(th => th.textContent)));
-  C.eq('… each list’s heading is a row of its own', J(R.rows[6]), J(['O&M FY2027']));
+  C.eq('… each list’s heading is a row of its own', J(R.rows[6]), J(['O&M FY27']));
   C.eq('… every line, subtotal and total is the screen’s, in its order, figures back to the cent', J(ufrBook(L)), J(ufrScreen()));
   C.eq('… and by hand: Bravo rank 2 and Delta rank 4, USAF $200K and $400K', J(L.data.filter(r => typeof r[0] === 'number').map(r => [r[0], r[1], r[2], r[3], Kc(r[4]), Kc(r[4 + NS]), r[5 + NS], r[8 + NS]])),
     J([[2, 'Bravo', 'TS2', PP, 20000000, 20000000, 'Unfunded', 'Unfunded only'], [4, 'Delta', 'TS4', PP, 40000000, 40000000, 'Unfunded', 'Unfunded only']]));
   const sub = L.data.find(r => /^Subtotal/.test(r[1])), tot = L.data[L.data.length - 1];
-  C.eq('… the subtotal (of the lines shown) and the total, $600K', J([sub[1], Kc(sub[4]), Kc(sub[4 + NS]), tot[1], Kc(tot[4 + NS])]), J(['Subtotal, O&M FY2027 (the lines shown)', 60000000, 60000000, 'Total unfunded', 60000000]));
+  C.eq('… the subtotal (of the lines shown) and the total, $600K', J([sub[1], Kc(sub[4]), Kc(sub[4 + NS]), tot[1], Kc(tot[4 + NS])]), J(['Subtotal, O&M FY27 (the lines shown)', 60000000, 60000000, 'Total unfunded', 60000000]));
   C.eq('… the amounts and the rank are numbers', J([typeof sub[4], typeof L.data.find(r => r[1] === 'Bravo')[0], typeof L.data.find(r => r[1] === 'Bravo')[4]]), J(['number', 'number', 'number']));
-  C.eq('… the pickers line and the file name', J([R.rows[3][0], /^APEX FY2027 - Unfunded list - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(R.name)]), J(['Picked on the page: PMO: ' + PP, true]));
+  C.eq('… the pickers line and the file name', J([R.rows[3][0], /^APEX FY27 - Unfunded list - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(R.name)]), J(['Picked on the page: PMO: ' + PP, true]));
   await A.click(A.main().querySelector('[data-act=ufrclear]'));
   await A.click([...A.main().querySelectorAll('button[data-act=ufrap]')].find(b => b.textContent === 'Initial Spares'));
   R = await A.press('ufr'); L = body(R);
@@ -219,7 +219,7 @@ try {
   C.eq('… and by hand: Depot Work $1,000,000 USAF (AV, Dec-2026); Repair $300,000 STOVL; Field Reps $500,000, no date', J(lines(L.data).filter(r => r[5 + nsv] === 'Yes').map(r => [r[0], r[1], r[2], r[3], M(r[4 + nsv])])),
     J([['Depot Work', 'C1', AV, 'Dec-2026', 100000000], ['Field Reps', 'C3', PP, 'No date', 50000000], ['Repair', 'C2', PP, 'Jan-2027', 30000000]]));
   C.eq('… the total is $1,800,000, and a number', J([M(L.data[L.data.length - 1][4 + nsv]), typeof L.data[L.data.length - 1][4 + nsv]]), J([180000000, 'number']));
-  C.eq('… the pickers line and the file name', J([R.rows[3][0], /^APEX FY2027 - SRRB list - data through Oct-2026/.test(R.name)]), J(['Picked on the page: Appropriation: O&M', true]));
+  C.eq('… the pickers line and the file name', J([R.rows[3][0], /^APEX FY27 - SRRB list - data through Oct-2026/.test(R.name)]), J(['Picked on the page: Appropriation: O&M', true]));
 
   // ============================================================================ nothing changed, and the button is not printed
   C.chk('four pages downloaded, and nothing in the saved plan changed: not a figure, not a pick, not unsaved', J(S.state) === state0 && !S.isDirty(), (() => { const a = J(S.state), b = state0; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i - 80, i + 80) + ' | ' + b.slice(i - 80, i + 80) + ' dirty ' + S.isDirty(); })());

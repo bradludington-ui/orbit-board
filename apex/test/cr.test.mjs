@@ -101,39 +101,39 @@ try {
   const heads = id => [...main().querySelectorAll('#' + id + ' thead th')].map(th => th.textContent);
   C.eq('the Summary’s columns', J(heads('uiCrS')), J(['Appropriation and service', 'Dec 2026', '1–15 Jan', '16–31 Jan', '1–15 Feb', '16–28 Feb', '1–15 Mar', '16–31 Mar', '1–15 Apr', '16–30 Apr', 'Total ($M)']));
   const rowsOf = id => [...main().querySelectorAll('#' + id + ' tbody tr')].map(tr => [...tr.children].map(c => c.querySelector('.tg') ? c.querySelector('.tg').textContent : c.textContent));
-  C.eq('the Summary, row by row ($M)', J(rowsOf('uiCrS')), J([['O&M FY2027'], ['USAF', '1.00', '0.50', '0.30', '-', '-', '-', '-', '-', '-', '1.80'], ['ANG', '-', '-', '-', '-', '-', '-', '-', '-', '0.20', '0.20'],
-    ['Subtotal, O&M', '1.00', '0.50', '0.30', '-', '-', '-', '-', '-', '0.20', '2.00'], ['Full Fund FY2027'], ['STOVL', '-', '-', '-', '-', '-', '0.25', '0.15', '-', '-', '0.40'],
+  C.eq('the Summary, row by row ($M)', J(rowsOf('uiCrS')), J([['O&M FY27'], ['USAF', '1.00', '0.50', '0.30', '-', '-', '-', '-', '-', '-', '1.80'], ['ANG', '-', '-', '-', '-', '-', '-', '-', '-', '0.20', '0.20'],
+    ['Subtotal, O&M', '1.00', '0.50', '0.30', '-', '-', '-', '-', '-', '0.20', '2.00'], ['Full Fund FY27'], ['STOVL', '-', '-', '-', '-', '-', '0.25', '0.15', '-', '-', '0.40'],
     ['Subtotal, Full Fund', '-', '-', '-', '-', '-', '0.25', '0.15', '-', '-', '0.40'], ['Total CR cash need, every appropriation', '1.00', '0.50', '0.30', '-', '-', '0.25', '0.15', '-', '0.20', '2.40']]));
   C.chk('the note names everything not counted', /\$0\.05M dated before the CR starts/.test(main().textContent) && /\$0\.08M with no award date/.test(main().textContent) && /\$0\.07M dated after the CR ends/.test(main().textContent)
-    && /\$0\.09M of earlier fiscal years/.test(main().textContent) && /\$0\.60M of Mandatory/.test(main().textContent) && /\$0\.40M of FY2027 Discretionary .*already obligated/.test(main().textContent));
+    && /\$0\.09M of earlier fiscal years/.test(main().textContent) && /\$0\.60M of Mandatory/.test(main().textContent) && /\$0\.40M of FY27 Discretionary .*already obligated/.test(main().textContent));
   await click(main().querySelector('button[data-act=crtab][data-v=om]'));
   C.eq('the O&M tab: each service, its requirements, its subtotal, the total', J(rowsOf('uiCrT').map(r => r.length > 1 ? r.slice(0, 3).concat(r.slice(-1)) : r)),
     J([['USAF'], ['Lark Repair', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', '1.50'], ['Wren Overhaul', AV, 'Phase I (16 Jan 2027)', '0.30'], ['Subtotal, USAF', '1.00', '0.50', '1.80'],
-      ['ANG'], ['Kite Spares', AV, 'Kit (30 Apr 2027)', '0.20'], ['Subtotal, ANG', '-', '-', '0.20'], ['Total, O&M FY2027', '1.00', '0.50', '2.00']]));
+      ['ANG'], ['Kite Spares', AV, 'Kit (30 Apr 2027)', '0.20'], ['Subtotal, ANG', '-', '-', '0.20'], ['Total, O&M FY27', '1.00', '0.50', '2.00']]));
   C.chk('a requirement’s name opens it in Requirements', !!main().querySelector('#uiCrT .tg[data-act=reqfind]'));
 
   // the download
   await click(main().querySelector('button[data-act=crdl]'));
   for (let i = 0; i < 300 && !got.length; i++) await settle(10);
   const d = got[0];
-  C.chk('the file is named for the FY, the CR and the data', !!d && /^APEX FY2027 - CR cash needs 2026-12-12 to 2027-04-30 - data through Nov-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(d.name), d && d.name);
+  C.chk('the file is named for the FY, the CR and the data', !!d && /^APEX FY27 - CR cash needs 2026-12-12 to 2027-04-30 - data through Nov-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(d.name), d && d.name);
   const wb = await S.readXlsx(d.bytes.buffer.slice(d.bytes.byteOffset, d.bytes.byteOffset + d.bytes.byteLength));
   C.eq('a Summary sheet and one per appropriation', J(wb.sheets.map(s => s.name)), J(['Summary', 'O&M', 'Full Fund']));
   const cells = s => s.rows.map(r => (r || []).map(v => (v === undefined || v === null ? '' : v)));
   const sum = cells(wb.sheets[0]), tot = sum.find(r => r[0] === 'Total CR cash need, every appropriation');
   C.eq('the Summary’s total row, in $M', J(tot), J(['Total CR cash need, every appropriation', 1, 0.5, 0.3, 0, 0, 0.25, 0.15, 0, 0.2, 2.4]));
-  C.eq('the Summary’s title', sum[1][0], 'FY2027 Continuing Resolution (CR) Cash Needs');
+  C.eq('the Summary’s title', sum[1][0], 'FY27 Continuing Resolution (CR) Cash Needs');
   C.eq('the headline: the total and each appropriation, in $M', J(sum.filter(r => ['Total CR cash need', 'O&M', 'Full Fund'].includes(r[0])).map(r => r.slice(0, 2).concat([r[3]]))),
     J([['Total CR cash need', 2.4, '4 requirement lines in 2 appropriations'], ['O&M', 2, '3 lines: USAF, ANG'], ['Full Fund', 0.4, '1 line: STOVL']]));
   C.eq('the cumulative row adds the total up, period by period', J(sum.find(r => r[0] === 'Cumulative cash need')), J(['Cumulative cash need', 1, 1.5, 1.8, 1.8, 1.8, 2.05, 2.2, 2.2, 2.4, 2.4]));
-  C.eq('the cash need by period: each appropriation, its services beneath', J(sum.filter(r => /FY2027$|^(USAF|ANG|STOVL)$/.test(r[0])).map(r => [r[0], r[r.length - 1]])),
-    J([['O&M FY2027', 2], ['USAF', 1.8], ['ANG', 0.2], ['Full Fund FY2027', 0.4], ['STOVL', 0.4]]));
+  C.eq('the cash need by period: each appropriation, its services beneath', J(sum.filter(r => /FY27$|^(USAF|ANG|STOVL)$/.test(r[0])).map(r => [r[0], r[r.length - 1]])),
+    J([['O&M FY27', 2], ['USAF', 1.8], ['ANG', 0.2], ['Full Fund FY27', 0.4], ['STOVL', 0.4]]));
   C.eq('the largest requirements, to speak to', J(sum.filter(r => /^\d+\. /.test(r[0])).map(r => [r[0], r[1], r[r.length - 1]])),
     J([['1. Lark Repair (K1)', 'O&M · USAF · Propulsion (PP)', 1.5], ['2. Hawk Engines (K7)', 'Full Fund · STOVL · Propulsion (PP)', 0.4], ['3. Wren Overhaul (K2)', 'O&M · USAF · Air Vehicle (AV)', 0.3], ['4. Kite Spares (K3)', 'O&M · ANG · Air Vehicle (AV)', 0.2]]));
   const om = cells(wb.sheets[1]);
   C.chk('the O&M sheet’s heading row names each period in two lines, its month, then its days', om.some(r => r[0] === 'Requirement (CCaR)' && r[3] === 'Dec 2026\n12–31' && r[4] === 'Jan 2027\n1–15' && r[5] === 'Jan 2027\n16–31' && r[12] === 'Total'));
   C.eq('the O&M sheet: a bar per service, its subtotal, the total and the cumulative', J(om.filter(r => /^(USAF|ANG)  —|^Subtotal|^Total, |^Cumulative/.test(String(r[0]))).map(r => /  —  /.test(r[0]) ? [r[0]] : [r[0], r[r.length - 1]])),
-    J([['USAF  —  2 requirements'], ['Subtotal, USAF', 1.8], ['ANG  —  1 requirement'], ['Subtotal, ANG', 0.2], ['Total, O&M FY2027', 2], ['Cumulative cash need', 2]]));
+    J([['USAF  —  2 requirements'], ['Subtotal, USAF', 1.8], ['ANG  —  1 requirement'], ['Subtotal, ANG', 0.2], ['Total, O&M FY27', 2], ['Cumulative cash need', 2]]));
   const lark = om.find(r => r[0] === 'Lark Repair (K1)');
   C.eq('Lark Repair’s line on the O&M sheet', J(lark), J(['Lark Repair (K1)', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 1.5]));
   C.chk('every sheet carries the CUI marking at its top and foot, and says what is not counted', wb.sheets.every(s => { const r = cells(s); return r[0][0] === S.CUI && r[r.length - 1][0] === S.CUI && r.some(x => x[0] === 'Not counted') && r.some(x => /dated before the CR starts/.test(String(x[0]))); }));
@@ -147,13 +147,13 @@ try {
   const fOf = c => c && c.v && typeof c.v === 'object' && typeof c.v.f === 'string' ? c.v.f : '';
   const rowOf = (sh, lab) => sh.rows.findIndex(r => r.cells[0] && r.cells[0].v === lab) + 1;
   const [sS, sOm, sFf] = spec.sheets;
-  const larkR = rowOf(sOm, 'Lark Repair (K1)'), wrenR = rowOf(sOm, 'Wren Overhaul (K2)'), subU = rowOf(sOm, 'Subtotal, USAF'), subA = rowOf(sOm, 'Subtotal, ANG'), totO = rowOf(sOm, 'Total, O&M FY2027');
+  const larkR = rowOf(sOm, 'Lark Repair (K1)'), wrenR = rowOf(sOm, 'Wren Overhaul (K2)'), subU = rowOf(sOm, 'Subtotal, USAF'), subA = rowOf(sOm, 'Subtotal, ANG'), totO = rowOf(sOm, 'Total, O&M FY27');
   C.eq('a requirement’s periods are figures and its total adds them up', [fOf(sOm.rows[larkR - 1].cells[3]), fOf(sOm.rows[larkR - 1].cells[12])], ['', 'SUM(D' + larkR + ':L' + larkR + ')']);
   C.eq('each service’s subtotal adds up its requirements, period by period and in total', [fOf(sOm.rows[subU - 1].cells[3]), fOf(sOm.rows[subU - 1].cells[12])], ['SUM(D' + larkR + ':D' + wrenR + ')', 'SUM(M' + larkR + ':M' + wrenR + ')']);
   C.eq('the appropriation’s total adds up its subtotals', fOf(sOm.rows[totO - 1].cells[4]), 'SUM(E' + subU + ',E' + subA + ')');
   C.eq('the cumulative adds each period’s total to the last', [fOf(sOm.rows[totO].cells[3]), fOf(sOm.rows[totO].cells[4]), fOf(sOm.rows[totO].cells[12])], ['D' + totO, 'D' + (totO + 1) + '+E' + totO, 'M' + totO]);
   C.eq('the appropriation’s headline figure is its total', fOf(sOm.rows.find(r => r.cells[0] && r.cells[0].v === 'O&M total').cells[1]), 'M' + totO);
-  const sU = rowOf(sS, 'USAF'), sOmR = rowOf(sS, 'O&M FY2027'), sFfR = rowOf(sS, 'Full Fund FY2027'), sT = rowOf(sS, 'Total CR cash need, every appropriation');
+  const sU = rowOf(sS, 'USAF'), sOmR = rowOf(sS, 'O&M FY27'), sFfR = rowOf(sS, 'Full Fund FY27'), sT = rowOf(sS, 'Total CR cash need, every appropriation');
   C.eq('on the Summary each service reads its appropriation sheet’s subtotal', [fOf(sS.rows[sU - 1].cells[1]), fOf(sS.rows[sU - 1].cells[10]), fOf(sS.rows[rowOf(sS, 'STOVL') - 1].cells[6])],
     ["'O&M'!D" + subU, "'O&M'!M" + subU, "'Full Fund'!I" + rowOf(sFf, 'Subtotal, STOVL')]);
   C.eq('on the Summary each appropriation adds up its services, and the total adds up the appropriations', [fOf(sS.rows[sOmR - 1].cells[1]), fOf(sS.rows[sT - 1].cells[10])],

@@ -115,7 +115,7 @@ try {
   chk('… since the start of the year, on the card: START against NOW2, Lot 3 later 300 (Lot 5 is new)', await p.locator('#uiMvLater').getAttribute('data-c') === String(300 * 1000 * 100), await p.locator('#uiMvLater').getAttribute('data-c'));
   // ---- Plan vs Actual
   await nav(p, 'ptp');
-  chk('Plan vs Actual: its title, and the O&M FY2027 block', /Performance to Plan: the start of the year to now/.test(await p.locator('#uiMain h2.title').innerText()) && await p.locator('section.ptpblk[data-bk="om|2027"]').count() === 1);
+  chk('Plan vs Actual: its title, and the O&M FY27 block', /Performance to Plan: the start of the year to now/.test(await p.locator('#uiMain h2.title').innerText()) && await p.locator('section.ptpblk[data-bk="om|2027"]').count() === 1);
   const ends = async r => p.$$eval('section.ptpblk[data-bk="om|2027"] table.ptpm tr[data-r="' + r + '"] td', tds => tds.slice(-2).map(td => td.getAttribute('data-c')));
   chk('… the months end To date and Year: plan 300 and 650, actual 250 and 330, difference -50 and -320 ($K)', JSON.stringify([await ends('plan'), await ends('actual'), await ends('diff')])
     === JSON.stringify([['30000000', '65000000'], ['25000000', '33000000'], ['-5000000', '-32000000']]), [await ends('plan'), await ends('actual'), await ends('diff')]);
@@ -124,7 +124,7 @@ try {
   await key(p, '[data-act=ptpfy][data-fy=all]');
   chk('keyboard: All pressed, the keyboard stays on it', await p.locator('[data-act=ptpfy][data-fy=all]').getAttribute('aria-pressed') === 'true' && await fk(p) === 'ptpfy:all', await fk(p));
   await key(p, '[data-act=ptpfy][data-fy="2027"]');
-  chk('keyboard: FY2027 pressed', await p.locator('[data-act=ptpfy][data-fy="2027"]').getAttribute('aria-pressed') === 'true' && await fk(p) === 'ptpfy:2027');
+  chk('keyboard: FY27 pressed', await p.locator('[data-act=ptpfy][data-fy="2027"]').getAttribute('aria-pressed') === 'true' && await fk(p) === 'ptpfy:2027');
   // Copy picture: on the clipboard, 2000 wide
   await p.locator('section.ptpblk[data-bk="om|2027"] [data-act=ptppic][data-w=copy]').click(); await p.waitForTimeout(1500);
   const clip = await p.evaluate(async () => {
@@ -136,7 +136,7 @@ try {
   const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('section.ptpblk[data-bk="om|2027"] [data-act=ptppic][data-w=save]').click()]);
   const png = join(OUT, dl.suggestedFilename()); await dl.saveAs(png);
   const b = readFileSync(png);
-  chk('Save picture: “O&M FY2027 Performance to Plan.png”, a PNG 2000 px wide', dl.suggestedFilename() === 'O&M FY2027 Performance to Plan.png' && b.slice(1, 4).toString() === 'PNG' && b.readUInt32BE(16) === 2000, [dl.suggestedFilename(), b.readUInt32BE(16), b.readUInt32BE(20)]);
+  chk('Save picture: “O&M FY27 Performance to Plan.png”, a PNG 2000 px wide', dl.suggestedFilename() === 'O&M FY27 Performance to Plan.png' && b.slice(1, 4).toString() === 'PNG' && b.readUInt32BE(16) === 2000, [dl.suggestedFilename(), b.readUInt32BE(16), b.readUInt32BE(20)]);
   // Export Excel, read by openpyxl
   const [dx] = await Promise.all([p.waitForEvent('download'), p.locator('[data-act=export]').first().click()]);
   const xl = join(OUT, 'export.xlsx'); await dx.saveAs(xl);
@@ -181,7 +181,7 @@ print(json.dumps(out))`, xl]).toString();
   const vo = join(OUT, 'copy.html'); await dv.saveAs(vo);
   const V = await open(url(vo));
   await nav(V.p, 'ptp');
-  chk('the view-only copy: Plan vs Actual draws O&M FY2027 with the same figures', JSON.stringify(await V.p.$$eval('section.ptpblk[data-bk="om|2027"] table.ptpm tr[data-r="actual"] td', tds => tds.slice(-2).map(td => td.getAttribute('data-c')))) === '["25000000","33000000"]');
+  chk('the view-only copy: Plan vs Actual draws O&M FY27 with the same figures', JSON.stringify(await V.p.$$eval('section.ptpblk[data-bk="om|2027"] table.ptpm tr[data-r="actual"] td', tds => tds.slice(-2).map(td => td.getAttribute('data-c')))) === '["25000000","33000000"]');
   await nav(V.p, 'charts');
   chk('… on Charts the choice, and no set or clear button', await V.p.locator('[data-act=since]').count() === 2 && await V.p.locator('[data-act=ystart], [data-act=yclear], [data-act=hold], [data-act=release]').count() === 0);
   await V.p.locator('[data-act=since][data-w=start]').click(); await V.p.waitForTimeout(300);

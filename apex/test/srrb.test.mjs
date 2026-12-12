@@ -5,6 +5,7 @@
 //   node apex/test/srrb.test.mjs
 process.env.TZ = 'America/New_York';
 import { loadTool, pageHtml, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const C = checks('srrb');
 const J = x => JSON.stringify(x);
@@ -51,32 +52,32 @@ try {
   const M = model();
   const view = (F, Mx, v) => SP.srrbView(Mx || M, SP.state.pulls.current, v || SP.defaultView(), F || {});
   const V = view();
-  const brief = l => [l.apLabel + ' FY' + l.fy, l.title, l.ccars, l.pmos.map(p => p.label), l.months, l.nodate, l.amt, l.sum, l.other];
+  const brief = l => [l.apLabel + ' ' + fy2(l.fy), l.title, l.ccars, l.pmos.map(p => p.label), l.months, l.nodate, l.amt, l.sum, l.other];
   C.eq('the service columns are the six, in their order', J(V.svc.map(s => s.label)), J(['USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV']));
   C.eq('four lines: one a plan event title within an appropriation and fiscal year, only its rows marked Yes added up, by service', J(V.lines.map(brief)), J([
-    ['O&M FY2027', 'Depot Work', ['C1', 'C2'], [AV, PP], ['2026-12', '2027-01'], false, [100000000, 25000050, 0, 30000000, 0, 0], 155000050, 40000000],
-    ['O&M FY2027', 'Field Reps', ['C3'], [PP], [], true, [50000000, 0, 0, 0, 0, 0], 50000000, 0],
-    ['O&M FY2028', 'Depot Work', ['C1'], [AV], ['2027-12'], false, [60000000, 0, 0, 0, 0, 0], 60000000, 0],
-    ['Initial Spares FY2027', 'Spares Kit', ['C6'], [PP], ['2027-03'], false, [70000000, 0, 0, 0, 0, 0], 70000000, 0]]));
+    ['O&M FY27', 'Depot Work', ['C1', 'C2'], [AV, PP], ['2026-12', '2027-01'], false, [100000000, 25000050, 0, 30000000, 0, 0], 155000050, 40000000],
+    ['O&M FY27', 'Field Reps', ['C3'], [PP], [], true, [50000000, 0, 0, 0, 0, 0], 50000000, 0],
+    ['O&M FY28', 'Depot Work', ['C1'], [AV], ['2027-12'], false, [60000000, 0, 0, 0, 0, 0], 60000000, 0],
+    ['Initial Spares FY27', 'Spares Kit', ['C6'], [PP], ['2027-03'], false, [70000000, 0, 0, 0, 0, 0], 70000000, 0]]));
   C.chk('a plan event marked No and one left blank are not listed', !V.lines.some(l => /Not Needed|Blank One/.test(l.title)) && V.all === 4 && V.n === 4);
   C.eq('the total row adds the lines, service by service', J([V.total.amt, V.total.sum]), J([[280000000, 25000050, 0, 30000000, 0, 0], 335000050]));
   C.eq('by PMO: each PMO’s own marked rows (a plan event on two PMOs is in both bars, by their rows), largest first', J(V.byPmo.map(x => [x.label, x.sum])), J([[AV, 185000050], [PP, 150000000]]));
   C.eq('by service', J(V.bySvc.map(x => [x.label, x.sum])), J([['USAF', 280000000], ['ANG', 25000050], ['AFRC', 0], ['STOVL', 30000000], ['USMC CV', 0], ['USN CV', 0]]));
-  C.eq('the pickers offer what the list holds', J(V.picks), J({ pmos: [['air vehicle (av)', AV], ['propulsion (pp)', PP]], aps: [['om', 'O&M'], ['sp', 'Initial Spares']], fys: [['2027', 'FY2027'], ['2028', 'FY2028']] }));
-  C.eq('groups: an appropriation and fiscal year each', J(V.groups.map(g => [g.apLabel + ' FY' + g.fy, g.lines.length])), J([['O&M FY2027', 2], ['O&M FY2028', 1], ['Initial Spares FY2027', 1]]));
-  const titles = F => view(F).lines.map(l => l.apLabel + ' FY' + l.fy + ' ' + l.title);
-  C.eq('PMO Propulsion: every line that PMO is on, the shared one too', J(titles({ pmo: 'propulsion (pp)' })), J(['O&M FY2027 Depot Work', 'O&M FY2027 Field Reps', 'Initial Spares FY2027 Spares Kit']));
+  C.eq('the pickers offer what the list holds', J(V.picks), J({ pmos: [['air vehicle (av)', AV], ['propulsion (pp)', PP]], aps: [['om', 'O&M'], ['sp', 'Initial Spares']], fys: [['2027', 'FY27'], ['2028', 'FY28']] }));
+  C.eq('groups: an appropriation and fiscal year each', J(V.groups.map(g => [g.apLabel + ' ' + fy2(g.fy), g.lines.length])), J([['O&M FY27', 2], ['O&M FY28', 1], ['Initial Spares FY27', 1]]));
+  const titles = F => view(F).lines.map(l => l.apLabel + ' ' + fy2(l.fy) + ' ' + l.title);
+  C.eq('PMO Propulsion: every line that PMO is on, the shared one too', J(titles({ pmo: 'propulsion (pp)' })), J(['O&M FY27 Depot Work', 'O&M FY27 Field Reps', 'Initial Spares FY27 Spares Kit']));
   C.eq('appropriation, fiscal year, and the Find box by plan event or CCaR number', J([titles({ ap: 'sp' }), titles({ fy: '2028' }), titles({ q: 'c2' }), titles({ q: 'FIELD' }), titles({ q: 'zzz' })]),
-    J([['Initial Spares FY2027 Spares Kit'], ['O&M FY2028 Depot Work'], ['O&M FY2027 Depot Work'], ['O&M FY2027 Field Reps'], []]));
+    J([['Initial Spares FY27 Spares Kit'], ['O&M FY28 Depot Work'], ['O&M FY27 Depot Work'], ['O&M FY27 Field Reps'], []]));
   // §76 UNOBLIGATED ONLY (Brad, 4 Dec 2026: "give me and the published version the ability to show only Unobligated (not
   // allocated) requirements and the ability to show all"): the rows marked Yes and not Actual Execution. Row 2 (ANG, $250,000.50)
   // is Actual Execution: Depot Work FY2027 keeps USAF and STOVL, and says what it left out.
   const U = view({ ob: 'unob' });
-  C.eq('Unobligated only: row 2’s obligated ANG money leaves Depot Work FY2027 and is named; every other line is as it was', J(U.lines.map(l => brief(l).concat([l.obl]))), J([
-    ['O&M FY2027', 'Depot Work', ['C1', 'C2'], [AV, PP], ['2026-12', '2027-01'], false, [100000000, 0, 0, 30000000, 0, 0], 130000000, 40000000, 25000050],
-    ['O&M FY2027', 'Field Reps', ['C3'], [PP], [], true, [50000000, 0, 0, 0, 0, 0], 50000000, 0, 0],
-    ['O&M FY2028', 'Depot Work', ['C1'], [AV], ['2027-12'], false, [60000000, 0, 0, 0, 0, 0], 60000000, 0, 0],
-    ['Initial Spares FY2027', 'Spares Kit', ['C6'], [PP], ['2027-03'], false, [70000000, 0, 0, 0, 0, 0], 70000000, 0, 0]]));
+  C.eq('Unobligated only: row 2’s obligated ANG money leaves Depot Work FY27 and is named; every other line is as it was', J(U.lines.map(l => brief(l).concat([l.obl]))), J([
+    ['O&M FY27', 'Depot Work', ['C1', 'C2'], [AV, PP], ['2026-12', '2027-01'], false, [100000000, 0, 0, 30000000, 0, 0], 130000000, 40000000, 25000050],
+    ['O&M FY27', 'Field Reps', ['C3'], [PP], [], true, [50000000, 0, 0, 0, 0, 0], 50000000, 0, 0],
+    ['O&M FY28', 'Depot Work', ['C1'], [AV], ['2027-12'], false, [60000000, 0, 0, 0, 0, 0], 60000000, 0, 0],
+    ['Initial Spares FY27', 'Spares Kit', ['C6'], [PP], ['2027-03'], false, [70000000, 0, 0, 0, 0, 0], 70000000, 0, 0]]));
   C.eq('Unobligated only: the total, the PMO bars and the flag', J([U.unob, U.total.sum, U.byPmo.map(x => [x.label, x.sum]), V.unob, V.lines[0].obl]), J([true, 310000000, [[AV, 160000000], [PP, 150000000]], false, 0]));
   const LU = SP.listOfSrrb(U);
   C.eq('the list download under Unobligated only: a column for what is obligated and left out', J([LU.cols[LU.cols.length - 1].h, LU.rows.find(r => r.k === 'line').c.slice(-4), LU.rows[LU.rows.length - 1].c.length === LU.cols.length]),
@@ -141,7 +142,7 @@ try {
     ['Depot Work | C1', AV, 'Dec-2027', '0.60', '-', '-', '-', '-', '-', '0.60', 'Yes'],
     ['Spares Kit | C6', PP, 'Mar-2027', '0.70', '-', '-', '-', '-', '-', '0.70', 'Yes']]));
   C.eq('the group headings and the total row', J([[...main().querySelectorAll('#uiSrrbT tr.ugrp')].map(x => x.textContent), [...main().querySelectorAll('#uiSrrbT tr.band td.n')].map(x => x.textContent)]),
-    J([['O&M FY2027', 'O&M FY2028', 'Initial Spares FY2027'], ['2.80', '0.25', '-', '0.30', '-', '-', '3.35']]));
+    J([['O&M FY27', 'O&M FY28', 'Initial Spares FY27'], ['2.80', '0.25', '-', '0.30', '-', '-', '3.35']]));
   const tile = id => { const x = main().querySelector('.tile[data-tile=' + id + ']'); return [x.querySelector('.tv').textContent, x.querySelector('.ts').textContent]; };
   C.eq('the tiles', J([tile('sum'), tile('n'), tile('pmo'), tile('svc')]), J([['3.35', '4 requirements, 3 appropriations and years'], ['4', 'plan events marked Yes, over 2 PMOs'], [AV, '1.85 ($M)'], ['USAF', '2.80 ($M)']]));
   C.eq('the two charts', J([...main().querySelectorAll('.card[data-list]')].map(c => [c.querySelector('h3').textContent, [...c.querySelectorAll('li')].map(li => li.querySelector('.fp').textContent + ' ' + li.querySelector('.fa').textContent)])),
@@ -157,7 +158,7 @@ try {
   const shows = () => [...main().querySelectorAll('button[data-act=srrbob]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : ''));
   C.eq('Show offers every line, pressed, and Unobligated only', J(shows()), J(['All lines *', 'Unobligated only']));
   await click(main().querySelector('button[data-act=srrbob][data-v=unob]'));
-  C.eq('Unobligated only: Depot Work FY2027 loses its obligated ANG money and says so, and the total follows', J([shows(), rows()[0], [...main().querySelectorAll('#uiSrrbT tr.band td.n')].map(x => x.textContent), tile('sum')]),
+  C.eq('Unobligated only: Depot Work FY27 loses its obligated ANG money and says so, and the total follows', J([shows(), rows()[0], [...main().querySelectorAll('#uiSrrbT tr.band td.n')].map(x => x.textContent), tile('sum')]),
     J([['All lines', 'Unobligated only *'], ['Depot Work | C1, C2 | 0.40 ($M) of this plan event is on rows not marked Yes, and is not counted | 0.25 ($M) of it is obligated, and is not counted', AV + ' + ' + PP, 'Dec-2026, Jan-2027', '1.00', '-', '-', '0.30', '-', '-', '1.30', 'Yes'],
       ['2.80', '-', '-', '0.30', '-', '-', '3.10'], ['3.10', '4 requirements, 3 appropriations and years']]));
   C.chk('the page and its tile say Unobligated only', /SRRB column, unobligated only ·/.test(main().querySelector('.ovsub').textContent) && /^Unobligated, requiring an SRRB form/.test(main().querySelector('.tile[data-tile=sum] .tl').textContent)

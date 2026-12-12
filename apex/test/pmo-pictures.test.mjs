@@ -5,6 +5,7 @@
 //   node apex/test/pmo-pictures.test.mjs
 process.env.TZ = 'America/New_York';
 import { loadTool, pageHtml, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const C = checks('pmo-pictures');
 const J = x => JSON.stringify(x);
@@ -24,32 +25,32 @@ try {
   const click = async el => { el.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await settle(60); };
   // what was drawn and saved, in place of a canvas jsdom does not have
   const drawn = [], saved = [], copied = [];
-  SP.blockPng = async (b, M, opt) => { drawn.push([b.apLabel + ' FY' + b.fy, opt && opt.pmo ? opt.pmo.label : null]); return new W.Blob(['x'], { type: 'image/png' }); };
-  SP.copyBlockPicture = async (b, M, opt) => { copied.push([b.apLabel + ' FY' + b.fy, opt && opt.pmo ? opt.pmo.label : null]); return { ok: true, message: 'copied' }; };
+  SP.blockPng = async (b, M, opt) => { drawn.push([b.apLabel + ' ' + fy2(b.fy), opt && opt.pmo ? opt.pmo.label : null]); return new W.Blob(['x'], { type: 'image/png' }); };
+  SP.copyBlockPicture = async (b, M, opt) => { copied.push([b.apLabel + ' ' + fy2(b.fy), opt && opt.pmo ? opt.pmo.label : null]); return { ok: true, message: 'copied' }; };
   SP.download = (name, blob, mime) => { saved.push([name, mime]); return name; };
 
   await click(doc.querySelector('#uiNav [data-v=pmos]'));
   const secs = () => [...main().querySelectorAll('section.blk-sec')];
   C.eq('By PMO: Air Vehicle’s two blocks each have Copy picture and Save picture, named for the PMO and the block',
     J(secs().map(s => [s.getAttribute('aria-label'), [...s.querySelectorAll('.slidebtns button')].map(b => b.textContent + ' | ' + b.getAttribute('aria-label'))])),
-    J([['O&M FY2027', ['Copy picture | Copy picture of PMO AV - O&M FY2027', 'Save picture | Save picture of PMO AV - O&M FY2027']],
-      ['O&M FY2028', ['Copy picture | Copy picture of PMO AV - O&M FY2028', 'Save picture | Save picture of PMO AV - O&M FY2028']]]));
+    J([['O&M FY27', ['Copy picture | Copy picture of PMO AV - O&M FY27', 'Save picture | Save picture of PMO AV - O&M FY27']],
+      ['O&M FY28', ['Copy picture | Copy picture of PMO AV - O&M FY28', 'Save picture | Save picture of PMO AV - O&M FY28']]]));
   await click(secs()[1].querySelector('button[data-act=savepic]'));
-  C.eq('Save picture on the second block draws that PMO’s FY2028 block and saves it under its own name', J([drawn, saved]), J([[['O&M FY2028', 'Air Vehicle (AV)']], [['PMO AV - O&M FY2028.png', 'image/png']]]));
+  C.eq('Save picture on the second block draws that PMO’s FY28 block and saves it under its own name', J([drawn, saved]), J([[['O&M FY28', 'Air Vehicle (AV)']], [['PMO AV - O&M FY28.png', 'image/png']]]));
   await click(secs()[0].querySelector('button[data-act=copypic]'));
-  C.eq('Copy picture on the first block copies that PMO’s FY2027 block', J(copied), J([['O&M FY2027', 'Air Vehicle (AV)']]));
+  C.eq('Copy picture on the first block copies that PMO’s FY27 block', J(copied), J([['O&M FY27', 'Air Vehicle (AV)']]));
   // another PMO picked: its buttons draw its block
   const sel = main().querySelector('select[data-act=pmo]');
   sel.value = String([...sel.options].findIndex(o => o.textContent === 'Propulsion (PP)'));
   sel.dispatchEvent(new W.Event('change', { bubbles: true })); await settle(60);
   drawn.length = 0; saved.length = 0;
   await click(secs()[0].querySelector('button[data-act=savepic]'));
-  C.eq('with Propulsion picked, Save picture draws Propulsion’s block', J([drawn, saved]), J([[['O&M FY2027', 'Propulsion (PP)']], [['PMO PP - O&M FY2027.png', 'image/png']]]));
+  C.eq('with Propulsion picked, Save picture draws Propulsion’s block', J([drawn, saved]), J([[['O&M FY27', 'Propulsion (PP)']], [['PMO PP - O&M FY27.png', 'image/png']]]));
   // the Slide blocks page: an appropriation's buttons still draw the appropriation's block, and the page says where the PMO's are
   await click(doc.querySelector('#uiNav [data-v=slides]'));
   drawn.length = 0; saved.length = 0;
   await click(main().querySelector('button[data-act=savepic][data-b="0"]'));
-  C.eq('Slide blocks: Save picture still draws the appropriation’s block, with no PMO', J([drawn, saved]), J([[['O&M FY2027', null]], [['O&M FY2027.png', 'image/png']]]));
+  C.eq('Slide blocks: Save picture still draws the appropriation’s block, with no PMO', J([drawn, saved]), J([[['O&M FY27', null]], [['O&M FY27.png', 'image/png']]]));
   C.chk('Slide blocks says a picture carries no CUI marking, and that each PMO’s are on By PMO and in the zip', /carries no CUI marking: the slide it goes on is marked/.test(main().textContent)
     && /Each PMO’s blocks have the same two buttons on PMO spend plan; Save all pictures holds them too, in a folder named By PMO\./.test(main().querySelector('#uiPmoPicNote').textContent));
   await click(main().querySelector('#uiPmoPicNote button'));

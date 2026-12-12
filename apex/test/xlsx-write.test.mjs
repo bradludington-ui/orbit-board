@@ -449,8 +449,8 @@ try {
     const rnd = new Uint8Array(randomBytes(70000));   // truly random, so deflate cannot shrink it and it must be stored
     const text = new TextEncoder().encode('repeated text '.repeat(5000));
     const members = [
-      { name: 'O&M FY2026.png', data: rnd },
-      { name: 'Initial Spares FY2025.png', data: text },
+      { name: 'O&M FY26.png', data: rnd },
+      { name: 'Initial Spares FY25.png', data: text },
       { name: 'empty.png', data: new Uint8Array(0) },
       { name: 'Café é.png', data: new Uint8Array([1, 2, 3]) },
       { name: 'sub/folder/deep.bin', data: rnd.slice(0, 1000).buffer },               // an ArrayBuffer

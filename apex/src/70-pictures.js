@@ -78,7 +78,7 @@ function pic_rowsOf(block, opt) {
   return out;
 }
 SP.pictureName = function pictureName(block, opt) {
-  const base = (block && block.apLabel ? block.apLabel : '') + ' FY' + (block ? block.fy : '');
+  const base = (block && block.apLabel ? block.apLabel : '') + ' ' + SP.fyText(block ? block.fy : '');
   if (opt && opt.ptp) return base + ' Performance to Plan';
   return opt && opt.pmo ? 'PMO ' + (opt.pmo.code || opt.pmo.label || '') + ' - ' + base : base;
 };
@@ -155,8 +155,8 @@ function pic_layout(ctx, block, model, opt) {
     r.h = Math.max(T.rowH, lab.lines.length * lh + 6);
     r.lh = lh;
   }
-  const title = isPmo ? 'PMO: ' + (opt.pmo.label || '') + ' - ' + (block.apLabel || '') + ' FY' + block.fy + ' - Spend Plan (slide-ready)'
-    : (block.apLabel || '') + ' FY' + block.fy + ' - Spend Plan (PMO Summary, slide-ready)';
+  const title = isPmo ? 'PMO: ' + (opt.pmo.label || '') + ' - ' + (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (slide-ready)'
+    : (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (PMO Summary, slide-ready)';
   ctx.font = pic_font(T.fTitle, true);
   const tableW = widths.reduce((a, b) => a + b, 0);
   const natW = Math.max(tableW, ctx.measureText(title).width + 2 * T.padX + 8);
@@ -242,7 +242,7 @@ function pic_ptpCanvas(b, opt) {
   let y = top;
   ctx.fillStyle = PIC.navy; ctx.fillRect(x0, y, W, T.titleH);
   ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(b.apLabel + ' FY' + b.fy + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
+  ctx.fillText(b.apLabel + ' ' + SP.fyText(b.fy) + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
   y += T.titleH;
   const row = (cells, widths, h, head) => {
     let x = x0;
@@ -447,7 +447,7 @@ SP.copyBlockPicture = async function copyBlockPicture(block, model, opt) {
 SP.allPicturesZip = async function allPicturesZip(model) {
   if (!model || !Array.isArray(model.blocks) || !model.blocks.length) throw new Error('There is no block to draw, so no pictures were made.');
   const files = [];
-  for (const b of model.blocks) files.push({ name: b.apLabel + ' FY' + b.fy + '.png', data: await SP.blockPng(b, model) });
+  for (const b of model.blocks) files.push({ name: b.apLabel + ' ' + SP.fyText(b.fy) + '.png', data: await SP.blockPng(b, model) });
   // and every PMO's blocks, in a folder of their own (§41)
   for (const p of model.pmos || []) for (const b of p.blocks || []) files.push({ name: 'By PMO/' + SP.pictureName(b, { pmo: p }) + '.png', data: await SP.blockPng(b, model, { pmo: p }) });
   return new Blob([await SP.zipFiles(files)], { type: 'application/zip' });

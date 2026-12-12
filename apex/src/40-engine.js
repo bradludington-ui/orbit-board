@@ -152,7 +152,7 @@ SP.SLIDES_PLAN_NOTE = 'The slide blocks measure the CCaR plan by month, as they 
 // report's section on it, the Settings line, what the BAE report's table by appropriation and FY says of an (ap, fy) whose
 // only pull rows it leaves out, and the Import report's list of the OBBBA money that counts (§17.3). SP.obbbaLines and
 // SP.obbbaElsewhereLines give the two sections' lines, and the Summary's two notes are worked out once, in the model.
-const ENG_OBBBA = 'FY' + SP.OBBBA_FY + ' O&M OBBBA';
+const ENG_OBBBA = SP.fyText(SP.OBBBA_FY) + ' O&M OBBBA';
 SP.OBBBA_WHY = ENG_OBBBA + ' funding (not a reporting year)';
 // a report row marked in its Budget Flex 02 and not in its name (the BAE Report sheet's Counted); a pull row marked by the
 // report's Budget Flex 02 (a raw data sheet's Counted, after "No: ")
@@ -184,7 +184,7 @@ SP.execYear = function execYear(asOf) { const a = eng_ym(asOf); return a ? (a.m 
 // '2026-10' -> 'Oct-2026', as v12 wrote "Data through May-2026"
 SP.asOfLabel = function asOfLabel(asOf) { const a = eng_ym(asOf); return a ? SP.CAL_MONTHS[a.m - 1] + '-' + a.y : ''; };
 // The Next column is labelled with the two-digit year, as v12's "FY27+" and §5's 'FY28+:' are.
-function eng_nextLabel(E) { return 'FY' + String((E + 1) % 100).padStart(2, '0') + '+'; }
+function eng_nextLabel(E) { return SP.fyText(E + 1) + '+'; }
 
 // the last full month before a date. A full timestamp is read in this browser's time zone: imported at 9 pm on 31
 // October in Virginia is 1 November in UTC, and October is not over there yet.
@@ -547,7 +547,7 @@ function eng_localDay(iso) {
   const d = new Date(t);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
-function eng_fyName(b) { return ENG_AP_LABEL[b.ap] + ' FY' + b.fy; }
+function eng_fyName(b) { return ENG_AP_LABEL[b.ap] + ' ' + SP.fyText(b.fy); }
 function eng_dollars(c) { return '$' + SP.fmtM(c) + 'M'; }
 function eng_rowsWord(n) { return SP.fmtInt(n) + (n === 1 ? ' row' : ' rows'); }
 // '$0.00M' for zero inside a sentence (SP.fmtMText), where '$-M' would read as a figure left out
@@ -1400,7 +1400,7 @@ function eng_notes(M) {
   }
   if (bf.rows) {
     const fys = Object.keys(bf.byFy).sort();
-    notes.push('Money before FY' + M.firstFY + ' is not shown: ' + fys.map(k => 'FY' + k + ' ' + eng_dollars(bf.byFy[k])
+    notes.push('Money before ' + SP.fyText(M.firstFY) + ' is not shown: ' + fys.map(k => SP.fyText(k) + ' ' + eng_dollars(bf.byFy[k])
       + ' (' + eng_rowsWord(bf.rowsByFy[k]) + ')').join('; ') + '.' + every);
   }
   // §15.4 after the note on money before First FY, and like it counting every service and lane: the rule comes before the
@@ -1447,7 +1447,7 @@ function eng_baeNotes(M, X, notes, every) {
   if (r.flyaway) out.push(SP.fmtInt(r.flyaway) + ' Flyaway (production) ' + (r.flyaway === 1 ? 'row' : 'rows'));
   if (r.noap) out.push(eng_rowsWord(r.noap) + ' naming no appropriation');
   if (r.bad) out.push(eng_rowsWord(r.bad) + ' that could not be read');
-  if (before) out.push(eng_rowsWord(before) + ' before FY' + M.firstFY);
+  if (before) out.push(eng_rowsWord(before) + ' before ' + SP.fyText(M.firstFY));
   // §15.3: the rows the rule leaves out (by why, as the rows before First FY are: under a later First FY they are those)
   const obN = X.derived.filter(d => eng_isObWhy(d.why)).length;
   if (obN) out.push(SP.fmtInt(obN) + ' ' + ENG_OBBBA + (obN === 1 ? ' row' : ' rows'));
@@ -1492,7 +1492,7 @@ function eng_baeNotes(M, X, notes, every) {
   const nbo = X.noBlock.filter(t => !t.obbba);
   if (nbo.length) {
     const one = nbo.length === 1;
-    notes.push('The BAE report holds money for ' + nbo.map(t => ENG_AP_LABEL[t.ap] + ' FY' + t.fy + ' (' + eng_dollarsT(t.approved) + ' Approved, '
+    notes.push('The BAE report holds money for ' + nbo.map(t => ENG_AP_LABEL[t.ap] + ' ' + SP.fyText(t.fy) + ' (' + eng_dollarsT(t.approved) + ' Approved, '
       + eng_dollarsT(t.authorized) + ' Authorized)').join('; ') + ', which the CCaR pull has no rows for: no block is shown for ' + (one ? 'it' : 'them') + '.');
   }
   for (const t of X.noBlock.filter(x => x.obbba)) {
@@ -1524,7 +1524,7 @@ SP.leftOutLines = function leftOutLines(M) {
   const L = M && Array.isArray(M.leftOut) ? M.leftOut : [];
   const n = (x, one, many) => SP.fmtInt(x) + ' ' + (x === 1 ? one : many);
   const Z = M && Array.isArray(M.zeroOut) ? M.zeroOut : [];
-  const lines = L.map(l => (ENG_AP_LABEL[l.ap] || l.ap) + ' FY' + l.fy + ': ' + n(l.rows, 'CCaR pull row', 'CCaR pull rows')
+  const lines = L.map(l => (ENG_AP_LABEL[l.ap] || l.ap) + ' ' + SP.fyText(l.fy) + ': ' + n(l.rows, 'CCaR pull row', 'CCaR pull rows')
     + (l.reportRows ? ' and ' + n(l.reportRows, 'BAE report row', 'BAE report rows') : '')
     + '. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.');
   // §24: the placeholders, in one line
@@ -1536,8 +1536,8 @@ SP.obbbaLines = function obbbaLines(M) {
   if (!SP.obbbaLoaded(M)) return [];
   const ob = M.excluded.obbba && M.excluded.obbba.rows > 0 ? M.excluded.obbba : null;
   const L = ['An O&M row whose FY is ' + SP.OBBBA_FY + ' and whose budget name holds the word OBBBA counts in no figure, block, list or picture, whatever '
-    + 'the switches show, and so does one the BAE report marks OBBBA in its Budget Flex 02 column: a report row of O&M FY' + SP.OBBBA_FY + ' so marked, and '
-    + 'the CCaR pull’s O&M FY' + SP.OBBBA_FY + ' rows of its budget. FY' + SP.OBBBA_FY + ' is not a reporting year; OBBBA funding of every other '
+    + 'the switches show, and so does one the BAE report marks OBBBA in its Budget Flex 02 column: a report row of O&M ' + SP.fyText(SP.OBBBA_FY) + ' so marked, and '
+    + 'the CCaR pull’s O&M ' + SP.fyText(SP.OBBBA_FY) + ' rows of its budget. ' + SP.fyText(SP.OBBBA_FY) + ' is not a reporting year; OBBBA funding of every other '
     + 'appropriation counts like any other money (Brad, 11 Nov 2026).'];
   if (!ob) L.push('In the CCaR pulls: none.');
   else {
@@ -1659,7 +1659,7 @@ SP.pmoSplitLists = function pmoSplitLists(M) {
 //   -> {head: 'Full Fund FY2025 Summary', parts: [[word, cents, mark] x4]}; SP.pmoStrip joins them as the workbook prints
 SP.pmoStripParts = function pmoStripParts(b, model) {
   const rep = !!(model && model.bae && model.bae.present);
-  return { head: b.apLabel + ' FY' + b.fy + ' Summary', parts: [['Approved', b.approved, rep ? SP.approvedMark(b, model) : ''],
+  return { head: b.apLabel + ' ' + SP.fyText(b.fy) + ' Summary', parts: [['Approved', b.approved, rep ? SP.approvedMark(b, model) : ''],
     ['Authorized', b.authorized, rep ? SP.authMark(b, model) : ''], ['Obligated', b.obligated, ''], ['Unobligated', b.unobligated, '']] };
 };
 SP.pmoStrip = function pmoStrip(b, model) {
@@ -2109,6 +2109,24 @@ SP.chartsOf = function chartsOf(M, reqs) {
 // five requirements for the 30, 60, 90 day section"; item 188 had three, to fit the Late box the page no longer has).
 SP.OUTLOOK_TOP = 5;
 SP.OUTLOOK_LIST = 5;
+// §93 ONE OFFICE'S OUTLOOK (Brad, 12 Dec 2026: "for the monthly outlook, can we add a feature to filter by PMO?"; of its
+// charts, "reflection of just that PMO"; of a CCaR record two offices share, "only reflect what's allocated to that PMO as
+// it's a PMO specific view"). The model as one PMO's tab reads it: its blocks are the PMO's own (model.pmos[].blocks, the
+// engine's figures over that office's rows alone, with a BAE report its share of the report as the tab shows it), in the
+// Summary's order, and its TOTAL the tab's. A requirement is one office's (SP.requirementsOf keys it by PMO), so a record
+// under two offices is two requirements, each with its own office's rows. Nothing is worked out again: SP.outlookOf and
+// SP.overviewOf read this as they read the whole model, so the tiles, the table, the month lists, the expiring money and
+// the charts are that office's. The OSD goal of each row is its appropriation's, as on the PMO tab.
+//   SP.outlookPmoModel(M, key) -> the model with { blocks, summary: {rows, total, notes: []}, pmo: {key, label, code} }, or
+//   null when the model has no such PMO
+SP.outlookPmoModel = function outlookPmoModel(M, key) {
+  const P = M && Array.isArray(M.pmos) ? M.pmos.find(p => p.key === key) : null;
+  if (!P) return null;
+  const at = new Map((M.blocks || []).map((b, i) => [b.key, i])), pos = b => (at.has(b.key) ? at.get(b.key) : 1e9);
+  const blocks = P.blocks.slice().sort((a, b) => pos(a) - pos(b) || a.fy - b.fy);
+  return Object.assign({}, M, { blocks, summary: { rows: blocks, total: P.total, notes: [] }, pmo: { key: P.key, label: P.label, code: P.code },
+    stale: (Array.isArray(M.stale) ? M.stale : []).filter(st => blocks.some(b => b.ap === st.ap)) });
+};
 SP.outlookOf = function outlookOf(M, reqs, top) {
   const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
   const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;

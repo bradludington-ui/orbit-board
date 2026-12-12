@@ -89,7 +89,7 @@ try {
   C.chk('the buttons are named as one group, Appropriation', main().querySelector('.ufrapbar [role=group]').getAttribute('aria-label') === 'Appropriation');
   await click(apBtn('Initial Spares'));
   C.eq('Initial Spares pressed: its one line, its subtotal and the total, and the button says it is pressed', J([titles(), subs(), total(), apBtn('Initial Spares').getAttribute('aria-pressed'), apBtn('All appropriations').getAttribute('aria-pressed')]),
-    J([['Echo'], [['Subtotal, Initial Spares FY2027', '50 - - - - - 50']], '50 - - - - - 50', 'true', 'false']));
+    J([['Echo'], [['Subtotal, Initial Spares FY27', '50 - - - - - 50']], '50 - - - - - 50', 'true', 'false']));
   await click(apBtn('All appropriations'));
   C.eq('All appropriations: every line again', titles().length, 5);
   // the CCaR Record column
@@ -97,13 +97,13 @@ try {
     J(['Alpha', 'TS1', ['Requirement', 'CCaR Record', 'PMO']]));
   // subtotals and total
   C.eq('a subtotal under each list, by service and in all, and the total after them', J([subs(), total()]),
-    J([[['Subtotal, O&M FY2027', '700 - - 300 - - 1,000'], ['Subtotal, Initial Spares FY2027', '50 - - - - - 50']], '750 - - 300 - - 1,050']));
+    J([[['Subtotal, O&M FY27', '700 - - 300 - - 1,000'], ['Subtotal, Initial Spares FY27', '50 - - - - - 50']], '750 - - 300 - - 1,050']));
   C.eq('each subtotal comes right after its list’s last line', J([...main().querySelectorAll('#uiUfrT tr.usub')].map(tr => tr.previousElementSibling.querySelector('.tg').textContent)), J(['Delta', 'Echo']));
   // the PMO picker
   const pmo = main().querySelector('select[data-act=ufrf][data-f=pmo]');
   C.eq('the PMO picker is named PMO', pmo.parentElement.firstChild.textContent.trim(), 'PMO');
   pmo.value = [...pmo.options].find(o => o.textContent === PP).value; await change(pmo);
-  C.eq('Propulsion picked: its lines, its subtotal says it is of the lines shown', J([titles(), subs()]), J([['Bravo', 'Delta'], [['Subtotal, O&M FY2027 (the lines shown)', '600 - - - - - 600']]]));
+  C.eq('Propulsion picked: its lines, its subtotal says it is of the lines shown', J([titles(), subs()]), J([['Bravo', 'Delta'], [['Subtotal, O&M FY27 (the lines shown)', '600 - - - - - 600']]]));
   // a drag with a PMO picked moves the line in the whole list, past the line shown
   const ev = (el, type, y) => { const e = new Wd.Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'clientY', { value: y }); el.dispatchEvent(e); return e; };
   const drag = async (from, to, y) => { const f = box(from), tg = box(to); ev(f.querySelector('th.lab'), 'mousedown', 0); ev(f, 'dragstart', 0); ev(tg.querySelector('th.lab'), 'dragover', y); ev(tg.querySelector('th.lab'), 'drop', y); ev(f, 'dragend', 0); await settle(); };

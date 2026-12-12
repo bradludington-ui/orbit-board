@@ -22,7 +22,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { pageHtml, checks, scratchDir } from './harness.mjs';
+import { pageHtml, checks, scratchDir, fy96Source } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
@@ -62,7 +63,7 @@ async function pageBefore(dir) {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), r.stdout);
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble({ modules: MODS });
@@ -123,6 +124,7 @@ try {
   const b64 = readFileSync(join(FX, 'pull-all.xlsx')).toString('base64');
   async function open(ctx) {
     const p = await ctx.newPage();
+    await p.addInitScript(() => { window.fy2 = y => 'FY' + String(y).slice(-2); });   // §96, the same helper inside the page
     const w = { p, errors: [] };
     p.on('pageerror', e => w.errors.push(e.message));
     p.on('console', m => { if (m.type() === 'error') w.errors.push(m.text()); });
@@ -145,7 +147,7 @@ try {
   const ev = (fn, arg) => P.p.evaluate(fn, arg);
 
   // ================================================================ every block of the fixture (§10)
-  const blocks = await ev(() => __M.blocks.map(b => b.apLabel + ' FY' + b.fy));
+  const blocks = await ev(() => __M.blocks.map(b => b.apLabel + ' ' + fy2(b.fy)));
   // a block with no goal (money for a later year) or nothing approved has no status anywhere, so no status colour
   const hasStatus = await ev(() => __M.blocks.map(b => !!b.status || b.statusC.some(s => s && s.status)));
   C.chk('the fixture has blocks to draw', blocks.length >= 4, J(blocks));
@@ -191,7 +193,7 @@ try {
             const w = L.widths[j] * L.scale;
             if (j > 0 && !c.t) {
               const d = ctx.getImageData(Math.round(x + w / 2), Math.round(y + (r.h * L.scale) / 2), 1, 1).data;
-              out.push({ block: b.apLabel + ' FY' + b.fy, j, rgb: [d[0], d[1], d[2]] });
+              out.push({ block: b.apLabel + ' ' + fy2(b.fy), j, rgb: [d[0], d[1], d[2]] });
             }
             x += w;
           });
@@ -209,7 +211,7 @@ try {
   const widest = await ev(() => {
     const ctx = document.createElement('canvas').getContext('2d');
     let best = null;
-    __M.blocks.forEach((b, i) => { const L = pic_layout(ctx, b, __M); if (!best || L.natW > best.natW) best = { i, natW: L.natW, name: b.apLabel + ' FY' + b.fy, cols: L.nCols }; });
+    __M.blocks.forEach((b, i) => { const L = pic_layout(ctx, b, __M); if (!best || L.natW > best.natW) best = { i, natW: L.natW, name: b.apLabel + ' ' + fy2(b.fy), cols: L.nCols }; });
     return best;
   });
   const wa = res[widest.i];
@@ -304,6 +306,7 @@ try {
       const OLD = join(tmp.dir, 'pictures-before.html');
       writeFileSync(OLD, html);
       const q = await ctx.newPage();
+      await q.addInitScript(() => { window.fy2 = y => 'FY' + String(y).slice(-2); });   // §96, the same helper inside the page
       const qe = [];
       q.on('pageerror', e => qe.push(e.message));
       await q.goto(pathToFileURL(OLD).href);
@@ -317,7 +320,7 @@ try {
         const v = SP.defaultView(); v.svc.USAF = false;
         const out = [];
         for (const M of [SP.buildModel(parsed.pulls, S, SP.defaultView()), SP.buildModel(parsed.pulls, S, v)]) {
-          for (const b of M.blocks) out.push([b.apLabel + ' FY' + b.fy + (M.shown.all ? '' : ' (USAF off)'), await __b64(await SP.blockPng(b, M))]);
+          for (const b of M.blocks) out.push([b.apLabel + ' ' + fy2(b.fy) + (M.shown.all ? '' : ' (USAF off)'), await __b64(await SP.blockPng(b, M))]);
         }
         return out;
       }, b64);
@@ -338,7 +341,7 @@ try {
   // ================================================================ a PMO's blocks (CONTRACT §41)
   const pmoNames = await ev(() => __M.pmos.flatMap(p => p.blocks.map(b => SP.pictureName(b, { pmo: p }))));
   C.chk('every PMO block has a picture name: "PMO {code} - {Ap} FY{fy}", each its own', pmoNames.length >= blocks.length && new Set(pmoNames).size === pmoNames.length
-    && pmoNames.every(n => /^PMO .+ - .+ FY\d{4}$/.test(n)), J(pmoNames.slice(0, 4)));
+    && pmoNames.every(n => /^PMO .+ - .+ FY\d{2}$/.test(n)), J(pmoNames.slice(0, 4)));
   const pl = await ev(() => {
     const ctx = document.createElement('canvas').getContext('2d'), out = [];
     for (const p of __M.pmos) for (const b of p.blocks) {
@@ -349,7 +352,7 @@ try {
       const band = k => L.rows.filter(r => r.kind === 'band').map(r => r.cells.map(c => c.t).join('|')).join('~');
       const bandA = A.rows.filter(r => r.kind === 'band').map(r => r.cells.map(c => c.t).join('|')).join('~');
       const cv = SP.blockCanvas(b, __M, { pmo: p });
-      out.push({ n: SP.pictureName(b, { pmo: p }), title: L.title, wantTitle: 'PMO: ' + p.label + ' - ' + b.apLabel + ' FY' + b.fy + ' - Spend Plan (slide-ready)', head: L.rows[0].cells[0].t,
+      out.push({ n: SP.pictureName(b, { pmo: p }), title: L.title, wantTitle: 'PMO: ' + p.label + ' - ' + b.apLabel + ' ' + fy2(b.fy) + ' - Spend Plan (slide-ready)', head: L.rows[0].cells[0].t,
         rowsOk: JSON.stringify(rows) === JSON.stringify(want), nRows: rows.length, bandOk: band() === bandA, sum: want.length, size: [cv.width, cv.height], picH: L.picH,
         fits: L.natW * L.scale <= L.region.w + 0.5 && L.natH * L.scale <= L.region.h + 0.5 });
     }
@@ -426,7 +429,7 @@ print(json.dumps(out))
     const items = await navigator.clipboard.read();
     const blob = items.length && items[0].types.includes('image/png') ? await items[0].getType('image/png') : null;
     const bm = blob ? await createImageBitmap(blob) : null;
-    return { r, size: bm ? [bm.width, bm.height] : null, name: b.apLabel + ' FY' + b.fy };
+    return { r, size: bm ? [bm.width, bm.height] : null, name: b.apLabel + ' ' + fy2(b.fy) };
   });
   C.chk('Copy picture, allowed: it says the picture is on the clipboard', copy.r.ok === true && copy.r.message.includes(copy.name) && /clipboard/.test(copy.r.message), J(copy.r));
   C.eq('Copy picture, allowed: the clipboard holds the block as a 2000 x 675 PNG', copy.size, [W, H]);

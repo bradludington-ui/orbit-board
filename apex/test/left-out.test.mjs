@@ -50,9 +50,9 @@ try {
   const P = await SP.parseFiles(files(OM, BAE), { now: NOW }), P2 = await SP.parseFiles(files(OM2, null), { now: NOW });
   const S = Object.assign(SP.defaultSettings('2026-11-09'), { asOf: '2026-10', firstFY: 2025 });
   const V = SP.defaultView();
-  C.chk('the default settings carry no list: O&M FY2025 is the tool’s own default', !('leftOut' in S) && J(SP.LEFT_OUT_DEFAULT) === J(['om|2025']));
+  C.chk('the default settings carry no list: O&M FY25 is the tool’s own default', !('leftOut' in S) && J(SP.LEFT_OUT_DEFAULT) === J(['om|2025']));
   const M = SP.buildModel(P.pulls, S, V), keys = m => m.blocks.map(b => b.key);
-  C.eq('no O&M FY2025 block; FY2025 of another appropriation stays', keys(M), ['om|2026', 'om|2027', 'sp|2025']);
+  C.eq('no O&M FY25 block; FY25 of another appropriation stays', keys(M), ['om|2026', 'om|2027', 'sp|2025']);
   C.eq('the TOTAL is the other three blocks: 2.0 + 3.0 + 1.0', [M.summary.total.approved, M.summary.total.obligated], [D(6e6), D(3e6)]);
   C.eq('the rows the model works from', M.rowsByAp, { om: 2, sp: 1 });
   C.chk('nothing is "excluded" or "before the first FY" on its account', M.excluded.beforeFirst.rows === 0 && !J(M.excluded).includes('2025'), J(M.excluded));
@@ -62,23 +62,23 @@ try {
   const Mall = SP.buildModel(P.pulls, Object.assign({}, S, { leftOut: [] }), V);
   C.eq('with an empty list nothing is left out', [keys(Mall), Mall.summary.total.approved, Mall.leftOut], [['om|2025', 'om|2026', 'om|2027', 'sp|2025'], D(11.5e6), undefined]);
   const Msp = SP.buildModel(P.pulls, Object.assign({}, S, { leftOut: ['sp|2025'] }), V);
-  C.eq('the list decides which year: Initial Spares FY2025 instead', [keys(Msp), Msp.leftOut], [['om|2025', 'om|2026', 'om|2027'], [{ ap: 'sp', fy: 2025, rows: 1, reportRows: 0 }]]);
+  C.eq('the list decides which year: Initial Spares FY25 instead', [keys(Msp), Msp.leftOut], [['om|2025', 'om|2026', 'om|2027'], [{ ap: 'sp', fy: 2025, rows: 1, reportRows: 0 }]]);
   C.eq('a list entry that is not "appropriation|year" is ignored', keys(SP.buildModel(P.pulls, Object.assign({}, S, { leftOut: ['om', 2025, 'OM|2025', 'om|25'] }), V)), keys(Mall));
   // with the report
   const Mb = SP.buildModel(P.pulls, S, V, P.bae);
   const blk = k => Mb.blocks.find(b => b.key === k);
-  C.eq('the report’s O&M FY2025 row gives no figure and no block', [keys(Mb), Object.keys(Mb.bae.byBlock)], [['om|2026', 'om|2027', 'sp|2025'], ['om|2026', 'om|2027', 'sp|2025']]);
+  C.eq('the report’s O&M FY25 row gives no figure and no block', [keys(Mb), Object.keys(Mb.bae.byBlock)], [['om|2026', 'om|2027', 'sp|2025'], ['om|2026', 'om|2027', 'sp|2025']]);
   C.eq('Approved and Authorized are the report’s other rows: 2.5 + 3.5 + 1.2 and 2.4 + 3.0 + 1.1', [Mb.summary.total.approved, Mb.summary.total.authorized, blk('om|2026').approved], [D(7.2e6), D(6.5e6), D(2.5e6)]);
   C.eq('… and the report’s row is counted as left out', Mb.leftOut, [{ ap: 'om', fy: 2025, rows: 2, reportRows: 1 }]);
-  C.chk('no list of the report names it (no block, uncovered, report only)', !J([Mb.bae.noBlock, Mb.bae.uncovered, Mb.bae.reportOnly, Mb.summary.notes]).includes('2025') || !/O&M FY2025/.test(J([Mb.bae.noBlock, Mb.bae.uncovered, Mb.summary.notes])),
+  C.chk('no list of the report names it (no block, uncovered, report only)', !J([Mb.bae.noBlock, Mb.bae.uncovered, Mb.bae.reportOnly, Mb.summary.notes]).includes('2025') || !/O&M FY25/.test(J([Mb.bae.noBlock, Mb.bae.uncovered, Mb.summary.notes])),
     J([Mb.bae.noBlock, Mb.bae.uncovered]));
   C.eq('the report’s tally counts the rows that are left: 3', SP.baeTally(P.bae, S, V).rows, 3);
   // the comparison of two pulls
   const dif = SP.diffPulls(P.pulls, P2.pulls, S), difAll = SP.diffPulls(P.pulls, P2.pulls, Object.assign({}, S, { leftOut: [] }));
-  C.eq('a pull that differs only in O&M FY2025 rows shows no change', [dif.om.totals.approved, Object.keys(dif.om.byBlock)], [[D(5e6), D(5e6)], ['om|2026', 'om|2027']]);
+  C.eq('a pull that differs only in O&M FY25 rows shows no change', [dif.om.totals.approved, Object.keys(dif.om.byBlock)], [[D(5e6), D(5e6)], ['om|2026', 'om|2027']]);
   C.eq('… and with nothing left out the same two pulls differ by 0.5M', difAll.om.totals.approved, [D(10.5e6), D(11e6)]);
   // the lines for the Import report
-  C.eq('the Import report’s line on the year', SP.leftOutLines(Mb).slice(0, 1), ['O&M FY2025: 2 CCaR pull rows and 1 BAE report row. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.']);
+  C.eq('the Import report’s line on the year', SP.leftOutLines(Mb).slice(0, 1), ['O&M FY25: 2 CCaR pull rows and 1 BAE report row. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.']);
   C.eq('… and none when nothing was left out', SP.leftOutLines(SP.buildModel(P.pulls, Object.assign({}, S, { leftOut: [], keepZero: true }), V)), []);
   // the workbook
   const spec = SP.excelSpec(Mb, P.pulls, S, { report: P.report, bae: P.bae, today: '2026-11-09' });
@@ -88,9 +88,9 @@ try {
   C.chk('no sheet names an Oldmoney requirement or its Oldline budget (the Settings sheet’s budget list included)', !Object.values(byName).some(v => v.some(x => /Oldmoney|Oldline/.test(String(x)))));
   C.eq('O&M Raw Data holds the two rows that are left, by title', byName['O&M Raw Data'].filter(x => /^(Oldmoney|Quill)/.test(String(x))), ['Quill One', 'Quill Two']);
   C.eq('BAE Report holds the three rows that are left, by FY', byName['BAE Report'].filter(x => x === 2025 || x === 2026 || x === 2027), [2026, 2027, 2025]);
-  const named = Object.entries(byName).filter(([, v]) => v.some(x => /O&M FY2025/.test(String(x)))).map(([n]) => n);
-  C.eq('only the Import Report sheet names O&M FY2025, in the section’s one line', [named, byName['Import Report'].filter(x => /O&M FY2025/.test(String(x)))],
-    [['Import Report'], ['  O&M FY2025: 2 CCaR pull rows and 1 BAE report row. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.']]);
+  const named = Object.entries(byName).filter(([, v]) => v.some(x => /O&M FY25/.test(String(x)))).map(([n]) => n);
+  C.eq('only the Import Report sheet names O&M FY25, in the section’s one line', [named, byName['Import Report'].filter(x => /O&M FY25/.test(String(x)))],
+    [['Import Report'], ['  O&M FY25: 2 CCaR pull rows and 1 BAE report row. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.']]);
   // ============================================================================================ §24 plan events of $0.00
   C.eq('the model says how many $0.00 plan events it left out, per appropriation', M.zeroOut, [{ ap: 'om', rows: 2 }, { ap: 'sp', rows: 1 }]);
   C.chk('no requirement, plan event or block is a placeholder', !/Placeholder|Q4 option/.test(J(M)) && !keys(M).includes('sp|2026') && SP.requirementsOf(M).find(r => r.title === 'Quill Two').events.length === 1);
@@ -118,16 +118,16 @@ try {
   for (const v of views) {
     doc.querySelector('[data-act=view][data-v="' + v + '"]').dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await settle(30);
     const m = doc.getElementById('uiMain'), text = m.textContent;
-    if (/Oldmoney|Oldline|Placeholder|Q4 option/.test(text) || m.querySelector('[data-bk="om|2025"]') || (v !== 'report' && /O&M FY2025/.test(text))) seen.push(v);
+    if (/Oldmoney|Oldline|Placeholder|Q4 option/.test(text) || m.querySelector('[data-bk="om|2025"]') || (v !== 'report' && /O&M FY25/.test(text))) seen.push(v);
   }
-  C.eq('no view shows a requirement, a budget, a block or a word of O&M FY2025 (Settings’ budget list included), or a $0.00 placeholder', seen, []);
+  C.eq('no view shows a requirement, a budget, a block or a word of O&M FY25 (Settings’ budget list included), or a $0.00 placeholder', seen, []);
   doc.getElementById('uiHelp').dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await settle(30);
   const help = doc.getElementById('uiMain').textContent;
-  C.chk('Help says O&M FY2025 is left out entirely, in place of the rule on its OBBBA funding', /O&M FY2025 is left out entirely \(Brad, 13 Nov 2026\)/.test(help) && !/FY2025 O&M OBBBA funding is left out/.test(help), help.slice(0, 80));
+  C.chk('Help says O&M FY25 is left out entirely, in place of the rule on its OBBBA funding', /O&M FY25 is left out entirely \(Brad, 13 Nov 2026\)/.test(help) && !/FY25 O&M OBBBA funding is left out/.test(help), help.slice(0, 80));
   C.chk('Help says a plan event of $0.00 is left out', /A plan event of \$0\.00 is left out/.test(help));
   doc.querySelector('[data-act=view][data-v="report"]').dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await settle(30);
   const sec = doc.querySelector('#uiMain section.leftout');
-  C.eq('the Import report alone says what was left out', sec && [sec.querySelector('h3').textContent, sec.textContent.includes('O&M FY2025: 2 CCaR pull rows and 1 BAE report row.')], ['Left out of APEX entirely', true]);
+  C.eq('the Import report alone says what was left out', sec && [sec.querySelector('h3').textContent, sec.textContent.includes('O&M FY25: 2 CCaR pull rows and 1 BAE report row.')], ['Left out of APEX entirely', true]);
   C.chk('the saved plan still holds the rows', t2.SP.state.pulls.current.om.rows.length === 6 && t2.SP.state.pulls.current.sp.rows.length === 2 && !('keepZero' in t2.SP.state.settings) && t2.SP.state.bae.current.rows.length === 4 && !('leftOut' in t2.SP.state.settings));
   C.eq('no script error', t2.errors.filter(e => !/^Not implemented/.test(String(e))), []);
   t2.close();

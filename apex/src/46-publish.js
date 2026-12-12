@@ -118,7 +118,7 @@ SP.readUfr = function readUfr(wb, fileName) {
     const where = 'the “' + sh.name + '” tab';
     if (hi < 0) return { ok: false, why: where + ' is titled as a UFR tracker but has no heading row naming Requirement Title and CCaR Record' };
     if (tabs.some(t => t.ap === ap)) return { ok: false, why: 'two tabs are for ' + pb_apLabel(ap) + ' (“' + tabs.find(t => t.ap === ap).sheet + '” and “' + sh.name + '”)' };
-    if (fy !== null && tfy !== fy) return { ok: false, why: 'its tabs are for different fiscal years (FY' + fy + ' and FY' + tfy + '): load one tracker per fiscal year' };
+    if (fy !== null && tfy !== fy) return { ok: false, why: 'its tabs are for different fiscal years (' + SP.fyText(fy) + ' and ' + SP.fyText(tfy) + '): load one tracker per fiscal year' };
     fy = tfy;
     const head = rows[hi].map(pb_hkey), col = {};
     head.forEach((k, i) => {
@@ -213,6 +213,9 @@ function pb_fileSafe(s) { return String(s).replace(/[\\/:*?"<>|\u0000-\u001F]+/g
 
 // the one PMO a short form names (§40), or undefined: "PROP" is Propulsion (PP), "Training" is Training Systems (TSS).
 // The words of a PMO's name, without its code in brackets; a word such as "Systems", in three names, names none.
+// §94 the tracker's word for PSM's money, and PSM's code, as a tracker line reading "PSM" is looked up
+const PB_SUST = SP.normKey('Sustainment');
+const PB_PSM_CODE = SP.normKey(SP.pmoCode(SP.PMO_ORDER.find(n => SP.pmoCode(n) === 'PSM') || 'Product Support Management (PSM)'));
 function pb_pmoShort(text, keys, labels) {
   const t = String(text || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(x => x && !/^(pmo|office|team|program|ipt)$/.test(x));
   if (!t.length || t[0].length < 3) return undefined;
@@ -303,9 +306,15 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
       }
       continue;
     }
-    const ccarKey = SP.normKey(l.ccar), where = pb_apLabel(l.ap) + ' FY' + l.fy + ' “' + (l.title || '(no title)') + '”' + (l.ccar ? ' (CCaR ' + l.ccar + ')' : '');
+    const ccarKey = SP.normKey(l.ccar), where = pb_apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ' “' + (l.title || '(no title)') + '”' + (l.ccar ? ' (CCaR ' + l.ccar + ')' : '');
     const inPlan = planPmo.get(l.ap + '|' + ccarKey);
-    let pk = byName.get(SP.normKey(l.pmo));
+    // §94 SUSTAINMENT IS PSM (Brad, 12 Dec 2026: "anything that is listed as Sustainment for the PMO belongs to PSM"; "It's
+    // only affected by the UFR upload right now. Stick with the exact spelling. They should keep their sub PMO"). A tracker
+    // line whose PMO is the word Sustainment, in any case, is PSM's, found as a tracker line reading "PSM" is; before every
+    // other rule, so the plan's own PMO for its record does not move it (the note below names a difference). Another
+    // spelling keeps the rules after it. A Mandatory line's PMO is the pull's, not the tracker's, so it is left alone.
+    const sust = !l.mand && SP.normKey(l.pmo) === PB_SUST && byName.has(PB_PSM_CODE);
+    let pk = sust ? byName.get(PB_PSM_CODE) : byName.get(SP.normKey(l.pmo));
     if (pk === undefined && l.pmo) { const c = SP.normKey(SP.pmoCode(l.pmo)); if (c && byName.has(c)) pk = byName.get(c); }
     // A SHORT FORM OF A PMO'S NAME. Brad, 19 Nov 2026: a tracker line whose PMO read "PROP" was listed in a block of its
     // own at the end, not with Propulsion. A name that is neither a PMO's name nor its code is read as the one PMO a word
@@ -332,6 +341,10 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
     } else if (inPlan && !inPlan.has(pk)) {
       flags.push(where + ': the unfunded list says ' + pmoLabel.get(pk) + ', the spend plan has that CCaR record under '
         + [...inPlan].map(x => pmoLabel.get(x)).join(' and ') + '; the unfunded amount is placed under ' + pmoLabel.get(pk) + '.');
+    }
+    if (sust && !looseSaid.has(PB_SUST + '|' + pk)) {
+      looseSaid.add(PB_SUST + '|' + pk);
+      flags.push('The unfunded list’s PMO “' + l.pmo + '” is read as ' + pmoLabel.get(pk) + ': Sustainment is PSM.');
     }
     if (!l.mand && loose && !looseSaid.has(SP.normKey(l.pmo) + '|' + pk)) {
       looseSaid.add(SP.normKey(l.pmo) + '|' + pk);
@@ -518,7 +531,6 @@ SP.publishPages = function publishPages(doc, ctx) {
   const Rc = (x, yy, w, h, o) => pg.ops.push(Object.assign({ t: 'rect', x, y: yy, w, h }, o || {}));
   const Ln = (x1, y1, x2, y2, o) => pg.ops.push(Object.assign({ t: 'line', x1, y1, x2, y2, stroke: PB.rule, lw: 0.4 }, o || {}));
   const newPage = () => { pg = { w: PB.W, h: PB.H, ops: [] }; pages.push(pg); y = 24; };
-  const fyy = fy => 'FY' + String(fy % 100).padStart(2, '0');
   const prog = pb_txt(C.program);
   const docLine = doc.kind === 'ap' ? doc.long : doc.label;
   // THE FM LEAD IS THE APPROPRIATION'S (Brad, 18 Nov 2026: "let's switch to Appropriation FM Lead. I have a different name for
@@ -570,7 +582,7 @@ SP.publishPages = function publishPages(doc, ctx) {
 
   // ---- the stoplight page ----
   newPage();
-  header((prog ? prog + ' - ' : '') + 'Spend Plan', docLine, 'Execution status' + (doc.sections.length ? ' - ' + [...new Set(doc.sections.map(s => 'FY' + s.fy))].join(', ') : ''), PB.R,
+  header((prog ? prog + ' - ' : '') + 'Spend Plan', docLine, 'Execution status' + (doc.sections.length ? ' - ' + [...new Set(doc.sections.map(s => SP.fyText(s.fy)))].join(', ') : ''), PB.R,
     whoText(doc.kind === 'ap' ? [doc.ap] : SP.APS.map(a => a.id).filter(ap => doc.sections.some(x => x.ap === ap))), 'H1');
   const need = h => { if (y + h > PB.bodyEnd) { newPage(); into(null, () => T(mini(), 36, docLine + ' - execution status (continued)', { size: 9, bold: true })); y = 46; } };
   const stopTable = (title, cols, rows) => {
@@ -620,12 +632,12 @@ SP.publishPages = function publishPages(doc, ctx) {
   const totalRow = Object.assign({ total: true, fyText: 'Total', apLabel: 'Total', pmoLabel: 'Total' }, S.total);
   if (!S.rows.length) { cur = nd('P'); T(PB.L, y + 8, 'No plan event in the spend plan is under this ' + (doc.kind === 'pmo' ? 'PMO' : 'appropriation') + ': there is no execution status to show.', { size: 8 }); cur = null; y += 20; }
   else if (doc.kind === 'ap') {
-    stopTable(doc.label + ' by fiscal year', [{ h: 'FY', w: 60, left: true, v: r => (r.total ? 'Total' : 'FY' + r.fy) }].concat(figCols), S.rows.concat([totalRow]));
-    if (S.pmoRows.length) stopTable('Each PMO in ' + doc.label, [{ h: 'PMO', w: 170, left: true, v: r => r.pmoLabel }, { h: 'FY', w: 40, left: true, v: r => 'FY' + r.fy }]
+    stopTable(doc.label + ' by fiscal year', [{ h: 'FY', w: 60, left: true, v: r => (r.total ? 'Total' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow]));
+    if (S.pmoRows.length) stopTable('Each PMO in ' + doc.label, [{ h: 'PMO', w: 170, left: true, v: r => r.pmoLabel }, { h: 'FY', w: 40, left: true, v: r => SP.fyText(r.fy) }]
       .concat(figCols.filter(c => c.h !== 'Authorized ($M)' && c.h !== 'Unobligated ($M)')), S.pmoRows);
   } else {
     stopTable(doc.label + ' by appropriation and fiscal year', [{ h: 'Appropriation', w: 90, left: true, v: r => (r.total ? 'Total' : r.apLabel) },
-      { h: 'FY', w: 40, left: true, v: r => (r.total ? '' : 'FY' + r.fy) }].concat(figCols), S.rows.concat([totalRow]));
+      { h: 'FY', w: 40, left: true, v: r => (r.total ? '' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow]));
   }
   const noteLines = [];
   if (C.mandOff) noteLines.push('Discretionary: Approved, Obligated and Remaining in this PDF are the Discretionary money alone. Every Mandatory plan event of the CCaR pull is unfunded here: it is in its CCaR record’s Required and Delta, and listed on the unfunded list at the end.');
@@ -636,7 +648,7 @@ SP.publishPages = function publishPages(doc, ctx) {
   noteLines.push('How to read the spend plan pages: Approved is the CCaR amount in the record’s plan events; Obligated is what CCaR marks Actual Execution; '
     + 'Remaining = Approved - Obligated; Required = Approved + the unfunded list’s amount for that CCaR record; Delta = Approved - Required.');
   noteLines.push('Figures on the spend plan pages are whole dollars, each rounded from its exact cents, so a total can differ by a dollar from the figures above it.');
-  noteLines.push((C.ufrFiles && C.ufrFiles.length ? 'Unfunded list: ' + C.ufrFiles.map(f => 'FY' + f.fy + ' loaded ' + pb_isoWords(f.day) + (f.name ? ' (' + f.name + ')' : '')).join('; ') + '.'
+  noteLines.push((C.ufrFiles && C.ufrFiles.length ? 'Unfunded list: ' + C.ufrFiles.map(f => SP.fyText(f.fy) + ' loaded ' + pb_isoWords(f.day) + (f.name ? ' (' + f.name + ')' : '')).join('; ') + '.'
     : 'No unfunded list is loaded: Required equals Approved on every line.'));
   for (const n of noteLines) { const np = nd('P'); for (const l of SP.pdfWrap(n, 7, false, PB.R - PB.L)) { need(10); into(np, () => T(PB.L, y + 7, l, { size: 7, color: PB.mut })); y += 9; } }
 
@@ -652,14 +664,14 @@ SP.publishPages = function publishPages(doc, ctx) {
   };
   const dateH = 7.4;
   for (const sec of doc.sections) {
-    const line1 = (prog ? prog + ' - ' : '') + fyy(sec.fy) + ' Spend Plan';
+    const line1 = (prog ? prog + ' - ' : '') + SP.fyText(sec.fy) + ' Spend Plan';
     const line2 = doc.kind === 'ap' ? doc.long : doc.label + ' - ' + (PB_AP_LONG[sec.ap] || sec.apLabel);
     // EVERY PAGE OF A SECTION CARRIES ITS FULL HEADER AND ITS COLUMN HEADINGS (Brad, 17 Nov 2026: "I always need the header at
     // the top that has the summary information to be there. I also need the header labels to stay static"): the emblem,
     // the titles, the band, who and when, the section's totals by service at the top right, then the column headings. A
     // page after the first says "(continued)" in its band.
     const tx = 450, lw = 54, cw = 54, nS = sec.svc.length, rh = 8.6;
-    const band = doc.kind === 'ap' ? 'Consolidated Sustainment Spend Plan' : 'PMO Spend Plan - ' + sec.apLabel + ' FY' + sec.fy;
+    const band = doc.kind === 'ap' ? 'Consolidated Sustainment Spend Plan' : 'PMO Spend Plan - ' + sec.apLabel + ' ' + SP.fyText(sec.fy);
     const top = contd => {
       newPage();
       const bt = contd ? null : nd('Table'), btr = bt ? nd('TR', bt) : null;
@@ -688,7 +700,7 @@ SP.publishPages = function publishPages(doc, ctx) {
       const y0 = C.emblem ? 290 : 230;
       if (prog) into(nd('P'), () => T(cx, y0, prog, { size: 16, bold: true, align: 'c', color: PB.mut }));
       cur = nd('H1');
-      T(cx, y0 + 40, 'FY' + sec.fy + ' Spend Plan', { size: 34, bold: true, align: 'c' });
+      T(cx, y0 + 40, SP.fyText(sec.fy) + ' Spend Plan', { size: 34, bold: true, align: 'c' });
       const bw = 520, bx = cx - bw / 2, n = 40, w = bw / 2 / n;
       // the band, fading in from both ends to the emblem's blue at the middle
       for (let i = 0; i < n; i++) { const c = pb_mix(PB.band, PB.deep, i / (n - 1)); Rc(bx + i * w, y0 + 56, w + 0.5, 30, { fill: c }); Rc(bx + bw - (i + 1) * w - 0.5, y0 + 56, w + 0.5, 30, { fill: c }); }
@@ -862,7 +874,7 @@ SP.publishPages = function publishPages(doc, ctx) {
     let cur = null, part = [];
     const closePart = () => { if (cur !== null && part.length) sumRow('Subtotal - ' + cur, part, false); part = []; };
     for (const l of U) {
-      const k = pb_apLabel(l.ap) + ' FY' + l.fy;
+      const k = pb_apLabel(l.ap) + ' ' + SP.fyText(l.fy);
       if (k !== cur) {
         closePart(); cur = k;
         if (y + 11 + 12 > PB.bodyEnd) uTop(true);
@@ -876,7 +888,7 @@ SP.publishPages = function publishPages(doc, ctx) {
       if (y + h > PB.bodyEnd) { uTop(true); Rc(ux[0], y, ux[15] - ux[0], 11, { fill: PB.band, stroke: PB.rule, lw: 0.4 }); T(ux[0] + 4, y + 7.8, k + ' (continued)', { size: 7, bold: true }); y += 11; }
       for (let i = 0; i < 15; i++) Rc(ux[i], y, ux[i + 1] - ux[i], h, { stroke: PB.rule, lw: 0.4 });
       const mid = y + 7.2, tr = nd('TR', utab), td = fn => into(nd('TD', tr), fn);
-      td(() => T((ux[0] + ux[1]) / 2, mid, 'FY' + String(l.fy % 100).padStart(2, '0'), { size: 6, align: 'c' }));
+      td(() => T((ux[0] + ux[1]) / 2, mid, SP.fyText(l.fy), { size: 6, align: 'c' }));
       td(() => T((ux[1] + ux[2]) / 2, mid, l.rank, { size: 6, align: 'c' }));
       into(nd('TH', tr, { Scope: 'Row' }), () => tl.forEach((s, i) => T(ux[2] + 3, mid + i * 7.2, s, { size: 6.3 })));
       td(() => pl.forEach((s, i) => T(ux[3] + 2, mid + i * 7.2, s, { size: 6 })));
@@ -1000,7 +1012,7 @@ SP.srrbView = function srrbView(M, pulls, view, F) {
   const picks = {
     pmos: uniq(all.flatMap(l => l.pmos), p => p.key, p => p.label).sort((a, b) => (pmoAt.has(a[0]) ? pmoAt.get(a[0]) : 1e9) - (pmoAt.has(b[0]) ? pmoAt.get(b[0]) : 1e9) || pb_cmp(a[1], b[1])),
     aps: SP.APS.filter(a => all.some(l => l.ap === a.id)).map(a => [a.id, a.label]),
-    fys: uniq(all, l => String(l.fy), l => 'FY' + l.fy).sort((a, b) => Number(a[0]) - Number(b[0])),
+    fys: uniq(all, l => String(l.fy), l => SP.fyText(l.fy)).sort((a, b) => Number(a[0]) - Number(b[0])),
   };
   const q = SP.normKey(f.q);
   const lines = all.filter(l => (f.pmo === null || f.pmo === undefined || l.pmos.some(p => p.key === f.pmo)) && (!f.ap || l.ap === f.ap) && (!f.fy || String(l.fy) === String(f.fy))
@@ -1177,7 +1189,7 @@ SP.ufrEdited = function ufrEdited(ufr, E) {
   const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
   const ED = X.edit && typeof X.edit === 'object' ? X.edit : {}, DL = X.del && typeof X.del === 'object' ? X.del : {}, AD = Array.isArray(X.add) ? X.add : [];
   const out = {}, used = new Set(), deleted = [], flags = [], num = r => { const n = Number(r); return r !== '' && r !== null && r !== undefined && isFinite(n) ? n : 1e9; };
-  const where = (ap, fy) => pb_apLabel(ap) + ' FY' + fy;
+  const where = (ap, fy) => pb_apLabel(ap) + ' ' + SP.fyText(fy);
   const byGroup = new Map();
   for (const fk of Object.keys(src)) {
     const f = src[fk];
@@ -1291,7 +1303,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     // §67 a Mandatory plan event ranked before it was combined into a tracker line is in that line now, not gone
     const absorbed = new Set(ls.flatMap(l => Array.isArray(l.absorbed) ? l.absorbed : []).concat(delRk));
     const order = mine.filter(e => have.has(e.k)).map(e => have.get(e.k)).concat(ls.filter(l => !at.has(l.rk)));
-    const where = pb_apLabel(ls[0].ap) + ' FY' + ls[0].fy;
+    const where = pb_apLabel(ls[0].ap) + ' ' + SP.fyText(ls[0].fy);
     g.order = order.map(l => l.rk);
     order.forEach((l, i) => {
       l.rank = String(i + 1);
@@ -1310,7 +1322,7 @@ SP.ufrRanked = function ufrRanked(ufr, ranks) {
     if (byGroup.has(gk) || !Array.isArray(R[gk]) || !R[gk].length) continue;
     const [ap, fy] = gk.split('|');
     groups[gk] = { n: 0, mine: true, order: [], gone: R[gk].length };
-    flags.push(pb_apLabel(ap) + ' FY' + fy + ': your ranking of ' + R[gk].length + ' line' + (R[gk].length === 1 ? '' : 's') + ' is kept, and no unfunded list is loaded for it.');
+    flags.push(pb_apLabel(ap) + ' ' + SP.fyText(fy) + ': your ranking of ' + R[gk].length + ' line' + (R[gk].length === 1 ? '' : 's') + ' is kept, and no unfunded list is loaded for it.');
   }
   return { ufr: out, groups, flags };
 };
@@ -1388,7 +1400,7 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
   const picks = {
     pmos: uniq(all, l => l.pmoKey, l => l.pmoLabel).sort((a, b) => pb_cmp(SP.normKey(a[1]), SP.normKey(b[1]))),
     aps: SP.APS.filter(a => all.some(l => l.ap === a.id)).map(a => [a.id, a.label]),
-    fys: uniq(all, l => String(l.fy), l => 'FY' + l.fy).sort((a, b) => Number(a[0]) - Number(b[0])),
+    fys: uniq(all, l => String(l.fy), l => SP.fyText(l.fy)).sort((a, b) => Number(a[0]) - Number(b[0])),
     statuses: uniq(all, l => l.status, l => l.status).sort((a, b) => pb_cmp(SP.normKey(a[0]), SP.normKey(b[0]))),
   };
   const q = SP.normKey(f.q);
@@ -1451,7 +1463,7 @@ SP.crCols = function crCols(start, end) {
   if (!a || !b) return { ok: false, why: 'Enter the date the CR starts and the date it ends.' };
   if (end < start) return { ok: false, why: 'The CR ends before it starts.' };
   const fy = SP.crFyOf(start);
-  if (SP.crFyOf(end) !== fy) return { ok: false, why: 'A CR funds one fiscal year: it must end by 30 Sep ' + fy + ' (FY' + fy + ').' };
+  if (SP.crFyOf(end) !== fy) return { ok: false, why: 'A CR funds one fiscal year: it must end by 30 Sep ' + fy + ' (' + SP.fyText(fy) + ').' };
   const M3 = SP.CAL_MONTHS, cols = [];
   const push = (y, mo, d1, d2, whole) => {
     const from = cr_iso(y, mo, d1), to = cr_iso(y, mo, d2), dim = cr_dim(y, mo);

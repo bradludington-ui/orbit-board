@@ -99,7 +99,7 @@ try {
 
   // ---- ADD: Test Rig Spares, CCaR K7, Propulsion, USAF 300 + STOVL 200 = 500
   await click(main().querySelector('#uiRsAdd'));
-  C.eq('＋ Add a line in Rack & Stack opens an empty form on O&M FY2027', J([form().querySelector('h3').textContent, form().querySelector('[data-f=ap]').value, form().querySelector('[data-f=fy]').value]), J(['Add a line to the unfunded list', 'om', '2027']));
+  C.eq('＋ Add a line in Rack & Stack opens an empty form on O&M FY27', J([form().querySelector('h3').textContent, form().querySelector('[data-f=ap]').value, form().querySelector('[data-f=fy]').value]), J(['Add a line to the unfunded list', 'om', '2027']));
   await fill({ title: 'Test Rig Spares', ccar: 'K7', pmo: 'Propulsion (PP)', k0: '300', k3: '200' });
   C.eq('added at the bottom, rank 7, total 500, running 18,200', J(view()[6]), J(['7', 'Test Rig Spares', '500', '18,200']));
   C.chk('it is marked New, under Propulsion', /New/.test(row('Test Rig Spares').querySelector('.rsn2').textContent) && row('Test Rig Spares').querySelector('.rspmo').textContent === 'PP');
