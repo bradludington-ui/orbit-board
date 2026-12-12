@@ -831,6 +831,39 @@ FY2027"*. APEX only. It waits for his go.
   check proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px; a CONTRACT
   section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; `npm run check`.
 
+#### 194. APEX: the Monthly Outlook in every view-only copy, under a *Sustainment Portfolio* header (Brad, 12 Dec 2026; not built)
+Brad, 12 Dec 2026: *"Let's make the Monthly Outlook available to all PMOs. We do need a header at the top that refences this
+pull as a Sustainment Portfolio."* APEX only. It waits for his go.
+- **This departs from a contract decision, on his word:** item 188 (CONTRACT §90) kept the outlook out of view-only copies
+  (Brad, 11 Dec 2026: *"In my view, not the published view"*). The PMOs read APEX through the view-only copy the keeper
+  publishes, so making it available to them means showing it there.
+- **What he sees:** in the keeper's file, *Monthly Outlook* under Briefing; in a view-only copy, no such entry
+  (`ui_nav` drops it and `ui_olCan()` refuses it). The page's title reads *Monthly Outlook: 30, 60 and 90 days* and names
+  no portfolio.
+- **What testing showed (reading the code):** every figure on the page is read from what a copy already carries (the
+  Summary's blocks, the plan events, the Overview's charts, the unfunded list's ranking, which a copy already shows as
+  *chosen by whoever keeps this plan*). To be confirmed while building, on a published copy: each part of the page draws the
+  same figures in the copy as in the keeper's file.
+- **Proposed:**
+  1. *Monthly Outlook* under Briefing in every view-only copy, as in the keeper's file, with Print. Nothing on it can be
+     changed in a copy (it changes nothing in the keeper's file either).
+  2. A header at the top of the page, on screen and on paper, naming the pull as the Sustainment portfolio:
+     **F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days**, the line under it as today (Data through, the
+     months, $M). See question A.
+  3. With item 191's PMO picker, the copy has it too (opening on All PMOs); with one office chosen the header keeps the
+     portfolio and adds the office (question B).
+  4. Help says the outlook is in the copy.
+- **Questions for Brad:**
+  A. The header's words: *F-35 Sustainment Portfolio* (the program name APEX already prints on Publish), or *Sustainment
+     Portfolio* alone, or other words?
+  B. With one PMO chosen (item 191): *F-35 Sustainment Portfolio · PSM · Monthly Outlook…*, or the office alone?
+- **Checks to hold:** a published view-only copy has the entry and the page, its figures number for number the keeper's
+  (all PMOs); the header on screen and on the printed page; still one printed sheet; the outlook tests' view-only checks
+  changed from *absent* to *present* (proven by a planted mistake that hides it again); the design check on the copy too;
+  photographs before and after at 1440, 1366 and 390 px, keeper and copy, and of the printed page; a CONTRACT section with
+  Brad's words saying it replaces §90's view-only rule; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
+  `npm run check`.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
