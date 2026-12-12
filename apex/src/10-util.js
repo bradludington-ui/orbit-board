@@ -167,6 +167,21 @@ SP.normKey = function normKey(s) {
 // fiscal year I wanted to be FY27"). Every fiscal year APEX shows, prints, writes into a workbook or names a file by goes
 // through here: 2027 -> 'FY27', '2027' -> 'FY27'. A date keeps its four digits (Oct-2026, 2026-11-09); nothing that READS
 // a year (SP.readFY, the tracker's title) changes, and it still takes FY2027 as well as FY27. Anything else is said as given.
+// §98 ONE RULE IN ONE PLACE (Brad, 12 Dec 2026: "make sure it is efficient with the coating there's no overlapping code no
+// double tapping dead code etc"; "Let's go for it"). Each of these was written three to twenty times across the modules;
+// a later change that reached one copy and missed the others would have said two things at once.
+// an appropriation's name: 'om' -> 'O&M'; anything not on SP.APS is said as given
+SP.apLabel = function apLabel(ap) { const a = SP.APS.find(x => x.id === ap); return a ? a.label : String(ap); };
+// the fiscal year a calendar month falls in: October starts the next one (Oct 2026 is FY2027)
+SP.fyOfMonth = function fyOfMonth(y, m) { return m >= 10 ? y + 1 : y; };
+// two digits: 3 -> '03'
+SP.pad2 = function pad2(n) { return String(n).padStart(2, '0'); };
+// a Date's day on this computer's calendar, 'YYYY-MM-DD' (an import at 9 pm in Virginia is that day, not tomorrow's in UTC);
+// with no Date, today
+SP.localDay = function localDay(d) {
+  d = d instanceof Date && !isNaN(d.getTime()) ? d : new Date();
+  return d.getFullYear() + '-' + SP.pad2(d.getMonth() + 1) + '-' + SP.pad2(d.getDate());
+};
 SP.fyText = function fyText(fy) {
   const s = String(fy ?? '').trim();
   return 'FY' + (/^\d{4}$/.test(s) ? s.slice(2) : s);
@@ -321,7 +336,7 @@ SP.isoDate = function isoDate(y, m, d) {
   if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) || y < 1 || y > 9999 || m < 1 || m > 12 || d < 1) return '';
   const dim = [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
   if (d > dim) return '';
-  return String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  return String(y).padStart(4, '0') + '-' + SP.pad2(m) + '-' + SP.pad2(d);
 };
 // An Excel serial day -> ISO. The 1900 system counts the 29 February 1900 that never was (serial 60), so days before it
 // sit one later than a plain count from 1899-12-30 would put them; serial 60 itself is no date and reads as ''.

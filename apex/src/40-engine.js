@@ -11,7 +11,6 @@
 const ENG_COL_IDS = ['prior', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12', 'next', 'nodate'];
 const ENG_NC = 15, ENG_NEXT = 13, ENG_NODATE = 14;          // prior is 0, m1..m12 are 1..12
 const ENG_AP_IDS = SP.APS.map(a => a.id);
-const ENG_AP_LABEL = Object.fromEntries(SP.APS.map(a => [a.id, a.label]));
 const ENG_AP_TYPE = Object.fromEntries(SP.APS.map(a => [a.id, a.type]));
 const ENG_PMO_TAB_ORDER = ['ff', 'sp', 'om', 'opn'];   // v12's PMO tabs list Full Fund first (§4.6, §8.6)
 const ENG_LANES = ['disc', 'mand'];
@@ -180,7 +179,7 @@ function eng_ym(asOf) {
   return m ? { y: Number(m[1]), m: Number(m[2]) } : null;
 }
 // the execution year: the FY of the as-of month (October to December belong to the next FY)
-SP.execYear = function execYear(asOf) { const a = eng_ym(asOf); return a ? (a.m >= 10 ? a.y + 1 : a.y) : null; };
+SP.execYear = function execYear(asOf) { const a = eng_ym(asOf); return a ? SP.fyOfMonth(a.y, a.m) : null; };
 // '2026-10' -> 'Oct-2026', as v12 wrote "Data through May-2026"
 SP.asOfLabel = function asOfLabel(asOf) { const a = eng_ym(asOf); return a ? SP.CAL_MONTHS[a.m - 1] + '-' + a.y : ''; };
 // The Next column is labelled with the two-digit year, as v12's "FY27+" and §5's 'FY28+:' are.
@@ -200,7 +199,7 @@ SP.lastFullMonth = function lastFullMonth(when) {
     y = d.getFullYear(); m = d.getMonth() + 1;
   }
   if (!(m >= 1 && m <= 12)) { const d = new Date(); y = d.getFullYear(); m = d.getMonth() + 1; }
-  return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+  return m === 1 ? (y - 1) + '-12' : y + '-' + SP.pad2(m - 1);
 };
 
 // §4.1 the settings a new import starts from. Fresh copies, so editing one never edits the defaults.
@@ -283,9 +282,9 @@ function eng_shown(V, present) {
 // the calendar of one as-of month: the execution year, the window, the columns and which of them are closed
 function eng_ctx(S) {
   const { y, m } = S.ym;
-  const E = m >= 10 ? y + 1 : y;
+  const E = SP.fyOfMonth(y, m);
   const asOfIndex = ((m + 2) % 12) + 1;                       // October is m1, September m12
-  const asOfNext = m === 12 ? (y + 1) + '-01-01' : y + '-' + String(m + 1).padStart(2, '0') + '-01';
+  const asOfNext = m === 12 ? (y + 1) + '-01-01' : y + '-' + SP.pad2(m + 1) + '-01';
   const cols = ENG_COL_IDS.map((id, i) => ({
     id, index: i,
     label: i === 0 ? 'Prior Yr' : i <= 12 ? SP.MONTHS[i - 1] : i === ENG_NEXT ? eng_nextLabel(E) : 'No date',
@@ -368,7 +367,7 @@ function eng_figures(rows, ap, fy, cx, S, auth) {
   }
   obl[ENG_NODATE] = { v: null, kind: null }; goalC[ENG_NODATE] = null; statusC[ENG_NODATE] = { status: null, kind: null };
   const authorized = auth.entered ? auth.cents : approved;
-  return { key: ap + '|' + fy, ap, apLabel: ENG_AP_LABEL[ap], fy, n, curve, approved, unprog, obligated,
+  return { key: ap + '|' + fy, ap, apLabel: SP.apLabel(ap), fy, n, curve, approved, unprog, obligated,
     unobligated: approved - obligated, authorized, authorizedEntered: auth.entered, oblPct, goal, delta,
     status: SP.statusOf(oblPct, goal), execAfterAsOf: after, execAfterAsOfRows: afterRows, execNoDate: noDate,
     execNoDateRows: noDateRows, nRows: rows.length,
@@ -544,10 +543,9 @@ function eng_localDay(iso) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
   const t = Date.parse(iso);
   if (isNaN(t)) return '';
-  const d = new Date(t);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return SP.localDay(new Date(t));
 }
-function eng_fyName(b) { return ENG_AP_LABEL[b.ap] + ' ' + SP.fyText(b.fy); }
+function eng_fyName(b) { return SP.apLabel(b.ap) + ' ' + SP.fyText(b.fy); }
 function eng_dollars(c) { return '$' + SP.fmtM(c) + 'M'; }
 function eng_rowsWord(n) { return SP.fmtInt(n) + (n === 1 ? ' row' : ' rows'); }
 // '$0.00M' for zero inside a sentence (SP.fmtMText), where '$-M' would read as a figure left out
@@ -688,8 +686,9 @@ SP.KEEP_ZERO_DEFAULT = false;
 SP.keepZeroOf = function keepZeroOf(settings) {
   return settings && typeof settings === 'object' && typeof settings.keepZero === 'boolean' ? settings.keepZero : SP.KEEP_ZERO_DEFAULT === true;
 };
-// -> {pulls, out: {'ap|fy': rows}, zero: {ap: rows}}: pulls is the one given when nothing is left out of it
-function eng_keepPulls(pulls, settings) {
+// -> {pulls, out: {'ap|fy': rows}, zero: {ap: rows}}: pulls is the one given when nothing is left out of it. seen, when given
+// (a Map), keeps each row as it was read here, so SP.buildModel reads a row once, not twice (§98)
+function eng_keepPulls(pulls, settings, seen) {
   const L = SP.leftOutOf(settings), out = {}, zero = {}, dropZero = !SP.keepZeroOf(settings);
   if ((!L.size && !dropZero) || !pulls || typeof pulls !== 'object') return { pulls, out, zero };
   let kept = pulls;
@@ -698,6 +697,7 @@ function eng_keepPulls(pulls, settings) {
     const p = pulls[ap];
     if (!p || !Array.isArray(p.rows) || (!dropZero && !lAps.has(ap))) continue;
     const rows = p.rows.filter(row => { const d = SP.deriveRow(row, settings), fy = d.fy, k = ap + '|' + fy;
+      if (seen) seen.set(row, d);
       if (Number.isInteger(fy) && L.has(k)) { out[k] = (out[k] || 0) + 1; return false; }
       if (dropZero && !d.bad && d.cents === 0) { zero[ap] = (zero[ap] || 0) + 1; return false; }
       return true; });
@@ -877,7 +877,8 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   S.specialSet = new Set(S.special);
   const V = eng_view(view);
   const cx = eng_ctx(S);
-  const keptB = eng_keepBae(bae, settings), keptP = eng_keepPulls(pulls, settings);     // §23
+  const read = new Map(), keptB = eng_keepBae(bae, settings), keptP = eng_keepPulls(pulls, settings, read);     // §23
+  const derive = row => read.get(row) || SP.deriveRow(row, settings);   // §98 each row read once a build
   const B = eng_baeOf(keptB.bae);
   pulls = keptP.pulls && typeof keptP.pulls === 'object' ? keptP.pulls : {};
   const rowsByAp = {};
@@ -925,7 +926,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
     if (!p || !Array.isArray(p.rows)) continue;
     rowsByAp[ap] = p.rows.length;
     for (const row of p.rows) {
-      const d = SP.deriveRow(row, settings);
+      const d = derive(row);
       // §17.1 the predicate, with the row's appropriation (the pull it is stored in) and whether the report marks its budget
       const named = SP.obbbaWord(d.budget), ob = SP.isObbba25(d.budget, d.fy, ap, obMarks.has(SP.normKey(d.budget)));
       if (named) wordLoaded = true;
@@ -994,7 +995,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   if (un && Array.isArray(un.rows)) {
     rowsByAp.unidentified = un.rows.length;
     for (const row of un.rows) {
-      const d = SP.deriveRow(row, settings);
+      const d = derive(row);
       // a row whose appropriation is not identified is never O&M, so never left out by the rule (§17.1); it can hold the word
       if (SP.obbbaWord(d.budget)) wordLoaded = true;
       if (B) pullKeys.add(SP.normKey(d.budget));
@@ -1156,7 +1157,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   const aps = [];
   for (const ap of ENG_AP_IDS) {
     const list = blocks.filter(b => b.ap === ap);
-    if (list.length) aps.push({ ap, label: ENG_AP_LABEL[ap], blocks: list, total: B ? eng_baeTot(eng_tot(list), list) : eng_tot(list) });
+    if (list.length) aps.push({ ap, label: SP.apLabel(ap), blocks: list, total: B ? eng_baeTot(eng_tot(list), list) : eng_tot(list) });
   }
   // the PMOs, in PMO order by the label over every counted row; each with its blocks in v12's PMO-tab order
   const tabOrder = (a, b) => ENG_PMO_TAB_ORDER.indexOf(a.ap) - ENG_PMO_TAB_ORDER.indexOf(b.ap) || a.fy - b.fy;
@@ -1317,7 +1318,7 @@ function eng_baeModel(B, R, idx, K) {
     counted: R.map(x => [x.rowNo, x.why]),
     // each report row as §14.2 reads it, in file order: what the BAE Report sheet prints after the file's own columns
     derived: R.map(x => ({ rowNo: x.rowNo, name: x.name, key: x.key, fy: x.fy, approved: x.approved, authorized: x.authorized, ap: x.ap,
-      apLabel: x.ap ? ENG_AP_LABEL[x.ap] : '', scope: x.scope, ...(x.obbbaBy ? { obbbaBy: x.obbbaBy } : {}), svc: x.svc, lane: x.lane, pmo: x.pmo, pmoLabel: lbl(x.pmo),
+      apLabel: x.ap ? SP.apLabel(x.ap) : '', scope: x.scope, ...(x.obbbaBy ? { obbbaBy: x.obbbaBy } : {}), svc: x.svc, lane: x.lane, pmo: x.pmo, pmoLabel: lbl(x.pmo),
       readable: x.readable, counts: x.counts, why: x.why, goes: goes(x) })),
     budgets, pullBudgetPmo, pmoIndex: idx,
     // §16.3 how each covered block's budgets are shared among its PMOs by their plan, following the switches as the blocks
@@ -1492,7 +1493,7 @@ function eng_baeNotes(M, X, notes, every) {
   const nbo = X.noBlock.filter(t => !t.obbba);
   if (nbo.length) {
     const one = nbo.length === 1;
-    notes.push('The BAE report holds money for ' + nbo.map(t => ENG_AP_LABEL[t.ap] + ' ' + SP.fyText(t.fy) + ' (' + eng_dollarsT(t.approved) + ' Approved, '
+    notes.push('The BAE report holds money for ' + nbo.map(t => SP.apLabel(t.ap) + ' ' + SP.fyText(t.fy) + ' (' + eng_dollarsT(t.approved) + ' Approved, '
       + eng_dollarsT(t.authorized) + ' Authorized)').join('; ') + ', which the CCaR pull has no rows for: no block is shown for ' + (one ? 'it' : 'them') + '.');
   }
   for (const t of X.noBlock.filter(x => x.obbba)) {
@@ -1524,12 +1525,12 @@ SP.leftOutLines = function leftOutLines(M) {
   const L = M && Array.isArray(M.leftOut) ? M.leftOut : [];
   const n = (x, one, many) => SP.fmtInt(x) + ' ' + (x === 1 ? one : many);
   const Z = M && Array.isArray(M.zeroOut) ? M.zeroOut : [];
-  const lines = L.map(l => (ENG_AP_LABEL[l.ap] || l.ap) + ' ' + SP.fyText(l.fy) + ': ' + n(l.rows, 'CCaR pull row', 'CCaR pull rows')
+  const lines = L.map(l => SP.apLabel(l.ap) + ' ' + SP.fyText(l.fy) + ': ' + n(l.rows, 'CCaR pull row', 'CCaR pull rows')
     + (l.reportRows ? ' and ' + n(l.reportRows, 'BAE report row', 'BAE report rows') : '')
     + '. They are in no figure, block, list, picture or sheet; the files and the saved plan still hold them.');
   // §24: the placeholders, in one line
   if (Z.length) lines.push('Plan events of $0.00 (placeholders): ' + n(Z.reduce((s, z) => s + z.rows, 0), 'CCaR pull row', 'CCaR pull rows') + ' ('
-    + Z.map(z => (ENG_AP_LABEL[z.ap] || z.ap) + ' ' + SP.fmtInt(z.rows)).join(', ') + '). They add nothing to any dollar figure and are in no list, count or sheet; the files and the saved plan still hold them.');
+    + Z.map(z => SP.apLabel(z.ap) + ' ' + SP.fmtInt(z.rows)).join(', ') + '). They add nothing to any dollar figure and are in no list, count or sheet; the files and the saved plan still hold them.');
   return lines;
 };
 SP.obbbaLines = function obbbaLines(M) {
@@ -1545,7 +1546,7 @@ SP.obbbaLines = function obbbaLines(M) {
     L.push('In the CCaR pulls: ' + eng_rowsWord(ob.rows) + ' on ' + SP.fmtInt(nb) + (nb === 1 ? ' budget' : ' budgets') + ' ('
       + ob.blocks.map(eng_fyName).join(', ') + '):');
     for (const t of ob.budgets) {
-      L.push('  “' + t.name + '” (' + ENG_AP_LABEL[t.ap] + ')' + (t.by === 'report' ? ', marked in the BAE report’s Budget Flex 02' : '') + ': '
+      L.push('  “' + t.name + '” (' + SP.apLabel(t.ap) + ')' + (t.by === 'report' ? ', marked in the BAE report’s Budget Flex 02' : '') + ': '
         + eng_rowsWord(t.rows) + ', plan ' + SP.fmtUsd(t.cents) + ', obligated ' + SP.fmtUsd(t.obligated) + '.');
     }
     L.push('  Total: ' + eng_rowsWord(ob.rows) + ', plan ' + SP.fmtUsd(ob.cents) + ', obligated ' + SP.fmtUsd(ob.obligated) + '.');
@@ -1802,7 +1803,7 @@ SP.diffPulls = function diffPulls(prevPulls, curPulls, settings) {
       else if (x.what.length) lChanged.push(x);
     }
     [lNew, lGone, lChanged, lUnread].forEach(l => l.sort(eng_bigFirst));
-    out[ap] = { ap, label: ENG_AP_LABEL[ap], importedAt: [p0.importedAt || null, p1.importedAt || null], byBlock, totals,
+    out[ap] = { ap, label: SP.apLabel(ap), importedAt: [p0.importedAt || null, p1.importedAt || null], byBlock, totals,
       ccarsNew, ccarsGone, pmoMoves, unread: [a.unread, b.unread], leaves: { new: lNew, gone: lGone, changed: lChanged, unread: lUnread } };
   }
   return out;
@@ -2038,7 +2039,7 @@ SP.chartsOf = function chartsOf(M, reqs) {
   const colAt = new Map(cols.map((c, i) => [c.index, i]));
   const goalOf = new Map(M.blocks.map(b => [b.key, typeof b.goal === 'number' && isFinite(b.goal) ? b.goal : null]));
   const pm = new Map(), lateBy = new Map(), next3 = { from: null, to: null, cents: 0, n: 0 };
-  if (asOfN !== null) { const w = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0'); next3.from = w(asOfN + 1); next3.to = w(asOfN + 3); }
+  if (asOfN !== null) { const w = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1); next3.from = w(asOfN + 1); next3.to = w(asOfN + 3); }
   for (const r of R) {
     let p = pm.get(r.pmoKey);
     if (!p) pm.set(r.pmoKey, p = { key: r.pmoKey, label: r.pmo, n: 0, planned: 0, awarded: 0, gPlan: 0, gAwd: 0, gSum: 0, gW: 0, cells: cols.map(() => 0), total: 0 });
@@ -2137,7 +2138,7 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
   const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;
   const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
-  const ymOf = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0');
+  const ymOf = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1);
   const a = ymN(asOf);
   // the month's column, as eng_colOf places a date: Oct of E - 1 is 1, Sep of E is 12
   const colOf = ym => { const n = ymN(ym); if (n === null || !Number.isInteger(E)) return null; const i = n - ((E - 1) * 12 + 9) + 1; return i >= 1 && i <= 12 ? i : null; };
@@ -2165,7 +2166,7 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
     win: months.map((m, k) => ({ cents: blocks.reduce((s, b) => s + b.win[k].cents, 0), n: blocks.reduce((s, b) => s + b.win[k].n, 0) })),
     rest: rest === null ? null : blocks.reduce((s, b) => s + b.rest, 0), restN: rest === null ? null : blocks.reduce((s, b) => s + b.restN, 0) };
   // the largest awards of each month, by requirement: its plan events not awarded and dated that month, added together
-  const windows = months.map((m, k) => {
+  const windows = months.map(m => {
     const list = [];
     for (const r of R) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) list.push({ req: r, cents: c }); }
     list.sort((x, y) => y.cents - x.cents || eng_cmp(x.req.title, y.req.title) || eng_cmp(x.req.key, y.req.key));
@@ -2288,7 +2289,7 @@ SP.movedOf = function movedOf(D, keep, max) {
 //   SP.ptpOf(startPulls, curPulls, settings, view, max) -> {aps, missing, blocks, total}
 //   aps: [{ap, label, startAt, nowAt}] the appropriations with both pulls; missing: [{ap, label}] those on screen with no start.
 // ---------------------------------------------------------------------------------------------------------------
-function eng_ptpSide(b, cx) {
+function eng_ptpSide(b) {
   // per column: the money (every status) and the Actual Execution, from the block's own counted rows; PMOs and IPTs likewise
   const money = eng_zeros(), exec = eng_zeros(), pmos = new Map();
   for (const r of b ? b.rows : []) {
@@ -2322,7 +2323,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
   const out = { aps: [], missing: [], blocks: [], total: null };
   const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
   const both = ENG_AP_IDS.filter(ap => S0[ap] && C0[ap]);
-  for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: ENG_AP_LABEL[ap] });
+  for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: SP.apLabel(ap) });
   if (!both.length) return out;
   const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
   const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
@@ -2337,14 +2338,14 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     return o; };
   const D = SP.diffPulls(seen(S0), seen(C0), settings);
   const lim = Number.isInteger(max) && max > 0 ? max : 10;
-  for (const ap of both) out.aps.push({ ap, label: ENG_AP_LABEL[ap], startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
+  for (const ap of both) out.aps.push({ ap, label: SP.apLabel(ap), startAt: S0[ap].importedAt || null, nowAt: C0[ap].importedAt || null });
   const keys = [...new Set([...Ms.blocks, ...Mn.blocks].map(b => b.key))];
   const order = k => { const i = k.indexOf('|'); return [ENG_AP_IDS.indexOf(k.slice(0, i)), Number(k.slice(i + 1))]; };
   keys.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1]; });
   const tot = { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 };
   for (const key of keys) {
     const bs = Ms.blocks.find(b => b.key === key) || null, bn = Mn.blocks.find(b => b.key === key) || null, any = bn || bs;
-    const s = eng_ptpSide(bs, cx), n = eng_ptpSide(bn, cx);
+    const s = eng_ptpSide(bs), n = eng_ptpSide(bn);
     const f = eng_ptpFigs(s, n, cx);
     // the months: plan, actual, both cumulative over the year's plan, and the OSD goal of each month. Actual is every closed
     // month, No date, and a month not yet closed that already holds an obligation (dated ahead of Data through): so the actual
@@ -2409,7 +2410,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     why.top = lines.slice(0, lim);
     why.restN = Math.max(0, lines.length - lim);
     why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
-    const blk = Object.assign({ key, ap: any.ap, apLabel: ENG_AP_LABEL[any.ap], fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
+    const blk = Object.assign({ key, ap: any.ap, apLabel: SP.apLabel(any.ap), fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
     out.blocks.push(blk);
     for (const k of Object.keys(tot)) tot[k] += f[k];
   }

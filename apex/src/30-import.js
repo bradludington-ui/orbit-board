@@ -17,7 +17,7 @@ const IMP_FY = 0, IMP_MONTH = 1, IMP_CCAR = 2, IMP_TITLE = 3, IMP_BUDGET = 4, IM
   IMP_ALLOC = 10, IMP_PMO = 18;
 const IMP_HDR_ROWS = 15;
 const IMP_AP_IDS = SP.APS.map(a => a.id);
-function imp_apLabel(id) { const a = SP.APS.find(x => x.id === id); return a ? a.label : id === 'unidentified' ? 'Appropriation not identified' : String(id); }
+function imp_apLabel(id) { return id === 'unidentified' && !SP.APS.some(x => x.id === id) ? 'Appropriation not identified' : SP.apLabel(id); }
 function imp_plural(n, one, many) { return SP.fmtInt(n) + ' ' + (n === 1 ? one : (many || one + 's')); }
 function imp_isBlank(v) { return v === null || v === undefined || (typeof v === 'string' && v.trim() === ''); }
 function imp_q(s) { return '“' + s + '”'; }
@@ -879,8 +879,8 @@ function imp_where(s) { return imp_q(s.file) + ' › ' + imp_q(s.sheet); }
 function imp_localWhen(iso) {
   const t = typeof iso === 'string' ? Date.parse(iso) : NaN;
   if (isNaN(t)) return String(iso ?? '');
-  const d = new Date(t), p2 = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const d = new Date(t);
+  return SP.localDay(d) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes());
 }
 
 // files: [{name, data: ArrayBuffer | typed array | string}] -> {pulls, bae, report}. A name ending .csv is read as CSV, any
@@ -1500,8 +1500,8 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
     // unidentified rows carry no import time of their own: they are the last import's whenever its report counts some
     if (Object.prototype.hasOwnProperty.call(by, ap) && (ap === 'unidentified' || p.importedAt === at)) continue;
     const files = Array.isArray(p.files) ? p.files.filter(f => f && typeof f === 'object') : [];
-    const fileOf = r => (files.length === 1 ? String(files[0].name) : files.length ? 'one of ' + files.map(f => String(f.name)).join(', ') : 'a file not recorded');
-    const where = r => imp_where({ file: fileOf(r), sheet: Array.isArray(r.src) && r.src[1] !== undefined ? String(r.src[1]) : '?' })
+    const fileName = files.length === 1 ? String(files[0].name) : files.length ? 'one of ' + files.map(f => String(f.name)).join(', ') : 'a file not recorded';
+    const where = r => imp_where({ file: fileName, sheet: Array.isArray(r.src) && r.src[1] !== undefined ? String(r.src[1]) : '?' })
       + ' row ' + (Array.isArray(r.src) && r.src[2] !== undefined ? r.src[2] : '?');
     let cents = 0;
     const bad = [], dates = [];
@@ -1537,7 +1537,7 @@ SP.keptPullLines = function keptPullLines(pulls, report) {
     if (dg.length) {
       L.push('  ' + imp_dupHead(dg.reduce((a, g) => a + g.length - 1, 0)));
       for (const g of dg) {
-        L.push('    ' + imp_dupLine(imp_where({ file: fileOf(g[0]), sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
+        L.push('    ' + imp_dupLine(imp_where({ file: fileName, sheet: Array.isArray(g[0].src) && g[0].src[1] !== undefined ? String(g[0].src[1]) : '?' }),
           imp_apLabel(ap), imp_dupRec(g)));
       }
     }

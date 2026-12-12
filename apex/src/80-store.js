@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-12.2';
+SP.VERSION = '2026-12-12.3';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -127,21 +127,16 @@ function st_fire() {
 // ---------------------------------------------------------------------------------------------------------------
 // SMALL WORDS
 // ---------------------------------------------------------------------------------------------------------------
-function st_pad(n) { return String(n).padStart(2, '0'); }
 // an ISO timestamp -> this browser's local 'YYYY-MM-DD' (an import at 9 pm in Virginia is that day, not tomorrow in UTC)
 function st_day(iso) {
   const d = new Date(Date.parse(iso));
   if (isNaN(d.getTime())) return typeof iso === 'string' ? iso.slice(0, 10) : '';
-  return d.getFullYear() + '-' + st_pad(d.getMonth() + 1) + '-' + st_pad(d.getDate());
+  return SP.localDay(d);
 }
 function st_when(iso) {
   const d = new Date(Date.parse(iso));
   if (isNaN(d.getTime())) return String(iso);
-  return st_day(iso) + ' ' + st_pad(d.getHours()) + ':' + st_pad(d.getMinutes());
-}
-function st_apLabel(ap) {
-  const a = SP.APS.find(x => x.id === ap);
-  return a ? a.label : ap;
+  return st_day(iso) + ' ' + SP.pad2(d.getHours()) + ':' + SP.pad2(d.getMinutes());
 }
 function st_list(words) {
   if (words.length <= 1) return words.join('');
@@ -151,7 +146,7 @@ function st_rows(n) { return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + (n === 1 ?
 // "3 O&M rows ($6,000.00)": a count of one appropriation's rows and their money, for the import's message
 function st_apRows(ap, n, cents) {
   const w = ap === 'unidentified' ? (n === 1 ? ' row whose appropriation was not identified' : ' rows whose appropriation was not identified')
-    : ' ' + st_apLabel(ap) + (n === 1 ? ' row' : ' rows');
+    : ' ' + SP.apLabel(ap) + (n === 1 ? ' row' : ' rows');
   return (SP.fmtInt ? SP.fmtInt(n) : String(n)) + w + ' (' + st_usd(cents) + ')';
 }
 // the stored row's FY and Amount, by their place in the 32 (CONTRACT §2), and whether the figures can count the row: an
@@ -188,12 +183,11 @@ function st_sameName(a, b) {
 function st_whenPair(a, b) {
   const wa = st_when(a), wb = st_when(b);
   if (wa !== wb) return [wa, wb];
-  const sec = iso => { const d = new Date(Date.parse(iso)); return isNaN(d.getTime()) ? '' : ':' + st_pad(d.getSeconds()); };
+  const sec = iso => { const d = new Date(Date.parse(iso)); return isNaN(d.getTime()) ? '' : ':' + SP.pad2(d.getSeconds()); };
   return [wa + sec(a), wb + sec(b)];
 }
 function st_copyName() {
-  const d = new Date();
-  return st_pageName().replace(/\.html?$/i, '') + ' - copy ' + d.getFullYear() + '-' + st_pad(d.getMonth() + 1) + '-' + st_pad(d.getDate()) + '.html';
+  return st_pageName().replace(/\.html?$/i, '') + ' - copy ' + SP.localDay() + '.html';
 }
 // Said while a file window is open, where the page has a way to say it (SP.say, when the screens provide one). The
 // picker itself cannot carry a sentence, only the name of its file type, which names the file too.
@@ -229,7 +223,7 @@ function st_checkPulls(side, name) {
   for (const k of Object.keys(side)) {
     if (!ST_PULL_KEYS.includes(k)) return 'its ' + name + ' pulls hold “' + k + '”, which is not an appropriation';
     const p = side[k];
-    const where = 'the ' + name + ' ' + (k === 'unidentified' ? 'unidentified rows' : st_apLabel(k) + ' pull');
+    const where = 'the ' + name + ' ' + (k === 'unidentified' ? 'unidentified rows' : SP.apLabel(k) + ' pull');
     if (!st_isObj(p)) return where + ' is not a pull';
     const bad = st_checkRows(p.rows, where);
     if (bad) return bad;
@@ -763,7 +757,7 @@ SP.applyImport = function applyImport(parsed) {
   const st = SP.state;
   const before = {};
   for (const a of SP.APS) if (st.pulls.current[a.id]) before[a.id] = st.pulls.current[a.id];
-  const sheetFor = x => (typeof SP.sheetNamedFor === 'function' ? SP.sheetNamedFor(x) : st_apLabel(x.sheetAp));
+  const sheetFor = x => (typeof SP.sheetNamedFor === 'function' ? SP.sheetNamedFor(x) : SP.apLabel(x.sheetAp));
 
   // BEFORE ANYTHING IS REPLACED: an appropriation whose every row sits on a sheet named for another (parseFiles records
   // them: one Full Fund row misfiled on the O&M tab replaced a 40-row Full Fund pull with itself, review IMP-1), and a
@@ -797,7 +791,7 @@ SP.applyImport = function applyImport(parsed) {
   }
   if (worry.length || baeShrink) {
     const para = ap => {
-      const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap), cur = before[ap], lab = st_apLabel(ap);
+      const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap), cur = before[ap], lab = SP.apLabel(ap);
       const bits = [];
       let n = 0;
       if (x) {
@@ -835,11 +829,11 @@ SP.applyImport = function applyImport(parsed) {
       + (oneStray ? 'its' : 'their') + ' Budget, or take ' + (oneStray ? 'it' : 'them') + ' out of this file: a row belongs in its own '
       + 'appropriation’s pull, which is imported whole. Given a sheet of ' + (oneStray ? 'its' : 'their') + ' own in this file, '
       + (oneStray ? 'it' : 'they') + ' would still replace that whole pull.');
-    const shrinkOnly = shrinks.filter(z => !strays.some(x => x.ap === z.ap)).map(z => st_apLabel(z.ap));
+    const shrinkOnly = shrinks.filter(z => !strays.some(x => x.ap === z.ap)).map(z => SP.apLabel(z.ap));
     if (shrinkOnly.length) adv.push('If ' + (shrinkOnly.length === 1 ? 'this is not the whole ' + shrinkOnly[0] + ' pull' : 'these are not the whole '
       + st_list(shrinkOnly) + ' pulls') + ' (a file cut short, a pull filtered in CCaR, a misfiled row, or Amounts saved as formulas without their '
       + 'results), press Cancel: nothing is imported, and the ' + (shrinkOnly.length === 1 ? 'pull' : 'pulls') + ' on screen stay.');
-    const fallOnly = falls.filter(y => !strays.some(x => x.ap === y.ap)).map(y => st_apLabel(y.ap)).filter((x, i, a) => a.indexOf(x) === i);
+    const fallOnly = falls.filter(y => !strays.some(x => x.ap === y.ap)).map(y => SP.apLabel(y.ap)).filter((x, i, a) => a.indexOf(x) === i);
     if (fallOnly.length) adv.push('If ' + (fallOnly.length === 1 ? 'this is not the newest ' + fallOnly[0] + ' pull' : 'these are not the newest ' + st_list(fallOnly) + ' pulls')
       + ', press Cancel: nothing is imported, and the ' + (fallOnly.length === 1 ? 'pull' : 'pulls') + ' on screen stay. A deobligation or a CCaR correction can lower Obligated: then import anyway.');
     const paras = worry.map(para);
@@ -858,13 +852,13 @@ SP.applyImport = function applyImport(parsed) {
     if (!yes) {
       const why = worry.map(ap => {
         const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap);
-        if (x) return '“' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x) + ', holds every ' + st_apLabel(ap) + ' row in the import ('
+        if (x) return '“' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x) + ', holds every ' + SP.apLabel(ap) + ' row in the import ('
           + st_rows(x.rows) + ', ' + st_usd(x.cents) + ')';
-        if (!z) return 'the import’s ' + st_apLabel(ap) + ' Obligated is less than the pull on screen’s (' + falls.filter(y => y.ap === ap).map(y => SP.fyText(y.fy) + ' ' + st_usd(y.drop) + ' less').join('; ') + ')';
-        return 'the import’s ' + st_apLabel(ap) + ' pull has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
+        if (!z) return 'the import’s ' + SP.apLabel(ap) + ' Obligated is less than the pull on screen’s (' + falls.filter(y => y.ap === ap).map(y => SP.fyText(y.fy) + ' ' + st_usd(y.drop) + ' less').join('; ') + ')';
+        return 'the import’s ' + SP.apLabel(ap) + ' pull has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
           + '), fewer than half the ' + SP.fmtInt(z.was.rows) + ' of the one on screen';
       });
-      const targets = worry.map(ap => 'the ' + st_apLabel(ap) + ' pull');
+      const targets = worry.map(ap => 'the ' + SP.apLabel(ap) + ' pull');
       if (baeShrink) {
         why.push('the import’s BAE report has ' + SP.fmtInt(baeShrink.now.rows) + ' readable row' + (baeShrink.now.rows === 1 ? '' : 's') + ' (Approved '
           + st_usd(baeShrink.now.approved) + '), fewer than half the ' + SP.fmtInt(baeShrink.was.rows) + ' of the one on screen');
@@ -957,7 +951,7 @@ SP.applyImport = function applyImport(parsed) {
   const said = [];
   let warn = false;
   if (aps.length) {
-    said.push('Imported ' + st_list(aps.map(ap => st_apLabel(ap) + ' (' + st_rows(st.pulls.current[ap].rows.length) + ')')) + '.');
+    said.push('Imported ' + st_list(aps.map(ap => SP.apLabel(ap) + ' (' + st_rows(st.pulls.current[ap].rows.length) + ')')) + '.');
   } else if (keys.length) said.push('No row in this import could be placed in an appropriation.');
   // the report by name and date, and the rows it counts (CONTRACT §14.7): counted as the stoplight tables count them
   // (SP.baeTally, §14.2: readable, a sustainment budget, of First FY or later, its service and lane shown), the rest by
@@ -996,12 +990,12 @@ SP.applyImport = function applyImport(parsed) {
   }
   for (const x of strays) {
     warn = true;
-    said.push('Check: every ' + st_apLabel(x.ap) + ' row came from “' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x)
-      + ' (' + st_rows(x.rows) + ', ' + st_usd(x.cents) + '), and ' + (x.rows === 1 ? 'it is' : 'they are') + ' now the whole ' + st_apLabel(x.ap) + ' pull.');
+    said.push('Check: every ' + SP.apLabel(x.ap) + ' row came from “' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x)
+      + ' (' + st_rows(x.rows) + ', ' + st_usd(x.cents) + '), and ' + (x.rows === 1 ? 'it is' : 'they are') + ' now the whole ' + SP.apLabel(x.ap) + ' pull.');
   }
   for (const z of shrinks) {
     warn = true;
-    said.push('Check: the ' + st_apLabel(z.ap) + ' pull now has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
+    said.push('Check: the ' + SP.apLabel(z.ap) + ' pull now has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
       + '), where the pull it replaced had ' + SP.fmtInt(z.was.rows) + ' (' + st_usd(z.was.cents) + ').');
   }
   if (baeShrink) {
@@ -1054,15 +1048,15 @@ SP.applyImport = function applyImport(parsed) {
   }
   // §77 a held appropriation keeps its held pull: the one replaced now is not kept, and the message says so
   const heldNow = aps.filter(ap => before[ap] && !same.includes(ap) && SP.holdOf(ap));
-  if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(st_apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
+  if (heldNow.length) said.push('What changed still compares ' + st_list(heldNow.map(SP.apLabel)) + ' with the held pull' + (heldNow.length === 1 ? '' : 's')
     + ' (release it on What Changed to compare with the last pull again).');
   const replaced = aps.filter(ap => before[ap] && !same.includes(ap) && !SP.holdOf(ap));
-  if (replaced.length) said.push('The ' + st_list(replaced.map(st_apLabel)) + ' pull' + (replaced.length === 1 ? ' it replaces is' : 's it replaces are')
+  if (replaced.length) said.push('The ' + st_list(replaced.map(SP.apLabel)) + ' pull' + (replaced.length === 1 ? ' it replaces is' : 's it replaces are')
     + ' kept for What changed.');
   // "the earlier pull What changed compares with is kept" was said of a pull imported twice into a page that held no
   // earlier pull at all, and What changed then said "Only one pull so far" (review SEAM-6, F10, SCR2-6, BP-5)
   const sameWith = same.filter(k => st.pulls.previous[k]), sameAlone = same.filter(k => !st.pulls.previous[k]);
-  const sameLead = ks => 'The ' + st_list(ks.map(st_apLabel)) + ' pull' + (ks.length === 1 ? ' is the same as the one' : 's are the same as the ones') + ' on screen, row for row';
+  const sameLead = ks => 'The ' + st_list(ks.map(SP.apLabel)) + ' pull' + (ks.length === 1 ? ' is the same as the one' : 's are the same as the ones') + ' on screen, row for row';
   if (sameWith.length) said.push(sameLead(sameWith) + ', so What changed still compares ' + (sameWith.length === 1 ? 'it' : 'each')
     + ' with the pull before it, and says nothing changed since.');
   if (sameAlone.length) said.push(sameLead(sameAlone) + '; there is no earlier ' + (sameAlone.length === 1 ? 'pull' : 'pull of ' + (sameAlone.length === 2 ? 'either' : 'any'))
@@ -1078,7 +1072,7 @@ SP.applyImport = function applyImport(parsed) {
       // to the minute when it came in the same day as this import: "keep their pulls of 2026-11-09" on the day of a
       // second import said nothing about which pulls were the older ones (review SCR2-11)
       const at = before[a.id].importedAt;
-      const sec = x => { const t = new Date(Date.parse(x)); return isNaN(t.getTime()) ? '' : ':' + st_pad(t.getSeconds()); };
+      const sec = x => { const t = new Date(Date.parse(x)); return isNaN(t.getTime()) ? '' : ':' + SP.pad2(t.getSeconds()); };
       const d = (!st_day(at) || st_day(at) !== st_day(importedAt) ? st_day(at)
         : st_when(at) !== st_when(importedAt) ? st_when(at) : st_when(at) + sec(at)) || 'an unknown date';
       if (!byDay.has(d)) byDay.set(d, []);
@@ -1091,7 +1085,7 @@ SP.applyImport = function applyImport(parsed) {
   if (unread.length) {
     warn = true;
     const n = unread.reduce((a, [, k]) => a + k, 0);
-    said.push(st_list(unread.map(([ap, k]) => SP.fmtInt(k) + ' ' + st_apLabel(ap))) + ' row' + (n === 1 ? '' : 's')
+    said.push(st_list(unread.map(([ap, k]) => SP.fmtInt(k) + ' ' + SP.apLabel(ap))) + ' row' + (n === 1 ? '' : 's')
       + ' could not be read (FY or Amount): ' + (n === 1 ? 'it is' : 'they are') + ' kept and counted nowhere (see the Import report).');
   }
   const baeBad = baeIn ? st.bae.current.rows.filter(r => r.bad && r.bad.length).length : 0;
@@ -1111,7 +1105,7 @@ SP.applyImport = function applyImport(parsed) {
     for (const d of db) if (d.column === 'Date' && aps.includes(d.ap) && Number.isSafeInteger(d.cents)) inNo.set(d.ap, (inNo.get(d.ap) || 0) + d.cents);
     const share = [...inNo].map(([ap, c]) => {
       const tot = st_pullCents(st.pulls.current[ap]);
-      return st_usd(c) + ' of ' + st_apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
+      return st_usd(c) + ' of ' + SP.apLabel(ap) + '’s ' + st_usd(tot) + (tot > 0 && SP.fmtPct ? ' (' + SP.fmtPct(c / tot) + ')' : '');
     });
     said.push(st_rows(dDate) + ' ' + (dDate === 1 ? 'has a Date' : 'have a Date') + ' that could not be read: ' + (dDate === 1 ? 'it is' : 'they are')
       + ' in the No date column, in no month' + (share.length ? ', holding ' + st_list(share) : '') + ' (the Import report lists each one).');
@@ -1407,8 +1401,7 @@ function st_ufrPut(E) {
   st_changed(false);
 }
 function st_ufrLog(E, at, act, ap, fy, title, said) {
-  const a = SP.APS.find(x => x.id === ap);
-  E.log.push({ at, act, where: (a ? a.label : String(ap)) + ' ' + SP.fyText(fy), title: String(title || ''), said: String(said || '') });
+  E.log.push({ at, act, where: SP.apLabel(ap) + ' ' + SP.fyText(fy), title: String(title || ''), said: String(said || '') });
   if (E.log.length > ST_UFR_LOG_MAX) E.log.splice(0, E.log.length - ST_UFR_LOG_MAX);
 }
 // the fields of a line as typed -> {line} or {why}
@@ -1881,7 +1874,7 @@ SP.holdPull = function holdPull(ap, which, nowIso) {
 };
 SP.releasePull = function releasePull(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
-  if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + (a ? a.label : ap) + '.' };
+  if (!a || !SP.holdOf(ap)) return { ok: false, message: 'Nothing is held for ' + SP.apLabel(ap) + '.' };
   if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot release a held pull.' };
   delete st.hold[ap];
   if (!Object.keys(st.hold).length) delete st.hold;
@@ -1928,7 +1921,7 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
 SP.clearYearStart = function clearYearStart(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   const was = a ? SP.yearStartOf(ap) : null;
-  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + (a ? a.label : ap) + '.' };
+  if (!a || !was) return { ok: false, message: 'No start of the year is set for ' + SP.apLabel(ap) + '.' };
   if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot clear the start of the year.' };
   const P = Object.assign({}, st.pulls.yearStart), R = Object.assign({}, st.yearStart);
   delete P[ap]; delete R[ap];
