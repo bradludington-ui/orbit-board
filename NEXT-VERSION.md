@@ -769,7 +769,11 @@ Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filte
      the appropriation's OSD goal line), or **B2** keep the appropriation's charts and say so under them.
   C. A requirement split between two offices: count its share by office (as the PMO tabs do), or only under the office that
      owns it?
-- **Checks to hold:** figures checked from a fixture with two offices whose numbers differ, so the wrong office's numbers fail
+- **Brad's answers** (12 Dec 2026): A, *"always to All PMOs to start"*: the picker opens on All PMOs every time. B, *"reflection
+  of just that PMO"*: B1, the office's own burn-up (its obligations against its plan, with the appropriation's OSD goal
+  line). C, *"only reflect what's allocated to that PMO as it's a PMO specific view"*: a requirement split between offices
+  counts only the share allocated to the chosen office, as the PMO tabs count it. It still waits for his go.
+- **Checks to hold:** figures checked from a fixture with two offices (one requirement split between them) whose numbers differ, so the wrong office's numbers fail
   the check; all PMOs gives today's page, number for number; still one printed sheet with the fullest office; each check
   proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px and of the printed
   page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
