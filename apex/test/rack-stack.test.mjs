@@ -173,8 +173,8 @@ try {
   const plan1 = await planSnap();
   for (const k of Object.keys(plan0)) C.eq('Rack & Stack moved nothing on ' + k, J(plan1[k]), J(plan0[k]));
   C.chk('the O&M spend plan page: FY27 Approved 10.30, AV 3.30, PP 7.00, the months 7.00 2.00 0.50 0.80, cumulative to 10.30',
-    /FY202710\.3010\.30†/.test(plan1.om) && /Air Vehicle \(AV\)3\.30/.test(plan1.om) && /Propulsion \(PP\)7\.00/.test(plan1.om) && /Monthly Totals10\.30---7\.002\.000\.500\.80-------10\.30/.test(plan1.om) && /Cumulative Totals10\.30---7\.009\.009\.5010\.30/.test(plan1.om), plan1.om.slice(0, 600));
-  C.chk('the Summary and the Overview say Approved $10.30M for O&M FY27, the strip’s “in the spend plan”', /O&MFY202710\.30/.test(plan1.summary) && /TOTAL - Sustainment10\.30/.test(plan1.summary) && /Approved \(\$M\)10\.30/.test(plan1.overview));
+    /FY2710\.3010\.30†/.test(plan1.om) && /Air Vehicle \(AV\)3\.30/.test(plan1.om) && /Propulsion \(PP\)7\.00/.test(plan1.om) && /Monthly Totals10\.30---7\.002\.000\.500\.80-------10\.30/.test(plan1.om) && /Cumulative Totals10\.30---7\.009\.009\.5010\.30/.test(plan1.om), plan1.om.slice(0, 600));
+  C.chk('the Summary and the Overview say Approved $10.30M for O&M FY27, the strip’s “in the spend plan”', /O&MFY2710\.30/.test(plan1.summary) && /TOTAL - Sustainment10\.30/.test(plan1.summary) && /Approved \(\$M\)10\.30/.test(plan1.overview));
   const bd = plan1.pdfDm.join('|'), bD = plan1.pdfD.join('|');
   C.chk('the PDF (both lanes): Approved by service and in total, Required = Approved + the tracker', bd.includes('USAF|$|16,600,000|$|7,500,000|-|$|7,500,000|$|(9,100,000)') && bd.includes('USAF AFRC|$|800,000|$|800,000') && bd.includes('USMC (F-35B)|$|2,000,000|$|2,000,000') && bd.includes('TOTAL|$|20,400,000|$|10,300,000|-|$|10,300,000|$|(10,100,000)') && bd.includes('Air Vehicle (AV)|FY27|3.30') && bd.includes('Propulsion (PP)|FY27|7.00'));
   C.chk('the PDF (Discretionary): Approved $3,000,000, and every unfunded dollar in the Delta', bD.includes('TOTAL|$|20,400,000|$|3,000,000|-|$|3,000,000|$|(17,400,000)') && bD.includes('FY27|3.00|3.00†'));

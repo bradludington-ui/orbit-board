@@ -15,7 +15,6 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
 import { pageHtml, scratchDir, checks } from './harness.mjs';
-const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const C = checks('outlook-print');
 const J = x => JSON.stringify(x);
@@ -53,7 +52,7 @@ try {
     const E = ui_model().E, lines = [];
     SP.APS.forEach((a, k) => { for (let i = 0; i < 7; i++) lines.push({ ap: a.id, fy: E, sheet: a.label, row: 10 + i, rank: String(i + 1), title: long + (k * 10 + i + 1), pmo: ['AV', 'PP', 'CDS'][i % 3],
       ccar: 'TS' + k + i, cents: [4e7 + i * 1e7, 1e7, 0, 0, 0, 0, 0], total: 5e7 + i * 1e7, status: 'Unfunded', exec: '', sfcb: '' }); });
-    SP.setUfr({ ok: true, fy: E, name: 'UFR ' + fy2(E) + '.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines }, '2026-12-11T15:00:00.000Z');
+    SP.setUfr({ ok: true, fy: E, name: 'UFR FY' + E + '.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines }, '2026-12-11T15:00:00.000Z');
     return E;
   }, LONG);
   await p.evaluate(() => { const nb = document.getElementById('uiNavBtn'); if (nb && !nb.hidden && nb.getAttribute('aria-expanded') === 'false') nb.click(); document.querySelector('#uiNav [data-v="outlook"]').click(); });

@@ -114,7 +114,7 @@ try {
   C.chk('there is no import button on this page: it is in Settings (CONTRACT §39)', !m.querySelector('[data-act=ufrpick]') && !m.querySelector('input[type=file]'));
   SP.setUfr(UFR, '2026-11-14T15:00:00.000Z'); await settle(40);
   m = A.main();
-  C.eq('the title, and which tracker and how many lines', J([m.querySelector('.ovtitle').textContent, m.querySelector('#uiUfrSub').textContent]), J(['Unfunded requirements (UFR)', 'FY2027 UFR tracker, loaded 2026-11-14 · 5 lines']));
+  C.eq('the title, and which tracker and how many lines', J([m.querySelector('.ovtitle').textContent, m.querySelector('#uiUfrSub').textContent]), J(['Unfunded requirements (UFR)', 'FY27 UFR tracker, loaded 2026-11-14 · 5 lines']));
   C.eq('§78 PMO and FY in the bar at the top; Funding status and Find stay on the page, in order', J([[...m.querySelectorAll('#uiPicks label')].map(l => l.firstChild.textContent.trim()), [...m.querySelectorAll('.ufrbar label')].map(l => l.firstChild.textContent.trim())]), J([['PMO', 'FY'], ['Funding status', 'Find']]));
   C.eq('§49 above them, a button for each appropriation the lists hold, All pressed', J([...m.querySelectorAll('.ufrapbar button[data-act=ufrap]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : ''))), J(['All appropriations *', 'O&M', 'Initial Spares']));
   C.chk('§78 the filter bar is the first thing on the page, and the page’s own picker bar follows it', m.firstElementChild.id === 'uiFilters' && m.children[1].classList.contains('ufrbar'));

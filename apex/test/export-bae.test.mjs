@@ -20,7 +20,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, checks, scratchDir, oldUnobligatedHeadings } from './harness.mjs';
+import { loadTool, checks, scratchDir, oldUnobligatedHeadings, fy96Source } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 oldUnobligatedHeadings();   // this file compares the workbook with builds from before 19 Nov 2026
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -243,7 +244,7 @@ async function toolBefore() {
   for (const f of files) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), r.stdout);
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return loadTool({ html: assemble({ modules: MODS }) });
@@ -262,7 +263,6 @@ function oracle(name, args) {
 function reportFile(file) {
   const r = py(['-c', `
 import json, sys, openpyxl
-const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 ws = openpyxl.load_workbook(sys.argv[1]).worksheets[0]
 def txt(v):
     if v is None: return None
@@ -429,7 +429,7 @@ try {
       const keys = Object.keys(X.blocks).filter(k => X.blocks[k].ap === ap), bad = [];
       keys.forEach((k, j) => {
         const row = rows[3 + j];
-        if (!row || row.v(0) !== X.blocks[k].fy) { bad.push(k + ' FY ' + (row && row.v(0))); return; }
+        if (!row || row.v(0) !== X.blocks[k].fy % 100) { bad.push(k + ' FY ' + (row && row.v(0))); return; }  // §96: the cell holds 27, shown "FY"00
         figRow(k, row, 1, X.blocks[k], marksOf(X.blocks[k]), bad);
       });
       const A = X.aps[ap], tr = rows[3 + keys.length];
@@ -481,7 +481,8 @@ try {
       const bad = [];
       keys.forEach((k, j) => {
         const row = rows[3 + j];
-        if (!row || row.v(1) !== Number(k.split('|')[1])) { bad.push(k + ' row ' + (row && row.v(1))); return; }
+        if (!row || row.v(1) !== Number(k.split('|')[1]) % 100) {   // §96: the FY cell holds 27, shown "FY"00
+          bad.push(k + ' row ' + (row && row.v(1))); return; }
         if (tab[k].basis !== (tab[k].sect ? 'row' : 'planEvent')) bad.push(k + ' the oracle’s basis and § disagree');
         figRow(k, row, 2, tab[k], rmk(k), bad);
       });

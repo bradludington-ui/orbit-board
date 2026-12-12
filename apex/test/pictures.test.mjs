@@ -22,7 +22,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { pageHtml, checks, scratchDir } from './harness.mjs';
+import { pageHtml, checks, scratchDir, fy96Source } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
@@ -62,7 +63,7 @@ async function pageBefore(dir) {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), r.stdout);
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble({ modules: MODS });
@@ -123,6 +124,7 @@ try {
   const b64 = readFileSync(join(FX, 'pull-all.xlsx')).toString('base64');
   async function open(ctx) {
     const p = await ctx.newPage();
+    await p.addInitScript(() => { window.fy2 = y => 'FY' + String(y).slice(-2); });   // §96, the same helper inside the page
     const w = { p, errors: [] };
     p.on('pageerror', e => w.errors.push(e.message));
     p.on('console', m => { if (m.type() === 'error') w.errors.push(m.text()); });
@@ -304,6 +306,7 @@ try {
       const OLD = join(tmp.dir, 'pictures-before.html');
       writeFileSync(OLD, html);
       const q = await ctx.newPage();
+      await q.addInitScript(() => { window.fy2 = y => 'FY' + String(y).slice(-2); });   // §96, the same helper inside the page
       const qe = [];
       q.on('pageerror', e => qe.push(e.message));
       await q.goto(pathToFileURL(OLD).href);
@@ -381,7 +384,6 @@ try {
   writeFileSync(zp, Buffer.from(zip64, 'base64'));
   const zr = JSON.parse(py(['-c', `
 import io, json, struct, sys, zipfile, zlib
-const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 from PIL import Image
 z = zipfile.ZipFile(sys.argv[1])
 out = {'bad': z.testzip(), 'names': z.namelist(), 'png': [], 'phys': []}

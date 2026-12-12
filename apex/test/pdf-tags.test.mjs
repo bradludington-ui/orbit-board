@@ -150,7 +150,7 @@ try {
     if (docN === 1) {
       C.eq(who + 'the headings, in order: the status page, its table, the section opener, the section, the unfunded list', J(heads),
         J(['H1 Tessa Program - Spend Plan / Operations & Maintenance', 'H2 O&M by fiscal year', 'H2 Each PMO in O&M',
-          'H1 FY2027 Spend Plan / Operations & Maintenance', 'H2 Tessa Program - FY27 Spend Plan / Operations & Maintenance', 'H1 Unfunded requirements']));
+          'H1 FY27 Spend Plan / Operations & Maintenance', 'H2 Tessa Program - FY27 Spend Plan / Operations & Maintenance', 'H1 Unfunded requirements']));
       // 7 the spend plan table runs onto more pages, and its column headings are read once
       const sp = []; each(T.top, el => { if (el.role === 'Table' && el.kids[0] && words(el.kids[0]).includes('Award Date')) sp.push(el); });
       const pagesOfSp = new Set(); each(sp[0], el => { for (const [pg] of el.mc) pagesOfSp.add(pg); });

@@ -277,13 +277,13 @@ try {
   await block('help', async () => {
     const T = await boot(pageHtml({}));
     const h = flat((await T.help()).textContent);
-    C.chk('Help: the list is FY25 money outside O&M, while First FY is 2025 or earlier, by the pull’s Budget and the report’s two marks',
-      h.includes('The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is 2025 or earlier): the CCaR pull’s rows whose Budget '
+    C.chk('Help: the list is FY25 money outside O&M, while First FY is FY25 or earlier, by the pull’s Budget and the report’s two marks',
+      h.includes('The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is FY25 or earlier): the CCaR pull’s rows whose Budget '
         + 'holds the word, and the BAE report’s rows whose Budget Name or Budget Flex 02 holds it; OBBBA money of any other FY is not listed.')
       && !h.includes('the Import report lists the OBBBA money outside O&M it counts'), h.slice(0, 300));
     T.t.close();
     const rd = flat(readFileSync(join(HERE, '..', 'README.md'), 'utf8'));
-    C.chk('README: the same', rd.includes('The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is 2025 or earlier): the CCaR '
+    C.chk('README: the same', rd.includes('The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is FY25 or earlier): the CCaR '
       + 'pull\'s rows whose Budget holds the word, and the BAE report\'s rows whose Budget Name or Budget Flex 02 holds it. OBBBA money of any other FY is not listed.')
       && !rd.includes('and the Import report lists it as such'), '');
   });

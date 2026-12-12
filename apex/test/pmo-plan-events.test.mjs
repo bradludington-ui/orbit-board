@@ -30,7 +30,7 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, keepEveryYear } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, keepEveryYear, fy96Source } from './harness.mjs';
 const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
@@ -258,7 +258,7 @@ async function assembleBefore() {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), r.stdout);
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble;
@@ -433,7 +433,7 @@ try {
           const r = R[3 + j] || [];
           // the appropriation's name on the first of its rows (merged down them, as every table of blocks prints it)
           const first = j === 0 || rs[j - 1][0].split('|')[0] !== k.split('|')[0];
-          const want = [first ? AP[k.split('|')[0]] : undefined, Number(k.split('|')[1]), a / 1e8, u / 1e8, o / 1e8, (a - o) / 1e8];
+          const want = [first ? AP[k.split('|')[0]] : undefined, Number(k.split('|')[1]) % 100, a / 1e8, u / 1e8, o / 1e8, (a - o) / 1e8];   // §96: the FY cell holds 27, shown "FY"00
           if (r[0] !== want[0] || r[1] !== want[1] || [2, 3, 4, 5].some(c => typeof r[c] !== 'number' || Math.abs(r[c] - want[c]) > 1e-9)) bad.push(k + ' ' + J(r.slice(0, 6)) + ' want ' + J(want));
           const op = a ? o / a : null;
           if (op === null ? r[6] != null && r[6] !== '' : typeof r[6] !== 'number' || Math.abs(r[6] - op) > 1e-12) bad.push(k + ' Obl % ' + r[6]);

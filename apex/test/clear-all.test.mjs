@@ -169,6 +169,17 @@ try {
   // nine records with no description typed: the pull's six CCaR records and the tracker's three
   C.eq('… and Clear all says so in the tick’s own words', (await look()).msg, 'Clear all: “Show only the 9 with none typed” is unticked.');
 
+  // ============================================================================ the Monthly Outlook's PMO (§93)
+  await go('outlook');
+  await pickBy('select[data-fkey="olpmo"]', AV);
+  L = await look();
+  C.chk('Monthly Outlook: the PMO picked has its chip, and the header names it (§93)', J(L.chips) === J(['PMO: ' + AV])
+    && /· AV · Monthly Outlook/.test(await p.$eval('#uiOlTitle', e => e.textContent)), J([L.chips, await p.$eval('#uiOlTitle', e => e.textContent)]));
+  await press('#uiFilters .fclear');
+  L = await look();
+  C.chk('… Clear all puts it back at All PMOs, says so, draws the page once', !L.chips.length && await p.evaluate(() => ui.ol.pmo === null && document.querySelector('select[data-fkey="olpmo"]').selectedIndex === 0)
+    && L.msg === 'Clear all: PMO is back at All PMOs.' && L.draws === 1 && !/· AV ·/.test(await p.$eval('#uiOlTitle', e => e.textContent)), J(L));
+
   // ============================================================================ nothing that narrows goes without a chip
   // Read off every screen: a box whose first choice is All, a Find box, a row of buttons whose first is All, a "show only"
   // tick. Each is in the bar or marked data-narrow, which is what gives it its chip, so a control added later without one

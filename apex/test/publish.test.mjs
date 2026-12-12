@@ -337,7 +337,7 @@ try {
     has(Ppp.pages[0], 'FM Leads: O&M: O. Lead | Initial Spares: S. Lead') && has(Ppp.pages[1], 'O&M FM Lead: O. Lead') && has(Ppp.pages[2], 'Initial Spares FM Lead: S. Lead'), J(Ppp.pages.map(p => texts(p).filter(s => /Lead/.test(s)))));
   C.chk('a PMO’s document: one stoplight at the front, a page per appropriation and year, then its unfunded list',
     Ppp.pages.length === 4 && texts(Ppp.pages[0]).includes('Propulsion (PP) by appropriation and fiscal year') && texts(Ppp.pages[1]).includes('Propulsion (PP) - Operations & Maintenance')
-    && texts(Ppp.pages[2]).includes('Propulsion (PP) - Initial Spares') && texts(Ppp.pages[2]).includes('PMO Spend Plan - Initial Spares FY2027') && texts(Ppp.pages[3]).includes('Unfunded requirements'),
+    && texts(Ppp.pages[2]).includes('Propulsion (PP) - Initial Spares') && texts(Ppp.pages[2]).includes('PMO Spend Plan - Initial Spares FY27') && texts(Ppp.pages[3]).includes('Unfunded requirements'),
     J(Ppp.pages.map(p => texts(p).slice(0, 4))));
   C.eq('only its first page is a stoplight', Ppp.pages.filter(p => texts(p).some(s => /^Execution status/.test(s))).length, 1);
   const P0 = noBreak(SP.publishPages(D0.docs[0], Object.assign({}, ctx, { ufrFiles: [], emblem: null, fm: {}, program: '' })));

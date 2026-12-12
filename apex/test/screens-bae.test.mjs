@@ -36,6 +36,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
 import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, oldUnobligatedHeadings } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 oldUnobligatedHeadings();   // this file compares the screens with builds from before 19 Nov 2026
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -114,7 +115,6 @@ const HOSTILE_NAME = 'USAF O&M- <img src=x onerror=alert(1)> Hostile Line Discre
 const HOSTILE_FILE = '"><img src=x onerror=alert(2)>_bae.xlsx';
 py(['-c', String.raw`
 import sys, openpyxl
-const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Report'
 ws.append(['Budget Name', 'Budget FY Numeric', 'Budget Approved Amount ($M)', 'Budget Authorized Amount ($M)'])
 ws.append([sys.argv[2], 2026, 125000000, 100000000])
@@ -818,7 +818,8 @@ try {
       C.chk('no report (' + name + '): the plan holds no report', st.bae && st.bae.current === null && st.bae.previous === null, J(st.bae));
       const html = pageHtml({ state: st });
       const A = await boot({ html }), B = await boot({ html: swap(swap(html, nowUi, oldUi.stdout), nowCss, oldCss.stdout) });
-      const same = (what, f) => { const a = f(A), b = f(B); C.chk('no report (' + name + '): ' + what + ' is drawn as before §14', a === b, a.length + ' vs ' + b.length + ' characters, first difference at ' + [...a].findIndex((ch, i) => ch !== b[i])); };
+      // §96: the older page wrote a fiscal year FY2027, this one FY27: only that is read alike, nothing else
+      const same = (what, f) => { const a = f(A), b = f(B).replace(/\bFY20(\d\d)\b/g, 'FY$1'); C.chk('no report (' + name + '): ' + what + ' is drawn as before §14', a === b, a.length + ' vs ' + b.length + ' characters, first difference at ' + [...a].findIndex((ch, i) => ch !== b[i])); };
       // the top's frame (the name, the menu's place) is APEX's since CONTRACT §18: what the top SAYS is compared
       same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
       same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);

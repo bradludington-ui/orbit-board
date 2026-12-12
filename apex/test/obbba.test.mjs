@@ -29,7 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, keepEveryYear } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, keepEveryYear, fy96Source } from './harness.mjs';
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -190,7 +190,7 @@ async function assembleBefore() {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), r.stdout);
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble;
@@ -514,7 +514,7 @@ try {
     const Su = sheetRows(Bk, 'Summary');
     const texts = Su.map(r => (r || []).filter(v => typeof v === 'string').join(' | '));
     C.chk('workbook, Summary: the two notes, in the screen’s words', texts.includes(EXP_NOTE) && texts.includes(NOBLOCK_NOTE), J(texts.slice(-14)));
-    C.chk('workbook, Summary: no O&M FY25 row', !Su.some(r => r && r[1] === 2025 && r[0] === 'O&M'));
+    C.chk('workbook, Summary: no O&M FY25 row', !Su.some(r => r && r[1] === 25 && r[0] === 'O&M'));
     const Sl = sheetRows(Bk, 'Slide Snapshots').map(r => (r || []).filter(v => typeof v === 'string').join(' '));
     C.chk('workbook, Slide Snapshots: no O&M FY25 block', !Sl.some(s => /O&M FY25/.test(s)) && Sl.some(s => /Full Fund FY25/.test(s)));
     const Na = sheetRows(Bk, 'Not Allocated').map(r => (r || []).join(' '));

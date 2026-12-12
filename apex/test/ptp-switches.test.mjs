@@ -288,7 +288,7 @@ try {
     C.eq(t + ': its third line is what is shown, and nothing more', first[2], every ? 'All services, both lanes' : 'Services shown: all; lanes shown: Discretionary');
     C.chk(t + ': the note over Why it differs is the page’s', first.includes(every ? NOTE : NOTE + ' ' + NOTE_OFF), first.filter(x => /^The plan at the start/.test(x)).join(' ¦ '));
     C.chk(t + ': no line of the sheet says Why it differs reads every row', !first.some(x => OLD_WORDS.test(x)), first.filter(x => OLD_WORDS.test(x)).join(' ¦ '));
-    const top = sh.rows.find(r => r.cells[0] && r.cells[0].v === 'O&M' && r.cells[1] && r.cells[1].v === 2027);
+    const top = sh.rows.find(r => r.cells[0] && r.cells[0].v === 'O&M' && r.cells[1] && r.cells[1].v === 27);
     const at = first.indexOf('Why it differs, by PMO ($M)'), tot = sh.rows.slice(at).find(r => r.cells[0] && r.cells[0].v === 'TOTAL');
     C.eq(t + ': the first table’s plan for the year, and Why it differs’ TOTAL [start, new, dropped, in place, unreadable, now, later, earlier, ✓] ($M)', [top ? vals(top)[2] : null, tot ? vals(tot).slice(1) : null],
       [o.start / 1000, [o.start / 1000, o.added / 1000, -o.dropped / 1000, o.inPlace / 1000, 0, o.now / 1000, o.later / 1000, o.earlier / 1000, '✓']]);
@@ -378,7 +378,7 @@ rows = [list(r) for r in ws.iter_rows(values_only=True)]
 a = [r[0] if isinstance(r[0], str) else '' for r in rows]
 at = a.index('Why it differs, by PMO ($M)')
 tot = next(r for r in rows[at:] if r[0] == 'TOTAL')
-top = next(r for r in rows if r[0] == 'O&M' and r[1] == 2027)
+top = next(r for r in rows if r[0] == 'O&M' and r[1] == 27)
 print(json.dumps({'line3': a[2], 'note': [x for x in a if x.startswith('The plan at the start')], 'old': [x for x in a if 'reads every row' in x or 'whatever the switches' in x],
   'top': top[2], 'total': list(tot[1:10]), 'pmo': {r[0]: list(r[1:9]) for r in rows[at + 1:rows.index(tot)]}}))`, xl]).toString());
   C.eq('Chromium, Export Excel with Mandatory off (read by openpyxl): the file says [filtered]; the sheet’s third line, its note, the first table’s plan for the year, and Why it differs’ TOTAL and PMO rows ($M)',

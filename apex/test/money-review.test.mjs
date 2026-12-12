@@ -208,13 +208,14 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
   const sheet = name => spec.sheets.find(s => s.name === name);
   const fmtOf = c => (c && c.s && c.s.fmt) || '';
   const sm = sheet('Summary');
-  const smRow = sm.rows.find(r => r.cells[1] && r.cells[1].v === 2026), smTot = sm.rows.find(r => r.cells[0] && r.cells[0].v === 'TOTAL - Sustainment');
+  const smRow = sm.rows.find(r => r.cells[1] && r.cells[1].v === 26)   // §96: the FY cell holds 26, shown "FY"00
+ , smTot = sm.rows.find(r => r.cells[0] && r.cells[0].v === 'TOTAL - Sustainment');
   C.chk('R3: workbook Summary: the entered Authorized cell is the figure, its format marks ‡', !!smRow && smRow.cells[3].v === AUTH / 1e8 && fmtOf(smRow.cells[3]).includes('‡'), JSON.stringify(smRow && smRow.cells[3]));
   C.chk('R3: workbook Summary: the TOTAL Authorized is marked ‡', !!smTot && fmtOf(smTot.cells[3]).includes('‡'), JSON.stringify(smTot && smTot.cells[3]));
   const texts = sh => sh.rows.flatMap(r => r.cells.map(c => (c && typeof c.v === 'string' ? c.v : ''))).join('\n');
   C.chk('R3: workbook Summary: a legend line explains ‡', /^‡$/m.test(texts(sm)) && /every service and lane/.test(texts(sm)));
   const oms = sheet('O&M');
-  const omRow = oms.rows.find(r => r.cells[0] && r.cells[0].v === 2026 && r.cells[2]);
+  const omRow = oms.rows.find(r => r.cells[0] && r.cells[0].v === 26 && r.cells[2]);
   C.chk('R3: workbook O&M sheet: the entered Authorized is marked ‡, and the mark explained', !!omRow && fmtOf(omRow.cells[2]).includes('‡') && /‡/.test(texts(oms)) && /every service and lane/.test(texts(oms)),
     JSON.stringify(omRow && omRow.cells[2]));
   C.chk('R3: workbook Settings: the switches line names what they do not reach', !/every figure counts only what is shown\)/.test(texts(sheet('Settings'))), texts(sheet('Settings')).split('\n').filter(x => /Switches/.test(x)).join(' / '));

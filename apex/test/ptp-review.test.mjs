@@ -242,8 +242,8 @@ try {
   Cp.t.close();
   // §86 the copy's own menu: a reader finds the view where the keeper does, and it draws there
   const Vo = await page(voA);
-  C.eq('§86 a view-only copy: Briefing and Spend Plans as the keeper’s page draws them but for the Monthly Outlook (§90, the keeper’s own), Plan vs Actual last after OPN', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
-    J([['Briefing', ['Overview', 'Summary', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
+  C.eq('§86 a view-only copy: Briefing and Spend Plans as the keeper’s page draws them, the Monthly Outlook with them (§95), Plan vs Actual last after OPN', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
+    J([['Briefing', ['Overview', 'Summary', 'Monthly Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
   const vm = await Vo.view('ptp');
   C.chk('… pressed there, it is the item pressed, and the view draws O&M FY27',
     (Vo.doc.querySelector('#uiNav [aria-pressed=true]') || {}).textContent === 'Plan vs Actual' && vm.querySelectorAll('section.ptpblk[data-bk="om|2027"]').length === 1,

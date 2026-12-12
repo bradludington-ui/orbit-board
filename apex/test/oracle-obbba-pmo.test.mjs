@@ -353,7 +353,7 @@ try {
       let ap = null;
       const badW = [];
       const gotKeys = data.map(r => { if (r[0]) ap = Object.keys(AP).find(a => AP[a] === r[0]); return ap + '|' + r[1]; });
-      C.eq(sc.name + ' Summary sheet: its rows are the oracle’s blocks', gotKeys, keys);
+      C.eq(sc.name + ' Summary sheet: its rows are the oracle’s blocks', gotKeys, keys.map(k => k.split('|')[0] + '|' + Number(k.split('|')[1]) % 100));   // §96: the FY cell holds 27
       data.forEach((r, j) => {
         const x = X.blocks[keys[j]];
         if (x && ![x.approved, x.authorized, x.obligated, x.unobligated].every((c, i) => moneyOk(r[2 + i], c))) badW.push(keys[j] + ' ' + J(r.slice(2, 6)));
@@ -465,7 +465,7 @@ try {
         const ks = tabOrder(Object.keys(tab)), bad = [];
         ks.forEach((k, j) => {
           const r = P[3 + j], x = tab[k];
-          if (!r || r[1] !== Number(k.split('|')[1]) || ![x.approved, x.authorized, x.obligated, x.unobligated].every((c, i) => moneyOk(r[2 + i], c))) bad.push(k + ' ' + J(r && r.slice(1, 6)));
+          if (!r || r[1] !== Number(k.split('|')[1]) % 100 || ![x.approved, x.authorized, x.obligated, x.unobligated].every((c, i) => moneyOk(r[2 + i], c))) bad.push(k + ' ' + J(r && r.slice(1, 6)));
         });
         C.chk(sc.name + ' ' + name + ': every row is the oracle’s, in the tab’s order (§16.1)', !bad.length, bad.slice(0, 3).join('; '));
         C.eq(sc.name + ' ' + name + ': §16.2’s line, only where a row is on its plan events', P.some(r => r && r[0] === PE_LINE), Object.values(tab).some(x => x.basis === 'planEvent'));

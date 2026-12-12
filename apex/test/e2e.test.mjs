@@ -395,7 +395,7 @@ try {
     const fmt = c => (styles[c[2]] || [])[4] || '';
     const sum = sh.find(x => x.name === 'Summary');
     if (C.chk('BAE: the workbook has a Summary sheet', !!sum)) {
-      const fyRows = sum.rows.filter(r => r.cells.some(c => c[0] === 1 && typeof c[1] === 'number' && c[1] > 1990));
+      const fyRows = sum.rows.filter(r => r.cells.some(c => c[0] === 1 && typeof c[1] === 'number' && fmt(c) === '"FY"00'));   // §96: the FY cell holds 27 shown FY27
       const keys = Object.keys(OB.blocks), bad = [];
       if (fyRows.length !== keys.length) bad.push(fyRows.length + ' FY rows, want ' + keys.length);
       fyRows.forEach((r, i) => {
@@ -584,7 +584,7 @@ try {
     && (await F2.p.$eval('#uiAsOf', e => e.value)) === '2026-10' && (await F2.p.$eval('#uiFirst', e => e.value)) === '2025');
   const obAfter = await obScreen(F2, 'OBBBA reopened');
   C.eq('OBBBA reopened: the Summary is the same, figure for figure', obAfter, obBefore);
-  // and its workbook: no O&M FY2025 row, the note on the Summary sheet, the rule on the Settings sheet
+  // and its workbook: no O&M FY25 row, the note on the Summary sheet, the rule on the Settings sheet
   await view(F2.p, 'summary');
   n = F2.downloads.length;
   await F2.p.click('[data-act=export]');
@@ -593,7 +593,8 @@ try {
     const R = JSON.parse(py([join(HERE, 'export-read.py'), xo.path]));
     const cellsOf = name => { const s = R.sheets.find(x => x.name === name); return s ? s.rows.map(r => r.cells) : []; };
     const sum = cellsOf('Summary'), texts = sum.flatMap(cs => cs.filter(c => typeof c[1] === 'string').map(c => c[1]));
-    const fys = sum.filter(cs => cs.some(c => c[0] === 1 && typeof c[1] === 'number' && c[1] > 1990)).map(cs => [(cs.find(c => c[0] === 0) || [])[1] || null, cs.find(c => c[0] === 1)[1]]);
+    const fyF = c => ((R.styles || [])[c[2]] || [])[4] === '"FY"00';   // §96: the FY cell holds 25 shown FY25
+    const fys = sum.filter(cs => cs.some(c => c[0] === 1 && typeof c[1] === 'number' && fyF(c))).map(cs => [(cs.find(c => c[0] === 0) || [])[1] || null, cs.find(c => c[0] === 1)[1]]);
     C.eq('OBBBA reopened: the workbook’s Summary has the oracle’s blocks (no O&M FY25)', fys.length, Object.keys(OO.blocks).length);
     C.chk('OBBBA reopened: … and says what was left out, as the screen does', texts.includes(OB_NOTE) && NB_NOTES.every(x => texts.includes(x)), J(texts.slice(-8)));
     C.chk('OBBBA reopened: the Settings sheet states the rule', cellsOf('Settings').some(cs => cs.some(c => c[1] === RULE)));
