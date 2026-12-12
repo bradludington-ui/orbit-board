@@ -516,8 +516,8 @@ function ui_topTable(rows, opts) {
     if (withAp && opts.mergeAp) while (j + 1 < rows.length && rows[j + 1].ap === rows[i].ap) j++;
     for (let k = i; k <= j; k++) {
       const r = rows[k];
-      const apCell = !withAp ? '' : !opts.mergeAp ? '<td>' + ui_eSP.apLabel(r.ap) + '</td>'
-        : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_eSP.apLabel(r.ap) + '</th>' : '';
+      const apCell = !withAp ? '' : !opts.mergeAp ? '<td>' + ui_e(SP.apLabel(r.ap)) + '</td>'
+        : k === i ? '<th scope="rowgroup" rowspan="' + (j - i + 1) + '" class="apg">' + ui_e(SP.apLabel(r.ap)) + '</th>' : '';
       // § beside an Approved that is the CCaR plan because the BAE report has no figure for that block (§14.5); never
       // with no report, where every Approved is the plan and no row has an approvedSrc
       body.push('<tr data-bk="' + ui_e(SP.blockKey(r.ap, r.fy)) + '">' + apCell + '<td>' + ui_e(SP.fyText(r.fy)) + '</td>'
@@ -3228,7 +3228,7 @@ function ui_baeRead(M) {
             // §15.4: its only pull rows are FY2025 OBBBA funding, which is left out (the sheet's line says the same)
             : SP.isObbbaNoBlock(M, k) ? SP.OBBBA_NOBLOCK_WHERE
             : 'The CCaR pull has no rows for it, so no block is shown';
-        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_eSP.apLabel(ap) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
+        return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(SP.apLabel(ap)) + '</td><td>' + ui_e(SP.fyText(fy)) + '</td>' + ui_m(x.approved) + ui_m(x.authorized)
           + '<td class="wrap">' + ui_e(where) + '</td></tr>';
       }).join('') + '</tbody></table></div>'
     : '<p class="none">The report holds no sustainment budget that could be read.</p>'));
@@ -3487,7 +3487,7 @@ function ui_baeChanges() {
   out.push('<div class="tw"><table class="grid baeby"><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Approved before</th>'
     + '<th scope="col" class="n">Approved after</th><th scope="col" class="n">Change</th><th scope="col" class="n">Authorized before</th><th scope="col" class="n">Authorized after</th>'
     + '<th scope="col" class="n">Change</th></tr></thead><tbody>'
-    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_eSP.apLabel(x.ap) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
+    + Object.keys(D.byBlock).map(k => { const x = D.byBlock[k]; return '<tr data-bk="' + ui_e(k) + '"><td>' + ui_e(SP.apLabel(x.ap)) + '</td><th scope="row">' + ui_e(SP.fyText(x.fy)) + '</th>'
       + ui_m(x.approved[0]) + ui_m(x.approved[1]) + ui_m(x.approved[1] - x.approved[0]) + ui_m(x.authorized[0]) + ui_m(x.authorized[1]) + ui_m(x.authorized[1] - x.authorized[0]) + '</tr>'; }).join('')
     + '</tbody></table></div>');
   // a budget's FYs in words: those that moved, for a changed budget; those it holds, for one new or gone

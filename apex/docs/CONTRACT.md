@@ -4052,10 +4052,13 @@ efficient with the coating there's no overlapping code no double tapping dead co
   - unused inputs to eight functions;
   - the file name in the import's report, which is now worked out once, not once per line.
   `SP.approvedMark(row, model)` keeps its unused `model` on purpose: it matches `SP.authMark`'s, and every caller passes it.
-- **Held by** `test/one-rule.test.mjs` (17 checks). Each helper's answers are written out by hand: names, September against
+- **The first full run failed 27 test files**: four lookups written `ui_e(UI_AP_LABEL[x] || x)` had lost the name of their
+  call (`ui_eSP.apLabel(x)`), so Summary, the PMO page and two Settings tables could not be drawn. Fixed, and `one-rule`
+  now opens every view in the menu and tries each of its pickers, and fails on a view that cannot be drawn.
+- **Held by** `test/one-rule.test.mjs` (18 checks). Each helper's answers are written out by hand: names, September against
   October, 9:30 pm in Virginia. Reading the source, no module keeps its own copy of the name lookup, the fiscal-year rule, the
   date or the padding. A build reads 40 lines 40 times, with $0 lines taken out, with a year left out as well, and with nothing
-  taken out. Eight planted mistakes each turned a check red:
+  taken out. Every view draws. Nine planted mistakes each turned a check red:
   - a line read twice;
   - October read as this year;
   - the day in UTC;
@@ -4063,5 +4066,6 @@ efficient with the coating there's no overlapping code no double tapping dead co
   - the fiscal-year rule copied into the CR;
   - a date writer copied into the screens;
   - an unknown appropriation said as nothing.
+  - a lookup that lost its call's name, as in the first run.
   The full run and the design check (159 states) say nothing else moved.
 - Version `2026-12-12.3`.

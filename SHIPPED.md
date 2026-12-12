@@ -12,8 +12,9 @@ CONTRACT §98 is its record.
   - Nothing a person sees changes.
   - **Size:** level (146 lines in, 145 out), not the 150 fewer the review estimated: each copy became a one-line call
     in place, and the four shared helpers and their note add back about what the removed helpers took out.
-- **Held by:** `test/one-rule.test.mjs` (17 checks); eight planted mistakes each turned one red; the full run and the design
-  check (159 states).
+- **Held by:** `test/one-rule.test.mjs` (18 checks); nine planted mistakes each turned one red; the full run and the design
+  check (159 states). The first full run failed 27 files on four lookups that had lost their call's name (Summary and the PMO
+  page could not be drawn); fixed, and the test now opens every view.
 
 ### APEX 2026-12-12.2: the Monthly Outlook has no Late -- item 195, built on Brad's "Go on 195" of 12 Dec 2026; merged on his "Merge if successful run" of 12 Dec 2026 (PR #115)
 CONTRACT §97 is its record.

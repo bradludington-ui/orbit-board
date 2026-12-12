@@ -58,6 +58,28 @@ try {
   C.eq('… and with nothing taken out', c3, n);
   C.chk('… and the model is worked out: the $0 lines are out, FY26 is out when left out', M1 && M2 && M1.blocks.some(b => b.fy === 2026) && !M2.blocks.some(b => b.fy === 2026),
     JSON.stringify([M1 && M1.blocks.map(b => b.key), M2 && M2.blocks.map(b => b.key)]));
+  // every view draws: a helper renamed in one place and not the next is a view that cannot be drawn (the first full run of
+  // §98 found 27 test files failing on four lookups whose call lost its name)
+  S.setSettings({ asOf: '2026-11' }); await settle(80);
+  const doc = W.document, drawn = [];
+  const seen = [];
+  for (const v of [...doc.querySelectorAll('#uiNav [data-v]')].map(b => b.getAttribute('data-v'))) {
+    // the button found again each time: a draw replaces the menu, and a press on the button it replaced goes nowhere
+    const b = doc.querySelector('#uiNav [data-v="' + v + '"]');
+    b.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await settle(30);
+    if (b.isConnected || doc.querySelector('#uiNav [data-v="' + v + '"][aria-pressed="true"]')) seen.push(v);
+    const look = w => { const t = doc.getElementById('uiMain').textContent; if (/could not be drawn/.test(t)) drawn.push(b.getAttribute('data-v') + w + ': ' + (t.match(/could not be drawn[^.]*/) || [''])[0]); };
+    look('');
+    // and with each of its pickers on its second choice (the PMO page draws its tables only once a PMO is picked)
+    for (let k = 0; k < 6; k++) {
+      const sel = [...doc.querySelectorAll('#uiMain select[data-act]')][k];
+      if (!sel || sel.options.length < 2) continue;
+      sel.value = sel.options[1].value; sel.dispatchEvent(new W.Event('change', { bubbles: true })); await settle(20);
+      look(' with ' + sel.getAttribute('data-act') + ' = ' + sel.options[1].textContent);
+    }
+  }
+  C.chk('every view in the menu draws, with the pull loaded', seen.length >= 20 && seen.length === doc.querySelectorAll('#uiNav [data-v]').length && !drawn.length,
+    seen.length + ' views opened of ' + doc.querySelectorAll('#uiNav [data-v]').length + '; ' + JSON.stringify(drawn));
   A.close();
 } catch (e) { C.fail ? C.fail('the run threw', String(e && e.stack || e)) : C.chk('the run threw', false, String(e && e.stack || e)); }
 C.done();
