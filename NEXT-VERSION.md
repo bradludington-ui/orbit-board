@@ -899,6 +899,11 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
     Now, 30, 60, 90 and Rest of FY then hold every award still planned this fiscal year.
   - The note under the table says what Planned and Rest of FY are; the Help likewise.
   - Mocked up 12 Dec 2026 from a scratch copy of APEX, one printed sheet. Not built.
+  - **His choice of the two mock-ups** (12 Dec 2026): *"Five tiles."* *Executed against plan to date* stays, after *Awarded this
+    month*: Obligated · Awarded this month · Executed against plan to date · Planned, next 90 days · Expiring 30 Sep. Only the
+    Late tile goes; five tiles across, as now.
+  - And: *"In the bottom right tile, change Block to Appropriation"*: the expiring-money box's first heading reads
+    *Appropriation*, not *Block*.
 
 #### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued, not built)
 - **What was measured** (12 Dec 2026, Chromium, on the made-up pull and on copies of it 10 and 30 times as long; no real data):
