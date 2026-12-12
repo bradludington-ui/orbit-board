@@ -912,6 +912,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
 - **His answers** (12 Dec 2026): a real pull is about *"5k"* lines, and the work is *"APEX"*. At that size (the 10× copy,
   about 6,400 lines, is the nearest measured) the import takes 0.5 s and the slowest views 0.2 s; the gain from 1 to 3 is about
   0.1 s a view. Recommended: build 1 and 3 only if he wants headroom for larger pulls; not needed today.
+- **Decision** (Brad, 12 Dec 2026): *"Leave it queued"*. Nothing is built until he says go.
 
 ## Later
 
