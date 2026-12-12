@@ -722,7 +722,7 @@ waits for his go.
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
   full run; `npm run check`.
 
-#### 190. APEX: a printed page carries the CUI marking twice at its top and twice at its bottom (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §92)
+#### 190. APEX: a printed page carries the CUI marking twice at its top and twice at its bottom (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §92; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026, with a photograph of the printed Monthly Outlook: *"Can we remove the double CUI notice?"* APEX only. It
 waits for his go.
 - **What he sees:** two *CUI//REL TO US DoW* lines at the foot of the page (and two at its head). Item 189's printed outlook,
@@ -745,7 +745,7 @@ waits for his go.
   before and after; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
   `npm run check`.
 
-#### 191. APEX: the Monthly Outlook filtered to one PMO (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §93)
+#### 191. APEX: the Monthly Outlook filtered to one PMO (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §93; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filter by PMO?"* APEX only. It waits for his go.
 - **What he sees:** the outlook covers every PMO together. It follows the Filter's services and lanes, but it has no PMO choice.
   The Unfunded, SRRB, Requirements and My PMO views each have a PMO picker.
@@ -778,7 +778,7 @@ Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filte
   proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px and of the printed
   page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
-#### 192. APEX: an unfunded line whose PMO reads *Sustainment* belongs to PSM (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §94)
+#### 192. APEX: an unfunded line whose PMO reads *Sustainment* belongs to PSM (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §94; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Also, throughout, anything that is listed as Sustainment for the PMO belongs to PSM"*, then, of the
 questions: *"It's only affected by the UFR upload right now. Stick with the exact spelling. They should keep their sub PMO.
 APEX only"*. It waits for his go.
@@ -804,7 +804,7 @@ APEX only"*. It waits for his go.
   the same way; each check proven by a planted mistake; the design check; a CONTRACT section with Brad's words;
   `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
-#### 193. APEX: the fiscal year written one way everywhere, *FY27*, never *FY2027* (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §96)
+#### 193. APEX: the fiscal year written one way everywhere, *FY27*, never *FY2027* (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §96; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Let's be consistent with the way we speak to the fiscal year in APEX. I want it to read as FY27 vs
 FY2027"*. APEX only. It waits for his go.
 - **What he sees:** both forms. Most of APEX writes *FY2027* (the top bar, the block names such as *O&M FY2027*, chart titles,
@@ -837,7 +837,7 @@ FY2027"*. APEX only. It waits for his go.
   check proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px; a CONTRACT
   section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; `npm run check`.
 
-#### 194. APEX: the Monthly Outlook in every view-only copy, under a *Sustainment Portfolio* header (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §95)
+#### 194. APEX: the Monthly Outlook in every view-only copy, under a *Sustainment Portfolio* header (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §95; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Let's make the Monthly Outlook available to all PMOs. We do need a header at the top that refences this
 pull as a Sustainment Portfolio."* APEX only. It waits for his go.
 - **This departs from a contract decision, on his word:** item 188 (CONTRACT §90) kept the outlook out of view-only copies
@@ -887,6 +887,32 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   the team's moves), and the Calendar, PMO pages and Charts keep their own Late, which this item does not touch. Still one
   printed sheet. `SP.outlookOf` stops returning `late` for the outlook, or keeps it unread; the tests and CONTRACT §90/§91's
   lines about Late are changed with it, and a new CONTRACT section quotes him.
+
+#### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued, not built)
+- **What was measured** (12 Dec 2026, Chromium, on the made-up pull and on copies of it 10 and 30 times as long; no real data):
+  at the test pull's size (about 600 lines) APEX opens in 0.2 s, imports in 0.2 s and draws every view in under 0.1 s. At 30
+  times (about 19,000 lines): import 1.6 s; Publish 0.66–0.74 s, SFWG mode 0.55–0.76 s, the Monthly Outlook 0.2–0.34 s, every
+  other view under 0.15 s.
+- **Where the time goes**, by profile:
+  1. **The publish figures are worked out again on every draw.** `SP.publishData` takes about 230 ms at 30× each time Publish,
+     SFWG mode, the outlook's unfunded lists or the UFR view is drawn, though nothing it reads has changed. Proposed: keep the
+     last answer, keyed on the plan's change count (`st_gen`), the switches and the inputs' identity, and work it out again on
+     any change. A wrong cache is a wrong figure, so a test changes each input in turn and proves the answer moves with it.
+  2. **Laying out the long tables measures and writes in turn.** `ui_layout` toggles a class and then reads a width, table
+     after table, so the browser lays the page out again for each: 160–250 ms on Publish and SFWG at 30×. Proposed: read every
+     width first, then write every class, one layout instead of many. The design check (`design.test.mjs`) holds that nothing
+     on screen moves.
+  3. **Reading a workbook unescapes every cell with seven passes**, even the cells with no `&` in them (`xr_unesc`, 150 ms of
+     the 30× import). Proposed: return a cell with no `&` as it is. The reader's tests hold the text read.
+  4. Smaller: the import copies the whole plan through JSON (`st_clone`, 110 ms at 30×); the publish tally allocates a fresh
+     zero row per figure (`pb_zeros`). Looked at once 1 to 3 are done; left as they are if the gain is small.
+- **Expected:** at 30× each of Publish and SFWG mode from about 0.7 s to about 0.3 s, the import from 1.6 s to about 1.4 s; at
+  the test pull's size nothing a person would notice. No figure, word or layout changes; the full run, the design check and
+  the photographs before and after say so.
+- **His answers** (12 Dec 2026): a real pull is about *"5k"* lines, and the work is *"APEX"*. At that size (the 10× copy,
+  about 6,400 lines, is the nearest measured) the import takes 0.5 s and the slowest views 0.2 s; the gain from 1 to 3 is about
+  0.1 s a view. Recommended: build 1 and 3 only if he wants headroom for larger pulls; not needed today.
+- **Decision** (Brad, 12 Dec 2026): *"Leave it queued"*. Nothing is built until he says go.
 
 ## Later
 

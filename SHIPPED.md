@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-12: one CUI marking per printed edge, the Monthly Outlook by PMO and in every copy, Sustainment is PSM, fiscal years read FY27 -- items 190–194, built on Brad's "Go on 190–194" of 12 Dec 2026 (PR #114)
+### APEX 2026-12-12: one CUI marking per printed edge, the Monthly Outlook by PMO and in every copy, Sustainment is PSM, fiscal years read FY27 -- items 190–194, built on Brad's "Go on 190–194" of 12 Dec 2026; merged on his "Merge if successful run" of 12 Dec 2026 (PR #114)
 CONTRACT §92–§96 are its record.
 - **What he asked:** *"Can we remove the double CUI notice? Also for the monthly outlook, can we add a feature to filter by
   PMO?"*; *"A, always to All PMOs to start. B, reflection of just that PMO. C, only reflect what's allocated to that PMO as it's
