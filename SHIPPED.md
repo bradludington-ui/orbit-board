@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-12.2: the Monthly Outlook has no Late -- item 195, built on Brad's "Go on 195" of 12 Dec 2026 (PR #115)
+### APEX 2026-12-12.2: the Monthly Outlook has no Late -- item 195, built on Brad's "Go on 195" of 12 Dec 2026; merged on his "Merge if successful run" of 12 Dec 2026 (PR #115)
 CONTRACT §97 is its record.
 - **What he asked:** *"I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify.
   Prior to month end closeout, my team will push requirements into a future month"*; of the options, *"B and D"*; of the two

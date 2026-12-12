@@ -873,7 +873,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   Brad's words saying it replaces §90's view-only rule; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
   `npm run check`.
 
-#### 195. APEX: the Monthly Outlook says nothing about Late (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 195", APEX 2026-12-12.2, CONTRACT §97)
+#### 195. APEX: the Monthly Outlook says nothing about Late (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 195", APEX 2026-12-12.2, CONTRACT §97; merged 12 Dec 2026, PR #115)
 - **What he said:** *"I think relying on the Late references anywhere throughout the Monthly Outlook will be hard to justify.
   Prior to month end closeout, my team will push requirements into a future month based on the latest award information we
   have."* and *"Send me a mock up of what this final version will look like for the monthly Outlook"*.
