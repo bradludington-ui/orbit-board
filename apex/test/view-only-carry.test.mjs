@@ -355,7 +355,7 @@ try {
   C.eq('A1: the copy’s Unfunded list is the keeper’s, line for line: rank, title, record, PMO, amounts, status, Exec ready?, SFCB Action, New and Edited', cRows, kRows);
   C.chk('A1 (fixture): it holds a line added, one edited, a Mandatory line, a combined line, and no deleted line', kRows.some(r => r[11]) && kRows.some(r => r[12] && r[3] === 'Bravo Rework') && kRows.some(r => r[13]) && kRows.some(r => r[14])
     && !kRows.some(r => /Charlie/.test(r[3])), J(kRows.map(r => r[3])));
-  C.eq('A1: in the keeper’s ranking: O&M FY2027 as the keeper ranked it', cRows.filter(r => r[0] === 'om').map(r => [r[2], r[3]]),
+  C.eq('A1: in the keeper’s ranking: O&M FY27 as the keeper ranked it', cRows.filter(r => r[0] === 'om').map(r => [r[2], r[3]]),
     [['1', 'Delta Support'], ['2', 'India Added'], ['3', 'Mand Event'], ['4', 'Alpha Rework'], ['5', 'Bravo Rework'], ['6', 'Echo Combined'], ['7', 'Echo Second']].concat(cRows.filter(r => r[0] === 'om').slice(7).map(r => [r[2], r[3]])));
   const pdfs = async T => { await T.view('publish'); const out = []; for (const k of [...T.main().querySelectorAll('button[data-act=pubdoc]')].map(b => b.getAttribute('data-fkey'))) { await T.view('publish'); const d = await T.take([...T.main().querySelectorAll('button[data-act=pubdoc]')].find(b => b.getAttribute('data-fkey') === k)); out.push([d.name, asText(d)]); } return out; };
   const kP = await pdfs(A), cP = await pdfs(Cd);

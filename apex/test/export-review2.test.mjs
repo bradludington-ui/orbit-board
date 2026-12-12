@@ -27,6 +27,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTool, checks, scratchDir, pageHtml } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const READ = join(HERE, 'export-read.py'), MEASURE = join(HERE, 'export-review2.py');
@@ -93,7 +94,7 @@ const texts = sh => sh.rows.flatMap(r => r.cells.map(c => (c && typeof c.v === '
 function bigRows() {
   const rows = [];
   const base = (ap, fy, pmo, k) => ({ FY: fy, 'CCaR No': 'XR' + ap.toUpperCase() + fy + k, Title: 'Invented title ' + k + ' of ' + pmo, PMO: pmo,
-    Budget: BUD[ap], 'Plan Event': 'Invented plan event ' + k + ' for ' + pmo + ' in ' + AP_LABEL[ap] + ' FY' + fy + ', a long name to fill its line' });
+    Budget: BUD[ap], 'Plan Event': 'Invented plan event ' + k + ' for ' + pmo + ' in ' + AP_LABEL[ap] + ' ' + fy2(fy) + ', a long name to fill its line' });
   for (const ap of APS) {
     for (const fy of [2025, 2026, 2027]) {
       const key = ap + '|' + fy;
@@ -124,7 +125,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
   await T.imp(bigRows(), NOW, { asOf: '2026-03', firstFY: 2025 });
   const blocks = APS.flatMap(ap => [2025, 2026, 2027].map(fy => ap + '|' + fy));
   // [what, authorized entered, USAF off]
-  const CASES = [['nothing entered, every switch on', {}, false], ['O&M FY2026 entered, USAF off', { 'om|2026': 900000000 }, true],
+  const CASES = [['nothing entered, every switch on', {}, false], ['O&M FY26 entered, USAF off', { 'om|2026': 900000000 }, true],
     ['every block entered, USAF off', Object.fromEntries(blocks.map((k, i) => [k, 100000000 + i])), true],
     ['every block entered, every switch on', Object.fromEntries(blocks.map((k, i) => [k, 100000000 + i])), false]];
   let measured = 0;
@@ -174,7 +175,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
     C.chk(what + ': the † text says Approved stands in, the ‡ text that it covers every service and lane',
       /Approved is shown in its place/.test(SP.AUTH_MARK_TEXT['†']) && /every service and lane/.test(SP.AUTH_MARK_TEXT['‡']));
     // XP2-1: measured from the written file, in Carlito, never by the tool's own estimate
-    if (what.startsWith('O&M FY2026 entered')) {
+    if (what.startsWith('O&M FY26 entered')) {
       const f = await writeBook(SP, M, SP.state.pulls.current, SP.state.settings, 'marks.xlsx');
       const R = measure(f);
       const keyRows = spec.sheets.reduce((n, sh) => n + sh.rows.filter(r => r.cells[0] && (r.cells[0].v === '†' || r.cells[0].v === '‡')).length, 0);
@@ -203,15 +204,15 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
   const M = SP.buildModel(SP.state.pulls.current, SP.state.settings, SP.getView());
   const om26 = M.blocks.find(b => b.key === 'om|2026'), ff26 = M.blocks.find(b => b.key === 'ff|2026');
   // the fixture reaches its target: one delta a hair below zero and Within 10; one a hair below zero, within tolerance
-  C.chk('M5: O&M FY2026 sits a hair below its goal, Within 10 (the case the finding names)',
+  C.chk('M5: O&M FY26 sits a hair below its goal, Within 10 (the case the finding names)',
     !!om26 && om26.delta < 0 && om26.delta > -0.00005 && om26.status === 'yellow', om26 && [om26.delta, om26.status]);
-  C.chk('M5: Full Fund FY2026 sits within 1e-12 below its goal, On track',
+  C.chk('M5: Full Fund FY26 sits within 1e-12 below its goal, On track',
     !!ff26 && ff26.delta < 0 && ff26.delta > -1e-12 && ff26.status === 'green', ff26 && [ff26.delta, ff26.status]);
   const scr = [...T.main().querySelectorAll('table.top tr[data-bk]:not([data-bk=total])')].map(tr => ({
     bk: tr.getAttribute('data-bk'), delta: tr.querySelectorAll('td.n')[6].textContent, st: tr.querySelector('td.st').textContent }));
   const row = k => scr.find(x => x.bk === k) || {};
-  C.eq('M5: screen: O&M FY2026 prints its delta’s sign beside Within 10', [row('om|2026').delta, row('om|2026').st], ['-0.00%', 'Within 10']);
-  C.eq('M5: screen: Full Fund FY2026, on its goal within the tolerance, prints 0.00% beside On track', [row('ff|2026').delta, row('ff|2026').st], ['0.00%', 'On track']);
+  C.eq('M5: screen: O&M FY26 prints its delta’s sign beside Within 10', [row('om|2026').delta, row('om|2026').st], ['-0.00%', 'Within 10']);
+  C.eq('M5: screen: Full Fund FY26, on its goal within the tolerance, prints 0.00% beside On track', [row('ff|2026').delta, row('ff|2026').st], ['0.00%', 'On track']);
   // the workbook as LibreOffice shows it, every Summary row against the screen
   const file = await writeBook(SP, M, SP.state.pulls.current, SP.state.settings, 'delta.xlsx');
   const lo = join(tmp.dir, 'lo-csv');
@@ -299,7 +300,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
   C.chk('SEAM-9: the raw sheet lists the three rows with no service (the case the finding names)', a.listed === 3, a.listed);
   C.chk('SEAM-9: the Settings sheet does not say "No such rows" beside them', !!a.v && !/No such rows/.test(a.v), a.v);
   C.chk('SEAM-9: it says there is no switch, and why each row with no service counts nowhere',
-    !!a.v && /^No switch/.test(a.v) && /2 rows before the first FY shown \(FY2027\)/.test(a.v) && /1 row that could not be read/.test(a.v), a.v);
+    !!a.v && /^No switch/.test(a.v) && /2 rows before the first FY shown \(FY27\)/.test(a.v) && /1 row that could not be read/.test(a.v), a.v);
   C.eq('SEAM-9: with First FY 2026 the rows count, and the switch is shown', line(2026).v, 'Shown');
   const clean = { om: Object.assign({}, parsed.pulls.om, { rows: parsed.pulls.om.rows.filter(x => x.c[4] !== MYST) }) };
   C.eq('SEAM-9: with no row that has no service, there are no such rows', line(2027, clean).v, 'No such rows (no switch)');
@@ -352,7 +353,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
     for (const r of sh.rows) {
       const v = r.cells[0] && typeof r.cells[0].v === 'string' ? r.cells[0].v : '';
       // the block a band belongs to is named by the bar above it: a slide bar, an appropriation sheet, a PMO-tab bar
-      const m = /^(O&M|Full Fund|Initial Spares|OPN) (?:FY\d{4} - Spend Plan|- FY\d{4})/.exec(v) || (sh.name in { 'O&M': 1, 'Full Fund': 1, 'Initial Spares': 1, OPN: 1 } && /^FY\d{4} - Spend Plan by/.test(v) ? [0, sh.name] : null);
+      const m = /^(O&M|Full Fund|Initial Spares|OPN) (?:FY\d{2} - Spend Plan|- FY\d{2})/.exec(v) || (sh.name in { 'O&M': 1, 'Full Fund': 1, 'Initial Spares': 1, OPN: 1 } && /^FY\d{2} - Spend Plan by/.test(v) ? [0, sh.name] : null);
       if (m) ap = Object.keys(AP_LABEL).find(k => AP_LABEL[k] === m[1]);
       if (v.startsWith('Obligation %')) { n++; if (!ap || !okLabel(ap, v)) badW.push(sh.name + ': ' + v); }
     }

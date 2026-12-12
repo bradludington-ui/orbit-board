@@ -84,21 +84,21 @@ try {
   const rows = () => [...main().querySelectorAll('#uiRsT tbody tr.rsrow')];
   const cells = tr => [...tr.children].map(c => c.textContent);
   C.chk('on: Rack & Stack is drawn, the button pressed, Back offered, and the left menu folded away', !!main().querySelector('#uiRsT') && main().querySelector('.rsbtn[aria-pressed=true]') !== null && !!main().querySelector('.rsback') && shell.classList.contains('rsfold'));
-  C.eq('one appropriation at a time: a button for each that has lines, O&M chosen; the fiscal year FY2027',
+  C.eq('one appropriation at a time: a button for each that has lines, O&M chosen; the fiscal year FY27',
     J([[...main().querySelectorAll('[data-act=rsap]')].map(b => [b.textContent, b.getAttribute('aria-pressed')]), [...main().querySelectorAll('select[data-act=rsfy] option')].map(o => [o.textContent, o.selected])]),
-    J([[['O&M', 'true'], ['Initial Spares', 'false']], [['FY2027', true]]]));
+    J([[['O&M', 'true'], ['Initial Spares', 'false']], [['FY27', true]]]));
   C.eq('the strip: in the spend plan, on the tracker, Mandatory not received, and the total', J([...main().querySelectorAll('#uiRsStrip .rsc')].map(x => [x.querySelector('.rsl').textContent, x.querySelector('.rsv').textContent, x.querySelector('.rss').textContent])),
-    J([['O&M FY2027 · in the spend plan', '$10,300K', 'Approved, as on the Summary'], ['Unfunded · on the tracker', '$10,100K', 'the shortfall on your UFR tracker'],
+    J([['O&M FY27 · in the spend plan', '$10,300K', 'Approved, as on the Summary'], ['Unfunded · on the tracker', '$10,100K', 'the shortfall on your UFR tracker'],
       ['Mandatory · not received', '$7,300K', 'still on Mandatory budgets in CCaR'], ['Total unfunded', '$17,400K', '6 lines']]));
   C.eq('the strip is in the table’s head, so it stays pinned with the column headings', J([!!main().querySelector('#uiRsT thead #uiRsStrip'), [...main().querySelectorAll('#uiRsT thead tr.hd th')].map(t => t.textContent)]),
     J([true, ['Rank', 'Requirement', 'PMO', 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total ($K)', 'Running ($K)', 'Exec ready?', 'SFCB Action']]));
   const view = () => rows().map(tr => [tr.querySelector('input.urk').value, tr.querySelector('.rsn1 .tg').textContent, tr.querySelector('.rspill').textContent, tr.querySelector('.rspmo').textContent, tr.querySelector('.utot').textContent, tr.querySelector('.rsrun').textContent]);
-  C.eq('every line of O&M FY2027, every PMO, in rank order: its kind, the PMO’s letters, the total (a combined line’s split under it) and the running total',
+  C.eq('every line of O&M FY27, every PMO, in rank order: its kind, the PMO’s letters, the total (a combined line’s split under it) and the running total',
     J(view()), J([['1', 'Engine Depot Repair - Lot 2', 'Tracker + Mandatory', 'PP', '11,000trk 7,000 · M 4,000', '11,000'], ['2', 'Overhaul, Phase II', 'Tracker + Mandatory', 'AV', '3,500trk 1,500 · M 2,000', '14,500'],
       ['3', 'Simulator Upgrade', 'Tracker', 'AV', '700', '15,200'], ['4', 'Depot tooling', 'Tracker', 'AV', '900', '16,100'], ['5', 'Option Year Spares', 'Mandatory, not received', 'AV', '500', '16,600'], ['6', 'Kit', 'Mandatory, not received', 'AV', '800', '17,400']]));
   C.eq('every service on each line: Engine Depot Repair USAF 10,000 and ANG 1,000; Kit AFRC 800', J([cells(rows()[0]).slice(3, 9), cells(rows()[5]).slice(3, 9)]), J([['10,000', '1,000', '-', '-', '-', '-'], ['-', '-', '800', '-', '-', '-']]));
   C.eq('the line’s second line: its CCaR record, and what Mandatory plan event was added in', J([rows()[0].querySelector('.rsn2').textContent, rows()[3].querySelector('.rsn2').textContent]), J(['Tracker + Mandatory K1 + Mandatory “Lot 2 Engine Repair”', 'Tracker K9']));
-  C.eq('the total row adds the lines: USAF 10,000 + 1,500 + 700 + 900 + 500', cells(main().querySelector('#uiRsT tr.utotal')).join('|'), 'Total, O&M FY2027|13,600|1,000|800|2,000|-|-|17,400|');
+  C.eq('the total row adds the lines: USAF 10,000 + 1,500 + 700 + 900 + 500', cells(main().querySelector('#uiRsT tr.utotal')).join('|'), 'Total, O&M FY27|13,600|1,000|800|2,000|-|-|17,400|');
   C.chk('the PMO’s whole name is on hover', rows()[0].querySelector('.rspmo').getAttribute('title') === 'Propulsion (PP)', rows()[0].querySelector('.rspmo').getAttribute('title'));
   C.chk('a Mandatory line’s Exec ready? and SFCB Action can be set here, and a tracker line’s too, showing the tracker’s own until changed (§74)', !!rows()[5].querySelector('select.umx') && !!rows()[5].querySelector('select.ums') && !!rows()[0].querySelector('select.umx') && rows()[0].querySelector('select.umx').value === 'Yes');
   // ▲ ▼ Top
@@ -129,11 +129,11 @@ try {
   // the other appropriation
   await click(main().querySelector('[data-act=rsap][data-v=sp]'));
   C.eq('Initial Spares: its one line, no spend plan to show, nothing lit', J([view().map(r => [r[1], r[4]]), main().querySelector('#uiRsStrip .rsc .rsv').textContent, main().querySelectorAll('tr.rsmoved').length, main().querySelector('#uiRsStrip .rsl').textContent]),
-    J([[['Echo Spares Kit', '250']], '—', 0, 'Initial Spares FY2027 · in the spend plan']));
+    J([[['Echo Spares Kit', '250']], '—', 0, 'Initial Spares FY27 · in the spend plan']));
   await click(main().querySelector('[data-act=rsap][data-v=om]'));
   // the name opens the line on the full list
   await click(rows()[1].querySelector('.rsn1 .tg'));
-  C.chk('pressing a name goes to the full list, O&M FY2027, with that line open; the menu is back', !main().querySelector('#uiRsT') && !!main().querySelector('#uiUfrT tr.udetail') && !shell.classList.contains('rsfold')
+  C.chk('pressing a name goes to the full list, O&M FY27, with that line open; the menu is back', !main().querySelector('#uiRsT') && !!main().querySelector('#uiUfrT tr.udetail') && !shell.classList.contains('rsfold')
     && main().querySelector('#uiUfrT tr.cur .tg').textContent === 'Kit');
   C.eq('the full list is in the order set in Rack & Stack', J([...main().querySelectorAll('#uiUfrT tbody tr[data-ufr]')].map(tr => tr.querySelector('.tg').textContent)), J(order));
   C.chk('the full list still has no up or down buttons (§49)', !main().querySelector('[data-act=rsmv], [data-act=ufrup], [data-act=ufrdown]'));
@@ -172,12 +172,12 @@ try {
   //   PDF (Discretionary): Approved 3,000,000; Delta (17,400,000), every unfunded dollar
   const plan1 = await planSnap();
   for (const k of Object.keys(plan0)) C.eq('Rack & Stack moved nothing on ' + k, J(plan1[k]), J(plan0[k]));
-  C.chk('the O&M spend plan page: FY2027 Approved 10.30, AV 3.30, PP 7.00, the months 7.00 2.00 0.50 0.80, cumulative to 10.30',
+  C.chk('the O&M spend plan page: FY27 Approved 10.30, AV 3.30, PP 7.00, the months 7.00 2.00 0.50 0.80, cumulative to 10.30',
     /FY202710\.3010\.30†/.test(plan1.om) && /Air Vehicle \(AV\)3\.30/.test(plan1.om) && /Propulsion \(PP\)7\.00/.test(plan1.om) && /Monthly Totals10\.30---7\.002\.000\.500\.80-------10\.30/.test(plan1.om) && /Cumulative Totals10\.30---7\.009\.009\.5010\.30/.test(plan1.om), plan1.om.slice(0, 600));
-  C.chk('the Summary and the Overview say Approved $10.30M for O&M FY2027, the strip’s “in the spend plan”', /O&MFY202710\.30/.test(plan1.summary) && /TOTAL - Sustainment10\.30/.test(plan1.summary) && /Approved \(\$M\)10\.30/.test(plan1.overview));
+  C.chk('the Summary and the Overview say Approved $10.30M for O&M FY27, the strip’s “in the spend plan”', /O&MFY202710\.30/.test(plan1.summary) && /TOTAL - Sustainment10\.30/.test(plan1.summary) && /Approved \(\$M\)10\.30/.test(plan1.overview));
   const bd = plan1.pdfDm.join('|'), bD = plan1.pdfD.join('|');
-  C.chk('the PDF (both lanes): Approved by service and in total, Required = Approved + the tracker', bd.includes('USAF|$|16,600,000|$|7,500,000|-|$|7,500,000|$|(9,100,000)') && bd.includes('USAF AFRC|$|800,000|$|800,000') && bd.includes('USMC (F-35B)|$|2,000,000|$|2,000,000') && bd.includes('TOTAL|$|20,400,000|$|10,300,000|-|$|10,300,000|$|(10,100,000)') && bd.includes('Air Vehicle (AV)|FY2027|3.30') && bd.includes('Propulsion (PP)|FY2027|7.00'));
-  C.chk('the PDF (Discretionary): Approved $3,000,000, and every unfunded dollar in the Delta', bD.includes('TOTAL|$|20,400,000|$|3,000,000|-|$|3,000,000|$|(17,400,000)') && bD.includes('FY2027|3.00|3.00†'));
+  C.chk('the PDF (both lanes): Approved by service and in total, Required = Approved + the tracker', bd.includes('USAF|$|16,600,000|$|7,500,000|-|$|7,500,000|$|(9,100,000)') && bd.includes('USAF AFRC|$|800,000|$|800,000') && bd.includes('USMC (F-35B)|$|2,000,000|$|2,000,000') && bd.includes('TOTAL|$|20,400,000|$|10,300,000|-|$|10,300,000|$|(10,100,000)') && bd.includes('Air Vehicle (AV)|FY27|3.30') && bd.includes('Propulsion (PP)|FY27|7.00'));
+  C.chk('the PDF (Discretionary): Approved $3,000,000, and every unfunded dollar in the Delta', bD.includes('TOTAL|$|20,400,000|$|3,000,000|-|$|3,000,000|$|(17,400,000)') && bD.includes('FY27|3.00|3.00†'));
   // a view-only copy has no Rack & Stack
   const vo = loadTool({ html: S.viewOnlyHtml('2026-11-12T13:00:00.000Z') });
   for (let i = 0; i < 200 && !vo.window.document.getElementById('uiMain'); i++) await settle(5);

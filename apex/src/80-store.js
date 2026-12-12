@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-11.2';
+SP.VERSION = '2026-12-12';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -382,7 +382,7 @@ function st_checkUfr(u) {
   if (u === undefined || u === null) return '';
   if (!st_isObj(u)) return 'its unfunded lists are not a table by fiscal year';
   for (const k of Object.keys(u)) {
-    const f = u[k], no = 'its unfunded list for FY' + k + ' is not in the shape this page reads (';
+    const f = u[k], no = 'its unfunded list for ' + SP.fyText(k) + ' is not in the shape this page reads (';
     if (!st_isObj(f) || !Number.isInteger(f.fy) || String(f.fy) !== k) return no + 'its fiscal year is not a year)';
     if (!Array.isArray(f.lines)) return no + 'it has no list of lines)';
     for (const l of f.lines) {
@@ -818,7 +818,7 @@ SP.applyImport = function applyImport(parsed) {
       if (fl.length) {
         if (!n) n = parsed.pulls[ap].rows.length;
         bits.push('In this import (' + st_fileNames(parsed.pulls[ap]) + '), ' + lab + ' Obligated (rows CCaR marks Actual Execution) falls against the pull on screen ('
-          + st_fileNames(cur) + ', imported ' + st_day(cur.importedAt) + '): ' + fl.map(y => 'FY' + y.fy + ' from ' + st_usd(y.was) + ' to ' + st_usd(y.now) + ', ' + st_usd(y.drop) + ' less').join('; ')
+          + st_fileNames(cur) + ', imported ' + st_day(cur.importedAt) + '): ' + fl.map(y => SP.fyText(y.fy) + ' from ' + st_usd(y.was) + ' to ' + st_usd(y.now) + ', ' + st_usd(y.drop) + ' less').join('; ')
           + '. A newer pull rarely obligates less, so this may be an older file.');
       }
       bits.push(cur ? 'Imported, ' + (n === 1 ? 'it replaces' : 'they replace') + ' the whole current ' + lab + ' pull (' + st_rows(cur.rows.length) + ', '
@@ -860,7 +860,7 @@ SP.applyImport = function applyImport(parsed) {
         const x = strays.find(y => y.ap === ap), z = shrinks.find(y => y.ap === ap);
         if (x) return '“' + x.file + '” › “' + x.sheet + '”, a sheet named for ' + sheetFor(x) + ', holds every ' + st_apLabel(ap) + ' row in the import ('
           + st_rows(x.rows) + ', ' + st_usd(x.cents) + ')';
-        if (!z) return 'the import’s ' + st_apLabel(ap) + ' Obligated is less than the pull on screen’s (' + falls.filter(y => y.ap === ap).map(y => 'FY' + y.fy + ' ' + st_usd(y.drop) + ' less').join('; ') + ')';
+        if (!z) return 'the import’s ' + st_apLabel(ap) + ' Obligated is less than the pull on screen’s (' + falls.filter(y => y.ap === ap).map(y => SP.fyText(y.fy) + ' ' + st_usd(y.drop) + ' less').join('; ') + ')';
         return 'the import’s ' + st_apLabel(ap) + ' pull has ' + SP.fmtInt(z.now.rows) + ' readable row' + (z.now.rows === 1 ? '' : 's') + ' (' + st_usd(z.now.cents)
           + '), fewer than half the ' + SP.fmtInt(z.was.rows) + ' of the one on screen';
       });
@@ -975,15 +975,15 @@ SP.applyImport = function applyImport(parsed) {
       const not = [];
       if (t.flyaway) not.push(SP.fmtInt(t.flyaway) + ' Flyaway (production)');
       if (t.noap) not.push(SP.fmtInt(t.noap) + (t.noap === 1 ? ' that names' : ' that name') + ' no appropriation');
-      if (t.first) not.push(SP.fmtInt(t.first) + ' before FY' + t.firstFY);
+      if (t.first) not.push(SP.fmtInt(t.first) + ' before ' + SP.fyText(t.firstFY));
       // §15.3, §17.3: FY2025 O&M OBBBA funding, left out by its own rule (SP.isObbba25), after the First FY as in §4.3
-      if (t.obbba) not.push(SP.fmtInt(t.obbba) + ' FY' + SP.OBBBA_FY + ' O&M OBBBA');
+      if (t.obbba) not.push(SP.fmtInt(t.obbba) + ' ' + SP.fyText(SP.OBBBA_FY) + ' O&M OBBBA');
       if (t.off) not.push(SP.fmtInt(t.off) + ' in a service or lane switched off');
       if (t.bad) not.push(SP.fmtInt(t.bad) + ' that could not be read');
       // what "counted" means names the rule too when it took rows out, as it names the switches (review P5-6: "30 of them
       // counted (sustainment budgets of FY2025 or later)" where 38 rows were that, 8 of them FY2025 OBBBA funding)
-      counted = ', ' + (t.yes === n && n !== 1 ? 'every one' : t.yes === n ? 'it' : SP.fmtInt(t.yes) + ' of them') + ' counted (sustainment budgets of FY' + t.firstFY
-        + ' or later' + (t.obbba ? ', FY' + SP.OBBBA_FY + ' O&M OBBBA funding left out' : '') + (t.off ? ', in the services and lanes shown' : '') + ')'
+      counted = ', ' + (t.yes === n && n !== 1 ? 'every one' : t.yes === n ? 'it' : SP.fmtInt(t.yes) + ' of them') + ' counted (sustainment budgets of ' + SP.fyText(t.firstFY)
+        + ' or later' + (t.obbba ? ', ' + SP.fyText(SP.OBBBA_FY) + ' O&M OBBBA funding left out' : '') + (t.off ? ', in the services and lanes shown' : '') + ')'
         + (not.length ? '; not counted: ' + st_list(not) : '');
     }
     said.push('Imported the BAE report “' + b.file + '” › “' + b.sheet + '”, ' + (b.stamp ? 'dated ' + b.stamp : 'which has no date in its file name')
@@ -1256,7 +1256,7 @@ SP.takeSettings = function takeSettings(text, name) {
     + n(inc.settings.budgets) + ' budget override' + (n(inc.settings.budgets) === 1 ? '' : 's') + ', First FY)');
   if (hasPub) brings.push('the publishing settings (' + n(inc.publish.desc) + ' description' + (n(inc.publish.desc) === 1 ? '' : 's') + ', ' + n(inc.publish.fm) + ' FM Lead' + (n(inc.publish.fm) === 1 ? '' : 's')
     + (inc.publish.emblem ? ', an emblem' : '') + ')');
-  if (hasUfr) brings.push('the unfunded list' + (n(inc.ufr) === 1 ? '' : 's') + ' for ' + st_list(Object.keys(inc.ufr).sort().map(k => 'FY' + k)));
+  if (hasUfr) brings.push('the unfunded list' + (n(inc.ufr) === 1 ? '' : 's') + ' for ' + st_list(Object.keys(inc.ufr).sort().map(k => SP.fyText(k))));
   if (st_isObj(inc.ufrEdits) && !st_checkUfrEdits(inc.ufrEdits)) { const I = inc.ufrEdits, na = (I.add || []).length, ne = n(I.edit), nd = n(I.del);   // §69
     if (na || ne || nd) brings.push('your own unfunded lines (' + na + ' added, ' + ne + ' edited, ' + nd + ' deleted)'); }
   if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note), nr = n(inc.sfwg.rank);   // §70, §89
@@ -1408,7 +1408,7 @@ function st_ufrPut(E) {
 }
 function st_ufrLog(E, at, act, ap, fy, title, said) {
   const a = SP.APS.find(x => x.id === ap);
-  E.log.push({ at, act, where: (a ? a.label : String(ap)) + ' FY' + fy, title: String(title || ''), said: String(said || '') });
+  E.log.push({ at, act, where: (a ? a.label : String(ap)) + ' ' + SP.fyText(fy), title: String(title || ''), said: String(said || '') });
   if (E.log.length > ST_UFR_LOG_MAX) E.log.splice(0, E.log.length - ST_UFR_LOG_MAX);
 }
 // the fields of a line as typed -> {line} or {why}

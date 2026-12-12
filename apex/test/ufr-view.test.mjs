@@ -85,7 +85,7 @@ try {
     J(v0.tiles), J({ sum: K(3550), n: 5, aps: 2, exec: { sum: K(3000), n: 3 }, sfcb: { sum: K(2500), n: 1 }, only: 2, mand: { sum: 0, n: 0 } }));
   C.eq('unfunded by PMO, largest first, each in its plan colour', J(v0.byPmo.map(x => [x.label, x.sum, x.color])), J([[AV, K(2900), '#B9D7B0'], [PP, K(650), '#E9B9C4']]));
   C.eq('unfunded by service', J(v0.bySvc.map(x => [x.label, x.sum])), J([['USAF', K(2350)], ['ANG', K(300)], ['AFRC', 0], ['STOVL', K(500)], ['USMC CV', 0], ['USN CV', K(400)]]));
-  C.eq('what the pickers offer, from the list itself', J(v0.picks), J({ pmos: [['air vehicle (av)', AV], ['propulsion (pp)', PP]], aps: [['om', 'O&M'], ['sp', 'Initial Spares']], fys: [['2027', 'FY2027']],
+  C.eq('what the pickers offer, from the list itself', J(v0.picks), J({ pmos: [['air vehicle (av)', AV], ['propulsion (pp)', PP]], aps: [['om', 'O&M'], ['sp', 'Initial Spares']], fys: [['2027', 'FY27']],
     statuses: [['Pending', 'Pending'], ['Unfunded', 'Unfunded']] }));
   const ranks = v => v.lines.map(l => l.ap + l.rank);
   C.eq('one PMO', J([ranks(V({ pmo: 'propulsion (pp)' })), V({ pmo: 'propulsion (pp)' }).total.sum, V({ pmo: 'propulsion (pp)' }).all]), J([['om3', 'sp1'], K(650), 5]));
@@ -123,7 +123,7 @@ try {
   C.eq('the Funding status picker offers All and the values in the tracker’s column', J([...m.querySelector('select[data-f=status]').options].map(o => o.textContent)), J(['All', 'Pending', 'Unfunded']));
   C.eq('the four tiles, in $K', J(['sum', 'exec', 'sfcb', 'only'].map(A.tile)), J([['$3,550K', '5 requirements, 2 appropriations'], ['$3,000K', '3 of 5 requirements'], ['$2,500K', '1 requirement'], ['2', 'unfunded only: no plan event yet']]));
   C.eq('the list: rank, title, CCaR number and total', J(A.rows()), J([['1', 'Prime Alpha', 'JSF6654', '2,500'], ['2', 'Tessa B', 'TS0002', '300'], ['3', 'New thing', 'TS0099', '400'], ['4', 'Garnet Rework', 'TS0007', '100'], ['1', 'Tessa E', 'TS0005', '250']]));
-  C.eq('a heading row for each appropriation and fiscal year', J([...m.querySelectorAll('#uiUfrT tr.ugrp')].map(tr => tr.textContent)), J(['O&M FY2027 · 4 lines, in the UFR tracker’s ranks', 'Initial Spares FY2027 · 1 line, in the UFR tracker’s ranks']));   // review I37: how many, and whose ranks
+  C.eq('a heading row for each appropriation and fiscal year', J([...m.querySelectorAll('#uiUfrT tr.ugrp')].map(tr => tr.textContent)), J(['O&M FY27 · 4 lines, in the UFR tracker’s ranks', 'Initial Spares FY27 · 1 line, in the UFR tracker’s ranks']));   // review I37: how many, and whose ranks
   C.eq('the columns', J([...m.querySelectorAll('#uiUfrT thead th')].map(th => th.textContent)),
     J(['Rank', 'Requirement', 'CCaR Record', 'PMO', 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total ($K)', 'Funding status', 'Exec ready?', 'SFCB Action', 'Approved in plan ($K)']));
   const rowEl = (T, id) => [...T.main().querySelectorAll('tr[data-ufr]')].find(x => x.getAttribute('data-ufr') === id);
@@ -133,7 +133,7 @@ try {
   C.eq('the total row', J(A.total()), J(['2,350', '300', '-', '500', '-', '400', '3,550']));
   // §49 each list's own totals under its last line, and the overall total after every list
   C.eq('§49 a subtotal row under each appropriation and year, by service and in all', J([...m.querySelectorAll('#uiUfrT tr.usub')].map(tr => [tr.querySelector('th').textContent, [...tr.querySelectorAll('td.n')].map(td => td.textContent)])),
-    J([['Subtotal, O&M FY2027', ['2,100', '300', '-', '500', '-', '400', '3,300']], ['Subtotal, Initial Spares FY2027', ['250', '-', '-', '-', '-', '-', '250']]]));
+    J([['Subtotal, O&M FY27', ['2,100', '300', '-', '500', '-', '400', '3,300']], ['Subtotal, Initial Spares FY27', ['250', '-', '-', '-', '-', '-', '250']]]));
   C.eq('§49 the subtotals add to the total row, service by service', J([0, 1, 2, 3, 4, 5, 6].map(k => [...m.querySelectorAll('#uiUfrT tr.usub')].reduce((n, tr) => n + Number(tr.querySelectorAll('td.n')[k].getAttribute('data-c')), 0))),
     J([...m.querySelectorAll('#uiUfrT tr.utotal td.n')].map(td => Number(td.getAttribute('data-c')))));
   C.eq('§49 the total row names every list, and comes last', [...m.querySelectorAll('#uiUfrT tbody tr')].pop().querySelector('th').textContent, 'Total unfunded, every list shown');
@@ -164,17 +164,17 @@ try {
   A.click(rowEl(A, 'om|2027|O&M|10').querySelector('.tg')); await settle();
   const det = () => (A.main().querySelector('tr.udetail') || { textContent: '' }).textContent;
   C.chk('pressing the prime opens it beside its spend plan, in $K: Approved, Obligated, Remaining, Required and Delta',
-    /In the spend plan \(O&M FY2027\): Approved \$4,000K · Obligated \$3,000K · Remaining \$1,000K · Required \$6,500K \(Approved \+ this unfunded \$2,500K\) · Delta \(2,500\)/.test(det())
+    /In the spend plan \(O&M FY27\): Approved \$4,000K · Obligated \$3,000K · Remaining \$1,000K · Required \$6,500K \(Approved \+ this unfunded \$2,500K\) · Delta \(2,500\)/.test(det())
     && rowEl(A, 'om|2027|O&M|10').querySelector('.tg').getAttribute('aria-expanded') === 'true', det());
   A.click(rowEl(A, 'om|2027|O&M|12').querySelector('.tg')); await settle();
-  C.chk('pressing one with no plan event says it is not in the spend plan, and only one line is open at a time', /Not in the spend plan: no plan event in O&M FY2027 carries this CCaR record under Propulsion \(PP\), so Approved is \$0 and Required is this unfunded \$400K/.test(det())
+  C.chk('pressing one with no plan event says it is not in the spend plan, and only one line is open at a time', /Not in the spend plan: no plan event in O&M FY27 carries this CCaR record under Propulsion \(PP\), so Approved is \$0 and Required is this unfunded \$400K/.test(det())
     && A.main().querySelectorAll('tr.udetail').length === 1, det());
   // review I14: a line with no plan event has no requirement to open, so it offers no button that would land on "No requirement matches"
   C.chk('… and it offers no way to Requirements, where nothing would match', !A.main().querySelector('tr.udetail [data-act=reqfind]'));
   A.click(rowEl(A, 'om|2027|O&M|10').querySelector('.tg')); await settle();
   A.click(A.main().querySelector('tr.udetail [data-act=reqfind]')); await settle();
   C.chk('Open this requirement goes to Requirements, searched for its CCaR number, in the line’s own appropriation and year', A.doc.querySelector('#uiNav [aria-pressed=true]').getAttribute('data-v') === 'find' && A.doc.getElementById('uiFindQ').value === 'JSF6654'
-    && A.main().querySelector('select[data-f=ap]').selectedOptions[0].textContent === 'O&M' && A.main().querySelector('select[data-f=fy]').selectedOptions[0].textContent === 'FY2027');
+    && A.main().querySelector('select[data-f=ap]').selectedOptions[0].textContent === 'O&M' && A.main().querySelector('select[data-f=fy]').selectedOptions[0].textContent === 'FY27');
   // the Filter's services
   await A.view('ufr');
   const usaf = [...A.doc.querySelectorAll('#uiFilters input[data-act=svc]')].find(b => b.parentElement.textContent.trim() === 'USAF');

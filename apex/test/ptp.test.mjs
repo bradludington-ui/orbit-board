@@ -60,7 +60,7 @@ try {
   const X = S.ptpOf(S.yearStartPulls(), S.state.pulls.current, S.state.settings, S.getView(), 10);
   C.eq('only O&M is reviewed; Full Fund has no start of the year and is named', J([X.aps.map(a => a.ap), X.missing.map(a => a.ap)]), J([['om'], ['ff']]));
   const b = X.blocks.find(x => x.key === 'om|2027');
-  C.chk('the O&M FY2027 block is there', !!b);
+  C.chk('the O&M FY27 block is there', !!b);
   C.eq('the year: plan 650, to date 300, actual to date 250, difference -50, obligated 250 ($K)',
     J([b.planYear, b.planToDate, b.actualToDate, b.diffToDate, b.obligated]), J([K(650), K(300), K(250), -K(50), K(250)]));
   C.eq('… % of plan to date 250/300 and of the year 250/650', J([b.pctToDate, b.pctOfPlan]), J([250 / 300, 250 / 650]));
@@ -84,7 +84,7 @@ try {
   // the view prints those figures
   await view('ptp');
   const top = main().querySelector('#uiPtpTop tr[data-bk="om|2027"]');
-  C.chk('the view: O&M FY2027 in the first table, 650.00 and 0.25 obligated', !!top && /650/.test(top.textContent) && /0\.25/.test(top.textContent), top && top.textContent);
+  C.chk('the view: O&M FY27 in the first table, 650.00 and 0.25 obligated', !!top && /650/.test(top.textContent) && /0\.25/.test(top.textContent), top && top.textContent);
   const chk = main().querySelector('section.ptpblk[data-bk="om|2027"] .ptpchk');
   C.chk('… its check printed, and holding', !!chk && chk.getAttribute('data-want') === chk.getAttribute('data-got') && /✓/.test(chk.textContent));
   C.chk('… Full Fund named as having no start of the year', /Full Fund/.test((main().querySelector('#uiPtpMissing') || {}).textContent || ''));
@@ -102,7 +102,7 @@ try {
   const names = S.excelSpec(M, S.state.pulls.current, S.state.settings, { ptp: X }).sheets.map(s => s.name);
   C.eq('Export Excel: Performance to Plan after the Summary', J(names.slice(0, 3)), J(['Summary', 'Performance to Plan', 'Slide Snapshots']));
   C.chk('… and none without a start of the year', !S.excelSpec(M, S.state.pulls.current, S.state.settings, {}).sheets.some(s => s.name === 'Performance to Plan'));
-  C.eq('the picture is named for the block', S.pictureName(b, { ptp: true }), 'O&M FY2027 Performance to Plan');
+  C.eq('the picture is named for the block', S.pictureName(b, { ptp: true }), 'O&M FY27 Performance to Plan');
 
   // setting again replaces, and says which it replaced
   const r2 = S.setYearStart('om', 'previous', '2026-12-08T16:00:00.000Z');

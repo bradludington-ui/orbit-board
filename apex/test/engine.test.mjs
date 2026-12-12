@@ -138,7 +138,7 @@ function compare(sc, M, X) {
   // §15.2's zeros), so the tool's are compared to it there and held to the zeros everywhere else
   same(sc + ': excluded', Object.assign({ beforeFirst: e.beforeFirst.cents, beforeFirstRows: e.beforeFirst.rows, beforeFirstByFy: e.beforeFirst.byFy,
     unidentified: e.unidentified.cents, unidentifiedRows: e.unidentified.rows, unreadableRows: e.unreadable.rows }, 'obbba' in X.excluded ? { obbba: e.obbba } : {}), X.excluded);
-  if (!('obbba' in X.excluded)) same(sc + ': excluded.obbba is §15.2’s zeros where no FY2025 OBBBA row is loaded', e.obbba, { rows: 0, cents: 0, obligated: 0, blocks: [], budgets: [] });
+  if (!('obbba' in X.excluded)) same(sc + ': excluded.obbba is §15.2’s zeros where no FY25 OBBBA row is loaded', e.obbba, { rows: 0, cents: 0, obligated: 0, blocks: [], budgets: [] });
   // §17.2 the OBBBA money that counts outside O&M, per (ap, fy). The oracle writes the list only where a row the rule names is
   // loaded or the list has an entry (its READING: absent reads as []); where it writes it, the model carries it too, equal
   same(sc + ': obbbaElsewhere (§17.2)', M.obbbaElsewhere === undefined ? [] : M.obbbaElsewhere, X.obbbaElsewhere || []);
@@ -343,10 +343,10 @@ try {
   // instead (§4.3: condition 3 first)
   {
     const Mo = models.obbba, Mf = models['obbba-first-2026'];
-    C.chk('obbba: O&M FY2025 has no block, Full Fund FY2025 has one, and the rows left out are O&M’s alone (§17)',
+    C.chk('obbba: O&M FY25 has no block, Full Fund FY25 has one, and the rows left out are O&M’s alone (§17)',
       !Mo.blocks.some(b => b.key === 'om|2025') && Mo.blocks.some(b => b.key === 'ff|2025')
       && Mo.excluded.obbba.blocks.map(b => b.ap + '|' + b.fy).join() === 'om|2025' && Mo.excluded.obbba.obligated > 0, JSON.stringify(Mo.excluded.obbba.blocks));
-    C.chk('obbba: Full Fund FY2025’s OBBBA rows count, and are listed as OBBBA money outside O&M (§17.2)',
+    C.chk('obbba: Full Fund FY25’s OBBBA rows count, and are listed as OBBBA money outside O&M (§17.2)',
       Array.isArray(Mo.obbbaElsewhere) && Mo.obbbaElsewhere.some(e => e.ap === 'ff' && e.fy === 2025 && e.pull.rows > 0), JSON.stringify(Mo.obbbaElsewhere));
     C.chk('obbba-first-2026: none is left out by the rule; they are before the First FY', Mf.excluded.obbba.rows === 0 && Mf.excluded.beforeFirst.byFy['2025'] > 0);
   }
@@ -356,14 +356,14 @@ try {
   // nothing.
   {
     const M2 = models.obbba2, o = M2.excluded.obbba, mk = new Set(manifest.obbba2.marks.map(normKey));
-    C.chk('obbba2: O&M FY2025 keeps its block, and only O&M FY2025 rows are left out, every budget by its own name',
+    C.chk('obbba2: O&M FY25 keeps its block, and only O&M FY25 rows are left out, every budget by its own name',
       M2.blocks.some(b => b.key === 'om|2025') && o.rows > 0 && o.blocks.map(b => b.ap + '|' + b.fy).join() === 'om|2025' && o.budgets.every(t => t.by === 'name'), JSON.stringify(o));
     C.chk('obbba2: no budget only the report would mark is left out with no report loaded', !o.budgets.some(t => mk.has(t.key) && !/\bOBBBA\b/i.test(t.name)),
       JSON.stringify(o.budgets.map(t => t.key)));
-    C.chk('obbba2: the pulls do hold O&M FY2025 rows on a budget only the report marks (so the check above can fail)',
+    C.chk('obbba2: the pulls do hold O&M FY25 rows on a budget only the report marks (so the check above can fail)',
       storeO2.current.om.rows.some(r => { const b = r.c[SP.RAW_HEADERS.indexOf('Budget')]; return mk.has(normKey(b)) && r.c[SP.RAW_HEADERS.indexOf('FY')] === 2025 && !/\bOBBBA\b/i.test(String(b)); }));
-    C.chk('obbba2: every entry of the list is FY2025 outside O&M', (M2.obbbaElsewhere || []).every(e => e.fy === 2025 && e.ap !== 'om'), JSON.stringify(M2.obbbaElsewhere));
-    C.chk('obbba2: the list names Full Fund and Initial Spares FY2025 with pull rows', ['ff', 'sp'].every(a => (M2.obbbaElsewhere || []).some(e => e.ap === a && e.fy === 2025 && e.pull.rows > 0)), JSON.stringify(M2.obbbaElsewhere));
+    C.chk('obbba2: every entry of the list is FY25 outside O&M', (M2.obbbaElsewhere || []).every(e => e.fy === 2025 && e.ap !== 'om'), JSON.stringify(M2.obbbaElsewhere));
+    C.chk('obbba2: the list names Full Fund and Initial Spares FY25 with pull rows', ['ff', 'sp'].every(a => (M2.obbbaElsewhere || []).some(e => e.ap === a && e.fy === 2025 && e.pull.rows > 0)), JSON.stringify(M2.obbbaElsewhere));
   }
 
   // ============================================================================================ settings in play
@@ -392,7 +392,7 @@ try {
     C.chk('settings: Authorized entered is used and marked entered', b.authorized === 12345678901 && b.authorizedEntered === true);
     C.chk('settings: Authorized entered as 0 is entered, not "not entered"', M.blocks.find(x => x.key === 'ff|2025').authorizedEntered === true);
     C.chk('settings: the extra special CCaR makes CC: items', M.naAll.some(i => i.key === 'CC:' + normKey(extraCcar)));
-    C.chk('settings: Authorized-not-entered note names the blocks, not "any block"', M.summary.notes.some(n => /^Authorized was not entered for O&M FY2027, /.test(n)));
+    C.chk('settings: Authorized-not-entered note names the blocks, not "any block"', M.summary.notes.some(n => /^Authorized was not entered for O&M FY27, /.test(n)));
     // the overridden budget's service, switched off: its rows leave every figure
     const X2 = oracle(['--files', join(tmp.dir, 'pull-all.xlsx'), '--asof', '2026-10', '--first', '2025', '--settings', sfile, '--svc-off', 'USAF ANG', '--lanes', 'mand'], 'settings-off');
     const M2 = SP.buildModel(store1.current, s, viewFor(['USAF ANG'], ['mand']));
@@ -449,7 +449,7 @@ try {
     const N = M.summary.notes.join('\n');
     C.chk('notes (all): nothing about the switches when everything is shown', !/services shown|lanes shown/i.test(N));
     C.chk('notes (all): Unprogrammed money by block', /Unprogrammed money is counted in Approved: .*\$\d/.test(N));
-    C.chk('notes (all): money before FY2025, by FY, with its rows', N.includes('Money before FY2025 is not shown: FY2024 $' + SP.fmtM(M.excluded.beforeFirst.cents) + 'M (' + M.excluded.beforeFirst.rows + ' rows)'));
+    C.chk('notes (all): money before FY25, by FY, with its rows', N.includes('Money before FY25 is not shown: FY24 $' + SP.fmtM(M.excluded.beforeFirst.cents) + 'M (' + M.excluded.beforeFirst.rows + ' rows)'));
     C.chk('notes (all): rows whose appropriation was not identified', N.includes(M.excluded.unidentified.rows + ' rows ($' + SP.fmtM(M.excluded.unidentified.cents) + 'M)'));
     C.chk('notes (all): unreadable rows', N.includes(M.excluded.unreadable.rows + ' rows could not be read'));
     C.chk('notes (all): executed rows dated after the as-of month', N.includes(M.execAfterAsOf.rows + ' rows marked Actual Execution ($' + SP.fmtM(M.execAfterAsOf.cents) + 'M)') && N.includes('Oct-2026'));

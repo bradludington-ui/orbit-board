@@ -31,7 +31,7 @@ for (const fy of [2026, 2027]) for (let i = 0; i < 12; i++) for (let s = 0; s < 
     Alloc: (i + s) % 3 === 0 ? 'Actual Execution is allocated' : 'Not Allocated', PMO: PMOS[i % 3] });
 }
 const line = (rank, title, pmo, ccar, c) => ({ ap: 'om', fy: 2027, sheet: 'O&M', row: 10 + rank, rank: String(rank), title, pmo, ccar, cents: c.concat([0]), total: c.reduce((a, b) => a + b, 0), status: 'Unfunded', exec: 'Yes', sfcb: '' });
-const UFR = { ok: true, fy: 2027, name: 'UFR FY2027.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
+const UFR = { ok: true, fy: 2027, name: 'UFR FY27.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
   line(1, 'Invented requirement number 3', 'AV', 'TS1003', [5e7, 1e7, 0, 2e7, 0, 1e7]), line(2, 'A new unfunded thing', 'PP', 'TS9999', [7e7, 0, 0, 0, 0, 0])] };
 
 let browser = null, scratch = null;

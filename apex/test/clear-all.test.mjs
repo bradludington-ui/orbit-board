@@ -118,14 +118,14 @@ try {
   await go('ufr');
   const lines = () => p.$eval('#uiUfrN', e => e.textContent);
   const nUfr = await lines();
-  await pickBy('#uiPicks select[data-fkey="ufrf:fy"]', 'FY2027');
+  await pickBy('#uiPicks select[data-fkey="ufrf:fy"]', 'FY27');
   await p.click('[data-act=ufrap][data-v=om]'); await p.waitForTimeout(150);
   await p.click('[data-act=ufrkind][data-v=trk]'); await p.waitForTimeout(150);
   await pickBy('select[data-fkey="ufrf:status"]', 'Unfunded');
   await typeIn('#uiUfrQ', 'Depot');
   L = await look();
   C.eq('Unfunded: a chip for the FY, the appropriation pressed, Show, Funding status and the Find box',
-    L.chips, ['FY: FY2027', 'Appropriation: O&M', 'Show: UFR tracker', 'Funding status: Unfunded', 'Find: “Depot”']);
+    L.chips, ['FY: FY27', 'Appropriation: O&M', 'Show: UFR tracker', 'Funding status: Unfunded', 'Find: “Depot”']);
   C.chk('… one line of ' + nUfr, /^1 of \d+ lines$/.test(await lines()), await lines());
   await press('#uiFilters .fclear');
   L = await look();

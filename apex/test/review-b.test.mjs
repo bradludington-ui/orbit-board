@@ -49,7 +49,7 @@ for (const fy of [2026, 2027]) for (let i = 0; i < 36; i++) for (let s = 0; s < 
     Alloc: (i + s) % 3 === 0 ? 'Actual Execution is allocated' : 'Not Allocated', PMO: PMOS[i % 3], SRRB: (i + s) % 4 === 0 ? 'Yes' : 'No' });
 }
 const line = (rank, title, pmo, ccar, c) => ({ ap: 'om', fy: 2027, sheet: 'O&M', row: 10 + rank, rank: String(rank), title, pmo, ccar, cents: c.concat([0]), total: c.reduce((a, b) => a + b, 0), status: 'Unfunded', exec: 'Yes', sfcb: '' });
-const UFR = { ok: true, fy: 2027, name: 'UFR FY2027.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
+const UFR = { ok: true, fy: 2027, name: 'UFR FY27.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines: [
   line(1, 'Invented requirement number 3 for sustainment of the fleet', 'PP', 'TS1003', [5e7, 1e7, 0, 2e7, 0, 1e7]), line(2, 'A new unfunded thing', 'PP', 'TS9999', [7e7, 0, 0, 0, 0, 0])]
   .concat(Array.from({ length: 28 }, (_, k) => line(3 + k, 'Another invented unfunded line ' + k, ['PP', 'CDS'][k % 2], 'TU' + (2000 + k), [1e6 * (k + 1), 0, 2e5, 0, 0, 0]))) };
 // the contrast ratio of two CSS colours (WCAG 2.x relative luminance)
@@ -87,11 +87,11 @@ try {
     C.chk('I09: a keeper’s page still says which plan it opened', /^Opened the plan saved/.test(K.doc.getElementById('uiMsg').textContent), K.doc.getElementById('uiMsg').textContent);
     C.eq('I09: a view-only copy does not say the plain opening notice', V.doc.getElementById('uiMsg').textContent, '');
     C.chk('I09: a view-only copy still says Data through as words, and no First FY (§35, §48)', /^Data through Oct-2026( · Published \d{1,2} [A-Z][a-z]{2} \d{4})?$/.test(V.doc.getElementById('uiAsOfText').textContent), V.doc.getElementById('uiAsOfText').textContent);
-    C.eq('I64: with data the window’s title names the view, the year and the copy', [K.doc.title, V.doc.title], ['CUI - Summary - APEX FY2027', V.doc.title.startsWith('CUI - Summary - APEX FY2027 (view only) · data through ') ? V.doc.title : 'CUI - Summary - APEX FY2027 (view only) · data through …']);
+    C.eq('I64: with data the window’s title names the view, the year and the copy', [K.doc.title, V.doc.title], ['CUI - Summary - APEX FY27', V.doc.title.startsWith('CUI - Summary - APEX FY27 (view only) · data through ') ? V.doc.title : 'CUI - Summary - APEX FY27 (view only) · data through …']);
     await K.view('cal');
-    C.eq('I64: … and follows a change of view', K.doc.title, 'CUI - Calendar - APEX FY2027');
+    C.eq('I64: … and follows a change of view', K.doc.title, 'CUI - Calendar - APEX FY27');
     K.click(K.doc.getElementById('uiHelp')); await settle();
-    C.eq('I64: … Help too', K.doc.title, 'CUI - Help - APEX FY2027');
+    C.eq('I64: … Help too', K.doc.title, 'CUI - Help - APEX FY27');
     const first = K.doc.querySelector('#app a[href], #app button, #app input, #app select');
     C.chk('I64: the first control in the page is "Skip to the page", pointing at the view', !!first && first.classList.contains('skip') && first.getAttribute('href') === '#uiMain' && first.textContent === 'Skip to the page');
     K.click(K.doc.querySelector('a.skip')); await settle();
@@ -212,7 +212,7 @@ try {
       await go(p, 'summary');
       const fyp = await p.evaluate(() => { const tw = document.querySelector('#uiMain table.grid.top').closest('.tw'), fy = tw.querySelector('tbody th.apg + td'), ap = tw.querySelector('tbody th.apg');
         tw.scrollLeft = 400; const a = ap.getBoundingClientRect(), f = fy.getBoundingClientRect(); return { gap: Math.round(f.left - a.right), ap: Math.round(a.left - tw.getBoundingClientRect().left), fy: fy.textContent, sl: tw.scrollLeft }; });
-      C.chk('I28: at ' + width + ' px the Summary keeps FY beside the appropriation', fyp.sl > 100 && Math.abs(fyp.ap) <= 3 && fyp.gap <= 0 && fyp.gap >= -6 && /^FY\d{4}$/.test(fyp.fy), J(fyp));
+      C.chk('I28: at ' + width + ' px the Summary keeps FY beside the appropriation', fyp.sl > 100 && Math.abs(fyp.ap) <= 3 && fyp.gap <= 0 && fyp.gap >= -6 && /^FY\d{2}$/.test(fyp.fy), J(fyp));
       // I31: an opened unfunded line's words fit the list's visible box
       await go(p, 'ufr');
       await p.evaluate(() => document.querySelector('#uiMain [data-act=ufropen]').click()); await p.waitForTimeout(200);

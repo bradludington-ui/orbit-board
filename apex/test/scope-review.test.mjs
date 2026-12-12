@@ -16,6 +16,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
 import { pageHtml, checks, scratchDir } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const C = checks('scope-review');
@@ -134,7 +135,7 @@ try {
         ts: min(cs('.ts', 'color')), nTs: document.querySelectorAll('.ts').length, shown: min(cs('.ovshown.filtered', 'color')), nShown: document.querySelectorAll('.ovshown.filtered').length,
         ba: min(cs('.ovsvg rect.ba', 'fill')), bp: min(cs('.ovsvg rect.bp', 'stroke')), ka: min(cs('.ovleg .ka', 'backgroundColor')), kp: min(cs('.ovleg .kp', 'borderTopColor')),
         adjust: ['.ovaps .k', '.ovleg .k', '.ovstatus .stc', 'figure.ovc .stc'].map(s => [...new Set(cs(s, 'printColorAdjust').concat(cs(s, 'webkitPrintColorAdjust')))].join('/')) }; })()`);
-    C.eq('UX-2: printed, every chart keeps its name (the appropriation and FY)', pr.names, names.map(k => ({ om: 'O&M', ff: 'Full Fund', sp: 'Initial Spares', opn: 'OPN' })[k.split('|')[0]] + ' FY' + k.split('|')[1]));
+    C.eq('UX-2: printed, every chart keeps its name (the appropriation and FY)', pr.names, names.map(k => ({ om: 'O&M', ff: 'Full Fund', sp: 'Initial Spares', opn: 'OPN' })[k.split('|')[0]] + ' ' + fy2(k.split('|')[1])));
     C.chk('UX-2: … in dark ink, not underlined as a link, and every other button of the Overview stays off the paper', pr.nameInk >= 7 && pr.under === 'none' && pr.nOther >= 3 && pr.otherButtons === 0, J([pr.nameInk, pr.under, pr.otherButtons, pr.nOther]));
     C.chk('UX-3: printed, the tiles’ lower lines clear 4.5:1 on white', pr.nTs === 4 && pr.ts >= 4.5, pr.ts.toFixed(2) + ':1');
     C.chk('UX-3: printed, the line saying a switch is off clears 4.5:1 on white', pr.nShown === 1 && pr.shown >= 4.5, pr.shown.toFixed(2) + ':1');

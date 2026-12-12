@@ -39,6 +39,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
 import { pageHtml, scratchDir, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const C = checks('design');
@@ -262,7 +263,7 @@ try {
         total: c.reduce((a, b) => a + b, 0), status: 'Unfunded', exec: rank % 2 ? 'Yes' : 'No', sfcb: rank === 1 ? 'Approved' : '' });
       const lines = ccars.map((cc, i) => line(i + 1, 'Invented requirement ' + (i + 1), 'AV', cc, [4e7 + i * 1e7, 1e7, 0, 2e7 - i * 5e6, 0, 5e6]));
       lines.push(line(lines.length + 1, 'A new unfunded thing', 'PP', 'TS9999', [7e7, 0, 0, 0, 0, 0]));
-      SP.setUfr({ ok: true, fy, name: 'UFR FY' + fy + '.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines }, '2026-11-14T15:00:00.000Z');
+      SP.setUfr({ ok: true, fy, name: 'UFR ' + fy2(fy) + '.xlsx', unit: 1000, tabs: [], notes: [], ignored: [], lines }, '2026-11-14T15:00:00.000Z');
     });
     await p.waitForTimeout(200);
   };

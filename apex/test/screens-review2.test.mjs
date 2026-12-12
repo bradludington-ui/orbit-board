@@ -114,7 +114,7 @@ try {
     T.svc(5, true);
     // SCR2-8 on its own: Air Vehicle and FY2027 are both there, but no Air Vehicle item is in FY2027
     T.click(T.main().querySelector('[data-act=naclear]'));
-    T.pick('pmo', 'Air Vehicle (AV)'); T.pick('fy', 'FY2027');
+    T.pick('pmo', 'Air Vehicle (AV)'); T.pick('fy', 'FY27');
     C.chk('SCR2-8: a choice with no item counts “0 of 1 items, $0.00M”, never $-M', T.count() === '0 of 1 items, $0.00M', T.count());
     T.click(T.main().querySelector('[data-act=naclear]'));
     T.pick('pmo', 'Alpha Office');
@@ -122,11 +122,11 @@ try {
       && !T.main().querySelector('p.note.lost'), T.chosen('pmo') + ' / ' + T.count());
     // the FY and appropriation choices the same way
     T.click(T.main().querySelector('[data-act=naclear]'));
-    T.pick('fy', 'FY2027');
+    T.pick('fy', 'FY27');
     T.svc(5, false);
-    C.chk('SEAM-10: an FY chosen stays chosen while it has no item', /^FY2027/.test(T.chosen('fy')) && /^0 of \d+ items/.test(T.count()), T.chosen('fy') + ' / ' + T.count());
+    C.chk('SEAM-10: an FY chosen stays chosen while it has no item', /^FY27/.test(T.chosen('fy')) && /^0 of \d+ items/.test(T.count()), T.chosen('fy') + ' / ' + T.count());
     T.svc(5, true);
-    C.chk('SEAM-10: and its items come back with the switch', T.chosen('fy') === 'FY2027' && /^2 of \d+ items/.test(T.count()), T.chosen('fy') + ' / ' + T.count());
+    C.chk('SEAM-10: and its items come back with the switch', T.chosen('fy') === 'FY27' && /^2 of \d+ items/.test(T.count()), T.chosen('fy') + ' / ' + T.count());
     T.click(T.main().querySelector('[data-act=naclear]'));
     C.chk('SEAM-10 (control): Clear filters takes every choice off', T.chosen('pmo') === 'All' && T.chosen('fy') === 'All' && /^4 of 4 items|^3 of 3 items/.test(T.count()),
       T.chosen('pmo') + ' / ' + T.count());
@@ -423,14 +423,40 @@ try {
             .map(m => ({ y0: +m[1], y1: +m[2], t: [...m[3].matchAll(/>([^<]*)<\/word>/g)].map(x => x[1]).join(' ') }));
           text += lines.map(l => l.t).join('\n') + '\n';
           const cui = lines.filter(l => l.t === 'CUI//REL TO US DoW');
-          const top = cui.some(l => l.y0 < 54), bottom = cui.some(l => l.y1 > H - 54);
+          // §92 (Brad, 12 Dec 2026: "Can we remove the double CUI notice?"): once at the top and once at the foot, never twice
+          const nTop = cui.filter(l => l.y0 < 54).length, nBottom = cui.filter(l => l.y1 > H - 54).length, nMid = cui.length - nTop - nBottom;
+          const top = nTop === 1, bottom = nBottom === 1;
           const other = lines.filter(l => l.t !== 'CUI//REL TO US DoW').length;
-          if (!top || !bottom || !other) bad.push('p' + (i + 1) + (top ? '' : ' no CUI at the top') + (bottom ? '' : ' no CUI at the bottom') + (other ? '' : ' blank'));
+          if (!top || !bottom || nMid || !other) bad.push('p' + (i + 1) + (top ? '' : ' CUI at the top ' + nTop + ' times') + (bottom ? '' : ' CUI at the bottom ' + nBottom + ' times')
+            + (nMid ? ' CUI ' + nMid + ' times inside the page' : '') + (other ? '' : ' blank'));
         });
-        C.chk('SCR2-2: ' + v + ' printed: every page (' + pages.length + ') marked CUI at its top and its bottom, none blank', pages.length >= (v === 'summary' ? 1 : 3) && !bad.length,
+        C.chk('SCR2-2: ' + v + ' printed: every page (' + pages.length + ') marked CUI once at its top and once at its bottom (§92), none blank', pages.length >= (v === 'summary' ? 1 : 3) && !bad.length,
           J(bad.slice(0, 4)));
         if (v !== 'summary') C.chk('SCR2-2: ' + v + ' printed says what month its actuals run to', /Data through Oct-2026/.test(text), text.slice(0, 200));
       }
+      // §92 which browsers leave the page's own two lines off paper: those that draw margin boxes (Edge and Chrome from 131)
+      const UA = {
+        edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',
+        chrome131: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        chrome130: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+        firefox: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0',
+        safari: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+        iosChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1',
+        none: '' };
+      const mb = await p.evaluate(U => Object.fromEntries(Object.entries(U).map(([k, v]) => [k, ui_cuiMarginBoxes(v)])), UA);
+      C.eq('§92: the page\'s own CUI lines are left off paper in Edge and Chrome from 131 alone', JSON.stringify(mb),
+        JSON.stringify({ edge: true, chrome131: true, chrome130: false, firefox: false, safari: false, iosChrome: false, none: false }));
+      C.chk('§92: this Chromium is one of them (the class is on the page)', await p.evaluate(() => document.documentElement.classList.contains('cuimb')));
+      // control: without the class (a browser that draws no margin boxes) the page's own lines print, so the marking is
+      // never lost; in this Chromium that is the double the change removes, which shows the class is what removes it
+      await p.click('[data-act=view][data-v=summary]');
+      await p.evaluate(() => document.documentElement.classList.remove('cuimb'));
+      const fc = join(tmp.dir, 'print-control.pdf');
+      await p.pdf({ path: fc, format: 'Letter', landscape: true, printBackground: true });
+      const ct = spawnSync('pdftotext', ['-layout', fc, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '';
+      const pgs = ct.split('\f').filter(x => x.trim()), nCui = (ct.match(/CUI\/\/REL TO US DoW/g) || []).length;
+      C.chk('§92 (control): without it the page\'s own two lines print as well, two more than one at each edge of every page', pgs.length >= 1 && nCui === 2 * pgs.length + 2, nCui + ' on ' + pgs.length + ' pages');
+      await p.evaluate(() => document.documentElement.classList.add('cuimb'));
       C.eq('Chromium: no script error', errors, []);
       await ctx.close();
     } finally { await browser.close().catch(() => {}); }

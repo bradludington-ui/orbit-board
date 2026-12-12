@@ -38,7 +38,7 @@ const NOW = '2026-11-09T12:00:00.000Z';
 const BUILD15 = 'cc4a4c8', BUILD14 = 'f8fe40e';
 
 // ------------------------------------------------------------------------------------------------ restated, never read
-const WHY = 'FY2025 O&M OBBBA funding (not a reporting year)';
+const WHY = 'FY25 O&M OBBBA funding (not a reporting year)';
 const pad2 = n => String(n).padStart(2, '0');
 const commas = d => d.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const usd = c => (c < 0 ? '-' : '') + '$' + commas(String(Math.floor(Math.abs(c) / 100))) + '.' + pad2(Math.abs(c) % 100);
@@ -49,7 +49,7 @@ const flat = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 // §15.4 the file part's sentence on what the figures leave out, FY2025 O&M OBBBA funding named when the report holds a
 // readable row of it by §17's rule
 const fileLine = (approved, authorized, named) => '  The readable rows hold Approved ' + usd(approved) + ' and Authorized ' + usd(authorized)
-  + ': every budget in the report, before Flyaway' + (named ? ', FY2025 O&M OBBBA funding' : '') + ' and the budgets that name no appropriation are left out.';
+  + ': every budget in the report, before Flyaway' + (named ? ', FY25 O&M OBBBA funding' : '') + ' and the budgets that name no appropriation are left out.';
 
 // ------------------------------------------------------------------------------------------------ the pulls and reports
 const HEADERS = ['FY', 'Month', 'CCaR No', 'Title', 'Budget', 'C/L', 'SB', 'Plan Event', 'Date', 'Amount', 'Alloc', 'Event Description',
@@ -120,7 +120,7 @@ try {
       [[normKey(B_MK), B_MK, 'om', 'report', 1, D(2000000), D(2000000)]]);
     C.eq('W4: the left-out rows, in all', [M.excluded.obbba.rows, M.excluded.obbba.cents, M.excluded.obbba.obligated], [1, D(2000000), D(2000000)]);
     const om = M.blocks.find(b => b.key === 'om|2025');
-    C.eq('W4: O&M FY2025 plans and obligates the ordinary row alone', om && [om.covered, om.planned, om.obligated], [true, D(3000000), D(3000000)]);
+    C.eq('W4: O&M FY25 plans and obligates the ordinary row alone', om && [om.covered, om.planned, om.obligated], [true, D(3000000), D(3000000)]);
     // rows.obbba is there (a pull row is left out: §15.3) and counts the readable report rows of it: none
     C.eq('W4: the report row is unreadable, not counted as OBBBA funding', [M.bae.rows.bad, M.bae.rows.obbba], [1, 0]);
     const spec = SP.excelSpec(M, P.pulls, S0(SP), { report: P.report, today: '2026-11-09', bae: withBae(P) });
@@ -141,7 +141,7 @@ try {
       [{ ap: 'sp', fy: 2025, pull: { rows: 0, cents: 0, obligated: 0 }, report: { rows: 1, approved: D(800000), authorized: D(750000), byName: 1, byFlex02: 0 } }]);
     C.eq('W1: the report’s rows: two unreadable', M.bae.rows.bad, 2);
     C.eq('W1: the Import report’s list, the same', SP.obbbaElsewhereLines(M),
-      ['Initial Spares FY2025: in the CCaR pull, none; in the BAE report, 1 row (named OBBBA: 1 row; marked in Budget Flex 02 only: 0 rows), Approved '
+      ['Initial Spares FY25: in the CCaR pull, none; in the BAE report, 1 row (named OBBBA: 1 row; marked in Budget Flex 02 only: 0 rows), Approved '
         + usd(D(800000)) + ', Authorized ' + usd(D(750000)) + '.']);
   });
 
@@ -152,7 +152,7 @@ try {
   await block('W5', async () => {
     const M = await model([ROW_OM], [[B_OM, 2025, '5000000', '4000000', '', '', ''], [B_MK, 2025, '3000000', '2500000', '', 'Relief OBBBA', '']]);
     C.eq('W5: no pull row is left out', M.excluded.obbba.rows, 0);
-    C.eq('W5: the report’s rows by scope: 1 sustainment row, 1 FY2025 O&M OBBBA row', [M.bae.rows.in, M.bae.rows.obbba], [1, 1]);
+    C.eq('W5: the report’s rows by scope: 1 sustainment row, 1 FY25 O&M OBBBA row', [M.bae.rows.in, M.bae.rows.obbba], [1, 1]);
     C.eq('W5: the report row, marked in Budget Flex 02', M.bae.derived.filter(d => d.scope === 'obbba').map(d => [d.name, d.obbbaBy, d.why]),
       [[B_MK, 'flex02', WHY + ', marked in Budget Flex 02']]);
     const lines = SP.baeModelLines(M);
@@ -179,10 +179,10 @@ try {
   // =================================================================================================================
   await block('W6', async () => {
     const M = await model([ROW_OM], [[B_OM, 2025, '5000000', '4000000', '', '', ''], [B_SP, 2025, '800000', '700000', '', 'OBBBA', '']]);
-    C.eq('W6: OBBBA money outside O&M: Initial Spares FY2025, one report row marked in Budget Flex 02', M.obbbaElsewhere,
+    C.eq('W6: OBBBA money outside O&M: Initial Spares FY25, one report row marked in Budget Flex 02', M.obbbaElsewhere,
       [{ ap: 'sp', fy: 2025, pull: { rows: 0, cents: 0, obligated: 0 }, report: { rows: 1, approved: D(800000), authorized: D(700000), byName: 0, byFlex02: 1 } }]);
     C.eq('W6: the Import report’s list (P6-2: the section’s words, "only")', SP.obbbaElsewhereLines(M),
-      ['Initial Spares FY2025: in the CCaR pull, none; in the BAE report, 1 row (named OBBBA: 0 rows; marked in Budget Flex 02 only: 1 row), Approved '
+      ['Initial Spares FY25: in the CCaR pull, none; in the BAE report, 1 row (named OBBBA: 0 rows; marked in Budget Flex 02 only: 1 row), Approved '
         + usd(D(800000)) + ', Authorized ' + usd(D(700000)) + '.']);
     C.eq('W6: nothing is left out', [M.excluded.obbba.rows, 'obbba' in M.bae.rows], [0, false]);
   });
@@ -207,11 +207,11 @@ try {
   // the cases, each the files an earlier build imports and saves; want: whether the file part names FY2025 O&M OBBBA
   const R_OM = [B_OM, 2025, '5000000', '4000000', '', '', ''];
   const CASES = [
-    { id: 'flex02', want: true, what: 'its only FY2025 O&M OBBBA row is marked in Budget Flex 02 alone (the old rule counted none)',
+    { id: 'flex02', want: true, what: 'its only FY25 O&M OBBBA row is marked in Budget Flex 02 alone (the old rule counted none)',
       bae: [R_OM, [B_MK, 2025, '3000000', '2500000', '', 'Relief OBBBA', '']], approved: D(8000000), authorized: D(6500000) },
-    { id: 'spares', want: false, what: 'its only OBBBA row is Initial Spares FY2025, named OBBBA (the §15 rule counted it; it counts now)',
+    { id: 'spares', want: false, what: 'its only OBBBA row is Initial Spares FY25, named OBBBA (the §15 rule counted it; it counts now)',
       bae: [R_OM, [B_SPN, 2025, '800000', '750000', '', '', '']], approved: D(5800000), authorized: D(4750000) },
-    { id: 'named', want: true, what: 'its only OBBBA row is O&M FY2025, named OBBBA (the build before §15 stored no count)',
+    { id: 'named', want: true, what: 'its only OBBBA row is O&M FY25, named OBBBA (the build before §15 stored no count)',
       bae: [R_OM, [B_OMN, 2025, '1000000', '900000', '', '', '']], approved: D(6000000), authorized: D(4900000) },
   ];
   const filesOf = c => [{ name: 'om.csv', data: csv([ROW_OM]) }, { name: 'bae.csv', data: baeCsv(c.bae) }];
@@ -277,13 +277,13 @@ try {
   await block('help', async () => {
     const T = await boot(pageHtml({}));
     const h = flat((await T.help()).textContent);
-    C.chk('Help: the list is FY2025 money outside O&M, while First FY is 2025 or earlier, by the pull’s Budget and the report’s two marks',
-      h.includes('The Import report lists the FY2025 OBBBA money outside O&M that counts (while First FY is 2025 or earlier): the CCaR pull’s rows whose Budget '
+    C.chk('Help: the list is FY25 money outside O&M, while First FY is 2025 or earlier, by the pull’s Budget and the report’s two marks',
+      h.includes('The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is 2025 or earlier): the CCaR pull’s rows whose Budget '
         + 'holds the word, and the BAE report’s rows whose Budget Name or Budget Flex 02 holds it; OBBBA money of any other FY is not listed.')
       && !h.includes('the Import report lists the OBBBA money outside O&M it counts'), h.slice(0, 300));
     T.t.close();
     const rd = flat(readFileSync(join(HERE, '..', 'README.md'), 'utf8'));
-    C.chk('README: the same', rd.includes('The Import report lists the FY2025 OBBBA money outside O&M that counts (while First FY is 2025 or earlier): the CCaR '
+    C.chk('README: the same', rd.includes('The Import report lists the FY25 OBBBA money outside O&M that counts (while First FY is 2025 or earlier): the CCaR '
       + 'pull\'s rows whose Budget holds the word, and the BAE report\'s rows whose Budget Name or Budget Flex 02 holds it. OBBBA money of any other FY is not listed.')
       && !rd.includes('and the Import report lists it as such'), '');
   });

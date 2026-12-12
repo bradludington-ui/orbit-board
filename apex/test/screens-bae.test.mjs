@@ -114,6 +114,7 @@ const HOSTILE_NAME = 'USAF O&M- <img src=x onerror=alert(1)> Hostile Line Discre
 const HOSTILE_FILE = '"><img src=x onerror=alert(2)>_bae.xlsx';
 py(['-c', String.raw`
 import sys, openpyxl
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Report'
 ws.append(['Budget Name', 'Budget FY Numeric', 'Budget Approved Amount ($M)', 'Budget Authorized Amount ($M)'])
 ws.append([sys.argv[2], 2026, 125000000, 100000000])
@@ -267,7 +268,7 @@ try {
     // §14.7 the rows COUNTED, as the BAE Report sheet's Counted column says Yes, never the rows read and the whole report's money (review I4-6)
     const yes = X.bae.counted.filter(x => x[1] === 'Yes').length;
     C.chk('import: the message names the report and the rows it counts', impMsg.includes('Imported the BAE report “bae.xlsx” › “Sheet1”, which has no date in its file name: 119 rows, '
-      + yes + ' of them counted (sustainment budgets of FY2025 or later); not counted: ') && yes > 0 && yes < 119 && !/Approved \$/.test(impMsg), impMsg);
+      + yes + ' of them counted (sustainment budgets of FY25 or later); not counted: ') && yes > 0 && yes < 119 && !/Approved \$/.test(impMsg), impMsg);
     const at = T.SP.state.bae.current.importedAt;
     const top = flat(T.doc.getElementById('uiPulls').textContent);
     C.chk('top bar: names the report, the day it came in, and that its name has no date', top.endsWith('· BAE report “bae.xlsx” imported ' + day(at) + ' (no date in its file name)'), top);
@@ -281,12 +282,12 @@ try {
     markNotes('summary', m, X.summary.marks);
     C.chk('fixture: the report leaves blocks uncovered, so § and † are there to see', X.bae.uncovered.length > 0 && X.summary.marks.sect && X.summary.marks.dagger);
     const notes = [...m.querySelectorAll('ul.notes li')].map(e => flat(e.textContent));
-    const unc = X.bae.uncovered.map(u => AP[u.ap] + ' FY' + u.fy);
+    const unc = X.bae.uncovered.map(u => AP[u.ap] + ' ' + fy2(u.fy));
     const uncWant = 'The BAE report has no figure for ' + (unc.length > 1 ? unc.slice(0, -1).join(', ') + ' and ' + unc[unc.length - 1] : unc[0]) + ': Approved there is the CCaR plan (marked §).';
     C.chk('summary notes: the blocks the report has no figure for (§)', notes.includes(uncWant), uncWant + ' | ' + notes.join(' / '));
     C.chk('fixture: the report has planShort blocks', X.bae.planShort.length > 0);
     for (const p of X.bae.planShort) {
-      const want = AP[p.ap] + ' FY' + p.fy + ': the CCaR plan ($' + mText(p.planned) + 'M) is ' + Math.round(100 * p.planned / p.approved) + '% of the BAE report’s Approved ($'
+      const want = AP[p.ap] + ' ' + fy2(p.fy) + ': the CCaR plan ($' + mText(p.planned) + 'M) is ' + Math.round(100 * p.planned / p.approved) + '% of the BAE report’s Approved ($'
         + mText(p.approved) + 'M); Obl % is measured against the report’s figure.';
       C.chk('summary notes: ' + p.ap + '|' + p.fy + ' is flagged, its plan under half the report’s Approved (rule 5)', notes.includes(want), want);
     }
@@ -301,7 +302,7 @@ try {
         const of = o.budgets.filter(b => b.kind === k), c = k === 'blank' ? of.reduce((x, b) => x + b.rows, 0) : of.length;
         if (c) w.push(c + ' ' + W[k][c === 1 ? 0 : 1]);
       }
-      const want = AP[o.ap] + ' FY' + o.fy + ': the CCaR plan counts $' + mText(o.planned) + 'M on ' + (w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0])
+      const want = AP[o.ap] + ' ' + fy2(o.fy) + ': the CCaR plan counts $' + mText(o.planned) + 'M on ' + (w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0])
         + ', which the BAE report’s Approved leaves out' + (o.obligated !== 0 ? '; $' + mText(o.obligated) + 'M of it is obligated, so Obligated and Obl % count money that Approved does not.'
           : ', so the plan counts money that Approved does not.') + ' See the Import report.';
       C.chk('summary notes: ' + o.ap + '|' + o.fy + ' names the money its Approved leaves out (M4-6)', notes.includes(want), want + ' | ' + notes.join(' / '));
@@ -311,7 +312,7 @@ try {
     C.eq('summary notes: the report money no plan event uses, so the PMO tabs add up to the Summary less it (§16.2)', notes.filter(n => n.startsWith('The PMO tabs share')),
       // review P5-2: each block's unassigned Approved and Authorized (bae-all types no Authorized, so no sentence on one)
       unS.length ? ['The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. '
-        + unS.map(u => AP[u.ap] + ' FY' + u.fy + ' $' + mText(u.approved) + 'M Approved and $' + mText(u.authorized) + 'M Authorized').join('; ')
+        + unS.map(u => AP[u.ap] + ' ' + fy2(u.fy) + ' $' + mText(u.approved) + 'M Approved and $' + mText(u.authorized) + 'M Authorized').join('; ')
         + ' of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up to the Summary less it.'] : []);
 
     // ------------------------------------------------------------- appropriation views
@@ -326,7 +327,7 @@ try {
       totalRow(AP[ap] + ' view', m, X.aps[ap]);
       markNotes(AP[ap] + ' view', m, X.aps[ap].marks);
       for (const k of ks) {
-        const sec = secBy(m, 'blk-sec', AP[ap] + ' FY' + k.split('|')[1]);
+        const sec = secBy(m, 'blk-sec', AP[ap] + ' ' + fy2(k.split('|')[1]));
         if (!sec) { C.chk(k + ': its tree is drawn', false); continue; }
         band(AP[ap] + ' ' + k, sec, X.blocks[k], X.blocks[k].covered);
       }
@@ -336,7 +337,7 @@ try {
     m = await T.view('slides');
     for (const k of keys) {
       const [ap, fy] = k.split('|');
-      const sec = secBy(m, 'slide', AP[ap] + ' FY' + fy);
+      const sec = secBy(m, 'slide', AP[ap] + ' ' + fy2(fy));
       if (!sec) { C.chk('slides: ' + k + ' is drawn', false); continue; }
       band('slides ' + k, sec, X.blocks[k], X.blocks[k].covered);
       const pmoSum = [...sec.querySelectorAll('tr.pmo')].reduce((a, r) => a + Number(r.querySelector('td[data-c]').getAttribute('data-c')), 0);
@@ -366,13 +367,13 @@ try {
         const mk = x.basis === 'row' ? ['§', '†'] : ['', ''];
         if (J(r.marks) !== J(mk)) bad.push(k + ': marks ' + J(r.marks) + ' want ' + J(mk));
         const [ap, fy] = k.split('|');
-        const sec = secBy(m, 'blk-sec', AP[ap] + ' FY' + fy);
+        const sec = secBy(m, 'blk-sec', AP[ap] + ' ' + fy2(fy));
         const strip = sec && sec.querySelector('tr.strip td');
         const nums = strip ? [...flat(strip.textContent).matchAll(/(Approved|Authorized|Obligated|Unobligated) (\S+)M/g)].map(z => z[2]) : [];
         if (nums.length !== 4 || ![x.approved, x.authorized, x.obligated, x.unobligated].every((c, i) => mClose(nums[i], c))) bad.push(k + ': strip ' + (strip && flat(strip.textContent)));
         // the strip prints the row above with that row's marks, as the workbook's strip does: § and † on a block the report
         // has no figure for (review M4-5, P4-5). Read as the words on screen, so a mark left off cannot pass by the regex above
-        const wantStrip = AP[ap] + ' FY' + fy + ' Summary | Approved ' + mText(x.approved) + 'M' + mk[0] + ' | Authorized ' + mText(x.authorized) + 'M' + mk[1]
+        const wantStrip = AP[ap] + ' ' + fy2(fy) + ' Summary | Approved ' + mText(x.approved) + 'M' + mk[0] + ' | Authorized ' + mText(x.authorized) + 'M' + mk[1]
           + ' | Obligated ' + mText(x.obligated) + 'M | Unobligated ' + mText(x.unobligated) + 'M';
         if (!strip || flat(strip.textContent) !== wantStrip) bad.push(k + ': strip “' + (strip && flat(strip.textContent)) + '” want “' + wantStrip + '”');
         const mt = sec && [...sec.querySelectorAll('tr.band')].find(r2 => flat(r2.querySelector('th').textContent) === 'Monthly Totals');
@@ -391,13 +392,13 @@ try {
       const unK = tabKeys.filter(k => tab[k].basis === 'planEvent').map(k => X.bae.unassigned.find(u => u.ap + '|' + u.fy === k))
         .filter(u => u && (u.approved !== 0 || u.authorized !== 0));
       C.eq('PMO ' + label + ': names the report money no plan event uses on its blocks, only where there is some (§16.2)', ns.filter(n => n.endsWith('on no PMO tab (see the Import report).')),
-        unK.length ? [unK.map(u => AP[u.ap] + ' FY' + u.fy + ' $' + mText(u.approved) + 'M').join('; ') + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).'] : []);
+        unK.length ? [unK.map(u => AP[u.ap] + ' ' + fy2(u.fy) + ' $' + mText(u.approved) + 'M').join('; ') + ' of the BAE report’s Approved is on budgets no plan event uses; it is in the Summary and on no PMO tab (see the Import report).'] : []);
       if (unK.length) unSeen = true;
       // review M4-6: the Obligated its Approved leaves out, block by block in the tab's order, only where there is some
       const offK = rowK.filter(k => tab[k] && tab[k].basis === 'planEvent' && tab[k].offObligated !== 0);
       C.eq('PMO ' + label + ': names the Obligated its Approved leaves out, only where there is some (M4-6)', ns.filter(n => n.startsWith('Obligated includes money executed')),
         offK.length ? ['Obligated includes money executed on budgets the BAE report’s Approved leaves out (Flyaway (production), a budget that names no appropriation, or no Budget at all): '
-          + offK.map(k => AP[k.split('|')[0]] + ' FY' + k.split('|')[1] + ' $' + mText(tab[k].offObligated) + 'M').join('; ') + '. Obl % there counts it against an Approved that does not.'] : []);
+          + offK.map(k => AP[k.split('|')[0]] + ' ' + fy2(k.split('|')[1]) + ' $' + mText(tab[k].offObligated) + 'M').join('; ') + '. Obl % there counts it against an Approved that does not.'] : []);
       if (offK.length) offSeen = true;
       C.chk('PMO ' + label + ': never says every PMO row shows Approved', !ns.includes('Authorized is entered by appropriation and FY; a PMO row shows Approved.')
         && ns.some(n => n === 'Authorized is entered by appropriation and FY; where the BAE report has no figure for a block, its PMO row shows Approved.') === anyRow, ns.join(' / '));
@@ -423,16 +424,16 @@ try {
       C.eq('Import report: the report’s in-scope budgets with money and no pull row', [...R.querySelectorAll('ul.reportonly li')].map(e => normKey(e.textContent)), X.bae.reportOnly);
       // review M4-6: the money a covered block's plan and Obligated count that its Approved never can, budget by budget
       const KIND = { flyaway: 'Flyaway (production)', noap: 'Names no appropriation', blank: 'No Budget' };
-      const offWant = X.bae.offReport.flatMap(o => o.budgets.map(b => [o.ap + '|' + o.fy, b.kind, AP[o.ap] + ' FY' + o.fy + ': ' + (b.name === '' ? '(no Budget, ' + b.rows + (b.rows === 1 ? ' row)' : ' rows)') : b.name)
+      const offWant = X.bae.offReport.flatMap(o => o.budgets.map(b => [o.ap + '|' + o.fy, b.kind, AP[o.ap] + ' ' + fy2(o.fy) + ': ' + (b.name === '' ? '(no Budget, ' + b.rows + (b.rows === 1 ? ' row)' : ' rows)') : b.name)
         + ' (' + KIND[b.kind] + '): CCaR plan $' + mText(b.planned) + 'M, obligated $' + mText(b.obligated) + 'M.']));
       C.eq('Import report: the budgets a covered block counts that its Approved leaves out, each with its block, kind, plan and obligations (M4-6)',
         [...R.querySelectorAll('ul.offreport li')].map(e => [e.getAttribute('data-bk'), e.getAttribute('data-kind'), flat(e.textContent)]), offWant);
       const offH = [...R.querySelectorAll('h4.sub')].find(h => /which its Approved leaves out/.test(h.textContent));
       C.chk('Import report: … under a heading that counts them', !!offH && offH.getAttribute('data-n') === String(offWant.length) && flat(offH.textContent).endsWith(': ' + offWant.length), offH && offH.outerHTML);
       // §16.2 the two lists on how the PMO tabs share the report, in the oracle's figures and the sheet's words
-      const spWant = X.bae.split.map(e => [e.ap + '|' + e.fy, e.key, null, AP[e.ap] + ' FY' + e.fy + ': “' + e.name + '” (' + figs16(e) + '), by each PMO’s CCaR plan on it, largest share first: '
+      const spWant = X.bae.split.map(e => [e.ap + '|' + e.fy, e.key, null, AP[e.ap] + ' ' + fy2(e.fy) + ': “' + e.name + '” (' + figs16(e) + '), by each PMO’s CCaR plan on it, largest share first: '
         + e.pmos.map(p => p.pmo + ', plan ' + usd16(p.plan) + ': ' + figs16(p)).join('; ') + '.']);
-      const unWant = X.bae.unassigned.flatMap(u => u.budgets.map(t => [u.ap + '|' + u.fy, t.key, t.why, AP[u.ap] + ' FY' + u.fy + ': “' + t.name + '” (' + figs16(t) + '): '
+      const unWant = X.bae.unassigned.flatMap(u => u.budgets.map(t => [u.ap + '|' + u.fy, t.key, t.why, AP[u.ap] + ' ' + fy2(u.fy) + ': “' + t.name + '” (' + figs16(t) + '): '
         + (t.why === 'nopull' ? 'no plan event uses it in this block' : 'its plan events’ plan is not above zero') + '.']));
       const items = cls => [...R.querySelectorAll('ul.' + cls + ' li')].map(e => [e.getAttribute('data-bk'), e.getAttribute('data-key'), e.getAttribute('data-why'), flat(e.textContent)]);
       C.eq('Import report: the budgets split among PMOs by their plan events, each PMO’s plan and shares (§16.2)', items('pmosplit'), spWant);
@@ -509,10 +510,10 @@ try {
     T.change(box('om|2026'), String(typed['om|2026'] / 1e8));
     await settle();
     C.eq('typing on a covered block: the message names the block, the figure and the report’s it replaces', T.msg(),
-      'Authorized for O&M FY2026 set to $' + mText(typed['om|2026']) + 'M; it is used in place of the BAE report’s $' + mText(O.all.blocks['om|2026'].authorized) + 'M.');
+      'Authorized for O&M FY26 set to $' + mText(typed['om|2026']) + 'M; it is used in place of the BAE report’s $' + mText(O.all.blocks['om|2026'].authorized) + 'M.');
     T.change(box('sp|2025'), String(typed['sp|2025'] / 1e8));
     await settle();
-    C.eq('typing on a block the report has no figure for: the message names the block', T.msg(), 'Authorized for Initial Spares FY2025 set to $' + mText(typed['sp|2025']) + 'M.');
+    C.eq('typing on a block the report has no figure for: the message names the block', T.msg(), 'Authorized for Initial Spares FY25 set to $' + mText(typed['sp|2025']) + 'M.');
     C.chk('typing marks the file unsaved', T.doc.getElementById('uiSave').textContent === 'Unsaved changes');
     const used = k => T.main().querySelector('table.authbae tr[data-bk="' + k + '"] td.used');
     C.eq('Settings: Used is the typed figure, said to be typed', ['om|2026', 'sp|2025'].map(k => [Number(used(k).getAttribute('data-c')), used(k).getAttribute('data-src')]),
@@ -530,7 +531,7 @@ try {
     await settle();
     m = T.main();
     C.chk('PMO ' + pmoTyped + ': its row of the typed block keeps the report’s Authorized (never split)', Number(rowRead(m.querySelector('table.top tr[data-bk="om|2026"]')).cents[1]) === E.pmoTabs[pmoTyped]['om|2026'].authorized);
-    C.chk('PMO ' + pmoTyped + ': and says so under its table', [...m.querySelectorAll('p.note')].some(e => flat(e.textContent) === 'Authorized is entered for O&M FY2026 as a whole and is never split among the PMOs: this tab shows the BAE report’s Authorized for that block.'));
+    C.chk('PMO ' + pmoTyped + ': and says so under its table', [...m.querySelectorAll('p.note')].some(e => flat(e.textContent) === 'Authorized is entered for O&M FY26 as a whole and is never split among the PMOs: this tab shows the BAE report’s Authorized for that block.'));
     // USN off: the typed figures cover every service and lane, so they are marked ‡ (bae-entered-off)
     T.change(T.doc.querySelector('input[data-act=svc][data-i="5"]'), false);
     await settle();
@@ -563,10 +564,10 @@ try {
     await T.view('settings');
     T.change(box('om|2026'), '');
     await settle();
-    C.eq('clearing a covered block: back to the report’s figure, said with it', T.msg(), 'Authorized for O&M FY2026 cleared; the BAE report’s figure, $' + mText(O.all.blocks['om|2026'].authorized) + 'M, is used again.');
+    C.eq('clearing a covered block: back to the report’s figure, said with it', T.msg(), 'Authorized for O&M FY26 cleared; the BAE report’s figure, $' + mText(O.all.blocks['om|2026'].authorized) + 'M, is used again.');
     T.change(box('sp|2025'), '');
     await settle();
-    C.eq('clearing a block the report has no figure for: Approved stands in, said so', T.msg(), 'Authorized for Initial Spares FY2025 cleared; the BAE report has no figure for it, so Approved is shown in its place.');
+    C.eq('clearing a block the report has no figure for: Approved stands in, said so', T.msg(), 'Authorized for Initial Spares FY25 cleared; the BAE report has no figure for it, so Approved is shown in its place.');
     m = await T.view('summary');
     topTable('cleared again: summary', m, O.all, Object.keys(O.all.blocks));
     totalRow('cleared again: summary', m, O.all.summary);

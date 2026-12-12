@@ -114,13 +114,13 @@ try {
     C.eq('the model as JSON does not carry the rows the list reads', J(modelOf(T)).includes('"rows":[{"d"'), false);
     // on screen
     C.eq('the list on screen, in the words a reader sees', T.rows(), [
-      ['Tessa C', 'TS0003 · Air Vehicle (AV)', 'O&M FY2026', D(2e6), D(2e6), 0, 'Awarded'],
-      ['Tessa D', 'TS0004 · Air Vehicle (AV)', 'O&M FY2026', D(2e6), 0, D(2e6), 'Dec 2026'],
-      ['Garnet Rework', 'TS0007 · Air Vehicle (AV)', 'O&M FY2027', D(0.7e6), 0, D(0.7e6), 'No date'],
-      ['Tessa A', 'TS0001 · Air Vehicle (AV)', 'O&M FY2027', D(3e6), D(3e6), 0, 'Awarded'],
-      ['Tessa B', 'TS0002 · Air Vehicle (AV)', 'O&M FY2027', D(5e6), 0, D(5e6), 'Mar 2027'],
-      ['Tessa F', 'TS0006 · Air Vehicle (AV)', 'O&M FY2027', D(3.5e6), D(1e6), D(2.5e6), 'Was Aug 2026'],
-      ['Tessa E', 'TS0005 · Propulsion (PP)', 'Initial Spares FY2027', D(1e6), 0, D(1e6), 'Jun 2027'],
+      ['Tessa C', 'TS0003 · Air Vehicle (AV)', 'O&M FY26', D(2e6), D(2e6), 0, 'Awarded'],
+      ['Tessa D', 'TS0004 · Air Vehicle (AV)', 'O&M FY26', D(2e6), 0, D(2e6), 'Dec 2026'],
+      ['Garnet Rework', 'TS0007 · Air Vehicle (AV)', 'O&M FY27', D(0.7e6), 0, D(0.7e6), 'No date'],
+      ['Tessa A', 'TS0001 · Air Vehicle (AV)', 'O&M FY27', D(3e6), D(3e6), 0, 'Awarded'],
+      ['Tessa B', 'TS0002 · Air Vehicle (AV)', 'O&M FY27', D(5e6), 0, D(5e6), 'Mar 2027'],
+      ['Tessa F', 'TS0006 · Air Vehicle (AV)', 'O&M FY27', D(3.5e6), D(1e6), D(2.5e6), 'Was Aug 2026'],
+      ['Tessa E', 'TS0005 · Propulsion (PP)', 'Initial Spares FY27', D(1e6), 0, D(1e6), 'Jun 2027'],
     ]);
     // 2.0 + 2.0 + 0.7 + 3.0 + 5.0 + 3.5 + 1.0 = 17.2 planned; 2.0 + 3.0 + 1.0 = 6.0 awarded; 11.2 still to award
     C.eq('the count line adds them up: 17.20M planned, 6.00M awarded, 11.20M still to award',
@@ -139,14 +139,14 @@ try {
     C.chk('… and the box keeps the keyboard and what was typed', T.doc.activeElement === T.doc.getElementById('uiFindQ') && T.doc.getElementById('uiFindQ').value === 'garn');
     await T.type('ts0002'); C.eq('a CCaR number finds it', T.rows().map(r => r[0]), ['Tessa B']);
     await T.type('lot three'); C.eq('a plan event finds its requirement', T.rows().map(r => r[0]), ['Tessa F']);
-    await T.type('tessa 2026'); C.eq('every word must be there: "tessa 2026" is the FY2026 requirements', T.rows().map(r => r[0]), ['Tessa C', 'Tessa D']);
+    await T.type('tessa 2026'); C.eq('every word must be there: "tessa 2026" is the FY26 requirements', T.rows().map(r => r[0]), ['Tessa C', 'Tessa D']);
     m = await T.type('zzz');
     C.chk('nothing found is said, with a way back', /No requirement matches/.test(m.textContent) && !!m.querySelector('[data-act=findclear]'));
     T.click(m.querySelector('[data-act=findclear]')); await settle();
     C.eq('Clear the search brings every requirement back', T.rows().length, 7);
     // the pickers
     await T.pick('ap', 'Initial Spares'); C.eq('the Appropriation picker', T.rows().map(r => r[0]), ['Tessa E']);
-    await T.pick('ap', 'All'); await T.pick('fy', 'FY2026'); C.eq('the FY picker', T.rows().map(r => r[0]), ['Tessa C', 'Tessa D']);
+    await T.pick('ap', 'All'); await T.pick('fy', 'FY26'); C.eq('the FY picker', T.rows().map(r => r[0]), ['Tessa C', 'Tessa D']);
     await T.pick('fy', 'All'); await T.pick('pmo', 'Propulsion (PP)'); C.eq('the PMO picker', T.rows().map(r => r[0]), ['Tessa E']);
     m = await T.pick('pmo', 'All');
     // review I12: a Projected award picker (All first, as the others) and an Order picker, whose first choice is the list's own order
@@ -163,7 +163,7 @@ try {
     C.eq('the one picked lists its plan events, most money first, each with its months in words', evRows(),
       [['T6 lot three', '2.00', ['Feb 20272.00']], ['T6 lot one Awarded', '1.00', ['Oct 2026 · awarded1.00']], ['T6 lot two Late', '0.50', ['Aug 2026 · not awarded0.50']]]);
     C.chk('… each closed until clicked', [...det.querySelectorAll('.fevg')].every(g => !g.open));
-    C.eq('… and its money, and where it sits on one line', [[...det.querySelectorAll('.ffig div')].map(k => k.textContent), /^[^ ·]+ · O&M FY2027 · Air Vehicle \(AV\)$/.test(det.querySelector('.fctx').textContent)],
+    C.eq('… and its money, and where it sits on one line', [[...det.querySelectorAll('.ffig div')].map(k => k.textContent), /^[^ ·]+ · O&M FY27 · Air Vehicle \(AV\)$/.test(det.querySelector('.fctx').textContent)],
       [['Planned ($M)3.50', 'Awarded ($M)1.00', 'Still to award ($M)2.50'], true]);
     C.eq('… the bar says how much is awarded', [det.querySelector('.fbar').getAttribute('aria-label'), det.querySelector('.fbar i').style.width], ['29% of the planned money awarded', '29%']);
     C.eq('… and its budget folded behind its count', [det.querySelector('.fref summary').textContent, det.querySelector('.fref').open, /O&M/.test(det.querySelector('.frefl').textContent)], ['1 budget', false, true]);
@@ -236,14 +236,14 @@ try {
     // a picker that narrows: outlined, a chip names it, Clear all offered; the chip's ✕ puts it back at All
     await T.view('find');
     const chipTxt = () => (T.doc.getElementById('uiChips').hidden ? '' : T.doc.getElementById('uiChips').textContent);
-    await T.pick('fy', 'FY2027');
-    C.chk('§78 a picker set to FY2027: its box is outlined, a chip says "FY: FY2027", Clear all is offered, and the list narrows',
-      T.doc.querySelector('#uiPicks select[data-f=fy]').closest('label').classList.contains('on') && /FY: FY2027/.test(chipTxt())
+    await T.pick('fy', 'FY27');
+    C.chk('§78 a picker set to FY27: its box is outlined, a chip says "FY: FY27", Clear all is offered, and the list narrows',
+      T.doc.querySelector('#uiPicks select[data-f=fy]').closest('label').classList.contains('on') && /FY: FY27/.test(chipTxt())
       && !T.doc.querySelector('.fclear').hidden && T.rows().length === 5, chipTxt() + ' / ' + T.rows().length);
     await T.view('cal');
     C.chk('§78 each screen keeps its own picks: the Calendar’s FY is still All, and no chip shows there', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex === 0 && chipTxt() === '', chipTxt());
     await T.view('find');
-    C.chk('… and back on Find, FY2027 is still picked', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex > 0 && /FY: FY2027/.test(chipTxt()));
+    C.chk('… and back on Find, FY27 is still picked', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex > 0 && /FY: FY27/.test(chipTxt()));
     T.click([...T.doc.querySelectorAll('#uiChips [data-act=fchip]')].find(b => /FY/.test(b.getAttribute('aria-label')))); await settle(40);
     C.chk('§78 the chip’s ✕ puts the picker back at All, and the list holds all seven again', T.doc.querySelector('#uiPicks select[data-f=fy]').selectedIndex === 0 && chipTxt() === '' && T.rows().length === 7);
     // My PMO always shows one PMO: its box has no All, so it never reads as narrowing

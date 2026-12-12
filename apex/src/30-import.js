@@ -1368,7 +1368,7 @@ function imp_baeLines(L, b, kept) {
   // without it, the sentence read as the whole list while $36.64M of the gap to the sustainment figure was OBBBA rows)
   L.push('  The readable rows hold Approved ' + usd(c.approved) + ' and Authorized ' + usd(c.authorized) + ': every budget in the report, '
     // §23: where O&M of that year is left out entirely, its OBBBA funding is not named apart: the Import report's own section says it
-    + 'before Flyaway' + (num(b.obbba) > 0 && !imp_leftOutOm() ? ', FY' + SP.OBBBA_FY + ' O&M OBBBA funding' : '') + ' and the budgets that name no appropriation are left out.');
+    + 'before Flyaway' + (num(b.obbba) > 0 && !imp_leftOutOm() ? ', ' + SP.fyText(SP.OBBBA_FY) + ' O&M OBBBA funding' : '') + ' and the budgets that name no appropriation are left out.');
   const ownC = arr(b.ownCols).map(String);
   if (cols.length === 4) L.push('  Columns: ' + SP.fmtInt(num(b.columns)) + ', every one kept as the file has it'
     + (ownC.length ? ', besides this tool’s own ' + imp_list(ownC) + ', which are worked out again on every load and not kept' : '') + '. Read: ' + cols.map(imp_q).join(', ')
@@ -1474,7 +1474,7 @@ SP.unidentifiedLines = function unidentifiedLines(pulls) {
   for (const r of p.rows) {
     if (!r || !Array.isArray(r.c)) continue;
     const raw = r.raw && typeof r.raw === 'object' ? r.raw : {};
-    const fy = typeof r.c[IMP_FY] === 'number' ? 'FY' + r.c[IMP_FY] : 'FY ' + imp_q(Object.prototype.hasOwnProperty.call(raw, 'FY') ? String(raw.FY) : '') + ' not read';
+    const fy = typeof r.c[IMP_FY] === 'number' ? SP.fyText(r.c[IMP_FY]) : 'FY ' + imp_q(Object.prototype.hasOwnProperty.call(raw, 'FY') ? String(raw.FY) : '') + ' not read';
     const amt = typeof r.c[IMP_AMT] === 'number' ? SP.fmtUsd(r.c[IMP_AMT]) : 'amount ' + imp_q(Object.prototype.hasOwnProperty.call(raw, 'Amount') ? String(raw.Amount) : '') + ' not read';
     L.push('  ' + imp_where({ file: fileOf(r), sheet: Array.isArray(r.src) && r.src[1] !== undefined ? String(r.src[1]) : '?' })
       + ' row ' + (Array.isArray(r.src) && r.src[2] !== undefined ? r.src[2] : '?') + ': CCaR ' + imp_q(t(r, IMP_CCAR)) + ', Title ' + imp_q(t(r, IMP_TITLE))

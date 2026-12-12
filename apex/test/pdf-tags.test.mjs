@@ -169,10 +169,10 @@ try {
       const ut = []; each(T.top, el => { if (el.role === 'Table' && el.kids[0] && words(el.kids[0]).includes('Funding Status')) ut.push(el); });
       C.eq(who + 'the unfunded table: headings, the group, each line (title a row heading), the subtotal and the total', J(ut[0].kids.map(tr => tr.kids.map(c => c.role + ':' + words(c).join(' ')).filter(x => !/^T[DH]:$/.test(x)))),
         J([['TH:FY', 'TH:Rank', 'TH:Requirement Title', 'TH:PMO', 'TH:CCaR Record', 'TH:USAF', 'TH:ANG', 'TH:AFRC', 'TH:STOVL', 'TH:USMC CV', 'TH:USN CV', 'TH:Total', 'TH:Funding Status', 'TH:Exec Ready?', 'TH:SFCB Action'],
-          ['TD:O&M FY2027'],
+          ['TD:O&M FY27'],
           ['TD:FY27', 'TD:1', 'TH:Tessa 03', 'TD:Propulsion (PP)', 'TD:TS03', 'TD:300,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:300,000', 'TD:Unfunded', 'TD:Yes'],
           ['TD:FY27', 'TD:2', 'TH:New thing', 'TD:Air Vehicle (AV)', 'TD:TS99', 'TD:100,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:100,000', 'TD:Pending', 'TD:Deferred'],
-          ['TH:Subtotal - O&M FY2027', 'TD:400,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:400,000'],
+          ['TH:Subtotal - O&M FY27', 'TD:400,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:400,000'],
           ['TH:Total unfunded', 'TD:400,000', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:-', 'TD:400,000']]));
       // 10 another program reads it as tagged, with no complaint
       writeFileSync(join(tmp.dir, 'om.pdf'), bytes);

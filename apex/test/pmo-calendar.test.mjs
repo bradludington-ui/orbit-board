@@ -86,12 +86,12 @@ try {
   C.eq('My PMO opens on the first office that has a name', [T.pressed(), m.querySelector('.ovtitle').textContent, m.className], ['mypmo', 'Air Vehicle (AV)', 'ov']);
   C.eq('its tiles: 16.20M planned, 6.00M awarded, 10.20M still to award, one requirement past its date',
     tiles(m), [[D(16.2e6), '16.20', '6 requirements'], [D(6e6), '6.00', '37.04% of planned'], [D(10.2e6), '10.20', '4 not fully awarded'], [D(0.5e6), '1', '0.50 ($M) not yet awarded']]);
-  C.eq('projected in the next three months: Tessa D in December', plist(m, 'soon'), [['Dec 2026', 'Tessa D', 'TS0004 · O&M FY2026 · T4', D(2e6)]]);
-  C.eq('past its projected date: Tessa F’s lot of August', plist(m, 'late'), [['Aug 2026', 'Tessa F', 'TS0006 · O&M FY2027 · T6 lot two', D(0.5e6)]]);
+  C.eq('projected in the next three months: Tessa D in December', plist(m, 'soon'), [['Dec 2026', 'Tessa D', 'TS0004 · O&M FY26 · T4', D(2e6)]]);
+  C.eq('past its projected date: Tessa F’s lot of August', plist(m, 'late'), [['Aug 2026', 'Tessa F', 'TS0006 · O&M FY27 · T6 lot two', D(0.5e6)]]);
   C.eq('every requirement of the office is listed beneath', [...m.querySelectorAll('.findt tbody tr')].map(tr => tr.querySelector('.tg').textContent + '|' + tr.querySelector('.when').textContent),
     ['Tessa C|Awarded', 'Tessa D|Dec 2026', 'Garnet Rework|No date', 'Tessa A|Awarded', 'Tessa B|Mar 2027', 'Tessa F|Was Aug 2026']);
-  m = await pickIn('pmof', 'fy', 'FY2026');
-  C.eq('FY2026 alone: 4.00M planned, 2.00M awarded, nothing past its date',
+  m = await pickIn('pmof', 'fy', 'FY26');
+  C.eq('FY26 alone: 4.00M planned, 2.00M awarded, nothing past its date',
     tiles(m), [[D(4e6), '4.00', '2 requirements'], [D(2e6), '2.00', '50.00% of planned'], [D(2e6), '2.00', '1 not fully awarded'], [0, '0', 'nothing is past its date']]);
   C.chk('… and an empty list says so', /Nothing is past its projected date/.test(m.querySelector('[data-list=late]').textContent) && plist(m, 'soon').length === 1);
   m = await pickIn('pmof', 'fy', 'All');
@@ -138,8 +138,8 @@ try {
     && T.main().querySelector('.calt .c-late .vh').textContent.trim() === 'Not awarded, past its date');
   C.chk('closed months are marked, and the Data through month is named', T.main().querySelector('.calt thead th.now').textContent === 'Oct'
     && [...T.main().querySelectorAll('.calt thead th.cl')].map(th => th.textContent).join() === 'Prior Yr,Oct');
-  await pickIn('calf', 'fy', 'FY2026'); K = cal();
-  C.eq('the FY picker: FY2026’s two requirements, and no No date column when nothing listed lacks a date',
+  await pickIn('calf', 'fy', 'FY26'); K = cal();
+  C.eq('the FY picker: FY26’s two requirements, and no No date column when nothing listed lacks a date',
     [K.rows.slice(0, -1).map(r => r[0]), K.hd.includes('No date'), totRow().pop()], [['#Air Vehicle (AV)', 'Tessa C', 'Tessa D'], false, D(4e6)]);
   await pickIn('calf', 'fy', 'All'); await pickIn('calf', 'pmo', 'Propulsion (PP)');
   C.eq('the PMO picker', cal().rows.slice(0, -1).map(r => r[0]), ['#Propulsion (PP)', 'Tessa E']);
@@ -195,11 +195,11 @@ try {
     { const M2 = modelOf(T), all = M2.cols.map(c => M2.blocks.reduce((s, b) => s + b.cols[c.index], 0)), got = tot().slice(0, -1);
       C.eq('… and is still the blocks’ own columns (No date, empty here, is not drawn)', [got, all.slice(got.length)], [all.slice(0, got.length), [0]]); }
     const sub = T.main().querySelector('.calt tr[data-sp] .fsub').textContent;
-    C.chk('the line says what it adds up: both titles, each appropriation and year, the PMOs', /Rollo Main \(\+1 more\)/.test(sub) && /O&M FY2026/.test(sub) && /O&M FY2027/.test(sub) && /Initial Spares FY2027/.test(sub) && /2 PMOs/.test(sub));
+    C.chk('the line says what it adds up: both titles, each appropriation and year, the PMOs', /Rollo Main \(\+1 more\)/.test(sub) && /O&M FY26/.test(sub) && /O&M FY27/.test(sub) && /Initial Spares FY27/.test(sub) && /2 PMOs/.test(sub));
     C.chk('the count says how many requirements are on the special line', /5 requirements, 4 of them on 1 Special CCaR line/.test(T.doc.getElementById('uiCalCount').textContent));
     C.chk('a listed number the plan does not hold draws no line', T.main().querySelectorAll('.calt tr[data-sp]').length === 1);
-    await (async () => { const s = T.main().querySelector('select[data-act=calf][data-f=fy]'); s.value = [...s.options].find(o => o.textContent === 'FY2026').value; s.dispatchEvent(new T.W.Event('change', { bubbles: true })); await settle(); })();
-    C.eq('the pickers narrow the line too: FY2026 alone', look().slice(0, -1), [['#Special CCaRs, one line each (the list is in Settings)'], ['RL 0100', 'Prior Yr:c-aw:' + D(1e6), '=' + D(1e6)]]);
+    await (async () => { const s = T.main().querySelector('select[data-act=calf][data-f=fy]'); s.value = [...s.options].find(o => o.textContent === 'FY26').value; s.dispatchEvent(new T.W.Event('change', { bubbles: true })); await settle(); })();
+    C.eq('the pickers narrow the line too: FY26 alone', look().slice(0, -1), [['#Special CCaRs, one line each (the list is in Settings)'], ['RL 0100', 'Prior Yr:c-aw:' + D(1e6), '=' + D(1e6)]]);
     T.click(T.main().querySelector('.calt tr[data-sp] .tg')); await settle();
     C.eq('its number opens every part of it on Find a requirement', [T.pressed(), T.doc.getElementById('uiFindQ').value, T.rows().length], ['find', 'RL 0100', 4]);
     // My PMO's two lists (CONTRACT §28): a Special CCaR is one line for each month. Data through Dec-2026 makes the next three
@@ -209,19 +209,19 @@ try {
     const soon = async () => [...(await T.view('mypmo')).querySelectorAll('[data-list=soon] .plist li')].map(li => [li.querySelector('.fd').textContent, li.querySelector('.tg').textContent,
       li.querySelector('.fsub').textContent, Number(li.querySelector('.fa').getAttribute('data-c'))]);
     C.eq('My PMO, next three months: the Special CCaR’s two March plan events are one line of 1.0, its February one a line of its own, and Plain One keeps its own', await soon(), [
-      ['Jan 2027', 'Plain One', 'RL 0200 · O&M FY2027 · R5', D(0.3e6)],
-      ['Feb 2027', 'Rollo Main', 'RL 0100 · O&M FY2027 · 1 plan event', D(0.2e6)],     // a month of its own: months are never added together
+      ['Jan 2027', 'Plain One', 'RL 0200 · O&M FY27 · R5', D(0.3e6)],
+      ['Feb 2027', 'Rollo Main', 'RL 0100 · O&M FY27 · 1 plan event', D(0.2e6)],     // a month of its own: months are never added together
       // named by the title carrying the most of the line's money: Rollo Extra's 0.6 over Rollo Main's 0.4
-      ['Mar 2027', 'Rollo Extra (+1 more)', 'RL 0100 · O&M FY2027 · 2 plan events, added together', D(1e6)]]);
+      ['Mar 2027', 'Rollo Extra (+1 more)', 'RL 0100 · O&M FY27 · 2 plan events, added together', D(1e6)]]);
     C.eq('… and the tiles count as they did: Air Vehicle’s 4 requirements, 4.5 planned', (m2 => [m2.querySelector('.tile[data-tile=planned] .ts').textContent, Number(m2.querySelector('.tile[data-tile=planned] .tv').getAttribute('data-c'))])(T.main()), ['4 requirements', D(4.5e6)]);
     T.click(T.main().querySelector('[data-list=soon] li[data-sp] .tg')); await settle();
     C.eq('the line opens every part of it on Find a requirement', [T.pressed(), T.doc.getElementById('uiFindQ').value], ['find', 'RL 0100']);
     T.SP.setSettings({ special: [] }); await settle(40);
     C.eq('with the number off Settings’ list each plan event is a line again', await soon(), [
-      ['Jan 2027', 'Plain One', 'RL 0200 · O&M FY2027 · R5', D(0.3e6)],
-      ['Feb 2027', 'Rollo Main', 'RL 0100 · O&M FY2027 · R7', D(0.2e6)],
-      ['Mar 2027', 'Rollo Extra', 'RL 0100 · O&M FY2027 · R4', D(0.6e6)],
-      ['Mar 2027', 'Rollo Main', 'RL 0100 · O&M FY2027 · R3', D(0.4e6)]]);
+      ['Jan 2027', 'Plain One', 'RL 0200 · O&M FY27 · R5', D(0.3e6)],
+      ['Feb 2027', 'Rollo Main', 'RL 0100 · O&M FY27 · R7', D(0.2e6)],
+      ['Mar 2027', 'Rollo Extra', 'RL 0100 · O&M FY27 · R4', D(0.6e6)],
+      ['Mar 2027', 'Rollo Main', 'RL 0100 · O&M FY27 · R3', D(0.4e6)]]);
     C.eq('no script error', T.errors(), []);
     T.t.close();
   }

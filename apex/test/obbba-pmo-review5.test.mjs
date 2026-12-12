@@ -24,6 +24,7 @@ import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTool, pageHtml, checks, scratchDir, keepEveryYear } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -94,7 +95,7 @@ const APEX = ['in', 'in', 'obbba', 'obbba', 'in', 'in', 'in', 'flyaway', 'noap']
 const OB_ROWS = APEX.filter(s => s === 'obbba').length;
 const files = (om, ff, bae, extra) => [['om.csv', om && csv(om)], ['ff.csv', ff && csv(ff)], ['bae.csv', bae && baeCsv(bae)]].concat(extra || [])
   .filter(([, d]) => d).map(([name, data]) => ({ name, data }));
-C.chk('the fixture: report rows 3 and 4 are its FY2025 OBBBA rows, and the scopes restated cover every row', BAE.length === APEX.length
+C.chk('the fixture: report rows 3 and 4 are its FY25 OBBBA rows, and the scopes restated cover every row', BAE.length === APEX.length
   && J(BAE.map((r, i) => (r[1] === 2025 && /\bOBBBA\b/i.test(r[0]) ? i : -1)).filter(i => i >= 0)) === J([2, 3]));
 
 // ------------------------------------------------------------------------------------------------ the tools
@@ -173,11 +174,11 @@ try {
       const li = k => flat((m.querySelector('ul.baerows li[data-scope="' + k + '"]') || {}).textContent);
       const inLi = li('in');
       C.chk('First FY ' + first + ': the sustainment line counts its ' + IN.length + ' rows', inLi.startsWith('Sustainment budgets: ' + IN.length + ' rows (3 budgets)'), inLi);
-      C.chk('First FY ' + first + ': “of them” counts the ' + before + ' sustainment ' + (before === 1 ? 'row' : 'rows') + ' before FY' + first + ' alone, not the '
-        + OB_ROWS + ' FY2025 OBBBA rows (review M5-2, P5-4)',
-      inLi.includes('; of them, ' + before + (before === 1 ? ' row' : ' rows') + ' before FY' + first + (before === 1 ? ' counts' : ' count') + ' nowhere'), inLi);
-      C.chk('First FY ' + first + ': the FY2025 OBBBA rows are on their own line, ' + OB_ROWS + ' of them',
-        li('obbba') === 'FY2025 O&M OBBBA funding (not a reporting year), counted nowhere: ' + OB_ROWS + ' rows.', li('obbba'));    // §17.3's words
+      C.chk('First FY ' + first + ': “of them” counts the ' + before + ' sustainment ' + (before === 1 ? 'row' : 'rows') + ' before ' + fy2(first) + ' alone, not the '
+        + OB_ROWS + ' FY25 OBBBA rows (review M5-2, P5-4)',
+      inLi.includes('; of them, ' + before + (before === 1 ? ' row' : ' rows') + ' before ' + fy2(first) + (before === 1 ? ' counts' : ' count') + ' nowhere'), inLi);
+      C.chk('First FY ' + first + ': the FY25 OBBBA rows are on their own line, ' + OB_ROWS + ' of them',
+        li('obbba') === 'FY25 O&M OBBBA funding (not a reporting year), counted nowhere: ' + OB_ROWS + ' rows.', li('obbba'));    // §17.3's words
       // each row said once: the rows the lines count add up to the rows the report holds
       const n = k => { const x = /: (\d+) rows?/.exec(li(k)); return x ? Number(x[1]) : NaN; };
       C.eq('First FY ' + first + ': the lines by scope count every row once', n('in') + n('flyaway') + n('noap') + n('obbba') + n('bad'), BAE.length);
@@ -193,29 +194,29 @@ try {
     const readable = sum(BAE.map(r => D(r[2]))), readU = sum(BAE.map(r => D(r[3])));
     const out = k => sum(BAE.filter((r, i) => APEX[i] === k).map(r => D(r[2])));
     const inC = out('in');
-    C.chk('the fixture: the readable rows’ Approved less Flyaway, FY2025 OBBBA and naming no appropriation is the sustainment budgets’', readable - out('flyaway') - out('obbba') - out('noap') === inC);
+    C.chk('the fixture: the readable rows’ Approved less Flyaway, FY25 OBBBA and naming no appropriation is the sustainment budgets’', readable - out('flyaway') - out('obbba') - out('noap') === inC);
     // §17.3: the words say FY2025 O&M OBBBA funding (every OBBBA row here is O&M)
-    const LINE = '  The readable rows hold Approved ' + usd(readable) + ' and Authorized ' + usd(readU) + ': every budget in the report, before Flyaway, FY2025 O&M OBBBA '
+    const LINE = '  The readable rows hold Approved ' + usd(readable) + ' and Authorized ' + usd(readU) + ': every budget in the report, before Flyaway, FY25 O&M OBBBA '
       + 'funding and the budgets that name no appropriation are left out.';
     // the message, at First FY 2025: 4 rows count (2, 5, 6, 7); row 1 is before FY2025; rows 3 and 4 are FY2025 OBBBA
     const { state, msgs } = await planOf([[files(OM, FF, BAE), NOW]], { asOf: '2026-10' });
     C.chk('the import message: “counted” names the rule beside the First FY (review P5-6)', msgs[0].includes('Imported the BAE report “bae.csv” › “bae”, which has no date in its '
-      + 'file name: 9 rows, 4 of them counted (sustainment budgets of FY2025 or later, FY2025 O&M OBBBA funding left out); not counted: 1 Flyaway (production), 1 that names '
-      + 'no appropriation, 1 before FY2025 and 2 FY2025 O&M OBBBA.'), msgs[0]);
+      + 'file name: 9 rows, 4 of them counted (sustainment budgets of FY25 or later, FY25 O&M OBBBA funding left out); not counted: 1 Flyaway (production), 1 that names '
+      + 'no appropriation, 1 before FY25 and 2 FY25 O&M OBBBA.'), msgs[0]);
     // control: a report with no FY2025 OBBBA row says what it said before §15
     const BAE0 = BAE.filter((r, i) => APEX[i] !== 'obbba');
     const p0 = await planOf([[files(OM, FF, BAE0), NOW]], { asOf: '2026-10' });
-    C.chk('control: with no FY2025 OBBBA row, “counted” is as it was', p0.msgs[0].includes(': 7 rows, 4 of them counted (sustainment budgets of FY2025 or later); not counted: '
-      + '1 Flyaway (production), 1 that names no appropriation and 1 before FY2025.'), p0.msgs[0]);
+    C.chk('control: with no FY25 OBBBA row, “counted” is as it was', p0.msgs[0].includes(': 7 rows, 4 of them counted (sustainment budgets of FY25 or later); not counted: '
+      + '1 Flyaway (production), 1 that names no appropriation and 1 before FY25.'), p0.msgs[0]);
     // control: under First FY 2026 they are before the First FY, so the rule takes none and is not named
     const p6 = await planOf([[files(OM, FF), NOW], [files(null, null, BAE), NOW2]], null, [{ asOf: '2026-10', firstFY: 2026 }]);
-    C.chk('control: under First FY 2026 the FY2025 OBBBA rows are before the First FY, and the rule is not named', p6.msgs[1].includes(': 9 rows, 2 of them counted '
-      + '(sustainment budgets of FY2026 or later); not counted: 1 Flyaway (production), 1 that names no appropriation and 5 before FY2026.'), p6.msgs[1]);
+    C.chk('control: under First FY 2026 the FY25 OBBBA rows are before the First FY, and the rule is not named', p6.msgs[1].includes(': 9 rows, 2 of them counted '
+      + '(sustainment budgets of FY26 or later); not counted: 1 Flyaway (production), 1 that names no appropriation and 5 before FY26.'), p6.msgs[1]);
     // the Import report's file part, on the view and in the workbook
     const T = await boot(pageHtml({ state }));
     const m = await T.view('report');
     const txt = flat(m.textContent);
-    C.chk('the Import report (view): the readable rows’ money names FY2025 OBBBA funding among what is left out (review P5-6)', txt.includes(flat(LINE)), txt.slice(0, 600));
+    C.chk('the Import report (view): the readable rows’ money names FY25 OBBBA funding among what is left out (review P5-6)', txt.includes(flat(LINE)), txt.slice(0, 600));
     const book = await exportBook(T, 'review5');
     const ir = (sheetRows(book, 'Import Report') || []).map(r => String(r[0] ?? ''));
     C.chk('the Import Report sheet: the same sentence', ir.includes(LINE), J(ir.filter(l => /readable rows hold/.test(l))));
@@ -226,13 +227,13 @@ try {
     const Tk = await boot(pageHtml({ state: pk.state }));
     const mk = await Tk.view('report');
     const kept = flat(mk.textContent);
-    C.chk('the Import report: a report kept from an earlier import names FY2025 OBBBA funding too', kept.includes('The BAE report on screen, from an earlier import')
+    C.chk('the Import report: a report kept from an earlier import names FY25 OBBBA funding too', kept.includes('The BAE report on screen, from an earlier import')
       && kept.includes(flat(LINE)), kept.slice(0, 600));
     Tk.t.close();
     // control: a report with none says the sentence it said before §15
     const T0 = await boot(pageHtml({ state: p0.state }));
     const m0 = flat((await T0.view('report')).textContent);
-    C.chk('control: a report with no FY2025 OBBBA row: the sentence as it was', m0.includes(flat('  The readable rows hold Approved ' + usd(sum(BAE0.map(r => D(r[2]))))
+    C.chk('control: a report with no FY25 OBBBA row: the sentence as it was', m0.includes(flat('  The readable rows hold Approved ' + usd(sum(BAE0.map(r => D(r[2]))))
       + ' and Authorized ' + usd(sum(BAE0.map(r => D(r[3])))) + ': every budget in the report, before Flyaway and the budgets that name no appropriation are left out.')), m0.slice(0, 600));
     T0.t.close();
   });
@@ -244,15 +245,15 @@ try {
     const OM2 = OM.filter(r => r['CCaR No'] === 'QR0001' || r['CCaR No'] === 'QR0003');    // FY2024, and FY2025 OBBBA
     const OM3 = OM.filter(r => r['CCaR No'] === 'QR0001');                                 // FY2024 alone
     const cases = [
-      [OM2, 2025, 'No O&M block is shown: the current pull’s only O&M rows from FY2025 on are FY2025 O&M OBBBA funding, which is left out: it is not a reporting year.', true],
-      [OM2, 2026, 'No O&M rows from FY2026 on in the current pull.', false],
-      [OM3, 2025, 'No O&M rows from FY2025 on in the current pull.', false]];
+      [OM2, 2025, 'No O&M block is shown: the current pull’s only O&M rows from FY25 on are FY25 O&M OBBBA funding, which is left out: it is not a reporting year.', true],
+      [OM2, 2026, 'No O&M rows from FY26 on in the current pull.', false],
+      [OM3, 2025, 'No O&M rows from FY25 on in the current pull.', false]];
     for (const [om, first, want, ob] of cases) {
-      const w = (om === OM2 ? 'FY2024 and FY2025 OBBBA rows' : 'a FY2024 row alone') + ', First FY ' + first;
+      const w = (om === OM2 ? 'FY24 and FY25 OBBBA rows' : 'a FY24 row alone') + ', First FY ' + first;
       const { state } = await planOf([[files(om, FF), NOW]], { asOf: '2026-10', firstFY: first });
       const T = await boot(pageHtml({ state }));
       const p = (await T.view('om')).querySelector('p.none');
-      C.eq('the O&M view, ' + w + (ob ? ': it says its rows from First FY on are FY2025 OBBBA funding (review M5-4)' : ': as before (control)'),
+      C.eq('the O&M view, ' + w + (ob ? ': it says its rows from First FY on are FY25 OBBBA funding (review M5-4)' : ': as before (control)'),
         p ? flat(p.textContent) : null, want);
       C.eq('the O&M view, ' + w + ': no script error', T.errors(), []);
       T.t.close();
@@ -263,19 +264,19 @@ try {
   // P5-5: What changed says it compares FY2025 OBBBA rows when the pulls hold some
   // =================================================================================================================
   await block('what changed', async () => {
-    const L2 = ob => 'Every row of every FY is compared, whatever the switches show and whatever the First FY' + (ob ? ', FY2025 O&M OBBBA funding (left out of every '
+    const L2 = ob => 'Every row of every FY is compared, whatever the switches show and whatever the First FY' + (ob ? ', FY25 O&M OBBBA funding (left out of every '
       + 'other figure) included' : '') + ', because the question is what the new pull holds.';
     const amt = (rows, ccar, a) => rows.map(r => (r['CCaR No'] === ccar ? Object.assign({}, r, { Amount: a }) : r));
     const plain = OM.filter(r => r['CCaR No'] !== 'QR0003');
     for (const [w, a, b, ob] of [
-      ['a FY2025 OBBBA row changed', OM, amt(OM, 'QR0003', '500000'), true],
+      ['a FY25 OBBBA row changed', OM, amt(OM, 'QR0003', '500000'), true],
       ['an OBBBA row in the earlier pull only', OM, plain, true],
       ['control: no OBBBA row in either pull', plain, amt(plain, 'QR0004', '3500000'), false]]) {
       const { state } = await planOf([[files(a, FF), NOW], [files(b, FF), NOW2]], { asOf: '2026-10' });
       const T = await boot(pageHtml({ state }));
       const m = await T.view('changes');
       const l2 = flat((m.querySelector('p.l2') || {}).textContent);
-      C.chk('What changed, ' + w + ': ' + (ob ? 'its opening sentence says the FY2025 OBBBA rows are compared (review P5-5)' : 'its opening sentence as it was'),
+      C.chk('What changed, ' + w + ': ' + (ob ? 'its opening sentence says the FY25 OBBBA rows are compared (review P5-5)' : 'its opening sentence as it was'),
         l2.startsWith(L2(ob)), l2);
       C.chk('What changed, ' + w + ': O&M is compared', !!m.querySelector('section.chg[data-ap="om"]'));
       C.eq('What changed, ' + w + ': no script error', T.errors(), []);
@@ -309,16 +310,16 @@ try {
     const unA = D(BAE[5][2]), unU = D(BAE[5][3]);
     const blockA = D(BAE[4][2]) + unA, blockU = D(BAE[4][3]) + unU;
     const HEAD = 'The PMO tabs share each budget’s Approved and Authorized among the PMOs whose plan events use it, by their CCaR plan on it. ';
-    const NOTE = HEAD + 'O&M FY2026 ' + $M(unA) + ' Approved and ' + $M(unU) + ' Authorized of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up '
+    const NOTE = HEAD + 'O&M FY26 ' + $M(unA) + ' Approved and ' + $M(unU) + ' Authorized of the BAE report’s money is on budgets no plan event uses, so the PMO tabs add up '
       + 'to the Summary less it.';
-    const TYPED = ' An Authorized typed in Settings (marked ‡: O&M FY2026) is for its block as a whole and is never shared among the PMOs, so there the PMO tabs’ '
+    const TYPED = ' An Authorized typed in Settings (marked ‡: O&M FY26) is for its block as a whole and is never shared among the PMOs, so there the PMO tabs’ '
       + 'Authorized need not add up to the Summary’s.';
     C.chk('the fixture: the money no plan event uses carries less Authorized than Approved, so the two readings differ', unU !== unA);
     const M = SP.buildModel(P.pulls, S0(SP), SP.defaultView(), bae);
     const b = M.blocks.find(x => x.key === 'om|2026');
     const rowsOf = k => M.pmos.flatMap(p => p.rows.filter(r => r.ap + '|' + r.fy === k));
-    C.eq('O&M FY2026: the Summary’s Approved and Authorized are the report’s', [b.approved, b.authorized], [blockA, blockU]);
-    C.eq('O&M FY2026: the PMO tabs add up to the Summary less the money no plan event uses, Approved and Authorized (§16.1)',
+    C.eq('O&M FY26: the Summary’s Approved and Authorized are the report’s', [b.approved, b.authorized], [blockA, blockU]);
+    C.eq('O&M FY26: the PMO tabs add up to the Summary less the money no plan event uses, Approved and Authorized (§16.1)',
       [sum(rowsOf('om|2026').map(r => r.approved)), sum(rowsOf('om|2026').map(r => r.authorized))], [blockA - unA, blockU - unU]);
     C.eq('the Summary’s note names that money’s Approved and its Authorized (review P5-2)', M.summary.notes.filter(n => n.startsWith('The PMO tabs share')), [NOTE]);
     // a typed Authorized is the block's as a whole: the PMO tabs keep the report's split, and the note says so

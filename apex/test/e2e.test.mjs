@@ -35,6 +35,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
 import { pageHtml, scratchDir, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const C = checks('e2e');
@@ -158,7 +159,7 @@ try {
     C.eq('Summary TOTAL: approved, authorized, obligated, unobligated are the oracle\'s', [ap, au, ob, un],
       [O.summary.approved, O.summary.authorized, O.summary.obligated, O.summary.unobligated]);
   }
-  const blockRows = S1.filter(r => r.some(c => /^FY?\d{4}$/.test(c) || /^\d{4}$/.test(c)) && centsIn(r).length >= 4);
+  const blockRows = S1.filter(r => r.some(c => /^FY\d{2}$/.test(c) || /^\d{4}$/.test(c)) && centsIn(r).length >= 4);
   C.chk('the Summary has a row for every block', blockRows.length === Object.keys(O.blocks).length, blockRows.length + ' vs ' + Object.keys(O.blocks).length);
 
   // ============================================================================ every view draws
@@ -167,6 +168,11 @@ try {
     const t = await A.p.textContent('#uiMain');
     C.chk('view ' + v + ': draws something', t && t.trim().length > 20, t && t.slice(0, 80));
     C.chk('view ' + v + ': no "could not be drawn"', !/could not be drawn|could not be worked out/.test(t + (await msg(A.p)).text));
+    // CONTRACT §96: a fiscal year reads FY27 on every view, in its words and in what a screen reader is told (its labels)
+    const said = await A.p.evaluate(() => document.querySelector('#uiMain').textContent + ' ' + [...document.querySelectorAll('#uiMain [aria-label], #uiMain [title]')]
+      .map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).join(' ') + ' ' + document.title);
+    C.chk('view ' + v + ': every fiscal year reads FY27, none FY2027 (§96)', /\bFY\d{2}\b/.test(said) && !/\bFY ?(19|20)\d{2}\b/.test(said), (said.match(/.{0,40}\bFY ?(19|20)\d{2}\b.{0,20}/) || [''])[0]);
+    C.chk('view ' + v + ': its dates keep four digits (§96)', !/\bData through [A-Z][a-z]{2}-\d{2}\b/.test(said) && (v !== 'summary' || /Data through [A-Z][a-z]{2}-20\d{2}/.test(said + ' ' + await A.p.textContent('body'))));
     if (v === 'help') await view(A.p, 'help');   // Help toggles back
   }
   C.chk('no script error and no dialog while viewing', !A.errors.length && !A.dialogs.length, A.errors.concat(A.dialogs).join(' | '));
@@ -203,9 +209,17 @@ try {
   await A.p.click('[data-act=export]');
   const xl = await download(A, n, 'Export Excel');
   if (xl) {
-    C.chk('the workbook is named for the plan', /^APEX FY2027 - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(xl.name), xl.name);
+    C.chk('the workbook is named for the plan', /^APEX FY27 - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(xl.name), xl.name);
     const R = JSON.parse(py([join(HERE, 'export-read.py'), xl.path]));
     const sheets = R.sheets || R;
+    // CONTRACT §96: no sheet the workbook writes says FY2027 (a Raw Data sheet copies the pull's own cells, which are the
+    // pull's words, not APEX's), and an FY cell holds 27 shown "FY"00, so it reads FY27 and still sorts as a number
+    const all = Array.isArray(sheets) ? sheets : Object.values(sheets);
+    const long = all.filter(sh => !/Raw Data/.test(sh.name)).flatMap(sh => sh.rows.flatMap(r => r.cells.filter(c => typeof c[1] === 'string' && /\bFY ?(19|20)\d{2}\b/.test(c[1])).map(c => sh.name + ': ' + c[1])));
+    C.chk('the workbook: every fiscal year it writes reads FY27, none FY2027 (§96)', all.length > 3 && !long.length, long.slice(0, 3).join(' | '));
+    const fyCells = all.flatMap(sh => sh.rows.flatMap(r => r.cells.filter(c => R.styles && R.styles[c[2]] && R.styles[c[2]][4] === '"FY"00')));
+    C.chk('the workbook: its FY cells hold the year\'s last two digits, shown "FY"00 (§96)', fyCells.length > 0 && fyCells.every(c => Number.isInteger(c[1]) && c[1] >= 20 && c[1] <= 40)
+      && !all.some(sh => sh.rows.some(r => r.cells.some(c => R.styles && R.styles[c[2]] && R.styles[c[2]][4] === '"FY"0'))), J(fyCells.slice(0, 3)));
     const sum = (Array.isArray(sheets) ? sheets : Object.values(sheets)).find(s => s.name === 'Summary');
     if (C.chk('the workbook has a Summary sheet', !!sum)) {
       const row = sum.rows.find(r => r.cells.some(c => c[1] === 'TOTAL - Sustainment'));
@@ -249,7 +263,7 @@ try {
   const zip = await download(A, n, 'Save all pictures');
   if (zip) {
     const list = JSON.parse(spawnSync('python3', ['-I', '-c', 'import zipfile,sys,json;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps([i.filename for i in z.infolist()]));z.testzip()', zip.path], { encoding: 'utf8' }).stdout || '[]');
-    const apPng = list.filter(x => !x.includes('/')), pmoPng = list.filter(x => /^By PMO\/PMO .+ - .+ FY\d{4}\.png$/.test(x));
+    const apPng = list.filter(x => !x.includes('/')), pmoPng = list.filter(x => /^By PMO\/PMO .+ - .+ FY\d{2}\.png$/.test(x));
     C.chk('the zip holds one PNG per block, and one per PMO block in the By PMO folder (CONTRACT §41)', apPng.length === Object.keys(O.blocks).length && pmoPng.length >= apPng.length && apPng.length + pmoPng.length === list.length && list.every(x => /\.png$/.test(x)), J(list));
   }
   C.chk('no script error while making pictures', !A.errors.length, A.errors.join(' | '));
@@ -312,7 +326,7 @@ try {
   const SECT = 'Approved is the CCaR plan: the BAE report has no figure for this block.';
   const DAG_BAE = 'Authorized was neither entered nor in the BAE report; Approved is shown in its place (on a total, for the rows marked †).';
   const AP = { om: 'O&M', ff: 'Full Fund', sp: 'Initial Spares', opn: 'OPN' };
-  const fyName = k => AP[k.split('|')[0]] + ' FY' + k.split('|')[1];
+  const fyName = k => AP[k.split('|')[0]] + ' ' + fy2(k.split('|')[1]);
   function summaryMatches(rows, X, what) {
     const keys = Object.keys(X.blocks), bad = [];
     const got = rows.filter(r => r.k !== 'total');
@@ -514,24 +528,24 @@ try {
     const b = a < 500000 ? '<0.01' : String(Math.floor(h / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(h % 100).padStart(2, '0'); return c < 0 ? '(' + b + ')' : b; };
   const ob = OO.excluded.obbba, rws = n => n + (n === 1 ? ' row' : ' rows');
   // §17.3: the words say FY2025 O&M OBBBA funding
-  const OB_NOTE = 'FY2025 O&M OBBBA funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + rws(ob.rows) + ' of it on ' + ob.budgets.length
+  const OB_NOTE = 'FY25 O&M OBBBA funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + rws(ob.rows) + ' of it on ' + ob.budgets.length
     + (ob.budgets.length === 1 ? ' budget' : ' budgets') + ' (' + ob.blocks.map(b => fyName(b.ap + '|' + b.fy)).join(', ') + '), $' + mT(ob.cents) + 'M planned, $' + mT(ob.obligated)
     + 'M of it obligated. See the Import report.';
   const nb = OO.bae.noBlock.filter(t => t.obbba);
-  const NB_NOTES = nb.map(t => fyName(t.ap + '|' + t.fy) + ' has no block: its only CCaR pull rows are FY2025 O&M OBBBA funding, which is left out. The BAE report’s $'
+  const NB_NOTES = nb.map(t => fyName(t.ap + '|' + t.fy) + ' has no block: its only CCaR pull rows are FY25 O&M OBBBA funding, which is left out. The BAE report’s $'
     + mT(t.approved) + 'M Approved and $' + mT(t.authorized) + 'M Authorized for it are not shown.');
-  const RULE = 'FY2025 O&M OBBBA funding is left out of every figure: it is not a reporting year. OBBBA funding of every other appropriation counts '
+  const RULE = 'FY25 O&M OBBBA funding is left out of every figure: it is not a reporting year. OBBBA funding of every other appropriation counts '
     + 'like any other money (Brad, 11 Nov 2026).';
   // §17: the rule is O&M's alone, so Full Fund FY2025's OBBBA rows count and only O&M FY2025 is left out
-  C.chk('OBBBA: the fixture leaves out a whole block (O&M FY2025, named by the report); Full Fund FY2025 keeps its OBBBA rows (§17)', !OO.blocks['om|2025'] && !!OO.blocks['ff|2025']
+  C.chk('OBBBA: the fixture leaves out a whole block (O&M FY25, named by the report); Full Fund FY25 keeps its OBBBA rows (§17)', !OO.blocks['om|2025'] && !!OO.blocks['ff|2025']
     && J(ob.blocks.map(b => b.ap + '|' + b.fy)) === J(['om|2025']) && J(nb.map(t => t.ap + '|' + t.fy)) === J(['om|2025']), J(ob.blocks) + J(nb));
   const obScreen = async (w, what) => {
     await view(w.p, 'summary');
     await until(w.p, () => !!document.querySelector('#uiMain ul.notes'));
     const rows = await topRead(w.p);
-    summaryMatches(rows, OO, what + ': every Summary row and the TOTAL are the oracle’s bae-obbba, with no row for O&M FY2025');
+    summaryMatches(rows, OO, what + ': every Summary row and the TOTAL are the oracle’s bae-obbba, with no row for O&M FY25');
     const ns = await w.p.$$eval('#uiMain ul.notes li', ls => ls.map(e => e.textContent));
-    C.chk(what + ': the Summary’s note on FY2025 O&M OBBBA funding, and the obbba noBlock note for O&M FY2025, in §17.3’s words', ns.includes(OB_NOTE) && NB_NOTES.every(n => ns.includes(n)), J(ns));
+    C.chk(what + ': the Summary’s note on FY25 O&M OBBBA funding, and the obbba noBlock note for O&M FY25, in §17.3’s words', ns.includes(OB_NOTE) && NB_NOTES.every(n => ns.includes(n)), J(ns));
     await view(w.p, 'settings');
     C.eq(what + ': Settings says the rule under First FY', await w.p.$eval('#uiMain p.obbba-rule', e => e.textContent).catch(() => null), RULE);
     return rows;
@@ -580,7 +594,7 @@ try {
     const cellsOf = name => { const s = R.sheets.find(x => x.name === name); return s ? s.rows.map(r => r.cells) : []; };
     const sum = cellsOf('Summary'), texts = sum.flatMap(cs => cs.filter(c => typeof c[1] === 'string').map(c => c[1]));
     const fys = sum.filter(cs => cs.some(c => c[0] === 1 && typeof c[1] === 'number' && c[1] > 1990)).map(cs => [(cs.find(c => c[0] === 0) || [])[1] || null, cs.find(c => c[0] === 1)[1]]);
-    C.eq('OBBBA reopened: the workbook’s Summary has the oracle’s blocks (no O&M FY2025)', fys.length, Object.keys(OO.blocks).length);
+    C.eq('OBBBA reopened: the workbook’s Summary has the oracle’s blocks (no O&M FY25)', fys.length, Object.keys(OO.blocks).length);
     C.chk('OBBBA reopened: … and says what was left out, as the screen does', texts.includes(OB_NOTE) && NB_NOTES.every(x => texts.includes(x)), J(texts.slice(-8)));
     C.chk('OBBBA reopened: the Settings sheet states the rule', cellsOf('Settings').some(cs => cs.some(c => c[1] === RULE)));
   }
@@ -602,14 +616,14 @@ try {
   await G.p.evaluate(() => SP.setSettings({ leftOut: [] })); await G.p.waitForTimeout(300);
   const usd = c => (c < 0 ? '-' : '') + '$' + String(Math.floor(Math.abs(c) / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(Math.abs(c) % 100).padStart(2, '0');
   const o2 = O2.excluded.obbba, byRep = o2.budgets.filter(t => t.by === 'report'), repCents = byRep.reduce((a, t) => a + t.cents, 0);
-  const WHY2 = 'FY2025 O&M OBBBA funding (not a reporting year)', WHY2_FLEX = WHY2 + ', marked in Budget Flex 02';
+  const WHY2 = 'FY25 O&M OBBBA funding (not a reporting year)', WHY2_FLEX = WHY2 + ', marked in Budget Flex 02';
   const nName = O2.bae.counted.filter(([, w]) => w === WHY2).length, nFlex = O2.bae.counted.filter(([, w]) => w === WHY2_FLEX).length;
   const spE = (O2.obbbaElsewhere || []).find(e => e.ap === 'sp' && e.fy === 2025);
-  C.chk('OBBBA2: the fixture leaves out O&M FY2025 money marked only in the report’s Budget Flex 02, O&M FY2025 keeps its block with its plan less exactly that, '
-    + 'and Initial Spares FY2025’s OBBBA money counts', byRep.length > 0 && repCents > 0 && !!O2.blocks['om|2025'] && !!O2n.blocks['om|2025']
+  C.chk('OBBBA2: the fixture leaves out O&M FY25 money marked only in the report’s Budget Flex 02, O&M FY25 keeps its block with its plan less exactly that, '
+    + 'and Initial Spares FY25’s OBBBA money counts', byRep.length > 0 && repCents > 0 && !!O2.blocks['om|2025'] && !!O2n.blocks['om|2025']
     && O2.blocks['om|2025'].planned === O2n.blocks['om|2025'].approved - repCents && !!O2.blocks['sp|2025'] && !!spE && spE.pull.rows > 0 && spE.report.byFlex02 > 0
     && nFlex > 0 && nName > 0, J([byRep, O2.blocks['om|2025'] && O2.blocks['om|2025'].planned, spE]));
-  const OB2_NOTE = 'FY2025 O&M OBBBA funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + rws(o2.rows) + ' of it on ' + o2.budgets.length
+  const OB2_NOTE = 'FY25 O&M OBBBA funding is left out of every figure: it is not a reporting year. The CCaR pull holds ' + rws(o2.rows) + ' of it on ' + o2.budgets.length
     + (o2.budgets.length === 1 ? ' budget' : ' budgets') + ' (' + o2.blocks.map(b => fyName(b.ap + '|' + b.fy)).join(', ') + '), $' + mT(o2.cents) + 'M planned, $' + mT(o2.obligated)
     + 'M of it obligated. See the Import report.';
   // §17.3 the Import report's section names each budget the report marks as such, and counts the report's rows both ways
@@ -617,22 +631,22 @@ try {
     + rws(t.rows) + ', plan ' + usd(t.cents) + ', obligated ' + usd(t.obligated) + '.');
   const REP_TAIL = ' (named OBBBA: ' + rws(nName) + '; marked in Budget Flex 02 only: ' + rws(nFlex) + ').';
   const ELSE_HEAD = 'OBBBA funding outside O&M counts like any other money (Brad, 11 Nov 2026):';
-  const SP_LINE = 'Initial Spares FY2025: in the CCaR pull, ' + rws(spE ? spE.pull.rows : 0) + ', plan ' + usd(spE ? spE.pull.cents : 0) + '; in the BAE report, '
+  const SP_LINE = 'Initial Spares FY25: in the CCaR pull, ' + rws(spE ? spE.pull.rows : 0) + ', plan ' + usd(spE ? spE.pull.cents : 0) + '; in the BAE report, '
     + rws(spE ? spE.report.rows : 0) + ' (named OBBBA: ' + rws(spE ? spE.report.byName : 0) + '; marked in Budget Flex 02 only: ' + rws(spE ? spE.report.byFlex02 : 0) + '), Approved '
     + usd(spE ? spE.report.approved : 0) + ', Authorized ' + usd(spE ? spE.report.authorized : 0) + '.';
   const ob2Screen = async (w, what) => {
     await view(w.p, 'summary');
     await until(w.p, () => !!document.querySelector('#uiMain ul.notes'));
     const rows = await topRead(w.p);
-    summaryMatches(rows, O2, what + ': every Summary row and the TOTAL are the oracle’s bae-obbba2 (O&M FY2025 and Initial Spares FY2025 among them)');
+    summaryMatches(rows, O2, what + ': every Summary row and the TOTAL are the oracle’s bae-obbba2 (O&M FY25 and Initial Spares FY25 among them)');
     const ns = await w.p.$$eval('#uiMain ul.notes li', ls => ls.map(e => e.textContent));
-    C.chk(what + ': the Summary’s note on FY2025 O&M OBBBA funding counts the rows the report marks too', ns.includes(OB2_NOTE), J(ns));
+    C.chk(what + ': the Summary’s note on FY25 O&M OBBBA funding counts the rows the report marks too', ns.includes(OB2_NOTE), J(ns));
     await view(w.p, 'report');
     const sec = await w.p.$$eval('#uiMain section.obbba .rl', es => es.map(e => e.textContent.trim())).catch(() => []);
     C.chk(what + ': the Import report’s section names each budget left out, those the report marks as such, and the report’s rows named and marked in Budget Flex 02',
       BUD_LINES.every(l => sec.includes(l)) && sec.some(l => l.startsWith('In the BAE report: ') && l.endsWith(REP_TAIL)), J(sec));
     const els = await w.p.$$eval('#uiMain section.obbba-else', ss => ss.map(s => [s.querySelector('h3').textContent.trim()].concat([...s.querySelectorAll('.rl')].map(e => e.textContent.trim()))));
-    C.chk(what + ': the Import report lists Initial Spares FY2025’s OBBBA money as counting (§17.3)', els.length === 1 && els[0][0] === ELSE_HEAD && els[0].includes(SP_LINE), J(els));
+    C.chk(what + ': the Import report lists Initial Spares FY25’s OBBBA money as counting (§17.3)', els.length === 1 && els[0][0] === ELSE_HEAD && els[0].includes(SP_LINE), J(els));
     await view(w.p, 'settings');
     C.eq(what + ': Settings says the rule under First FY', await w.p.$eval('#uiMain p.obbba-rule', e => e.textContent).catch(() => null), RULE);
     return { rows, sec, els };
@@ -665,7 +679,7 @@ try {
     C.chk('OBBBA2 reopened: … and there are such rows', want.includes('obbbaReport'));
     const IR = colA('Import Report').map(r => r[0]).filter(v => typeof v === 'string');
     C.chk('OBBBA2 reopened: the Import Report sheet carries the section’s budgets and the list of OBBBA money outside O&M, as the screen does',
-      BUD_LINES.every(l => IR.includes('    ' + l)) && IR.includes(ELSE_HEAD) && IR.includes('  ' + SP_LINE), J(IR.filter(l => /OBBBA|Initial Spares FY2025/.test(l))));
+      BUD_LINES.every(l => IR.includes('    ' + l)) && IR.includes(ELSE_HEAD) && IR.includes('  ' + SP_LINE), J(IR.filter(l => /OBBBA|Initial Spares FY25/.test(l))));
     C.chk('OBBBA2 reopened: the Summary sheet’s note and the Settings sheet’s rule', colA('Summary').some(r => r[0] === OB2_NOTE) && colA('Settings').some(r => r.includes(RULE)));
   }
   C.chk('OBBBA2 reopened: no script error and no dialog', !G2.errors.length && !G2.dialogs.length, G2.errors.concat(G2.dialogs).join(' | '));

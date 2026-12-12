@@ -478,9 +478,9 @@ function baeDiffExpect(r0, r1) {
 // `obbba` here is FY2025 O&M OBBBA funding (§17.1) as the generator states it: manifest.obbba2's own (by its name, and with
 // the report by the report's marks too), or manifest.obbba's §15 flag read under §17 (ob17Pull, ob17Bae).
 const OB_RULE = /\bOBBBA\b/i;
-const OB_WHY = 'FY2025 O&M OBBBA funding (not a reporting year)';           // §15.4 in §17.3's words
+const OB_WHY = 'FY25 O&M OBBBA funding (not a reporting year)';           // §15.4 in §17.3's words
 const OB_WHY_FLEX = OB_WHY + ', marked in Budget Flex 02';                   // §17.3: a report row marked by Flex 02 alone
-const OB15_WHY = 'FY2025 OBBBA funding (not a reporting year)';               // §15.4's words, as manifest.obbba records them
+const OB15_WHY = 'FY25 OBBBA funding (not a reporting year)';               // §15.4's words, as manifest.obbba records them
 // manifest.obbba under §17: its report holds the word in no Budget Flex cell (read below from the file), so a row is FY2025
 // O&M OBBBA funding exactly when the generator's §15 flag (the name holds the word, FY 2025) says so AND it is O&M; an OBBBA
 // row of another appropriation is ordinary (scope 'in', Counted Yes), and counted OBBBA money of FY2025 outside O&M is
@@ -639,7 +639,7 @@ try {
   has('a number with more than two decimals', r => typeof r.forms.amount === 'number' && Math.round(r.forms.amount * 100) !== r.forms.amount * 100);
   has('cents', r => r.cents !== null && r.cents % 100 !== 0 && r.forms.amount === undefined);
   has('a negative amount', r => r.cents !== null && r.cents < 0);
-  for (const fy of ['FY26', 'FY2026', '2026', 'FY-TBD']) has('the FY text ' + fy, r => r.forms.fy === fy);
+  for (const fy of ['FY26', 'FY26', '2026', 'FY-TBD']) has('the FY text ' + fy, r => r.forms.fy === fy);
   for (const k of ['serial', 'text', 'datetime-with-time']) has('a date written as ' + k, r => r.forms.dateKind === k);
   for (const [name, re] of [['M/D/YYYY', /^\d{1,2}\/\d{1,2}\/\d{4}$/], ['D Mon YYYY', /^\d{1,2} [A-Z][a-z]{2} \d{4}$/], ['Mon-YYYY', /^[A-Z][a-z]{2}-\d{4}$/]])
     has('a text date ' + name, r => typeof r.forms.date === 'string' && re.test(r.forms.date));
@@ -701,20 +701,20 @@ try {
     const gone = r => r.ap === 'om' && r.fy === 2025, zero = r => !gone(r) && !!r.ap && !r.bad.length && r.cents === 0, kept = g1.filter(r => !gone(r) && !zero(r));
     const zeroWant = ['om', 'ff', 'sp', 'opn'].map(ap => ({ ap, rows: g1.filter(r => zero(r) && r.ap === ap).length })).filter(z => z.rows);
     chk('the fixture has $0.00 plan events to leave out, in more than one appropriation', zeroWant.length >= 2 && zeroWant.reduce((s, z) => s + z.rows, 0) >= 10, JSON.stringify(zeroWant));
-    chk('the fixture has O&M FY2025 rows to leave out, and O&M rows of other years to keep', g1.filter(gone).length >= 20 && kept.some(r => r.ap === 'om'));
+    chk('the fixture has O&M FY25 rows to leave out, and O&M rows of other years to keep', g1.filter(gone).length >= 20 && kept.some(r => r.ap === 'om'));
     for (const s of ['all', 'usaf-off', 'mand-only', 'first-2024']) {
       const e = dflt(s);
       if (!e) continue;
       againstManifest('§23 ' + s, e, fromManifest(kept, sets[s])); structure('§23 ' + s, e);
-      chk('§23 ' + s + ': no block, figure or count of O&M FY2025', !('om|2025' in e.blocks) && !JSON.stringify(e.excluded).includes('om|2025'));
+      chk('§23 ' + s + ': no block, figure or count of O&M FY25', !('om|2025' in e.blocks) && !JSON.stringify(e.excluded).includes('om|2025'));
       eq('§23 ' + s + ': the oracle says what it left out', e.leftOut, [{ ap: 'om', fy: 2025, rows: g1.filter(gone).length, reportRows: 0 }]);
       eq('§24 ' + s + ': … and how many $0.00 plan events, per appropriation', e.zeroOut, zeroWant);
     }
     const eb = dflt('bae-all'), R = man.bae.gen1.filter(r => r.kind === 'data' && r.ap === 'om' && r.fy === 2025);
     if (eb) {
-      chk('the fixture’s report has O&M FY2025 rows to leave out', R.length >= 3);
+      chk('the fixture’s report has O&M FY25 rows to leave out', R.length >= 3);
       eq('§23 bae-all: the report’s rows left out are counted too', eb.leftOut, [{ ap: 'om', fy: 2025, rows: g1.filter(gone).length, reportRows: R.length }]);
-      chk('§23 bae-all: no report figure for O&M FY2025, and its total row still checks', !('om|2025' in eb.bae.byBlock) && eb.bae.total.ok === true,
+      chk('§23 bae-all: no report figure for O&M FY25, and its total row still checks', !('om|2025' in eb.bae.byBlock) && eb.bae.total.ok === true,
         JSON.stringify([Object.keys(eb.bae.byBlock), eb.bae.total]));
       eq('§23 bae-all: the report’s readable in-scope rows are the manifest’s without them',
         eb.bae.rows.in, man.bae.gen1.filter(r => r.kind === 'data' && !r.bad.length && r.scope === 'in' && !(r.ap === 'om' && r.fy === 2025)).length);
@@ -731,7 +731,7 @@ try {
     // the cases, read back as the contract says they must read
     eq('all: every column has money in some block', COLS.filter(c => !Object.values(a.blocks).some(b => b.cols[c] !== 0)), []);
     chk('all: the No-date column is shown', a.showNoDate === true);
-    eq('all: FY2028 money has no curve and no goal', [a.blocks['om|2028'].n, a.blocks['om|2028'].curve, a.blocks['om|2028'].goal,
+    eq('all: FY28 money has no curve and no goal', [a.blocks['om|2028'].n, a.blocks['om|2028'].curve, a.blocks['om|2028'].goal,
       a.blocks['om|2028'].status, COLS.every(c => a.blocks['om|2028'].goalC[c] === null)], [0, null, null, null, true]);
     const z = a.blocks['opn|2025'];
     eq('all: a block netting to zero has no percentages', [z.approved, z.oblPct, z.status, z.delta, COLS.every(c => z.obl[c][0] === null)], [0, null, null, null, true]);
@@ -788,11 +788,11 @@ try {
   if (ex['asof-2026-03']) {
     const q = ex['asof-2026-03'];
     eq('asof-2026-03: E, the as-of column and the window', [q.E, q.asOfIndex, q.window], [2026, 6, { start: '2025-10-01', end: '2026-10-01' }]);
-    eq('asof-2026-03: FY2027 has no curve', [q.blocks['om|2027'].n, q.blocks['om|2027'].curve], [0, null]);
+    eq('asof-2026-03: FY27 has no curve', [q.blocks['om|2027'].n, q.blocks['om|2027'].curve], [0, null]);
   }
   if (ex['first-2024']) {
     const f = ex['first-2024'];
-    eq('first-2024: the FY2024 blocks and their curves', ['om', 'ff', 'sp', 'opn'].map(ap => f.blocks[ap + '|2024'] && f.blocks[ap + '|2024'].curve), ['om2', 'p4', 'p4', 'p4']);
+    eq('first-2024: the FY24 blocks and their curves', ['om', 'ff', 'sp', 'opn'].map(ap => f.blocks[ap + '|2024'] && f.blocks[ap + '|2024'].curve), ['om2', 'p4', 'p4', 'p4']);
     eq('first-2024: nothing before the first FY', f.excluded.beforeFirst, 0);
     if (ex.all) eq('first-2024: what "all" excluded is now counted', f.summary.approved - ex.all.summary.approved, ex.all.excluded.beforeFirst);
   }
@@ -868,7 +868,7 @@ try {
   cnt('a Flyaway name spelt in capitals', D1.filter(r => r.scope === 'flyaway' && /FLYAWAY/.test(r.name)).length);
   for (const [w, re] of [['Advance Procurement', /Advance Procurement/], ['Modifications', /Modifications/], ['RDT&E', /RDT&E/], ['a squadron', /Squadron/]])
     cnt('a name that places no appropriation: ' + w, D1.filter(r => r.scope === 'noap' && re.test(r.name)).length);
-  cnt('budgets the pull does not use, with money in FY2025–2027', new Set(inGood.filter(r => !pullBud.has(r.name) && r.fy >= 2025 && r.fy <= 2027 && (r.approved || r.authorized)).map(r => r.name)).size, 3);
+  cnt('budgets the pull does not use, with money in FY25–2027', new Set(inGood.filter(r => !pullBud.has(r.name) && r.fy >= 2025 && r.fy <= 2027 && (r.approved || r.authorized)).map(r => r.name)).size, 3);
   cnt('a sustainment budget the pull counts and the report lacks', new Set(g1.filter(r => r.ap && !r.bad.length && r.fy >= 2025 &&
     BM.names[r.budget] && BM.names[r.budget].scope === 'in' && !repBud.has(r.budget)).map(r => r.budget)).size);
   cnt('a budget the pull counts by its sheet, which no report row can carry', new Set(g1.filter(r => r.ap && !r.bad.length && r.fy >= 2025 && !BM.names[r.budget]).map(r => r.budget)).size);
@@ -882,8 +882,8 @@ try {
   const XA = baeExpect(g1, R1, BM.budgetPmo, { asOf: '2026-10', first: 2025 });
   cnt('blocks the report does not cover', XA.lists.uncovered.length, 2);
   const only = (ap, fy, pred) => D1.some(r => r.ap === ap && r.fy === fy) && D1.filter(r => r.ap === ap && r.fy === fy).every(pred);
-  chk('the BAE fixture holds a block whose only report rows are Flyaway (Full Fund FY2025)', only('ff', 2025, r => r.scope === 'flyaway'));
-  chk('the BAE fixture holds a block whose only report row cannot be read (Initial Spares FY2025)', only('sp', 2025, r => r.bad.length > 0));
+  chk('the BAE fixture holds a block whose only report rows are Flyaway (Full Fund FY25)', only('ff', 2025, r => r.scope === 'flyaway'));
+  chk('the BAE fixture holds a block whose only report row cannot be read (Initial Spares FY25)', only('sp', 2025, r => r.bad.length > 0));
   cnt('an (ap, fy) with report money and no block (with E = 2028)', baeExpect(g1, R1, BM.budgetPmo, { asOf: '2027-10', first: 2025 }).lists.noBlock.length);
   cnt('an unreadable amount', D1.filter(r => r.bad.includes('Approved') || r.bad.includes('Authorized')).length);
   cnt('planShort blocks', XA.lists.planShort.length, 2);
@@ -921,7 +921,7 @@ try {
   cnt('an Authorized above its Approved', inGood.filter(r => r.authorized > r.approved).length);
   cnt('an Authorized short of its Approved, not zero', inGood.filter(r => r.authorized && r.authorized < r.approved).length);
   cnt('a non-zero amount under $100,000', inGood.filter(r => [r.approved, r.authorized].some(c => c && Math.abs(c) < 100000_00)).length);
-  cnt('report rows for FY2028 and later', inGood.filter(r => r.fy >= 2028).length, 5);
+  cnt('report rows for FY28 and later', inGood.filter(r => r.fy >= 2028).length, 5);
   cnt('a total row', R1.filter(r => r.kind === 'total').length);
   const DX = baeDiffExpect(R1, R2);
   for (const k of ['budgetsNew', 'budgetsGone', 'budgetsChanged', 'budgetsUnread']) cnt('gen2: ' + k, DX[k].length);
@@ -1045,7 +1045,7 @@ try {
     }
     eq('bae-gen2: the budget gone and the budget new are the generator\'s', [g.diffBae.budgetsGone.map(e => e.key), g.diffBae.budgetsNew.map(e => e.key)],
       [[normKey(ch.gone)], [normKey(ch.new)]]);
-    chk('bae-gen2: Full Fund FY2025 is covered now', g.blocks['ff|2025'].covered && !exB['bae-all'].blocks['ff|2025'].covered);
+    chk('bae-gen2: Full Fund FY25 is covered now', g.blocks['ff|2025'].covered && !exB['bae-all'].blocks['ff|2025'].covered);
   }
   {  // §14.1: the report's date from a file name ending _YYYY-MM-DD_HHMMSS (the contract's own example), else none
     const named = join(S.dir, 'Report__BAE_ALL_Services_USAF_and_DoN_2026-01-31_120000.xlsx');
@@ -1056,7 +1056,7 @@ try {
     eq('the report\'s date is read from its file name', j && j.bae && [j.bae.stamp, j.bae.file], ['2026-01-31 12:00', 'Report__BAE_ALL_Services_USAF_and_DoN_2026-01-31_120000.xlsx']);
     eq('…and only the name changed: the same figures as bae-all', j && exB['bae-all'] && JSON.stringify(j.blocks) === JSON.stringify(exB['bae-all'].blocks), true);
   }
-  if (exB['bae-asof-2027-10']) eq('bae-asof-2027-10: report money with no block, FY2028', exB['bae-asof-2027-10'].bae.noBlock.map(n => n.ap + '|' + n.fy), ['ff|2028', 'sp|2028', 'opn|2028']);
+  if (exB['bae-asof-2027-10']) eq('bae-asof-2027-10: report money with no block, FY28', exB['bae-asof-2027-10'].bae.noBlock.map(n => n.ap + '|' + n.fy), ['ff|2028', 'sp|2028', 'opn|2028']);
 
   // ================================================== §15 FY2025 OBBBA funding is left out (CONTRACT §15.5)
   const OB = man.obbba, OBP = OB.pull, OBR = OB.bae.filter(r => r.kind === 'data');
@@ -1087,52 +1087,52 @@ try {
     const has15 = (what, pred, min = 1) => { const n = OBP.filter(pred).length; chk(`obbba/ holds ${what} (${n})`, n >= min, String(n)); };
     const word = r => !!(OB.names[r.budget] && OB.names[r.budget].word);
     const om25 = OBP.filter(r => r.ap === 'om' && r.fy === 2025);
-    chk('obbba/pull-om.xlsx: O&M FY2025 holds only FY2025 OBBBA rows, so its block must vanish', om25.length >= 8 && om25.every(r => r.obbba),
+    chk('obbba/pull-om.xlsx: O&M FY25 holds only FY25 OBBBA rows, so its block must vanish', om25.length >= 8 && om25.every(r => r.obbba),
       om25.filter(r => !r.obbba).map(r => r.id).join(','));
-    has15('ordinary O&M FY2026 rows', r => r.ap === 'om' && r.fy === 2026 && r.meant === 'counted' && !/obbba/i.test(r.budget), 10);
-    has15('an OBBBA budget\'s O&M FY2026 rows, which count', r => r.ap === 'om' && r.fy === 2026 && word(r) && r.meant === 'counted');
-    has15('an OBBBA FY2025 row with an unreadable amount', r => r.obbba && r.bad.includes('Amount') && r.meant === 'unreadable');
-    has15('an OBBBA FY2025 name in lower case', r => r.obbba && /\bobbba\b/.test(r.budget) && r.meant === 'obbba');
+    has15('ordinary O&M FY26 rows', r => r.ap === 'om' && r.fy === 2026 && r.meant === 'counted' && !/obbba/i.test(r.budget), 10);
+    has15('an OBBBA budget\'s O&M FY26 rows, which count', r => r.ap === 'om' && r.fy === 2026 && word(r) && r.meant === 'counted');
+    has15('an OBBBA FY25 row with an unreadable amount', r => r.obbba && r.bad.includes('Amount') && r.meant === 'unreadable');
+    has15('an OBBBA FY25 name in lower case', r => r.obbba && /\bobbba\b/.test(r.budget) && r.meant === 'obbba');
     has15('an O&M name with OBBBA inside a longer word', r => r.ap === 'om' && /obbba/i.test(r.budget) && !word(r) && r.meant === 'counted');
-    has15('an FY2025 name with a letter after OBBBA, ordinary', r => r.fy === 2025 && /OBBBA[A-Za-z0-9_]/.test(r.budget) && !r.obbba && r.meant === 'counted');
-    has15('an FY2025 name with a letter before OBBBA, ordinary', r => r.fy === 2025 && /[A-Za-z0-9_]OBBBA/.test(r.budget) && !r.obbba && r.meant === 'counted');
+    has15('an FY25 name with a letter after OBBBA, ordinary', r => r.fy === 2025 && /OBBBA[A-Za-z0-9_]/.test(r.budget) && !r.obbba && r.meant === 'counted');
+    has15('an FY25 name with a letter before OBBBA, ordinary', r => r.fy === 2025 && /[A-Za-z0-9_]OBBBA/.test(r.budget) && !r.obbba && r.meant === 'counted');
     const ff25 = OBP.filter(r => r.ap === 'ff' && r.fy === 2025);
-    chk('obbba/pull-ff.csv: Full Fund FY2025 mixes ordinary and OBBBA rows (the block stays, less them)',
+    chk('obbba/pull-ff.csv: Full Fund FY25 mixes ordinary and OBBBA rows (the block stays, less them)',
       ff25.filter(r => r.obbba).length >= 3 && ff25.filter(r => r.meant === 'counted').length >= 5);
     const ob25 = OBP.filter(r => r.obbba && r.meant === 'obbba');
     for (const ap of ['om', 'ff']) {
       const o = ob25.filter(r => r.ap === ap);
-      chk(`obbba/: ${ap} FY2025 OBBBA rows obligated (Actual Execution) and not`, o.some(r => r.status === 'exec') && o.some(r => r.status !== 'exec'));
-      chk(`obbba/: ${ap} FY2025 OBBBA rows of two services`, new Set(o.map(r => r.svc)).size >= 2, [...new Set(o.map(r => r.svc))].join(','));
-      chk(`obbba/: ${ap} FY2025 OBBBA rows in both lanes`, new Set(o.map(r => r.lane)).size === 2);
+      chk(`obbba/: ${ap} FY25 OBBBA rows obligated (Actual Execution) and not`, o.some(r => r.status === 'exec') && o.some(r => r.status !== 'exec'));
+      chk(`obbba/: ${ap} FY25 OBBBA rows of two services`, new Set(o.map(r => r.svc)).size >= 2, [...new Set(o.map(r => r.svc))].join(','));
+      chk(`obbba/: ${ap} FY25 OBBBA rows in both lanes`, new Set(o.map(r => r.lane)).size === 2);
     }
-    has15('an OBBBA FY2025 row on a budget whose other rows are FY2026', r => r.obbba && OBP.filter(x => normKey(x.budget) === normKey(r.budget))
+    has15('an OBBBA FY25 row on a budget whose other rows are FY26', r => r.obbba && OBP.filter(x => normKey(x.budget) === normKey(r.budget))
       .every(x => x.fy === 2025 || (x.fy === 2026 && x.meant === 'counted')) && OBP.some(x => normKey(x.budget) === normKey(r.budget) && x.fy === 2026));
-    has15('an OBBBA FY2025 row whose appropriation nothing identifies (set aside as that, the earlier condition)', r => r.obbba && !r.ap && r.meant === 'unidentified');
-    has15('an OBBBA FY2025 row on a Flyaway budget', r => r.obbba && r.ap === 'ff' && /\bflyaway\b/i.test(r.budget));
-    has15('an OBBBA FY2025 row with no service', r => r.obbba && r.ap && r.svc === UNK);
-    has15('an OBBBA FY2025 row obligated after the as-of month (2026-10)', r => r.obbba && r.status === 'exec' && r.date >= '2026-11-01');
-    has15('an OBBBA FY2025 row with its FY written as text', r => r.obbba && typeof r.forms.fy === 'string');
+    has15('an OBBBA FY25 row whose appropriation nothing identifies (set aside as that, the earlier condition)', r => r.obbba && !r.ap && r.meant === 'unidentified');
+    has15('an OBBBA FY25 row on a Flyaway budget', r => r.obbba && r.ap === 'ff' && /\bflyaway\b/i.test(r.budget));
+    has15('an OBBBA FY25 row with no service', r => r.obbba && r.ap && r.svc === UNK);
+    has15('an OBBBA FY25 row obligated after the as-of month (2026-10)', r => r.obbba && r.status === 'exec' && r.date >= '2026-11-01');
+    has15('an OBBBA FY25 row with its FY written as text', r => r.obbba && typeof r.forms.fy === 'string');
     const spell = {};
     for (const r of OBP.filter(r => r.obbba)) (spell[normKey(r.budget)] = spell[normKey(r.budget)] || new Set()).add(r.budget);
     chk('obbba/ holds one OBBBA budget spelt two ways (one budget, first spelling)', Object.values(spell).some(v => v.size >= 2));
     const cntR = (what, pred, min = 1) => { const n = OBR.filter(pred).length; chk(`obbba/bae.xlsx holds ${what} (${n})`, n >= min, String(n)); };
-    cntR('readable OBBBA FY2025 rows', r => r.scope === 'obbba' && !r.bad.length, 5);
-    cntR('an OBBBA budget\'s FY2026 row, ordinary', r => r.fy === 2026 && OB.names[r.name] && OB.names[r.name].word && r.scope === 'in');
-    cntR('ordinary O&M FY2025 rows (an (ap, fy) whose pull rows are all FY2025 OBBBA)', r => r.ap === 'om' && r.fy === 2025 && r.scope === 'in' && !r.bad.length, 2);
-    cntR('an OBBBA FY2025 Flyaway row (Flyaway first)', r => r.obbba && r.scope === 'flyaway');
-    cntR('an OBBBA FY2025 row naming no appropriation (that first)', r => r.obbba && r.scope === 'noap');
-    cntR('an OBBBA FY2025 row that cannot be read (that first)', r => r.obbba && r.bad.length && r.meant === 'Could not be read');
-    cntR('an OBBBA FY2025 row in mixed case', r => r.scope === 'obbba' && !/OBBBA/.test(r.name) && !/obbba/.test(r.name));
-    cntR('an OBBBA FY2025 row of an appropriation the pulls hold none of', r => r.scope === 'obbba' && !OBP.some(x => x.ap === r.ap));
+    cntR('readable OBBBA FY25 rows', r => r.scope === 'obbba' && !r.bad.length, 5);
+    cntR('an OBBBA budget\'s FY26 row, ordinary', r => r.fy === 2026 && OB.names[r.name] && OB.names[r.name].word && r.scope === 'in');
+    cntR('ordinary O&M FY25 rows (an (ap, fy) whose pull rows are all FY25 OBBBA)', r => r.ap === 'om' && r.fy === 2025 && r.scope === 'in' && !r.bad.length, 2);
+    cntR('an OBBBA FY25 Flyaway row (Flyaway first)', r => r.obbba && r.scope === 'flyaway');
+    cntR('an OBBBA FY25 row naming no appropriation (that first)', r => r.obbba && r.scope === 'noap');
+    cntR('an OBBBA FY25 row that cannot be read (that first)', r => r.obbba && r.bad.length && r.meant === 'Could not be read');
+    cntR('an OBBBA FY25 row in mixed case', r => r.scope === 'obbba' && !/OBBBA/.test(r.name) && !/obbba/.test(r.name));
+    cntR('an OBBBA FY25 row of an appropriation the pulls hold none of', r => r.scope === 'obbba' && !OBP.some(x => x.ap === r.ap));
     const remain = Object.keys(fromManifest(OBP, { asOf: '2026-10', first: 2025 }).blocks).sort(blockOrder);
     eq('obbba/: the blocks that remain', remain, ['om|2026', 'om|2027', 'ff|2025', 'ff|2026', 'ff|2027']);
     chk('obbba/bae.xlsx: ordinary rows cover every block that remains', remain.every(k => OBR.some(r => r.scope === 'in' && !r.bad.length && r.ap + '|' + r.fy === k)));
     const repNames = new Set(OBR.map(r => normKey(r.name)));
-    chk('obbba/: an OBBBA FY2025 pull budget the report lacks, in lower case and with no service (neither may be in pullOnly)',
+    chk('obbba/: an OBBBA FY25 pull budget the report lacks, in lower case and with no service (neither may be in pullOnly)',
       OBP.some(r => r.obbba && /\bobbba\b/.test(r.budget) && !repNames.has(normKey(r.budget))) && OBP.some(r => r.obbba && r.ap && r.svc === UNK && !repNames.has(normKey(r.budget))));
     eq('obbba/: the report\'s rows are meant as §14.6/§15.4 word them', [...new Set(OBR.map(r => r.meant))].sort(),
-      ['Could not be read', 'FY2025 OBBBA funding (not a reporting year)', 'Flyaway (production)', 'Names no appropriation', 'Yes']);
+      ['Could not be read', 'FY25 OBBBA funding (not a reporting year)', 'Flyaway (production)', 'Names no appropriation', 'Yes']);
   }
   // ----------------------------------------------- the oracle's reading of obbba/, against the generator's record
   // §17 re-expects these: obbba/'s OBBBA rows outside O&M (Full Fund FY2025's, and the report's Full Fund and Spares FY2025
@@ -1151,29 +1151,29 @@ try {
   }
   if (exO.obbba) {
     const e = exO.obbba;
-    chk('obbba: O&M FY2025, whose pull rows are all FY2025 OBBBA funding (one unreadable), has no block', !('om|2025' in e.blocks) && 'ff|2025' in e.blocks);
+    chk('obbba: O&M FY25, whose pull rows are all FY25 OBBBA funding (one unreadable), has no block', !('om|2025' in e.blocks) && 'ff|2025' in e.blocks);
     chk('obbba: the generator\'s "meant" (its §15 record) is the first §15 condition each row fails at First FY 2025, every switch on',
       OBP.every(r => r.meant === (rawWhy(r, OB_SC.obbba) === 'yes' ? 'counted' : rawWhy(r, OB_SC.obbba))));
-    chk('obbba: some FY2025 O&M OBBBA money is obligated, some not', e.excluded.obbba.obligated > 0 && e.excluded.obbba.obligated < e.excluded.obbba.cents);
+    chk('obbba: some FY25 O&M OBBBA money is obligated, some not', e.excluded.obbba.obligated > 0 && e.excluded.obbba.obligated < e.excluded.obbba.cents);
     // §17: Full Fund's FY2025 OBBBA rows count; the rule names O&M alone, by name (obbba/'s report marks nothing)
-    chk('obbba: §17: excluded.obbba names O&M FY2025 alone, every budget marked by its name', e.excluded.obbba.blocks.map(b => b.ap + '|' + b.fy).join() === 'om|2025'
+    chk('obbba: §17: excluded.obbba names O&M FY25 alone, every budget marked by its name', e.excluded.obbba.blocks.map(b => b.ap + '|' + b.fy).join() === 'om|2025'
       && e.excluded.obbba.budgets.length > 0 && e.excluded.obbba.budgets.every(b => b.ap === 'om' && b.by === 'name'), JSON.stringify(e.excluded.obbba.blocks));
     const ffOb = OBP.filter(r => r.ap === 'ff' && r.fy === 2025 && r.obbba && !r.bad.length);
-    chk('obbba: §17: Full Fund FY2025\'s OBBBA rows are counted, each one', ffOb.length >= 3 && ffOb.every(r => ((e.rawCounted.ff || []).find(x => x[2] === r.row) || [])[3] === 'yes'),
+    chk('obbba: §17: Full Fund FY25\'s OBBBA rows are counted, each one', ffOb.length >= 3 && ffOb.every(r => ((e.rawCounted.ff || []).find(x => x[2] === r.row) || [])[3] === 'yes'),
       String(ffOb.length));
-    chk('obbba: §17: obbbaElsewhere names Full Fund FY2025, with every one of those rows', (e.obbbaElsewhere || []).length === 1 && e.obbbaElsewhere[0].ap === 'ff'
+    chk('obbba: §17: obbbaElsewhere names Full Fund FY25, with every one of those rows', (e.obbbaElsewhere || []).length === 1 && e.obbbaElsewhere[0].ap === 'ff'
       && e.obbbaElsewhere[0].pull.rows === ffOb.length);
   }
   if (exO.obbba && exO['obbba-usaf-off']) eq('obbba-usaf-off: excluded.obbba is the same whatever the switches', exO['obbba-usaf-off'].excluded.obbba, exO.obbba.excluded.obbba);
   if (exO['obbba-first-2026']) {
     const f = exO['obbba-first-2026'];
-    eq('obbba-first-2026: every FY2025 OBBBA row is before First FY instead, so excluded.obbba is §15.2\'s zeros', f.excluded.obbba,
+    eq('obbba-first-2026: every FY25 OBBBA row is before First FY instead, so excluded.obbba is §15.2\'s zeros', f.excluded.obbba,
       { rows: 0, cents: 0, obligated: 0, blocks: [], budgets: [] });
-    if (exO.obbba) eq('obbba-first-2026: money before First FY is FY2025\'s every readable row, the OBBBA ones included', f.excluded.beforeFirstByFy,
+    if (exO.obbba) eq('obbba-first-2026: money before First FY is FY25\'s every readable row, the OBBBA ones included', f.excluded.beforeFirstByFy,
       { 2025: sum(Object.values(exO.obbba.blocks).filter(b => b.fy === 2025).map(b => b.approved)) + exO.obbba.excluded.obbba.cents });
   }
   for (const [s, x] of [['all', ex.all], ['bae-all', exB['bae-all']], ['bae-gen2', exB['bae-gen2']]]) if (x)
-    chk(s + ': with no FY2025 OBBBA row loaded, no §15 or §17 key (excluded.obbba, rawCounted, obbbaElsewhere, bae.rows.obbba, bae.obbbaBy, noBlock[].obbba)',
+    chk(s + ': with no FY25 OBBBA row loaded, no §15 or §17 key (excluded.obbba, rawCounted, obbbaElsewhere, bae.rows.obbba, bae.obbbaBy, noBlock[].obbba)',
       !('obbba' in x.excluded) && !('rawCounted' in x) && !('obbbaElsewhere' in x)
       && !(x.bae && ('obbba' in x.bae.rows || 'obbbaBy' in x.bae || x.bae.noBlock.some(n => 'obbba' in n))));
   // ---------------------------------------------------------------- bae-obbba: the two pulls with the report
@@ -1184,31 +1184,31 @@ try {
     if (e && exO.obbba) {
       eq('bae-obbba: excluded.obbba and every pull row\'s Counted reason are the plain obbba run\'s (the report marks nothing in Budget Flex 02)',
         [e.excluded, e.rawCounted], [exO.obbba.excluded, exO.obbba.rawCounted]);
-      eq('bae-obbba: bae.rows.obbba counts the readable FY2025 O&M OBBBA report rows', e.bae.rows.obbba, OBR17.filter(r => r.scope === 'obbba' && !r.bad.length).length);
+      eq('bae-obbba: bae.rows.obbba counts the readable FY25 O&M OBBBA report rows', e.bae.rows.obbba, OBR17.filter(r => r.scope === 'obbba' && !r.bad.length).length);
       eq('bae-obbba: bae.obbbaBy: every report row of scope obbba, each marked by its name', e.bae.obbbaBy, OBR17.filter(r => r.scope === 'obbba').map(r => [r.row, 'name']));
       const om = OBR.filter(r => r.ap === 'om' && r.fy === 2025 && r.scope === 'in' && !r.bad.length);
-      eq('bae-obbba: O&M FY2025 is a noBlock with obbba, its money the ordinary report rows alone', e.bae.noBlock.filter(n => n.ap === 'om' && n.fy === 2025),
+      eq('bae-obbba: O&M FY25 is a noBlock with obbba, its money the ordinary report rows alone', e.bae.noBlock.filter(n => n.ap === 'om' && n.fy === 2025),
         [{ ap: 'om', fy: 2025, approved: sum(om.map(r => r.approved)), authorized: sum(om.map(r => r.authorized)), obbba: true }]);
       chk('bae-obbba: obbba is on no other noBlock entry', e.bae.noBlock.every(n => (n.ap === 'om' && n.fy === 2025) || !('obbba' in n)));
       // §17 re-expected: the report's Initial Spares FY2025 row is named OBBBA and the pulls hold no Spares; it counts now,
       // so Initial Spares FY2025 is an (ap, fy) with report money and no block, and its budget a reportOnly one
       const sp = OBR.filter(r => r.ap === 'sp' && r.fy === 2025 && !r.bad.length);
-      eq('bae-obbba: §17: the Spares OBBBA row counts, so Initial Spares FY2025 is a noBlock (no obbba flag: it has no pull row)',
+      eq('bae-obbba: §17: the Spares OBBBA row counts, so Initial Spares FY25 is a noBlock (no obbba flag: it has no pull row)',
         e.bae.noBlock.filter(n => n.ap === 'sp'), [{ ap: 'sp', fy: 2025, approved: sum(sp.map(r => r.approved)), authorized: sum(sp.map(r => r.authorized)) }]);
       chk('bae-obbba: §17: … and its budget is a reportOnly one', sp.length === 1 && e.bae.reportOnly.includes(normKey(sp[0].name)), e.bae.reportOnly.join('; '));
       const left = [...new Set(OBP17.filter(r => r.obbba && r.ap).map(r => normKey(r.budget)))];
-      chk('bae-obbba: no budget left out as FY2025 O&M OBBBA funding is in pullOnly', left.every(k => !e.bae.pullOnly.includes(k)), e.bae.pullOnly.join('; '));
+      chk('bae-obbba: no budget left out as FY25 O&M OBBBA funding is in pullOnly', left.every(k => !e.bae.pullOnly.includes(k)), e.bae.pullOnly.join('; '));
       // §17 re-expected (it was "no offReport entry for the OBBBA Flyaway pull budget"): that Full Fund budget counts now, so
       // on the covered Full Fund FY2025 block it is money the report's Approved can never hold (review M4-6), as Flyaway
       const fly = OBP.filter(r => r.ap === 'ff' && r.fy === 2025 && r.obbba && /\bflyaway\b/i.test(r.budget) && !r.bad.length);
-      eq('bae-obbba: §17: the OBBBA Flyaway pull budget counts, so it is on Full Fund FY2025\'s offReport as Flyaway',
+      eq('bae-obbba: §17: the OBBBA Flyaway pull budget counts, so it is on Full Fund FY25\'s offReport as Flyaway',
         e.bae.offReport.filter(o => o.ap === 'ff' && o.fy === 2025).flatMap(o => o.budgets.filter(b => /obbba/i.test(b.name)).map(b => [b.kind, b.planned])),
         fly.length ? [['flyaway', sum(fly.map(r => r.cents))]] : ['the fixture holds no OBBBA Flyaway pull row']);
       eq('bae-obbba: Counted per report row is the generator\'s "meant", read under §17', e.bae.counted, OBR17.map(r => [r.row, r.meant]));
       chk('bae-obbba: every block that remains is covered, by its ordinary rows', Object.values(e.blocks).every(b => b.covered));
-      chk('bae-obbba: no FY2025 O&M OBBBA row is a reportOnly budget', !OBR17.some(r => r.scope === 'obbba' && e.bae.reportOnly.includes(normKey(r.name))
+      chk('bae-obbba: no FY25 O&M OBBBA row is a reportOnly budget', !OBR17.some(r => r.scope === 'obbba' && e.bae.reportOnly.includes(normKey(r.name))
         && !OBR17.some(x => x.scope === 'in' && normKey(x.name) === normKey(r.name))));
-      eq('bae-obbba: obbbaElsewhere: Full Fund FY2025 (the pull\'s and the report\'s, by name) and Initial Spares FY2025 (the report\'s)',
+      eq('bae-obbba: obbbaElsewhere: Full Fund FY25 (the pull\'s and the report\'s, by name) and Initial Spares FY25 (the report\'s)',
         e.obbbaElsewhere, elsewhereExpect(OBP17, OB17B, 2025));
     }
   }
@@ -1256,7 +1256,7 @@ try {
     chk('obbba2/: the generator\'s hand-stated OBBBA word agrees with §17.1\'s /\\bOBBBA\\b/i on every name', !offN.length, offN.join('; '));
     // the budgets the report marks for pull rows (§17.1): an O&M FY2025 row whose Flex 02 holds the word, by normKey
     const marks = new Set(O2R.filter(r => r.fy === 2025 && r.ap === 'om' && r.flexWord && !r.bad.length).map(r => normKey(r.name)));
-    eq('obbba2/: the names the manifest says the report marks are its O&M FY2025 rows marked in Budget Flex 02, by normKey',
+    eq('obbba2/: the names the manifest says the report marks are its O&M FY25 rows marked in Budget Flex 02, by normKey',
       [...new Set(O2.marks.map(normKey))].sort(), [...marks].sort());
     chk('obbba2/: every pull row\'s `marked` is its budget\'s normKey among them', O2P.every(r => r.marked === marks.has(normKey(r.budget))));
   }
@@ -1265,56 +1265,56 @@ try {
     const n2 = (what, pred, min = 1, rows = O2P) => { const n = rows.filter(pred).length; chk(`obbba2/ holds ${what} (${n})`, n >= min, String(n)); };
     const rep = (what, pred, min = 1) => n2(what, pred, min, O2R);
     const flexLow = r => r.flexWord && /\bobbba\b/.test(String(r.flex02)) && !/OBBBA/.test(String(r.flex02));
-    rep('O&M FY2025 rows marked in Budget Flex 02 whose names do not hold the word (left out, by Flex 02)',
+    rep('O&M FY25 rows marked in Budget Flex 02 whose names do not hold the word (left out, by Flex 02)',
       r => r.ap === 'om' && r.fy === 2025 && r.flexWord && !r.word && r.scope === 'obbba' && r.obbbaBy === 'flex02', 3);
-    rep('an O&M FY2025 row whose name holds the word, and its Flex 02 too (left out, by its name)',
+    rep('an O&M FY25 row whose name holds the word, and its Flex 02 too (left out, by its name)',
       r => r.ap === 'om' && r.fy === 2025 && r.word && r.flexWord && r.scope === 'obbba' && r.obbbaBy === 'name');
-    rep('an O&M FY2025 row whose name holds the word and its Flex 02 not (left out, by its name)',
+    rep('an O&M FY25 row whose name holds the word and its Flex 02 not (left out, by its name)',
       r => r.ap === 'om' && r.fy === 2025 && r.word && !r.flexWord && r.scope === 'obbba' && r.obbbaBy === 'name');
-    rep('an O&M FY2026 row marked in Budget Flex 02, which counts', r => r.ap === 'om' && r.fy === 2026 && r.flexWord && r.scope === 'in' && r.meant === 'Yes');
+    rep('an O&M FY26 row marked in Budget Flex 02, which counts', r => r.ap === 'om' && r.fy === 2026 && r.flexWord && r.scope === 'in' && r.meant === 'Yes');
     for (const [ap, w] of [['sp', 'an Initial Spares'], ['ff', 'a Full Fund'], ['opn', 'an OPN']])
-      rep(w + ' FY2025 row marked in Budget Flex 02, which counts', r => r.ap === ap && r.fy === 2025 && r.flexWord && !r.word && r.scope === 'in' && r.meant === 'Yes');
-    rep('Initial Spares and Full Fund FY2025 rows named OBBBA, which count', r => ['sp', 'ff'].includes(r.ap) && r.fy === 2025 && r.word && r.scope === 'in', 2);
+      rep(w + ' FY25 row marked in Budget Flex 02, which counts', r => r.ap === ap && r.fy === 2025 && r.flexWord && !r.word && r.scope === 'in' && r.meant === 'Yes');
+    rep('Initial Spares and Full Fund FY25 rows named OBBBA, which count', r => ['sp', 'ff'].includes(r.ap) && r.fy === 2025 && r.word && r.scope === 'in', 2);
     rep('a Flex 02 holding the word in lower case', r => flexLow(r) && r.scope === 'obbba');
     rep('every Flex 02 that holds the word holds other text beside it, as a real cell does', r => r.flexWord && String(r.flex02).trim() !== 'OBBBA', O2R.filter(r => r.flexWord).length);
     rep('the word inside a longer word in Budget Flex 02 (OBBBAX), ordinary', r => /obbba/i.test(String(r.flex02)) && !r.flexWord && !r.word && r.scope === 'in');
     rep('the word in Budget Flex 01 or 03 only, ordinary', r => (OB_RULE.test(String(r.flex01 ?? '')) || OB_RULE.test(String(r.flex03 ?? ''))) && !r.flexWord && !r.word && r.scope === 'in');
     chk('obbba2/bae.xlsx: the word in Budget Flex 01 or 03 on one row only', O2R.filter(r => OB_RULE.test(String(r.flex01 ?? '')) || OB_RULE.test(String(r.flex03 ?? ''))).length === 1);
-    rep('a Full Fund Flyaway FY2025 row marked in Flex 02 (Flyaway first)', r => r.flexWord && r.scope === 'flyaway' && r.fy === 2025);
-    rep('a FY2025 row marked in Flex 02 whose name places no appropriation (that first)', r => r.flexWord && r.scope === 'noap' && r.fy === 2025);
-    rep('an O&M FY2025 budget marked in Flex 02 that no pull row uses', r => r.scope === 'obbba' && r.obbbaBy === 'flex02' && !O2P.some(x => normKey(x.budget) === normKey(r.name)));
+    rep('a Full Fund Flyaway FY25 row marked in Flex 02 (Flyaway first)', r => r.flexWord && r.scope === 'flyaway' && r.fy === 2025);
+    rep('a FY25 row marked in Flex 02 whose name places no appropriation (that first)', r => r.flexWord && r.scope === 'noap' && r.fy === 2025);
+    rep('an O&M FY25 budget marked in Flex 02 that no pull row uses', r => r.scope === 'obbba' && r.obbbaBy === 'flex02' && !O2P.some(x => normKey(x.budget) === normKey(r.name)));
     // the pulls
     const omOut = r => r.ap === 'om' && r.fy === 2025 && !r.bad.length;
     const byRep = O2P.filter(r => omOut(r) && r.meant.noReport === 'counted' && r.meant.report === 'obbbaReport');
-    chk(`obbba2/ holds O&M FY2025 rows on budgets only the report marks: counted without it, left out with it (${byRep.length})`, byRep.length >= 5);
+    chk(`obbba2/ holds O&M FY25 rows on budgets only the report marks: counted without it, left out with it (${byRep.length})`, byRep.length >= 5);
     chk('… of two services, both lanes, obligated and not', new Set(byRep.map(r => r.svc)).size >= 2 && new Set(byRep.map(r => r.lane)).size === 2
       && byRep.some(r => r.status === 'exec') && byRep.some(r => r.status !== 'exec'), JSON.stringify([...new Set(byRep.map(r => r.svc + '/' + r.lane))]));
     const repNames = new Set(O2R.map(r => r.name));
     n2('a row on a marked budget spelt otherwise than the report spells it (one budget by normKey)', r => r.marked && !repNames.has(r.budget) && O2R.some(x => normKey(x.name) === normKey(r.budget)));
     const named = O2P.filter(r => omOut(r) && r.meant.noReport === 'obbba' && r.meant.report === 'obbba');
-    chk(`obbba2/ holds O&M FY2025 rows named OBBBA, left out with or without the report (${named.length})`, named.length >= 3
+    chk(`obbba2/ holds O&M FY25 rows named OBBBA, left out with or without the report (${named.length})`, named.length >= 3
       && new Set(named.map(r => r.svc)).size >= 2 && new Set(named.map(r => r.lane)).size === 2 && named.some(r => r.status === 'exec') && named.some(r => r.status !== 'exec'));
-    n2('O&M FY2025 ordinary rows, so the block stays', r => omOut(r) && r.meant.report === 'counted', 8);
-    n2('an unreadable O&M FY2025 row on a marked budget (unreadable first)', r => r.ap === 'om' && r.fy === 2025 && r.marked && r.bad.length && r.meant.report === 'unreadable');
-    n2('Initial Spares FY2025 rows on the budget the report marks in Flex 02, named without the word, which count',
+    n2('O&M FY25 ordinary rows, so the block stays', r => omOut(r) && r.meant.report === 'counted', 8);
+    n2('an unreadable O&M FY25 row on a marked budget (unreadable first)', r => r.ap === 'om' && r.fy === 2025 && r.marked && r.bad.length && r.meant.report === 'unreadable');
+    n2('Initial Spares FY25 rows on the budget the report marks in Flex 02, named without the word, which count',
       r => r.ap === 'sp' && r.fy === 2025 && !r.word && O2R.some(x => x.flexWord && x.fy === 2025 && normKey(x.name) === normKey(r.budget)) && r.meant.report === 'counted', 2);
-    n2('Initial Spares FY2025 rows named OBBBA, which count', r => r.ap === 'sp' && r.fy === 2025 && r.word && r.meant.report === 'counted', 2);
-    n2('Full Fund FY2025 rows named OBBBA, which count', r => r.ap === 'ff' && r.fy === 2025 && r.word && r.meant.report === 'counted', 2);
-    n2('O&M FY2026 rows on a budget the report marks for FY2025, which count', r => r.ap === 'om' && r.fy === 2026 && r.marked && r.meant.report === 'counted');
-    n2('O&M FY2025 rows on a budget the report marks in FY2026 only, which count',
+    n2('Initial Spares FY25 rows named OBBBA, which count', r => r.ap === 'sp' && r.fy === 2025 && r.word && r.meant.report === 'counted', 2);
+    n2('Full Fund FY25 rows named OBBBA, which count', r => r.ap === 'ff' && r.fy === 2025 && r.word && r.meant.report === 'counted', 2);
+    n2('O&M FY26 rows on a budget the report marks for FY25, which count', r => r.ap === 'om' && r.fy === 2026 && r.marked && r.meant.report === 'counted');
+    n2('O&M FY25 rows on a budget the report marks in FY26 only, which count',
       r => omOut(r) && !r.marked && O2R.some(x => x.flexWord && x.fy === 2026 && normKey(x.name) === normKey(r.budget)) && r.meant.report === 'counted');
-    n2('O&M FY2025 rows on a budget whose marked report row names no appropriation (the sheet places them in O&M), which count',
+    n2('O&M FY25 rows on a budget whose marked report row names no appropriation (the sheet places them in O&M), which count',
       r => omOut(r) && O2R.some(x => x.flexWord && x.scope === 'noap' && normKey(x.name) === normKey(r.budget)) && r.meant.report === 'counted');
-    n2('O&M FY2025 rows on budgets whose report rows hold OBBBAX in Flex 02, or the word in Flex 01 and 03 only, which count',
+    n2('O&M FY25 rows on budgets whose report rows hold OBBBAX in Flex 02, or the word in Flex 01 and 03 only, which count',
       r => omOut(r) && O2R.some(x => normKey(x.name) === normKey(r.budget) && x.fy === 2025 && !x.flexWord && /obbba/i.test([x.flex01, x.flex02, x.flex03].join(' '))) && r.meant.report === 'counted', 4);
     const els = O2P.filter(r => r.elsewhere);
     chk(`obbba2/: counted OBBBA rows outside O&M (obbbaElsewhere's pull side) of two services and both lanes, obligated and not (${els.length})`,
       new Set(els.map(r => r.svc)).size >= 2 && new Set(els.map(r => r.lane)).size === 2 && els.some(r => r.status === 'exec') && els.some(r => r.status !== 'exec'));
     const remain = Object.keys(fromManifest(ob2Pull(O2P, true), { asOf: '2026-10', first: 2025 }).blocks).sort(blockOrder);
-    eq('obbba2/: the blocks that remain with the report (O&M FY2025 stays)', remain, ['om|2025', 'om|2026', 'om|2027', 'ff|2025', 'ff|2026', 'sp|2025', 'sp|2026', 'opn|2025']);
+    eq('obbba2/: the blocks that remain with the report (O&M FY25 stays)', remain, ['om|2025', 'om|2026', 'om|2027', 'ff|2025', 'ff|2026', 'sp|2025', 'sp|2026', 'opn|2025']);
     chk('obbba2/bae.xlsx: ordinary rows cover every block that remains', remain.every(k => O2R.some(r => r.scope === 'in' && !r.bad.length && r.ap + '|' + r.fy === k)));
     eq('obbba2/: the report\'s rows are meant as §14.6 and §17.3 word them', [...new Set(O2R.map(r => r.meant))].sort(),
-      ['FY2025 O&M OBBBA funding (not a reporting year)', 'FY2025 O&M OBBBA funding (not a reporting year), marked in Budget Flex 02', 'Flyaway (production)', 'Names no appropriation', 'Yes']);
+      ['FY25 O&M OBBBA funding (not a reporting year)', 'FY25 O&M OBBBA funding (not a reporting year), marked in Budget Flex 02', 'Flyaway (production)', 'Names no appropriation', 'Yes']);
   }
   // ------------------------------------------ the oracle's reading of obbba2/, against the generator's record (§17.4)
   const O2_SC = { obbba2: [{ asOf: '2026-10', first: 2025 }, false], 'bae-obbba2': [{ asOf: '2026-10', first: 2025 }, true],
@@ -1368,7 +1368,7 @@ try {
         else eq(tag + 'bae-obbba2 om|2025: the report takes out of the plan exactly the rows it marks', b.blocks[k] && b.blocks[k].planned,
           a.blocks[k].approved - sum(marked.map(r => r.cents)));
       }
-      chk(tag + 'obbba2: with no report the marked budgets\' O&M FY2025 rows count; with it they are left out, by "report"',
+      chk(tag + 'obbba2: with no report the marked budgets\' O&M FY25 rows count; with it they are left out, by "report"',
         marked.length >= 5 && !a.excluded.obbba.budgets.some(x => x.by === 'report') && b.excluded.obbba.budgets.some(x => x.by === 'report'));
     }
     if (b && u) {
@@ -1378,9 +1378,9 @@ try {
         && P2.some(r => normKey(r.budget) === x.key && r.svc === 'USAF')));
     }
     if (f) {
-      eq(tag + 'bae-obbba2-first-2026: every FY2025 row is before the First FY instead: excluded.obbba is §15.2\'s zeros', f.excluded.obbba,
+      eq(tag + 'bae-obbba2-first-2026: every FY25 row is before the First FY instead: excluded.obbba is §15.2\'s zeros', f.excluded.obbba,
         { rows: 0, cents: 0, obligated: 0, blocks: [], budgets: [] });
-      eq(tag + 'bae-obbba2-first-2026: obbbaElsewhere is [] (no OBBBA money of FY2025 counts)', f.obbbaElsewhere, []);
+      eq(tag + 'bae-obbba2-first-2026: obbbaElsewhere is [] (no OBBBA money of FY25 counts)', f.obbbaElsewhere, []);
     }
   }
   const ex2 = {};

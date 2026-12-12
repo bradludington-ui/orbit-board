@@ -93,7 +93,7 @@ try {
     && /Off: the list is the UFR tracker alone\. On, the 4 plan events on Mandatory budgets in the CCaR pull \(\$6,700K\) would be listed below as unfunded/.test(main().querySelector('#uiUfrMand').textContent), main().querySelector('#uiUfrMand') && main().querySelector('#uiUfrMand').textContent);
   await flip(true);
   C.eq('turned on with no tracker: the four Mandatory plan events are the list, numbered within their appropriation', J(rows().map(r => r.slice(0, 3))), J([['1', 'Lot One', 'Mandatory'], ['2', 'Lot Two', 'Mandatory'], ['3', 'Repair', 'Mandatory'], ['1', 'Kit', 'Mandatory']]));
-  C.chk('the page says the list is the pull’s Mandatory plan events, not a tracker', /FY2027 Mandatory plan events from the CCaR pull/.test(main().querySelector('#uiUfrSub').textContent) && !/UFR tracker, loaded/.test(main().querySelector('#uiUfrSub').textContent));
+  C.chk('the page says the list is the pull’s Mandatory plan events, not a tracker', /FY27 Mandatory plan events from the CCaR pull/.test(main().querySelector('#uiUfrSub').textContent) && !/UFR tracker, loaded/.test(main().querySelector('#uiUfrSub').textContent));
   await flip(false);
   // with the tracker
   S.setUfr(TRK, '2026-11-10T12:00:00.000Z'); await go('ufr');
@@ -129,9 +129,9 @@ try {
     J([['$8,100K', '6 lines (2 requirements on the tracker, 4 Mandatory plan events), 2 appropriations'], ['1', 'unfunded only: no plan event yet'], ['$6,700K', '4 plan events from the CCaR pull'], true]));
   C.eq('the total row', [...main().querySelectorAll('#uiUfrT tr.utotal td.n')].map(x => x.textContent).join(' '), '6,300 300 - 1,500 - - 8,100');
   C.eq('§67 the record on the tracker and among the Mandatory plan events is a pair to confirm under the switch, each with its two answers', J([...main().querySelectorAll('#uiUfrPairs li')].map(li => [li.querySelector('.upt').textContent, [...li.querySelectorAll('button')].map(b => b.textContent)])),
-    J([['C1 (O&M FY2027): tracker “Tessa A” and Mandatory “Lot One”', ['Combine', 'Keep separate']], ['C1 (O&M FY2027): tracker “Tessa A” and Mandatory “Lot Two”', ['Combine', 'Keep separate']]]));
+    J([['C1 (O&M FY27): tracker “Tessa A” and Mandatory “Lot One”', ['Combine', 'Keep separate']], ['C1 (O&M FY27): tracker “Tessa A” and Mandatory “Lot Two”', ['Combine', 'Keep separate']]]));
   await click([...main().querySelectorAll('#uiUfrT .tg')].find(b => b.textContent === 'Lot Two'));
-  C.chk('a Mandatory line opened says what it is, and that the spend plan still counts it', /A Mandatory plan event in the CCaR pull, of Tessa A: \$1,800K on Mandatory budgets in O&M FY2027\. It is listed here as unfunded because Mandatory funding has not been received\. The spend plan pages and the PDFs still count it as Approved\./
+  C.chk('a Mandatory line opened says what it is, and that the spend plan still counts it', /A Mandatory plan event in the CCaR pull, of Tessa A: \$1,800K on Mandatory budgets in O&M FY27\. It is listed here as unfunded because Mandatory funding has not been received\. The spend plan pages and the PDFs still count it as Approved\./
     .test(main().querySelector('tr.udetail').textContent), main().querySelector('tr.udetail').textContent);
   // nothing else in the tool moved
   const omAfter = await (async () => { await go('om'); const h = main().innerHTML; await go('overview'); const o = main().innerHTML; await go('publish'); const p = main().innerHTML; await go('ufr'); return [h, o, p]; })();

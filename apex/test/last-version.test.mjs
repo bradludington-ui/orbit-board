@@ -5,6 +5,7 @@
 //   node apex/test/last-version.test.mjs
 process.env.TZ = 'America/New_York';
 import { loadTool, pageHtml, checks } from './harness.mjs';
+const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const C = checks('last-version');
 const J = x => JSON.stringify(x);
@@ -18,7 +19,7 @@ const row = (FY, ccar, Title, Date, Amount) => ({ FY, 'CCaR No': ccar, Title, Bu
 const OLD_PULL = [row(2027, 'TS0001', 'Tessa A', '2026-12-01', '1000000')];
 const NEW_PULL = [row(2027, 'TS0001', 'Tessa A', '2026-12-01', '1500000'), row(2027, 'TS0009', 'Tessa New', '2027-02-01', '700000')];
 const line = (fy, ccar, cents) => ({ ap: 'om', fy, sheet: 'O&M', row: 10, rank: '1', title: 'Line ' + ccar, pmo: 'AV', ccar, cents: [cents, 0, 0, 0, 0, 0, 0], total: cents, status: '', exec: '', sfcb: '' });
-const ufrOf = (fy, ccar, cents) => ({ ok: true, fy, name: 'UFR FY' + fy + '.xlsx', unit: 1000, tabs: [], lines: [line(fy, ccar, cents)], notes: [], ignored: [] });
+const ufrOf = (fy, ccar, cents) => ({ ok: true, fy, name: 'UFR ' + fy2(fy) + '.xlsx', unit: 1000, tabs: [], lines: [line(fy, ccar, cents)], notes: [], ignored: [] });
 const MODS = ['util', 'xlsx-read', 'import', 'engine', 'publish', 'pdf', 'xlsx-write', 'store'];
 const fresh = () => { const t = loadTool({ modules: MODS }); t.SP.storeInit(); return t; };
 const pullsOf = SP => J(SP.state.pulls);
@@ -48,7 +49,7 @@ try {
   answer = false;
   let r = SP.takeSettings(file, 'APEX last.html');
   C.chk('it asks before replacing what was typed here, naming what the file brings and that the pulls are not changed',
-    asked.length === 1 && /2 Authorized amounts/.test(asked[0]) && /1 description, 2 FM Leads/.test(asked[0]) && /unfunded list for FY2027/.test(asked[0])
+    asked.length === 1 && /2 Authorized amounts/.test(asked[0]) && /1 description, 2 FM Leads/.test(asked[0]) && /unfunded list for FY27/.test(asked[0])
     && /pulls and BAE report are not changed, and Data through stays 2026-10/.test(asked[0]), asked[0]);
   C.chk('answering no takes nothing', r.ok === false && /Nothing was taken: you chose to keep/.test(r.message) && J([SP.state.settings, SP.state.publish, SP.state.ufr]) === MINE);
   answer = true;
@@ -64,7 +65,7 @@ try {
   C.chk('the page has unsaved work', SP.isDirty());
   // the figures follow: the Authorized typed in the last version is this model's
   const M = SP.buildModel(SP.state.pulls.current, SP.state.settings, SP.defaultView(), null), b = M.blocks.find(x => x.key === 'om|2027');
-  C.eq('the model uses it: O&M FY2027’s Authorized is the amount typed in the last version, over this page’s newer plan', J([b.authorizedEntered, b.authorized, b.approved]), J([true, 123456700, 220000000]));
+  C.eq('the model uses it: O&M FY27’s Authorized is the amount typed in the last version, over this page’s newer plan', J([b.authorizedEntered, b.authorized, b.approved]), J([true, 123456700, 220000000]));
   // a second time changes nothing, and says so
   asked = [];
   r = SP.takeSettings(file, 'APEX last.html');

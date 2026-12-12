@@ -82,9 +82,9 @@ try {
     await settle(60);
     const SP = T.SP, M = SP.buildModel(SP.state.pulls.current, SP.state.settings, SP.defaultView(), null);
     const X = SP.chartsOf(M, SP.requirementsOf(M)), av = X.pmos.find(p => p.label === AV), b27 = M.blocks.find(b => b.key === 'om|2027');
-    C.eq('I78 the fixture: AV holds four requirements, Plan 11.0M, Awarded 2.0M; FY2028 has no OSD goal', J([av.n, av.planned, av.awarded, M.blocks.find(b => b.key === 'om|2028').goal]), J([4, D(11e6), D(2e6), null]));
-    C.chk('I78 AV’s share is FY2027’s Awarded over FY2027’s Plan, the deobligation in both: 2.0M of 7.0M (it was 3.0M of 8.0M)', Math.abs(av.pct - 2 / 7) < 1e-12, String(av.pct));
-    C.chk('I78 the goal is the FY2027 block’s, weighted by plan above zero (one block, so its own goal)', typeof b27.goal === 'number' && Math.abs(av.goal - b27.goal) < 1e-12, J([av.goal, b27.goal]));
+    C.eq('I78 the fixture: AV holds four requirements, Plan 11.0M, Awarded 2.0M; FY28 has no OSD goal', J([av.n, av.planned, av.awarded, M.blocks.find(b => b.key === 'om|2028').goal]), J([4, D(11e6), D(2e6), null]));
+    C.chk('I78 AV’s share is FY27’s Awarded over FY27’s Plan, the deobligation in both: 2.0M of 7.0M (it was 3.0M of 8.0M)', Math.abs(av.pct - 2 / 7) < 1e-12, String(av.pct));
+    C.chk('I78 the goal is the FY27 block’s, weighted by plan above zero (one block, so its own goal)', typeof b27.goal === 'number' && Math.abs(av.goal - b27.goal) < 1e-12, J([av.goal, b27.goal]));
     C.chk('I78 an office whose only requirements have no goal still has no share', SP.chartsOf(M, SP.requirementsOf(M).filter(r => r.fy === 2028)).pmos[0].pct === null);
     const m = await T.go('charts');
     const tr = m.querySelector('.chpmo tr[data-k="' + av.key + '"]');
@@ -93,7 +93,7 @@ try {
       /A requirement in a year with no OSD goal counts in Plan but not in the share\./.test(m.querySelector('[data-ch=pmos] .cardnote').textContent), m.querySelector('[data-ch=pmos] .cardnote').textContent);
     // ========================================================================== I84 the burn-up's words
     const f = m.querySelector('.chburn[data-bk="om|2027"]');
-    C.chk('I84 the O&M FY2027 burn-up says the 0.5M dated after Oct is not on its line, and the slide block’s Total that counts it (33.33%)',
+    C.chk('I84 the O&M FY27 burn-up says the 0.5M dated after Oct is not on its line, and the slide block’s Total that counts it (33.33%)',
       f && f.querySelector('.choff') && f.querySelector('.choff').getAttribute('data-c') === String(D(0.5e6))
       && f.querySelector('.choff').textContent === 'Plus ' + SP.fmtMText(D(0.5e6)) + ' ($M) of Actual Execution dated after Oct-2026, which is not on this line: the slide block’s Total, which counts it, is 33.33%.'
       && !f.querySelector('.chgap .choff'), f && f.querySelector('.ovlab').textContent);
@@ -153,15 +153,15 @@ try {
     // ========================================================================== I83 I15 I82 the PDFs' words
     const D2 = SP.publishData(Mf, SP.state.ufr, null, { settings: SP.state.settings });
     const om = D2.docs.find(d => d.id === 'ap:om'), sec = om.sections.find(s => s.fy === 2027);
-    C.eq('I83 the O&M FY2027 section: 4 CCaR records (C1, C2, C3 and TS9), 1 of them on the unfunded list only', J([sec.n, sec.ufrOnly]), J([4, 1]));
+    C.eq('I83 the O&M FY27 section: 4 CCaR records (C1, C2, C3 and TS9), 1 of them on the unfunded list only', J([sec.n, sec.ufrOnly]), J([4, 1]));
     const texts = p => p.ops.filter(o => o.t === 'text').map(o => o.s);
     const ctx = { program: 'Tessa Program', fm: { om: 'O. Lead' }, asOfLabel: Mf.asOfLabel, today: '2026-12-12', dataDay: '2026-11-21', uploaded: 'Data uploaded 21 Nov 2026 · 21 days ago.', emblem: null, model: Mf, bae: false, ufrFiles: [] };
-    const pages = SP.publishPages(om, ctx).pages, brk = pages.find(p => p.kind === 'break' && texts(p).includes('FY2027 Spend Plan'));
+    const pages = SP.publishPages(om, ctx).pages, brk = pages.find(p => p.kind === 'break' && texts(p).includes('FY27 Spend Plan'));
     C.chk('I83 the section’s break page says how many are unfunded only', texts(brk).some(s => /^4 requirements \(1 unfunded only, no plan event\)   \|   Required \$[\d,]+   \|   Approved \$/.test(s)), J(texts(brk)));
     C.chk('I82 every page’s header is dated by the data, then the month, then the print day', texts(brk).includes('Data uploaded 21 Nov 2026  |  Data through Oct-2026  |  Printed 12 Dec 2026')
       && texts(pages[0]).includes('Data uploaded 21 Nov 2026  |  Data through Oct-2026  |  Printed 12 Dec 2026') && !pages.some(p => texts(p).some(s => /Data as of/.test(s))), J(texts(pages[0]).slice(0, 8)));
     C.chk('I82 with no pull day, the print day alone', texts(SP.publishPages(om, Object.assign({}, ctx, { dataDay: '' })).pages[0]).includes('Data through Oct-2026  |  Printed 12 Dec 2026'));
-    const brkB = SP.publishPages(om, Object.assign({}, ctx, { bae: true })).pages.find(p => p.kind === 'break' && texts(p).includes('FY2027 Spend Plan'));
+    const brkB = SP.publishPages(om, Object.assign({}, ctx, { bae: true })).pages.find(p => p.kind === 'break' && texts(p).includes('FY27 Spend Plan'));
     C.chk('I15 with a BAE report loaded the section line names its Approved the CCaR plan', texts(brkB).some(s => /\|   Approved \(CCaR plan\) \$/.test(s)) && !texts(brk).some(s => /CCaR plan/.test(s)), J(texts(brkB)));
     C.eq('I81 I79 I83 no script error', J(errs(T.t)), '[]');
     T.t.close();
@@ -179,8 +179,8 @@ try {
     // O&M FY2027's not-obligated rows: Tessa B 5.0M (Not Allocated); FY2028's: Tessa Z 4.0M
     C.eq('I02 each block’s list is one closed fold, its bar the heading as before, how many and how much beside it',
       J(folds.map(d => [d.getAttribute('data-na'), d.open, d.querySelector('summary h3.nabar').textContent, d.querySelector('.nacount').textContent, d.querySelector('.nacount').getAttribute('data-c')])),
-      J([['om|2027', false, 'Unobligated Requirements — O&M FY2027', '1 item, ' + SP.fmtMText(D(5e6)) + ' ($M). Press to open the list.', String(D(5e6))],
-        ['om|2028', false, 'Unobligated Requirements — O&M FY2028', '1 item, ' + SP.fmtMText(D(4e6)) + ' ($M). Press to open the list.', String(D(4e6))]]));
+      J([['om|2027', false, 'Unobligated Requirements — O&M FY27', '1 item, ' + SP.fmtMText(D(5e6)) + ' ($M). Press to open the list.', String(D(5e6))],
+        ['om|2028', false, 'Unobligated Requirements — O&M FY28', '1 item, ' + SP.fmtMText(D(4e6)) + ' ($M). Press to open the list.', String(D(4e6))]]));
     C.chk('I02 every item is still in the page (no cap, §5): the rows are inside the fold', folds.every(d => d.querySelectorAll('table.na tbody tr').length === 1));
     C.chk('I02 no BAE report: no tie line', !m.querySelector('.natie'));
     folds[0].open = true;
@@ -266,8 +266,8 @@ try {
     const r = await SP.applyImport(await SP.parseFiles([{ name: 'CCaR O&M 7 Nov.csv', data: csv(wk(20000000)) }], { now: '2026-11-10T12:00:00.000Z' }));
     C.chk('I39 a pull whose Obligated falls is asked about, naming both files, both figures and the fall', asked.length === 1
       && asked[0].includes('In this import (“CCaR O&M 7 Nov.csv”), O&M Obligated (rows CCaR marks Actual Execution) falls against the pull on screen (“CCaR O&M 14 Nov.csv”, imported ')
-      && asked[0].includes('FY2027 from $30,000,000.00 to $20,000,000.00, $10,000,000.00 less') && /Import anyway\?$/.test(asked[0]), asked[0]);
-    C.chk('I39 declined, nothing is imported and the message says why', r && r.ok === false && /^Nothing was imported\. The import’s O&M Obligated is less than the pull on screen’s \(FY2027 \$10,000,000\.00 less\)/.test(r.message)
+      && asked[0].includes('FY27 from $30,000,000.00 to $20,000,000.00, $10,000,000.00 less') && /Import anyway\?$/.test(asked[0]), asked[0]);
+    C.chk('I39 declined, nothing is imported and the message says why', r && r.ok === false && /^Nothing was imported\. The import’s O&M Obligated is less than the pull on screen’s \(FY27 \$10,000,000\.00 less\)/.test(r.message)
       && SP.state.pulls.current.om.files[0].name === 'CCaR O&M 14 Nov.csv', r && r.message);
     asked = [];
     // a small deobligation is no question: 30.0M to 29.0M is $1M and 3.3%
