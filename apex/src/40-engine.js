@@ -2088,13 +2088,13 @@ SP.chartsOf = function chartsOf(M, reqs) {
 // one after it, 90 the third.
 //   M     the model; reqs  SP.requirementsOf(M)
 //   -> { asOf, asOfLabel, E, months: [{ym, label, days, index}],             index: the month's column in M.cols, null past Sep
-//        blocks: [{key, ap, apLabel, fy, curve, approved, obligated, unobligated, oblPct, goal, status, late, lateN,
-//                  win: [{cents, n, pct, goal, status}]}],                     the Summary's rows, in its order
-//        total: {approved, obligated, unobligated, oblPct, late, lateN, win: [{cents, n}]},
-//        tiles: {obligated, approved, oblPct, toDate: {awarded, due, pct}, late: {cents, n}, next: {cents, n, reqs},
+//        blocks: [{key, ap, apLabel, fy, curve, approved, obligated, unobligated, oblPct, goal, status,
+//                  win: [{cents, n, pct, goal, status}], rest, restN}],         the Summary's rows, in its order
+//        total: {approved, obligated, unobligated, oblPct, win: [{cents, n}], rest, restN},
+//        rest: {from, to, label} | null,                                       the months after the 90 days, through Sep
+//        tiles: {obligated, approved, oblPct, awarded: {cents, reqs}, toDate: {awarded, due, pct}, next: {cents, n, reqs},
 //                expiring: {cents, n}},
 //        windows: [{ym, label, days, cents, n, top: [{req, cents}], restN, restC}],
-//        late: [{req, cents, ym, age, n}], lateCents,                          SP.chartsOf's late awards, most money first
 //        expiring: [{key, apLabel, fy, unobligated, toAward, noPlan}], expired: [{key, apLabel, fy, unobligated}] }
 // A window's planned awards are the plan events not awarded and dated in that month; its Obligation %, goal and status are
 // the block's own for that month (the plan as its slide block states it), null for a month past September, where the block
@@ -2103,6 +2103,12 @@ SP.chartsOf = function chartsOf(M, reqs) {
 // September of the execution year, late ones too; noPlan is its Unobligated less that (below zero when more is planned than
 // is unobligated). EXPIRED is a block past it (om2, p4): listed apart, never counted as money that can still be obligated.
 // toDate: of the plan events dated in a month up to Data through, the cents awarded over the cents due (awarded and late).
+// §97 NO LATE ON THIS PAGE (Brad, 12 Dec 2026: "I think relying on the Late references anywhere throughout the Monthly Outlook
+// will be hard to justify. Prior to month end closeout, my team will push requirements into a future month"; of the options, "B
+// and D"; of the mock-ups, "Five tiles."). AWARDED ("Awarded this month"): the plan events CCaR marks awarded and dated in
+// the Data through month, and how many requirements they are; nothing else, so a push moves it not at all. REST OF FY: per
+// block, the plan events not awarded and dated after the third month, through 30 September of the execution year (a month after
+// it is the next year's, in no column); rest is null, and every block's rest null, when the 90 days reach September.
 // ---------------------------------------------------------------------------------------------------------------
 // OUTLOOK_TOP: the unfunded lines listed for each appropriation (Brad: "Top 5 per appropriation"). OUTLOOK_LIST: the
 // largest awards listed in each month, the rest being its "and N more" line: five (§91, Brad, 11 Dec 2026: "Let's expand to
@@ -2139,23 +2145,25 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   const rows = M && M.summary && Array.isArray(M.summary.rows) ? M.summary.rows : [];
   const C = SP.chartsOf(M, R);
   const sep = Number.isInteger(E) ? E + '-09' : '';
+  const restFrom = months.length === 3 && sep !== '' && ymN(months[2].ym) < ymN(sep) ? ymOf(ymN(months[2].ym) + 1) : null;
+  const rest = restFrom === null ? null : { from: restFrom, to: sep, label: restFrom === sep ? SP.CAL_MONTHS[8] : SP.CAL_MONTHS[Number(restFrom.slice(5)) - 1] + ' to ' + SP.CAL_MONTHS[8] };
   const blocks = rows.map(b => {
     const mine = R.filter(r => r.ap === b.ap && r.fy === b.fy);
-    let late = 0, lateN = 0;
     const win = months.map(m => {
       let cents = 0, n = 0;
       for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym === m.ym) { c += e.cents; hit = true; } if (hit) { cents += c; n++; } }
       const i = m.index, o = i === null ? null : b.obl[i], st = i === null ? null : b.statusC[i];
       return { cents, n, pct: o && typeof o.v === 'number' ? o.v : null, goal: i === null || typeof b.goalC[i] !== 'number' ? null : b.goalC[i], status: st ? st.status : null };
     });
-    for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (e.late) { c += e.cents; hit = true; } if (hit) { late += c; lateN++; } }
+    let rest = null, restN = null;
+    if (restFrom !== null) { rest = 0; restN = 0; for (const r of mine) { let c = 0, hit = false; for (const e of r.events) if (!e.awarded && e.ym !== null && e.ym >= restFrom && e.ym <= sep) { c += e.cents; hit = true; } if (hit) { rest += c; restN++; } } }
     return { key: b.key, ap: b.ap, apLabel: b.apLabel, fy: b.fy, curve: b.curve, approved: b.approved, obligated: b.obligated, unobligated: b.unobligated,
-      oblPct: b.oblPct, goal: b.goal, status: b.status, late, lateN, win };
+      oblPct: b.oblPct, goal: b.goal, status: b.status, win, rest, restN };
   });
   const T = M && M.summary ? M.summary.total : {};
   const total = { approved: T.approved, obligated: T.obligated, unobligated: T.unobligated, oblPct: T.oblPct,
-    late: blocks.reduce((s, b) => s + b.late, 0), lateN: blocks.reduce((s, b) => s + b.lateN, 0),
-    win: months.map((m, k) => ({ cents: blocks.reduce((s, b) => s + b.win[k].cents, 0), n: blocks.reduce((s, b) => s + b.win[k].n, 0) })) };
+    win: months.map((m, k) => ({ cents: blocks.reduce((s, b) => s + b.win[k].cents, 0), n: blocks.reduce((s, b) => s + b.win[k].n, 0) })),
+    rest: rest === null ? null : blocks.reduce((s, b) => s + b.rest, 0), restN: rest === null ? null : blocks.reduce((s, b) => s + b.restN, 0) };
   // the largest awards of each month, by requirement: its plan events not awarded and dated that month, added together
   const windows = months.map((m, k) => {
     const list = [];
@@ -2166,6 +2174,8 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
   });
   let awarded = 0, due = 0;
   for (const r of R) for (const e of r.events) if (e.ym !== null && asOf !== '' && e.ym <= asOf) { if (e.awarded) { awarded += e.cents; due += e.cents; } else if (e.late) due += e.cents; }
+  let awNow = 0; const awReqs = new Set();
+  for (const r of R) for (const e of r.events) if (e.awarded && asOf !== '' && e.ym === asOf) { awNow += e.cents; awReqs.add(r.key); }
   const nextReqs = new Set();
   for (const r of R) for (const e of r.events) if (!e.awarded && months.some(m => m.ym === e.ym)) nextReqs.add(r.key);
   const isExp = b => b.curve === 'om1' || b.curve === 'p3', isGone = b => b.curve === 'om2' || b.curve === 'p4';
@@ -2175,9 +2185,9 @@ SP.outlookOf = function outlookOf(M, reqs, top) {
     return { key: b.key, apLabel: b.apLabel, fy: b.fy, unobligated: b.unobligated, toAward, noPlan: b.unobligated - toAward };
   });
   const expired = blocks.filter(isGone).map(b => ({ key: b.key, apLabel: b.apLabel, fy: b.fy, unobligated: b.unobligated }));
-  return { asOf, asOfLabel: M ? M.asOfLabel : '', E, months, blocks, total, windows, late: C.late, lateCents: C.lateCents, expiring, expired,
-    tiles: { obligated: T.obligated, approved: T.approved, oblPct: T.oblPct, toDate: { awarded, due, pct: due > 0 ? awarded / due : null },
-      late: { cents: C.lateCents, n: C.late.length }, next: { cents: C.next3.cents, n: C.next3.n, reqs: nextReqs.size },
+  return { asOf, asOfLabel: M ? M.asOfLabel : '', E, months, blocks, total, rest, windows, expiring, expired,
+    tiles: { obligated: T.obligated, approved: T.approved, oblPct: T.oblPct, awarded: { cents: awNow, reqs: awReqs.size },
+      toDate: { awarded, due, pct: due > 0 ? awarded / due : null }, next: { cents: C.next3.cents, n: C.next3.n, reqs: nextReqs.size },
       expiring: { cents: expiring.reduce((s, x) => s + x.unobligated, 0), n: expiring.length } } };
 };
 

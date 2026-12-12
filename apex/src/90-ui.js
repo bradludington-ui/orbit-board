@@ -1502,27 +1502,31 @@ function ui_vOutlook(M0) {
   const t = X.tiles, req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
   const tiles = '<div class="tiles oltiles" id="uiOlTiles">'
     + ui_tile('obligated', 'Obligated', ui_e(SP.fmtMText(t.obligated)), ui_e(SP.fmtPct(t.oblPct)) + ' of ' + ui_e(SP.fmtMText(t.approved)) + ' Approved', t.obligated)
+    // §97 Awarded this month in Late's place (Brad, 12 Dec 2026: "B and D"; "Five tiles."): Late is on no part of this page
+    + ui_tile('awarded', 'Awarded this month', ui_e(SP.fmtMText(t.awarded.cents)), req(t.awarded.reqs) + ' awarded in ' + ui_e(M.asOfLabel), t.awarded.cents)
     + ui_tile('todate', 'Executed against plan to date', t.toDate.pct === null ? '—' : ui_e(SP.fmtPct(t.toDate.pct)), ui_e(SP.fmtMText(t.toDate.awarded)) + ' awarded of '
       + ui_e(SP.fmtMText(t.toDate.due)) + ' planned through ' + ui_e(M.asOfLabel))
-    + ui_tile('late', 'Late', ui_e(SP.fmtMText(t.late.cents)), req(t.late.n) + ' planned through ' + ui_e(M.asOfLabel) + ', not awarded', t.late.cents)
     + ui_tile('next', 'Planned, next 90 days', ui_e(SP.fmtMText(t.next.cents)), req(t.next.reqs) + (ms.length ? ', ' + ui_e(ms[0].label.slice(0, 3)) + ' to ' + ui_e(ms[2].label) : ''), t.next.cents)
     + ui_tile('expiring', 'Expiring 30 Sep', ui_e(SP.fmtMText(t.expiring.cents)), 'unobligated in ' + SP.fmtInt(t.expiring.n) + (t.expiring.n === 1 ? ' block' : ' blocks') + ' in its last year', t.expiring.cents)
     + '</div>';
   // the outlook table: every block the Summary has, in its order, each appropriation's years together
   const wh = ms.map(m => '<th scope="colgroup" colspan="3" class="olw">' + m.days + ' days · ' + ui_e(m.label) + '</th>').join('');
   const thd = '<thead><tr class="hd"><th scope="col" rowspan="2">Appropriation</th><th scope="col" rowspan="2">FY</th><th scope="col" rowspan="2" class="n">Approved</th>'
-    + '<th scope="colgroup" colspan="3">Now (' + ui_e(M.asOfLabel) + ')</th><th scope="col" rowspan="2" class="n">Late</th>' + wh + '</tr>'
+    + '<th scope="colgroup" colspan="3">Now (' + ui_e(M.asOfLabel) + ')</th>' + wh
+    + '<th scope="col" rowspan="2" class="n olrest">Rest of FY <span>' + (X.rest ? ui_e(X.rest.label) : '—') + '</span></th></tr>'
     + '<tr class="hd"><th scope="col" class="n">Obligated</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>'
     + ms.map(() => '<th scope="col" class="n">Planned</th><th scope="col" class="n">Obl % / goal</th><th scope="col">Status</th>').join('') + '</tr></thead>';
+  // §97 Rest of FY, the last column: a dash when the 90 days already reach September (no month is left)
+  const olRest = c => (X.rest ? ui_m(c, 'olrest') : '<td class="n olrest">—</td>');
   const body = X.blocks.map(b => '<tr data-bk="' + ui_e(b.key) + '"><th scope="row">' + ui_e(b.apLabel) + '</th><td>' + ui_e(SP.fyText(b.fy)) + '</td>' + ui_m(b.approved) + ui_m(b.obligated)
-    + ui_olPair(b.oblPct, b.goal) + ui_st(b.status) + ui_m(b.late) + b.win.map(w => ui_m(w.cents) + ui_olPair(w.pct, w.goal) + ui_st(w.status, true)).join('') + '</tr>').join('');
+    + ui_olPair(b.oblPct, b.goal) + ui_st(b.status) + b.win.map(w => ui_m(w.cents) + ui_olPair(w.pct, w.goal) + ui_st(w.status, true)).join('') + olRest(b.rest) + '</tr>').join('');
   const T = X.total;
   const foot = '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL</th>' + ui_m(T.approved) + ui_m(T.obligated) + '<td class="n olpg">' + ui_olPct(T.oblPct) + '</td><td></td>'
-    + ui_m(T.late) + T.win.map(w => ui_m(w.cents) + '<td></td><td></td>').join('') + '</tr></tfoot>';
+    + T.win.map(w => ui_m(w.cents) + '<td></td><td></td>').join('') + olRest(T.rest) + '</tr></tfoot>';
   const table = '<div class="tw oltw"><table class="grid olt" id="uiOlT"><caption>Planned awards, and Obligation % against the OSD goal in each month ($M)</caption>' + thd + '<tbody>' + body + '</tbody>' + foot + '</table></div>'
     + '<p class="olnote" id="uiOlNote">Obl % in each month is the block’s plan for that month as its slide block states it'
-    + (rep ? ' (measured against the CCaR plan; Now is the Summary’s, against its Approved)' : '') + '; a month after September has none. Late: plan events dated up to '
-    + ui_e(M.asOfLabel) + ' and not awarded. Planned: plan events dated in that month and not awarded.</p>';
+    + (rep ? ' (measured against the CCaR plan; Now is the Summary’s, against its Approved)' : '') + '; a month after September has none. Planned: plan events dated in that month and not awarded. Rest of FY: plan events dated '
+    + 'after the 90 days, through 30 Sep, not awarded.</p>';
   // §91 each section under a bar of its own (Brad, 11 Dec 2026: "create some kind of header for that section and the unfunded
   // section so it's easy to differentiate")
   const band = (id, words, note) => '<h3 class="olsec" id="' + id + '">' + words + '<span>' + note + '</span></h3>';
@@ -1543,7 +1547,7 @@ function ui_vOutlook(M0) {
         + '<table class="olli"><tbody>' + g.top.map(l => '<tr><td class="olrk">' + ui_e(l.rank) + '</td><td class="olnm">' + ui_e(l.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(l.pmoLabel)) + '</td>' + ui_m(l.sum) + '</tr>').join('')
         + '</tbody></table></div>').join('') + '</div>') + '</section>';
   const exp = '<section class="olbox olexp" id="uiOlExp"><h3>Expiring money: last year to obligate, ends 30 Sep ' + ui_e(M.E) + '</h3>'
-    + (X.expiring.length ? '<table class="olli olexpt"><thead><tr><th scope="col">Block</th><th scope="col" class="n">Unobligated</th><th scope="col" class="n">Planned by 30 Sep</th><th scope="col" class="n">Not planned</th></tr></thead><tbody>'
+    + (X.expiring.length ? '<table class="olli olexpt"><thead><tr><th scope="col">Appropriation</th><th scope="col" class="n">Unobligated</th><th scope="col" class="n">Planned by 30 Sep</th><th scope="col" class="n">Not planned</th></tr></thead><tbody>'
       + X.expiring.map(x => '<tr data-bk="' + ui_e(x.key) + '"><td>' + ui_e(x.apLabel) + ' ' + ui_e(SP.fyText(x.fy)) + '</td>' + ui_m(x.unobligated) + ui_m(x.toAward) + ui_m(x.noPlan, x.noPlan > 0 ? 'olgap' : '') + '</tr>').join('') + '</tbody></table>'
       : '<p class="none">No block is in its last year to obligate.</p>')
     + (X.expired.length ? '<p class="olexpd" id="uiOlExpd">Expired, no longer to be obligated: ' + X.expired.map(x => ui_e(x.apLabel) + ' ' + ui_e(SP.fyText(x.fy)) + ' ' + ui_e(SP.fmtMText(x.unobligated))).join('; ') + ' unobligated.</p>' : '')
@@ -3820,7 +3824,9 @@ function ui_vHelpAll() {
       'The <strong>PMO</strong> picker beside Print shows one office alone, and the header names it: its own money, requirements and unfunded lines, and its own '
       + 'burn-up against the appropriation’s OSD goal, as its PMO tab counts them. It starts on All PMOs each time the page is opened, and is never saved.',
       'Its tiles and its table are the Summary’s blocks: what is obligated now, each month’s planned awards, and each month’s Obligation % against the OSD goal as the '
-      + 'block’s slide block plans it. Late is the plan events dated up to Data through and not awarded; it is a tile and a column of the table.',
+      + 'block’s slide block plans it. <strong>Awarded this month</strong> is what CCaR shows awarded with a date in the Data through month. <strong>Rest of FY</strong>, '
+      + 'the table’s last column, is what is planned after the 90 days, through 30 September, and not awarded. The page has no Late: a requirement pushed to a later month '
+      + 'before month end is counted in the month it now has.',
       'Under <strong>Planned awards</strong>, each month lists its five largest requirements; the rest is the “and N more” line. On paper a long name is cut with …; it is whole on the screen. '
       + 'The line printed at the top of the sheet names Data through and what is shown, not the dates each file was imported.',
       'Under <strong>Unfunded</strong>, the top 5 of O&amp;M, Full Fund and Initial Spares are the execution year’s Unfunded lines in their Rack &amp; Stack ranking, side by side. '
