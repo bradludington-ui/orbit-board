@@ -722,7 +722,7 @@ waits for his go.
   and 390 px and of the printed page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the
   full run; `npm run check`.
 
-#### 190. APEX: a printed page carries the CUI marking twice at its top and twice at its bottom (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §92)
+#### 190. APEX: a printed page carries the CUI marking twice at its top and twice at its bottom (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §92; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026, with a photograph of the printed Monthly Outlook: *"Can we remove the double CUI notice?"* APEX only. It
 waits for his go.
 - **What he sees:** two *CUI//REL TO US DoW* lines at the foot of the page (and two at its head). Item 189's printed outlook,
@@ -745,7 +745,7 @@ waits for his go.
   before and after; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run;
   `npm run check`.
 
-#### 191. APEX: the Monthly Outlook filtered to one PMO (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §93)
+#### 191. APEX: the Monthly Outlook filtered to one PMO (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §93; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filter by PMO?"* APEX only. It waits for his go.
 - **What he sees:** the outlook covers every PMO together. It follows the Filter's services and lanes, but it has no PMO choice.
   The Unfunded, SRRB, Requirements and My PMO views each have a PMO picker.
@@ -778,7 +778,7 @@ Brad, 12 Dec 2026: *"Also for the monthly outlook, can we add a feature to filte
   proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px and of the printed
   page; a CONTRACT section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
-#### 192. APEX: an unfunded line whose PMO reads *Sustainment* belongs to PSM (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §94)
+#### 192. APEX: an unfunded line whose PMO reads *Sustainment* belongs to PSM (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §94; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Also, throughout, anything that is listed as Sustainment for the PMO belongs to PSM"*, then, of the
 questions: *"It's only affected by the UFR upload right now. Stick with the exact spelling. They should keep their sub PMO.
 APEX only"*. It waits for his go.
@@ -804,7 +804,7 @@ APEX only"*. It waits for his go.
   the same way; each check proven by a planted mistake; the design check; a CONTRACT section with Brad's words;
   `SP.VERSION`; `node apex/build.mjs --check`; the full run; `npm run check`.
 
-#### 193. APEX: the fiscal year written one way everywhere, *FY27*, never *FY2027* (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §96)
+#### 193. APEX: the fiscal year written one way everywhere, *FY27*, never *FY2027* (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §96; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Let's be consistent with the way we speak to the fiscal year in APEX. I want it to read as FY27 vs
 FY2027"*. APEX only. It waits for his go.
 - **What he sees:** both forms. Most of APEX writes *FY2027* (the top bar, the block names such as *O&M FY2027*, chart titles,
@@ -837,7 +837,7 @@ FY2027"*. APEX only. It waits for his go.
   check proven by a planted mistake; the design check; photographs before and after at 1440, 1366 and 390 px; a CONTRACT
   section with Brad's words; `SP.VERSION`; `node apex/build.mjs --check`; `npm run check`.
 
-#### 194. APEX: the Monthly Outlook in every view-only copy, under a *Sustainment Portfolio* header (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §95)
+#### 194. APEX: the Monthly Outlook in every view-only copy, under a *Sustainment Portfolio* header (Brad, 12 Dec 2026; built 12 Dec 2026 on his "Go on 190–194", APEX 2026-12-12, CONTRACT §95; merged 12 Dec 2026, PR #114)
 Brad, 12 Dec 2026: *"Let's make the Monthly Outlook available to all PMOs. We do need a header at the top that refences this
 pull as a Sustainment Portfolio."* APEX only. It waits for his go.
 - **This departs from a contract decision, on his word:** item 188 (CONTRACT §90) kept the outlook out of view-only copies
