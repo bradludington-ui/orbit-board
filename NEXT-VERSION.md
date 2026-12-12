@@ -909,6 +909,9 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
 - **Expected:** at 30× each of Publish and SFWG mode from about 0.7 s to about 0.3 s, the import from 1.6 s to about 1.4 s; at
   the test pull's size nothing a person would notice. No figure, word or layout changes; the full run, the design check and
   the photographs before and after say so.
+- **His answers** (12 Dec 2026): a real pull is about *"5k"* lines, and the work is *"APEX"*. At that size (the 10× copy,
+  about 6,400 lines, is the nearest measured) the import takes 0.5 s and the slowest views 0.2 s; the gain from 1 to 3 is about
+  0.1 s a view. Recommended: build 1 and 3 only if he wants headroom for larger pulls; not needed today.
 
 ## Later
 
