@@ -2,7 +2,10 @@
 # The logo is in ORBIT's theme (assets/logo/gen.py): a ring the weight of the letter stems with a satellite at two
 # o'clock and a gap masked out of the ring around it, one colour (currentColor) with the satellite in the host's accent,
 # and the name in outlines of Liberation Sans Bold so no file depends on an installed font. Where ORBIT's ring holds a
-# body at its centre, APEX's holds a T-Rex, head and shoulders, with its two small arms (Brad, 12 Nov 2026).
+# body at its centre, APEX's holds a T-Rex, head and shoulders, with its two small arms (Brad, 12 Nov 2026). From item 200
+# (Brad, 12 Dec 2026, of six mock-ups: "5") it breaks out of the ring: the head is drawn larger, up and to the left, over
+# the ring's upper left, and the ring is cut around it by a gap the width the satellite's is; below the centre the body
+# stays inside the ring's outer edge.
 #   apex-mark.svg      the ring and the T-Rex alone (the favicon-sized mark)
 #   apex-wordmark.svg  the mark, then APEX
 #   apex-logo.svg      the wordmark over "Appropriation Planning & Execution", for slides and documents
@@ -39,7 +42,7 @@ HEAD = [(60,25.5),(56,25),(54.2,30.5),(51.4,25.6),(48.6,31.4),(45.8,26.2),(43,32
 SKULL = [(5.5,44),(9.5,29),(16.5,18.5),(25,11.5),(31,13.2),(37,10.2),(46,11.6),(54,13),(60,18.2),(61.5,22)]
 EYE = [(25.5,17.4),(34.4,19.2),(33,22.4),(27.2,21.2)]
 NOSE = [(54.4,16.6),(57.2,17.8),(56.6,19.4),(53.9,18.4)]
-K, TX, TY = 0.72, 31.0, 14.0                                   # the head's scale and place in the ring
+K, TX, TY = 0.98, 16.0, 6.0                                    # the head's scale and place: over the ring's upper left (item 200)
 FLIP = lambda pts: [(100 - x, y) for x, y in pts]              # it faces left, away from the satellite behind its head
 hp = lambda pts: FLIP([(TX + K * x, TY + K * y) for x, y in pts])
 BODY = FLIP([(51,56),                                          # chest, under the throat
@@ -58,12 +61,15 @@ SAT, GAP = 8.6, 13.4
 def mark(idp, ox=0.0, oy=0.0, k=1.0):
     """The ring, its satellite and the T-Rex, scaled by k and moved to (ox, oy)."""
     t = 'transform="translate(%s %s) scale(%s)"' % (fmt(ox), fmt(oy), fmt(k))
+    # the ring is masked by the satellite's gap and by the T-Rex drawn 7 wide around itself (the cut where it breaks out);
+    # the T-Rex is clipped by the top half of the box and, below the centre, by the ring's outer edge
     return ('<mask id="%s-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/>'
-            '<circle cx="%s" cy="%s" r="%s" fill="#000"/></mask><clipPath id="%s-in"><circle cx="50" cy="50" r="%s"/></clipPath>'
+            '<circle cx="%s" cy="%s" r="%s" fill="#000"/><path d="%s" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/></mask>'
+            '<clipPath id="%s-out"><rect width="100" height="50"/><circle cx="50" cy="50" r="%s"/></clipPath>'
             '<g %s><circle cx="50" cy="50" r="%s" fill="none" stroke="currentColor" stroke-width="%s" mask="url(#%s-ring)"/>'
-            '<path clip-path="url(#%s-in)" fill="currentColor" fill-rule="evenodd" d="%s"/>'
+            '<path clip-path="url(#%s-out)" fill="currentColor" fill-rule="evenodd" d="%s"/>'
             '<circle cx="%s" cy="%s" r="%s" fill="var(--apex-accent, currentColor)"/></g>'
-            % (idp, fmt(SX), fmt(SY), fmt(GAP), idp, fmt(R - SW / 2 + 0.5), t, fmt(R), fmt(SW), idp, idp, REX, fmt(SX), fmt(SY), fmt(SAT)))
+            % (idp, fmt(SX), fmt(SY), fmt(GAP), REX, idp, fmt(R + SW / 2), t, fmt(R), fmt(SW), idp, idp, REX, fmt(SX), fmt(SY), fmt(SAT)))
 
 def svg(w, h, body, label): return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s" role="img" aria-label="%s">%s</svg>\n'
                                     % (fmt(w), fmt(h), fmt(w), fmt(h), label, body))
