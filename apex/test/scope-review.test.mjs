@@ -56,7 +56,7 @@ try {
     await p.setInputFiles('#uiFile', [join(FX, 'pull-all.xlsx'), join(FX, 'bae.xlsx')]);
     // the page opens on Find a requirement (CONTRACT §20); these checks are the Overview's
     await go(p, 'overview');
-    await p.waitForSelector('#uiMain .tiles', { timeout: 60000 });
+    await p.waitForSelector('#uiMain .ovsum table.top', { timeout: 60000 });
     await p.fill('#uiAsOf', '2026-10'); await p.dispatchEvent('#uiAsOf', 'change');
     await p.waitForTimeout(400);
     return p;
@@ -94,13 +94,14 @@ try {
     const p = await open(w, 800);
     const g = sel => p.evaluate(s => { const cw = document.documentElement.clientWidth;
       return s.map(x => { const e = document.querySelector(x); if (!e) return null; if (getComputedStyle(e).display === 'none') return 'hidden'; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(cw - r.right)]; }); }, sel);
-    const ov = await g(['#uiMain .ovtitle', '#uiMain .ovshown', '#uiMain .tiles', '#uiFilters .filtbar']);
+    const ov = await g(['#uiMain .ovsum h2.title', '#uiMain .ovsum .l3', '#uiMain .ovtitle', '#uiFilters .filtbar']);
     // §65 the "shown" line shows only when something is filtered (the Filter button says it otherwise): hidden here, as nothing is
-    C.chk('RF-2: at ' + w + ' px the Overview’s heading, its tiles and the switches keep 8 px off the left edge, as off the right; its “shown” line is hidden, nothing being filtered',
-      ov[1] === 'hidden' && [ov[0], ov[2], ov[3]].every(x => x && x[0] >= 8 && x[1] >= 8), J(ov));
-    await view(p, 'summary');
+    // §99 the Summary's table is the Overview's top: its heading, its "shown" line, By fiscal year and the switches
+    C.chk('RF-2: at ' + w + ' px the Overview’s table heading, its “shown” line, By fiscal year and the switches keep 8 px off the left edge, as off the right',
+      ov.every(x => x && x !== 'hidden' && x[0] >= 8 && x[1] >= 8), J(ov));
+    await view(p, 'om');
     const su = await g(['main.sheet', '#uiFilters .filtbar']);
-    C.chk('UX-4: at ' + w + ' px the sheet and the switches keep 8 px off both edges', su.every(x => x && x[0] >= 8 && x[1] >= 8), J(su));
+    C.chk('UX-4: at ' + w + ' px a sheet and the switches keep 8 px off both edges', su.every(x => x && x[0] >= 8 && x[1] >= 8), J(su));
     C.eq('at ' + w + ' px nothing scrolls sideways', await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
     await p.context().close();
   }
@@ -132,19 +133,19 @@ try {
       return { names: [...document.querySelectorAll('figure.ovc')].map(f => { const b = f.querySelector('.ovopen'); return vis(b) ? b.textContent : null; }),
         nameInk: min(cs('figure.ovc .ovopen', 'color')), under: cs('figure.ovc .ovopen', 'textDecorationLine')[0],
         otherButtons: [...document.querySelectorAll('main.ov button:not(.ovopen)')].filter(vis).length, nOther: document.querySelectorAll('main.ov button:not(.ovopen)').length,
-        ts: min(cs('.ts', 'color')), nTs: document.querySelectorAll('.ts').length, shown: min(cs('.ovshown.filtered', 'color')), nShown: document.querySelectorAll('.ovshown.filtered').length,
+        ts: min(cs('.ovsum table.top tr:not(.total) td:not(.st)', 'color')), nTs: document.querySelectorAll('.ovsum table.top tr:not(.total) td:not(.st)').length, shown: min(cs('.ovsum .l3.filtered', 'color')), nShown: document.querySelectorAll('.ovsum .l3.filtered').length,
         ba: min(cs('.ovsvg rect.ba', 'fill')), bp: min(cs('.ovsvg rect.bp', 'stroke')), ka: min(cs('.ovleg .ka', 'backgroundColor')), kp: min(cs('.ovleg .kp', 'borderTopColor')),
-        adjust: ['.ovaps .k', '.ovleg .k', '.ovstatus .stc', 'figure.ovc .stc'].map(s => [...new Set(cs(s, 'printColorAdjust').concat(cs(s, 'webkitPrintColorAdjust')))].join('/')) }; })()`);
+        adjust: ['.ovaps .k', '.ovleg .k', 'figure.ovc .stc', '.ovsum td.st', '.ovsum tr.total td'].map(s => [...new Set(cs(s, 'printColorAdjust').concat(cs(s, 'webkitPrintColorAdjust')))].join('/')) }; })()`);
     C.eq('UX-2: printed, every chart keeps its name (the appropriation and FY)', pr.names, names.map(k => ({ om: 'O&M', ff: 'Full Fund', sp: 'Initial Spares', opn: 'OPN' })[k.split('|')[0]] + ' ' + fy2(k.split('|')[1])));
     C.chk('UX-2: … in dark ink, not underlined as a link, and every other button of the Overview stays off the paper', pr.nameInk >= 7 && pr.under === 'none' && pr.nOther >= 3 && pr.otherButtons === 0, J([pr.nameInk, pr.under, pr.otherButtons, pr.nOther]));
-    C.chk('UX-3: printed, the tiles’ lower lines clear 4.5:1 on white', pr.nTs === 4 && pr.ts >= 4.5, pr.ts.toFixed(2) + ':1');
+    C.chk('UX-3: printed, the Overview’s table words off a fill (not a status, not the total) clear 4.5:1 on white', pr.nTs >= 8 && pr.ts >= 4.5, pr.nTs + ' cells, ' + pr.ts.toFixed(2) + ':1');
     C.chk('UX-3: printed, the line saying a switch is off clears 4.5:1 on white', pr.nShown === 1 && pr.shown >= 4.5, pr.shown.toFixed(2) + ':1');
     C.chk('UX-3: printed, the actual bar and the plan bar’s outline clear 3:1 on white, and their keys with them', Math.min(pr.ba, pr.bp, pr.ka, pr.kp) >= 3, J([pr.ba, pr.bp, pr.ka, pr.kp].map(x => x.toFixed(2))));
     C.chk('UX-3: printed, the colour keys and the status fills are kept (print-color-adjust: exact)', pr.adjust.every(a => a === 'exact'), J(pr.adjust));
     await p.emulateMedia({ media: null });
-    const scr = await p.evaluate(() => ({ ts: getComputedStyle(document.querySelector('.ts')).color, ba: getComputedStyle(document.querySelector('.ovsvg rect.ba')).fill,
+    const scr = await p.evaluate(() => ({ ts: getComputedStyle(document.querySelector('.ovsum .l3.filtered')).color, ba: getComputedStyle(document.querySelector('.ovsvg rect.ba')).fill,
       hidden: getComputedStyle(document.querySelector('main.ov .seg button')).display }));
-    C.eq('on screen nothing changed: the tile’s lower line, the actual bar and the FY buttons are as before', scr, { ts: 'rgb(59, 69, 83)', ba: 'rgb(5, 87, 149)', hidden: 'block' });     // §25: ORBIT's Harbor muted ink and blue
+    C.eq('on screen nothing changed: the table’s “shown” line, the actual bar and the FY buttons are as before', scr, { ts: 'rgb(138, 58, 0)', ba: 'rgb(5, 87, 149)', hidden: 'block' });     // §25: ORBIT's Harbor muted ink and blue
     C.eq('print: no script error', p.errs, []);
     await p.context().close();
   }

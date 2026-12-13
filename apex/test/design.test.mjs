@@ -357,7 +357,7 @@ try {
   const longLine = async (p, cx, who, width, phone) => {
     for (const [at, when, line] of LONG.read) {
       await cx.clock.setFixedTime(new Date(at));
-      await go(p, 'summary'); await go(p, 'overview');   // drawn again, on that day
+      await go(p, 'outlook'); await go(p, 'overview');   // drawn again, on that day
       C.eq('at ' + width + ' px, ' + when + ': the top line of ' + (who === 'keeper' ? 'the keeper’s page' : 'the copy') + ' is the long one', await p.evaluate(() => (document.getElementById('uiUpd') || {}).textContent), line);
       await measure(p, who + ' ' + width + ' overview, pulls imported on different days, ' + when, phone);
     }

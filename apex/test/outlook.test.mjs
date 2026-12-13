@@ -85,7 +85,7 @@ try {
   S.setUfr(TRK28, '2026-12-02T13:00:00.000Z');
   await settle(60);
   const nb = navB();
-  C.chk('the menu lists the Monthly Outlook under Briefing, right after Summary', nb.indexOf('outlook') === nb.indexOf('summary') + 1 && nb.indexOf('summary') >= 0, J(nb));
+  C.chk('the menu lists the Monthly Outlook under Briefing, right after Overview', nb.indexOf('outlook') === nb.indexOf('overview') + 1 && nb.indexOf('overview') >= 0, J(nb));
   C.eq('… named Monthly Outlook', txt(doc.querySelector('#uiNav [data-v="outlook"]')), 'Monthly Outlook');
   const sum0 = J(Wd.eval('ui_model()').summary);
 
@@ -208,7 +208,7 @@ try {
   // the printed line under it says nothing new; the title names the office on paper (the bar with the picker is not printed)
   C.chk('the picker sits in the bar that is not printed', !!pmoSel() && !!pmoSel().closest('.olbar'));
   // back to All, then away and back: All PMOs each time the page is opened ("always to All PMOs to start")
-  await click(doc.querySelector('#uiNav [data-v="summary"]'));
+  await click(doc.querySelector('#uiNav [data-v="overview"]'));
   await click(doc.querySelector('#uiNav [data-v="outlook"]'));
   C.eq('opened again: All PMOs, the whole page', J([(pmoSel() || {}).value, txt(main().querySelector('h2.oltitle')), tile('obligated')]), J(['*', 'F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days', M$(7500)]));
 
@@ -229,7 +229,7 @@ try {
   // §91 the printed line: Data through, no import dates on this page; every other page keeps them
   const ph = () => (doc.getElementById('uiPrintHead') || {}).textContent || '';
   C.chk('the outlook’s printed line: Data through Nov-2026, no import dates', /^APEX FY27 · Data through Nov-2026 · /.test(ph()) && !/imported/.test(ph()), ph());
-  await click(doc.querySelector('#uiNav [data-v="summary"]'));
+  await click(doc.querySelector('#uiNav [data-v="overview"]'));
   C.chk('… the Summary’s printed line still names them', /Data through Nov-2026/.test(ph()) && /imported/.test(ph()), ph());
   await click(doc.querySelector('#uiNav [data-v="outlook"]'));
 
@@ -277,7 +277,7 @@ try {
   A3.SP.applyImport(await A3.SP.parseFiles([{ name: 'om.csv', data: csv(OM3) }], { now: NOW }));
   A3.SP.setSettings({ asOf: '2026-11' }); await settle(60);
   const m3 = () => d3.getElementById('uiMain');
-  const open3 = async () => { d3.querySelector('#uiNav [data-v="summary"]').dispatchEvent(new W3.MouseEvent('click', { bubbles: true })); await settle(40);
+  const open3 = async () => { d3.querySelector('#uiNav [data-v="overview"]').dispatchEvent(new W3.MouseEvent('click', { bubbles: true })); await settle(40);
     d3.querySelector('#uiNav [data-v="outlook"]').dispatchEvent(new W3.MouseEvent('click', { bubbles: true })); await settle(60); };
   const t3 = k => txt(m3().querySelector('.tile[data-tile="' + k + '"] .tv')), t3s = k => txt(m3().querySelector('.tile[data-tile="' + k + '"] .ts'));
   const rest3 = () => [txt([...m3().querySelectorAll('#uiOlT thead tr.hd:first-child > th')].pop()), [...m3().querySelectorAll('#uiOlT tbody tr, #uiOlT tfoot tr')].map(tr => txt(tr.lastElementChild))];
@@ -302,7 +302,7 @@ try {
   const vo = loadTool({ html: S.viewOnlyHtml('2026-12-03T13:00:00.000Z') }); await wait(vo);
   const vd = vo.window.document, vm = () => vd.getElementById('uiMain');
   const vnb = [...vd.querySelectorAll('#uiNav [data-v]')].map(b => b.getAttribute('data-v'));
-  C.chk('a view-only copy lists the Monthly Outlook under Briefing, right after Summary', vnb.indexOf('outlook') === vnb.indexOf('summary') + 1 && vnb.indexOf('summary') >= 0, J(vnb));
+  C.chk('a view-only copy lists the Monthly Outlook under Briefing, right after Overview', vnb.indexOf('outlook') === vnb.indexOf('overview') + 1 && vnb.indexOf('overview') >= 0, J(vnb));
   vd.querySelector('#uiNav [data-v="outlook"]').dispatchEvent(new vo.window.MouseEvent('click', { bubbles: true })); await settle(60);
   C.eq('… it opens there, under the same title', txt(vm().querySelector('h2.oltitle')), 'F-35 Sustainment Portfolio · Monthly Outlook: 30, 60 and 90 days');
   C.eq('… its figures the keeper’s, part by part', J({ tiles: txt(vm().querySelector('#uiOlTiles')), table: txt(vd.getElementById('uiOlT')), happen: txt(vd.getElementById('uiOlHappen')),

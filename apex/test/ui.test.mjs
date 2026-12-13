@@ -32,7 +32,7 @@ const tmp = scratchDir('sfcbsp-ui-');
 const SHOTS = process.env.UI_SHOTS
   || '/tmp/claude-0/-home-user/b811ed9c-8dc4-55a9-9818-6ddf3724fb6e/scratchpad/wb/shots/ui';
 const NOW = '2026-11-09T12:00:00.000Z';
-const VIEWS = ['summary', 'slides', 'om', 'ff', 'sp', 'opn', 'pmos', 'na', 'report', 'changes', 'settings'];
+const VIEWS = ['overview', 'slides', 'om', 'ff', 'sp', 'opn', 'pmos', 'na', 'report', 'changes', 'settings'];
 const HOSTILE = ['Ventral <b>&"\' Fairing Study', 'Close-out </script> review', '"><img src=x onerror=alert(1)>'];
 const WORD = { green: 'On track', yellow: 'Within 10', red: 'Behind' };
 const pct = x => (x === null ? '' : (Math.round(x * 10000) / 100).toFixed(2) + '%');   // the oracle's goals are typed to 4 places
@@ -177,7 +177,7 @@ await clean(A, 'a refused first import');
 
 // Import through the real file input
 await P.setInputFiles('#uiFile', join(FX, 'pull-all.xlsx'));
-await P.waitForSelector('[data-act=view][data-v=summary]', { timeout: 20000 });
+await P.waitForSelector('[data-act=view][data-v=overview]', { timeout: 20000 });
 await P.waitForFunction(() => !document.querySelector('#uiMsg').textContent.startsWith('Reading'));
 C.chk('import: the message line says what was imported', /\S/.test(await text(P, '#uiMsg')) && !(await P.$('.msg-err')), await text(P, '#uiMsg'));
 C.chk('import: Unsaved changes', (await text(P, '#uiSave')) === 'Unsaved changes', await text(P, '#uiSave'));
@@ -202,7 +202,7 @@ async function summaryMatches(E, label) {
   const t = await P.$$eval('tr[data-bk=total] td.n[data-c]', l => l.map(e => Number(e.getAttribute('data-c'))));
   C.eq(label + ' TOTAL: approved, authorized, obligated, unobligated', t, [E.summary.approved, E.summary.authorized, E.summary.obligated, E.summary.approved - E.summary.obligated]);
 }
-await view(P, 'summary');
+await view(P, 'overview');
 await summaryMatches(O.all, 'summary (all)');
 C.chk('summary title: FY27Q1', /Top-Line Snapshot \(FY27Q1\)/.test(await text(P, 'h2.title')), await text(P, 'h2.title'));
 C.chk('summary: the legend gives each colour its word', /On track[\s\S]*Within 10[\s\S]*Behind/.test(await text(P, 'table.legend')));
@@ -238,7 +238,7 @@ C.chk('help: pressed again, back to the view it came from', (await P.$eval('[dat
 await clean(A, 'window sizes');
 
 // --------------------------------------------------------------------------------------------- the switches
-await view(P, 'summary');
+await view(P, 'overview');
 const before = await cents(P, 'tr[data-bk=total] td.n');
 await sw(P, '[data-act=svc][data-i="0"]');      // USAF
 C.chk('USAF off: the bar says what is left out', await until(P, () => /USAF left out/.test(document.querySelector('#uiChips').textContent) && !document.querySelector('#uiChips').hidden));
@@ -251,7 +251,7 @@ for (const v of VIEWS) {
   await view(P, v);
   C.chk('USAF off: view ' + v + ' says what it shows', /Services shown:/.test(await text(P, '#uiMain')));
 }
-await view(P, 'summary');
+await view(P, 'overview');
 await sw(P, '[data-act=svc][data-i="0"]');
 C.chk('USAF back on: the bar shows no chip', await until(P, () => document.querySelector('#uiChips').hidden));
 C.chk('USAF back on: Approved is back', (await cents(P, 'tr[data-bk=total] td.n')) === O.all.summary.approved);
@@ -328,7 +328,7 @@ await clean(A, 'filters and picker');
 // ------------------------------------------------------------------------------------ Data through redraws
 await P.fill('#uiAsOf', '2026-03');
 C.chk('Data through 2026-03: the execution year is FY26', await until(P, () => document.querySelector('#uiEy').textContent === 'FY26'));
-await view(P, 'summary');
+await view(P, 'overview');
 C.chk('Data through 2026-03: the Summary is FY26Q2', /\(FY26Q2\)/.test(await text(P, 'h2.title')), await text(P, 'h2.title'));
 await summaryMatches(O.asof, 'summary (asof-2026-03)');
 await P.fill('#uiAsOf', '2026-10');
@@ -364,7 +364,7 @@ async function pressed(sel, label, fn, download) {
   C.chk(label + ': the browser is handed a file', !!d, await text(P, '#uiMsg'));
   return d;
 }
-await view(P, 'summary');
+await view(P, 'overview');
 const xl = await pressed('[data-act=export]', 'Export Excel', 'exportExcel', true);
 if (xl) C.chk('Export Excel: a .xlsx named for the plan', /^APEX FY27 - data through Oct-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(xl.suggestedFilename()), xl.suggestedFilename());
 await view(P, 'slides');
@@ -415,13 +415,18 @@ async function tabWalk(label) {
   C.chk('keyboard: Tab reaches every control on ' + label + ' (' + n + ')', !lost.length, lost.length + ' missed: ' + lost.slice(0, 6).join(', '));
   C.chk('keyboard: the focus ring is visible on every control on ' + label, !noRing.length, noRing.slice(0, 6).join(', '));
 }
-for (const v of ['summary', 'om', 'slides', 'pmos', 'na', 'settings', 'changes']) { await view(P, v); await tabWalk(v); }
+for (const v of ['overview', 'om', 'slides', 'pmos', 'na', 'settings', 'changes']) { await view(P, v); await tabWalk(v); }
 // and operates them
 await P.focus('[data-act=view][data-v=settings]'); await P.keyboard.press('Enter');
 C.chk('keyboard: Enter on a view button opens it', (await P.$eval('[data-act=view][data-v=settings]', e => e.getAttribute('aria-pressed'))) === 'true');
-await P.focus('[data-act=view][data-v=summary]'); await P.keyboard.press('Space');
-C.chk('keyboard: Space on a view button opens it, and keeps the keyboard there', (await P.$eval('[data-act=view][data-v=summary]', e => e.getAttribute('aria-pressed'))) === 'true'
-  && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'view:summary'));
+// §99 the Monthly Outlook: a view the page is not already on (the Overview is where it opens)
+await P.focus('[data-act=view][data-v=outlook]'); await P.keyboard.press('Space');
+C.chk('keyboard: Space on a view button opens it, and keeps the keyboard there', (await P.$eval('[data-act=view][data-v=outlook]', e => e.getAttribute('aria-pressed'))) === 'true'
+  && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'view:outlook'));
+// and back to the Overview the same way: the switches below are read off its table's total row
+await P.focus('[data-act=view][data-v=overview]'); await P.keyboard.press('Space');
+C.chk('keyboard: Space on the Overview button opens it again', (await P.$eval('[data-act=view][data-v=overview]', e => e.getAttribute('aria-pressed'))) === 'true'
+  && !!(await P.$('#uiMain .ovsum tr[data-bk=total]')));
 await ddOpen(P, 'svc'); await P.focus('[data-act=svc][data-i="0"]'); await P.keyboard.press('Space');
 C.chk('keyboard: Space on the USAF switch turns it off', (await cents(P, 'tr[data-bk=total] td.n')) === O.usafOff.summary.approved
   && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'svc:0'));
@@ -455,7 +460,7 @@ await clean(A, 'keyboard');
 }
 
 // -------------------------------------------------------------- a refused import changes nothing, and says why
-await view(P, 'summary');
+await view(P, 'overview');
 const tot0 = await cents(P, 'tr[data-bk=total] td.n');
 await P.setInputFiles('#uiFile', [join(FX, 'pull-all.xlsx'), join(FX, 'pull-all.xlsx')]);
 await until(P, () => document.querySelector('#uiMsg').classList.contains('msg-err'));
@@ -475,7 +480,7 @@ C.chk('gen2: the import lands, and its message names the rows that count nowhere
     && document.querySelector('#uiMsg').classList.contains('msg-warn') && /counted nowhere/.test(document.querySelector('#uiMsg').textContent)),
   await text(P, '#uiMsg'));
 await P.fill('#uiAsOf', '2026-10');
-await view(P, 'summary');
+await view(P, 'overview');
 await summaryMatches(G, 'summary (gen2)');
 C.chk('gen2: the refusal is forgotten once an import lands', !(await view(P, 'report')) && !/The last import was refused/.test(await text(P, '#uiMain')));
 await view(P, 'changes');
@@ -510,8 +515,8 @@ await clean(A, 'a second pull');
 const B = await open(page(await savedState()));
 const Q = B.p;
 // APEX opens on the Overview (CONTRACT §18); these checks read the Summary
-await Q.waitForSelector('[data-act=view][data-v=summary]');
-await Q.click('[data-act=view][data-v=summary]');
+await Q.waitForSelector('[data-act=view][data-v=overview]');
+await Q.click('[data-act=view][data-v=overview]');
 await Q.waitForSelector('tr[data-bk=total]');
 C.chk('saved file: opens Saved', (await text(Q, '#uiSave')) === 'Saved', await text(Q, '#uiSave'));
 C.chk('saved file: the Summary is the oracle\'s', (await cents(Q, 'tr[data-bk=total] td.n')) === O.all.summary.approved);
@@ -524,7 +529,7 @@ await Q.press('input[data-act=auth][data-i="0"]', 'Tab');
 await until(Q, () => document.querySelector('#uiSave').textContent === 'Unsaved changes');
 C.chk('saved file: an Authorized typed in Settings shows Unsaved changes', (await text(Q, '#uiSave')) === 'Unsaved changes', await text(Q, '#uiSave'));
 C.chk('saved file: the keyboard moved on to the next box', await Q.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'auth:1'));
-await Q.click('[data-act=view][data-v=summary]');
+await Q.click('[data-act=view][data-v=overview]');
 const k1 = Object.keys(O.all.blocks)[0];
 C.chk('Authorized $M is read to the cent, and its † goes', (await cents(Q, 'tr[data-bk="' + k1 + '"] td.n >> nth=1')) === 123456789100
   && !(await Q.$('tr[data-bk="' + k1 + '"] .dag')));
@@ -534,7 +539,7 @@ await Q.press('input[data-act=auth][data-i="0"]', 'Tab');
 C.chk('Authorized: words are refused with a reason', /not an amount/.test(await text(Q, '#uiMsg')) && (await Q.inputValue('input[data-act=auth][data-i="0"]')) === '1,234.567891');
 await Q.fill('input[data-act=auth][data-i="0"]', '');
 await Q.press('input[data-act=auth][data-i="0"]', 'Tab');
-await Q.click('[data-act=view][data-v=summary]');
+await Q.click('[data-act=view][data-v=overview]');
 C.chk('Authorized: a blank box clears it', !!(await Q.$('tr[data-bk="' + k1 + '"] .dag')));
 // a goal edit moves a status; Reset puts v12's back
 await Q.click('[data-act=view][data-v=settings]');
@@ -580,8 +585,8 @@ await noImg(B, 'saved file');
   const W = await open(page(await savedState(big)));
   const R = W.p;
   // APEX opens on the Overview (CONTRACT §18); these checks read the Summary
-  await R.waitForSelector('[data-act=view][data-v=summary]');
-  await R.click('[data-act=view][data-v=summary]');
+  await R.waitForSelector('[data-act=view][data-v=overview]');
+  await R.click('[data-act=view][data-v=overview]');
   await R.waitForSelector('tr[data-bk=total]');
   const t0 = Date.now();
   await R.click('[data-act=view][data-v=om]');

@@ -114,8 +114,16 @@ const PICKS_78 = (() => {
   if (typeof sel !== 'string' || !/^select\[data-act="/.test(sel)) throw new Error('harness: UI_PICK_SEL in src/90-ui.js is not a selector of the pickers §78 moves');
   return sel;
 })();
+// §99 (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section") the Summary is the Overview's top,
+// drawn as it was (.ovsum). A build before §99 is held to it on its own Summary page: viewAsBefore opens that page on the
+// older build (the Overview on this one), and mainAsBefore reads only the Summary part of this Overview, so every cell of
+// the table, its notes and its legend are still compared byte for byte; By fiscal year, newer than the page compared, is
+// set aside.
+export function viewAsBefore(T, v) { return v === 'overview' && T.doc.querySelector('[data-act=view][data-v="summary"]') ? 'summary' : v; }
 export function mainAsBefore(T, clone) {
   const m = clone || T.main().cloneNode(true);
+  const sum = m.querySelector(':scope > .ovsum');
+  if (sum) { for (const c of [...m.children]) if (c !== sum && c.id !== 'uiFilters') c.remove(); sum.replaceWith(...sum.childNodes); }
   for (const x of m.querySelectorAll('#uiFilters, #uiHold, #uiHoldC, #uiYsBar, #uiYsBarC, .sincebar')) x.remove();
   for (const s of [...m.querySelectorAll(PICKS_78)]) {
     const l = s.closest('label') || s, from = l.parentNode;

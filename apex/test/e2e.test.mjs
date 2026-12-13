@@ -91,7 +91,7 @@ const STANDIN = `(() => {
   window.showSaveFilePicker = async () => { fs.saveCalls++; return handle(next()); };
 })();`;
 
-const VIEWS = ['summary', 'slides', 'om', 'ff', 'sp', 'opn', 'pmos', 'na', 'report', 'changes', 'settings', 'help'];
+const VIEWS = ['overview', 'slides', 'om', 'ff', 'sp', 'opn', 'pmos', 'na', 'report', 'changes', 'settings', 'help'];
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
 await ctx.exposeFunction('__fsRead', p => (existsSync(p) ? readFileSync(p, 'utf8') : null));
@@ -136,7 +136,7 @@ try {
   const A = await open(PAGE);
   C.chk('a fresh page shows the no-data panel', /Import a CCaR pull|CCaR export laid out like v12/.test(await A.p.textContent('#uiMain')));
   await A.p.setInputFiles('#uiFile', [join(FX, 'pull-all.xlsx')]);
-  C.chk('the import lands (the Summary shows a table)', await until(A.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]'))));
+  C.chk('the import lands (the Summary shows a table)', await until(A.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]'))));
   const m1 = await msg(A.p);
   // the fixture holds rows that count nowhere on purpose (an unreadable Amount, rows no appropriation claims): the message
   // names them, and reads as a warning, never as a plain success (review F4, DL-2)
@@ -150,7 +150,7 @@ try {
   C.chk('Data through and First FY take', (await A.p.$eval('#uiAsOf', e => e.value)) === '2026-10' && (await A.p.$eval('#uiFirst', e => e.value)) === '2025');
 
   // ============================================================================ the Summary against the oracle
-  await view(A.p, 'summary');
+  await view(A.p, 'overview');
   const S1 = await summaryShown(A.p);
   const totRow = S1.find(r => r.some(c => /TOTAL - Sustainment/.test(c)));
   const centsIn = r => r.filter(c => /^c-?\d+ /.test(c)).map(c => Number(c.split(' ')[0].slice(1)));
@@ -172,7 +172,7 @@ try {
     const said = await A.p.evaluate(() => document.querySelector('#uiMain').textContent + ' ' + [...document.querySelectorAll('#uiMain [aria-label], #uiMain [title]')]
       .map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).join(' ') + ' ' + document.title);
     C.chk('view ' + v + ': every fiscal year reads FY27, none FY2027 (§96)', /\bFY\d{2}\b/.test(said) && !/\bFY ?(19|20)\d{2}\b/.test(said), (said.match(/.{0,40}\bFY ?(19|20)\d{2}\b.{0,20}/) || [''])[0]);
-    C.chk('view ' + v + ': its dates keep four digits (§96)', !/\bData through [A-Z][a-z]{2}-\d{2}\b/.test(said) && (v !== 'summary' || /Data through [A-Z][a-z]{2}-20\d{2}/.test(said + ' ' + await A.p.textContent('body'))));
+    C.chk('view ' + v + ': its dates keep four digits (§96)', !/\bData through [A-Z][a-z]{2}-\d{2}\b/.test(said) && (v !== 'overview' || /Data through [A-Z][a-z]{2}-20\d{2}/.test(said + ' ' + await A.p.textContent('body'))));
     if (v === 'help') await view(A.p, 'help');   // Help toggles back
   }
   C.chk('no script error and no dialog while viewing', !A.errors.length && !A.dialogs.length, A.errors.concat(A.dialogs).join(' | '));
@@ -269,7 +269,7 @@ try {
   C.chk('no script error while making pictures', !A.errors.length, A.errors.join(' | '));
 
   // ============================================================================ Save, then open the saved file again
-  await view(A.p, 'summary');
+  await view(A.p, 'overview');
   const before = await summaryShown(A.p);
   await A.p.evaluate(path => window.__fs.picks.push(path), PAGE);
   await A.p.click('[data-act=save]');
@@ -284,7 +284,7 @@ try {
   C.chk('no script error and no dialog while saving', !A.errors.length && !A.dialogs.length, A.errors.concat(A.dialogs).join(' | '));
 
   const B = await open(PAGE);
-  await until(B.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')));
+  await until(B.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')));
   C.chk('the saved file opens as Saved', /Saved/.test(await B.p.textContent('#uiSave')) && !/Unsaved/.test(await B.p.textContent('#uiSave')));
   C.chk('the saved file opens with Data through and First FY as saved',
     (await B.p.$eval('#uiAsOf', e => e.value)) === '2026-10' && (await B.p.$eval('#uiFirst', e => e.value)) === '2025');
@@ -299,7 +299,7 @@ try {
   writeFileSync(PAGE2, process.env.E2E_FILE ? readFileSync(resolve(process.env.E2E_FILE), 'utf8') : pageHtml());
   const D = await open(PAGE2);
   await D.p.setInputFiles('#uiFile', [join(FX, 'pull-all.xlsx'), BAE1]);
-  C.chk('BAE: the import with a report lands', await until(D.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')) && !!(SP.state.bae && SP.state.bae.current)));
+  C.chk('BAE: the import with a report lands', await until(D.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')) && !!(SP.state.bae && SP.state.bae.current)));
   const mb = await msg(D.p);
   // §14.7: the message line names the report, its date and its rows, and warns: the fixture's report has a row that
   // could not be read
@@ -347,7 +347,7 @@ try {
     }
     C.chk(what, !bad.length, bad.slice(0, 5).join('; '));
   }
-  await view(D.p, 'summary');
+  await view(D.p, 'overview');
   const SB = await topRead(D.p);
   summaryMatches(SB, OB, 'BAE: every Summary row and the TOTAL are the oracle’s bae-all: figures, Obl %, status and the § † ‡ marks');
   C.chk('BAE: the fixture reaches both kinds of block (covered, and § on the plan)', Object.values(OB.blocks).some(b => b.marks.sect)
@@ -385,7 +385,7 @@ try {
   C.chk('no script error and no dialog on the BAE views', !D.errors.length && !D.dialogs.length, D.errors.concat(D.dialogs).join(' | '));
 
   // Export Excel with the report loaded
-  await view(D.p, 'summary');
+  await view(D.p, 'overview');
   n = D.downloads.length;
   await D.p.click('[data-act=export]');
   const xb = await download(D, n, 'BAE: Export Excel');
@@ -448,7 +448,7 @@ try {
   C.chk('no script error during the BAE export', !D.errors.length, D.errors.join(' | '));
 
   // Save, and open the saved file: the report is kept with the pull
-  await view(D.p, 'summary');
+  await view(D.p, 'overview');
   const beforeB = await topRead(D.p);
   await D.p.evaluate(path => window.__fs.picks.push(path), PAGE2);
   await D.p.click('[data-act=save]');
@@ -461,7 +461,7 @@ try {
     && st2.bae.current.rows.length === OB.bae.rows.in + OB.bae.rows.flyaway + OB.bae.rows.noap + OB.bae.rows.bad + (OB.leftOut || []).reduce((s, l) => s + l.reportRows, 0)
     && st2.bae.current.stamp === '2026-01-31 12:00'), st2 && st2.bae && J({ n: st2.bae.current && st2.bae.current.rows.length, prev: st2.bae.previous }));
   const E2 = await open(PAGE2);
-  await until(E2.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')));
+  await until(E2.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')));
   C.chk('BAE: the saved file opens as Saved', /Saved/.test(await E2.p.textContent('#uiSave')) && !/Unsaved/.test(await E2.p.textContent('#uiSave')));
   C.eq('BAE: the reopened Summary is the same, figure for figure and mark for mark', await topRead(E2.p), beforeB);
   await view(E2.p, 'settings');
@@ -476,7 +476,7 @@ try {
   await E2.p.fill('#uiAsOf', '2026-10'); await E2.p.dispatchEvent('#uiAsOf', 'change');
   await E2.p.fill('#uiFirst', '2025'); await E2.p.dispatchEvent('#uiFirst', 'change');
   await until(E2.p, () => document.querySelector('#uiAsOf').value === '2026-10' && document.querySelector('#uiFirst').value === '2025');
-  await view(E2.p, 'summary');
+  await view(E2.p, 'overview');
   summaryMatches(await topRead(E2.p), OG, 'BAE gen2: every Summary row and the TOTAL are the oracle’s bae-gen2');
   await view(E2.p, 'changes');
   const sec = await E2.p.$('#uiMain section.chg.bae');
@@ -517,7 +517,7 @@ try {
   writeFileSync(PAGE3, process.env.E2E_FILE ? readFileSync(resolve(process.env.E2E_FILE), 'utf8') : pageHtml());
   const F = await open(PAGE3);
   await F.p.setInputFiles('#uiFile', [join(FX, 'obbba', 'pull-om.xlsx'), join(FX, 'obbba', 'pull-ff.csv'), join(FX, 'obbba', 'bae.xlsx')]);
-  C.chk('OBBBA: the import of the obbba pulls and report lands', await until(F.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')) && !!(SP.state.bae && SP.state.bae.current)));
+  C.chk('OBBBA: the import of the obbba pulls and report lands', await until(F.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')) && !!(SP.state.bae && SP.state.bae.current)));
   await F.p.fill('#uiAsOf', '2026-10'); await F.p.dispatchEvent('#uiAsOf', 'change');
   await F.p.fill('#uiFirst', '2025'); await F.p.dispatchEvent('#uiFirst', 'change');
   await until(F.p, () => document.querySelector('#uiAsOf').value === '2026-10' && document.querySelector('#uiFirst').value === '2025');
@@ -540,7 +540,7 @@ try {
   C.chk('OBBBA: the fixture leaves out a whole block (O&M FY25, named by the report); Full Fund FY25 keeps its OBBBA rows (§17)', !OO.blocks['om|2025'] && !!OO.blocks['ff|2025']
     && J(ob.blocks.map(b => b.ap + '|' + b.fy)) === J(['om|2025']) && J(nb.map(t => t.ap + '|' + t.fy)) === J(['om|2025']), J(ob.blocks) + J(nb));
   const obScreen = async (w, what) => {
-    await view(w.p, 'summary');
+    await view(w.p, 'overview');
     await until(w.p, () => !!document.querySelector('#uiMain ul.notes'));
     const rows = await topRead(w.p);
     summaryMatches(rows, OO, what + ': every Summary row and the TOTAL are the oracle’s bae-obbba, with no row for O&M FY25');
@@ -579,13 +579,13 @@ try {
   await F.p.click('[data-act=save]');
   C.chk('OBBBA: Save says it saved', await until(F.p, () => /Saved/.test(document.querySelector('#uiSave').textContent) && /msg-ok/.test(document.querySelector('#uiMsg').className)), J(await msg(F.p)));
   const F2 = await open(PAGE3);
-  await until(F2.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')));
+  await until(F2.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')));
   C.chk('OBBBA: the saved file opens as Saved, on the same Data through and First FY', /Saved/.test(await F2.p.textContent('#uiSave')) && !/Unsaved/.test(await F2.p.textContent('#uiSave'))
     && (await F2.p.$eval('#uiAsOf', e => e.value)) === '2026-10' && (await F2.p.$eval('#uiFirst', e => e.value)) === '2025');
   const obAfter = await obScreen(F2, 'OBBBA reopened');
   C.eq('OBBBA reopened: the Summary is the same, figure for figure', obAfter, obBefore);
   // and its workbook: no O&M FY25 row, the note on the Summary sheet, the rule on the Settings sheet
-  await view(F2.p, 'summary');
+  await view(F2.p, 'overview');
   n = F2.downloads.length;
   await F2.p.click('[data-act=export]');
   const xo = await download(F2, n, 'OBBBA reopened: Export Excel');
@@ -609,7 +609,7 @@ try {
   writeFileSync(PAGE4, process.env.E2E_FILE ? readFileSync(resolve(process.env.E2E_FILE), 'utf8') : pageHtml());
   const G = await open(PAGE4);
   await G.p.setInputFiles('#uiFile', ['pull-om.xlsx', 'pull-ff.csv', 'pull-sp.xlsx', 'bae.xlsx'].map(f => join(FX, 'obbba2', f)));
-  C.chk('OBBBA2: the import of the obbba2 pulls and report lands', await until(G.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')) && !!(SP.state.bae && SP.state.bae.current)));
+  C.chk('OBBBA2: the import of the obbba2 pulls and report lands', await until(G.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')) && !!(SP.state.bae && SP.state.bae.current)));
   await G.p.fill('#uiAsOf', '2026-10'); await G.p.dispatchEvent('#uiAsOf', 'change');
   await G.p.fill('#uiFirst', '2025'); await G.p.dispatchEvent('#uiFirst', 'change');
   await until(G.p, () => document.querySelector('#uiAsOf').value === '2026-10' && document.querySelector('#uiFirst').value === '2025');
@@ -636,7 +636,7 @@ try {
     + rws(spE ? spE.report.rows : 0) + ' (named OBBBA: ' + rws(spE ? spE.report.byName : 0) + '; marked in Budget Flex 02 only: ' + rws(spE ? spE.report.byFlex02 : 0) + '), Approved '
     + usd(spE ? spE.report.approved : 0) + ', Authorized ' + usd(spE ? spE.report.authorized : 0) + '.';
   const ob2Screen = async (w, what) => {
-    await view(w.p, 'summary');
+    await view(w.p, 'overview');
     await until(w.p, () => !!document.querySelector('#uiMain ul.notes'));
     const rows = await topRead(w.p);
     summaryMatches(rows, O2, what + ': every Summary row and the TOTAL are the oracle’s bae-obbba2 (O&M FY25 and Initial Spares FY25 among them)');
@@ -658,13 +658,13 @@ try {
   await G.p.click('[data-act=save]');
   C.chk('OBBBA2: Save says it saved', await until(G.p, () => /Saved/.test(document.querySelector('#uiSave').textContent) && /msg-ok/.test(document.querySelector('#uiMsg').className)), J(await msg(G.p)));
   const G2 = await open(PAGE4);
-  await until(G2.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=summary]')));
+  await until(G2.p, () => (b => { if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!document.querySelector('#uiMain table.top'); })(document.querySelector('[data-act=view][data-v=overview]')));
   C.chk('OBBBA2: the saved file opens as Saved, on the same Data through and First FY', /Saved/.test(await G2.p.textContent('#uiSave')) && !/Unsaved/.test(await G2.p.textContent('#uiSave'))
     && (await G2.p.$eval('#uiAsOf', e => e.value)) === '2026-10' && (await G2.p.$eval('#uiFirst', e => e.value)) === '2025');
   C.eq('OBBBA2 reopened: the Summary, the Import report’s two sections and Settings are the same', await ob2Screen(G2, 'OBBBA2 reopened'), ob2Before);
   // and its workbook: O&M Raw Data says which rows were left out because the report marks their budget; the Import Report
   // sheet carries the same two sections; Settings the rule
-  await view(G2.p, 'summary');
+  await view(G2.p, 'overview');
   n = G2.downloads.length;
   await G2.p.click('[data-act=export]');
   const x2 = await download(G2, n, 'OBBBA2 reopened: Export Excel');

@@ -85,8 +85,9 @@ try {
     T.SP.applyImport(await T.SP.parseFiles(files(null), { now: NOW }));
     T.SP.setSettings({ asOf: '2026-10' });
     await settle(40);
-    // the page opens on the Summary (Brad, 16 Nov 2026); Find a requirement is first under Explore (§83: Briefing is first in the menu)
-    C.eq('the page opens on the Summary', [T.pressed(), T.main().className, !!T.main().querySelector('table.top')], ['summary', 'sheet', true]);
+    // the page opens on the Overview, the Summary's table at its top (§99; §29 had it open on the Summary); Find a requirement
+    // is first under Explore (§83: Briefing is first in the menu)
+    C.eq('the page opens on the Overview, the Summary’s table at its top', [T.pressed(), T.main().className, !!T.main().querySelector('.ovsum table.top')], ['overview', 'ov', true]);
     await T.view('find');
     C.eq('Find a requirement is one click away, first under Explore', [T.pressed(), T.main().className, !!T.doc.getElementById('uiFindQ'), (T.doc.querySelector('#uiNav .navg[aria-label="Explore"] button') || {}).getAttribute?.('data-v'), T.doc.querySelector('#uiNav button').getAttribute('data-v')], ['find', 'ov', true, 'find', 'overview']);
     // ---------------------------------------------------------------- §30 when the data was uploaded, at the top
@@ -126,7 +127,7 @@ try {
     C.eq('the count line adds them up: 17.20M planned, 6.00M awarded, 11.20M still to award',
       T.doc.getElementById('uiFindCount').textContent, '7 requirements · Planned 17.20 · Awarded 6.00 · Still to award 11.20 ($M)');
     // against the Summary of the same page: a block's requirements add up to the block
-    const sum = [...(await T.view('summary')).querySelectorAll('table.top tr[data-bk]')].filter(tr => tr.getAttribute('data-bk') !== 'total')
+    const sum = [...(await T.view('overview')).querySelectorAll('table.top tr[data-bk]')].filter(tr => tr.getAttribute('data-bk') !== 'total')
       .map(tr => [tr.getAttribute('data-bk'), ...[...tr.querySelectorAll('td.n[data-c]')].map(td => Number(td.getAttribute('data-c')))]);
     for (const [k, approved, , obligated] of sum) {
       const mine = R.filter(r => r.ap + '|' + r.fy === k);
@@ -194,7 +195,7 @@ try {
   // ============================================================================================ a reader opens the saved file
   {
     const T = await boot(pageHtml({ state: saved }));
-    C.eq('a file that holds a plan opens on the Summary, with its table drawn', [T.pressed(), !!T.main().querySelector('table.top')], ['summary', true]);
+    C.eq('a file that holds a plan opens on the Overview, with the Summary’s table drawn', [T.pressed(), !!T.main().querySelector('.ovsum table.top')], ['overview', true]);
     await T.view('find');
     C.eq('… and Find a requirement lists its seven requirements', [T.pressed(), T.rows().length], ['find', 7]);
     C.chk('… with the Manage data bar closed: no dates to set, no Import, no Save in sight', T.doc.getElementById('uiManage').hidden
@@ -222,11 +223,11 @@ try {
       && T.doc.getElementById('uiManageBtn').getAttribute('aria-expanded') === 'true' && T.doc.getElementById('uiAsOf').value === '2026-10'
       && /O&M imported/.test(T.doc.getElementById('uiPulls').textContent) && !T.doc.getElementById('uiSave').hidden);
     C.eq('the menu’s groups', [...T.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length]),
-      [['Briefing', 5], ['Spend Plans', 6], ['Tools', 3], ['Explore', 5], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans, §90 the Monthly Outlook */);
+      [['Briefing', 4], ['Spend Plans', 6], ['Tools', 3], ['Explore', 5], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans, §90 the Monthly Outlook */);
     // §78 every view's own pickers move into the bar; nothing narrowing is left in the view below it
     const picks = () => [...T.doc.querySelectorAll('#uiPicks select')].map(x => (x.getAttribute('data-act') + ':' + (x.getAttribute('data-f') || '')));
     const PICKS = { find: ['findf:pmo', 'findf:ap', 'findf:fy'], mypmo: ['pmof:pmo', 'pmof:fy'], cal: ['calf:pmo', 'calf:ap', 'calf:fy'],
-      charts: ['chf:pmo', 'chf:ap', 'chf:fy'], na: ['naf:ap', 'naf:fy', 'naf:pmo'], pmos: ['pmo:'], summary: [] };
+      charts: ['chf:pmo', 'chf:ap', 'chf:fy'], na: ['naf:ap', 'naf:fy', 'naf:pmo'], pmos: ['pmo:'], overview: [] };
     for (const [v, want] of Object.entries(PICKS)) {
       await T.view(v);
       C.eq('§78 ' + v + ': its pickers are in the bar, in its own order', picks(), want);

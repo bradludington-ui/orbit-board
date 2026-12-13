@@ -1,6 +1,29 @@
 ## Shipped
 
-### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; not merged
+### APEX 2026-12-13.1: one Overview page, the Summary's table at its top -- item 199, built on Brad's "Go with dropping the tiles, build it" of 13 Dec 2026; not merged
+CONTRACT §99 is its record.
+- **What he asked:** *"Let's merge Summary and Overview into an Overview section. I want this to be at the top of this
+  section."* Of two mock-ups (A: the table, then the charts; B: the same with the tiles kept), *"Go with dropping the tiles,
+  build it."*
+- **What changed:**
+  - Briefing lists Overview, Monthly Outlook, Slide Blocks, Spend Plan PDFs; Summary is no longer an entry.
+  - The Overview opens with the Summary as it was: title, explanation line, table with TOTAL, legend and notes. Under it,
+    **By fiscal year** holds the FY picker, the monthly Obligation % charts and Approved by appropriation.
+  - The four tiles, the status counts and *Open the Summary* are gone. The † and ‡ notes under the picker went with the
+    Authorized tile; a § is explained once, under the table.
+  - The page opens on the Overview, in the keeper's file and in a view-only copy.
+  - Help and the screen's messages name the Overview where they named the Summary. The workbook, the PDFs and the slide
+    pictures do not change; the engine's notes, which the workbook's Summary sheet prints too, still say *the Summary*.
+- **Held by:** `test/overview.test.mjs` rewritten for the merged page (84 checks, figures worked by hand from the fixture),
+  seven planted mistakes each turned it red: tiles put back, the table moved under the charts, the table following the FY
+  picker, the mark notes said twice, the page opening elsewhere, Summary back in the menu, the old chart-card sentence. Tests
+  that opened the Summary to read its table open the Overview; the old-against-new tests compare the old Summary with the new
+  page's top (`viewAsBefore`, `mainAsBefore`). The print check that read the tiles now reads the table: its words off a fill
+  clear 4.5:1 on white, and its status and total fills are kept (two planted mistakes, light words and dropped fills, each
+  caught). Full run 13 Dec 2026, 8:09 PM EST: all 87 test files pass; the design check, 153 states, no new finding.
+  Photographs before and after at 1440, 1366 and 390 px.
+
+### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; merged on his "Merge" of 12 Dec 2026, 6:35 PM EST (PR #116)
 CONTRACT §98 is its record.
 - **What he asked:** *"make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"*;
   of the review, *"Let's go for it"*.

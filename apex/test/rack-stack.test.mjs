@@ -70,7 +70,7 @@ try {
     const at = txt.indexOf('Unfunded requirements');
     return { body: txt.slice(0, at).map(z => z.replace(/\s*\|\s*Printed .*$/, '')), list: txt.slice(at) }; };
   const planSnap = async () => { const out = {};
-    for (const v of ['om', 'summary', 'overview']) { await click(doc.querySelector('#uiNav [data-v="' + v + '"]')); out[v] = main().textContent.replace(/\s+/g, ' '); }
+    for (const v of ['om', 'overview']) { await click(doc.querySelector('#uiNav [data-v="' + v + '"]')); out[v] = main().textContent.replace(/\s+/g, ' '); }
     out.pdfDm = pdfOf('dm').body; out.pdfD = pdfOf('d').body; return out; };
   const plan0 = await planSnap();
   await click(doc.querySelector('#uiNav [data-v="ufr"]'));
@@ -88,7 +88,7 @@ try {
     J([[...main().querySelectorAll('[data-act=rsap]')].map(b => [b.textContent, b.getAttribute('aria-pressed')]), [...main().querySelectorAll('select[data-act=rsfy] option')].map(o => [o.textContent, o.selected])]),
     J([[['O&M', 'true'], ['Initial Spares', 'false']], [['FY27', true]]]));
   C.eq('the strip: in the spend plan, on the tracker, Mandatory not received, and the total', J([...main().querySelectorAll('#uiRsStrip .rsc')].map(x => [x.querySelector('.rsl').textContent, x.querySelector('.rsv').textContent, x.querySelector('.rss').textContent])),
-    J([['O&M FY27 · in the spend plan', '$10,300K', 'Approved, as on the Summary'], ['Unfunded · on the tracker', '$10,100K', 'the shortfall on your UFR tracker'],
+    J([['O&M FY27 · in the spend plan', '$10,300K', 'Approved, as on the Overview'], ['Unfunded · on the tracker', '$10,100K', 'the shortfall on your UFR tracker'],
       ['Mandatory · not received', '$7,300K', 'still on Mandatory budgets in CCaR'], ['Total unfunded', '$17,400K', '6 lines']]));
   C.eq('the strip is in the table’s head, so it stays pinned with the column headings', J([!!main().querySelector('#uiRsT thead #uiRsStrip'), [...main().querySelectorAll('#uiRsT thead tr.hd th')].map(t => t.textContent)]),
     J([true, ['Rank', 'Requirement', 'PMO', 'USAF', 'ANG', 'AFRC', 'STOVL', 'USMC CV', 'USN CV', 'Total ($K)', 'Running ($K)', 'Exec ready?', 'SFCB Action']]));
@@ -174,7 +174,8 @@ try {
   for (const k of Object.keys(plan0)) C.eq('Rack & Stack moved nothing on ' + k, J(plan1[k]), J(plan0[k]));
   C.chk('the O&M spend plan page: FY27 Approved 10.30, AV 3.30, PP 7.00, the months 7.00 2.00 0.50 0.80, cumulative to 10.30',
     /FY2710\.3010\.30†/.test(plan1.om) && /Air Vehicle \(AV\)3\.30/.test(plan1.om) && /Propulsion \(PP\)7\.00/.test(plan1.om) && /Monthly Totals10\.30---7\.002\.000\.500\.80-------10\.30/.test(plan1.om) && /Cumulative Totals10\.30---7\.009\.009\.5010\.30/.test(plan1.om), plan1.om.slice(0, 600));
-  C.chk('the Summary and the Overview say Approved $10.30M for O&M FY27, the strip’s “in the spend plan”', /O&MFY2710\.30/.test(plan1.summary) && /TOTAL - Sustainment10\.30/.test(plan1.summary) && /Approved \(\$M\)10\.30/.test(plan1.overview));
+  C.chk('the Overview’s table and its Approved by appropriation say $10.30M for O&M FY27, the strip’s “in the spend plan”', /O&MFY2710\.30/.test(plan1.overview) && /TOTAL - Sustainment10\.30/.test(plan1.overview)
+    && /Approved by appropriation, FY27 ?O&M ?10\.30/.test(plan1.overview), plan1.overview.slice(plan1.overview.indexOf('Approved by appropriation'), plan1.overview.indexOf('Approved by appropriation') + 80));
   const bd = plan1.pdfDm.join('|'), bD = plan1.pdfD.join('|');
   C.chk('the PDF (both lanes): Approved by service and in total, Required = Approved + the tracker', bd.includes('USAF|$|16,600,000|$|7,500,000|-|$|7,500,000|$|(9,100,000)') && bd.includes('USAF AFRC|$|800,000|$|800,000') && bd.includes('USMC (F-35B)|$|2,000,000|$|2,000,000') && bd.includes('TOTAL|$|20,400,000|$|10,300,000|-|$|10,300,000|$|(10,100,000)') && bd.includes('Air Vehicle (AV)|FY27|3.30') && bd.includes('Propulsion (PP)|FY27|7.00'));
   C.chk('the PDF (Discretionary): Approved $3,000,000, and every unfunded dollar in the Delta', bD.includes('TOTAL|$|20,400,000|$|3,000,000|-|$|3,000,000|$|(17,400,000)') && bD.includes('FY27|3.00|3.00†'));

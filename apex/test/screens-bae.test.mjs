@@ -35,7 +35,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, oldUnobligatedHeadings } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, viewAsBefore, switchesOf, oldUnobligatedHeadings } from './harness.mjs';
 const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 oldUnobligatedHeadings();   // this file compares the screens with builds from before 19 Nov 2026
 
@@ -274,12 +274,12 @@ try {
     C.chk('top bar: names the report, the day it came in, and that its name has no date', top.endsWith('· BAE report “bae.xlsx” imported ' + day(at) + ' (no date in its file name)'), top);
 
     // ------------------------------------------------------------- Summary
-    let m = await T.view('summary');
+    let m = await T.view('overview');
     C.eq('summary: line 2 (§14.5)', flat(m.querySelector('p.l2').textContent), line2(day(at)));
     C.eq('summary: one row per block, the oracle’s blocks', [...m.querySelectorAll('table.top tr[data-bk]')].map(r => r.getAttribute('data-bk')).filter(k => k !== 'total'), keys);
-    topTable('summary', m, X, keys);
-    totalRow('summary', m, X.summary);
-    markNotes('summary', m, X.summary.marks);
+    topTable('overview', m, X, keys);
+    totalRow('overview', m, X.summary);
+    markNotes('overview', m, X.summary.marks);
     C.chk('fixture: the report leaves blocks uncovered, so § and † are there to see', X.bae.uncovered.length > 0 && X.summary.marks.sect && X.summary.marks.dagger);
     const notes = [...m.querySelectorAll('ul.notes li')].map(e => flat(e.textContent));
     const unc = X.bae.uncovered.map(u => AP[u.ap] + ' ' + fy2(u.fy));
@@ -519,7 +519,7 @@ try {
     C.eq('Settings: Used is the typed figure, said to be typed', ['om|2026', 'sp|2025'].map(k => [Number(used(k).getAttribute('data-c')), used(k).getAttribute('data-src')]),
       [[typed['om|2026'], 'typed'], [typed['sp|2025'], 'typed']]);
     C.chk('Settings: the BAE report column still shows the report’s figure beside a typed one', Number(T.main().querySelector('table.authbae tr[data-bk="om|2026"] td[data-c]').getAttribute('data-c')) === O.all.blocks['om|2026'].authorized);
-    let m = await T.view('summary');
+    let m = await T.view('overview');
     topTable('bae-entered summary', m, E, Object.keys(E.blocks));
     totalRow('bae-entered summary', m, E.summary);
     markNotes('bae-entered summary', m, E.summary.marks);
@@ -535,7 +535,7 @@ try {
     // USN off: the typed figures cover every service and lane, so they are marked ‡ (bae-entered-off)
     T.change(T.doc.querySelector('input[data-act=svc][data-i="5"]'), false);
     await settle();
-    m = await T.view('summary');
+    m = await T.view('overview');
     const EO = O.enteredOff;
     C.chk('fixture: with USN off, the typed figures carry ‡', EO.blocks['om|2026'].marks.ddagger && EO.blocks['sp|2025'].marks.ddagger);
     topTable('bae-entered, USN off, summary', m, EO, Object.keys(EO.blocks));
@@ -568,7 +568,7 @@ try {
     T.change(box('sp|2025'), '');
     await settle();
     C.eq('clearing a block the report has no figure for: Approved stands in, said so', T.msg(), 'Authorized for Initial Spares FY25 cleared; the BAE report has no figure for it, so Approved is shown in its place.');
-    m = await T.view('summary');
+    m = await T.view('overview');
     topTable('cleared again: summary', m, O.all, Object.keys(O.all.blocks));
     totalRow('cleared again: summary', m, O.all.summary);
     C.eq('bae-entered: no script error', T.errors(), []);
@@ -584,7 +584,7 @@ try {
     await T.pick([file('gen2/pull-om.xlsx'), file('gen2/pull-ff.csv'), file('gen2/bae.xlsx')]);
     await T.asOf('2026-10');
     const G = O.gen2, D = G.diffBae;
-    let m = await T.view('summary');
+    let m = await T.view('overview');
     const bad = Object.keys(G.blocks).filter(k => { const tr = m.querySelector('table.top tr[data-bk="' + k + '"]'); return !tr || rowRead(tr).cents[0] !== G.blocks[k].approved || rowRead(tr).cents[1] !== G.blocks[k].authorized; });
     C.chk('gen2 summary: Approved and Authorized are the new report’s', !bad.length, bad.join(', '));
     m = await T.view('changes');
@@ -649,7 +649,7 @@ try {
     await T.pick([file('pull-all.xlsx'), file('bae.xlsx')]);
     await T.pick([file('gen2/pull-om.xlsx')]);
     await T.asOf('2026-10');
-    let m = await T.view('summary');
+    let m = await T.view('overview');
     const om = Object.keys(O.gen2.diff.om.byBlock).filter(k => O.all.blocks[k] && O.all.blocks[k].covered);
     const sum = om.filter(k => { const tr = m.querySelector('table.top tr[data-bk="' + k + '"]'); return tr && rowRead(tr).cents[0] === O.all.blocks[k].approved; });
     C.eq('P4-2: the Summary’s Approved on the covered O&M blocks is the report’s', sum, om);
@@ -705,7 +705,7 @@ try {
     C.chk('a report with no pull: the top bar names it', /^No CCaR pull imported yet\. · BAE report “bae\.xlsx” imported /.test(flat(T.doc.getElementById('uiPulls').textContent)), T.doc.getElementById('uiPulls').textContent);
     await T.pick([file('pull-all.xlsx')]);
     await T.asOf('2026-10');
-    let m = await T.view('summary');
+    let m = await T.view('overview');
     topTable('report first, pull after: summary', m, O.all, Object.keys(O.all.blocks));
     m = await T.view('changes');
     const lis = [...m.querySelectorAll('ul.notes li')].map(e => flat(e.textContent));
@@ -744,7 +744,7 @@ try {
     await T.asOf('2026-10');
     C.chk('top bar: a dated report is named with its date', flat(T.doc.getElementById('uiPulls').textContent).includes('BAE report “' + dated + '” of 2026-01-31 12:00, imported '),
       T.doc.getElementById('uiPulls').textContent);
-    const m = await T.view('summary');
+    const m = await T.view('overview');
     C.eq('summary line 2: the report’s own date', flat(m.querySelector('p.l2').textContent), line2('2026-01-31 12:00'));
     const s = flat((await T.view('settings')).textContent);
     C.chk('Settings: dated by its file name', /Dated 2026-01-31 12:00 by its file name\./.test(s));
@@ -763,7 +763,7 @@ try {
     await T.asOf('2026-10');
     const imgs = () => T.doc.querySelectorAll('img').length;
     const seen = [];
-    for (const v of ['summary', 'om', 'pmos', 'report', 'changes', 'settings']) {
+    for (const v of ['overview', 'om', 'pmos', 'report', 'changes', 'settings']) {
       const m = await T.view(v);
       if (v === 'changes') for (const b of [...m.querySelectorAll('section.chg[data-ap=bae] button[data-act=diff]')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
       if (T.main().textContent.includes(HOSTILE_NAME)) seen.push(v);
@@ -823,8 +823,8 @@ try {
       // the top's frame (the name, the menu's place) is APEX's since CONTRACT §18: what the top SAYS is compared
       same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
       same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);
-      for (const v of ['summary', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
-        await A.view(v); await B.view(v);
+      for (const v of ['overview', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
+        await A.view(v); await B.view(viewAsBefore(B, v));
         if (v === 'changes') {
           for (const T of [A, B]) for (const b of [...T.main().querySelectorAll('button[data-act=diff]:not([disabled])')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
         }
@@ -845,7 +845,7 @@ try {
         for (const T of [A, B]) { T.change(T.main().querySelector('input[data-act=auth][data-i="1"]'), val); await settle(); }
         same('Settings after typing “' + val + '”', T => mainAsBefore(T));
         same('the message after typing “' + val + '”', T => T.msg());
-        await A.view('summary'); await B.view('summary');
+        await A.view('overview'); await B.view(viewAsBefore(B, 'overview'));
         same('the Summary after typing “' + val + '”', T => mainAsBefore(T));
         await A.view('settings'); await B.view('settings');
       }
@@ -879,8 +879,8 @@ try {
       await p.goto(pathToFileURL(f).href);
       await p.waitForSelector('#uiMain'); await p.evaluate(() => { const b = document.getElementById('uiManageBtn'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // these checks drive the controls a keeper of the plan uses: the Manage data bar is opened (CONTRACT §20)
       // APEX opens on the Overview (CONTRACT §18); these checks read the Summary
-      await p.waitForSelector('[data-act=view][data-v=summary]');
-      await p.click('[data-act=view][data-v=summary]');
+      await p.waitForSelector('[data-act=view][data-v=overview]');
+      await p.click('[data-act=view][data-v=overview]');
       await p.waitForSelector('tr[data-bk=total]');
       // § and † on the TOTAL's navy read at 4.5:1 or more (as † and ‡ do, review SCR2-3)
       const ratio = await p.evaluate(() => {
@@ -908,7 +908,7 @@ try {
       }
       C.chk('Chromium: a PMO strip carries § and †, each reading at 4.5:1 or more on the strip’s blue (M4-5)', !!sr && sr.some(x => x.mark === '§') && sr.some(x => x.mark === '†')
         && sr.every(x => x.ratio >= 4.5), J(sr));
-      for (const v of ['summary', 'om', 'pmos', 'report', 'changes', 'settings']) {
+      for (const v of ['overview', 'om', 'pmos', 'report', 'changes', 'settings']) {
         await p.click('[data-act=view][data-v="' + v + '"]');
         const w = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
         C.chk('Chromium: the ' + v + ' view does not scroll sideways at 1366 px', w.sw <= w.cw, J(w));

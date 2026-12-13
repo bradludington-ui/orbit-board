@@ -189,7 +189,7 @@ try {
     // Expand to redraws the whole view, and so does going to another view and back: the fold opened stays open for this visit
     await T.change(m.querySelector('select[data-act=lvl]'), '4');
     C.eq('I02 a redraw keeps it open', J([...T.main().querySelectorAll('details.nafold')].map(d => d.open)), J([true, false]));
-    await T.go('summary'); m = await T.go('om');
+    await T.go('overview'); m = await T.go('om');
     C.eq('I02 opened, it stays open while the page is open; the other stays closed', J([...m.querySelectorAll('details.nafold')].map(d => d.open)), J([true, false]));
     C.chk('I02 and its bar says it folds', /Press to fold the list\.$/.test(m.querySelector('details.nafold').querySelector('.nacount').textContent));
     // I22 Menu, Filter and Manage data: only the bars are drawn (the view keeps the very elements it had)

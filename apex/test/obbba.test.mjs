@@ -29,7 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, keepEveryYear, fy96Source } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, viewAsBefore, switchesOf, keepEveryYear, fy96Source } from './harness.mjs';
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -470,7 +470,7 @@ try {
     C.eq('the page boots on the plan with no script errors', T.errors(), []);
     const M = T.SP.buildModel(state.pulls.current, state.settings, T.SP.getView(), state.bae.current);
     // Summary
-    const sum = await T.view('summary');
+    const sum = await T.view('overview');
     const lis = [...sum.querySelectorAll('ul.notes li')].map(li => li.textContent);
     C.chk('screen, Summary: the note on FY25 OBBBA funding and the obbba noBlock note', lis.includes(EXP_NOTE) && lis.includes(NOBLOCK_NOTE), J(lis));
     C.chk('screen, Summary: no row for O&M FY25, a row for Full Fund FY25', !sum.querySelector('tr[data-bk="om|2025"]') && !!sum.querySelector('tr[data-bk="ff|2025"]'));
@@ -699,14 +699,14 @@ try {
     same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
     same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);
     // the pages compared hold the plan: its blocks on the Summary, both reports and both pulls on What changed
-    await A.view('summary');
+    await A.view('overview');
     C.eq('no FY25 OBBBA row: the page compared holds the plan’s blocks', [...A.main().querySelectorAll('table.top tr[data-bk]')].map(r => r.getAttribute('data-bk')),
       ['om|2026', 'ff|2025', 'sp|2026', 'total']);
     await A.view('changes');
     C.chk('… and What changed compares two pulls and two reports', !!A.main().querySelector('section.chg.bae') && !!A.main().querySelector('section.chg.bae table')
       && A.main().querySelectorAll('button[data-act=diff]').length > 0, flat(A.main().textContent).slice(0, 300));
-    for (const v of ['summary', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
-      await A.view(v); await Bp.view(v);
+    for (const v of ['overview', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
+      await A.view(v); await Bp.view(viewAsBefore(Bp, v));
       if (v === 'changes') {
         for (const T of [A, Bp]) for (const b of [...T.main().querySelectorAll('button[data-act=diff]:not([disabled])')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
       }
@@ -720,7 +720,7 @@ try {
     }
     // a switch off, then the Summary and the Import report again
     for (const T of [A, Bp]) { const box = T.doc.querySelector('#uiFilters input[type=checkbox]'); box.checked = false; box.dispatchEvent(new T.W.Event('change', { bubbles: true })); await settle(); }
-    for (const v of ['summary', 'report', 'settings']) { await A.view(v); await Bp.view(v); same16('the ' + v + ' view with a switch off', v); }
+    for (const v of ['overview', 'report', 'settings']) { await A.view(v); await Bp.view(viewAsBefore(Bp, v)); same16('the ' + v + ' view with a switch off', v); }
     C.eq('no script error on either page', A.errors().concat(Bp.errors()), []);
     A.t.close(); Bp.t.close(); tb.close();
   });

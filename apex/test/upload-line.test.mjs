@@ -75,7 +75,7 @@ try {
   const drawn = async (o, at, width) => {
     await o.cx.clock.setFixedTime(new Date(at));
     if (width) await o.p.setViewportSize({ width, height: o.phone ? 844 : 900 });
-    await go(o.p, 'summary'); await go(o.p, 'overview');
+    await go(o.p, 'outlook'); await go(o.p, 'overview');
     return o.p.evaluate(READ);
   };
   // a keeper's page: the whole plan imported on `first`, and (when given) a later pull of O&M on `later`

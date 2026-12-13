@@ -66,7 +66,7 @@ try {
   C.eq('Alpha Bundle by service, both lanes (the requirement list itself is unchanged): USAF 14,000 (5,000 + 9,000 Mandatory), STOVL 2,000',
     J(R.find(r => r.ccar === 'K1').svc), J([1400000000, 0, 0, 0, 0, 0, 0].map((x, i) => i === 3 ? 200000000 : x)));
 
-  await click(doc.querySelector('#uiNav [data-v="summary"]'));
+  await click(doc.querySelector('#uiNav [data-v="overview"]'));
   const navSf = doc.querySelector('#uiNav [data-v="sfwg"]');
   C.chk('the left menu offers SFWG', !!navSf && navSf.textContent === 'SFWG');
   await click(navSf);
@@ -156,7 +156,7 @@ try {
 
   // ---- leaving: Exit SFWG mode goes back to the view it came from, the menu unfolded
   await click(main().querySelector('[data-act=sfwg][data-v=off]'));
-  C.chk('Exit SFWG mode goes back to the Summary, with the left menu', !main().querySelector('#uiSfHead') && !shell.classList.contains('rsfold') && doc.querySelector('#uiNav [data-v=summary]').getAttribute('aria-pressed') === 'true');
+  C.chk('Exit SFWG mode goes back to the Overview, with the left menu', !main().querySelector('#uiSfHead') && !shell.classList.contains('rsfold') && doc.querySelector('#uiNav [data-v=overview]').getAttribute('aria-pressed') === 'true');
   // the spend plan is not changed by any of it
   const sumTxt = () => main().textContent.replace(/\s+/g, ' ');
   const s0 = sumTxt();

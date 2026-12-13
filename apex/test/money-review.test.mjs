@@ -189,7 +189,7 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
   C.chk('R3: with every switch on, no ‡ and no "every service and lane" caveat', !/‡|every service and lane/.test(N0), N0);
   // the screen: the mark beside the figure, on the Summary and the O&M view, the TOTAL too
   T.tick('input[data-act=svc][data-i="0"]', false);
-  T.click('button[data-act=view][data-v=summary]');
+  T.click('button[data-act=view][data-v=overview]');
   const authCell = sel => { const tr = T.main().querySelector(sel); return tr ? tr.querySelectorAll('td.n')[1] : null; };
   const rowCell = authCell('tr[data-bk="om|2026"]'), totCell = authCell('tr[data-bk="total"]');
   C.chk('R3: screen Summary: the entered Authorized is marked ‡', !!rowCell && rowCell.textContent.includes('‡') && Number(rowCell.getAttribute('data-c')) === AUTH, rowCell && rowCell.outerHTML);
@@ -201,7 +201,7 @@ function SPnorm(s) { return String(s ?? '').replace(/[\s ]+/g, ' ').trim().toLo
   T.click('button[data-act=view][data-v=help]');
   C.chk('R3: Help names what the switches do not reach', /‡/.test(T.main().textContent) && /every service and lane/.test(T.main().textContent));
   T.tick('input[data-act=svc][data-i="0"]', true);
-  T.click('button[data-act=view][data-v=summary]');
+  T.click('button[data-act=view][data-v=overview]');
   C.chk('R3: screen Summary with every switch on: no ‡', !T.main().textContent.includes('‡'));
   // the workbook: the same marks as a format on the number cell, so the cell is still the figure
   const spec = SP.excelSpec(M, SP.state.pulls.current, SP.state.settings, { today: '2026-04-15' });

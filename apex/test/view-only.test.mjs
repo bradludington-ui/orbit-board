@@ -44,7 +44,7 @@ try {
     C.eq('the Data checks item and its view say Unobligated', J([A.doc.querySelector('[data-act=view][data-v=na]').textContent, (await A.view('na')).querySelector('h2.title').textContent]),
       J(['Unobligated', 'Unobligated Requirements - every appropriation and FY']));
     C.chk('a row’s Status still says Not Allocated: that is CCaR’s word for the row', [...A.main().querySelectorAll('table.na tbody tr')].some(tr => /Not Allocated/.test(tr.textContent)));
-    await A.view('summary'); }
+    await A.view('overview'); }
   const got = [];
   A.SP.download = (name, data, mime) => { got.push({ name, data, mime }); return name; };
   const btn = A.doc.querySelector('#uiManage button[data-act=viewcopy]');
@@ -57,7 +57,7 @@ try {
   C.chk('it hands the browser one .html file, named for the data', got.length === 1 && /^APEX view only - data through Oct-2026 - \d{4}-\d\d-\d\d\.html$/.test(got[0].name) && got[0].mime === 'text/html', J(got.map(g => g.name)));
   C.chk('the keeper’s page is not changed by it: the same plan, not view-only, still unsaved as it was', J(A.SP.state) === before && A.SP.isViewOnly() === false && A.SP.isDirty() === dirty);
   C.chk('and says what the copy is', /It is a copy for viewing: no importing, saving, Settings or Data checks; the filter bar still works/.test(A.doc.querySelector('.msg').textContent), A.doc.querySelector('.msg').textContent);
-  const summaryOf = async T => [...(await T.view('summary')).querySelectorAll('table.top tbody tr')].map(tr => [...tr.children].map(td => td.textContent));
+  const summaryOf = async T => [...(await T.view('overview')).querySelectorAll('table.top tbody tr')].map(tr => [...tr.children].map(td => td.textContent));
   const WANT = await summaryOf(A);
   const copy = String(got[0].data);
 
@@ -76,7 +76,7 @@ try {
   C.eq('and not what a reader has no view of: the history, the last import report', J([V.SP.state.history, V.SP.state.lastImport]), J([[], null]));
   C.eq('but the pull each appropriation is compared with travels, with what What moved reads of it (§77)', J(rowsOf(V.SP.state.pulls.previous, A.SP.COPY_PREV_IDX)), J(rowsOf(A.SP.state.pulls.previous, A.SP.COPY_PREV_IDX)));
   C.chk('the copy is smaller than the keeper’s own saved file', copy.length < A.SP.savedHtml().length);
-  C.eq('the menu has no Data checks and no Set up', J([...V.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length])), J([['Briefing', 5], ['Spend Plans', 6], ['Tools', 3], ['Explore', 4]])   /* §95 the Monthly Outlook in a copy too, §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans */);
+  C.eq('the menu has no Data checks and no Set up', J([...V.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length])), J([['Briefing', 4], ['Spend Plans', 6], ['Tools', 3], ['Explore', 4]])   /* §99 Summary is the Overview's top, §95 the Monthly Outlook in a copy too, §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans */);
   C.chk('no Not Allocated, Import report, What changed or Settings anywhere on the page', !['na', 'report', 'changes', 'settings'].some(v => V.doc.querySelector('[data-act=view][data-v="' + v + '"]')));
   C.chk('it opens on the Summary, which says it is view-only at the top', V.main().querySelector('h2.title') && V.shown(V.doc.getElementById('uiVo')) && V.doc.getElementById('uiVo').textContent === 'View only');
   C.chk('there is no Manage data: the button and the bar are hidden', V.doc.getElementById('uiManageBtn').hidden === true && V.doc.getElementById('uiManage').hidden === true);
@@ -127,7 +127,7 @@ try {
   // a view asked for that the menu does not hold is the Summary
   const fake = V.doc.createElement('button'); fake.setAttribute('data-act', 'view'); fake.setAttribute('data-v', 'settings'); V.doc.getElementById('uiNav').appendChild(fake);
   V.click(fake); await settle();
-  C.chk('asked for Settings anyhow, the copy shows the Summary', V.doc.querySelector('#uiNav [aria-pressed=true]').getAttribute('data-v') === 'summary' && !/Settings \(saved in this file\)/.test(V.main().textContent));
+  C.chk('asked for Settings anyhow, the copy shows the Overview', V.doc.querySelector('#uiNav [aria-pressed=true]').getAttribute('data-v') === 'overview' && !/Settings \(saved in this file\)/.test(V.main().textContent));
   C.eq('no script error in the copy', J(errs(V.t)), '[]');
 
   // ---- a copy is not a dead end for its keeper: a full APEX can take the plan out of it, and is not locked by it

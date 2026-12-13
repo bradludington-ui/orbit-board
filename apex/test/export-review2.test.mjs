@@ -141,7 +141,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
     C.chk(what + ': the switches are as set', M.shown.all === !usafOff, M.shown.text);
     const spec = SP.excelSpec(M, SP.state.pulls.current, SP.state.settings, { today: '2026-04-15' });
     const sheet = name => spec.sheets.find(s => s.name === name);
-    for (const [vName, sheetName, keys, totLabel] of [['summary', 'Summary', blocks, 'TOTAL - Sustainment']]
+    for (const [vName, sheetName, keys, totLabel] of [['overview', 'Summary', blocks, 'TOTAL - Sustainment']]
       .concat(APS.map(ap => [ap, AP_LABEL[ap], blocks.filter(k => k.startsWith(ap + '|')), 'Total - All FYs']))) {
       const want = totMark(keys);
       // the screen
@@ -200,7 +200,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
   const goals = SP.goalsDefault();
   goals.p1[6] = 0.3333 + 5e-13;   // a goal a hair above Full Fund FY2026's 33.33%: within statusOf's tolerance, so On track
   SP.setSettings({ goals });
-  T.click('button[data-act=view][data-v=summary]');
+  T.click('button[data-act=view][data-v=overview]');
   const M = SP.buildModel(SP.state.pulls.current, SP.state.settings, SP.getView());
   const om26 = M.blocks.find(b => b.key === 'om|2026'), ff26 = M.blocks.find(b => b.key === 'ff|2026');
   // the fixture reaches its target: one delta a hair below zero and Within 10; one a hair below zero, within tolerance
@@ -332,7 +332,7 @@ const NOW = '2026-04-15T12:00:00Z';     // Data through Mar-2026: E is FY2026
   C.chk('BP-3: a Summary note names the three and when they were imported, before Oct-2026 ended',
     !!note && /Full Fund, Initial Spares and OPN pulls were imported/.test(note) && /before the end of Oct-2026/.test(note), note || M.summary.notes.join(' / '));
   // the screen: the Summary's notes, the slide blocks' and the PMO view's labels, the top bar
-  T.click('button[data-act=view][data-v=summary]');
+  T.click('button[data-act=view][data-v=overview]');
   C.chk('BP-3: screen Summary: the note is shown', !!note && T.main().textContent.includes(note));
   T.click('button[data-act=view][data-v=slides]');
   const labs = [...T.main().querySelectorAll('section.slide')].map(s => {

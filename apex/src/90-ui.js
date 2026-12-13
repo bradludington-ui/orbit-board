@@ -15,12 +15,13 @@
 const UI_SVC = SP.SERVICES.concat([SP.SVC_UNKNOWN]);
 const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
-// THE MENU (CONTRACT §20), grouped by what a reader is looking for. The page opens on the Summary (UI_HOME, §29).
+// THE MENU (CONTRACT §20), grouped by what a reader is looking for. The page opens on the Overview (UI_HOME, §99; §29 had
+// it open on the Summary, which §99 made the Overview's top).
 // §83 (Brad, 7 Dec 2026: "Let's move Briefing to the top of the menu, change Browse to Spend Plans. For the requirements, My
 // PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
 // Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['summary', 'Summary'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
+  { h: 'Briefing', items: [['overview', 'Overview'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
   // §84 Performance to Plan (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point"), named Plan vs
   // Actual here because the full name wraps in the menu. §86: it is the last item of Spend Plans, after the appropriations (Brad,
@@ -53,9 +54,10 @@ const UI_NODATA = 'Each file is a CCaR export laid out like v12’s Raw Data tab
 
 // what the page remembers between draws. None of it is saved in the file or in browser storage: only the switches are
 // this browser's to keep (§11), and they belong to the store.
-// THE PAGE OPENS ON THE SUMMARY (Brad, 16 Nov 2026: "default to the Summary section under Briefing when opened"); until then it
-// opened on Find a requirement (§20), which is first under Explore (§83).
-const UI_HOME = 'summary';
+// THE PAGE OPENS ON THE OVERVIEW (§99, Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want
+// this to be at the top of this section"): the Summary's table is the Overview's top. §29 (Brad, 16 Nov 2026: "default to the
+// Summary section under Briefing when opened") had it open on the Summary; before that it opened on Find a requirement (§20).
+const UI_HOME = 'overview';
 const ui = {
   view: UI_HOME, back: UI_HOME,
   manage: false,            // the Manage data bar is open: by itself when the file holds no data, then as the person leaves it
@@ -548,9 +550,11 @@ function ui_topTable(rows, opts) {
 // THE VIEWS
 // ---------------------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------------------
-// THE OVERVIEW (CONTRACT §18): the Summary's figures as tiles, each block's Obligation % against its OSD goal by month
-// (the slide block's own rows), and Approved by appropriation. SP.overviewOf reads every figure off the model: nothing
-// here is worked out a second way, so the tiles cannot disagree with the Summary, nor a chart with its slide block.
+// THE OVERVIEW (CONTRACT §18, §99): the Summary's table at its top, then, for the fiscal year picked, each block's Obligation %
+// against its OSD goal by month (the slide block's own rows) and Approved by appropriation. SP.overviewOf reads every figure
+// off the model: nothing here is worked out a second way, so a chart cannot disagree with its slide block. §99 took away the
+// four tiles and the status counts (Brad, 13 Dec 2026, of two mock-ups: "Go with dropping the tiles"): they followed the FY
+// picker and said again what the table's TOTAL row and Status column say for every FY, so one page held two Approved figures.
 // ---------------------------------------------------------------------------------------------------------------
 // THE LOGO (CONTRACT §19), in ORBIT's theme: a ring with a satellite at two o'clock, a T-Rex with its two small arms where
 // ORBIT's ring holds a body, and APEX in outlines of Liberation Sans Bold. It is apex/assets/apex-wordmark.svg, written by
@@ -563,11 +567,6 @@ function ui_ovFy(M) {
   if (ui.ovFy === 'all') return null;
   if (typeof ui.ovFy === 'number' && fys.includes(ui.ovFy)) return ui.ovFy;
   return fys.includes(M.E) ? M.E : null;
-}
-function ui_ovTile(id, label, cents, marks, sub, M) {
-  const m = String(marks || '');
-  return '<div class="tile" data-tile="' + id + '"><span class="tl">' + ui_e(label) + '</span><span class="tv" data-c="' + cents + '">' + ui_e(SP.fmtMText(cents))
-    + ['§', '†', '‡'].map(k => (m.includes(k) ? ui_markSpan(k, M) : '')).join('') + '</span><span class="ts">' + sub + '</span></div>';
 }
 // one block's months: a bar for each month's Obligation % (an actual in a closed month, the plan after, as the slide
 // block prints it) and a line through the OSD goal. The words are in each mark's title and in the picture's own label.
@@ -1371,54 +1370,42 @@ function ui_ovGrid(O) {
   return '<div class="ovscroll"><div class="ovcharts" data-cols="' + fys.length + '" style="--n:' + Math.max(1, fys.length) + '">' + head + rows + '</div></div>';
 }
 function ui_vOverview(M) {
-  const O = SP.overviewOf(M, ui_ovFy(M)), t = O.total, rep = ui_rep(M);
+  const O = SP.overviewOf(M, ui_ovFy(M)), rep = ui_rep(M);
   const seg = '<div class="seg" role="group" aria-label="Fiscal year">' + O.fys.map(f => '<button type="button" data-act="ovfy" data-fy="' + f + '" data-fkey="ovfy:' + f
     + '" aria-pressed="' + (O.fy === f ? 'true' : 'false') + '">' + SP.fyText(f) + '</button>').join('')
     + '<button type="button" data-act="ovfy" data-fy="all" data-fkey="ovfy:all" aria-pressed="' + (O.fy === null ? 'true' : 'false') + '">All</button></div>';
-  const head = '<div class="ovhead"><h2 class="ovtitle">Overview</h2><span class="ovsub">Data through ' + ui_e(M.asOfLabel)
-    + (rep ? ' · Approved and Authorized from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</span><span class="grow"></span>' + seg + '</div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
-  if (!O.rows.length) return head + '<p class="none">No appropriation and FY has rows to show.</p>';
-  const of = (x, w) => (x === null || x === undefined ? '' : ui_e(SP.fmtPct(x)) + ' of ' + w);
-  const tiles = '<div class="tiles">'
-    + ui_ovTile('approved', 'Approved ($M)', t.approved, O.marks.sect ? '§' : '', O.fy === null ? 'every FY shown' : SP.fyText(O.fy), M)
-    + ui_ovTile('authorized', 'Authorized ($M)', t.authorized, (O.marks.dag ? '†' : '') + (O.marks.ddag ? '‡' : ''), of(t.approved !== 0 ? t.authorized / t.approved : null, 'Approved'), M)
-    + ui_ovTile('obligated', 'Obligated ($M)', t.obligated, '', of(t.oblPct, 'Approved'), M)
-    + ui_ovTile('unobligated', 'Unobligated ($M)', t.unobligated, '', 'Approved - Obligated', M)
-    + '</div>';
-  const n = O.rows.length;
+  // §99 the Summary's table first, as the Summary drew it; the fiscal year picked rules only what follows it
+  const top = '<div class="ovsum">' + ui_vSummary(M) + '</div>';
+  if (!O.rows.length) return top;
+  const head = '<div class="ovhead ovfyhead"><h3 class="ovtitle">By fiscal year</h3><span class="ovsub">Data through ' + ui_e(M.asOfLabel)
+    + (rep ? ' · Approved from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</span><span class="grow"></span>' + seg + '</div>';
   // a pull imported before the data-through month ended (§4.6): the Summary names it in a note; the Overview had none
   // beside "Data through" and the Obligated tile (review MC-5)
   const staleNote = !O.stale.length ? '' : '<p class="note ovstale">Imported before the end of ' + ui_e(M.asOfLabel) + ', the data-through month: '
     + ui_e(O.stale.map(s => s.label + ' ' + s.day).join('; ')) + '. Actual obligations stop at that import, while goals and statuses are read at '
     + ui_e(M.asOfLabel) + '; each chart’s label names the import.</p>';
-  const status = '<div class="ovstatus" data-tile="status"><span class="tl">Status of ' + n + (n === 1 ? ' block' : ' blocks') + '</span>'
-    + O.status.map(s => '<span class="stc st st-' + s.status + '" data-st="' + s.status + '">' + s.n + ' ' + ui_e(s.word) + '</span>').join('')
-    // two reasons a row has no status word, said apart (review MC-1): "no OSD goal" over a row whose Approved was zero
-    // contradicted the Summary, which prints that row's goal
-    + (O.noPct ? '<span class="stc stn" data-st="nopct" title="Approved is zero for what is shown, so there is no Obligation % to hold against the OSD goal">' + O.noPct + ' with no Obligation %</span>' : '')
-    + (O.noGoal ? '<span class="stc stn" data-st="none">' + O.noGoal + ' with no OSD goal</span>' : '')
-    + '<button type="button" data-act="view" data-v="summary" data-fkey="ov:summary">Open the Summary</button></div>';
   const charts = '<section class="card"><h3>Obligation % against the OSD goal, by month</h3>'
     // "an actual through Nov" over a pull imported on 9 November was untrue, above labels that said so (review MC-5):
     // where a pull shown is stale the sentence leaves the month to each chart's own label (SP.oblLabel, §4.6)
     + '<p class="cardnote">Each block as its slide block states it: an actual through '
     + (O.stale.length ? 'the month or import its label names' : ui_e(M.cols[M.asOfIndex].label)) + ', the plan after. Bars are Obligation %; the line is the OSD goal.</p>'
-    // with a BAE report the tiles and the status counts above measure the report's Approved and these charts the CCaR
+    // with a BAE report the table above measures the report's Approved and these charts the CCaR
     // plan (§14.3 rule 6), so one block can read two Obligation % and two statuses on this page: said here in the words
     // the Slide blocks view and the Slide Snapshots sheet use (review MC-2)
-    + (rep ? '<p class="cardnote bae-plan">' + ui_e(SP.SLIDES_PLAN_NOTE) + ' The tiles and the status counts above are the Summary’s, measured against its Approved.</p>' : '')
+    + (rep ? '<p class="cardnote bae-plan">' + ui_e(SP.SLIDES_PLAN_NOTE) + ' The table above measures against its Approved.</p>' : '')
     + ui_ovGrid(O)
     + '<p class="ovleg"><span class="k ka"></span>Actual <span class="k kp"></span>Plan <span class="k kg"></span>OSD goal</p></section>';
   const aps = '<section class="card"><h3>Approved by appropriation' + (O.fy === null ? '' : ', ' + SP.fyText(O.fy)) + '</h3><div class="ovap">' + ui_ovDonut(O.byAp)
     + '<table class="ovaps"><tbody>' + O.byAp.map(a => '<tr data-ap="' + ui_e(a.ap) + '"><th scope="row"><span class="k" style="background:'
       + UI_OV_AP[SP.APS.findIndex(x => x.id === a.ap) % UI_OV_AP.length] + '"></span>' + ui_e(a.label) + '</th><td class="n" data-c="' + a.approved + '">' + ui_e(SP.fmtMText(a.approved)) + (a.sect ? ui_markSpan('§', M) : '')
       + '</td><td class="n">' + (a.share === null ? '' : ui_e(SP.fmtPct(a.share))) + '</td></tr>').join('') + '</tbody></table></div></section>';
-  return head + tiles + status + '<div class="ovnotes">' + ui_markNotes(O.marks, M) + staleNote + '</div><div class="ovtwo' + (new Set(O.charts.map(c => c.fy)).size > 2 ? ' ovwide' : '') + '">' + charts + aps + '</div>';
+  // §99 a § in Approved by appropriation is the table's own mark, said once under the table above; the † and ‡ marked
+  // Authorized, which this part no longer shows
+  return top + head + '<div class="ovnotes">' + staleNote + '</div><div class="ovtwo' + (new Set(O.charts.map(c => c.fy)).size > 2 ? ' ovwide' : '') + '">' + charts + aps + '</div>';
 }
 
 function ui_quarter(M) { return Math.ceil(M.asOfIndex / 3); }
-// A VIEW-ONLY COPY OPENS ON THE SUMMARY (§29), a briefing table with nothing in it that leads anywhere. Two buttons above it
+// A VIEW-ONLY COPY OPENS ON THE OVERVIEW (§29, §99), the Summary's briefing table at its top, with nothing in it that leads anywhere. Two buttons above it
 // lead a reader to what they come for (review I17): Find a requirement, and My PMO on the office this browser remembers. The
 // keeper's own file is as it was; the menu's names are not changed. On the screen only: never printed, never in a picture.
 function ui_summaryGo(M) {
@@ -1522,7 +1509,7 @@ function ui_vOutlook(M0) {
     + T.win.map(w => ui_m(w.cents) + '<td></td><td></td>').join('') + olRest(T.rest) + '</tr></tfoot>';
   const table = '<div class="tw oltw"><table class="grid olt" id="uiOlT"><caption>Planned awards, and Obligation % against the OSD goal in each month ($M)</caption>' + thd + '<tbody>' + body + '</tbody>' + foot + '</table></div>'
     + '<p class="olnote" id="uiOlNote">Obl % in each month is the block’s plan for that month as its slide block states it'
-    + (rep ? ' (measured against the CCaR plan; Now is the Summary’s, against its Approved)' : '') + '; a month after September has none. Planned: plan events dated in that month and not awarded. Rest of FY: plan events dated '
+    + (rep ? ' (measured against the CCaR plan; Now is the Overview’s, against its Approved)' : '') + '; a month after September has none. Planned: plan events dated in that month and not awarded. Rest of FY: plan events dated '
     + 'after the 90 days, through 30 Sep, not awarded.</p>';
   // §91 each section under a bar of its own (Brad, 11 Dec 2026: "create some kind of header for that section and the unfunded
   // section so it's easy to differentiate")
@@ -1908,7 +1895,7 @@ function ui_vRackStack(M, SF) {
   if (!g) return head + '<p class="none" id="uiRsNone">No unfunded line in ' + ui_e(where) + '.</p>';
   const tile = (cls, label, v, sub) => '<div class="rsc ' + cls + '"><div class="rsl">' + label + '</div><div class="rsv">' + v + '</div><div class="rss">' + sub + '</div></div>';
   const strip = '<div class="rsstrip" id="uiRsStrip">'
-    + tile('rsf', ui_e(where) + ' · in the spend plan', S.approved === null ? '—' : ui_e(K(S.approved)), 'Approved, as on the Summary')
+    + tile('rsf', ui_e(where) + ' · in the spend plan', S.approved === null ? '—' : ui_e(K(S.approved)), 'Approved, as on the Overview')
     + tile('rst', 'Unfunded · on the tracker', ui_e(K(S.trk)), 'the shortfall on your UFR tracker')
     + tile('rsm', 'Mandatory · not received', ui_e(K(S.mand)), 'still on Mandatory budgets in CCaR')
     + tile('rsu', 'Total unfunded', ui_e(K(S.total)), SP.fmtInt(S.n) + (S.n === 1 ? ' line' : ' lines')) + '</div>';
@@ -3784,14 +3771,14 @@ function ui_vHelpAll() {
       // review P6-2: what the list holds, no more: FY2025 only, from First FY on, by the pull's own Budget and the report's two marks
       + ' OBBBA money outside O&amp;M that counts (while First FY is ' + SP.fyText(SP.OBBBA_FY) + ' or earlier): the CCaR pull’s rows whose Budget holds the word, and the '
       + 'BAE report’s rows whose Budget Name or Budget Flex 02 holds it; OBBBA money of any other FY is not listed. Where rows the rule leaves out are loaded, '
-      + 'the Summary’s notes and the Import report say how much is left out, Settings states the rule, and an appropriation and FY whose only rows they are '
+      + 'the Overview’s notes and the Import report say how much is left out, Settings states the rule, and an appropriation and FY whose only rows they are '
       + 'has no block. Under a later First FY they are before the First FY instead.',
       'The service and lane switches are this browser’s view, not saved in the file. They drive every figure and every list on every view, the export and the '
       + 'pictures, with two exceptions that cover every service and lane: an entered Authorized, which is entered for an appropriation and FY as a whole and saved '
       + 'in the file (marked ‡ while some switch is off), and the notes on rows not counted (money before First FY, ' + (ui_lo25() ? '' : SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA funding, ') + 'rows whose appropriation is not identified, '
       + 'rows that could not be read). The Import report and What changed show every row, whatever the switches.'])
     + '<h3 class="sub">Finding a requirement</h3>' + li([
-      'The page opens on the <strong>Summary</strong>. <strong>Find a requirement</strong> is Requirements, first under Explore in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
+      'The page opens on the <strong>Overview</strong>. <strong>Find a requirement</strong> is Requirements, first under Explore in the menu. Type part of a title, a CCaR number, a plan event, a description or a PID; every word typed must be '
       + 'there, and titles and CCaR numbers that hold them are listed first. Enter opens the first one listed. The pickers narrow the list to one PMO, appropriation or fiscal year, '
       + 'or by Projected award (past its date, the next months, no date, awarded); Order puts the list in another order on the screen only.',
       'A requirement is a CCaR record (its title and CCaR number) in one appropriation and FY. <strong>Planned</strong> is its CCaR plan; <strong>Awarded</strong> is '
@@ -3820,7 +3807,7 @@ function ui_vHelpAll() {
       + 'in your own file and in every view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
       'The <strong>PMO</strong> picker beside Print shows one office alone, and the header names it: its own money, requirements and unfunded lines, and its own '
       + 'burn-up against the appropriation’s OSD goal, as its PMO tab counts them. It starts on All PMOs each time the page is opened, and is never saved.',
-      'Its tiles and its table are the Summary’s blocks: what is obligated now, each month’s planned awards, and each month’s Obligation % against the OSD goal as the '
+      'Its tiles and its table are the Overview’s blocks: what is obligated now, each month’s planned awards, and each month’s Obligation % against the OSD goal as the '
       + 'block’s slide block plans it. <strong>Awarded this month</strong> is what CCaR shows awarded with a date in the Data through month. <strong>Rest of FY</strong>, '
       + 'the table’s last column, is what is planned after the 90 days, through 30 September, and not awarded. The page has no Late: a requirement pushed to a later month '
       + 'before month end is counted in the month it now has.',
@@ -3883,13 +3870,13 @@ function ui_vHelpAll() {
       'The <strong>bar at the top of each view</strong> holds what narrows it: <strong>Services ▾</strong> and <strong>Lanes ▾</strong> (a box of checkboxes each, with All and None; kept in this browser, and every view counts them), then that view’s own PMO, Appropriation and FY boxes (each view keeps its own). A box that narrows is outlined, each narrowing is a chip below the bar (✕ takes it off), and <strong>Clear all</strong> shows everything again. Esc or a click elsewhere closes a box.',
     ])
     + '<h3 class="sub">The Overview</h3>' + li([
-      'The <strong>Overview</strong>, under Briefing, works out nothing of its own: its tiles are the Summary’s Approved, Authorized, Obligated and '
-      + 'Unobligated for the fiscal year picked (or every FY), added up as the Summary’s TOTAL is, with the same marks; its status counts are the Summary’s '
-      + 'rows; and each small chart is a slide block’s own Obligation % and OSD goal by month, an actual through the Data through month and the plan after.',
-      'Pick a fiscal year, or All, at its top right. A chart’s name opens that appropriation; Open the Summary opens the Summary.',
-      'A row with no status is counted one of two ways: <strong>with no Obligation %</strong> (its Approved is zero for what is shown, so there is nothing to hold against its OSD goal) '
-      + 'or <strong>with no OSD goal</strong> (its money is for a later year). A chart with nothing in Oct to Sep says so, and names the slide block’s column its plan is in.',
-      'With a BAE report loaded, the tiles and the status counts measure the report’s Approved, as the Summary does, and each chart measures the CCaR plan, as its slide block does: '
+      'The <strong>Overview</strong>, under Briefing, is the page APEX opens on. At its top is the Top-Line Snapshot: each appropriation and FY with Approved, '
+      + 'Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row, the status legend and the notes.',
+      'Under it, <strong>By fiscal year</strong> works out nothing of its own: each small chart is a slide block’s own Obligation % and OSD goal by month, an actual '
+      + 'through the Data through month and the plan after; Approved by appropriation is the table’s Approved for the fiscal year picked.',
+      'Pick a fiscal year, or All, at the right of By fiscal year: it changes the charts and Approved by appropriation, never the table, which shows every FY. A chart’s '
+      + 'name opens that appropriation. A chart with nothing in Oct to Sep says so, and names the slide block’s column its plan is in.',
+      'With a BAE report loaded, the table measures the report’s Approved and each chart measures the CCaR plan, as its slide block does: '
       + 'one block can show two Obligation % on this page, and the chart card says so.',
     ])
     // §84 (review, 9 Dec 2026: Help named neither the start of the year nor its view)
@@ -3910,31 +3897,31 @@ function ui_vHelpAll() {
       '<strong>Authorized</strong> is what you enter in Settings; where nothing is entered, it is the BAE report’s where one is loaded (below), else Approved, marked †. An entered Authorized is for the appropriation and FY '
       + 'as a whole, so while a switch is off it is marked ‡: it still counts every service and lane. A total carries each mark its rows carry.',
       '<strong>Data through</strong> is one month for every appropriation. An appropriation whose pull was imported before that month ended (one kept from an '
-      + 'earlier import) cannot hold all of it: its Obligation % lines say “actual through the … import” and the Summary’s notes name it.',
+      + 'earlier import) cannot hold all of it: its Obligation % lines say “actual through the … import” and the Overview’s notes name it.',
       '<strong>Obl %</strong> = Obligated ÷ Approved. The <strong>OSD goal</strong> comes from the curve for the money’s year of availability, at the data-through month.',
       '<strong>Status</strong>: On track (green) at or above the goal; Within 10 (yellow) within 10 points of it; Behind (red) more than 10 points behind.',
       'In the monthly rows, months up to Data through are actual (executed rows dated by then); later months are the plan, shown in italic.'])
     + '<h3 class="sub">The BAE report of budgets</h3>' + li([
       'The BAE report (the budgets’ Approved and Authorized by FY) comes in through <strong>Import CCaR pull…</strong>, alone or with the pulls: it is known by '
       + 'its column headings. Its amounts are read as dollars; a new report replaces the one on screen whole, and <strong>What changed</strong> compares the two.',
-      'Where it has figures for an appropriation and FY, <strong>Approved</strong> and <strong>Authorized</strong> in the Summary and the appropriation and PMO '
+      'Where it has figures for an appropriation and FY, <strong>Approved</strong> and <strong>Authorized</strong> on the Overview and the appropriation and PMO '
       + 'tables are the report’s, from its sustainment budgets: every budget whose name places it in O&amp;M, Full Fund, Initial Spares or OPN, except Full '
       + 'Fund Flyaway and ' + (ui_lo25() ? 'O&amp;M ' + SP.fyText(SP.OBBBA_FY) + ', which is left out entirely' : SP.fyText(SP.OBBBA_FY) + ' O&amp;M OBBBA funding') + '. Obl %, Unobligated and Status are measured against that Approved. The switches reach the report’s budgets as they reach the pull’s rows.',
       'A PMO’s tab is built from its plan events (the rows whose PMO column names it; the (no PMO) tab is the plan events with no PMO). Its Approved and '
       + 'Authorized are the report’s figures for the budgets its plan events are assigned to, and its Obligated counts its plan events’ executed rows. A budget '
       + 'the plan events of several PMOs use is split among them by each one’s CCaR plan on it, to the cent. Report money no plan event uses (a budget no '
-      + 'counted row names, or one whose plan is not above zero) is in the Summary and on no PMO tab. The Summary’s notes say how much of each block’s '
-      + 'Approved and Authorized it is, so the PMO tabs add up to the Summary less it (except an Authorized typed in Settings, which is for its block as a '
+      + 'counted row names, or one whose plan is not above zero) is on the Overview and on no PMO tab. The Overview’s notes say how much of each block’s '
+      + 'Approved and Authorized it is, so the PMO tabs add up to the Overview less it (except an Authorized typed in Settings, which is for its block as a '
       + 'whole and never shared among PMOs); a PMO tab says how much of the Approved on its blocks it is; and the Import report lists each budget, and each '
       + 'one split. The workbook’s BAE Report sheet says, in its PMO column, which PMOs share each row’s budget. '
       + 'The detail below each PMO table still lists its rows.',
       'The CCaR plan and Obligated count every row of the pull, Flyaway budgets, budgets that name no appropriation and rows with no Budget included, which the '
-      + 'report’s Approved never holds: each block with such money is named in the Summary’s notes, each budget in the Import report, and a PMO table says how '
+      + 'report’s Approved never holds: each block with such money is named in the Overview’s notes, each budget in the Import report, and a PMO table says how '
       + 'much of its Obligated it is.',
       'The slide blocks and the totals band under each tree still measure the CCaR plan by month: their Obligation % says “CCaR plan” where the report covers the block. '
       + '<strong>What changed</strong> compares the pulls themselves, so a pull’s section there names its figures the CCaR plan, never Approved.',
       'A block the report has no figure for keeps the CCaR plan as Approved, marked §. A block whose plan is under half the report’s Approved is named in the '
-      + 'Summary’s notes and the Import report. An Authorized typed in Settings wins over the report for its block; clear it to go back to the report’s.',
+      + 'Overview’s notes and the Import report. An Authorized typed in Settings wins over the report for its block; clear it to go back to the report’s.',
       'With no BAE report loaded, nothing on any view changes.'])
     + '<h3 class="sub">Unobligated Requirements</h3>' + li([
       'Until November 2026 these lists were headed Not Allocated Requirements. Every counted row not marked Actual Execution, grouped by column, status and plan event. A special CCaR (Settings) is one item, named by its title.',
@@ -4491,13 +4478,12 @@ function ui_drawMain(M) {
   if (v === 'cal') return ui_vCal(M);
   if (v === 'charts') return ui_vCharts(M);
   if (v === 'overview') return ui_vOverview(M);
-  if (v === 'summary') return ui_vSummary(M);
-  if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vSummary(M);   // §95 in a view-only copy too (§90 kept it out)
+  if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vOverview(M);   // §95 in a view-only copy too (§90 kept it out)
   if (v === 'ptp') return ui_vPtp(M);
   if (v === 'slides') return ui_vSlides(M);
   if (v === 'publish') return ui_vPublish(M);
   if (v === 'ufr') return ui_vUfr(M);
-  if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vSummary(M);
+  if (v === 'sfwg') return ui_rsCan() || ui_sfCan() ? ui_vSfwg(M) : ui_vOverview(M);
   if (v === 'srrb') return ui_vSrrb(M);
   if (v === 'cr') return ui_vCr(M);
   if (SP.APS.some(a => a.id === v)) return ui_vAp(M, v);
@@ -4531,7 +4517,7 @@ function ui_render() {
   const inMain = !!(ae && ui.els.main.contains(ae));
   ui.reg = { nodes: new Map(), scopes: [], ord: [], blocks: [], pblocks: [], ufr: [], ufrMand: [], ufrPair: [], pmos: [], naPmos: [], naPmoLabels: [], auth: [], special: [], budgets: [], diff: [], ptp: [] };
   const has = ui_hasData();
-  // a view-only copy has no way to a view its menu does not hold; were one asked for anyhow, it is the Summary
+  // a view-only copy has no way to a view its menu does not hold; were one asked for anyhow, it is the Overview
   if (ui_vo() && ui.view !== 'help' && !ui_nav().some(g => g.items.some(([id]) => id === ui.view))) ui.view = UI_HOME;
   const M = has ? ui_model() : null;
   if (has && ui.modelErr && ui.view !== 'help') ui_say('The figures could not be worked out: ' + ui.modelErr, 'err');
@@ -4792,7 +4778,7 @@ function ui_firstChanged() {
     ui_say('First FY must be a year from 1990 to 2100. It was not changed.', 'err'); ui_drawTop(ui_model()); return;
   }
   if (n === ui_settings().firstFY) return;
-  ui_setSettings({ firstFY: n }, 'First FY set to ' + SP.fyText(n) + '. Money for earlier years is counted nowhere and named in the Summary’s notes.');
+  ui_setSettings({ firstFY: n }, 'First FY set to ' + SP.fyText(n) + '. Money for earlier years is counted nowhere and named in the Overview’s notes.');
 }
 
 function ui_goalChanged(el) {

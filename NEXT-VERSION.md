@@ -931,7 +931,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   0.1 s a view. Recommended: build 1 and 3 only if he wants headroom for larger pulls; not needed today.
 - **Decision** (Brad, 12 Dec 2026): *"Leave it queued"*. Nothing is built until he says go.
 
-#### 197. APEX: one rule in one place, and no work done twice (Brad, 12 Dec 2026: "make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"; built 1 to 5 on his "Let's go for it" of 12 Dec 2026 as APEX 2026-12-12.3, CONTRACT §98; 6 and 7 not built)
+#### 197. APEX: one rule in one place, and no work done twice (Brad, 12 Dec 2026: "make sure it is efficient with the coating there's no overlapping code no double tapping dead code etc"; built 1 to 5 on his "Let's go for it" of 12 Dec 2026 as APEX 2026-12-12.3, CONTRACT §98; merged 12 Dec 2026 as PR #116; 6 and 7 not built)
 - **What was looked at** (12 Dec 2026): all of `apex/src` (about 18,600 lines) and its stylesheet. Dead code by a call graph
   over every top-level definition; copy and paste by jscpd; functions with the same body by comparing them whole; unused values
   by ESLint; work per screen by counting every engine call while each view is opened on a 400-line made-up pull; unused styles
@@ -968,6 +968,55 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
 - **Size:** about 150 lines fewer. No figure, word or layout changes; the full run, the design check and photographs before and
   after at 1440, 1366 and 390 px say so.
 - **Recommended:** 1 to 5 as one version (6 and 7 if he wants them). Nothing is built until he says go.
+
+#### 198. APEX: the Monthly Outlook adds up a Special CCaR as one line (Brad, 13 Dec 2026: "For these records, I need the obligation or award totals to sum up at the record level on the monthly outlook. Can you confirm this is happening?"; queued, then not wanted: Brad, 13 Dec 2026, "No, don't worry about that". Not built)
+- **What he sees:** Settings › Special CCaRs lists the CCaR numbers that are one item on the Unobligated lists, one line on the
+  Award calendar (§22) and one line a month on My PMO's lists (§28). The Monthly Outlook does not use the list.
+- **What testing showed** (13 Dec 2026, made-up data, nothing committed): one invented special CCaR number with three titles
+  (two under one office, one under another), three plan events in December (0.9, 0.7 and 0.5 $M) and two awarded in November.
+  - The December list showed *Zed One 0.9* in fifth place; the other two titles were inside *and 3 more*. Added together
+    (2.1 $M) it would be third.
+  - *Awarded this month* counted it as 2 requirements, and *Planned, next 90 days* as 3.
+  - The dollars in the tiles and the table are right; only the lines and the counts split the number.
+- **Why:** the outlook lists requirements as `SP.requirementsOf` makes them, one per office, title and CCaR number
+  (`apex/src/40-engine.js`, `SP.outlookOf`). It never reads `settings.special`. An ordinary CCaR record already adds up its
+  plan events in a month into one line.
+- **Proposed fix:**
+  - In `SP.outlookOf`, on each of the 30, 60 and 90 day lists, a number on the Special CCaRs list is one line a month. Its
+    plan events in that month are added together whatever their title, office, appropriation or year, matched by `SP.normKey`,
+    as the Award calendar and My PMO do. The line is named by its number and the title that carries the most money, with how
+    many more titles.
+  - It is ranked by its sum among the five. The *and N more* count and money count it once.
+  - *Awarded this month*, *Planned, next 90 days* and each appropriation row's count count it once.
+  - No dollar figure changes. The PMO picker narrows it as it narrows the rest.
+  - CONTRACT section, Help line, `SP.VERSION`. Tests use invented numbers with every figure worked out by hand, each proved by
+    a planted mistake. Full run, design check, and photographs before and after at 1440, 1366 and 390 px and printed.
+- **To ask him:** one line across appropriations and years in the month (as the calendar and My PMO do; recommended), or one per
+  appropriation.
+- **Decision** (Brad, 13 Dec 2026): *"No, don't worry about that."* Not built; kept here as the record of what the outlook does.
+
+#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; of the mock-ups, "Go with dropping the tiles, build it": built as A, APEX 2026-12-13.1, CONTRACT §99; not merged)
+- **What he sees:** Briefing has two pages that say much the same thing. **Summary** is the Top-Line Snapshot table: each
+  appropriation and FY with Approved, Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row,
+  the status legend and the notes. **Overview** has an FY picker, four tiles (Approved, Authorized, Obligated, Unobligated),
+  the count of blocks in each status with an *Open the Summary* button, the monthly Obligation % charts, and Approved by
+  appropriation. The page opens on the Summary (§29).
+- **Proposed:**
+  - Briefing lists **Overview, Monthly Outlook, Slide Blocks, Spend Plan PDFs**. The Summary entry goes.
+  - The Overview, top to bottom: the Summary's title (*F-35 Sustainment Financial Execution - Top-Line Snapshot (FY27Q1)*),
+    its explanation line, its table with the TOTAL row, the status legend and the notes; then the Overview's FY picker, its
+    charts and Approved by appropriation. *Open the Summary* goes, since the table is on the page.
+  - The page opens on the Overview, in the keeper's file and in a view-only copy. A copy's two *Start here* buttons
+    (Requirements, My PMO) stay above the table. A page left on the Summary opens on the Overview.
+  - No figure changes. The workbook's Summary sheet, the PDFs and the slide pictures keep their names and contents; this is
+    the screen only.
+  - CONTRACT section with his words, Help, `SP.VERSION`. Tests that open the Summary open the Overview and find the same
+    table. Full run, design check, and photographs before and after at 1440, 1366 and 390 px.
+- **To ask him:** the four tiles and the status counts say what the table's TOTAL row and Status column already say (the tiles
+  follow the FY picker; the table always shows every FY).
+  - A: drop them and keep the table only (recommended: one place for each figure).
+  - B: keep them under the table.
+- **Decision** (Brad, 13 Dec 2026, of two mock-ups): *"Go with dropping the tiles, build it."* Built as A.
 
 ## Later
 
