@@ -236,7 +236,9 @@ try {
   // Print: the browser's own print window, nothing else
   let printed = 0; Wd.print = () => { printed++; };
   const btns = [...main().querySelectorAll('button')].filter(b => !b.closest('#uiFilters,.filters,.fbar') && b.compareDocumentPosition(main().querySelector('h2.oltitle')) & Wd.Node.DOCUMENT_POSITION_PRECEDING);
-  C.eq('below the Show bar, its one button is Print, the bar’s primary', J(btns.map(b => [b.textContent, b.className])), J([['Print', 'primary']]));
+  // §101 the Outlook's Month | Annual sits before Print, Month pressed
+  C.eq('below the Show bar, its buttons are Month | Annual (Month pressed) and Print, the bar’s primary', J(btns.map(b => [b.textContent, b.className, b.getAttribute('aria-pressed')])),
+    J([['Month', '', 'true'], ['Annual', '', 'false'], ['Print', 'primary', null]]));
   await click(doc.getElementById('uiOlPrint'));
   C.eq('Print opens the print window once', printed, 1);
   Wd.print = () => { throw new Error('no printer'); };
