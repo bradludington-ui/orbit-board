@@ -4069,3 +4069,25 @@ efficient with the coating there's no overlapping code no double tapping dead co
   - a lookup that lost its call's name, as in the first run.
   The full run and the design check (159 states) say nothing else moved.
 - Version `2026-12-12.3`.
+
+## 99. One Overview page, with the Summary's table at its top (Brad, 13 Dec 2026)
+
+Brad: *"Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."* Of two
+mock-ups, A (the table, then the charts) and B (the same with the four tiles and the status counts kept): *"Go with dropping
+the tiles, build it."*
+
+- **The menu.** Briefing lists Overview, Monthly Outlook, Slide Blocks, Spend Plan PDFs. Summary is no longer an entry.
+- **The Overview, top to bottom:**
+  - the Summary as it was drawn: its title, its explanation line, what is shown, the table with its TOTAL row and marks, the
+    status legend and the notes. In a view-only copy the two *Start here* buttons stay above it;
+  - **By fiscal year**: the FY picker, then the monthly Obligation % charts and Approved by appropriation, as before.
+- **Taken away:** the four tiles (Approved, Authorized, Obligated, Unobligated), the count of blocks in each status, and *Open
+  the Summary*. The tiles followed the FY picker while the table shows every FY, so one page held two Approved figures; the
+  table's TOTAL row and Status column say what they said. The † and ‡ notes under the picker went with the Authorized tile;
+  a § in Approved by appropriation is the table's own mark, said once under the table.
+- **The page opens on the Overview** (`UI_HOME`), in the keeper's file and in a copy, where §29 had it open on the Summary.
+  A view that cannot be drawn (the outlook or SFWG where it is not offered) draws the Overview in its place.
+- **Nothing else moves.** No figure changes. The workbook's Summary sheet, the PDFs and the slide pictures keep their names
+  and contents. Messages and Help that sent a reader to the Summary name the Overview. The engine's notes, which the workbook's
+  Summary sheet prints too, still say *the Summary*.
+- Version `2026-12-13.1`.

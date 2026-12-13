@@ -273,7 +273,7 @@ try {
 
       // ============================================================================== THE SCREENS
       // ---------------------------------------------------------------- Summary
-      let m = await T.view('summary');
+      let m = await T.view('overview');
       C.eq(sc.name + ' screen, Summary: its rows are the oracle’s blocks (FY25 OBBBA funding names none)', [...m.querySelectorAll('table.top tr[data-bk]')]
         .map(r => r.getAttribute('data-bk')).filter(k => k !== 'total'), keys);
       const cents = tr => [...tr.querySelectorAll('td[data-c]')].slice(0, 4).map(x => Number(x.getAttribute('data-c')));

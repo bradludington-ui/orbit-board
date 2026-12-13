@@ -115,7 +115,7 @@ try {
     }
     return out;
   }, [PICKERS, where]);
-  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'summary', 'ptp', 'slides', 'publish', 'na', 'report', 'settings'];
+  const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'ptp', 'slides', 'publish', 'na', 'report', 'settings'];
 
   // a phone
   for (const width of [390, 360]) {
@@ -167,9 +167,11 @@ try {
     lined.push(...await pickers(p, 'Manage data'));
     await p.evaluate(() => { document.getElementById('uiManageBtn').click(); document.getElementById('uiMore').click(); }); await p.waitForTimeout(150);
     C.eq('at ' + width + ' px: on every view, the filter bar, its Services list and Manage data, each picker is 40 px high with its word over it, and every row of pickers is filled edge to edge (§72)', J(lined), '[]');
-    // tiles two to a row
+    // §99 the Summary's table at the Overview's top: it scrolls inside its own box, which stays inside the window
     await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=overview]'); await p.waitForTimeout(200);
-    C.eq('at ' + width + ' px: the Overview’s tiles are two to a row', await p.evaluate(() => { const t = [...document.querySelectorAll('#uiMain .tiles .tile')].slice(0, 4).map(e => Math.round(e.getBoundingClientRect().top)); return [t[0] === t[1], t[2] === t[3], t[2] > t[0]]; }).then(J), J([true, true, true]));
+    C.eq('at ' + width + ' px: the Overview’s table scrolls sideways inside its own box, which stays inside the window, above By fiscal year', await p.evaluate(() => {
+      const tw = document.querySelector('#uiMain .ovsum .tw'), r = tw.getBoundingClientRect(), fy = document.querySelector('#uiMain .ovfyhead').getBoundingClientRect();
+      return [tw.scrollWidth > tw.clientWidth, r.left >= 0 && r.right <= window.innerWidth, fy.top >= r.bottom]; }).then(J), J([true, true, true]));
     // a wide table scrolled sideways keeps its first column, with nothing showing through it
     await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=om]'); await p.waitForTimeout(250);
     const pin = await p.evaluate(() => { const tw = document.querySelector('#uiMain .tw.treew'), row = tw.querySelector('tbody tr[class*="lv"] th.lab'); const x0 = row.getBoundingClientRect().left; tw.scrollLeft = 200;

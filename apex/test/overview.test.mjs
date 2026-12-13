@@ -1,6 +1,8 @@
 // APEX's Overview and frame (CONTRACT §18). The Overview works out nothing of its own, so these checks hold it two ways:
-// against figures worked out by hand from a small invented plan, and against the Summary view and the slide blocks of the
-// same page, which it must never disagree with. Every name and amount here is invented.
+// against figures worked out by hand from a small invented plan, and against the Summary's table and the slide blocks of the
+// same page, which it must never disagree with. Since §99 (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an
+// Overview section"; "Go with dropping the tiles") the Summary's table is the Overview's top, and its four tiles and status
+// counts are gone. Every name and amount here is invented.
 //
 //   node apex/test/overview.test.mjs
 process.env.TZ = 'America/New_York';
@@ -30,8 +32,10 @@ const OM = [
 ];
 const SPR = [row(2027, 'TS0005', 'Tessa E', B_SP, 'T5', '2027-06-01', '1000000', NA)];
 const D = d => Math.round(d * 100);
-const tile = (m, id) => { const e = m.querySelector('.tile[data-tile=' + id + '] .tv'); return e ? Number(e.getAttribute('data-c')) : null; };
-const tileText = (m, id) => { const e = m.querySelector('.tile[data-tile=' + id + ']'); return e ? e.textContent : ''; };
+// Approved by appropriation added up, read off the page: the FY picker's one figure since §99 took the tiles away
+const apSum = m => [...m.querySelectorAll('.ovaps td[data-c]')].reduce((s, td) => s + Number(td.getAttribute('data-c')), 0);
+// §99 the Overview holds no tile and no status count, and no way to a Summary page
+const noTiles = m => !m.querySelector('.tiles, .tile, .ovstatus') && !m.querySelector('[data-v=summary]');
 
 async function boot(files, opt = {}) {
   const tt = loadTool({ html: pageHtml({}) });
@@ -48,13 +52,13 @@ async function boot(files, opt = {}) {
     T.SP.applyImport(await T.SP.parseFiles(files, { now: NOW }));
     T.SP.setSettings({ asOf: opt.asOf || '2026-10' });
     await settle(40);
-    // the page opens on Find a requirement (CONTRACT §20; apex/test/find.test.mjs); these checks are the Overview's
+    // the page opens on the Overview (CONTRACT §99; apex/test/find.test.mjs); these checks are the Overview's
     T.opened = (doc.querySelector('#uiNav [aria-pressed=true]') || { getAttribute: () => '' }).getAttribute('data-v');
     await T.view('overview');
   }
   return T;
 }
-// the Summary view's rows, read off the page: {key, cents: [approved, authorized, obligated, unobligated], status}
+// the Summary table's rows (the Overview's top since §99), read off the page: {key, cents: [approved, authorized, obligated, unobligated], status}
 const summaryRows = m => [...m.querySelectorAll('table.top tr[data-bk]')].map(tr => ({ k: tr.getAttribute('data-bk'),
   c: [...tr.querySelectorAll('td.n[data-c]')].slice(0, 4).map(td => Number(td.getAttribute('data-c'))), st: (tr.querySelector('td.st') || {}).textContent || '' }));
 
@@ -82,19 +86,25 @@ try {
     let m = T.main();
     const nav = [...T.doc.querySelectorAll('#uiNav button')];
     C.eq('the menu lists every view, grouped by what a reader is looking for', nav.map(b => b.textContent),
-      ['Overview', 'Summary', 'Monthly Outlook', 'Slide Blocks', 'Spend Plan PDFs', 'PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual', 'Unfunded', 'CR Cash Needs', 'SRRB', 'Requirements', 'My PMO', 'Calendar', 'Charts', 'SFWG', 'Unobligated', 'Import Report', 'What Changed', 'Settings']   /* §83 Briefing first, Explore under Tools; §86 Plan vs Actual after OPN */);
-    C.chk('the Overview is a view on the dark frame, with its tiles', T.opened === 'summary' && T.doc.querySelector('#uiNav [data-v=overview]').getAttribute('aria-pressed') === 'true' && m.className === 'ov' && !!m.querySelector('.tiles'));
+      ['Overview', 'Monthly Outlook', 'Slide Blocks', 'Spend Plan PDFs', 'PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual', 'Unfunded', 'CR Cash Needs', 'SRRB', 'Requirements', 'My PMO', 'Calendar', 'Charts', 'SFWG', 'Unobligated', 'Import Report', 'What Changed', 'Settings']   /* §83 Briefing first, Explore under Tools; §86 Plan vs Actual after OPN */);
+    C.chk('§99 the page opens on the Overview, a view on the dark frame', T.opened === 'overview' && T.doc.querySelector('#uiNav [data-v=overview]').getAttribute('aria-pressed') === 'true' && m.className === 'ov');
+    C.chk('§99 the Summary’s table comes first, its title above it, then By fiscal year', [...m.children].filter(e => e.id !== 'uiFilters')[0].classList.contains('ovsum')
+      && m.querySelector('.ovsum h2.title').textContent.startsWith('F-35 Sustainment Financial Execution - Top-Line Snapshot') && !!m.querySelector('.ovsum table.top')
+      && !!m.querySelector('.ovsum table.legend') && m.querySelector('.ovsum').nextElementSibling.classList.contains('ovfyhead')
+      && m.querySelector('.ovfyhead .ovtitle').textContent === 'By fiscal year');
+    C.chk('§99 no tile, no status count, no Summary entry anywhere', noTiles(m) && !T.doc.querySelector('[data-v=summary]'));
     C.chk('the menu is beside the view, outside the sticky top', !T.doc.getElementById('uiTop').contains(T.doc.getElementById('uiNav'))
       && T.doc.getElementById('uiShell').contains(T.doc.getElementById('uiNav')) && T.doc.getElementById('uiShell').contains(m));
     // the execution year is FY2027 (Data through Oct-2026): the Overview opens on it
     C.eq('it opens on the execution year', [...m.querySelectorAll('[data-act=ovfy]')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')),
       ['FY26:false', 'FY27:true', 'All:false']);
-    C.eq('FY27 tiles: Approved 9.0M, Authorized 9.0M, Obligated 3.0M, Unobligated 6.0M',
-      ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(9e6), D(9e6), D(3e6), D(6e6)]);
-    C.chk('FY27 tiles print $M as the tables do, and Obligated says 33.33% of Approved', /9\.00/.test(tileText(m, 'approved')) && /3\.00/.test(tileText(m, 'obligated'))
-      && /33\.33% of Approved/.test(tileText(m, 'obligated')), tileText(m, 'obligated'));
-    C.chk('an Authorized nobody entered carries †, and the mark is explained under the tiles', /†/.test(tileText(m, 'authorized'))
-      && !!m.querySelector('.ovnotes .mark-note[data-mark=dag]') && !/†|‡|§/.test(tileText(m, 'approved')));
+    // the table at the top, worked by hand: every FY whatever is picked. O&M FY26 4.0/2.0, O&M FY27 8.0/3.0, Initial Spares
+    // FY27 1.0/0; Authorized nobody entered is Approved, marked †
+    C.eq('§99 the table at the top lists every FY, FY27 picked: O&M FY26 and FY27, Initial Spares FY27, then TOTAL 13.0, 13.0, 5.0, 8.0',
+      summaryRows(m).map(r => [r.k, r.c]), [['om|2026', [D(4e6), D(4e6), D(2e6), D(2e6)]], ['om|2027', [D(8e6), D(8e6), D(3e6), D(5e6)]],
+        ['sp|2027', [D(1e6), D(1e6), 0, D(1e6)]], ['total', [D(13e6), D(13e6), D(5e6), D(8e6)]]]);
+    C.chk('an Authorized nobody entered carries †, explained once under the table, not again under the picker', /†/.test(m.querySelector('tr[data-bk=total]').textContent)
+      && m.querySelectorAll('.mark-note[data-mark=dag]').length === 1 && !m.querySelector('.ovnotes .mark-note'));
     C.eq('FY27 by appropriation: O&M 8.0M (88.89%), Initial Spares 1.0M (11.11%)',
       [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c')), tr.querySelectorAll('td')[1].textContent]),
       [['om', D(8e6), '88.89%'], ['sp', D(1e6), '11.11%']]);
@@ -117,17 +127,15 @@ try {
     C.eq('a chart carries its slide block’s own Obligation % label', m.querySelector('.ovc[data-bk="om|2027"] .ovlab').textContent, T.SP.oblLabel(b27, { cols: O.charts.length ? T.SP.buildModel(T.SP.state.pulls.current, T.SP.state.settings, T.SP.defaultView(), null).cols : [], asOfIndex: 1 }));
     C.eq('… and the block’s Obligation %', m.querySelector('.ovc[data-bk="om|2027"] .ovpct').textContent, '37.50%');
 
-    // against the Summary of the same page, for each choice of FY
-    const sum = summaryRows(await T.view('summary'));
-    C.chk('the Summary is on a light sheet', T.main().className === 'sheet');
+    // against the table at the top of the same page, for each choice of FY
+    const sum = summaryRows(T.main());
     for (const f of ['2026', '2027', 'all']) {
-      await T.view('overview'); m = await T.fy(f);
+      m = await T.fy(f);
       const mine = sum.filter(r => r.k !== 'total' && (f === 'all' || r.k.endsWith('|' + f)));
       const add = i => mine.reduce((s, r) => s + r.c[i], 0);
-      C.eq('FY ' + f + ': the tiles are the Summary’s rows added up', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [add(0), add(1), add(2), add(3)]);
-      const words = [...new Set(mine.map(r => r.st).filter(Boolean))];
-      C.chk('FY ' + f + ': the status counts are the Summary’s rows', words.every(w => [...m.querySelectorAll('.ovstatus .stc')].some(s => s.textContent === mine.filter(r => r.st === w).length + ' ' + w))
-        && [...m.querySelectorAll('.ovstatus .stc')].reduce((s, e) => s + parseInt(e.textContent, 10), 0) === mine.length, m.querySelector('.ovstatus').textContent);
+      C.eq('FY ' + f + ': the table does not move with the FY picked', J(summaryRows(m)), J(sum));
+      C.eq('FY ' + f + ': Approved by appropriation adds up to the table’s Approved for that FY', apSum(m), add(0));
+      C.chk('FY ' + f + ': no tile and no status count', noTiles(m));
       C.eq('FY ' + f + ': one chart per block', [...m.querySelectorAll('.ovc')].map(x => x.getAttribute('data-bk')), mine.map(r => r.k));
       // the charts are lined up: a row for each appropriation in the order every list prints them, a column for each FY
       {
@@ -144,23 +152,20 @@ try {
           && m.querySelector('.ovtwo').classList.contains('ovwide') === (fys.length > 2));
       }
     }
-    C.eq('every FY: the tiles are the Summary’s TOTAL row', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), sum.find(r => r.k === 'total').c);
-    C.eq('every FY, worked by hand: 13.0M, 13.0M, 5.0M, 8.0M', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(13e6), D(13e6), D(5e6), D(8e6)]);
+    C.eq('every FY, worked by hand: Approved by appropriation adds up to 13.0M, the table’s TOTAL', [apSum(m), sum.find(r => r.k === 'total').c[0]], [D(13e6), D(13e6)]);
     m = await T.fy('2026');
-    C.eq('FY26, worked by hand: 4.0M, 4.0M, 2.0M, 2.0M', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(4e6), D(4e6), D(2e6), D(2e6)]);
+    C.eq('FY26, worked by hand: Approved by appropriation is O&M’s 4.0M alone', [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]), [['om', D(4e6)]]);
     // its two ways out
     T.click(m.querySelector('.ovc[data-bk="om|2026"] .ovopen')); await settle();
     C.chk('a chart’s name opens its appropriation', T.doc.querySelector('#uiNav [data-v=om]').getAttribute('aria-pressed') === 'true' && T.main().className === 'sheet');
     m = await T.view('overview');
     C.chk('the Overview keeps the FY picked', m.querySelector('[data-act=ovfy][data-fy="2026"]').getAttribute('aria-pressed') === 'true');
-    T.click(m.querySelector('.ovstatus [data-act=view]')); await settle();
-    C.chk('Open the Summary opens the Summary', T.doc.querySelector('#uiNav [data-v=summary]').getAttribute('aria-pressed') === 'true' && !!T.main().querySelector('table.top'));
     // a switch off: every row here is USAF, so every figure is zero, as the Summary's is, and the Overview says what is shown
     T.doc.querySelector('input[data-act=svc][data-i="0"]').click(); await settle(40);
     m = await T.view('overview'); m = await T.fy('all');
-    C.eq('with USAF switched off every tile is zero', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [0, 0, 0, 0]);
-    C.chk('… the Overview says which services are shown, and draws no split of nothing', !!m.querySelector('.ovshown.filtered')
-      && /Services shown/.test(m.querySelector('.ovshown').textContent) && !m.querySelector('svg.donut'));
+    C.eq('with USAF switched off the table’s TOTAL is zero', summaryRows(m).find(r => r.k === 'total').c, [0, 0, 0, 0]);
+    C.chk('… the Overview says which services are shown, and draws no split of nothing', !!m.querySelector('.ovsum .l3.filtered')
+      && /Services shown/.test(m.querySelector('.ovsum .l3').textContent) && !m.querySelector('svg.donut'));
     C.eq('no script error', T.errors(), []);
     // the workbook and the pictures are named APEX
     C.chk('the workbook is named APEX', /^APEX FY27 - data through Oct-2026 - 2026-11-09/.test(T.SP.excelFileName(T.SP.buildModel(T.SP.state.pulls.current, T.SP.state.settings, T.SP.defaultView(), null), '2026-11-09')));
@@ -174,17 +179,16 @@ try {
     const m = T.main();
     C.chk('the report is on screen', !!(T.SP.state.bae && T.SP.state.bae.current) && /BAE report/.test(m.querySelector('.ovsub').textContent));
     // Approved 10.0M + the plan's 1.0M (§); Authorized 6.0M + 1.0M standing in (†); Obligated 3.0M; Unobligated 8.0M
-    C.eq('FY27 with the report: Approved 11.0M, Authorized 7.0M, Obligated 3.0M, Unobligated 8.0M',
-      ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(m, k)), [D(11e6), D(7e6), D(3e6), D(8e6)]);
-    C.chk('… Approved carries § and Authorized †, each explained', /§/.test(tileText(m, 'approved')) && /†/.test(tileText(m, 'authorized'))
-      && !!m.querySelector('.ovnotes .mark-note[data-mark=sect]') && !!m.querySelector('.ovnotes .mark-note[data-mark=dag]'));
-    C.chk('… Obligated is 27.27% of Approved', /27\.27% of Approved/.test(tileText(m, 'obligated')), tileText(m, 'obligated'));
+    C.eq('FY27 with the report, by hand: Approved by appropriation O&M 10.0M (the report’s), Initial Spares 1.0M (the plan’s, §)',
+      [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), tr.querySelector('td[data-c]').textContent]), [['om', '10.00'], ['sp', '1.00§']]);
+    C.chk('… the § is explained once, under the table', m.querySelectorAll('.mark-note[data-mark=sect]').length === 1 && !m.querySelector('.ovnotes .mark-note'));
     // the chart stays on the CCaR plan, as the slide block does (§14.3): 3.0M of 8.0M
     C.chk('a chart stays on the CCaR plan, and its label says so', m.querySelector('.ovc[data-bk="om|2027"] .ovpct').textContent === '37.50%'
       && /CCaR plan 8\.00M/.test(m.querySelector('.ovc[data-bk="om|2027"] .ovlab').textContent), m.querySelector('.ovc[data-bk="om|2027"] .ovlab').textContent);
-    const sum = summaryRows(await T.view('summary'));
-    await T.view('overview'); const all = await T.fy('all');
-    C.eq('every FY with the report: the tiles are the Summary’s TOTAL row', ['approved', 'authorized', 'obligated', 'unobligated'].map(k => tile(all, k)), sum.find(r => r.k === 'total').c);
+    const all = await T.fy('all');
+    // O&M FY27 the report's 10.0 / 6.0, O&M FY26 the plan's 4.0 / 4.0 (§ †), Initial Spares 1.0 / 1.0 (§ †): 15.0, 11.0; 5.0 obligated
+    C.eq('every FY with the report, by hand: the table’s TOTAL is 15.0M, 11.0M, 5.0M, 10.0M', summaryRows(all).find(r => r.k === 'total').c, [D(15e6), D(11e6), D(5e6), D(10e6)]);
+    C.eq('… and Approved by appropriation adds up to it', apSum(all), D(15e6));
     C.eq('with a report: no script error', T.errors(), []);
     T.t.close();
   }
@@ -192,7 +196,6 @@ try {
   // ============================================================================================ the review of §18
   // Each block below holds a rule a planted mistake passed before it (review MC-7), or a finding of the review.
   const model = T => T.SP.buildModel(T.SP.state.pulls.current, T.SP.state.settings, T.SP.defaultView(), (T.SP.state.bae && T.SP.state.bae.current) || null);
-  const chips = m => [...m.querySelectorAll('.ovstatus .stc')].map(e => e.getAttribute('data-st') + ':' + e.textContent);
   const B_OMN = 'USN O&M- Tessa Base Discretionary AV';
 
   // ---- a switch off (MC-1), a block for a later year (RF-1, the no-goal chip), a typed Authorized (‡), First FY
@@ -202,10 +205,8 @@ try {
     const OM2 = OM.concat([row(2028, 'TS0006', 'Tessa F', B_OM, 'T6', '2027-12-01', '2000000', NA), row(2026, 'TS0007', 'Tessa G', B_OMN, 'T7', '2025-11-03', '1000000', EX)]);
     const T = await boot([{ name: 'om.csv', data: csv(OM2) }, { name: 'sp.csv', data: csv(SPR) }]);
     let m = await T.fy('all');
-    const sumAll = summaryRows(await T.view('summary'));
-    m = await T.view('overview');
-    C.eq('MC-7: a block for a later year has no status on the Summary, and the Overview counts it as “1 with no OSD goal”',
-      [sumAll.find(r => r.k === 'om|2028').st, chips(m).filter(x => /^(none|nopct):/.test(x))], ['', ['none:1 with no OSD goal']]);
+    const sumAll = summaryRows(m);
+    C.eq('MC-7: a block for a later year has no status in the table', sumAll.find(r => r.k === 'om|2028').st, '');
     const f28 = m.querySelector('.ovc[data-bk="om|2028"]'), none28 = [...f28.querySelectorAll('svg text.ovnone')].map(t => t.textContent);
     C.eq('RF-1: its chart, with nothing in Oct to Sep, says so and where the plan is', none28,
       ['Nothing obligated or planned', 'in Oct to Sep, and no OSD goal', 'Obligation % in the FY28+ column: 100.00%']);
@@ -224,27 +225,21 @@ try {
 
     // USAF off: O&M FY2027, FY2028 and Initial Spares FY2027 have nothing shown. Two of them HAVE an OSD goal.
     T.doc.querySelector('input[data-act=svc][data-i="0"]').click(); await settle(40);
-    const sumOff = summaryRows(await T.view('summary'));
+    const sumOff = summaryRows(await T.view('overview'));
     const goalOf = k => { const tr = [...T.main().querySelectorAll('table.top tr[data-bk]')].find(x => x.getAttribute('data-bk') === k); return tr.querySelectorAll('td')[tr.querySelectorAll('td').length - 3].textContent; };
     const goals = ['om|2027', 'sp|2027', 'om|2028'].map(goalOf);
     C.chk('MC-1: with USAF off the Summary still prints an OSD goal for O&M FY27 and Initial Spares FY27, and none for FY28',
       /%$/.test(goals[0]) && /%$/.test(goals[1]) && goals[2] === '' && sumOff.filter(r => r.k !== 'total' && !r.st).length === 3, J(goals));
-    m = await T.view('overview');
-    C.eq('MC-1: the Overview says 2 with no Obligation % and 1 with no OSD goal, not 3 with no OSD goal',
-      chips(m).filter(x => /^(none|nopct):/.test(x)), ['nopct:2 with no Obligation %', 'none:1 with no OSD goal']);
-    C.eq('MC-1: every row is counted once', chips(m).reduce((s, x) => s + parseInt(x.split(':')[1], 10), 0), 4);
     T.doc.querySelector('input[data-act=svc][data-i="0"]').click(); await settle(40);
 
     // a typed Authorized with a service switched off covers every service: ‡ (§4.5), on the tile as on the Summary's TOTAL
     T.SP.setSettings({ authorized: { 'om|2026': D(4.5e6) } }); await settle(40);
     const usn = [...T.doc.querySelectorAll('input[data-act=svc]')].find(i => /USN/.test(i.parentElement.textContent));
     usn.click(); await settle(40);
-    const tot = (await T.view('summary')).querySelector('tr[data-bk=total]').textContent;
     m = await T.view('overview'); m = await T.fy('2026');
-    C.chk('MC-7: a typed Authorized with a switch off carries ‡ on the Summary’s TOTAL and on the Authorized tile, explained', /‡/.test(tot)
-      && /‡/.test(tileText(m, 'authorized')) && !/‡/.test(tileText(m, 'approved')) && !!m.querySelector('.ovnotes .mark-note[data-mark=ddag]'), tileText(m, 'authorized'));
-    // Authorized 4.5M of the 4.0M shown: the tile says ITS share of Approved (112.50%), not Obligated's (50.00%)
-    C.chk('MC-7: the Authorized tile says Authorized’s own share of Approved', /112\.50% of Approved/.test(tileText(m, 'authorized')) && /50\.00% of Approved/.test(tileText(m, 'obligated')), tileText(m, 'authorized'));
+    const tot = m.querySelector('tr[data-bk=total]').textContent;
+    C.chk('MC-7: a typed Authorized with a switch off carries ‡ on the table’s TOTAL, explained once under it', /‡/.test(tot)
+      && m.querySelectorAll('.mark-note[data-mark=ddag]').length === 1 && !m.querySelector('.ovnotes .mark-note'), tot);
     usn.click(); await settle(40);
 
     // FY2026 is picked. First FY moves to 2027 and the plan has no FY2026 row any more: back to the execution year
@@ -252,7 +247,7 @@ try {
     m = await T.view('overview');
     C.eq('MC-7: a picked FY that First FY drops falls back to the execution year, not to every FY',
       [...m.querySelectorAll('[data-act=ovfy]')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), ['FY27:true', 'FY28:false', 'All:false']);
-    C.eq('… and the tiles are FY27’s', tile(m, 'approved'), D(9e6));
+    C.eq('… and Approved by appropriation is FY27’s, 9.0M', apSum(m), D(9e6));
     C.eq('review blocks: no script error', T.errors(), []);
     T.t.close();
   }
@@ -289,8 +284,8 @@ try {
     const sn = m.querySelector('.ovnotes .ovstale');
     C.chk('MC-5: the Overview names the pulls imported before the month ended, and their import day', !!sn && /before the end of Nov-2026/.test(sn.textContent)
       && /O&M 2026-11-09; Initial Spares 2026-11-09/.test(sn.textContent), sn && sn.textContent);
-    const notes = [...(await T.view('summary')).querySelectorAll('ul.notes li')].map(l => l.textContent);
-    C.chk('… as the Summary’s note does', notes.some(x => /O&M and Initial Spares pulls were imported before the end of Nov-2026/.test(x)));
+    const notes = [...m.querySelectorAll('ul.notes li')].map(l => l.textContent);
+    C.chk('… as the table’s note on the same page does', notes.some(x => /O&M and Initial Spares pulls were imported before the end of Nov-2026/.test(x)));
     T.t.close();
     const T2 = await boot([{ name: 'om.csv', data: csv(OM) }, { name: 'sp.csv', data: csv(SPR) }]);
     C.chk('MC-5: a pull that reaches the data-through month has no such line, and the sentence names the month', !T2.main().querySelector('.ovstale')
@@ -305,20 +300,17 @@ try {
       { name: 'bae.csv', data: baeCsv([[B_OM, 2027, 100000000, 6000000, '', '', ''], [B_OM, 2026, 2000000, 2000000, '', '', '']]) }]);
     let m = await T.fy('all');
     const M = model(T), sl = k => T.SP.slideOf(M.blocks.find(b => b.key === k));
-    const sum = summaryRows(await T.view('summary')).filter(r => r.k !== 'total');
-    m = await T.view('overview');
+    const sum = summaryRows(m).filter(r => r.k !== 'total');
     const word = s => (s ? T.SP.statusWord(s) : '');
     C.chk('MC-7: the fixture’s Summary status and slide status differ for a block', sum.some(r => r.st !== word(sl(r.k).status)), J(sum.map(r => [r.k, r.st, word(sl(r.k).status)])));
-    C.eq('MC-7: the status counts are the Summary’s rows, not the slide blocks’', chips(m).filter(x => !/^(none|nopct):/.test(x)).map(x => x.split(':')[1]),
-      T.SP.STATUS_LEGEND.map(l => sum.filter(r => r.st === l.word).length + ' ' + l.word));
     C.eq('MC-7: a chart’s badge and Obligation % are its slide block’s, not the Summary row’s',
       sum.map(r => { const f = m.querySelector('.ovc[data-bk="' + r.k + '"]'); return [(f.querySelector('figcaption .stc') || { textContent: '' }).textContent, f.querySelector('.ovpct').textContent]; }),
       sum.map(r => [word(sl(r.k).status), T.SP.fmtPct(sl(r.k).oblPct)]));
     const note = m.querySelector('.cardnote.bae-plan');
-    C.chk('MC-2: the chart card says the charts measure the CCaR plan and the tiles and counts the Summary’s Approved, in the Slide blocks view’s words',
-      !!note && note.textContent.startsWith(T.SP.SLIDES_PLAN_NOTE) && /tiles and the status counts above are the Summary’s/.test(note.textContent), note && note.textContent);
-    // Approved 100.0M + 2.0M + the plan's 1.0M (§) = 103.0M; Authorized 6.0M + 2.0M + 1.0M standing in = 9.0M: 8.74%
-    C.chk('MC-7: the Authorized tile says 8.74% of Approved', tile(m, 'approved') === D(103e6) && /8\.74% of Approved/.test(tileText(m, 'authorized')), tileText(m, 'authorized'));
+    C.chk('MC-2: the chart card says the charts measure the CCaR plan and the table above the report’s Approved, in the Slide blocks view’s words',
+      !!note && note.textContent.startsWith(T.SP.SLIDES_PLAN_NOTE) && /The table above measures against its Approved\./.test(note.textContent), note && note.textContent);
+    // Approved 100.0M + 2.0M + the plan's 1.0M (§) = 103.0M; Authorized 6.0M + 2.0M + 1.0M standing in = 9.0M
+    C.eq('MC-7: the table’s TOTAL, by hand: Approved 103.0M, Authorized 9.0M', summaryRows(m).find(r => r.k === 'total').c.slice(0, 2), [D(103e6), D(9e6)]);
     const apCell = ap => m.querySelector('.ovaps tr[data-ap=' + ap + '] td[data-c]').textContent;
     C.eq('MC-3: Approved by appropriation marks the plan’s figure § and not the report’s', [apCell('om'), apCell('sp')], ['102.00', '1.00§']);
     C.chk('… as the Initial Spares view’s own total does', /1\.00§/.test((await T.view('sp')).querySelector('tr[data-bk=total]').textContent));

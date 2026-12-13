@@ -98,7 +98,7 @@ try {
     // §65 the "shown" line shows only when something is filtered (the Filter button says it otherwise): hidden here, as nothing is
     C.chk('RF-2: at ' + w + ' px the Overview’s heading, its tiles and the switches keep 8 px off the left edge, as off the right; its “shown” line is hidden, nothing being filtered',
       ov[1] === 'hidden' && [ov[0], ov[2], ov[3]].every(x => x && x[0] >= 8 && x[1] >= 8), J(ov));
-    await view(p, 'summary');
+    await view(p, 'overview');
     const su = await g(['main.sheet', '#uiFilters .filtbar']);
     C.chk('UX-4: at ' + w + ' px the sheet and the switches keep 8 px off both edges', su.every(x => x && x[0] >= 8 && x[1] >= 8), J(su));
     C.eq('at ' + w + ' px nothing scrolls sideways', await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);

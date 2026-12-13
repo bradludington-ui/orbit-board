@@ -214,7 +214,7 @@ async function downloads(P) {
   const out = [];
   // each with the message the page shows once it is made
   const take = async (what, el) => { const d = el ? await P.take(el) : null, m = P.doc.getElementById('uiMsg'); out.push([what, d ? d.name : '(none)', d ? asText(d) : '', m ? m.textContent : '']); };
-  await P.view('summary');
+  await P.view('overview');
   await take('Export Excel', P.doc.querySelector('[data-act=export]'));
   for (const v of ['find', 'mypmo', 'ufr', 'srrb']) { await P.view(v); await take('list: ' + v, P.main().querySelector('button[data-act=listdl]')); }
   await P.view('cr'); await take('CR cash needs', P.main().querySelector('button[data-act=crdl]'));
@@ -388,7 +388,7 @@ try {
   {
     // (control) the same reading of the keeper's own page finds those words
     const kh = [];
-    for (const v of ['summary', 'mypmo', 'cal', 'charts']) { await A.view(v); scanWords(v, A.doc.getElementById('app'), kh); }
+    for (const v of ['overview', 'mypmo', 'cal', 'charts']) { await A.view(v); scanWords(v, A.doc.getElementById('app'), kh); }
     C.chk('A4 (control): read the same way, the keeper’s page names them', kh.length >= 3, J(kh));
     // … and in every file the copy writes: every part of its workbooks (each cell, each sheet's name) and its PDFs (APEX
     // writes a PDF's text as it is, uncompressed)
@@ -400,18 +400,18 @@ try {
     C.eq('A4: … nor does the message the copy shows once each is made', dC.reduce((out, d) => said(d[0] + ' (its message)', d[3], out), []).slice(0, 12), []);
   }
   {
-    await Cd.view('summary');
+    await Cd.view('overview');
     const notes = [...Cd.main().querySelectorAll('.notes li, ul.notes li, #uiNotes li')].map(li => li.textContent);
     C.chk('A4 (fixture): the copy’s Summary has the notes the keeper’s send to the Import report, each now saying whoever keeps the plan has it',
       notes.filter(n => /Whoever keeps this plan has the detail\./.test(n)).length >= 3, J(notes));
-    await A.view('summary');
+    await A.view('overview');
     C.chk('A4 (control): the keeper’s still say See the Import report', [...A.main().querySelectorAll('.notes li, ul.notes li, #uiNotes li')].filter(li => /See the Import report\./.test(li.textContent)).length >= 3);
     // the Summary's note on a pull imported before its data-through month ended: the keeper's says to import a newer one
     S.setSettings({ asOf: '2026-11' });
     await settle(40);
-    await A.view('summary');
+    await A.view('overview');
     const kN = A.main().textContent, S2 = await boot(S.viewOnlyHtml(NOW));
-    await S2.view('summary');
+    await S2.view('overview');
     const cN = S2.main().textContent;
     C.chk('A4 (control): with its pull imported before the end of the data-through month, the keeper’s Summary says to import a newer one', /Import a newer pull to bring (it|them) up to date\./.test(kN));
     C.chk('A4: the copy’s says to ask whoever keeps the plan for a copy with a newer pull', /Ask whoever keeps this plan for a copy with a newer pull\./.test(cN) && !/Import a newer pull/.test(cN), cN.slice(0, 400));

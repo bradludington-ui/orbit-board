@@ -247,17 +247,17 @@ try {
   }
 
   // ================================================================ I17 a view-only copy's Summary leads somewhere
-  m = await T.view('summary');
-  C.chk('I17: the keeper’s own Summary is as it was', !m.querySelector('#uiSumGo'));
+  m = await T.view('overview');
+  C.chk('I17: the keeper’s own Overview has no Start here buttons', !m.querySelector('#uiSumGo'));
   {
     const VO = await boot(SP.viewOnlyHtml('2026-11-19T12:00:00.000Z'));
     let v = VO.main();
-    C.eq('I17: a view-only copy opens on the Summary, with a way to Find a requirement and to My PMO above the table', [VO.pressed(), [...v.querySelectorAll('#uiSumGo button')].map(b => b.textContent),
-      v.querySelector('#uiSumGo').nextElementSibling.tagName], ['summary', ['Find a requirement', 'My PMO'], 'H2']);
+    C.eq('I17: a view-only copy opens on the Overview, with a way to Find a requirement and to My PMO above the table (§99)', [VO.pressed(), [...v.querySelectorAll('#uiSumGo button')].map(b => b.textContent),
+      v.querySelector('#uiSumGo').nextElementSibling.tagName, !!v.querySelector('#uiSumGo').closest('.ovsum')], ['overview', ['Find a requirement', 'My PMO'], 'H2', true]);
     VO.click(v.querySelector('#uiSumGo [data-v=find]')); await settle();
     C.chk('I17: Find a requirement goes there', VO.pressed() === 'find' && !!VO.doc.getElementById('uiFindQ'));
     await VO.view('mypmo'); await VO.pick('select[data-act=pmof][data-f=pmo]', PP);
-    v = await VO.view('summary');
+    v = await VO.view('overview');
     C.eq('I17: once an office is picked, the button names it', v.querySelector('#uiSumGo [data-v=mypmo]').textContent, 'My PMO: ' + PP);
     const css = [...VO.doc.querySelectorAll('style')].map(s => s.textContent).join('\n');
     C.chk('I17: the buttons are never printed', /@media print\{\.golinks\{display:none\}\}/.test(css));

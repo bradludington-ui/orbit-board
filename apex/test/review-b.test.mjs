@@ -155,7 +155,7 @@ try {
     C.chk('I34: on paper, the line says what was searched for', /Picked on this page: Find “number 3”$/.test(K.doc.getElementById('uiPrintHead').textContent), K.doc.getElementById('uiPrintHead').textContent);
     await K.view('mypmo');
     C.chk('I34: … and what office was picked', /Picked on this page: Choose your PMO [^·]+?( · Coming up [^·]+)?$/.test(K.doc.getElementById('uiPrintHead').textContent), K.doc.getElementById('uiPrintHead').textContent);
-    await K.view('summary');
+    await K.view('overview');
     C.chk('I34: … and nothing where nothing is picked', !/Picked on this page/.test(K.doc.getElementById('uiPrintHead').textContent) && /All services, both lanes$/.test(K.doc.getElementById('uiPrintHead').textContent), K.doc.getElementById('uiPrintHead').textContent);
     C.eq('no script error in jsdom', J([K, V].flatMap(T => T.t.errors.filter(x => !/^Not implemented: (Window's scrollTo\(\) method|HTMLInputElement\.prototype\.click|HTMLCanvasElement)/.test(String(x))))), '[]');
     K.t.close(); V.t.close();
@@ -194,14 +194,14 @@ try {
   for (const width of [390, 360, 320]) {
     const { p, cx, errs } = await open(fileV, width, 800, true);
     const bad = [];
-    for (const v of ['mypmo', 'ufr', 'srrb', 'find', 'summary']) { await go(p, v); const sx = await sideways(p); if (sx > 1) bad.push(v + ' ' + sx + ' px'); }
+    for (const v of ['mypmo', 'ufr', 'srrb', 'find', 'overview']) { await go(p, v); const sx = await sideways(p); if (sx > 1) bad.push(v + ' ' + sx + ' px'); }
     C.eq('I13: at ' + width + ' px My PMO, Unfunded, SRRB, Requirements and the Summary do not scroll the page sideways, with a 32-character office', bad, []);
     await go(p, 'mypmo');
     C.chk('I13: at ' + width + ' px the long office is the one picked on My PMO', (await p.evaluate(() => document.querySelector('#uiMain select[data-act=pmof]').selectedOptions[0].textContent)).length >= 32);
     if (width !== 320) {
       // I28: scrolled sideways, the row's name stays where it was, and nothing shows through it
       const pins = [];
-      for (const [v, sel] of [['find', 'table.findt tbody th.lab'], ['mypmo', 'table.findt tbody th.lab'], ['srrb', 'table.findt tbody th.lab'], ['ufr', 'table.findt tbody th.lab'], ['summary', 'table.grid.top tbody th.apg']]) {
+      for (const [v, sel] of [['find', 'table.findt tbody th.lab'], ['mypmo', 'table.findt tbody th.lab'], ['srrb', 'table.findt tbody th.lab'], ['ufr', 'table.findt tbody th.lab'], ['overview', 'table.grid.top tbody th.apg']]) {
         await go(p, v);
         pins.push(await p.evaluate(([v, sel]) => { const cell = document.querySelector('#uiMain ' + sel), tw = cell.closest('.tw');
           scrollTo(0, scrollY + cell.getBoundingClientRect().top - 200);
@@ -209,7 +209,7 @@ try {
           return [v, tw.scrollLeft > 100, Math.abs(r.left - tw.getBoundingClientRect().left) <= 4, !!hit && cell.contains(hit), getComputedStyle(cell).backgroundColor !== 'rgba(0, 0, 0, 0)']; }, [v, sel]));
       }
       C.eq('I28: at ' + width + ' px each list scrolled sideways keeps its row’s name in place, on top and filled', pins.filter(x => !(x[1] && x[2] && x[3] && x[4])), []);
-      await go(p, 'summary');
+      await go(p, 'overview');
       const fyp = await p.evaluate(() => { const tw = document.querySelector('#uiMain table.grid.top').closest('.tw'), fy = tw.querySelector('tbody th.apg + td'), ap = tw.querySelector('tbody th.apg');
         tw.scrollLeft = 400; const a = ap.getBoundingClientRect(), f = fy.getBoundingClientRect(); return { gap: Math.round(f.left - a.right), ap: Math.round(a.left - tw.getBoundingClientRect().left), fy: fy.textContent, sl: tw.scrollLeft }; });
       C.chk('I28: at ' + width + ' px the Summary keeps FY beside the appropriation', fyp.sl > 100 && Math.abs(fyp.ap) <= 3 && fyp.gap <= 0 && fyp.gap >= -6 && /^FY\d{2}$/.test(fyp.fy), J(fyp));
@@ -262,7 +262,7 @@ try {
     C.eq('I64: Enter on it gives the view the keyboard', await p.evaluate(() => document.activeElement.id), 'uiMain');
     C.chk('I64: unfocused, it is off the screen', await p.evaluate(() => { const a = document.querySelector('a.skip'); return !!a && a.getBoundingClientRect().bottom <= 0; }));
     // I34: on paper: landscape, and the sheet's colours kept
-    await go(p, 'summary');
+    await go(p, 'overview');
     await p.emulateMedia({ media: 'print' });
     const pc = await p.evaluate(() => { const g = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).printColorAdjust || getComputedStyle(e).webkitPrintColorAdjust : 'none'; };
       return [g('#uiMain h2.title'), g('#uiMain tr.total th'), g('#uiMain td.st'), g('#uiMain tr.hd th')]; });

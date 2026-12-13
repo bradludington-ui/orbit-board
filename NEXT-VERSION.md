@@ -995,7 +995,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   appropriation.
 - **Decision** (Brad, 13 Dec 2026): *"No, don't worry about that."* Not built; kept here as the record of what the outlook does.
 
-#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; queued, not built)
+#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; of the mock-ups, "Go with dropping the tiles, build it": built as A, APEX 2026-12-13.1, CONTRACT §99; not merged)
 - **What he sees:** Briefing has two pages that say much the same thing. **Summary** is the Top-Line Snapshot table: each
   appropriation and FY with Approved, Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row,
   the status legend and the notes. **Overview** has an FY picker, four tiles (Approved, Authorized, Obligated, Unobligated),
@@ -1016,7 +1016,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   follow the FY picker; the table always shows every FY).
   - A: drop them and keep the table only (recommended: one place for each figure).
   - B: keep them under the table.
-- Nothing is built until he says go.
+- **Decision** (Brad, 13 Dec 2026, of two mock-ups): *"Go with dropping the tiles, build it."* Built as A.
 
 ## Later
 

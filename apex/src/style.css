@@ -351,6 +351,8 @@ main.ov .dag,main.ov .ddag,main.ov .sect{color:var(--ochre);font-size:15px}
 .stn{border:1px solid var(--sedge);color:var(--sink)}
 .ovstatus button{margin-left:auto}
 .ovnotes .note{color:var(--smut);margin:6px 0 0}
+/* §99 the Overview's fiscal-year part, under the Summary's table it now opens with */
+main.ov .ovfyhead{margin-top:22px;padding-top:14px;border-top:1px solid var(--sline)}
 .ovtwo{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 .card h3{margin:0 0 4px;font-size:14px}
 .cardnote{margin:0 0 8px;font-size:12px}

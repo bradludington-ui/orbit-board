@@ -466,7 +466,7 @@ try {
         const box = lab.querySelector('input'); box.checked = false; box.dispatchEvent(new T.W.Event('change', { bubbles: true }));
         await settle();
       }
-      let m = await T.view('summary');
+      let m = await T.view('overview');
       C.eq(w + ': the Summary’s note on report money no plan event uses', [...m.querySelectorAll('ul.notes li')].map(e => flat(e.textContent))
         .filter(n => n.startsWith('The PMO tabs share')), [SUMMARY_NOTE]);
       m = await T.view('pmos');

@@ -68,8 +68,8 @@ try {
   await p.goto(pageFile('sfcb-spend-plan.html', STATE));
   await p.waitForSelector('#uiMain'); await p.evaluate(() => { const b = document.getElementById('uiManageBtn'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // these checks drive the controls a keeper of the plan uses: the Manage data bar is opened (CONTRACT §20)
   // APEX opens on the Overview (CONTRACT §18); these checks read the Summary
-  await p.waitForSelector('[data-act=view][data-v=summary]');
-  await p.click('[data-act=view][data-v=summary]');
+  await p.waitForSelector('[data-act=view][data-v=overview]');
+  await p.click('[data-act=view][data-v=overview]');
   await p.waitForSelector('tr[data-bk=total]');
   const text = sel => p.$eval(sel, e => e.textContent).catch(() => null);
   const msg = () => text('#uiMsg');
@@ -186,7 +186,7 @@ try {
   await p.click('[data-act=help]');      // Help again: back to the view it came from
 
   // ======================================================================== S7: a long message can be put away
-  await p.click('[data-act=view][data-v=summary]');
+  await p.click('[data-act=view][data-v=overview]');
   await p.evaluate(() => SP.say(''));
   const h0 = await p.evaluate(() => document.getElementById('uiTop').offsetHeight);
   await p.evaluate(() => SP.say(('The import was refused: every sheet named here holds rows of two appropriations. ').repeat(10), 'err'));
@@ -257,7 +257,7 @@ try {
   const line = await p.evaluate(() => { const b = document.querySelector('#uiChips'); return b.hidden ? '' : b.textContent; });
   C.chk('S2: with its rows gone, the switch left off makes nothing read filtered', line === ''
     && await p.$eval('#uiFilters .fclear', e => e.hidden), line);
-  await p.click('[data-act=view][data-v=summary]');
+  await p.click('[data-act=view][data-v=overview]');
   C.chk('S2: the Summary says everything is shown, and draws no "Showing only part" notice', (await text('p.l3')) === 'All services, both lanes'
     && !(await p.$('#uiMain .shown')), await text('p.l3'));
   await ddSvc(); await p.click('[data-act=svc][data-i="0"]');
@@ -288,8 +288,8 @@ try {
   await q.goto(pageFile('downloads.html', STATE));
   await q.waitForSelector('#uiMain'); await q.evaluate(() => { const b = document.getElementById('uiManageBtn'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // these checks drive the controls a keeper of the plan uses: the Manage data bar is opened (CONTRACT §20)
   // APEX opens on the Overview (CONTRACT §18); these checks read the Summary
-  await q.waitForSelector('[data-act=view][data-v=summary]');
-  await q.click('[data-act=view][data-v=summary]');
+  await q.waitForSelector('[data-act=view][data-v=overview]');
+  await q.click('[data-act=view][data-v=overview]');
   await q.waitForSelector('tr[data-bk=total]');
   await q.fill('#uiFirst', '2026'); await q.press('#uiFirst', 'Tab');
   await q.waitForFunction(() => document.getElementById('uiSave').textContent === 'Unsaved changes');

@@ -293,7 +293,7 @@ try {
     // every picker inside a label, on every view: its accessible name starts with the label's own words (WCAG 2.5.3)
     const bad = [];
     let seen = 0;
-    for (const v of ['summary', 'slides', 'om', 'pmos', 'na', 'settings', 'changes', 'report']) {
+    for (const v of ['overview', 'slides', 'om', 'pmos', 'na', 'settings', 'changes', 'report']) {
       for (const el of T.view(v).querySelectorAll('label select[aria-label], label input[aria-label]')) {
         const lab = el.closest('label');
         const words = [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
@@ -333,8 +333,8 @@ try {
       await p.goto(pathToFileURL(file).href);
       await p.waitForSelector('#uiMain'); await p.evaluate(() => { const b = document.getElementById('uiManageBtn'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });   // these checks drive the controls a keeper of the plan uses: the Manage data bar is opened (CONTRACT §20)
       // APEX opens on the Overview (CONTRACT §18); these checks read the Summary
-      await p.waitForSelector('[data-act=view][data-v=summary]');
-      await p.click('[data-act=view][data-v=summary]');
+      await p.waitForSelector('[data-act=view][data-v=overview]');
+      await p.click('[data-act=view][data-v=overview]');
       await p.waitForSelector('tr[data-bk=total]');
       const saveWord = () => p.$eval('#uiSave', e => e.textContent);
       await p.evaluate(() => SP.say(''));
@@ -358,7 +358,7 @@ try {
       await p.waitForTimeout(100);
       if (await p.$eval('#uiFdd-svc', e => e.hidden)) await p.click('[data-fkey="fdd:svc"]');   // §78: the switches are in Services ▾
       await p.click('[data-act=svc][data-i="0"]');                // USAF off: the entered Authorized is marked ‡
-      await p.click('[data-act=view][data-v=summary]');
+      await p.click('[data-act=view][data-v=overview]');
       const marks = await p.evaluate(() => {
         const lum = c => { const m = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
           return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
@@ -408,7 +408,7 @@ try {
       // ---- SCR2-2: printed, every page is marked at its top and its bottom, and says Data through
       const pdfOk = spawnSync('pdftotext', ['-v'], { encoding: 'utf8' });
       C.chk('SCR2-2: (pdftotext is here to read the printed pages)', !pdfOk.error, String(pdfOk.error || ''));
-      for (const v of ['summary', 'om', 'na']) {
+      for (const v of ['overview', 'om', 'na']) {
         await p.click('[data-act=view][data-v=' + v + ']');
         if (v === 'om') { for (let i = 0; i < 2; i++) await p.selectOption('#uiMain select[data-act=lvl] >> nth=' + i, '4'); }
         const f = join(tmp.dir, 'print-' + v + '.pdf');
@@ -430,9 +430,9 @@ try {
           if (!top || !bottom || nMid || !other) bad.push('p' + (i + 1) + (top ? '' : ' CUI at the top ' + nTop + ' times') + (bottom ? '' : ' CUI at the bottom ' + nBottom + ' times')
             + (nMid ? ' CUI ' + nMid + ' times inside the page' : '') + (other ? '' : ' blank'));
         });
-        C.chk('SCR2-2: ' + v + ' printed: every page (' + pages.length + ') marked CUI once at its top and once at its bottom (§92), none blank', pages.length >= (v === 'summary' ? 1 : 3) && !bad.length,
+        C.chk('SCR2-2: ' + v + ' printed: every page (' + pages.length + ') marked CUI once at its top and once at its bottom (§92), none blank', pages.length >= (v === 'overview' ? 1 : 3) && !bad.length,
           J(bad.slice(0, 4)));
-        if (v !== 'summary') C.chk('SCR2-2: ' + v + ' printed says what month its actuals run to', /Data through Oct-2026/.test(text), text.slice(0, 200));
+        if (v !== 'overview') C.chk('SCR2-2: ' + v + ' printed says what month its actuals run to', /Data through Oct-2026/.test(text), text.slice(0, 200));
       }
       // §92 which browsers leave the page's own two lines off paper: those that draw margin boxes (Edge and Chrome from 131)
       const UA = {
@@ -449,7 +449,7 @@ try {
       C.chk('§92: this Chromium is one of them (the class is on the page)', await p.evaluate(() => document.documentElement.classList.contains('cuimb')));
       // control: without the class (a browser that draws no margin boxes) the page's own lines print, so the marking is
       // never lost; in this Chromium that is the double the change removes, which shows the class is what removes it
-      await p.click('[data-act=view][data-v=summary]');
+      await p.click('[data-act=view][data-v=overview]');
       await p.evaluate(() => document.documentElement.classList.remove('cuimb'));
       const fc = join(tmp.dir, 'print-control.pdf');
       await p.pdf({ path: fc, format: 'Letter', landscape: true, printBackground: true });

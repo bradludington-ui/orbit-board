@@ -53,7 +53,7 @@ try {
   const R = S.requirementsOf(Wd.eval('ui_model()')), key = c => { const r = R.find(x => x.ccar === c && String(x.fy) === (c === 'K5' ? '2028' : '2027')); if (!r) throw new Error('no requirement ' + c); return r.key; };
   const kA = key('K1'), kB = key('K2'), kC = key('K3'), GK = 'om|2027';
   // what nothing here may change: the Summary as drawn, the model's summary and the requirements' figures, and Rack & Stack's ranking
-  await click(doc.querySelector('#uiNav [data-v="summary"]'));
+  await click(doc.querySelector('#uiNav [data-v="overview"]'));
   const sumTxt = () => main().textContent.replace(/\s+/g, ' ');
   const figs = () => J([Wd.eval('ui_model()').summary, S.requirementsOf(Wd.eval('ui_model()')).map(r => [r.key, r.planned, r.awarded, r.svc])]);
   const s0 = sumTxt(), f0 = figs();

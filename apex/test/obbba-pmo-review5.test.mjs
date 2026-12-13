@@ -290,12 +290,12 @@ try {
   await block('help', async () => {
     const T = await boot(pageHtml({}));
     const h = flat((await T.help()).textContent);
-    C.chk('Help: the Summary’s notes and the Import report say how much is left out, Settings states the rule (review P5-8)',
+    C.chk('Help: the Overview’s notes and the Import report say how much is left out, Settings states the rule (review P5-8)',
       // §17: "such rows" now follows a sentence on the OBBBA money that counts, so Help names the rows it means
-      h.includes('Where rows the rule leaves out are loaded, the Summary’s notes and the Import report say how much is left out, Settings states the '
+      h.includes('Where rows the rule leaves out are loaded, the Overview’s notes and the Import report say how much is left out, Settings states the '
         + 'rule, and an appropriation and FY whose only rows they are has no block.') && !/Settings and the Import report say how much/.test(h), h.slice(0, 400));
-    C.chk('Help: the Summary’s notes say how much of each block’s Approved and Authorized is on no PMO tab (review P5-2)',
-      h.includes('The Summary’s notes say how much of each block’s Approved and Authorized it is, so the PMO tabs add up to the Summary less it (except an Authorized '
+    C.chk('Help: the Overview’s notes say how much of each block’s Approved and Authorized is on no PMO tab (review P5-2)',
+      h.includes('The Overview’s notes say how much of each block’s Approved and Authorized it is, so the PMO tabs add up to the Overview less it (except an Authorized '
         + 'typed in Settings, which is for its block as a whole and never shared among PMOs)'), '');
     T.t.close();
   });
@@ -331,7 +331,7 @@ try {
     // on the screen and in the workbook, the model's note
     const { state } = await planOf([[files(OM, FF, BAE), NOW]], { asOf: '2026-10' });
     const T = await boot(pageHtml({ state }));
-    const sm = flat((await T.view('summary')).textContent);
+    const sm = flat((await T.view('overview')).textContent);
     C.chk('the Summary (view) prints the note', sm.includes(flat(NOTE)), '');
     const book = await exportBook(T, 'review5-pmo');
     const ss = (sheetRows(book, 'Summary') || []).map(r => String(r[0] ?? ''));
