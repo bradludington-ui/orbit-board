@@ -995,7 +995,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   appropriation.
 - **Decision** (Brad, 13 Dec 2026): *"No, don't worry about that."* Not built; kept here as the record of what the outlook does.
 
-#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; of the mock-ups, "Go with dropping the tiles, build it": built as A, APEX 2026-12-13.1, CONTRACT §99; not merged)
+#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; of the mock-ups, "Go with dropping the tiles, build it": built as A, APEX 2026-12-13.1, CONTRACT §99; merged on his "Merge when passes" of 12 Dec 2026, 8:50 PM EST (PR #117, merge commit b42b9df9; GitHub's test run passed on 8c1b5768))
 - **What he sees:** Briefing has two pages that say much the same thing. **Summary** is the Top-Line Snapshot table: each
   appropriation and FY with Approved, Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row,
   the status legend and the notes. **Overview** has an FY picker, four tiles (Approved, Authorized, Obligated, Unobligated),

@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-13.1: one Overview page, the Summary's table at its top -- item 199, built on Brad's "Go with dropping the tiles, build it" of 13 Dec 2026; not merged
+### APEX 2026-12-13.1: one Overview page, the Summary's table at its top -- item 199, built on Brad's "Go with dropping the tiles, build it" of 13 Dec 2026; merged on his "Merge when passes" of 12 Dec 2026, 8:50 PM EST (PR #117, merge commit b42b9df9; GitHub's test run passed on 8c1b5768)
 CONTRACT §99 is its record.
 - **What he asked:** *"Let's merge Summary and Overview into an Overview section. I want this to be at the top of this
   section."* Of two mock-ups (A: the table, then the charts; B: the same with the tiles kept), *"Go with dropping the tiles,
@@ -20,7 +20,7 @@ CONTRACT §99 is its record.
   that opened the Summary to read its table open the Overview; the old-against-new tests compare the old Summary with the new
   page's top (`viewAsBefore`, `mainAsBefore`). The print check that read the tiles now reads the table: its words off a fill
   clear 4.5:1 on white, and its status and total fills are kept (two planted mistakes, light words and dropped fills, each
-  caught). Full run 13 Dec 2026, 8:09 PM EST: all 87 test files pass; the design check, 153 states, no new finding.
+  caught). Full run 12 Dec 2026, 8:09 PM EST: all 87 test files pass; the design check, 153 states, no new finding.
   Photographs before and after at 1440, 1366 and 390 px.
 
 ### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; merged on his "Merge" of 12 Dec 2026, 6:35 PM EST (PR #116)
