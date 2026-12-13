@@ -1089,6 +1089,46 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - The copy does not carry the import history (§77); it carries a month record, each month's last import's figures alone.
   - *Use the list loaded now* is **Keep the list loaded now**, under Annual's Unfunded, in the keeper's file only.
 
+#### 202. APEX: the math review, and two figures on the Annual Outlook that do not agree with Results (Brad, 13 Dec 2026: "Let's do a math review. Run through all the adds to make sure the math is consistent and accurate across APEX"; queued, not built)
+- **How it was checked** (13 Dec 2026, made-up plan from `make_fixture.py`, with the BAE report, a start of the year and a
+  second import loaded; scripts outside the repository):
+  - **Every table on the screen**: 472 views and picker settings opened in Chromium, every table read cell by cell in exact
+    cents. 0 totals that are not the sum of their rows; 285 subtotals, 0 wrong; 17,493 tree parent cells against their
+    children, 0 wrong; Total against Prior Yr through No date on 4,194 rows, 0 wrong (the Cumulative rows end at the last
+    month, and that plus No date is the Total); no check printed on the page fails; no page errors.
+  - **Against the raw rows**: every block's Obligated, worked out from the fixture's own rows, matches the model to the cent
+    (12 blocks), and every covered block's Approved and Authorized matches the BAE report's own rows to the cent.
+  - **Across views**: each appropriation page agrees with the Overview; Unobligated = Approved − Obligated everywhere; the nine
+    PMO tabs' Obligated adds up to the Overview exactly. Their Approved and Authorized add up to the Overview less the BAE
+    money no plan event uses, and every such amount is named under the Summary and on the PMO tab that holds the block (§16.2).
+  - **The workbook**: 149 money totals in 24 sheets, each equal to its rows; the percent totals are obligated over Approved,
+    not a sum. Its Summary matches the screen to the cent (TOTAL $2,501.63M Approved, $1,839.56M Authorized, $374.62M
+    obligated, $2,127.02M unobligated).
+  - Not checked separately: the PDFs, which draw from the same models as the screen.
+- **Found: two figures on the Annual Outlook (item 201, merged today) that do not match Results on the same page.**
+  1. **Month by month ignores the Services and Lanes switches for its base.** *Plan at month end* comes from the import
+     record, which keeps all services and both lanes; *Obligated to date* follows the switches. With USAF switched off, the
+     last month shows $292.83M obligated against a plan of $2,052.78M (14.26%), while Results above it says 18.54%.
+     - **Proposed fix:** when a switch is off, the month's base uses the plan as the switches leave it, marked estimated (*)
+       as a month with no record already is, with a line saying why; with every switch on, nothing changes.
+  2. **Obligated to date leaves out obligations with no date or dated after the window.** With every switch on, the last
+     month shows $375.59M obligated to date while Results shows $376.92M; $1.33M is not counted (18.30% against 18.36%).
+     - **Proposed fix:** count them in the last closed month's to-date figure and say how much has no date, so the last
+       month and Results agree.
+  - Each fix gets a test built from the fixture's figures, proven by a planted mistake.
+- **Checked and working as the CONTRACT says (no change proposed; Brad may want one):**
+  - The Unfunded page's *Approved in plan* keeps Mandatory money when the Mandatory switch is off. §37 says the lane switches
+    do not apply to the tracker.
+  - The SRRB list with one PMO picked shows whole lines: a plan event shared by two offices shows both offices' money, and
+    the by-PMO chart shows both bars (§44: *any PMO the line is on*). The total there is more than the picked office's own
+    share.
+  - Expiring money's *Not planned* is BAE Unobligated less the CCaR plan due by 30 Sep. It can go below zero when more is
+    planned than is left (§90). An office's figures add up to the portfolio's less the BAE money no plan event uses.
+  - Charts' office % is awarded over plan for blocks with a goal; My PMO and the PMO tabs measure against Approved. The labels
+    say which. The engine's comment at the Charts scoreboard claims they divide the same way, which is not true with a BAE
+    report; correct the comment when this is built.
+- **To ask him:** build fixes 1 and 2 (recommended), and whether either of the two by-design readings above should change.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
