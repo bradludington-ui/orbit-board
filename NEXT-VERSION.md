@@ -1018,6 +1018,20 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - B: keep them under the table.
 - **Decision** (Brad, 13 Dec 2026, of two mock-ups): *"Go with dropping the tiles, build it."* Built as A.
 
+#### 200. APEX: the T-Rex breaks out of the ring (Brad, 12 Dec 2026, of six T-Rex mock-ups: *"5"*)
+- **What he sees:** the APEX mark is ORBIT's ring and gold satellite with a T-Rex inside: head and shoulders, small arms. It is
+  drawn in the top bar (`UI_MARK`, `apex/src/90-ui.js`) and in `apex/assets/apex-mark.svg`, `apex-wordmark.svg` and
+  `apex-logo.svg` (for slides and documents), all written by `apex/assets/gen.py`.
+- **What he chose:** option 5 of the mock-up sheet, *Breaking out of the ring*: today's head, larger (scale 0.98 for 0.72) and
+  moved up and left, so its head crosses the ring on the upper left; the ring is cut around it with a white gap, and the
+  satellite and its gap stay where they are.
+- **Proposed fix:**
+  - `gen.py` draws option 5 (the same points as the mock-up's `rex.py`), and writes the three SVGs again.
+  - `UI_MARK` is the new `apex-wordmark.svg`, width and height dropped, as now; the mask ids stay the page's own.
+  - Check it at the top bar's size, at 16 and 32 px, and in every theme; the design check and photographs before and after at
+    1440, 1366 and 390 px. CONTRACT section, `SP.VERSION`, build, full run.
+- **To ask him:** nothing; build on go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
