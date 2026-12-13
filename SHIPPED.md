@@ -1,5 +1,19 @@
 ## Shipped
 
+### APEX 2026-12-13.3: the Annual Outlook's month by month agrees with Results -- item 202, built on Brad's "Go for fix" of 13 Dec 2026; not merged
+CONTRACT §102 is its record.
+- **What he asked:** *"Let's do a math review. Run through all the adds to make sure the math is consistent and accurate
+  across APEX"*; of the two figures it found, *"Go for fix"*.
+- **What changed:**
+  - With a service or lane switched off, month by month no longer reads the month record (which keeps every service and
+    lane): each month's % is of the plan at year end as the switches leave it, Plan at month end is blank, the months are
+    marked *, and the note says why. On the review's plan with USAF off, November reads 18.54%, as Results does (it read 14.26%).
+  - The last closed month's Obligated to date also counts what was obligated with no date or dated after it, and the note
+    names the amount. On the review's plan, November reads 376.92 and 18.36%, as Results does (it read 375.59 and 18.30%).
+  - Help says both.
+- **Checked:** `annual.test.mjs` gains three hand-worked cases (year end, USAF off, mid-year); taking out each fix turns its
+  checks red. Photographed before and after at 1440, 1366 and 390 px, with every switch on and with USAF off.
+
 ### APEX 2026-12-13.2: the T-Rex breaks out of the ring, and the Outlook's Annual, the year in review -- items 200 and 201, built on Brad's "Go on 200 and 201" of 13 Dec 2026; merged on his "Merge" of 13 Dec 2026, 9:32 AM EST (PR #118, merge commit 35c476a9; GitHub's test run passed on 347871dd)
 CONTRACT §100 and §101 are its record.
 - **What he asked:** of six T-Rex mock-ups, *"5"*. Of the year-end summary, *"I need the end of year to be a solid enhancement

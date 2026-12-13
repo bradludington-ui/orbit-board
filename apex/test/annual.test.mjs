@@ -233,6 +233,70 @@ try {
   C.eq('… and the Annual counts them at the start of the year', ufrStartRow(), ['4', '2.05']);
   C.eq('… with nothing set for it, it is refused by name', E.S.setYearStartUfr('ff').message, 'No start of the year is set for Full Fund, so there is nothing to keep the unfunded list with. Set the start of the year first.');
   C.eq('no error on the page with no start, then one', errs(E.t), []);
+
+  // ============================================================================ §102 the math review (13 Dec 2026): month by month
+  // agrees with Results. A second plan: the year end above, plus Nightjar Kit obligated on a USN budget in Dec 500, Petrel Pads
+  // obligated with no date 200, and Godwit Fit obligated in Nov 2027, after the window, 100 ($K, O&M FY27). By hand: O&M's plan at
+  // year end 8,800, all obligated; the months Oct to Sep hold 8,500 (1,200 Oct, 1,700 + 500 Dec, 600 Jan, 1,500 May, 3,000 Jul);
+  // the 300 with no date or after September is in no month, and September's to date counts it, so it ends at 8,800 as Results.
+  {
+    const USN = 'USN O&M- Tessa USN CV Discretionary';
+    const NOW2 = NOW.concat([r('K11', 'Nightjar Kit', PP, '', 'Kit', '2026-12-05', 500, AE, USN), r('K12', 'Petrel Pads', PP, '', 'Pads', '', 200, AE), r('K13', 'Godwit Fit', PP, '', 'Fit', '2027-11-02', 100, AE)]);
+    const G = await boot(pageHtml({})), GS = G.S;
+    const gimp = async (files, at) => { GS.applyImport(await GS.parseFiles(files, { now: at })); await settle(60); };
+    const split2 = rows => [{ name: 'om.csv', data: csv(rows.filter(x => x.Budget !== FF)) }, { name: 'ff.csv', data: csv(rows.filter(x => x.Budget === FF)) }];
+    await gimp(split2(START), '2026-10-02T13:00:00.000Z');
+    GS.setYearStart('om', 'current', '2026-10-02T15:00:00.000Z');
+    await gimp(split2(NOW2), '2027-10-02T13:00:00.000Z');
+    const RG = GS.monthRecordOf(GS.state.history);
+    const yOf = () => GS.annualOf(GS.ptpOf(GS.yearStartPulls(), GS.state.pulls.current, GS.state.settings, GS.getView(), 10), { ap: 'om', record: RG, ufrStart: {}, ufrNow: [] });
+    const Z = yOf(), zm = ym => Z.months.find(m => m.ym === ym);
+    C.eq('§102 the second plan: Results’ O&M plan at year end and obligated are 8,800 each (as worked out by hand)', [Z.results.total.now, Z.results.total.obligated], [K(8800), K(8800)]);
+    C.eq('… obligated with no date or after September, in no month: 300', Z.undated, K(300));
+    C.eq('… August’s to date is the months’ alone: 8,500', zm('2027-08').toDate, K(8500));
+    C.eq('… September’s to date counts the 300 too, and ends where Results does: 8,800 (it was 8,500)', [zm('2027-09').toDate, zm('2027-09').toDate === Z.results.total.obligated], [K(8800), true]);
+    C.eq('… September’s plan at month end is the record’s, all switches on: 8,800, so 100%, not estimated', [zm('2027-09').approved, zm('2027-09').pct, zm('2027-09').est, Z.byView], [K(8800), 1, false, false]);
+    C.eq('… and Obligated in month is still the month’s own: September 0', zm('2027-09').inMonth, 0);
+    // USAF switched off: only Nightjar Kit (USN, 500, obligated in December) is counted. The record keeps every service (8,800),
+    // so it cannot be the base: each month is measured against the plan at year end as the switches leave it, 500, marked *
+    const v = JSON.parse(JSON.stringify(GS.getView())); v.svc = Object.assign({}, v.svc, { USAF: false }); GS.setView(v);
+    const Zo = yOf(), zo = ym => Zo.months.find(m => m.ym === ym);
+    C.eq('§102 USAF off: Results counts Nightjar Kit alone, 500 planned and obligated', [Zo.results.total.now, Zo.results.total.obligated, Zo.results.total.pct], [K(500), K(500), 1]);
+    C.eq('… months are measured against the plan as the switches leave it: September 500 of 500, 100% (it read 500 of 8,800)', [zo('2027-09').toDate, zo('2027-09').pct, zo('2027-09').est], [K(500), 1, true]);
+    C.eq('… November 0 of 500, December 500 of 500', [zo('2026-11').pct, zo('2026-12').pct], [0, 1]);
+    C.eq('… no month shows the record’s plan, every one is marked *, and byView says why', [Zo.byView, Zo.months.every(m => m.approved === null), Zo.months.filter(m => m.closed).every(m => m.est)], [true, true, true]);
+    C.eq('… September’s to date equals Results with the switch off too', zo('2027-09').toDate, Zo.results.total.obligated);
+    // the page says both
+    await G.click(G.doc.querySelector('#uiNav [data-v="outlook"]'));
+    await G.click(G.doc.querySelector('[data-act=olmode][data-m=annual]'));
+    await G.pick('#uiAnAp', '=om');
+    const note = () => txt([...G.main().querySelectorAll('#uiAnSecMon ~ p.olnote')][0]);
+    C.chk('§102 the page, USAF off: the note says why every month is marked *', /Some services or lanes are switched off, and the import record keeps every service and both lanes: each month’s % is of the plan at year end as the switches leave it, and Plan at month end is not shown\./.test(note()), note());
+    v.svc.USAF = true; GS.setView(v); await settle(60);
+    await G.pick('#uiAnAp', '=om');
+    C.chk('… every switch on: no such line, and September’s to date names the 300 with no date', !/switched off/.test(note()) && /Obligated to date in Sep 2027 also counts 0\.30 obligated with no date or dated after it, so it ends where Results does\./.test(note()), note());
+    C.eq('… September’s row on the page: to date 8,800', cents([...G.main().querySelectorAll('#uiAnMon tbody tr')].find(tr => tr.getAttribute('data-ym') === '2027-09').querySelectorAll('td')[3]), K(8800));
+    C.eq('no error on the second plan’s page', errs(G.t), []);
+  }
+  // §102 mid-year: the same plan imported with Data through February 2027. Closed: Oct to Feb, 4,000 dated in them (1,200 Oct,
+  // 1,700 + 500 Dec, 600 Jan). Ibis Overhaul (May, 1,500) and Heron Spares (Jul, 3,000) are marked Actual Execution yet dated in
+  // months not yet closed; with the 300 above, 4,800 is in no closed month. February's to date counts it: 8,800, as Results.
+  {
+    const H = await boot(pageHtml({})), HS = H.S;
+    const himp = async (files, at) => { HS.applyImport(await HS.parseFiles(files, { now: at })); await settle(60); };
+    const USN = 'USN O&M- Tessa USN CV Discretionary';
+    const NOW2 = NOW.concat([r('K11', 'Nightjar Kit', PP, '', 'Kit', '2026-12-05', 500, AE, USN), r('K12', 'Petrel Pads', PP, '', 'Pads', '', 200, AE), r('K13', 'Godwit Fit', PP, '', 'Fit', '2027-11-02', 100, AE)]);
+    const split2 = rows => [{ name: 'om.csv', data: csv(rows.filter(x => x.Budget !== FF)) }, { name: 'ff.csv', data: csv(rows.filter(x => x.Budget === FF)) }];
+    await himp(split2(START), '2026-10-02T13:00:00.000Z');
+    HS.setYearStart('om', 'current', '2026-10-02T15:00:00.000Z');
+    await himp(split2(NOW2), '2027-03-02T13:00:00.000Z');
+    C.eq('§102 mid-year: Data through is February 2027', HS.state.settings.asOf, '2027-02');
+    const Zm = HS.annualOf(HS.ptpOf(HS.yearStartPulls(), HS.state.pulls.current, HS.state.settings, HS.getView(), 10), { ap: 'om', record: HS.monthRecordOf(HS.state.history), ufrStart: {}, ufrNow: [] });
+    const zz = ym => Zm.months.find(m => m.ym === ym);
+    C.eq('… obligated in no closed month: 4,800 (1,500 May, 3,000 Jul, 300 with no date or after September)', Zm.undated, K(4800));
+    C.eq('… January’s to date 4,000; February’s 8,800, as Results; March is not closed', [zz('2027-01').toDate, zz('2027-02').toDate, Zm.results.total.obligated, zz('2027-03').toDate], [K(4000), K(8800), K(8800), null]);
+    C.eq('no error on the mid-year plan', errs(H.t), []);
+  }
 } catch (e) {
   C.chk('the run finished', false, (e && e.stack) || String(e));
 }

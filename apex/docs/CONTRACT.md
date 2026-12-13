@@ -4167,3 +4167,24 @@ and *"Go consolidated and an appropriation review. Do both."*
   IPT; money in its second year read as expiring; Keep the list loaded now keeping the old list. The design check measures
   Annual (no start set, All PMOs, one office) at every width and in the copy.
 - Version `2026-12-13.2`.
+
+## §102 The Annual Outlook's month by month agrees with Results (Brad, 13 Dec 2026: "Let's do a math review. Run through all the adds to make sure the math is consistent and accurate across APEX"; then "Go for fix")
+
+The math review (item 202) found two figures on the Annual Outlook's month by month (§101) that did not agree with Results
+on the same page. Every other total, subtotal and cross-check it read, on the screen and in the workbook, added up.
+
+- **The switches.** The month record keeps every service and both lanes; Obligated follows the Services and Lanes switches.
+  With USAF off, a month read 14.26% where Results read 18.54%. Now, with any service or lane switched off
+  (`annualOf(...).byView`), no month reads the record: each month's % is of the plan at year end as the switches leave it,
+  Plan at month end is blank, every closed month is marked *, and the note under the table says why. With every switch on,
+  nothing changes.
+- **Money dated in no closed month.** Results' Obligated counts every Actual Execution row: one with no date, one dated after
+  September, and one dated in a month not yet closed (marked awarded ahead of its date). No closed month counted those, so
+  the last month's to date ended short ($1.33M on the review's plan). Now the last closed month's Obligated to date also
+  counts them (`annualOf(...).undated`), and the note names the amount. Obligated in month, the quarters and the pace are
+  still the months' own.
+- **Tests** (`annual.test.mjs`, a second hand-worked plan): with every switch on, August's to date 8,500, September's 8,800 =
+  Results, the 300 named; mid-year (Data through February), January 4,000 and February 8,800 = Results, 4,800 in no closed
+  month; with USAF off, every month against the 500 left, September 100%, marked *; the page's note in both
+  cases. Each fix, taken out, turns these checks red.
+- Version `2026-12-13.3`.
