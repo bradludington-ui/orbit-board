@@ -178,7 +178,9 @@ try {
     const st9 = stateIn(file9);
     C.chk('B1 the file it saves is format 1 and holds a start of the year: the same plan as A’s, but for the number',
       s.ok === true && st9.v === 1 && st9.yearStart.om.setAt === TSET && cell(st9.pulls.yearStart.om, 0, 'OPR') === 'Desk Lot 1'
-      && J(st9.pulls) === J(stYS.pulls) && J(st9.yearStart) === J(stYS.yearStart) && J(st9.settings) === J(stYS.settings), J([st9.v, st9.yearStart]));
+      && J(st9.pulls) === J(stYS.pulls) && J(st9.settings) === J(stYS.settings)
+      // §101 this build keeps the unfunded lists loaded when the start of the year is set (none here: {}); that build kept none
+      && st9.yearStart.om.ufr === undefined && J(stYS.yearStart.om.ufr) === '{}' && J(st9.yearStart) === J({ om: { setAt: stYS.yearStart.om.setAt } }), J([st9.v, st9.yearStart, stYS.yearStart]));
     O.t.close();
 
     const N1 = await page();

@@ -1,6 +1,33 @@
 ## Shipped
 
-### APEX 2026-12-13.1: one Overview page, the Summary's table at its top -- item 199, built on Brad's "Go with dropping the tiles, build it" of 13 Dec 2026; not merged
+### APEX 2026-12-13.2: the T-Rex breaks out of the ring, and the Outlook's Annual, the year in review -- items 200 and 201, built on Brad's "Go on 200 and 201" of 13 Dec 2026; not merged
+CONTRACT §100 and §101 are its record.
+- **What he asked:** of six T-Rex mock-ups, *"5"*. Of the year-end summary, *"I need the end of year to be a solid enhancement
+  over the monthly outlook ... I'm ok with it being two pages. I want it to have insights and data that helps us review the
+  year"*; then the unfunded start against end, the IPT split for one PMO only, *"Maybe we change it from Monthly Outlook to
+  Outlook and provide an option for Month or Annual"*, the unfunded lists kept with the start of the year (*"yes"*), and *"Go
+  consolidated and an appropriation review. Do both."*
+- **What changed:**
+  - The mark: the T-Rex's head, larger, crosses the ring on the upper left; the ring is cut around it. Top bar and the three
+    logo pictures.
+  - Briefing's *Monthly Outlook* is **Outlook**, with **Month | Annual**. Month is unchanged.
+  - **Annual**, for all appropriations or one, all PMOs or one (then by IPT): the year in brief, results by appropriation,
+    the year month by month, awards against the start-of-year plan, the scorecard, unfunded start against end, into the next
+    FY, what moved the plan. Two printed landscape pages; every sum checked on the page.
+  - Setting the start of the year keeps the unfunded lists loaded then; **Keep the list loaded now** keeps a later one, after
+    asking. Each import records each office's part of Approved and obligated.
+  - The view-only copy shows Annual, carrying a month record (each month's last import's figures), not the history. No
+    workbook sheet, as the Monthly Outlook has none.
+- **Held by:** `test/annual.test.mjs` (80 checks, a made-up year worked by hand). Planted mistakes each turned it red: 1–2
+  months late counted to 3, early counted on time, funded and removed swapped, the unfunded check without the lines still
+  listed, the month record keeping a month's first import, the copy without its month record, the door not checking it, a
+  line with no IPT filed under an IPT, money in its second year read as expiring, Keep the list loaded now keeping the old
+  list. `overview.test.mjs` reads the new mark. The design check measures Annual at every width and in the copy (73 checks).
+  Full run 13 Dec 2026, 9:00 AM EST: 85 of 88 files passed; the other three expected the old shapes (the Outlook's bar
+  without Month | Annual, an import record without office parts, a start of the year without its list) and pass with the
+  new ones stated. Photographs before and after at 1440, 1366 and 390 px, and the Annual printed (2 pages).
+
+### APEX 2026-12-13.1: one Overview page, the Summary's table at its top -- item 199, built on Brad's "Go with dropping the tiles, build it" of 13 Dec 2026; merged on his "Merge when passes" of 12 Dec 2026, 8:50 PM EST (PR #117, merge commit b42b9df9; GitHub's test run passed on 8c1b5768)
 CONTRACT §99 is its record.
 - **What he asked:** *"Let's merge Summary and Overview into an Overview section. I want this to be at the top of this
   section."* Of two mock-ups (A: the table, then the charts; B: the same with the tiles kept), *"Go with dropping the tiles,
@@ -20,7 +47,7 @@ CONTRACT §99 is its record.
   that opened the Summary to read its table open the Overview; the old-against-new tests compare the old Summary with the new
   page's top (`viewAsBefore`, `mainAsBefore`). The print check that read the tiles now reads the table: its words off a fill
   clear 4.5:1 on white, and its status and total fills are kept (two planted mistakes, light words and dropped fills, each
-  caught). Full run 13 Dec 2026, 8:09 PM EST: all 87 test files pass; the design check, 153 states, no new finding.
+  caught). Full run 12 Dec 2026, 8:09 PM EST: all 87 test files pass; the design check, 153 states, no new finding.
   Photographs before and after at 1440, 1366 and 390 px.
 
 ### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; merged on his "Merge" of 12 Dec 2026, 6:35 PM EST (PR #116)

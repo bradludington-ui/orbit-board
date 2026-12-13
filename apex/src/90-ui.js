@@ -21,7 +21,7 @@ const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 // PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
 // Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
+  { h: 'Briefing', items: [['overview', 'Overview'], ['outlook', 'Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
   // §84 Performance to Plan (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point"), named Plan vs
   // Actual here because the full name wraps in the menu. §86: it is the last item of Spend Plans, after the appropriations (Brad,
@@ -74,7 +74,7 @@ const ui = {
   ovFy: undefined,          // the Overview's fiscal year: undefined until picked (the execution year, if it has a block), 'all', or an FY
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
-  ol: { pmo: null },   // §93 the Monthly Outlook's PMO, null for All PMOs: never saved, and All each time the page is opened
+  ol: { pmo: null, mode: 'month', ap: null },   // §101 mode: 'month' or 'annual'; ap: the Annual's appropriation, null for All   // §93 the Monthly Outlook's PMO, null for All PMOs: never saved, and All each time the page is opened
   rs: { on: false, ap: null, fy: null, moved: null },
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },   // §89 by: 'pmo' or 'rank' (Ranked 1–N), not saved; moved: the line just moved   // §70 SFWG mode: its tab, appropriation and year, order, Show, what is open, and the view it came from
   sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
@@ -557,10 +557,10 @@ function ui_topTable(rows, opts) {
 // picker and said again what the table's TOTAL row and Status column say for every FY, so one page held two Approved figures.
 // ---------------------------------------------------------------------------------------------------------------
 // THE LOGO (CONTRACT §19), in ORBIT's theme: a ring with a satellite at two o'clock, a T-Rex with its two small arms where
-// ORBIT's ring holds a body, and APEX in outlines of Liberation Sans Bold. It is apex/assets/apex-wordmark.svg, written by
+// ORBIT's ring holds a body, breaking out of the ring on its upper left (§100, item 200), and APEX in outlines of Liberation Sans Bold. It is apex/assets/apex-wordmark.svg, written by
 // apex/assets/gen.py, with its size dropped: drawn in the page itself, in the frame's ink, the satellite in its gold. The
 // name is also there as text for a screen reader and a search, since the drawing is hidden from both.
-const UI_MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 443.1 108" class="logo" aria-hidden="true" focusable="false"><mask id="a-w-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="82.31" cy="24.76" r="13.4" fill="#000"/></mask><clipPath id="a-w-in"><circle cx="50" cy="50" r="36.5"/></clipPath><g transform="translate(0 0) scale(1.08)"><circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="10" mask="url(#a-w-ring)"/><path clip-path="url(#a-w-in)" fill="currentColor" fill-rule="evenodd" d="M25.8 32.36 L28.68 32 L29.98 35.96 L31.99 32.43 L34.01 36.61 L36.02 32.86 L38.04 37.04 L40.06 33.3 L42.07 37.33 L44.09 33.87 L46.1 37.47 L48.12 34.59 L51.36 38.12 L48.84 41.07 L46.97 39.2 L44.95 42.8 L42.94 40.5 L40.92 44.24 L38.9 41.79 L36.89 45.54 L34.87 43.09 L32.86 46.4 L31.13 44.38 L28.68 46.76 L30.12 50 L38.76 52.88 L48.12 51.44 L51.72 48.2 L49 56 L42 58.5 L37 63 L39.2 62.6 L39 65.6 L41.2 63.4 L42.4 66 L44 62.8 L48.4 62.4 L48 68 L42 70.5 L38.5 75 L40.7 74.4 L40.9 77.4 L42.7 75 L44.3 77.2 L45.1 74 L47.8 73.4 L46.5 84 L48 100 L81 100 L78 82 L73 66 L68 54 L65.04 45.68 L62.16 34.88 L57.12 27.32 L51 22.28 L46.68 23.5 L42.36 21.34 L35.88 22.35 L30.12 23.36 L25.8 27.1 L24.72 29.84 Z M50.64 26.53 L44.23 27.82 L45.24 30.13 L49.42 29.26 Z M29.83 25.95 L27.82 26.82 L28.25 27.97 L30.19 27.25 Z"/><circle cx="82.31" cy="24.76" r="8.6" fill="var(--apex-accent, currentColor)"/></g><path fill="currentColor" d="M189.9 93 182.98 73.07H153.25L146.33 93H130L158.45 15H177.72L206.06 93ZM168.09 27.01 167.75 28.23Q167.2 30.22 166.43 32.77Q165.65 35.32 156.9 60.78H179.32L171.63 38.36L169.25 30.83Z M283.53 39.69Q283.53 47.22 280.09 53.14Q276.66 59.07 270.27 62.3Q263.87 65.54 255.07 65.54H235.7V93H219.37V15H254.41Q268.41 15 275.97 21.45Q283.53 27.9 283.53 39.69ZM267.08 39.97Q267.08 27.68 252.58 27.68H235.7V52.98H253.02Q259.78 52.98 263.43 49.63Q267.08 46.28 267.08 39.97Z M297.72 93V15H359.05V27.62H314.05V47.22H355.68V59.84H314.05V80.38H361.32V93Z M425.94 93 406.35 61.94 386.75 93H369.48L396.49 51.98L371.75 15H389.02L406.35 42.57L423.67 15H440.83L417.14 51.98L443.1 93Z"/></svg>';
+const UI_MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 443.1 108" class="logo" aria-hidden="true" focusable="false"><mask id="a-w-ring" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="82.31" cy="24.76" r="13.4" fill="#000"/><path d="M25.2 30.99 L29.12 30.5 L30.88 35.89 L33.63 31.09 L36.37 36.77 L39.12 31.68 L41.86 37.36 L44.6 32.26 L47.35 37.75 L50.09 33.05 L52.84 37.95 L55.58 34.03 L59.99 38.83 L56.56 42.85 L54.01 40.3 L51.27 45.2 L48.52 42.06 L45.78 47.16 L43.04 43.83 L40.29 48.92 L37.55 45.59 L34.8 50.1 L32.45 47.36 L29.12 50.59 L31.08 55 L42.84 58.92 L55.58 56.96 L60.48 52.55 L49 56 L42 58.5 L37 63 L39.2 62.6 L39 65.6 L41.2 63.4 L42.4 66 L44 62.8 L48.4 62.4 L48 68 L42 70.5 L38.5 75 L40.7 74.4 L40.9 77.4 L42.7 75 L44.3 77.2 L45.1 74 L47.8 73.4 L46.5 84 L48 100 L81 100 L78 82 L73 66 L68 54 L78.61 49.12 L74.69 34.42 L67.83 24.13 L59.5 17.27 L53.62 18.94 L47.74 16 L38.92 17.37 L31.08 18.74 L25.2 23.84 L23.73 27.56 Z M59.01 23.05 L50.29 24.82 L51.66 27.95 L57.34 26.78 Z M30.69 22.27 L27.94 23.44 L28.53 25.01 L31.18 24.03 Z" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/></mask><clipPath id="a-w-out"><rect width="100" height="50"/><circle cx="50" cy="50" r="46"/></clipPath><g transform="translate(0 0) scale(1.08)"><circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="10" mask="url(#a-w-ring)"/><path clip-path="url(#a-w-out)" fill="currentColor" fill-rule="evenodd" d="M25.2 30.99 L29.12 30.5 L30.88 35.89 L33.63 31.09 L36.37 36.77 L39.12 31.68 L41.86 37.36 L44.6 32.26 L47.35 37.75 L50.09 33.05 L52.84 37.95 L55.58 34.03 L59.99 38.83 L56.56 42.85 L54.01 40.3 L51.27 45.2 L48.52 42.06 L45.78 47.16 L43.04 43.83 L40.29 48.92 L37.55 45.59 L34.8 50.1 L32.45 47.36 L29.12 50.59 L31.08 55 L42.84 58.92 L55.58 56.96 L60.48 52.55 L49 56 L42 58.5 L37 63 L39.2 62.6 L39 65.6 L41.2 63.4 L42.4 66 L44 62.8 L48.4 62.4 L48 68 L42 70.5 L38.5 75 L40.7 74.4 L40.9 77.4 L42.7 75 L44.3 77.2 L45.1 74 L47.8 73.4 L46.5 84 L48 100 L81 100 L78 82 L73 66 L68 54 L78.61 49.12 L74.69 34.42 L67.83 24.13 L59.5 17.27 L53.62 18.94 L47.74 16 L38.92 17.37 L31.08 18.74 L25.2 23.84 L23.73 27.56 Z M59.01 23.05 L50.29 24.82 L51.66 27.95 L57.34 26.78 Z M30.69 22.27 L27.94 23.44 L28.53 25.01 L31.18 24.03 Z"/><circle cx="82.31" cy="24.76" r="8.6" fill="var(--apex-accent, currentColor)"/></g><path fill="currentColor" d="M189.9 93 182.98 73.07H153.25L146.33 93H130L158.45 15H177.72L206.06 93ZM168.09 27.01 167.75 28.23Q167.2 30.22 166.43 32.77Q165.65 35.32 156.9 60.78H179.32L171.63 38.36L169.25 30.83Z M283.53 39.69Q283.53 47.22 280.09 53.14Q276.66 59.07 270.27 62.3Q263.87 65.54 255.07 65.54H235.7V93H219.37V15H254.41Q268.41 15 275.97 21.45Q283.53 27.9 283.53 39.69ZM267.08 39.97Q267.08 27.68 252.58 27.68H235.7V52.98H253.02Q259.78 52.98 263.43 49.63Q267.08 46.28 267.08 39.97Z M297.72 93V15H359.05V27.62H314.05V47.22H355.68V59.84H314.05V80.38H361.32V93Z M425.94 93 406.35 61.94 386.75 93H369.48L396.49 51.98L371.75 15H389.02L406.35 42.57L423.67 15H440.83L417.14 51.98L443.1 93Z"/></svg>';
 const UI_OV_AP = ['#055795', '#6e4f00', '#4a2a7a', '#8c1d3f'];     // ORBIT's Harbor hues: blue, ochre, violet, wine
 function ui_ovFy(M) {
   const fys = [...new Set(M.summary.rows.map(r => r.fy))];
@@ -1472,6 +1472,7 @@ function ui_vOutlook(M0) {
   const offices = (M0.pmos || []).map(p => ({ key: p.key, label: p.label, code: p.code }));
   if (ui.ol.pmo !== null && !offices.some(p => p.key === ui.ol.pmo)) ui.ol.pmo = null;
   const P = ui.ol.pmo === null ? null : offices.find(p => p.key === ui.ol.pmo);
+  if (ui.ol.mode === 'annual') return ui_vAnnual(M0, offices, P);   // §101
   const M = P ? SP.outlookPmoModel(M0, P.key) : M0;
   const X = SP.outlookOf(M, ui_reqs(M0).filter(r => !P || r.pmoKey === P.key)), rep = ui_rep(M), ms = X.months;
   // §93 it narrows the page, so it has its chip and Clear all puts it back (§78), as every other box that narrows does
@@ -1480,7 +1481,7 @@ function ui_vOutlook(M0) {
   const head = '<h2 class="title oltitle" id="uiOlTitle">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Monthly Outlook: 30, 60 and 90 days</h2>'
     + '<div class="olbar"><p class="l2" id="uiOlWhen">Data through ' + ui_e(M.asOfLabel) + (ms.length ? ' · ' + ms.map(m => m.days + ' days: ' + ui_e(m.label)).join(' · ') : '') + ' · $M'
     + (rep ? ' · Approved from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</p>'
-    + (offices.length ? pick : '') + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
+    + ui_olSeg('month') + (offices.length ? pick : '') + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
     + '<p class="l3' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
   if (!X.blocks.length) return head + '<p class="none" id="uiOlNone">No appropriation and FY has rows to show' + (P ? ' for ' + ui_e(P.label) : '') + '.</p>';
   const t = X.tiles, req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
@@ -1545,6 +1546,179 @@ function ui_vOutlook(M0) {
   return '<div class="olpage" id="uiOl">' + head + tiles + table + happen + ufr + charts + sign + '</div>';
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// §101 THE ANNUAL OUTLOOK (Brad, 12 Dec 2026: "I need the end of year to be a solid enhancement over the monthly outlook. This is
+// the end of year summary. I'm ok with it being two pages"; "Maybe we change it from Monthly Outlook to Outlook and provide an
+// option for Month or Annual"; "Go consolidated and an appropriation review. Do both"). The Outlook's Annual choice: the year
+// from the start-of-year pull to the pull on screen, on two printed pages, every figure SP.annualOf's (Performance to Plan's
+// model read for one appropriation, one office, or all of them). The PMO picker is the Month's; the appropriation picker is
+// its own. Neither is saved: All each time the page is opened.
+// ---------------------------------------------------------------------------------------------------------------
+const UI_AN_OUT = [['ontime', 'On time'], ['early', 'Early'], ['late', '1–2 months late'], ['late3', '3+ months late'], ['nodate', 'Awarded, no date'],
+  ['open', 'Not awarded'], ['nextfy', 'Moved to the next year'], ['later', 'Planned later this year'], ['dropped', 'Dropped from the plan']];
+// the unfunded lists at the start of the year (kept with it, §101) and now, as the Unfunded page reads the tracker's lines
+function ui_anUfr(M0) {
+  const st = ui_state() || {}, out = { start: {}, now: [] };
+  if (!ui_fn('ufrView')) return out;
+  const Mf = ui_pubModel(M0), P = ui_pubState(), v = ui_view(), set = ui_settings();
+  const lines = u => SP.ufrView(Mf, v, u, P.pub, set, {}).lines;
+  const ys = st.yearStart && typeof st.yearStart === 'object' ? st.yearStart : {};
+  for (const a of SP.APS) if (Object.prototype.hasOwnProperty.call(ys, a.id) && ys[a.id]) out.start[a.id] = ys[a.id].ufr && typeof ys[a.id].ufr === 'object' ? lines(ys[a.id].ufr) : null;
+  out.now = lines(SP.ufrEdited(st.ufr && typeof st.ufr === 'object' ? st.ufr : {}, st.ufrEdits).ufr);
+  return out;
+}
+// the month record: the import history's on the keeper's page, the one a view-only copy was published with in a copy
+function ui_anRecord() {
+  const st = ui_state() || {};
+  return ui_vo() ? (st.monthRecord && typeof st.monthRecord === 'object' ? st.monthRecord : {}) : SP.monthRecordOf(st.history);
+}
+function ui_olSeg(mode) {
+  return '<div class="seg" role="group" aria-label="Outlook">' + [['month', 'Month'], ['annual', 'Annual']].map(([m, w]) => '<button type="button" data-act="olmode" data-m="' + m
+    + '" data-fkey="olmode:' + m + '" aria-pressed="' + (mode === m ? 'true' : 'false') + '">' + w + '</button>').join('') + '</div>';
+}
+// the outcomes of the awards, as stacked columns by the month the start of the year planned them
+function ui_anAwChart(A) {
+  const W = 300, H = 120, L = 24, R = 4, T = 6, B = 18, pw = W - L - R, ph = H - T - B, ms = A.awards.months;
+  const top = Math.max(1, ...ms.map(m => UI_AN_OUT.reduce((s, [k]) => s + m.by[k].n, 0))), step = pw / 12;
+  let g = '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/>'
+    + '<text class="ax" x="' + (L - 4) + '" y="' + (T + 6) + '" text-anchor="end">' + top + '</text><text class="ax" x="' + (L - 4) + '" y="' + (T + ph) + '" text-anchor="end">0</text>';
+  ms.forEach((m, i) => {
+    let y0 = T + ph;
+    for (const [k, w] of UI_AN_OUT) {
+      const n = m.by[k].n;
+      if (!n) continue;
+      const h = n / top * ph;
+      y0 -= h;
+      g += '<rect class="anb an-' + k + '" x="' + (L + i * step + 2).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + (step - 4).toFixed(1) + '" height="' + h.toFixed(1) + '"><title>'
+        + ui_e(m.label + ': ' + n + ' ' + w.toLowerCase()) + '</title></rect>';
+    }
+    g += '<text class="ax" x="' + (L + i * step + step / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + ui_e(m.label.slice(0, 1)) + '</text>';
+  });
+  return '<svg class="ovsvg ansvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Plan events by the month the start of the year planned them, by what became of them">' + g + '</svg>';
+}
+function ui_vAnnual(M0, offices, P) {
+  const vo = ui_vo(), D = ui_ptpData(), X = D.X;
+  const head0 = t => '<h2 class="title oltitle" id="uiOlTitle">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + t + '</h2>';
+  const bar = (l2, extra) => '<div class="olbar"><p class="l2" id="uiAnWhen">' + l2 + '</p>' + ui_olSeg('annual') + (extra || '')
+    + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>';
+  const where = vo ? 'This copy was published with none.' : 'Set it on What Changed (Data checks), or on the What moved card in Charts.';
+  if (!X) return '<div class="olpage anpage" id="uiAn">' + head0('Annual Outlook') + bar('') + '<p class="err">The Annual Outlook could not be worked out: ' + ui_e(D.err) + '</p></div>';
+  if (!X.aps.length) return '<div class="olpage anpage" id="uiAn">' + head0('Annual Outlook: the year in review') + bar('$M')
+    + '<p class="none" id="uiAnNone">No start of the year is set. The Annual Outlook reviews the year from the pull you set as the start of the year to the pull on screen. ' + ui_e(where) + '</p></div>';
+  if (ui.ol.ap !== null && !X.aps.some(a => a.ap === ui.ol.ap)) ui.ol.ap = null;
+  const apPick = '<label>Appropriation <select data-act="olap" data-f="ap" data-fkey="olap" id="uiAnAp" data-narrow><option value="' + UI_FIND_ALL + '">All appropriations</option>'
+    + X.aps.map(a => '<option value="=' + ui_e(a.ap) + '"' + (ui.ol.ap === a.ap ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select></label>';
+  const pmoPick = offices.length ? '<label>PMO <select data-act="olpmo" data-f="pmo" data-fkey="olpmo" id="uiOlPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P && P.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>' : '';
+  const U = ui_anUfr(M0);
+  const A = SP.annualOf(X, { ap: ui.ol.ap, pmo: P ? P.key : null, record: ui_anRecord(), ufrStart: U.start, ufrNow: U.now });
+  const apL = ui.ol.ap === null ? '' : SP.apLabel(ui.ol.ap) + ' · ';
+  const fyW = Number.isInteger(A.E) ? SP.fyText(A.E) : '';
+  const head = head0(ui_e(apL) + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Annual Outlook: the year in review' + (fyW ? ', ' + ui_e(fyW) : ''));
+  const pairs = A.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return { a, w0: w0 || 'an unknown date', w1: w1 || 'an unknown date' }; });
+  const same = pairs.every(p => p.w0 === pairs[0].w0 && p.w1 === pairs[0].w1);
+  const whenW = same ? 'Start of the year: the pull of ' + ui_e(pairs[0].w0) + '. Year end: the pull of ' + ui_e(pairs[0].w1)
+    : pairs.map(p => ui_e(p.a.label) + ': the pull of ' + ui_e(p.w0) + ' to the pull of ' + ui_e(p.w1)).join('; ');
+  const top = head + bar(whenW + ' (Data through ' + ui_e(A.asOfLabel) + ') · $M', apPick + pmoPick)
+    + '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>'
+    + (A.missing.length ? '<p class="note" id="uiAnMissing">No start of the year is set for ' + ui_e(ui_andW(A.missing.map(a => a.label))) + ', so ' + (A.missing.length === 1 ? 'it is' : 'they are') + ' not in this review. ' + ui_e(where) + '</p>' : '');
+  if (!A.results.rows.length) return '<div class="olpage anpage" id="uiAn">' + top + '<p class="none" id="uiAnEmpty">Nothing to review' + (P ? ' for ' + ui_e(P.label) : '') + (ui.ol.ap ? ' in ' + ui_e(SP.apLabel(ui.ol.ap)) : '') + '.</p></div>';
+  const band = (id, n, words, note) => '<h3 class="olsec" id="' + id + '"><b>' + n + ' ' + words + '</b><span>' + note + '</span></h3>';
+  const ok = c => c.want === c.got;
+  const T = A.results.total, nx = A.next.fy ? SP.fyText(A.next.fy) : 'the next year';
+  // 1 THE YEAR IN BRIEF
+  const brief = '<section class="olbox anbrief" id="uiAnBrief"><h3>The year in brief</h3><ul class="anlines">' + A.lines.map(l => '<li>' + ui_e(l) + '</li>').join('') + '</ul></section>';
+  // 2 RESULTS
+  const fateW = r => (r.fate === 'expires' ? 'Last year: expires 30 Sep' : r.fate === 'expired' ? 'Expired: past its last year' : 'Carries into ' + nx);
+  const res = band('uiAnSecRes', '1', 'Results by appropriation', 'the plan at the start of the year against the plan at year end')
+    + '<div class="tw"><table class="grid ant" id="uiAnRes"><caption>Results by appropriation ($M)</caption><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th>'
+    + '<th scope="col" class="n">Plan at start</th><th scope="col" class="n">Plan at year end</th><th scope="col" class="n">Change</th><th scope="col" class="n">Obligated</th><th scope="col" class="n">% of plan</th>'
+    + '<th scope="col" class="n">OSD goal</th><th scope="col">Status</th><th scope="col" class="n">Not obligated</th><th scope="col">What happens to it</th></tr></thead><tbody>'
+    + A.results.rows.map(r => '<tr data-bk="' + ui_e(r.key) + '"><th scope="row">' + ui_e(r.apLabel) + '</th><td>' + ui_e(SP.fyText(r.fy)) + '</td>' + ui_m(r.start) + ui_m(r.now) + ui_m(r.change) + ui_m(r.obligated)
+      + ui_p(r.pct) + ui_p(r.goal) + ui_st(r.status) + ui_m(r.notObl) + '<td class="anfate">' + ui_e(fateW(r)) + '</td></tr>').join('')
+    + '</tbody><tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL</th>' + ui_m(T.start) + ui_m(T.now) + ui_m(T.change) + ui_m(T.obligated) + ui_p(T.pct) + ui_p(T.goal) + ui_st(T.status) + ui_m(T.notObl)
+    + '<td class="anfate">' + ui_e([T.expires ? SP.fmtMText(T.expires) + ' expires' : '', T.carries ? SP.fmtMText(T.carries) + ' carries' : '', T.expired ? SP.fmtMText(T.expired) + ' expired' : ''].filter(Boolean).join(' · ')) + '</td></tr></tfoot></table></div>'
+    + '<p class="olnote">The goal of the TOTAL is each block’s OSD goal for ' + ui_e(A.asOfLabel) + ', weighted by its plan at year end. A BAE report is not read here: Plan is the CCaR plan.</p>';
+  // 3 MONTH BY MONTH
+  const ms = A.months, anyEst = ms.some(m => m.est);
+  const mrow = m => '<tr data-ym="' + ui_e(m.ym) + '"><th scope="row">' + ui_e(m.label) + '</th>' + ui_m(m.approved) + ui_m(m.change) + ui_m(m.inMonth) + ui_m(m.toDate)
+    + '<td class="n">' + (m.pct === null ? '' : ui_e(SP.fmtPct(m.pct)) + (m.est ? '*' : '')) + '</td>' + ui_p(m.goal) + '<td class="n">' + (m.against === null ? '' : ui_e(SP.fmtDelta(m.against))) + '</td>' + ui_st(m.status) + '</tr>';
+  const chart = ui_ovChart({ apLabel: 'The year', fy: A.E, later: null, months: ms.map(m => ({ label: m.label || '', v: m.pct, goal: m.goal, kind: 'actual', status: m.status })) });
+  const qs = '<table class="olli anq" id="uiAnQ"><thead><tr><th scope="col">Quarter</th><th scope="col" class="n">Obligated</th><th scope="col" class="n">Share of the year</th></tr></thead><tbody>'
+    + A.quarters.map(q => '<tr><td>' + q.label + (q.closed || q.cents === null ? '' : ' (so far)') + '</td>' + ui_m(q.cents) + ui_p(q.share) + '</tr>').join('') + '</tbody></table>';
+  const mon = band('uiAnSecMon', '2', 'The year month by month', vo ? 'each month’s last import, as recorded when this copy was published' : 'each month’s last import, as this file recorded it')
+    + '<div class="anrow"><div class="tw"><table class="grid ant" id="uiAnMon"><caption>The year month by month ($M)</caption><thead><tr class="hd"><th scope="col">Month</th><th scope="col" class="n">Plan at month end</th>'
+    + '<th scope="col" class="n">Change</th><th scope="col" class="n">Obligated in month</th><th scope="col" class="n">Obligated to date</th><th scope="col" class="n">% obligated</th><th scope="col" class="n">OSD goal</th>'
+    + '<th scope="col" class="n">Against goal</th><th scope="col">Status</th></tr></thead><tbody>' + ms.map(mrow).join('') + '</tbody></table></div>'
+    + '<div class="anside"><figure class="ovc anc"><figcaption>% obligated to date against the OSD goal</figcaption>' + chart + '</figure>' + qs + '</div></div>'
+    + '<p class="olnote">Plan at month end: the last import of that month' + (P ? ', its figures for ' + ui_e(P.label) : '') + '. Obligated: the year-end pull’s Actual Execution by the month it is dated; to date adds Prior Yr.'
+    + (anyEst ? ' * No import of that month was recorded' + (P ? ' with each office’s figures (an import before this version)' : '') + ': % is of the plan at year end.' : '') + '</p>';
+  const page1 = top + brief + res + mon;
+  // 4 AWARDS AGAINST PLAN
+  const aw = A.awards, by = aw.by;
+  const awRows = UI_AN_OUT.filter(([k]) => by[k].n || ['ontime', 'early', 'late', 'late3', 'open', 'dropped'].includes(k))
+    .map(([k, w]) => '<tr data-o="' + k + '"><th scope="row"><span class="answ an-' + k + '" aria-hidden="true"></span>' + ui_e(w) + '</th><td class="n">' + SP.fmtInt(by[k].n) + '</td>'
+      + ui_p(aw.n ? by[k].n / aw.n : null) + ui_m(by[k].cents) + '</tr>').join('');
+  const awards = band('uiAnSecAw', '3', 'Did awards happen when planned?', 'every plan event the start of the year planned in ' + ui_e(fyW) + ', by the month it was planned')
+    + '<div class="anrow"><figure class="ovc anc">' + ui_anAwChart(A) + '</figure><div class="anside"><table class="olli anaw" id="uiAnAw"><thead><tr><th scope="col">Outcome at year end</th><th scope="col" class="n">Plan events</th>'
+    + '<th scope="col" class="n">Share</th><th scope="col" class="n">$M planned</th></tr></thead><tbody>' + awRows + '</tbody><tfoot><tr class="antot"><th scope="row">Planned at the start of the year</th><td class="n">'
+    + SP.fmtInt(aw.n) + '</td>' + ui_p(aw.n ? 1 : null) + ui_m(aw.cents) + '</tr></tfoot></table></div></div>'
+    + '<p class="olnote">On time: awarded in the month the start of the year planned; early and late count whole months. On time % is of the ' + SP.fmtInt(aw.due) + ' plan events due by Data through'
+    + (aw.lateAvg === null ? '' : '; those awarded late were ' + ui_e(aw.lateAvg.toFixed(1)) + ' months late on average') + '.</p>';
+  // 5 THE SCORECARD
+  const S = A.score, ipt = S.by === 'ipt';
+  const srow = (r, tot) => '<tr' + (tot ? ' class="total" data-bk="total"' : ' data-k="' + ui_e(r.key) + '"') + '><th scope="row">' + ui_e(tot ? 'TOTAL' : r.label) + '</th>' + ui_m(r.start) + ui_m(r.now) + ui_m(r.change) + ui_p(r.pct)
+    + ui_p(r.onTime) + '<td class="n">' + (r.lateAvg === null ? '' : ui_e(r.lateAvg.toFixed(1))) + '</td><td class="n">' + SP.fmtInt(r.newN) + '</td><td class="n">' + SP.fmtInt(r.droppedN) + '</td></tr>';
+  const score = band('uiAnSecScore', '4', ipt ? 'IPTs: scorecard' : 'Offices: scorecard', ipt ? ui_e(P.label) + '’s IPTs, by Sub-PMO' : 'each office as the pulls assign it')
+    + '<div class="tw"><table class="grid ant" id="uiAnScore"><caption>Scorecard ($M)</caption><thead><tr class="hd"><th scope="col">' + (ipt ? 'IPT' : 'PMO') + '</th><th scope="col" class="n">Plan at start</th>'
+    + '<th scope="col" class="n">Plan at year end</th><th scope="col" class="n">Change</th><th scope="col" class="n">% obligated</th><th scope="col" class="n">Awards on time</th><th scope="col" class="n">Avg months late</th>'
+    + '<th scope="col" class="n">New requirements</th><th scope="col" class="n">Dropped</th></tr></thead><tbody>' + S.rows.map(r => srow(r)).join('') + '</tbody><tfoot>' + srow(S.total, true) + '</tfoot></table></div>';
+  // 6 UNFUNDED, START AGAINST END
+  const Uf = A.ufr;
+  let ufr = band('uiAnSecUfr', '5', 'Unfunded: the start of the year against year end', 'the tracker’s lines, matched by CCaR record (else title)');
+  if (!Uf.kept.length) ufr += '<p class="none" id="uiAnUfrNone">The unfunded list at the start of the year was not kept: ' + ui_e(ui_andW(Uf.notKept)) + '’s start of the year was set before this version. '
+    + (vo ? '' : 'Keep the unfunded list loaded now below.') + '</p>';
+  else {
+    const c = (w, n, cents, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + w + '</th><td class="n">' + SP.fmtInt(n) + '</td>' + ui_m(cents) + '</tr>';
+    ufr += '<div class="anrow"><div class="anside"><table class="olli anuf" id="uiAnUfr"><thead><tr><th scope="col"></th><th scope="col" class="n">Lines</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
+      + c('At the start of the year', Uf.start.n, Uf.start.cents) + c('Funded during the year (in the plan now)', Uf.funded.n, -Uf.funded.cents) + c('Removed (not in the plan)', Uf.removed.n, -Uf.removed.cents)
+      + c('Added during the year', Uf.added.n, Uf.added.cents) + c('Change on lines still listed', Uf.stayed.n, Uf.stayed.end - Uf.stayed.start) + c('At year end', Uf.end.n, Uf.end.cents, 'antot')
+      + '</tbody></table><p class="note anchk' + (ok(Uf.check) ? '' : ' bad') + '" data-want="' + Uf.check.want + '" data-got="' + Uf.check.got + '">' + (ok(Uf.check) ? '✓ adds up to the list at year end.' : '✗ the lines add up to '
+      + ui_e(SP.fmtMText(Uf.check.got)) + ', the list at year end is ' + ui_e(SP.fmtMText(Uf.check.want)) + '.') + '</p></div>'
+      + (Uf.top.length ? '<table class="olli antop"><thead><tr><th scope="col">Largest</th><th scope="col">Unfunded line</th><th scope="col">PMO</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
+        + Uf.top.map(t => '<tr><td>' + ({ funded: 'Funded', removed: 'Removed', added: 'Added' })[t.what] + '</td><td class="olnm">' + ui_e(t.line.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(t.line.pmoLabel)) + '</td>' + ui_m(t.cents) + '</tr>').join('')
+        + '</tbody></table>' : '<p class="none">No line left the list or joined it.</p>') + '</div>'
+      + (Uf.notKept.length ? '<p class="olnote">' + ui_e(ui_andW(Uf.notKept)) + ': the list at the start of the year was not kept (set before this version), so ' + (Uf.notKept.length === 1 ? 'it is' : 'they are') + ' not counted here.</p>' : '');
+  }
+  // the keeper keeps the list loaded now as the start of the year's, for the appropriations on the page (one loaded after the start)
+  if (!vo) {
+    const aps = X.aps.filter(a => ui.ol.ap === null || a.ap === ui.ol.ap);
+    if (aps.length) ufr += '<p class="olnote anufkeep" id="uiAnUfrKeep">The list at the start of the year is the one loaded when the start of the year was set. '
+      + 'If the unfunded list was loaded after that: <button type="button" data-act="anufr" data-fkey="anufr" data-ap="' + ui_e(aps.map(a => a.ap).join(',')) + '">Keep the list loaded now</button></p>';
+  }
+  // 7 INTO THE NEXT YEAR
+  const Nx = A.next;
+  const next = band('uiAnSecNext', '6', 'Into ' + ui_e(nx), 'what the year hands on, $M')
+    + '<div class="anrow"><div class="anside"><table class="olli annx" id="uiAnNext"><tbody><tr><th scope="row">Not obligated, carries into ' + ui_e(nx) + '</th>' + ui_m(Nx.carries) + '</tr>'
+    + '<tr><th scope="row">Not obligated in its last year: expires 30 Sep</th>' + ui_m(Nx.expires) + '</tr><tr><th scope="row">Plan events planned in ' + ui_e(fyW) + ', now planned in ' + ui_e(nx) + ' (' + SP.fmtInt(Nx.moved.n) + ')</th>'
+    + ui_m(Nx.moved.cents) + '</tr></tbody></table></div>'
+    + (Nx.top.length ? '<table class="olli antop"><thead><tr><th scope="col">Requirement</th><th scope="col">PMO</th><th scope="col">Was planned</th><th scope="col">Now</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
+      + Nx.top.map(u => '<tr><td class="olnm">' + ui_e(u.req.title) + ' · ' + ui_e(u.pe) + '</td><td class="olpm">' + ui_e(ui_rsPmo(u.req.pmo)) + '</td><td>' + ui_e(SP.ymWords(u.planYm)) + '</td><td>' + ui_e(SP.ymWords(u.nextYm)) + '</td>' + ui_m(u.cents) + '</tr>').join('')
+      + '</tbody></table>' : '<p class="none">No plan event moved into ' + ui_e(nx) + '.</p>') + '</div>';
+  // 8 WHAT MOVED THE PLAN
+  const W = A.bridge;
+  const bridge = band('uiAnSecBr', '7', 'What moved the plan', 'the start of the year to year end, every line of both pulls')
+    + '<p class="anbr anchk' + (ok(W.check) ? '' : ' bad') + '" id="uiAnBr" data-want="' + W.check.want + '" data-got="' + W.check.got + '">' + ui_e(SP.fmtMText(W.start)) + ' + ' + ui_e(SP.fmtMText(W.added)) + ' new − '
+    + ui_e(SP.fmtMText(W.dropped)) + ' dropped ' + (W.inPlace < 0 ? '− ' + ui_e(SP.fmtMText(-W.inPlace)) : '+ ' + ui_e(SP.fmtMText(W.inPlace))) + ' changed in place' + (W.unread ? ' + ' + ui_e(SP.fmtMText(W.unread)) + ' unreadable' : '')
+    + ' = ' + ui_e(SP.fmtMText(W.check.got)) + (ok(W.check) ? ' ✓ the plan at year end.' : ' ✗ the plan at year end is ' + ui_e(SP.fmtMText(W.now)) + '.') + ' Moved later ' + ui_e(SP.fmtMText(W.later)) + ', earlier ' + ui_e(SP.fmtMText(W.earlier)) + ' (no change in total).</p>'
+    + (W.top.length ? '<table class="olli antop" id="uiAnBrTop"><thead><tr><th scope="col">Requirement</th><th scope="col">PMO</th><th scope="col">Plan event</th><th scope="col">What happened</th><th scope="col" class="n">Start $M</th><th scope="col" class="n">Year end</th><th scope="col" class="n">Change</th></tr></thead><tbody>'
+      + W.top.map(l => '<tr><td class="olnm">' + ui_e(l.title) + '</td><td class="olpm">' + ui_e(ui_rsPmo(l.pmo)) + '</td><td>' + ui_e(l.pe) + '</td><td>' + ui_e(SP.ptpKind(l)) + '</td>' + ui_m(l.before) + ui_m(l.after) + ui_m(l.change) + '</tr>').join('')
+      + '</tbody></table><p class="olnote">The ' + SP.fmtInt(W.top.length) + ' largest single changes' + (W.restN ? '; ' + SP.fmtInt(W.restN) + ' more are on Plan vs Actual' : '') + '.</p>' : '<p class="none">No line changed.</p>');
+  const sign = '<p class="olsign">Notes: <span class="olline"></span> Reviewed: <span class="olline olshort"></span> Date: <span class="olline olshort"></span></p>';
+  const page2 = '<div class="anp2" id="uiAnP2"><h2 class="title oltitle anhead2" aria-hidden="true">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + ui_e(apL) + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Annual Outlook' + (fyW ? ', ' + ui_e(fyW) : '') + ' · page 2 of 2</h2>'
+    + awards + score + ufr + next + bridge + sign + '</div>';
+  return '<div class="olpage anpage" id="uiAn">' + page1 + page2 + '</div>';
+}
 // ---------------------------------------------------------------------------------------------------------------
 // §84 PERFORMANCE TO PLAN (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point ... this would
 // allow us to see the changes from the start of the year to now"; "no set format, go with your draft"). SP.ptpOf over the
@@ -3802,8 +3976,8 @@ function ui_vHelpAll() {
       'A requirement’s name in either opens it on Find a requirement.',
     ])
     // §90 the Monthly Outlook
-    + '<h3 class="sub">The Monthly Outlook</h3>' + li([
-      '<strong>Monthly Outlook</strong>, under Briefing, is one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
+    + '<h3 class="sub">The Outlook: Month and Annual</h3>' + li([
+      '<strong>Outlook</strong>, under Briefing, has <strong>Month</strong> and <strong>Annual</strong> at its top. It opens on Month, the Monthly Outlook: one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
       + 'in your own file and in every view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
       'The <strong>PMO</strong> picker beside Print shows one office alone, and the header names it: its own money, requirements and unfunded lines, and its own '
       + 'burn-up against the appropriation’s OSD goal, as its PMO tab counts them. It starts on All PMOs each time the page is opened, and is never saved.',
@@ -3818,6 +3992,19 @@ function ui_vHelpAll() {
       + '<strong>Expiring money</strong>, beside the charts, is a block in its '
       + 'last year to obligate (O&amp;M in its first year, procurement in its third), which ends 30 September: its Unobligated, what is planned to award by then, and what is not. '
       + 'A block past its last year is named apart, as expired.',
+    ])
+    // §101 the Annual Outlook
+    + '<h3 class="sub">The Annual Outlook</h3>' + li([
+      '<strong>Annual</strong> reviews the year, from the pull set as the start of the year (What Changed, or the What moved card) to the pull on screen. <strong>Print</strong> prints it on '
+      + 'two landscape sheets: how the year went, then why. The <strong>Appropriation</strong> picker shows all appropriations together or one alone; the <strong>PMO</strong> picker one office, '
+      + 'whose scorecard is then by IPT (the Sub-PMO). It is in your own file and in every view-only copy; it has no sheet in the workbook.',
+      'Page 1: the year in brief, written from the figures; results by appropriation (the plan at the start of the year and at year end, obligated against the OSD goal, and what is not '
+      + 'obligated: expiring, expired or carrying); and the year month by month, each month’s plan as recorded at its last import, with a chart and the quarters. A month with no record '
+      + 'reads the plan at year end and is marked *.',
+      'Page 2: whether awards happened when the start of the year planned them; the scorecard; unfunded, the start of the year against year end (funded, removed, added, and the '
+      + 'change on lines still listed, matched by CCaR record, else title); what goes into the next year; and what moved the plan. Every sum is checked on the page, ✓ or ✗.',
+      'Setting the start of the year keeps the unfunded lists loaded then. If the list was loaded later, <strong>Keep the list loaded now</strong>, under Unfunded, keeps it in their place, after asking. '
+      + 'Each import records each office’s part of Approved and obligated, so the year month by month can follow one office; months imported before this version have only the totals.',
     ])
     + '<h3 class="sub">The unfunded list</h3>' + li([
       '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
@@ -4531,7 +4718,7 @@ function ui_render() {
   // the Overview is drawn on the dark shell; every other view on a light sheet, in v12's colours, as the workbook and the
   // pictures print it (§18)
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
-  if (has && M && ui.view === 'outlook') ui.els.main.className = 'sheet ol';   // §90 printed on one sheet: its print rules key off this
+  if (has && M && ui.view === 'outlook') ui.els.main.className = ui.ol.mode === 'annual' ? 'sheet ol ann' : 'sheet ol';   // §101 the Annual's two sheets   // §90 printed on one sheet: its print rules key off this
   ui.els.main.innerHTML = html;
   // §78 the bar is the view's first line, and the view's own boxes join it
   if (ui.els.filters) { ui.els.main.insertBefore(ui.els.filters, ui.els.main.firstChild); ui_placePicks(); }
@@ -4924,7 +5111,7 @@ function ui_onClick(ev) {
     case 'view': {
       const v = t.getAttribute('data-v'), moved = v !== ui.view;
       if (v === 'sfwg' && ui.view !== 'sfwg') ui.sfwg.back = ui.view;   // §70 Exit SFWG mode goes back here
-      if (v === 'outlook' && moved) ui.ol.pmo = null;   // §93 Brad: "always to All PMOs to start"
+      if (v === 'outlook' && moved) { ui.ol.pmo = null; ui.ol.ap = null; }   // §93 Brad: "always to All PMOs to start"
       ui.view = v;
       ui.navOpen = false;   // a view chosen from the phone's menu folds it again
       ui_render();
@@ -5033,6 +5220,11 @@ function ui_onClick(ev) {
       ui.focusTo = 'findq';
       ui_render();
       break;
+    case 'olmode': {   // §101 the Outlook's Month or Annual
+      ui.ol.mode = t.getAttribute('data-m') === 'annual' ? 'annual' : 'month';
+      ui_render();
+      break;
+    }
     case 'olprint': {   // §90 the browser's own print window: this page alone, one landscape sheet
       try { window.print(); } catch (e) { ui_say('This browser could not open its print window.', 'warn'); }
       break;
@@ -5102,6 +5294,18 @@ function ui_onClick(ev) {
       }
       const r = SP.setYearStart(ap, w);
       ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
+    }
+    case 'anufr': {
+      // §101 the unfunded lists loaded now become the start of the year's, for the appropriations on the page; it asks first
+      const aps = (t.getAttribute('data-ap') || '').split(',').filter(ap => SP.yearStartOf(ap)), names = aps.map(ap => SP.apLabel(ap));
+      if (!aps.length) break;
+      let yes = false;
+      try { yes = !!window.confirm('Keep the unfunded list loaded now as the start of the year’s, for ' + ui_andW(names) + '?\n\n'
+        + 'The list kept when the start of the year was set is replaced. The Annual Outlook then counts unfunded from the list loaded now.'); } catch (e) { yes = false; }
+      if (!yes) { ui_say('The unfunded list at the start of the year is kept as it was.', 'info'); break; }
+      const msgs = aps.map(ap => SP.setYearStartUfr(ap));
+      ui.focusTo = 'anufr';
+      ui_say(msgs.map(r => r.message).join(' '), msgs.every(r => r.ok) ? 'info' : 'warn'); ui_render(); break;
     }
     case 'yclear': {
       // §84 Brad, 9 Dec 2026: "Concur on Clear": it asks first, naming the pull, and the screens go back to the last (or held) pull
@@ -5336,6 +5540,11 @@ function ui_onChange(ev) {
       ui_schedule(); return;   // a text box left with Tab: the redraw waits for the keyboard (review B4)
     }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
+    case 'olap': {   // §101 the Annual Outlook's appropriation
+      ui.ol.ap = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
     case 'olpmo': {   // §93 the Monthly Outlook's PMO
       ui.ol.pmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
       ui_render();

@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-13.1';
+SP.VERSION = '2026-12-13.2';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -290,7 +290,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart) || st_checkMonthRecord(st.monthRecord);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -344,6 +344,15 @@ function st_checkHold(H) {
   const ok = st_isObj(H) && Object.keys(H).every(k => SP.APS.some(a => a.id === k) && st_isObj(H[k]) && typeof H[k].setAt === 'string');
   return ok ? '' : 'its held pulls are not in the shape this page reads';
 }
+// §101 the month record a view-only copy carries in place of the import history (SP.monthRecordOf's shape)
+function st_checkMonthRecord(R) {
+  if (R === undefined) return '';
+  const fig = o => st_isObj(o) && Number.isSafeInteger(o.approved) && Number.isSafeInteger(o.obligated);
+  const pm = o => o === null || (st_isObj(o) && Object.keys(o).every(fy => st_isObj(o[fy]) && Object.keys(o[fy]).every(k => Array.isArray(o[fy][k]) && o[fy][k].length === 2 && o[fy][k].every(Number.isSafeInteger))));
+  const ok = st_isObj(R) && Object.keys(R).every(ap => SP.APS.some(a => a.id === ap) && st_isObj(R[ap]) && Object.keys(R[ap]).every(ym => /^\d{4}-\d{2}$/.test(ym)
+    && st_isObj(R[ap][ym]) && typeof R[ap][ym].at === 'string' && st_isObj(R[ap][ym].totals) && Object.keys(R[ap][ym].totals).every(fy => /^\d{4}$/.test(fy) && fig(R[ap][ym].totals[fy])) && pm(R[ap][ym].pmo)));
+  return ok ? '' : 'its record of the year month by month is not in the shape this page reads';
+}
 // §84 the start of the year: {ap: {setAt}}, one an appropriation, its pull in pulls.yearStart. The record and the pull come
 // together (review, 9 Dec 2026): a record with no pull, or a pull with no record, is a start of the year half there, which
 // SP.yearStartOf reads as none set while every Save went on writing the half that was there, unseen
@@ -351,6 +360,12 @@ function st_checkYearStart(Y, P) {
   if (Y !== undefined && Y !== null) {
     const ok = st_isObj(Y) && Object.keys(Y).every(k => SP.APS.some(a => a.id === k) && st_isObj(Y[k]) && typeof Y[k].setAt === 'string');
     if (!ok) return 'its start of the year is not in the shape this page reads';
+    // §101 the unfunded lists kept with it: the shape st.ufr has, every line this appropriation's
+    for (const k of Object.keys(Y)) if (Y[k].ufr !== undefined) {
+      const U = Y[k].ufr;
+      if (!st_isObj(U) || st_checkUfr(U) || Object.keys(U).some(fk => U[fk].lines.some(l => l.ap !== k)))
+        return 'its unfunded list at the start of the year (' + SP.apLabel(k) + ') is not in the shape this page reads';
+    }
   }
   const ks = o => (st_isObj(o) ? Object.keys(o).sort().join('|') : '');
   return ks(Y) === ks(P) ? '' : 'its start of the year and the start-of-year pulls it keeps are not for the same appropriations';
@@ -663,6 +678,24 @@ function st_totals(pulls, settings) {
   }
   return out;
 }
+// §101 each office's part of those figures, {'ap|fy': {pmoKey: [approved, obligated]}}: the import record the Annual Outlook
+// reads month by month for one PMO. An import before §101 holds none: for one office, that month is said as not recorded.
+function st_pmoTotals(pulls, settings) {
+  const out = {};
+  for (const a of SP.APS) {
+    const p = pulls[a.id];
+    if (!p || !Array.isArray(p.rows)) continue;
+    for (const row of p.rows) {
+      const d = SP.deriveRow(row, settings);
+      if (d.bad || !Number.isInteger(d.fy) || !Number.isSafeInteger(d.cents)) continue;
+      const k = a.id + '|' + d.fy, o = out[k] || (out[k] = {}), pk = d.k.pmo;
+      const t = st_own(o, pk) ? o[pk] : (o[pk] = [0, 0]);
+      t[0] += d.cents;
+      if (d.status === 'exec') t[1] += d.cents;
+    }
+  }
+  return out;
+}
 // the readable rows of a pull and their dollars (unreadable rows count in no figure)
 function st_readable(p) {
   let rows = 0, cents = 0;
@@ -938,7 +971,7 @@ SP.applyImport = function applyImport(parsed) {
   // an import holding only a BAE report leaves Data through alone (CONTRACT §14.7): the month is the pull's
   const moveAsOf = keys.length > 0 && (first || aps.length > 0);
   st.settings = moveAsOf ? (first ? def : Object.assign({}, st.settings, { asOf: def.asOf })) : st.settings;
-  const hist = { importedAt, aps, totals: st_totals(st_pick(st.pulls.current, aps), st.settings) };
+  const hist = { importedAt, aps, totals: st_totals(st_pick(st.pulls.current, aps), st.settings), pmo: st_pmoTotals(st_pick(st.pulls.current, aps), st.settings) };
   if (baeIn) { const r = st_baeReadable(st.bae.current); hist.bae = { rows: r.rows, approved: r.approved, authorized: r.authorized }; }
   st.history.push(hist);
   st.lastImport = { report: st_clone(report) };
@@ -1186,6 +1219,7 @@ SP.takePlan = function takePlan(text, name) {
   if (!Array.isArray(next.history)) next.history = [];
   if (next.lastImport === undefined) next.lastImport = null;
   delete next.viewOnly;   // a plan taken out of a view-only copy (§35) is this page's plan, to keep working on
+  delete next.monthRecord;   // §101 the copy's month record stands in for an import history this page does not have
   if (copy) st_unmarkCopy(next.ufr);
   st_baeFill(next);   // a plan saved before CONTRACT §14 is taken with no report, as it opens with none
   // the save time stays this page's: it is what this page's own file holds, and what Save checks that file against
@@ -1688,6 +1722,8 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   c.savedAt = nowIso || new Date().toISOString();
   // §77 the hold record travels with its pull, so the card says "since the held pull"; holdPull and releasePull refuse there
   if (st_isObj(c.bae)) c.bae.previous = null;
+  // §101 the Annual Outlook's month by month: each month's last import, its figures alone (never the history itself)
+  c.monthRecord = SP.monthRecordOf(SP.state.history);
   c.history = [];
   c.lastImport = null;
   // §70 a view-only copy has no SFWG mode, so it carries none of the SFWG's ticks and notes
@@ -1913,11 +1949,44 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   if (was && JSON.stringify(st.pulls.yearStart[ap]) === JSON.stringify(p)) return { ok: true, same: true, message: a.label + ': the pull of ' + w(at) + ' is already the start of the year. Nothing changed.' };
   // new tables, never the old ones changed in place: a view that keeps its comparison while the table is the same must see it change
   st.pulls = Object.assign({}, st.pulls, { yearStart: Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}, { [ap]: st_clone(p) }) });
-  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
+  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString(), ufr: st_ysUfr(st, ap) } });
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
     + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
 };
+// §101 an unfunded list loaded after the start of the year was set (the plan Brad said yes to, 12 Dec 2026: "with its own Use
+// the list loaded now for a list imported later"): the lists loaded now become the start of the year's, for that appropriation
+// alone; its pull and the time it was set stay as they are
+SP.setYearStartUfr = function setYearStartUfr(ap) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap), y = a ? SP.yearStartOf(ap) : null;
+  if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot change the start of the year: it shows the one it was published with.' };
+  if (!y || !st_isObj(st.yearStart) || !st_isObj(st.yearStart[ap])) return { ok: false, message: 'No start of the year is set for ' + a.label + ', so there is nothing to keep the unfunded list with. Set the start of the year first.' };
+  const ufr = st_ysUfr(st, ap), n = Object.keys(ufr).reduce((x, k) => x + ufr[k].lines.length, 0);
+  st.yearStart = Object.assign({}, st.yearStart, { [ap]: Object.assign({}, st.yearStart[ap], { ufr }) });
+  st_changed(false);
+  const one = Object.keys(ufr).length === 1;
+  return { ok: true, n, message: a.label + ': ' + (Object.keys(ufr).length ? 'the unfunded list' + (one ? '' : 's') + ' loaded now (' + n + ' line' + (n === 1 ? '' : 's') + ') '
+    + (one ? 'is' : 'are') + ' kept as the start of the year’s.' : 'no unfunded list is loaded, so the start of the year keeps none: every line on a list loaded later counts as added.') };
+};
+// §101 THE UNFUNDED LISTS AT THE START OF THE YEAR (Brad, 13 Dec 2026, of the Annual Outlook's unfunded start against end: "yes"
+// to keeping them when the start of the year is set). The tracker's lists as the keeper's screens have them (SP.ufrEdited: the
+// keeper's own lines and edits in, deleted lines out), this appropriation's lines alone, by fiscal year as st.ufr keeps them,
+// each line the fields a list's line has. {} when no list is loaded: kept, and empty. A start of the year set before §101 has
+// no ufr, and the Annual Outlook says the list at the start was not kept.
+function st_ysUfr(st, ap) {
+  const ed = st_isObj(st.ufr) ? SP.ufrEdited(st.ufr, st.ufrEdits).ufr : {}, out = {};
+  const str = v => (typeof v === 'string' ? v : '');
+  for (const fk of Object.keys(ed)) {
+    const f = ed[fk];
+    if (!st_isObj(f) || !Array.isArray(f.lines) || !Number.isInteger(f.fy)) continue;
+    const lines = f.lines.filter(l => st_isObj(l) && l.ap === ap && Number.isInteger(l.fy) && Array.isArray(l.cents) && l.cents.length === 7 && l.cents.every(Number.isSafeInteger))
+      .map(l => ({ ap, fy: l.fy, sheet: str(l.sheet), row: Number.isInteger(l.row) ? l.row : 0, rank: str(l.rank), title: str(l.title), pmo: str(l.pmo), ccar: str(l.ccar),
+        status: str(l.status), exec: str(l.exec), sfcb: str(l.sfcb), cents: l.cents.slice(), total: l.cents.reduce((a, c) => a + c, 0) }));
+    out[fk] = { fy: f.fy, name: str(f.name), importedAt: str(f.importedAt), lines };
+  }
+  return out;
+}
 SP.clearYearStart = function clearYearStart(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   const was = a ? SP.yearStartOf(ap) : null;
@@ -1931,6 +2000,36 @@ SP.clearYearStart = function clearYearStart(ap) {
   st_changed(false);
   return { ok: true, message: a.label + ': the start of the year (the pull of ' + (was.importedAt ? st_when(was.importedAt) : 'an earlier date') + ') is cleared. '
     + 'It leaves the file when you Save: until then, opening the file again without saving brings it back; after, only importing that pull again and setting it does. What changed and What moved compare as before.' };
+};
+// §101 THE YEAR MONTH BY MONTH, as this file recorded it. An import's month is the Data through it set (SP.lastFullMonth of its
+// date); for each appropriation, a month's figures are the last import of that month that brought it. Read from the import
+// history on the keeper's page; a view-only copy carries this, worked out when it was published, in its place.
+//   -> {ap: {'YYYY-MM': {at, totals: {fy: {approved, obligated}}, pmo: {fy: {pmoKey: [approved, obligated]}} | null}}}
+// pmo is null for an import before §101, which recorded no office's part. An entry this page cannot read is passed over.
+SP.monthRecordOf = function monthRecordOf(history) {
+  const out = {};
+  for (const h of Array.isArray(history) ? history : []) {
+    if (!st_isObj(h) || typeof h.importedAt !== 'string' || isNaN(Date.parse(h.importedAt)) || !Array.isArray(h.aps) || !st_isObj(h.totals)) continue;
+    const ym = SP.lastFullMonth(h.importedAt);
+    for (const ap of h.aps) {
+      if (!SP.APS.some(a => a.id === ap)) continue;
+      const totals = {}, pmo = st_isObj(h.pmo) ? {} : null;
+      for (const k of Object.keys(h.totals)) {
+        const i = k.indexOf('|'), t = h.totals[k];
+        if (k.slice(0, i) !== ap || !/^\d{4}$/.test(k.slice(i + 1)) || !st_isObj(t) || !Number.isSafeInteger(t.approved) || !Number.isSafeInteger(t.obligated)) continue;
+        const fy = k.slice(i + 1);
+        totals[fy] = { approved: t.approved, obligated: t.obligated };
+        if (pmo) {
+          const P = st_isObj(h.pmo[k]) ? h.pmo[k] : {}, o = {};
+          for (const pk of Object.keys(P)) if (Array.isArray(P[pk]) && P[pk].length === 2 && P[pk].every(Number.isSafeInteger)) o[pk] = P[pk].slice();
+          pmo[fy] = o;
+        }
+      }
+      const A = out[ap] || (out[ap] = {}), was = A[ym];
+      if (!was || Date.parse(h.importedAt) >= Date.parse(was.at)) A[ym] = { at: h.importedAt, totals, pmo };
+    }
+  }
+  return out;
 };
 SP.isDirty = function isDirty() { return st_dirty; };
 SP.onStateChange = function onStateChange(fn) {

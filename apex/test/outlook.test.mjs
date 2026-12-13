@@ -86,7 +86,7 @@ try {
   await settle(60);
   const nb = navB();
   C.chk('the menu lists the Monthly Outlook under Briefing, right after Overview', nb.indexOf('outlook') === nb.indexOf('overview') + 1 && nb.indexOf('overview') >= 0, J(nb));
-  C.eq('… named Monthly Outlook', txt(doc.querySelector('#uiNav [data-v="outlook"]')), 'Monthly Outlook');
+  C.eq('… named Outlook (§101: its Month and Annual are chosen on the page)', txt(doc.querySelector('#uiNav [data-v="outlook"]')), 'Outlook');
   const sum0 = J(Wd.eval('ui_model()').summary);
 
   await click(doc.querySelector('#uiNav [data-v="outlook"]'));
@@ -236,7 +236,9 @@ try {
   // Print: the browser's own print window, nothing else
   let printed = 0; Wd.print = () => { printed++; };
   const btns = [...main().querySelectorAll('button')].filter(b => !b.closest('#uiFilters,.filters,.fbar') && b.compareDocumentPosition(main().querySelector('h2.oltitle')) & Wd.Node.DOCUMENT_POSITION_PRECEDING);
-  C.eq('below the Show bar, its one button is Print, the bar’s primary', J(btns.map(b => [b.textContent, b.className])), J([['Print', 'primary']]));
+  // §101 the Outlook's Month | Annual sits before Print, Month pressed
+  C.eq('below the Show bar, its buttons are Month | Annual (Month pressed) and Print, the bar’s primary', J(btns.map(b => [b.textContent, b.className, b.getAttribute('aria-pressed')])),
+    J([['Month', '', 'true'], ['Annual', '', 'false'], ['Print', 'primary', null]]));
   await click(doc.getElementById('uiOlPrint'));
   C.eq('Print opens the print window once', printed, 1);
   Wd.print = () => { throw new Error('no printer'); };

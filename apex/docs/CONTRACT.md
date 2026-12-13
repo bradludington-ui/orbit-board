@@ -4091,3 +4091,79 @@ the tiles, build it."*
   and contents. Messages and Help that sent a reader to the Summary name the Overview. The engine's notes, which the workbook's
   Summary sheet prints too, still say *the Summary*.
 - Version `2026-12-13.1`.
+
+## §100 The T-Rex breaks out of the ring (Brad, 12 Dec 2026, of six T-Rex mock-ups: "5"; then "Go on 200 and 201")
+
+- **The mark.** ORBIT's ring and gold satellite, with the T-Rex's head drawn larger (scale 0.98 where it was 0.72) and moved
+  up and left, so the head crosses the ring on the upper left. The ring is cut around the head with a white gap; the
+  satellite and its own gap stay where they were.
+- **Where it is drawn.** The top bar (`UI_MARK` in `src/90-ui.js`, the wordmark with its width and height dropped, its mask
+  ids the page's own) and the three pictures for slides and documents, `assets/apex-mark.svg`, `apex-wordmark.svg` and
+  `apex-logo.svg`, all written by `assets/gen.py`. Nothing else changes: no figure, no control, no word.
+- **Held by** `test/overview.test.mjs`, which reads the top bar's mark (the ring's cut is the head's own outline, 7 px wide, and
+  the head is drawn out to the ring's outer edge), and the design check (every view at 1440, 1366, 1024
+  and 390 px), which measures it as the browser draws it.
+
+## §101 The Outlook: Month or Annual, the year in review on two printed pages (Brad, 12 Dec 2026: "It would be nice to show some kind of end of year summary that somehow also reflects on the changes month over month"; of the mock-up, "I need the end of year to be a solid enhancement over the monthly outlook. This is the end of year summary. I'm ok with it being two pages. I want it to have insights and data that helps us review the year"; then "Go on 200 and 201")
+
+What he asked, after the mock-up: *"Let's add the unfunded start against end. If we can add IPT split too, that would be
+good, but only for PMO reports. I'm open to individual appropriation pages, if it's too clunky and too much. Yes, same as
+Outlook. The downside is that I don't want too many links in the menu. Maybe we change it from Monthly Outlook to Outlook and
+provide an option for Month or Annual."* To the two questions: the unfunded lists kept with the start of the year, *"yes"*;
+and *"Go consolidated and an appropriation review. Do both."*
+
+- **The menu.** Briefing's *Monthly Outlook* is now **Outlook**, with **Month | Annual** at the top of its page. Month is the
+  page of §90–§97, unchanged, still titled *Monthly Outlook: 30, 60 and 90 days*. The page opens on Month. No entry is added.
+- **Annual** reviews the year from the pull set as the start of the year (§84) to the pull on screen. Its pickers: the
+  appropriation (All, the consolidated review, or one appropriation's review) and the PMO (All PMOs, or one office). With no
+  start of the year set it says so and names where to set it. Print gives two landscape pages, each with the CUI marking.
+- **Page 1, how the year went:**
+  1. *The year in brief*: sentences written from the figures (the result against its goal; money in its last year to obligate,
+     and what of it was not obligated; the month ends at or above the goal; how much the plan changed; awards against the
+     plan; the office or IPT that stood out, where there are two or more).
+  2. *Results by appropriation*: each appropriation and FY with the plan at the start of the year and at year end, the change,
+     obligated, % and status against the goal, not obligated and its fate (expires: O&M's first year or procurement's third;
+     expired; else carries). The TOTAL's goal is weighted by the plan at year end.
+  3. *The year month by month*: for each month, the plan as recorded at that month end, obligated in the month and to date
+     (from the year-end pull's obligations by date), % against the goal, and a chart of % obligated against the goal line;
+     then each quarter's share. A month with no record reads the plan at year end and is marked *.
+- **Page 2, why:**
+  4. *Did awards happen when planned?* Every plan event the start of the year planned in the FY and had not awarded, by the
+     month it was planned: on time, early, 1–2 months late, 3 or more late, awarded with no date, not awarded and its month
+     passed (or undated), moved into the next FY, still planned later in this FY (after the Data through month), dropped.
+     Matched by requirement and PE, as Plan vs Actual matches lines; an award already in the start-of-year pull is not counted
+     again.
+  5. *Scorecard*: each office's plan at start and at year end, obligated, awards on time, average months late, new and dropped
+     requirements. **One PMO picked**, it is that office's IPTs (the plan event's Sub-PMO; a line with none under *No IPT
+     given*, last). All PMOs shows no IPT split.
+  6. *Unfunded, the start of the year against year end*: lines and $M at the start; funded during the year (left the list and
+     in the plan now), removed (left it and not in the plan), added, the change on lines still listed, at year end; the
+     largest named; a check that it adds up. Lines are matched by CCaR record, else by title.
+  7. *Into the next FY*: money that carries, money that expires, and the plan events now planned in the next FY.
+  8. *What moved the plan*: the bridge from the plan at the start of the year to year end (added, dropped, moved in place, not
+     read), its check, and the largest single changes.
+  Every sum the page prints is checked on the page, ✓ or ✗ with both figures.
+- **What the file now keeps, from this version on (nothing can be filled in for the past):**
+  - **Setting the start of the year keeps the unfunded lists loaded then** for that appropriation (as the keeper's screens
+    have them, edits included), with the pull. Clear start of year clears both. A start of the year set before this version
+    has no list kept; the Annual names it and counts it nowhere. **Keep the list loaded now**, under Annual's Unfunded (the
+    keeper's file only), asks first and then keeps the lists loaded now in their place, for the appropriations on the page: for
+    a list loaded after the start of the year was set. The pull and the time it was set stay as they are.
+  - **Every import records each office's part** of Approved and obligated, beside the totals it already recorded.
+- **The view-only copy** shows the Outlook, Month and Annual, as the keeper's file does (§95). It does not carry the import
+  history (§77 is unchanged); it carries a **month record**, each month's last import's figures alone (Approved and obligated
+  per appropriation, FY and office), which the Annual reads. A plan taken in from a copy drops it.
+- **No workbook sheet.** "Same as Outlook": the Monthly Outlook has no sheet in the workbook, so neither does the Annual; it is
+  printed from the page.
+- **The door.** A plan whose kept unfunded list or month record is not in the shape this page reads is refused on opening,
+  naming which.
+- **Help** names the Outlook, Month and Annual, and says what each Annual section holds.
+- **Held by** `test/annual.test.mjs` (80 checks), on a made-up year worked out by hand in its comments: the import record's
+  office parts, the month record (each month's last import), every Annual figure (results, months, awards, scorecard and its
+  IPTs, unfunded, into FY28, the bridge), the page drawing the model's figures, the copy's Annual matching the keeper's, the
+  door, and Keep the list loaded now. Planted mistakes each turned it red: 1–2 months late counted to 3; early counted as on
+  time; funded and removed swapped; the unfunded check without the lines still listed; the month record keeping a month's
+  first import; the copy without its month record; the door not checking the month record; a line with no IPT filed under an
+  IPT; money in its second year read as expiring; Keep the list loaded now keeping the old list. The design check measures
+  Annual (no start set, All PMOs, one office) at every width and in the copy.
+- Version `2026-12-13.2`.

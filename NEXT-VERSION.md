@@ -995,7 +995,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   appropriation.
 - **Decision** (Brad, 13 Dec 2026): *"No, don't worry about that."* Not built; kept here as the record of what the outlook does.
 
-#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; of the mock-ups, "Go with dropping the tiles, build it": built as A, APEX 2026-12-13.1, CONTRACT §99; not merged)
+#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; of the mock-ups, "Go with dropping the tiles, build it": built as A, APEX 2026-12-13.1, CONTRACT §99; merged on his "Merge when passes" of 12 Dec 2026, 8:50 PM EST (PR #117, merge commit b42b9df9; GitHub's test run passed on 8c1b5768))
 - **What he sees:** Briefing has two pages that say much the same thing. **Summary** is the Top-Line Snapshot table: each
   appropriation and FY with Approved, Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row,
   the status legend and the notes. **Overview** has an FY picker, four tiles (Approved, Authorized, Obligated, Unobligated),
@@ -1017,6 +1017,77 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - A: drop them and keep the table only (recommended: one place for each figure).
   - B: keep them under the table.
 - **Decision** (Brad, 13 Dec 2026, of two mock-ups): *"Go with dropping the tiles, build it."* Built as A.
+
+#### 200. APEX: the T-Rex breaks out of the ring (Brad, 12 Dec 2026, of six T-Rex mock-ups: *"5"*; built on his "Go on 200 and 201" of 13 Dec 2026, APEX 2026-12-13.2, CONTRACT §100; not merged)
+- **What he sees:** the APEX mark is ORBIT's ring and gold satellite with a T-Rex inside: head and shoulders, small arms. It is
+  drawn in the top bar (`UI_MARK`, `apex/src/90-ui.js`) and in `apex/assets/apex-mark.svg`, `apex-wordmark.svg` and
+  `apex-logo.svg` (for slides and documents), all written by `apex/assets/gen.py`.
+- **What he chose:** option 5 of the mock-up sheet, *Breaking out of the ring*: today's head, larger (scale 0.98 for 0.72) and
+  moved up and left, so its head crosses the ring on the upper left; the ring is cut around it with a white gap, and the
+  satellite and its gap stay where they are.
+- **Proposed fix:**
+  - `gen.py` draws option 5 (the same points as the mock-up's `rex.py`), and writes the three SVGs again.
+  - `UI_MARK` is the new `apex-wordmark.svg`, width and height dropped, as now; the mask ids stay the page's own.
+  - Check it at the top bar's size, at 16 and 32 px, and in every theme; the design check and photographs before and after at
+    1440, 1366 and 390 px. CONTRACT section, `SP.VERSION`, build, full run.
+- **To ask him:** nothing; build on go.
+
+#### 201. APEX: an Annual Outlook, the year in review on two printed pages (Brad, 12 Dec 2026: "It would be nice to show some kind of end of year summary that somehow also reflects on the changes month over month"; of the mock-up, "I need the end of year to be a solid enhancement over the monthly outlook. This is the end of year summary. I'm ok with it being two pages. I want it to have insights and data that helps us review the year"; built on his "Go on 200 and 201" of 13 Dec 2026, APEX 2026-12-13.2, CONTRACT §101; not merged)
+- **What he sees today:** Plan vs Actual compares the start of the year with the pull loaded now; the Monthly Outlook looks 30,
+  60 and 90 days ahead. Nothing reviews the year as a whole, and nothing shows it month by month.
+- **What the file already holds** (12 Dec 2026, read from the code): the start-of-year pull and the pull loaded now (§84), and
+  a record of every import, `SP.state.history`: its appropriations and, per appropriation and FY, Approved and obligated
+  (`st_totals`), with the BAE report's totals. Nothing reads those figures today; the month's last import is the month end.
+  The record has no PMO and no planned or unfunded figures.
+- **What he asked, after the two-page mock-up** (12 Dec 2026):
+  - *"Let's add the unfunded start against end."*
+  - *"If we can add IPT split too, that would be good, but only for PMO reports."*
+  - *"I'm open to individual appropriation pages, if it's too clunky and too much."*
+  - In the workbook and a view-only copy: *"Yes, same as Outlook."*
+  - *"I don't want too many links in the menu. Maybe we change it from Monthly Outlook to Outlook and provide an option for
+    Month or Annual."*
+- **Proposed:**
+  - **The menu:** Briefing's *Monthly Outlook* becomes **Outlook**, with a **Month | Annual** choice at its top. Month is
+    today's page unchanged; Annual is the year in review. The same PMO picker serves both; an appropriation picker is added
+    for Annual. No new menu entry.
+  - **Annual, page 1 (how the year went):** the year in five lines, written from the figures (result and O&M that lapses,
+    pace against goal and the Q4 share, how much the plan changed, awards against plan, the office that stood out); results
+    by appropriation, plan at start against end, obligated, status, not obligated and whether it lapses or carries; the year
+    month by month from the import record (month-end Approved and its change, obligated in the month and to date, against
+    goal), a chart of % obligated against the goal line, and the quarters' shares.
+  - **Annual, page 2 (why):** awards against the start-of-year plan, every line planned in the FY at the start sorted into on
+    time, early, 1-2 months late, 3+ months late or not awarded, by planned month; the office scorecard (plan change, %
+    obligated, awards on time, average months late, lines added and dropped); **unfunded, start against end** (lines and
+    $K at start; funded during the year, removed, still unfunded, added; the largest of each named); into FY28 (multi-year
+    money carrying, O&M lapsed, lines now planned in FY28); what moved the plan (the bridge from start to end, its check,
+    the largest single changes).
+  - **One PMO picked:** every table is that office's, and the scorecard becomes its IPTs (Sub-PMO), where the pull names
+    them. All PMOs shows no IPT split.
+  - **One appropriation picked:** the two pages are that appropriation's; All prints the portfolio. One appropriation at a
+    time keeps each page readable; printing all four is four prints.
+  - Workbook sheet and view-only copy, as the Monthly Outlook (§95). With no start of the year set, Annual says so and
+    names the button that sets it.
+- **Needs storing, from the day it is built (nothing can be filled in for the past):**
+  - **The unfunded list at the start of the year.** The tracker is replaced at each import, so its start-of-year state is
+    not in the file. Proposed: setting the start of the year also keeps a copy of the unfunded lists loaded then (a few
+    hundred lines, kilobytes), with its own *Use the list loaded now* for a list imported later; Clear start of year clears
+    it with the pull.
+  - **PMO in the import record**, so month by month can follow one office; a few kilobytes a year.
+- **Checked when built:** the award matching (a line's planned month at the start of the year against the month it was
+  awarded) reads the lines as Plan vs Actual matches them; it is the one new piece of logic and gets its own figures
+  worked out by hand. Every figure in the mock-up's checks (the bridge, the appropriation and PMO totals) is printed as a
+  check on the page.
+- **To ask him:** (1) the unfunded list's start: kept with the start of the year as above (recommended), or set on its own;
+  (2) Annual for one appropriation at a time with All as the portfolio (recommended), or All only.
+- **His answers** (12 Dec 2026): (1) *"yes"*: the unfunded lists are kept when the start of the year is set. (2) *"Go
+  consolidated and an appropriation review. Do both"*: Annual offers the consolidated review (All appropriations) and a review
+  of each appropriation, picked at its top. Nothing is built until he says go.
+- Mock-ups: 12 Dec 2026, two landscape pages, made-up data, outside the repository.
+- **Built** (13 Dec 2026) as proposed, with these readings:
+  - *"Same as Outlook"* for the workbook: the Monthly Outlook has no workbook sheet, so the Annual has none either; it is
+    printed from the page. In the view-only copy it is shown, as the Month is.
+  - The copy does not carry the import history (§77); it carries a month record, each month's last import's figures alone.
+  - *Use the list loaded now* is **Keep the list loaded now**, under Annual's Unfunded, in the keeper's file only.
 
 ## Later
 

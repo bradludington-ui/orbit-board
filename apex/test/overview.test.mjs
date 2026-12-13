@@ -73,7 +73,13 @@ try {
       && T.doc.querySelector('h1.brand svg.logo').getAttribute('aria-hidden') === 'true' && !T.doc.querySelector('h1.brand svg.logo [href], h1.brand svg.logo image')
       && T.doc.querySelector('h1.brand .bn').textContent === 'APEX');
     C.chk('the logo is the ring, its satellite and the T-Rex, and the ids it uses are used once', T.doc.querySelectorAll('h1.brand svg.logo circle').length >= 3
-      && T.doc.querySelectorAll('#a-w-ring').length === 1 && T.doc.querySelectorAll('#a-w-in').length === 1);
+      && T.doc.querySelectorAll('#a-w-ring').length === 1 && T.doc.querySelectorAll('#a-w-out').length === 1);
+    // §100 (item 200) the T-Rex breaks out of the ring: the ring is cut around it (its path is in the ring's mask) and,
+    // being over the ring, it is clipped by the ring's outer edge, not its inner one
+    { const L = T.doc.querySelector('h1.brand svg.logo'), rex = L && L.querySelector('path[clip-path="url(#a-w-out)"]'), cut = L && L.querySelector('#a-w-ring path');
+      const clip = L && L.querySelector('#a-w-out circle');
+      C.chk('§100: the T-Rex breaks out of the ring: the ring is cut around it and it is drawn out to the ring\'s outer edge',
+        !!rex && !!cut && cut.getAttribute('d') === rex.getAttribute('d') && cut.getAttribute('stroke-width') === '7' && !!clip && clip.getAttribute('r') === '46'); }
     C.chk('no data yet: the menu is not drawn and the page is on a sheet', T.doc.getElementById('uiNav').hidden && T.main().className === 'sheet');
     C.chk('the page still carries the marker every saved file carries', !!T.doc.querySelector('meta[name="sfcb-spend-plan"]'));
     C.eq('no data yet: no script error', T.errors(), []);
@@ -86,7 +92,7 @@ try {
     let m = T.main();
     const nav = [...T.doc.querySelectorAll('#uiNav button')];
     C.eq('the menu lists every view, grouped by what a reader is looking for', nav.map(b => b.textContent),
-      ['Overview', 'Monthly Outlook', 'Slide Blocks', 'Spend Plan PDFs', 'PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual', 'Unfunded', 'CR Cash Needs', 'SRRB', 'Requirements', 'My PMO', 'Calendar', 'Charts', 'SFWG', 'Unobligated', 'Import Report', 'What Changed', 'Settings']   /* §83 Briefing first, Explore under Tools; §86 Plan vs Actual after OPN */);
+      ['Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs', 'PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual', 'Unfunded', 'CR Cash Needs', 'SRRB', 'Requirements', 'My PMO', 'Calendar', 'Charts', 'SFWG', 'Unobligated', 'Import Report', 'What Changed', 'Settings']   /* §83 Briefing first, Explore under Tools; §86 Plan vs Actual after OPN */);
     C.chk('§99 the page opens on the Overview, a view on the dark frame', T.opened === 'overview' && T.doc.querySelector('#uiNav [data-v=overview]').getAttribute('aria-pressed') === 'true' && m.className === 'ov');
     C.chk('§99 the Summary’s table comes first, its title above it, then By fiscal year', [...m.children].filter(e => e.id !== 'uiFilters')[0].classList.contains('ovsum')
       && m.querySelector('.ovsum h2.title').textContent.startsWith('F-35 Sustainment Financial Execution - Top-Line Snapshot') && !!m.querySelector('.ovsum table.top')

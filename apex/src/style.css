@@ -1230,3 +1230,42 @@ table.olli td.olwhen{white-space:nowrap;color:var(--smut)}
   main.ol .olline{flex:1 1 auto;border-bottom:1px solid #000}main.ol .olline.olshort{flex:0 0 1.3in}
   main.ol table.olt th.olw,main.ol table.olt th.olrest,main.ol h3.olsec,main.ol .ovsvg,main.ol .stc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* §101 THE ANNUAL OUTLOOK: the Outlook's Annual choice. Its sections under the Month's bars, its tables the grid's, two
+   printed landscape sheets: how the year went, then why. Its controls are the kinds every view uses (§82). */
+.anlines{margin:2px 0 0;padding-left:18px}
+.anlines li{margin:2px 0}
+table.grid.ant{width:100%}
+table.grid.ant td.anfate{white-space:nowrap}
+.anrow{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
+.anrow > .tw{flex:1.6 1 0;min-width:0}
+.anrow > .anside,.anrow > .anc{flex:1 1 0;min-width:0;margin:0}
+.anrow > .antop,.anrow > p.none{flex:1.4 1 0;min-width:0;margin:0}
+.anside > table.olli{margin:0 0 6px}
+.anc figcaption{font-weight:700;font-size:12px}
+table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px solid var(--sink)}
+.anchk{margin:2px 0 6px}.anchk.bad{color:var(--wine);font-weight:700}
+.anbr{margin:2px 0 6px}
+.anhead2{display:none}
+/* the TOTAL's status keeps its fill and the status words' ink (the total row's white is for its navy) */
+.grid.ant tr.total td.st.st-green,.grid.ant tr.total td.st.st-yellow{color:#000}
+.grid.ant tr.total td.st.st-green{background:var(--green)}.grid.ant tr.total td.st.st-yellow{background:var(--yellow)}.grid.ant tr.total td.st.st-red{background:var(--red)}
+.answ{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid var(--sink);vertical-align:-1px}
+.an-ontime{fill:var(--green);background:var(--green)}.an-early{fill:#5fb8a8;background:#5fb8a8}.an-late{fill:var(--yellow);background:var(--yellow)}
+.an-late3{fill:var(--red);background:var(--red)}.an-nodate{fill:#9aa6b4;background:#9aa6b4}.an-open{fill:#46505e;background:#46505e}
+.an-nextfy{fill:var(--steal);background:var(--steal)}.an-later{fill:#c3d4e6;background:#c3d4e6}.an-dropped{fill:#fff;background:#fff}
+.ansvg .anb{stroke:var(--sink);stroke-width:.5}
+@media (max-width:900px){.anrow{flex-wrap:wrap}.anrow > *{flex:1 1 100% !important}}
+@media print{
+  main.ann .anp2{break-before:page}
+  main.ann .anhead2{display:block}
+  main.ann table.grid.ant{font-size:8.5px}
+  main.ann table.grid.ant th,main.ann table.grid.ant td{padding:0 3px;line-height:1.2}
+  main.ann table.grid.ant caption{font-size:9px}
+  main.ann .anlines{font-size:9px;padding-left:12px}main.ann .anlines li{margin:0}
+  main.ann .anrow{gap:6px;margin:0 0 3px}
+  main.ann .anrow{flex-wrap:nowrap}
+  main.ann .anc figcaption{font-size:8.5px}
+  main.ann table.olli{table-layout:auto}main.ann table.olli td{white-space:normal}
+  main.ann .anchk,main.ann .anbr{font-size:8.5px;margin:1px 0 3px}
+  main.ann .answ,main.ann .anb{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

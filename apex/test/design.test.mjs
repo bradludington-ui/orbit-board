@@ -299,6 +299,24 @@ try {
   };
   const help = async p => { await p.evaluate(() => document.getElementById('uiHelp').click()); await p.waitForTimeout(250); };
 
+  const annual = async (p, who, phone, keeper) => {
+    await go(p, 'outlook');
+    const on = async () => { const ok = await p.evaluate(() => { const b = document.querySelector('[data-act=olmode][data-m=annual]'); if (b) b.click(); return !!b; }); await p.waitForTimeout(300); return ok; };
+    if (keeper) {
+      C.chk(who + ': the Outlook’s Annual opens, and says no start of the year is set', await on() && await p.evaluate(() => !!document.getElementById('uiAnNone')));
+      await measure(p, who + ' Outlook Annual, no start of the year', phone);
+      const set = await p.evaluate(() => ['om', 'ff'].map(ap => SP.setYearStart(ap, 'current', '2026-11-14T16:00:00.000Z').ok));
+      C.eq(who + ': the start of the year is set for O&M and Full Fund', J(set), J([true, true]));
+      await go(p, 'outlook');
+    }
+    C.chk(who + ': the Annual Outlook draws its year in review', await on() && await p.evaluate(() => !!document.getElementById('uiAnRes') && !document.getElementById('uiAnNone')));
+    await measure(p, who + ' Outlook Annual, All PMOs', phone);
+    const one = await p.evaluate(() => { const s = document.getElementById('uiOlPmo'); const o = s && [...s.options].find(x => x.value !== '' && x.value !== '*'); if (!o) return null; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return o.value; });
+    await p.waitForTimeout(300);
+    C.chk(who + ': one office picked, its scorecard is by IPT', !!one && await p.evaluate(() => /IPT/.test((document.getElementById('uiAnSecScore') || {}).textContent || '')), String(one));
+    await measure(p, who + ' Outlook Annual, one office', phone);
+    await p.evaluate(() => { const b = document.querySelector('[data-act=olmode][data-m=month]'); if (b) b.click(); }); await p.waitForTimeout(250);
+  };
   let copyHtml = null;
   for (const [width, phone] of [[1440, false], [1366, false], [1024, false], [390, true]]) {
     const { p, errs, cx } = await open(width, PAGE, phone);
@@ -328,6 +346,9 @@ try {
     C.chk('at ' + width + ' px: SFWG mode’s Ranked 1–N opens, and a line moves', sr && sm);
     await measure(p, 'keeper ' + width + ' SFWG, Ranked 1–N', phone);
     await p.evaluate(() => { const b = document.querySelector('[data-act=sfwg][data-v=off]'); if (b) b.click(); }); await p.waitForTimeout(250);
+    // §101 the Outlook's Annual: before a start of the year is set (it says so), then with one set (O&M and Full Fund, from
+    // the plan as imported), for All PMOs and for one office (its scorecard by IPT); the copy below is made with it set
+    await annual(p, 'keeper ' + width, phone, true);
     if (!copyHtml) copyHtml = await p.evaluate(() => SP.viewOnlyHtml());
     await sees(p, width, phone, 'the keeper’s page');
     C.eq('at ' + width + ' px: no script error in the keeper’s page', J(errs), '[]');
@@ -343,6 +364,7 @@ try {
     C.chk('at ' + width + ' px: the copy has its views', V.length >= 8, J(V));
     for (const v of V) { await go(p, v); await measure(p, 'copy ' + width + ' ' + v, phone); }
     await help(p); await measure(p, 'copy ' + width + ' help', phone);
+    await annual(p, 'copy ' + width, phone, false);
     await sees(p, width, phone, 'the copy');
     C.eq('at ' + width + ' px: no script error in the copy', J(errs), '[]');
     await cx.close();
