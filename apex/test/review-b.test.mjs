@@ -87,7 +87,7 @@ try {
     C.chk('I09: a keeper’s page still says which plan it opened', /^Opened the plan saved/.test(K.doc.getElementById('uiMsg').textContent), K.doc.getElementById('uiMsg').textContent);
     C.eq('I09: a view-only copy does not say the plain opening notice', V.doc.getElementById('uiMsg').textContent, '');
     C.chk('I09: a view-only copy still says Data through as words, and no First FY (§35, §48)', /^Data through Oct-2026( · Published \d{1,2} [A-Z][a-z]{2} \d{4})?$/.test(V.doc.getElementById('uiAsOfText').textContent), V.doc.getElementById('uiAsOfText').textContent);
-    C.eq('I64: with data the window’s title names the view, the year and the copy', [K.doc.title, V.doc.title], ['CUI - Summary - APEX FY27', V.doc.title.startsWith('CUI - Summary - APEX FY27 (view only) · data through ') ? V.doc.title : 'CUI - Summary - APEX FY27 (view only) · data through …']);
+    C.eq('I64: with data the window’s title names the view, the year and the copy', [K.doc.title, V.doc.title], ['CUI - Overview - APEX FY27', V.doc.title.startsWith('CUI - Overview - APEX FY27 (view only) · data through ') ? V.doc.title : 'CUI - Overview - APEX FY27 (view only) · data through …']);
     await K.view('cal');
     C.eq('I64: … and follows a change of view', K.doc.title, 'CUI - Calendar - APEX FY27');
     K.click(K.doc.getElementById('uiHelp')); await settle();
@@ -155,7 +155,8 @@ try {
     C.chk('I34: on paper, the line says what was searched for', /Picked on this page: Find “number 3”$/.test(K.doc.getElementById('uiPrintHead').textContent), K.doc.getElementById('uiPrintHead').textContent);
     await K.view('mypmo');
     C.chk('I34: … and what office was picked', /Picked on this page: Choose your PMO [^·]+?( · Coming up [^·]+)?$/.test(K.doc.getElementById('uiPrintHead').textContent), K.doc.getElementById('uiPrintHead').textContent);
-    await K.view('overview');
+    // §99 the Overview has a fiscal-year picker since it holds the Summary: a view with none, the Import report, says nothing
+    await K.view('report');
     C.chk('I34: … and nothing where nothing is picked', !/Picked on this page/.test(K.doc.getElementById('uiPrintHead').textContent) && /All services, both lanes$/.test(K.doc.getElementById('uiPrintHead').textContent), K.doc.getElementById('uiPrintHead').textContent);
     C.eq('no script error in jsdom', J([K, V].flatMap(T => T.t.errors.filter(x => !/^Not implemented: (Window's scrollTo\(\) method|HTMLInputElement\.prototype\.click|HTMLCanvasElement)/.test(String(x))))), '[]');
     K.t.close(); V.t.close();
