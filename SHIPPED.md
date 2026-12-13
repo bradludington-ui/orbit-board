@@ -17,8 +17,11 @@ CONTRACT §99 is its record.
 - **Held by:** `test/overview.test.mjs` rewritten for the merged page (84 checks, figures worked by hand from the fixture),
   seven planted mistakes each turned it red: tiles put back, the table moved under the charts, the table following the FY
   picker, the mark notes said twice, the page opening elsewhere, Summary back in the menu, the old chart-card sentence. Tests
-  that opened the Summary to read its table open the Overview. The full run, the design check and photographs before and
-  after at 1440, 1366 and 390 px.
+  that opened the Summary to read its table open the Overview; the old-against-new tests compare the old Summary with the new
+  page's top (`viewAsBefore`, `mainAsBefore`). The print check that read the tiles now reads the table: its words off a fill
+  clear 4.5:1 on white, and its status and total fills are kept (two planted mistakes, light words and dropped fills, each
+  caught). Full run 13 Dec 2026, 8:09 PM EST: all 87 test files pass; the design check, 153 states, no new finding.
+  Photographs before and after at 1440, 1366 and 390 px.
 
 ### APEX 2026-12-12.3: one rule in one place, and no work done twice -- item 197 (1 to 5), built on Brad's "Let's go for it" of 12 Dec 2026; merged on his "Merge" of 12 Dec 2026, 6:35 PM EST (PR #116)
 CONTRACT §98 is its record.
