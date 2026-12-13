@@ -2444,6 +2444,8 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
 // plan at each month end is this file's record of that month's last import (SP.monthRecordOf), null where none was recorded
 // (and for one office, an import before §101). % obligated = to date over that plan, or over the plan at year end where the
 // month has no record (est: true). The goal is each block's goal for the month, weighted by its plan at year end.
+// §102: with a service or lane switched off (byView) no month reads the record, which keeps every service and lane; the last
+// closed month's to date also counts the obligated money dated in no closed month (undated), so it equals Results' Obligated.
 // AWARDS: every plan event the start of the year planned, not awarded then and dated Oct to Sep of the execution year, by
 // requirement and plan event (the start's earliest month). In the year-end pull: awarded since (the earliest new award: on
 // time in the planned month, early, 1–2 or 3+ months late); still planned (later this year, in the next year, or not awarded
@@ -2488,7 +2490,13 @@ SP.annualOf = function annualOf(X, o) {
   out.results = { rows, total: T };
   // MONTHS
   const R = opt.record && typeof opt.record === 'object' ? opt.record : {};
+  // §102 the import record keeps every service and both lanes, so with a switch off its month-end plan is not the plan the
+  // obligated figures are counted against: the month is measured against the plan at year end as the switches leave it,
+  // marked *, as a month with no record is (math review, 13 Dec 2026: with USAF off a month read 14.26% against Results' 18.54%)
+  const byView = !!(X && X.shown && X.shown.all === false);
+  out.byView = byView;
   const recOf = (ym, x) => {
+    if (byView) return null;
     const A = Object.prototype.hasOwnProperty.call(R, x.b.ap) ? R[x.b.ap] : null, e = A && Object.prototype.hasOwnProperty.call(A, ym) ? A[ym] : null;
     if (!e) return null;
     const fy = String(x.b.fy);
@@ -2498,11 +2506,17 @@ SP.annualOf = function annualOf(X, o) {
     return p ? p[0] : 0;
   };
   const months = [];
+  // §102 obligations with no date, or dated after the last closed month (later in the year, or after September), are in
+  // Results' Obligated and in no closed month: the last closed month's to date counts them, so it ends where Results does
+  // (math review, 13 Dec 2026: $1.33M short)
+  const undated = sum(parts.map(x => x.exec[ENG_NEXT] + x.exec[ENG_NODATE] + sum(x.exec.slice(Math.max(1, ai + 1), 13))));
+  out.undated = undated;
   let cum = sum(parts.map(x => x.exec[0])), prevAp = null;
   for (let i = 1; i <= 12; i++) {
     const ym = Number.isInteger(E) ? ymOf((E - 1) * 12 + 9 + i - 1) : '', closed = i <= ai;
     const inMonth = sum(parts.map(x => x.exec[i]));
     if (closed) cum += inMonth;
+    if (closed && i === Math.min(ai, 12)) cum += undated;
     const recs = parts.map(x => recOf(ym, x)), approved = parts.length && recs.every(v => v !== null) ? sum(recs) : null;
     const goal = wGoal(parts.map(x => x.now), parts.map(x => (x.b.months[i] ? x.b.months[i].goal : null)));
     const base = approved !== null ? approved : T.now, pct = closed && base ? cum / base : null;

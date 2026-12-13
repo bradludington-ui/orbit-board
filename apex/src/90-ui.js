@@ -1640,7 +1640,7 @@ function ui_vAnnual(M0, offices, P) {
     + '<td class="anfate">' + ui_e([T.expires ? SP.fmtMText(T.expires) + ' expires' : '', T.carries ? SP.fmtMText(T.carries) + ' carries' : '', T.expired ? SP.fmtMText(T.expired) + ' expired' : ''].filter(Boolean).join(' · ')) + '</td></tr></tfoot></table></div>'
     + '<p class="olnote">The goal of the TOTAL is each block’s OSD goal for ' + ui_e(A.asOfLabel) + ', weighted by its plan at year end. A BAE report is not read here: Plan is the CCaR plan.</p>';
   // 3 MONTH BY MONTH
-  const ms = A.months, anyEst = ms.some(m => m.est);
+  const ms = A.months, anyEst = ms.some(m => m.est), lastShut = ms.filter(m => m.closed).pop();
   const mrow = m => '<tr data-ym="' + ui_e(m.ym) + '"><th scope="row">' + ui_e(m.label) + '</th>' + ui_m(m.approved) + ui_m(m.change) + ui_m(m.inMonth) + ui_m(m.toDate)
     + '<td class="n">' + (m.pct === null ? '' : ui_e(SP.fmtPct(m.pct)) + (m.est ? '*' : '')) + '</td>' + ui_p(m.goal) + '<td class="n">' + (m.against === null ? '' : ui_e(SP.fmtDelta(m.against))) + '</td>' + ui_st(m.status) + '</tr>';
   const chart = ui_ovChart({ apLabel: 'The year', fy: A.E, later: null, months: ms.map(m => ({ label: m.label || '', v: m.pct, goal: m.goal, kind: 'actual', status: m.status })) });
@@ -1652,7 +1652,9 @@ function ui_vAnnual(M0, offices, P) {
     + '<th scope="col" class="n">Against goal</th><th scope="col">Status</th></tr></thead><tbody>' + ms.map(mrow).join('') + '</tbody></table></div>'
     + '<div class="anside"><figure class="ovc anc"><figcaption>% obligated to date against the OSD goal</figcaption>' + chart + '</figure>' + qs + '</div></div>'
     + '<p class="olnote">Plan at month end: the last import of that month' + (P ? ', its figures for ' + ui_e(P.label) : '') + '. Obligated: the year-end pull’s Actual Execution by the month it is dated; to date adds Prior Yr.'
-    + (anyEst ? ' * No import of that month was recorded' + (P ? ' with each office’s figures (an import before this version)' : '') + ': % is of the plan at year end.' : '') + '</p>';
+    + (A.byView ? ' * Some services or lanes are switched off, and the import record keeps every service and both lanes: each month’s % is of the plan at year end as the switches leave it, and Plan at month end is not shown.'
+      : anyEst ? ' * No import of that month was recorded' + (P ? ' with each office’s figures (an import before this version)' : '') + ': % is of the plan at year end.' : '')
+    + (A.undated && lastShut ? ' Obligated to date in ' + ui_e(lastShut.label) + ' also counts ' + ui_e(SP.fmtMText(A.undated)) + ' obligated with no date or dated after it, so it ends where Results does.' : '') + '</p>';
   const page1 = top + brief + res + mon;
   // 4 AWARDS AGAINST PLAN
   const aw = A.awards, by = aw.by;
@@ -4000,7 +4002,7 @@ function ui_vHelpAll() {
       + 'whose scorecard is then by IPT (the Sub-PMO). It is in your own file and in every view-only copy; it has no sheet in the workbook.',
       'Page 1: the year in brief, written from the figures; results by appropriation (the plan at the start of the year and at year end, obligated against the OSD goal, and what is not '
       + 'obligated: expiring, expired or carrying); and the year month by month, each month’s plan as recorded at its last import, with a chart and the quarters. A month with no record '
-      + 'reads the plan at year end and is marked *.',
+      + 'reads the plan at year end and is marked *; so does every month while a service or lane is switched off, since the record keeps them all. The last month’s obligated to date also counts what was obligated with no date or dated after it, so it ends where Results does.',
       'Page 2: whether awards happened when the start of the year planned them; the scorecard; unfunded, the start of the year against year end (funded, removed, added, and the '
       + 'change on lines still listed, matched by CCaR record, else title); what goes into the next year; and what moved the plan. Every sum is checked on the page, ✓ or ✗.',
       'Setting the start of the year keeps the unfunded lists loaded then. If the list was loaded later, <strong>Keep the list loaded now</strong>, under Unfunded, keeps it in their place, after asking. '
