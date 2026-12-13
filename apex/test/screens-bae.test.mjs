@@ -35,7 +35,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, oldUnobligatedHeadings } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, viewAsBefore, switchesOf, oldUnobligatedHeadings } from './harness.mjs';
 const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 oldUnobligatedHeadings();   // this file compares the screens with builds from before 19 Nov 2026
 
@@ -824,7 +824,7 @@ try {
       same('the top (its pulls line and its message)', T => T.doc.getElementById('uiPulls').innerHTML + '|' + T.doc.getElementById('uiMsg').innerHTML);
       same('the switches', T => switchesOf(T)   /* §78: the switches sit in drop-downs of the filter bar: compared as switches */);
       for (const v of ['overview', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
-        await A.view(v); await B.view(v);
+        await A.view(v); await B.view(viewAsBefore(B, v));
         if (v === 'changes') {
           for (const T of [A, B]) for (const b of [...T.main().querySelectorAll('button[data-act=diff]:not([disabled])')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
         }
@@ -845,7 +845,7 @@ try {
         for (const T of [A, B]) { T.change(T.main().querySelector('input[data-act=auth][data-i="1"]'), val); await settle(); }
         same('Settings after typing “' + val + '”', T => mainAsBefore(T));
         same('the message after typing “' + val + '”', T => T.msg());
-        await A.view('overview'); await B.view('overview');
+        await A.view('overview'); await B.view(viewAsBefore(B, 'overview'));
         same('the Summary after typing “' + val + '”', T => mainAsBefore(T));
         await A.view('settings'); await B.view('settings');
       }

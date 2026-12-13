@@ -29,7 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, switchesOf, keepEveryYear, fy96Source } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, viewAsBefore, switchesOf, keepEveryYear, fy96Source } from './harness.mjs';
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -706,7 +706,7 @@ try {
     C.chk('… and What changed compares two pulls and two reports', !!A.main().querySelector('section.chg.bae') && !!A.main().querySelector('section.chg.bae table')
       && A.main().querySelectorAll('button[data-act=diff]').length > 0, flat(A.main().textContent).slice(0, 300));
     for (const v of ['overview', 'slides', 'om', 'ff', 'sp', 'opn', 'na', 'report', 'changes', 'settings']) {
-      await A.view(v); await Bp.view(v);
+      await A.view(v); await Bp.view(viewAsBefore(Bp, v));
       if (v === 'changes') {
         for (const T of [A, Bp]) for (const b of [...T.main().querySelectorAll('button[data-act=diff]:not([disabled])')]) { T.click(T.doc.querySelector('[data-fkey="' + b.getAttribute('data-fkey') + '"]')); await settle(); }
       }
@@ -720,7 +720,7 @@ try {
     }
     // a switch off, then the Summary and the Import report again
     for (const T of [A, Bp]) { const box = T.doc.querySelector('#uiFilters input[type=checkbox]'); box.checked = false; box.dispatchEvent(new T.W.Event('change', { bubbles: true })); await settle(); }
-    for (const v of ['overview', 'report', 'settings']) { await A.view(v); await Bp.view(v); same16('the ' + v + ' view with a switch off', v); }
+    for (const v of ['overview', 'report', 'settings']) { await A.view(v); await Bp.view(viewAsBefore(Bp, v)); same16('the ' + v + ' view with a switch off', v); }
     C.eq('no script error on either page', A.errors().concat(Bp.errors()), []);
     A.t.close(); Bp.t.close(); tb.close();
   });
