@@ -969,6 +969,32 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   after at 1440, 1366 and 390 px say so.
 - **Recommended:** 1 to 5 as one version (6 and 7 if he wants them). Nothing is built until he says go.
 
+#### 198. APEX: the Monthly Outlook adds up a Special CCaR as one line (Brad, 13 Dec 2026: "For these records, I need the obligation or award totals to sum up at the record level on the monthly outlook. Can you confirm this is happening?"; queued, not built)
+- **What he sees:** Settings › Special CCaRs lists the CCaR numbers that are one item on the Unobligated lists, one line on the
+  Award calendar (§22) and one line a month on My PMO's lists (§28). The Monthly Outlook does not use the list.
+- **What testing showed** (13 Dec 2026, made-up data, nothing committed): one invented special CCaR number with three titles
+  (two under one office, one under another), three plan events in December (0.9, 0.7 and 0.5 $M) and two awarded in November.
+  - The December list showed *Zed One 0.9* in fifth place; the other two titles were inside *and 3 more*. Added together
+    (2.1 $M) it would be third.
+  - *Awarded this month* counted it as 2 requirements, and *Planned, next 90 days* as 3.
+  - The dollars in the tiles and the table are right; only the lines and the counts split the number.
+- **Why:** the outlook lists requirements as `SP.requirementsOf` makes them, one per office, title and CCaR number
+  (`apex/src/40-engine.js`, `SP.outlookOf`). It never reads `settings.special`. An ordinary CCaR record already adds up its
+  plan events in a month into one line.
+- **Proposed fix:**
+  - In `SP.outlookOf`, on each of the 30, 60 and 90 day lists, a number on the Special CCaRs list is one line a month. Its
+    plan events in that month are added together whatever their title, office, appropriation or year, matched by `SP.normKey`,
+    as the Award calendar and My PMO do. The line is named by its number and the title that carries the most money, with how
+    many more titles.
+  - It is ranked by its sum among the five. The *and N more* count and money count it once.
+  - *Awarded this month*, *Planned, next 90 days* and each appropriation row's count count it once.
+  - No dollar figure changes. The PMO picker narrows it as it narrows the rest.
+  - CONTRACT section, Help line, `SP.VERSION`. Tests use invented numbers with every figure worked out by hand, each proved by
+    a planted mistake. Full run, design check, and photographs before and after at 1440, 1366 and 390 px and printed.
+- **To ask him:** one line across appropriations and years in the month (as the calendar and My PMO do; recommended), or one per
+  appropriation.
+- Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
