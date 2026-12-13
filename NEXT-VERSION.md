@@ -969,7 +969,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   after at 1440, 1366 and 390 px say so.
 - **Recommended:** 1 to 5 as one version (6 and 7 if he wants them). Nothing is built until he says go.
 
-#### 198. APEX: the Monthly Outlook adds up a Special CCaR as one line (Brad, 13 Dec 2026: "For these records, I need the obligation or award totals to sum up at the record level on the monthly outlook. Can you confirm this is happening?"; queued, not built)
+#### 198. APEX: the Monthly Outlook adds up a Special CCaR as one line (Brad, 13 Dec 2026: "For these records, I need the obligation or award totals to sum up at the record level on the monthly outlook. Can you confirm this is happening?"; queued, then not wanted: Brad, 13 Dec 2026, "No, don't worry about that". Not built)
 - **What he sees:** Settings › Special CCaRs lists the CCaR numbers that are one item on the Unobligated lists, one line on the
   Award calendar (§22) and one line a month on My PMO's lists (§28). The Monthly Outlook does not use the list.
 - **What testing showed** (13 Dec 2026, made-up data, nothing committed): one invented special CCaR number with three titles
@@ -993,6 +993,29 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
     a planted mistake. Full run, design check, and photographs before and after at 1440, 1366 and 390 px and printed.
 - **To ask him:** one line across appropriations and years in the month (as the calendar and My PMO do; recommended), or one per
   appropriation.
+- **Decision** (Brad, 13 Dec 2026): *"No, don't worry about that."* Not built; kept here as the record of what the outlook does.
+
+#### 199. APEX: one Overview page, with the Summary's table at its top (Brad, 13 Dec 2026: "Let's merge Summary and Overview into an Overview section. I want this to be at the top of this section."; queued, not built)
+- **What he sees:** Briefing has two pages that say much the same thing. **Summary** is the Top-Line Snapshot table: each
+  appropriation and FY with Approved, Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row,
+  the status legend and the notes. **Overview** has an FY picker, four tiles (Approved, Authorized, Obligated, Unobligated),
+  the count of blocks in each status with an *Open the Summary* button, the monthly Obligation % charts, and Approved by
+  appropriation. The page opens on the Summary (§29).
+- **Proposed:**
+  - Briefing lists **Overview, Monthly Outlook, Slide Blocks, Spend Plan PDFs**. The Summary entry goes.
+  - The Overview, top to bottom: the Summary's title (*F-35 Sustainment Financial Execution - Top-Line Snapshot (FY27Q1)*),
+    its explanation line, its table with the TOTAL row, the status legend and the notes; then the Overview's FY picker, its
+    charts and Approved by appropriation. *Open the Summary* goes, since the table is on the page.
+  - The page opens on the Overview, in the keeper's file and in a view-only copy. A copy's two *Start here* buttons
+    (Requirements, My PMO) stay above the table. A page left on the Summary opens on the Overview.
+  - No figure changes. The workbook's Summary sheet, the PDFs and the slide pictures keep their names and contents; this is
+    the screen only.
+  - CONTRACT section with his words, Help, `SP.VERSION`. Tests that open the Summary open the Overview and find the same
+    table. Full run, design check, and photographs before and after at 1440, 1366 and 390 px.
+- **To ask him:** the four tiles and the status counts say what the table's TOTAL row and Status column already say (the tiles
+  follow the FY picker; the table always shows every FY).
+  - A: drop them and keep the table only (recommended: one place for each figure).
+  - B: keep them under the table.
 - Nothing is built until he says go.
 
 ## Later
