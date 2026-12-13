@@ -1018,7 +1018,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - B: keep them under the table.
 - **Decision** (Brad, 13 Dec 2026, of two mock-ups): *"Go with dropping the tiles, build it."* Built as A.
 
-#### 200. APEX: the T-Rex breaks out of the ring (Brad, 12 Dec 2026, of six T-Rex mock-ups: *"5"*)
+#### 200. APEX: the T-Rex breaks out of the ring (Brad, 12 Dec 2026, of six T-Rex mock-ups: *"5"*; built on his "Go on 200 and 201" of 13 Dec 2026, APEX 2026-12-13.2, CONTRACT §100; not merged)
 - **What he sees:** the APEX mark is ORBIT's ring and gold satellite with a T-Rex inside: head and shoulders, small arms. It is
   drawn in the top bar (`UI_MARK`, `apex/src/90-ui.js`) and in `apex/assets/apex-mark.svg`, `apex-wordmark.svg` and
   `apex-logo.svg` (for slides and documents), all written by `apex/assets/gen.py`.
@@ -1032,7 +1032,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
     1440, 1366 and 390 px. CONTRACT section, `SP.VERSION`, build, full run.
 - **To ask him:** nothing; build on go.
 
-#### 201. APEX: an Annual Outlook, the year in review on two printed pages (Brad, 12 Dec 2026: "It would be nice to show some kind of end of year summary that somehow also reflects on the changes month over month"; of the mock-up, "I need the end of year to be a solid enhancement over the monthly outlook. This is the end of year summary. I'm ok with it being two pages. I want it to have insights and data that helps us review the year"; queued, not built)
+#### 201. APEX: an Annual Outlook, the year in review on two printed pages (Brad, 12 Dec 2026: "It would be nice to show some kind of end of year summary that somehow also reflects on the changes month over month"; of the mock-up, "I need the end of year to be a solid enhancement over the monthly outlook. This is the end of year summary. I'm ok with it being two pages. I want it to have insights and data that helps us review the year"; built on his "Go on 200 and 201" of 13 Dec 2026, APEX 2026-12-13.2, CONTRACT §101; not merged)
 - **What he sees today:** Plan vs Actual compares the start of the year with the pull loaded now; the Monthly Outlook looks 30,
   60 and 90 days ahead. Nothing reviews the year as a whole, and nothing shows it month by month.
 - **What the file already holds** (12 Dec 2026, read from the code): the start-of-year pull and the pull loaded now (§84), and
@@ -1083,6 +1083,11 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   consolidated and an appropriation review. Do both"*: Annual offers the consolidated review (All appropriations) and a review
   of each appropriation, picked at its top. Nothing is built until he says go.
 - Mock-ups: 12 Dec 2026, two landscape pages, made-up data, outside the repository.
+- **Built** (13 Dec 2026) as proposed, with these readings:
+  - *"Same as Outlook"* for the workbook: the Monthly Outlook has no workbook sheet, so the Annual has none either; it is
+    printed from the page. In the view-only copy it is shown, as the Month is.
+  - The copy does not carry the import history (§77); it carries a month record, each month's last import's figures alone.
+  - *Use the list loaded now* is **Keep the list loaded now**, under Annual's Unfunded, in the keeper's file only.
 
 ## Later
 

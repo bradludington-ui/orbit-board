@@ -1677,7 +1677,7 @@ function ui_vAnnual(M0, offices, P) {
   const Uf = A.ufr;
   let ufr = band('uiAnSecUfr', '5', 'Unfunded: the start of the year against year end', 'the tracker’s lines, matched by CCaR record (else title)');
   if (!Uf.kept.length) ufr += '<p class="none" id="uiAnUfrNone">The unfunded list at the start of the year was not kept: ' + ui_e(ui_andW(Uf.notKept)) + '’s start of the year was set before this version. '
-    + (vo ? '' : 'Setting the start of the year again keeps the list loaded then.') + '</p>';
+    + (vo ? '' : 'Keep the unfunded list loaded now below.') + '</p>';
   else {
     const c = (w, n, cents, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + w + '</th><td class="n">' + SP.fmtInt(n) + '</td>' + ui_m(cents) + '</tr>';
     ufr += '<div class="anrow"><div class="anside"><table class="olli anuf" id="uiAnUfr"><thead><tr><th scope="col"></th><th scope="col" class="n">Lines</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
@@ -1689,6 +1689,12 @@ function ui_vAnnual(M0, offices, P) {
         + Uf.top.map(t => '<tr><td>' + ({ funded: 'Funded', removed: 'Removed', added: 'Added' })[t.what] + '</td><td class="olnm">' + ui_e(t.line.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(t.line.pmoLabel)) + '</td>' + ui_m(t.cents) + '</tr>').join('')
         + '</tbody></table>' : '<p class="none">No line left the list or joined it.</p>') + '</div>'
       + (Uf.notKept.length ? '<p class="olnote">' + ui_e(ui_andW(Uf.notKept)) + ': the list at the start of the year was not kept (set before this version), so ' + (Uf.notKept.length === 1 ? 'it is' : 'they are') + ' not counted here.</p>' : '');
+  }
+  // the keeper keeps the list loaded now as the start of the year's, for the appropriations on the page (one loaded after the start)
+  if (!vo) {
+    const aps = X.aps.filter(a => ui.ol.ap === null || a.ap === ui.ol.ap);
+    if (aps.length) ufr += '<p class="olnote anufkeep" id="uiAnUfrKeep">The list at the start of the year is the one loaded when the start of the year was set. '
+      + 'If the unfunded list was loaded after that: <button type="button" data-act="anufr" data-fkey="anufr" data-ap="' + ui_e(aps.map(a => a.ap).join(',')) + '">Keep the list loaded now</button></p>';
   }
   // 7 INTO THE NEXT YEAR
   const Nx = A.next;
@@ -3970,8 +3976,8 @@ function ui_vHelpAll() {
       'A requirement’s name in either opens it on Find a requirement.',
     ])
     // §90 the Monthly Outlook
-    + '<h3 class="sub">The Monthly Outlook</h3>' + li([
-      '<strong>Monthly Outlook</strong>, under Briefing, is one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
+    + '<h3 class="sub">The Outlook: Month and Annual</h3>' + li([
+      '<strong>Outlook</strong>, under Briefing, has <strong>Month</strong> and <strong>Annual</strong> at its top. It opens on Month, the Monthly Outlook: one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
       + 'in your own file and in every view-only copy. <strong>Print</strong> prints it on one landscape sheet, with lines for notes, who reviewed it and the date.',
       'The <strong>PMO</strong> picker beside Print shows one office alone, and the header names it: its own money, requirements and unfunded lines, and its own '
       + 'burn-up against the appropriation’s OSD goal, as its PMO tab counts them. It starts on All PMOs each time the page is opened, and is never saved.',
@@ -3986,6 +3992,19 @@ function ui_vHelpAll() {
       + '<strong>Expiring money</strong>, beside the charts, is a block in its '
       + 'last year to obligate (O&amp;M in its first year, procurement in its third), which ends 30 September: its Unobligated, what is planned to award by then, and what is not. '
       + 'A block past its last year is named apart, as expired.',
+    ])
+    // §101 the Annual Outlook
+    + '<h3 class="sub">The Annual Outlook</h3>' + li([
+      '<strong>Annual</strong> reviews the year, from the pull set as the start of the year (What Changed, or the What moved card) to the pull on screen. <strong>Print</strong> prints it on '
+      + 'two landscape sheets: how the year went, then why. The <strong>Appropriation</strong> picker shows all appropriations together or one alone; the <strong>PMO</strong> picker one office, '
+      + 'whose scorecard is then by IPT (the Sub-PMO). It is in your own file and in every view-only copy; it has no sheet in the workbook.',
+      'Page 1: the year in brief, written from the figures; results by appropriation (the plan at the start of the year and at year end, obligated against the OSD goal, and what is not '
+      + 'obligated: expiring, expired or carrying); and the year month by month, each month’s plan as recorded at its last import, with a chart and the quarters. A month with no record '
+      + 'reads the plan at year end and is marked *.',
+      'Page 2: whether awards happened when the start of the year planned them; the scorecard; unfunded, the start of the year against year end (funded, removed, added, and the '
+      + 'change on lines still listed, matched by CCaR record, else title); what goes into the next year; and what moved the plan. Every sum is checked on the page, ✓ or ✗.',
+      'Setting the start of the year keeps the unfunded lists loaded then. If the list was loaded later, <strong>Keep the list loaded now</strong>, under Unfunded, keeps it in their place, after asking. '
+      + 'Each import records each office’s part of Approved and obligated, so the year month by month can follow one office; months imported before this version have only the totals.',
     ])
     + '<h3 class="sub">The unfunded list</h3>' + li([
       '<strong>SRRB</strong>, under Tools, lists every plan event marked Yes in the CCaR pull’s SRRB column: one line a plan event title within an appropriation and fiscal year, with its PMO and its plan amounts by service, awarded or not. No and blank are left off. <strong>Show: Unobligated only</strong> counts only the rows not yet obligated (not Actual Execution); All lines puts every line back.',
@@ -5275,6 +5294,18 @@ function ui_onClick(ev) {
       }
       const r = SP.setYearStart(ap, w);
       ui_say(r.message, r.ok ? 'info' : 'warn'); ui_render(); break;
+    }
+    case 'anufr': {
+      // §101 the unfunded lists loaded now become the start of the year's, for the appropriations on the page; it asks first
+      const aps = (t.getAttribute('data-ap') || '').split(',').filter(ap => SP.yearStartOf(ap)), names = aps.map(ap => SP.apLabel(ap));
+      if (!aps.length) break;
+      let yes = false;
+      try { yes = !!window.confirm('Keep the unfunded list loaded now as the start of the year’s, for ' + ui_andW(names) + '?\n\n'
+        + 'The list kept when the start of the year was set is replaced. The Annual Outlook then counts unfunded from the list loaded now.'); } catch (e) { yes = false; }
+      if (!yes) { ui_say('The unfunded list at the start of the year is kept as it was.', 'info'); break; }
+      const msgs = aps.map(ap => SP.setYearStartUfr(ap));
+      ui.focusTo = 'anufr';
+      ui_say(msgs.map(r => r.message).join(' '), msgs.every(r => r.ok) ? 'info' : 'warn'); ui_render(); break;
     }
     case 'yclear': {
       // §84 Brad, 9 Dec 2026: "Concur on Clear": it asks first, naming the pull, and the screens go back to the last (or held) pull

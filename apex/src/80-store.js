@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-13.1';
+SP.VERSION = '2026-12-13.2';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -1953,6 +1953,21 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
     + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+};
+// §101 an unfunded list loaded after the start of the year was set (the plan Brad said yes to, 12 Dec 2026: "with its own Use
+// the list loaded now for a list imported later"): the lists loaded now become the start of the year's, for that appropriation
+// alone; its pull and the time it was set stay as they are
+SP.setYearStartUfr = function setYearStartUfr(ap) {
+  const st = SP.state, a = SP.APS.find(x => x.id === ap), y = a ? SP.yearStartOf(ap) : null;
+  if (!a) return { ok: false, message: 'There is no appropriation “' + ap + '”.' };
+  if (SP.isViewOnly()) return { ok: false, message: 'A view-only copy cannot change the start of the year: it shows the one it was published with.' };
+  if (!y || !st_isObj(st.yearStart) || !st_isObj(st.yearStart[ap])) return { ok: false, message: 'No start of the year is set for ' + a.label + ', so there is nothing to keep the unfunded list with. Set the start of the year first.' };
+  const ufr = st_ysUfr(st, ap), n = Object.keys(ufr).reduce((x, k) => x + ufr[k].lines.length, 0);
+  st.yearStart = Object.assign({}, st.yearStart, { [ap]: Object.assign({}, st.yearStart[ap], { ufr }) });
+  st_changed(false);
+  const one = Object.keys(ufr).length === 1;
+  return { ok: true, n, message: a.label + ': ' + (Object.keys(ufr).length ? 'the unfunded list' + (one ? '' : 's') + ' loaded now (' + n + ' line' + (n === 1 ? '' : 's') + ') '
+    + (one ? 'is' : 'are') + ' kept as the start of the year’s.' : 'no unfunded list is loaded, so the start of the year keeps none: every line on a list loaded later counts as added.') };
 };
 // §101 THE UNFUNDED LISTS AT THE START OF THE YEAR (Brad, 13 Dec 2026, of the Annual Outlook's unfunded start against end: "yes"
 // to keeping them when the start of the year is set). The tracker's lists as the keeper's screens have them (SP.ufrEdited: the

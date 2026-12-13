@@ -485,7 +485,8 @@ try {
     C.eq('… with nothing before it', S.state.bae.previous, null);
     C.eq('… touching no pull', J(S.state.pulls), J({ current: {}, previous: {} }));
     C.eq('… leaving Data through alone: an empty page’s settings stay unset', S.state.settings, null);
-    C.eq('… with one history entry recording the report', J(S.state.history), J([{ importedAt: T1, aps: [], totals: {},
+    // §101 every import records each office's part of its totals: a BAE report alone has none
+    C.eq('… with one history entry recording the report', J(S.state.history), J([{ importedAt: T1, aps: [], totals: {}, pmo: {},
       bae: { rows: RE.rows.length, approved: RE.sum[0], authorized: RE.sum[1] } }]));
     // §14.7 the rows COUNTED (review I4-6): 9 sustainment budgets of FY2025 or later (the First FY a first pull will give an
     // empty page), never the rows read and the whole report's money, which matched nothing a table shows

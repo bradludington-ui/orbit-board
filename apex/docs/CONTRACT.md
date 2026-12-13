@@ -4146,7 +4146,9 @@ and *"Go consolidated and an appropriation review. Do both."*
 - **What the file now keeps, from this version on (nothing can be filled in for the past):**
   - **Setting the start of the year keeps the unfunded lists loaded then** for that appropriation (as the keeper's screens
     have them, edits included), with the pull. Clear start of year clears both. A start of the year set before this version
-    has no list kept; the Annual names it and counts it nowhere.
+    has no list kept; the Annual names it and counts it nowhere. **Keep the list loaded now**, under Annual's Unfunded (the
+    keeper's file only), asks first and then keeps the lists loaded now in their place, for the appropriations on the page: for
+    a list loaded after the start of the year was set. The pull and the time it was set stay as they are.
   - **Every import records each office's part** of Approved and obligated, beside the totals it already recorded.
 - **The view-only copy** shows the Outlook, Month and Annual, as the keeper's file does (§95). It does not carry the import
   history (§77 is unchanged); it carries a **month record**, each month's last import's figures alone (Approved and obligated
@@ -4155,3 +4157,13 @@ and *"Go consolidated and an appropriation review. Do both."*
   printed from the page.
 - **The door.** A plan whose kept unfunded list or month record is not in the shape this page reads is refused on opening,
   naming which.
+- **Help** names the Outlook, Month and Annual, and says what each Annual section holds.
+- **Held by** `test/annual.test.mjs` (80 checks), on a made-up year worked out by hand in its comments: the import record's
+  office parts, the month record (each month's last import), every Annual figure (results, months, awards, scorecard and its
+  IPTs, unfunded, into FY28, the bridge), the page drawing the model's figures, the copy's Annual matching the keeper's, the
+  door, and Keep the list loaded now. Planted mistakes each turned it red: 1–2 months late counted to 3; early counted as on
+  time; funded and removed swapped; the unfunded check without the lines still listed; the month record keeping a month's
+  first import; the copy without its month record; the door not checking the month record; a line with no IPT filed under an
+  IPT; money in its second year read as expiring; Keep the list loaded now keeping the old list. The design check measures
+  Annual (no start set, All PMOs, one office) at every width and in the copy.
+- Version `2026-12-13.2`.

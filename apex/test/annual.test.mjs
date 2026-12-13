@@ -196,6 +196,7 @@ try {
   C.eq('… its Annual is the keeper’s: the same brief', [...B.main().querySelectorAll('#uiAnBrief li')].map(txt), Y.lines);
   C.eq('… the same month-end plans', [...B.main().querySelectorAll('#uiAnMon tbody tr')].map(tr => cents(tr.querySelectorAll('td')[0])), Y.months.map(m => m.approved));
   C.chk('… and its months say whose record they are', /as recorded when this copy was published/.test(txt(B.main().querySelector('#uiAnSecMon'))));
+  C.chk('… and no button to keep another unfunded list (the copy changes nothing)', !B.main().querySelector('#uiAnUfrKeep') && !B.main().querySelector('[data-act=anufr]'));
   C.eq('no error in the copy', errs(B.t), []);
   // a plan taken out of the copy is this page's: the record goes (the copy's stand-in for a history this page does not have)
   const D = await boot(pageHtml({}));
@@ -212,6 +213,26 @@ try {
   await E.click(E.doc.querySelector('#uiNav [data-v="outlook"]'));
   await E.click(E.doc.querySelector('[data-act=olmode][data-m=annual]'));
   C.chk('with no start of the year set, Annual says so and where to set it', /No start of the year is set.*What Changed/.test(txt(E.main().querySelector('#uiAnNone'))), txt(E.main()).slice(0, 300));
+  // the start of the year set before the unfunded list was loaded: it keeps none, and the keeper keeps the list loaded later
+  const eUfr = () => E.S.state.yearStart.om.ufr;
+  C.chk('set with no unfunded list loaded, the start of the year keeps none', E.S.setYearStart('om', 'current', '2026-10-02T14:00:00.000Z').ok && J(eUfr()) === '{}', J(eUfr()));
+  E.S.setUfr(ufrFile('UFR FY27.xlsx', UFR0), '2026-10-02T15:00:00.000Z');
+  await E.click(E.doc.querySelector('#uiNav [data-v="overview"]')); await E.click(E.doc.querySelector('#uiNav [data-v="outlook"]'));
+  const ufrStartRow = () => [...E.main().querySelector('#uiAnUfr tbody tr').querySelectorAll('td')].map(txt);
+  const keep = () => E.main().querySelector('#uiAnUfrKeep [data-act=anufr]');
+  C.chk('… Annual offers to keep the list loaded now, for the appropriation it has a start for', !!keep() && keep().getAttribute('data-ap') === 'om' && J(ufrStartRow()) === J(['0', '-']),
+    J(ufrStartRow()));
+  let asked = '';
+  E.W.confirm = q => { asked = q; return false; };
+  await E.click(keep());
+  C.chk('… it asks first, naming the appropriation; No keeps what was kept', /Keep the unfunded list loaded now as the start of the year’s, for O&M\?/.test(asked) && J(eUfr()) === '{}', asked);
+  E.W.confirm = () => true;
+  await E.click(keep());
+  C.eq('… Yes keeps the list loaded now (its 4 lines), and the pull it was set with stays', [Object.values(eUfr()).flatMap(f => f.lines.map(l => l.title)), E.S.state.yearStart.om.setAt],
+    [['Tern Support', 'Egret Study', 'Stilt Data', 'Avocet Test'], '2026-10-02T14:00:00.000Z']);
+  C.eq('… and the Annual counts them at the start of the year', ufrStartRow(), ['4', '2.05']);
+  C.eq('… with nothing set for it, it is refused by name', E.S.setYearStartUfr('ff').message, 'No start of the year is set for Full Fund, so there is nothing to keep the unfunded list with. Set the start of the year first.');
+  C.eq('no error on the page with no start, then one', errs(E.t), []);
 } catch (e) {
   C.chk('the run finished', false, (e && e.stack) || String(e));
 }
