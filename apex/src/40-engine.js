@@ -1982,13 +1982,14 @@ SP.requirementsOf = function requirementsOf(M) {
       const ym = r.col !== ENG_NODATE && typeof d.date === 'string' && /^\d{4}-\d{2}/.test(d.date) ? d.date.slice(0, 7) : null;
       const ek = d.k.pe + '\u0000' + (ym || '') + '\u0000' + (exec ? 1 : 0) + '\u0000' + d.status;
       let e = q.ev.get(ek);
-      if (!e) q.ev.set(ek, (e = { sp: new Map(), desc: new Map(), ym, col: r.col, cents: 0, awarded: exec, tag: d.status === 'unprog' ? 'Unprogrammed' : d.status === 'fcst' ? 'Forecast' : '' }));
+      if (!e) q.ev.set(ek, (e = { sp: new Map(), desc: new Map(), sub: new Map(), ym, col: r.col, cents: 0, awarded: exec, tag: d.status === 'unprog' ? 'Unprogrammed' : d.status === 'fcst' ? 'Forecast' : '' }));
       eng_tally(e.sp, eng_txt(d.pe)); e.cents += r.cents;
+      eng_tally(e.sub, typeof mo.sub === 'string' ? mo.sub : '');   // §101 the event's IPT (Sub-PMO), as its rows give it
       if (mo.desc) e.desc.set(SP.normKey(mo.desc), mo.desc);
     }
     const list = [];
     for (const [k, q] of by) {
-      const events = [...q.ev.values()].map(e => ({ pe: eng_major(e.sp, ENG_BLANK.pe), desc: [...e.desc.values()].sort(eng_cmp), ym: e.ym, col: e.col, cents: e.cents, awarded: e.awarded, tag: e.tag,
+      const events = [...q.ev.values()].map(e => ({ pe: eng_major(e.sp, ENG_BLANK.pe), desc: [...e.desc.values()].sort(eng_cmp), sub: eng_major(e.sub, ''), ym: e.ym, col: e.col, cents: e.cents, awarded: e.awarded, tag: e.tag,
         late: !e.awarded && e.ym !== null && asOf !== '' && e.ym <= asOf }))
         .sort((x, y) => (x.ym === null) - (y.ym === null) || eng_cmp(x.ym || '', y.ym || '') || eng_cmp(x.pe, y.pe) || (y.awarded - x.awarded));
       const open = events.filter(e => !e.awarded), dated = open.filter(e => e.ym !== null);
@@ -2316,7 +2317,7 @@ function eng_ptpFigs(s, n, cx) {
   const plan = s ? s.money : eng_zeros(), ex = n ? n.exec : eng_zeros(), planYear = s ? s.total : 0, obligated = n ? n.obligated : 0;
   let planToDate = 0, actualToDate = 0;
   for (let i = 0; i <= cx.asOfIndex; i++) { planToDate += plan[i]; actualToDate += ex[i]; }
-  return { planYear, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
+  return { planYear, planNow: n ? n.total : 0, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
     pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
 }
 SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
@@ -2373,9 +2374,10 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
       const ipts = ik.map(j => {
         const ts = ps && ps.ipts.get(j), tn = pn && pn.ipts.get(j), tsp = new Map();
         for (const q of [ts, tn]) if (q) for (const [w, c] of q.sp) tsp.set(w, (tsp.get(w) || 0) + c);
-        return Object.assign({ key: j, label: eng_major(tsp, '') }, eng_ptpFigs(ts, tn, cx));
+        return Object.assign({ key: j, label: eng_major(tsp, ''), plan: ts ? ts.money.slice() : eng_zeros(), exec: tn ? tn.exec.slice() : eng_zeros() }, eng_ptpFigs(ts, tn, cx));
       });
-      return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts }, eng_ptpFigs(ps, pn, cx));
+      // §101 the office's own months (plan at the start, Actual Execution now, by column), as the Annual Outlook reads one PMO
+      return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts, plan: ps ? ps.money.slice() : eng_zeros(), exec: pn ? pn.exec.slice() : eng_zeros() }, eng_ptpFigs(ps, pn, cx));
     });
     // why (§88): the plan at the start and the plan now are the months' own, s and n; the changes between them are the lines of
     // the rows they count (D). The same rows, worked out twice, so the check below is a real one
@@ -2385,10 +2387,10 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     const pAdd = (key, label) => { const p = { key, label, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }; pm.set(key, p); return p; };
     const pOf = l => pm.get(l.parts[2]) || pAdd(l.parts[2], l.pmo);
     if (d) {
-      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
-      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
-      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
-      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
+      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; l.kind = 'new'; lines.push(l); }
+      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; l.kind = 'gone'; lines.push(l); }
+      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; l.kind = 'changed'; lines.push(l); }
+      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; l.kind = 'unread'; lines.push(l); }
       const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
       why.later = X.later; why.earlier = X.earlier;
       for (const p of pm.values()) {
@@ -2407,10 +2409,12 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
       .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
     why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
     lines.sort(eng_bigFirst);
+    why.lines = lines;   // §101 every line, most first: the Annual Outlook reads one office's
     why.top = lines.slice(0, lim);
     why.restN = Math.max(0, lines.length - lim);
     why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
-    const blk = Object.assign({ key, ap: any.ap, apLabel: SP.apLabel(any.ap), fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
+    const blk = Object.assign({ key, ap: any.ap, apLabel: SP.apLabel(any.ap), fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why,
+      curve: any.curve, plan: s.money.slice(), exec: n.exec.slice() }, f);
     out.blocks.push(blk);
     for (const k of Object.keys(tot)) tot[k] += f[k];
   }
@@ -2418,8 +2422,239 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
   out.asOfLabel = Mn.asOfLabel;
   out.shown = Mn.shown;
+  out.models = { start: Ms, now: Mn };   // §101 the two models it read, for the Annual Outlook's awards
   return out;
 };
+// ---------------------------------------------------------------------------------------------------------------
+// §101 THE ANNUAL OUTLOOK: THE YEAR IN REVIEW (Brad, 13 Dec 2026: "I need the end of year to be a solid enhancement over the
+// monthly outlook. This is the end of year summary. I'm ok with it being two pages. I want it to have insights and data that
+// helps us review the year"; "Let's add the unfunded start against end. If we can add IPT split too, that would be good, but
+// only for PMO reports"; "Go consolidated and an appropriation review. Do both"). Nothing here is a new figure: it reads
+// Performance to Plan's model (SP.ptpOf: the start-of-year pull is the PLAN, the pull on screen is the YEAR END, both under the
+// Services and Lanes switches) and reads it for one appropriation, one office, or all of them.
+//   X     SP.ptpOf(start, now, settings, view, big): every line of Why it differs in why.lines
+//   o     { ap: null | appropriation, pmo: null | PMO key, record: SP.monthRecordOf's, ufrStart: {ap: lines | null},
+//           ufrNow: lines, top }   ufr lines are SP.ufrView's (tracker lines: amounts by the services shown, sum, pmoKey)
+//   -> { ap, pmo, pmoLabel, aps, missing, E, asOf, asOfLabel, results: {rows, total}, months, quarters, pace, awards,
+//        score: {by: 'pmo'|'ipt', rows, total}, ufr, next, bridge, lines }
+// RESULTS: each block's plan at the start and at year end, obligated, % of the plan at year end against the OSD goal for Data
+// through, and what is not obligated: an O&M first year or a procurement third year is its last year to obligate ('expires'),
+// one past it is 'expired', any other carries into the next year ('carries').
+// MONTHS (Oct to Sep): obligated in each month is the year-end pull's Actual Execution dated in it; to date adds Prior Yr; the
+// plan at each month end is this file's record of that month's last import (SP.monthRecordOf), null where none was recorded
+// (and for one office, an import before §101). % obligated = to date over that plan, or over the plan at year end where the
+// month has no record (est: true). The goal is each block's goal for the month, weighted by its plan at year end.
+// AWARDS: every plan event the start of the year planned, not awarded then and dated Oct to Sep of the execution year, by
+// requirement and plan event (the start's earliest month). In the year-end pull: awarded since (the earliest new award: on
+// time in the planned month, early, 1–2 or 3+ months late); still planned (later this year, in the next year, or not awarded
+// and due); or gone from the plan (dropped). On time % is of the plan events due by Data through.
+// UNFUNDED: the tracker's lines at the start of the year (kept with it, §101) against the list now, matched by appropriation,
+// year and CCaR record (else title): still on the list, left it (funded: the year-end plan holds that record; else removed),
+// added. Start - left + added + change of those still on it = end, carried as `check`.
+SP.ANNUAL_TOP = 5;
+SP.annualOf = function annualOf(X, o) {
+  const opt = o || {}, apPick = opt.ap || null, pk = opt.pmo === null || opt.pmo === undefined ? null : opt.pmo;
+  const N = Number.isInteger(opt.top) && opt.top > 0 ? opt.top : SP.ANNUAL_TOP;
+  const Ms = X && X.models ? X.models.start : null, Mn = X && X.models ? X.models.now : null;
+  const E = Mn ? Mn.E : null, asOf = Mn && typeof Mn.asOf === 'string' ? Mn.asOf : '', ai = Mn ? Mn.asOfIndex : -1;
+  const out = { ap: apPick, pmo: pk, pmoLabel: null, aps: (X && X.aps ? X.aps : []).filter(a => !apPick || a.ap === apPick),
+    missing: (X && X.missing ? X.missing : []).filter(a => !apPick || a.ap === apPick), E, asOf, asOfLabel: X ? X.asOfLabel : '' };
+  const sum = a => a.reduce((t, v) => t + v, 0);
+  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
+  const ymOf = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1);
+  // the blocks, each read whole or as one office's part
+  const parts = [];
+  for (const b of (X && X.blocks ? X.blocks : []).filter(b => !apPick || b.ap === apPick)) {
+    if (pk === null) { parts.push({ b, start: b.planYear, now: b.planNow, obligated: b.obligated, plan: b.plan, exec: b.exec, why: b.why, lines: b.why.lines || [] }); continue; }
+    const P = b.pmos.find(p => p.key === pk), W = b.why.byPmo.find(p => p.key === pk);
+    if (!P && !W) continue;
+    if (P && out.pmoLabel === null) out.pmoLabel = P.label;
+    parts.push({ b, P, start: W ? W.start : P.planYear, now: W ? W.now : P.planNow, obligated: P ? P.obligated : 0, plan: P ? P.plan : eng_zeros(), exec: P ? P.exec : eng_zeros(),
+      why: W || { start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }, lines: (b.why.lines || []).filter(l => l.parts[2] === pk) });
+  }
+  const fate = c => (c === 'om1' || c === 'p3' ? 'expires' : c === 'om2' || c === 'p4' ? 'expired' : 'carries');
+  // RESULTS
+  const rows = parts.map(x => {
+    const pct = x.now ? x.obligated / x.now : null, goal = typeof x.b.goal === 'number' ? x.b.goal : null;
+    return { key: x.b.key, ap: x.b.ap, apLabel: x.b.apLabel, fy: x.b.fy, curve: x.b.curve, start: x.start, now: x.now, change: x.now - x.start, obligated: x.obligated,
+      pct, goal, status: SP.statusOf(pct, goal), notObl: x.now - x.obligated, fate: fate(x.b.curve) };
+  });
+  const wGoal = (ws, gs) => { let a = 0, w = 0; ws.forEach((v, i) => { if (typeof gs[i] === 'number' && v > 0) { a += gs[i] * v; w += v; } }); return w ? a / w : null; };
+  const T = { start: sum(rows.map(r => r.start)), now: sum(rows.map(r => r.now)), obligated: sum(rows.map(r => r.obligated)) };
+  T.change = T.now - T.start; T.notObl = T.now - T.obligated; T.pct = T.now ? T.obligated / T.now : null;
+  T.goal = wGoal(rows.map(r => r.now), rows.map(r => r.goal)); T.status = SP.statusOf(T.pct, T.goal);
+  T.expires = sum(rows.filter(r => r.fate === 'expires').map(r => r.notObl)); T.carries = sum(rows.filter(r => r.fate === 'carries').map(r => r.notObl));
+  T.expired = sum(rows.filter(r => r.fate === 'expired').map(r => r.notObl));
+  out.results = { rows, total: T };
+  // MONTHS
+  const R = opt.record && typeof opt.record === 'object' ? opt.record : {};
+  const recOf = (ym, x) => {
+    const A = Object.prototype.hasOwnProperty.call(R, x.b.ap) ? R[x.b.ap] : null, e = A && Object.prototype.hasOwnProperty.call(A, ym) ? A[ym] : null;
+    if (!e) return null;
+    const fy = String(x.b.fy);
+    if (pk === null) { const t = e.totals && Object.prototype.hasOwnProperty.call(e.totals, fy) ? e.totals[fy] : null; return t ? t.approved : 0; }
+    if (!e.pmo) return null;
+    const p = Object.prototype.hasOwnProperty.call(e.pmo, fy) && Object.prototype.hasOwnProperty.call(e.pmo[fy], pk) ? e.pmo[fy][pk] : null;
+    return p ? p[0] : 0;
+  };
+  const months = [];
+  let cum = sum(parts.map(x => x.exec[0])), prevAp = null;
+  for (let i = 1; i <= 12; i++) {
+    const ym = Number.isInteger(E) ? ymOf((E - 1) * 12 + 9 + i - 1) : '', closed = i <= ai;
+    const inMonth = sum(parts.map(x => x.exec[i]));
+    if (closed) cum += inMonth;
+    const recs = parts.map(x => recOf(ym, x)), approved = parts.length && recs.every(v => v !== null) ? sum(recs) : null;
+    const goal = wGoal(parts.map(x => x.now), parts.map(x => (x.b.months[i] ? x.b.months[i].goal : null)));
+    const base = approved !== null ? approved : T.now, pct = closed && base ? cum / base : null;
+    months.push({ ym, label: SP.ymWords(ym), closed, approved, change: approved !== null && prevAp !== null ? approved - prevAp : null, inMonth: closed ? inMonth : null,
+      toDate: closed ? cum : null, pct, est: closed && approved === null, goal, against: pct !== null && goal !== null ? pct - goal : null, status: closed ? SP.statusOf(pct, goal) : null });
+    if (approved !== null) prevAp = approved;
+  }
+  out.months = months;
+  const inYear = sum(months.filter(m => m.closed).map(m => m.inMonth));
+  out.quarters = [0, 1, 2, 3].map(q => {
+    const ms = months.slice(q * 3, q * 3 + 3), shut = ms.filter(m => m.closed);
+    const c = shut.length ? sum(shut.map(m => m.inMonth)) : null;
+    return { label: 'Q' + (q + 1), closed: shut.length === 3, cents: c, share: c !== null && inYear ? c / inYear : null };
+  });
+  const graded = months.filter(m => m.closed && m.goal !== null && m.pct !== null);
+  out.pace = { months: graded.length, atGoal: graded.filter(m => m.pct >= m.goal - ENG_EPS).length, inYear, sep: months[11].closed ? months[11].inMonth : null };
+  // AWARDS
+  const inScope = new Set(parts.map(x => x.b.key));
+  const reqsOf = M => (M ? SP.requirementsOf(M) : []).filter(r => inScope.has(r.ap + '|' + r.fy) && (pk === null || r.pmoKey === pk));
+  const R0 = reqsOf(Ms), R1 = reqsOf(Mn), byNow = new Map(R1.map(r => [r.key, r]));
+  const from = Number.isInteger(E) ? (E - 1) + '-10' : '', to = Number.isInteger(E) ? E + '-09' : '';
+  const units = [];
+  for (const r0 of R0) {
+    const pes = new Map();
+    for (const e of r0.events) if (!e.awarded && e.ym !== null && e.ym >= from && e.ym <= to) {
+      const k = SP.normKey(e.pe);
+      const u = pes.get(k) || { pe: e.pe, sub: e.sub, planYm: e.ym, cents: 0 };
+      if (e.ym < u.planYm) u.planYm = e.ym;
+      u.cents += e.cents; pes.set(k, u);
+    }
+    const r1 = byNow.get(r0.key);
+    for (const [k, u] of pes) {
+      const had = new Set(r0.events.filter(e => e.awarded && SP.normKey(e.pe) === k).map(e => e.ym === null ? '' : e.ym));
+      const ev = r1 ? r1.events.filter(e => SP.normKey(e.pe) === k) : [];
+      const aw = ev.filter(e => e.awarded && !had.has(e.ym === null ? '' : e.ym)).sort((a, b) => (a.ym === null) - (b.ym === null) || eng_cmp(a.ym || '', b.ym || ''));
+      const open = ev.filter(e => !e.awarded).sort((a, b) => (a.ym === null) - (b.ym === null) || eng_cmp(a.ym || '', b.ym || ''));
+      let outcome, awYm = null, late = null, nextYm = null;
+      if (aw.length) {
+        awYm = aw[0].ym;
+        if (awYm === null) outcome = 'nodate';
+        else { late = ymN(awYm) - ymN(u.planYm); outcome = late === 0 ? 'ontime' : late < 0 ? 'early' : late <= 2 ? 'late' : 'late3'; }
+      } else if (!ev.length) outcome = 'dropped';
+      else {
+        nextYm = open.length ? open[0].ym : null;
+        outcome = nextYm !== null && nextYm > to ? 'nextfy' : nextYm !== null && nextYm > asOf ? 'later' : 'open';
+      }
+      units.push({ req: r0, sub: u.sub, pe: u.pe, planYm: u.planYm, cents: u.cents, outcome, awYm, late, nextYm, due: asOf !== '' && u.planYm <= asOf });
+    }
+  }
+  const OUT = ['ontime', 'early', 'late', 'late3', 'nodate', 'open', 'nextfy', 'later', 'dropped'];
+  const tally = us => { const t = {}; for (const k of OUT) { const x = us.filter(u => u.outcome === k); t[k] = { n: x.length, cents: sum(x.map(u => u.cents)) }; } return t; };
+  const rate = us => { const d = us.filter(u => u.due); return d.length ? d.filter(u => u.outcome === 'ontime').length / d.length : null; };
+  const lateAvg = us => { const l = us.filter(u => u.outcome === 'late' || u.outcome === 'late3'); return l.length ? sum(l.map(u => u.late)) / l.length : null; };
+  out.awards = { n: units.length, cents: sum(units.map(u => u.cents)), due: units.filter(u => u.due).length, by: tally(units), onTime: rate(units), lateAvg: lateAvg(units),
+    months: months.map(m => ({ ym: m.ym, label: m.label, by: tally(units.filter(u => u.planYm === m.ym)) })) };
+  // THE SCORECARD: each office, or each IPT of the one office picked
+  const newReq = R1.filter(r => !R0.some(q => q.key === r.key)), goneReq = R0.filter(r => !byNow.has(r.key));
+  const groups = new Map();
+  const gOf = (key, label) => groups.get(key) || (groups.set(key, { key, label, start: 0, now: 0, obligated: 0, units: [], newN: 0, droppedN: 0 }), groups.get(key));
+  // an IPT is the Sub-PMO of the rows: a plan event's is its own rows'; a requirement new or dropped is counted under its first plan event's
+  const subOf = r => (r.events.length ? r.events[0].sub : ''), noIpt = 'No IPT given';
+  if (pk === null) {
+    for (const x of parts) for (const P of x.b.pmos) { const g = gOf(P.key, P.label); g.start += P.planYear; g.now += P.planNow; g.obligated += P.obligated; }
+    for (const u of units) gOf(u.req.pmoKey, u.req.pmo).units.push(u);
+    for (const r of newReq) gOf(r.pmoKey, r.pmo).newN++;
+    for (const r of goneReq) gOf(r.pmoKey, r.pmo).droppedN++;
+  } else {
+    for (const x of parts) {
+      if (!x.P) continue;
+      let s0 = x.P.planYear, s1 = x.P.planNow, ob = x.P.obligated;
+      for (const t of x.P.ipts) { const g = gOf(t.key, t.label); g.start += t.planYear; g.now += t.planNow; g.obligated += t.obligated; s0 -= t.planYear; s1 -= t.planNow; ob -= t.obligated; }
+      if (s0 || s1 || ob) { const g = gOf('', noIpt); g.start += s0; g.now += s1; g.obligated += ob; }
+    }
+    for (const u of units) gOf(SP.normKey(u.sub), u.sub || noIpt).units.push(u);
+    for (const r of newReq) gOf(SP.normKey(subOf(r)), subOf(r) || noIpt).newN++;
+    for (const r of goneReq) gOf(SP.normKey(subOf(r)), subOf(r) || noIpt).droppedN++;
+  }
+  const srow = g => ({ key: g.key, label: g.label, start: g.start, now: g.now, change: g.now - g.start, obligated: g.obligated, pct: g.now ? g.obligated / g.now : null,
+    onTime: rate(g.units), lateAvg: lateAvg(g.units), due: g.units.filter(u => u.due).length, newN: g.newN, droppedN: g.droppedN });
+  const srows = [...groups.values()].map(srow).filter(r => r.start || r.now || r.obligated || r.due || r.newN || r.droppedN)
+    .sort((a, b) => (pk === null ? eng_pmoKeyCmp(a.key, b.key) : (a.key === '') - (b.key === '') || eng_cmp(a.label, b.label)));
+  out.score = { by: pk === null ? 'pmo' : 'ipt', rows: srows,
+    total: { start: T.start, now: T.now, change: T.change, obligated: T.obligated, pct: T.pct, onTime: out.awards.onTime, lateAvg: out.awards.lateAvg, due: out.awards.due, newN: newReq.length, droppedN: goneReq.length } };
+  // UNFUNDED: start of the year against now
+  const US = opt.ufrStart && typeof opt.ufrStart === 'object' ? opt.ufrStart : {}, apsIn = [...new Set(parts.map(x => x.b.ap))];
+  const kept = apsIn.filter(ap => Array.isArray(US[ap])), notKept = apsIn.filter(ap => !Array.isArray(US[ap]));
+  const uKey = l => l.ap + '|' + l.fy + '|' + (SP.normKey(l.ccar) !== '' ? 'c' + SP.normKey(l.ccar) : 't' + SP.normKey(l.title));
+  const uIn = l => kept.includes(l.ap) && (pk === null || l.pmoKey === pk);
+  const U0 = kept.flatMap(ap => US[ap]).filter(uIn), U1 = (Array.isArray(opt.ufrNow) ? opt.ufrNow : []).filter(uIn);
+  const m0 = new Map(), m1 = new Map();
+  for (const l of U0) { const k = uKey(l), x = m0.get(k) || { l, cents: 0 }; x.cents += l.sum; m0.set(k, x); }
+  for (const l of U1) { const k = uKey(l), x = m1.get(k) || { l, cents: 0 }; x.cents += l.sum; m1.set(k, x); }
+  const planKeys = new Set();
+  for (const r of (Mn ? SP.requirementsOf(Mn) : [])) if (r.planned > 0) { planKeys.add(r.ap + '|' + r.fy + '|c' + SP.normKey(r.ccar)); planKeys.add(r.ap + '|' + r.fy + '|t' + SP.normKey(r.title)); }
+  const U = { kept: kept.map(ap => SP.apLabel(ap)), notKept: notKept.map(ap => SP.apLabel(ap)), start: { n: m0.size, cents: 0 }, end: { n: m1.size, cents: 0 },
+    stayed: { n: 0, start: 0, end: 0 }, funded: { n: 0, cents: 0 }, removed: { n: 0, cents: 0 }, added: { n: 0, cents: 0 }, top: [] };
+  for (const [k, x] of m0) {
+    U.start.cents += x.cents;
+    if (m1.has(k)) { U.stayed.n++; U.stayed.start += x.cents; U.stayed.end += m1.get(k).cents; continue; }
+    const t = planKeys.has(k) ? 'funded' : 'removed';
+    U[t].n++; U[t].cents += x.cents; U.top.push({ line: x.l, what: t, cents: x.cents });
+  }
+  for (const [k, x] of m1) { U.end.cents += x.cents; if (!m0.has(k)) { U.added.n++; U.added.cents += x.cents; U.top.push({ line: x.l, what: 'added', cents: x.cents }); } }
+  U.check = { want: U.end.cents, got: U.start.cents - U.funded.cents - U.removed.cents + U.added.cents + (U.stayed.end - U.stayed.start) };
+  U.top.sort((a, b) => b.cents - a.cents || eng_cmp(a.line.title, b.line.title));
+  U.top = U.top.slice(0, N);
+  out.ufr = U;
+  // INTO THE NEXT YEAR
+  const nx = units.filter(u => u.outcome === 'nextfy').sort((a, b) => b.cents - a.cents || eng_cmp(a.req.title, b.req.title));
+  out.next = { fy: Number.isInteger(E) ? E + 1 : null, carries: T.carries, expires: T.expires, moved: { n: nx.length, cents: sum(nx.map(u => u.cents)) }, top: nx.slice(0, N) };
+  // WHAT MOVED THE PLAN
+  const W = { start: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, now: 0, later: 0, earlier: 0 };
+  for (const x of parts) for (const k of Object.keys(W)) W[k] += x.why[k] || 0;
+  const all = parts.flatMap(x => x.lines).sort(eng_bigFirst);
+  W.check = { want: W.now, got: W.start + W.added - W.dropped + W.inPlace + W.unread };
+  W.n = { added: all.filter(l => l.kind === 'new').length, dropped: all.filter(l => l.kind === 'gone').length };
+  W.top = all.slice(0, N);
+  W.restN = Math.max(0, all.length - N);
+  out.bridge = W;
+  out.lines = eng_annualLines(out);
+  return out;
+};
+// the year in brief: the page's figures in sentences, one place for the view, the print and the workbook
+function eng_annualLines(A) {
+  const M = SP.fmtMText, P = SP.fmtPct, T = A.results.total, L = [];
+  const signed = c => (c > 0 ? '+' : c < 0 ? '−' : '') + M(Math.abs(c));
+  if (!A.results.rows.length) return L;
+  L.push('Year-end result: obligated ' + M(T.obligated) + ' of a ' + M(T.now) + ' plan, ' + P(T.pct) + (T.goal !== null ? ', against a ' + P(T.goal) + ' goal: ' + SP.statusWord(T.status) + '.' : '.'));
+  const ex = A.results.rows.filter(r => r.fate === 'expires' && r.notObl > 0);
+  if (ex.length) L.push(ex.map(r => r.apLabel + ' ' + SP.fyText(r.fy) + ' ends its last year to obligate at ' + P(r.pct) + ': ' + M(r.notObl) + ' not obligated expires on 30 Sep').join('; ') + '.');
+  else if (A.results.rows.some(r => r.fate === 'expires')) L.push('Money in its last year to obligate: ' + A.results.rows.filter(r => r.fate === 'expires').map(r => r.apLabel + ' ' + SP.fyText(r.fy)).join(', ') + ', all obligated.');
+  const p = A.pace, q4 = A.quarters[3];
+  if (p.months) L.push('Pace: at or above the goal at ' + p.atGoal + ' of ' + p.months + (p.months === 1 ? ' month end.' : ' month ends.')
+    + (q4.closed && q4.share !== null ? ' ' + P(q4.share) + ' of the year’s obligations came in Q4, ' + M(p.sep) + ' in September alone.' : ''));
+  const W = A.bridge;
+  L.push('Plan stability: the plan ' + (W.now >= W.start ? 'grew ' : 'shrank ') + signed(W.now - W.start) + ' net: ' + W.n.added + ' new plan ' + (W.n.added === 1 ? 'event' : 'events') + ' added ' + M(W.added)
+    + ', ' + W.n.dropped + ' dropped took ' + M(W.dropped) + ' out, and changes in place moved it ' + signed(W.inPlace) + (W.unread ? ' (' + M(W.unread) + ' in rows that could not be read)' : '') + '.');
+  const a = A.awards, b = a.by;
+  if (a.n) L.push('Awards against plan: ' + b.ontime.n + ' of ' + a.due + ' plan events due by Data through were awarded in their planned month' + (a.onTime !== null ? ' (' + P(a.onTime) + ')' : '')
+    + '; ' + (b.late.n + b.late3.n) + ' late' + (b.late3.n ? ', ' + b.late3.n + ' of them 3 months or more' : '')
+    + (b.open.n + b.nextfy.n ? '; ' + (b.open.n + b.nextfy.n) + ' not awarded' + (b.nextfy.n ? ', ' + b.nextfy.n + ' of those now planned in ' + SP.fyText(A.next.fy) : '') : '')
+    + (b.dropped.n ? '; ' + b.dropped.n + ' dropped from the plan' : '') + '.');
+  const S = A.score.rows.filter(r => r.start || r.now);
+  if (S.length > 1) {
+    const grew = S.slice().sort((x, y) => y.change - x.change)[0], rated = S.filter(r => r.onTime !== null).sort((x, y) => y.onTime - x.onTime);
+    const said = [];
+    if (grew.change > 0) said.push(grew.label + ' grew most (' + signed(grew.change) + ')');
+    if (rated.length > 1 && rated[0].onTime !== rated[rated.length - 1].onTime) said.push(rated[0].label + ' awarded most on time (' + P(rated[0].onTime) + '), ' + rated[rated.length - 1].label + ' least (' + P(rated[rated.length - 1].onTime) + ')');
+    if (said.length) L.push((A.score.by === 'ipt' ? 'IPTs: ' : 'Offices: ') + said.join('; ') + '.');
+  }
+  return L;
+}
 // The review's words, one place for the view, the workbook and anything after them
 // what Plan, Actual and the percentages are, said once for the view and the workbook
 SP.ptpHow = function ptpHow(X) {

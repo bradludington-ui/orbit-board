@@ -973,6 +973,42 @@ table.olli td.olwhen{white-space:nowrap;color:var(--smut)}
   main.ol .olline{flex:1 1 auto;border-bottom:1px solid #000}main.ol .olline.olshort{flex:0 0 1.3in}
   main.ol table.olt th.olw,main.ol table.olt th.olrest,main.ol h3.olsec,main.ol .ovsvg,main.ol .stc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.anlines{margin:2px 0 0;padding-left:18px}
+.anlines li{margin:2px 0}
+table.grid.ant{width:100%}
+table.grid.ant td.anfate{white-space:nowrap}
+.anrow{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
+.anrow > .tw{flex:1.6 1 0;min-width:0}
+.anrow > .anside,.anrow > .anc{flex:1 1 0;min-width:0;margin:0}
+.anrow > .antop,.anrow > p.none{flex:1.4 1 0;min-width:0;margin:0}
+.anside > table.olli{margin:0 0 6px}
+.anc figcaption{font-weight:700;font-size:12px}
+table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px solid var(--sink)}
+.anchk{margin:2px 0 6px}.anchk.bad{color:var(--wine);font-weight:700}
+.anbr{margin:2px 0 6px}
+.anhead2{display:none}
+.grid.ant tr.total td.st.st-green,.grid.ant tr.total td.st.st-yellow{color:#000}
+.grid.ant tr.total td.st.st-green{background:var(--green)}.grid.ant tr.total td.st.st-yellow{background:var(--yellow)}.grid.ant tr.total td.st.st-red{background:var(--red)}
+.answ{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid var(--sink);vertical-align:-1px}
+.an-ontime{fill:var(--green);background:var(--green)}.an-early{fill:#5fb8a8;background:#5fb8a8}.an-late{fill:var(--yellow);background:var(--yellow)}
+.an-late3{fill:var(--red);background:var(--red)}.an-nodate{fill:#9aa6b4;background:#9aa6b4}.an-open{fill:#46505e;background:#46505e}
+.an-nextfy{fill:var(--steal);background:var(--steal)}.an-later{fill:#c3d4e6;background:#c3d4e6}.an-dropped{fill:#fff;background:#fff}
+.ansvg .anb{stroke:var(--sink);stroke-width:.5}
+@media (max-width:900px){.anrow{flex-wrap:wrap}.anrow > *{flex:1 1 100% !important}}
+@media print{
+  main.ann .anp2{break-before:page}
+  main.ann .anhead2{display:block}
+  main.ann table.grid.ant{font-size:8.5px}
+  main.ann table.grid.ant th,main.ann table.grid.ant td{padding:0 3px;line-height:1.2}
+  main.ann table.grid.ant caption{font-size:9px}
+  main.ann .anlines{font-size:9px;padding-left:12px}main.ann .anlines li{margin:0}
+  main.ann .anrow{gap:6px;margin:0 0 3px}
+  main.ann .anrow{flex-wrap:nowrap}
+  main.ann .anc figcaption{font-size:8.5px}
+  main.ann table.olli{table-layout:auto}main.ann table.olli td{white-space:normal}
+  main.ann .anchk,main.ann .anbr{font-size:8.5px;margin:1px 0 3px}
+  main.ann .answ,main.ann .anb{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -4335,13 +4371,14 @@ SP.requirementsOf = function requirementsOf(M) {
       const ym = r.col !== ENG_NODATE && typeof d.date === 'string' && /^\d{4}-\d{2}/.test(d.date) ? d.date.slice(0, 7) : null;
       const ek = d.k.pe + '\u0000' + (ym || '') + '\u0000' + (exec ? 1 : 0) + '\u0000' + d.status;
       let e = q.ev.get(ek);
-      if (!e) q.ev.set(ek, (e = { sp: new Map(), desc: new Map(), ym, col: r.col, cents: 0, awarded: exec, tag: d.status === 'unprog' ? 'Unprogrammed' : d.status === 'fcst' ? 'Forecast' : '' }));
+      if (!e) q.ev.set(ek, (e = { sp: new Map(), desc: new Map(), sub: new Map(), ym, col: r.col, cents: 0, awarded: exec, tag: d.status === 'unprog' ? 'Unprogrammed' : d.status === 'fcst' ? 'Forecast' : '' }));
       eng_tally(e.sp, eng_txt(d.pe)); e.cents += r.cents;
+      eng_tally(e.sub, typeof mo.sub === 'string' ? mo.sub : '');
       if (mo.desc) e.desc.set(SP.normKey(mo.desc), mo.desc);
     }
     const list = [];
     for (const [k, q] of by) {
-      const events = [...q.ev.values()].map(e => ({ pe: eng_major(e.sp, ENG_BLANK.pe), desc: [...e.desc.values()].sort(eng_cmp), ym: e.ym, col: e.col, cents: e.cents, awarded: e.awarded, tag: e.tag,
+      const events = [...q.ev.values()].map(e => ({ pe: eng_major(e.sp, ENG_BLANK.pe), desc: [...e.desc.values()].sort(eng_cmp), sub: eng_major(e.sub, ''), ym: e.ym, col: e.col, cents: e.cents, awarded: e.awarded, tag: e.tag,
         late: !e.awarded && e.ym !== null && asOf !== '' && e.ym <= asOf }))
         .sort((x, y) => (x.ym === null) - (y.ym === null) || eng_cmp(x.ym || '', y.ym || '') || eng_cmp(x.pe, y.pe) || (y.awarded - x.awarded));
       const open = events.filter(e => !e.awarded), dated = open.filter(e => e.ym !== null);
@@ -4547,7 +4584,7 @@ function eng_ptpFigs(s, n, cx) {
   const plan = s ? s.money : eng_zeros(), ex = n ? n.exec : eng_zeros(), planYear = s ? s.total : 0, obligated = n ? n.obligated : 0;
   let planToDate = 0, actualToDate = 0;
   for (let i = 0; i <= cx.asOfIndex; i++) { planToDate += plan[i]; actualToDate += ex[i]; }
-  return { planYear, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
+  return { planYear, planNow: n ? n.total : 0, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
     pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
 }
 SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
@@ -4595,9 +4632,9 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
       const ipts = ik.map(j => {
         const ts = ps && ps.ipts.get(j), tn = pn && pn.ipts.get(j), tsp = new Map();
         for (const q of [ts, tn]) if (q) for (const [w, c] of q.sp) tsp.set(w, (tsp.get(w) || 0) + c);
-        return Object.assign({ key: j, label: eng_major(tsp, '') }, eng_ptpFigs(ts, tn, cx));
+        return Object.assign({ key: j, label: eng_major(tsp, ''), plan: ts ? ts.money.slice() : eng_zeros(), exec: tn ? tn.exec.slice() : eng_zeros() }, eng_ptpFigs(ts, tn, cx));
       });
-      return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts }, eng_ptpFigs(ps, pn, cx));
+      return Object.assign({ key: k, label: eng_major(sp, ENG_BLANK.pmo), ipts, plan: ps ? ps.money.slice() : eng_zeros(), exec: pn ? pn.exec.slice() : eng_zeros() }, eng_ptpFigs(ps, pn, cx));
     });
     const d = D[any.ap], fy = any.fy;
     const why = { start: s.total, now: n.total, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0, byPmo: [], top: [], restN: 0, restC: 0 };
@@ -4605,10 +4642,10 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     const pAdd = (key, label) => { const p = { key, label, start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }; pm.set(key, p); return p; };
     const pOf = l => pm.get(l.parts[2]) || pAdd(l.parts[2], l.pmo);
     if (d) {
-      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; lines.push(l); }
-      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; lines.push(l); }
-      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; lines.push(l); }
-      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; lines.push(l); }
+      for (const l of d.leaves.new) if (l.fy === fy) { why.added += l.after; pOf(l).added += l.after; l.kind = 'new'; lines.push(l); }
+      for (const l of d.leaves.gone) if (l.fy === fy) { why.dropped += l.before; pOf(l).dropped += l.before; l.kind = 'gone'; lines.push(l); }
+      for (const l of d.leaves.changed) if (l.fy === fy) { why.inPlace += l.change; pOf(l).inPlace += l.change; l.kind = 'changed'; lines.push(l); }
+      for (const l of d.leaves.unread) if (l.fy === fy) { why.unread += l.change; pOf(l).unread += l.change; l.kind = 'unread'; lines.push(l); }
       const X = SP.movedOf({ [any.ap]: d }, l => l.fy === fy);
       why.later = X.later; why.earlier = X.earlier;
       for (const p of pm.values()) {
@@ -4625,10 +4662,12 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
       .sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
     why.check = { want: why.now, got: why.start + why.added - why.dropped + why.inPlace + why.unread };
     lines.sort(eng_bigFirst);
+    why.lines = lines;
     why.top = lines.slice(0, lim);
     why.restN = Math.max(0, lines.length - lim);
     why.restC = lines.slice(lim).reduce((a, l) => a + l.size, 0);
-    const blk = Object.assign({ key, ap: any.ap, apLabel: SP.apLabel(any.ap), fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why }, f);
+    const blk = Object.assign({ key, ap: any.ap, apLabel: SP.apLabel(any.ap), fy, goal, status: SP.statusOf(f.pctOfPlan, goal), months, pmos, why,
+      curve: any.curve, plan: s.money.slice(), exec: n.exec.slice() }, f);
     out.blocks.push(blk);
     for (const k of Object.keys(tot)) tot[k] += f[k];
   }
@@ -4636,8 +4675,203 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
     pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
   out.asOfLabel = Mn.asOfLabel;
   out.shown = Mn.shown;
+  out.models = { start: Ms, now: Mn };
   return out;
 };
+SP.ANNUAL_TOP = 5;
+SP.annualOf = function annualOf(X, o) {
+  const opt = o || {}, apPick = opt.ap || null, pk = opt.pmo === null || opt.pmo === undefined ? null : opt.pmo;
+  const N = Number.isInteger(opt.top) && opt.top > 0 ? opt.top : SP.ANNUAL_TOP;
+  const Ms = X && X.models ? X.models.start : null, Mn = X && X.models ? X.models.now : null;
+  const E = Mn ? Mn.E : null, asOf = Mn && typeof Mn.asOf === 'string' ? Mn.asOf : '', ai = Mn ? Mn.asOfIndex : -1;
+  const out = { ap: apPick, pmo: pk, pmoLabel: null, aps: (X && X.aps ? X.aps : []).filter(a => !apPick || a.ap === apPick),
+    missing: (X && X.missing ? X.missing : []).filter(a => !apPick || a.ap === apPick), E, asOf, asOfLabel: X ? X.asOfLabel : '' };
+  const sum = a => a.reduce((t, v) => t + v, 0);
+  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
+  const ymOf = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1);
+  const parts = [];
+  for (const b of (X && X.blocks ? X.blocks : []).filter(b => !apPick || b.ap === apPick)) {
+    if (pk === null) { parts.push({ b, start: b.planYear, now: b.planNow, obligated: b.obligated, plan: b.plan, exec: b.exec, why: b.why, lines: b.why.lines || [] }); continue; }
+    const P = b.pmos.find(p => p.key === pk), W = b.why.byPmo.find(p => p.key === pk);
+    if (!P && !W) continue;
+    if (P && out.pmoLabel === null) out.pmoLabel = P.label;
+    parts.push({ b, P, start: W ? W.start : P.planYear, now: W ? W.now : P.planNow, obligated: P ? P.obligated : 0, plan: P ? P.plan : eng_zeros(), exec: P ? P.exec : eng_zeros(),
+      why: W || { start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 }, lines: (b.why.lines || []).filter(l => l.parts[2] === pk) });
+  }
+  const fate = c => (c === 'om1' || c === 'p3' ? 'expires' : c === 'om2' || c === 'p4' ? 'expired' : 'carries');
+  const rows = parts.map(x => {
+    const pct = x.now ? x.obligated / x.now : null, goal = typeof x.b.goal === 'number' ? x.b.goal : null;
+    return { key: x.b.key, ap: x.b.ap, apLabel: x.b.apLabel, fy: x.b.fy, curve: x.b.curve, start: x.start, now: x.now, change: x.now - x.start, obligated: x.obligated,
+      pct, goal, status: SP.statusOf(pct, goal), notObl: x.now - x.obligated, fate: fate(x.b.curve) };
+  });
+  const wGoal = (ws, gs) => { let a = 0, w = 0; ws.forEach((v, i) => { if (typeof gs[i] === 'number' && v > 0) { a += gs[i] * v; w += v; } }); return w ? a / w : null; };
+  const T = { start: sum(rows.map(r => r.start)), now: sum(rows.map(r => r.now)), obligated: sum(rows.map(r => r.obligated)) };
+  T.change = T.now - T.start; T.notObl = T.now - T.obligated; T.pct = T.now ? T.obligated / T.now : null;
+  T.goal = wGoal(rows.map(r => r.now), rows.map(r => r.goal)); T.status = SP.statusOf(T.pct, T.goal);
+  T.expires = sum(rows.filter(r => r.fate === 'expires').map(r => r.notObl)); T.carries = sum(rows.filter(r => r.fate === 'carries').map(r => r.notObl));
+  T.expired = sum(rows.filter(r => r.fate === 'expired').map(r => r.notObl));
+  out.results = { rows, total: T };
+  const R = opt.record && typeof opt.record === 'object' ? opt.record : {};
+  const recOf = (ym, x) => {
+    const A = Object.prototype.hasOwnProperty.call(R, x.b.ap) ? R[x.b.ap] : null, e = A && Object.prototype.hasOwnProperty.call(A, ym) ? A[ym] : null;
+    if (!e) return null;
+    const fy = String(x.b.fy);
+    if (pk === null) { const t = e.totals && Object.prototype.hasOwnProperty.call(e.totals, fy) ? e.totals[fy] : null; return t ? t.approved : 0; }
+    if (!e.pmo) return null;
+    const p = Object.prototype.hasOwnProperty.call(e.pmo, fy) && Object.prototype.hasOwnProperty.call(e.pmo[fy], pk) ? e.pmo[fy][pk] : null;
+    return p ? p[0] : 0;
+  };
+  const months = [];
+  let cum = sum(parts.map(x => x.exec[0])), prevAp = null;
+  for (let i = 1; i <= 12; i++) {
+    const ym = Number.isInteger(E) ? ymOf((E - 1) * 12 + 9 + i - 1) : '', closed = i <= ai;
+    const inMonth = sum(parts.map(x => x.exec[i]));
+    if (closed) cum += inMonth;
+    const recs = parts.map(x => recOf(ym, x)), approved = parts.length && recs.every(v => v !== null) ? sum(recs) : null;
+    const goal = wGoal(parts.map(x => x.now), parts.map(x => (x.b.months[i] ? x.b.months[i].goal : null)));
+    const base = approved !== null ? approved : T.now, pct = closed && base ? cum / base : null;
+    months.push({ ym, label: SP.ymWords(ym), closed, approved, change: approved !== null && prevAp !== null ? approved - prevAp : null, inMonth: closed ? inMonth : null,
+      toDate: closed ? cum : null, pct, est: closed && approved === null, goal, against: pct !== null && goal !== null ? pct - goal : null, status: closed ? SP.statusOf(pct, goal) : null });
+    if (approved !== null) prevAp = approved;
+  }
+  out.months = months;
+  const inYear = sum(months.filter(m => m.closed).map(m => m.inMonth));
+  out.quarters = [0, 1, 2, 3].map(q => {
+    const ms = months.slice(q * 3, q * 3 + 3), shut = ms.filter(m => m.closed);
+    const c = shut.length ? sum(shut.map(m => m.inMonth)) : null;
+    return { label: 'Q' + (q + 1), closed: shut.length === 3, cents: c, share: c !== null && inYear ? c / inYear : null };
+  });
+  const graded = months.filter(m => m.closed && m.goal !== null && m.pct !== null);
+  out.pace = { months: graded.length, atGoal: graded.filter(m => m.pct >= m.goal - ENG_EPS).length, inYear, sep: months[11].closed ? months[11].inMonth : null };
+  const inScope = new Set(parts.map(x => x.b.key));
+  const reqsOf = M => (M ? SP.requirementsOf(M) : []).filter(r => inScope.has(r.ap + '|' + r.fy) && (pk === null || r.pmoKey === pk));
+  const R0 = reqsOf(Ms), R1 = reqsOf(Mn), byNow = new Map(R1.map(r => [r.key, r]));
+  const from = Number.isInteger(E) ? (E - 1) + '-10' : '', to = Number.isInteger(E) ? E + '-09' : '';
+  const units = [];
+  for (const r0 of R0) {
+    const pes = new Map();
+    for (const e of r0.events) if (!e.awarded && e.ym !== null && e.ym >= from && e.ym <= to) {
+      const k = SP.normKey(e.pe);
+      const u = pes.get(k) || { pe: e.pe, sub: e.sub, planYm: e.ym, cents: 0 };
+      if (e.ym < u.planYm) u.planYm = e.ym;
+      u.cents += e.cents; pes.set(k, u);
+    }
+    const r1 = byNow.get(r0.key);
+    for (const [k, u] of pes) {
+      const had = new Set(r0.events.filter(e => e.awarded && SP.normKey(e.pe) === k).map(e => e.ym === null ? '' : e.ym));
+      const ev = r1 ? r1.events.filter(e => SP.normKey(e.pe) === k) : [];
+      const aw = ev.filter(e => e.awarded && !had.has(e.ym === null ? '' : e.ym)).sort((a, b) => (a.ym === null) - (b.ym === null) || eng_cmp(a.ym || '', b.ym || ''));
+      const open = ev.filter(e => !e.awarded).sort((a, b) => (a.ym === null) - (b.ym === null) || eng_cmp(a.ym || '', b.ym || ''));
+      let outcome, awYm = null, late = null, nextYm = null;
+      if (aw.length) {
+        awYm = aw[0].ym;
+        if (awYm === null) outcome = 'nodate';
+        else { late = ymN(awYm) - ymN(u.planYm); outcome = late === 0 ? 'ontime' : late < 0 ? 'early' : late <= 2 ? 'late' : 'late3'; }
+      } else if (!ev.length) outcome = 'dropped';
+      else {
+        nextYm = open.length ? open[0].ym : null;
+        outcome = nextYm !== null && nextYm > to ? 'nextfy' : nextYm !== null && nextYm > asOf ? 'later' : 'open';
+      }
+      units.push({ req: r0, sub: u.sub, pe: u.pe, planYm: u.planYm, cents: u.cents, outcome, awYm, late, nextYm, due: asOf !== '' && u.planYm <= asOf });
+    }
+  }
+  const OUT = ['ontime', 'early', 'late', 'late3', 'nodate', 'open', 'nextfy', 'later', 'dropped'];
+  const tally = us => { const t = {}; for (const k of OUT) { const x = us.filter(u => u.outcome === k); t[k] = { n: x.length, cents: sum(x.map(u => u.cents)) }; } return t; };
+  const rate = us => { const d = us.filter(u => u.due); return d.length ? d.filter(u => u.outcome === 'ontime').length / d.length : null; };
+  const lateAvg = us => { const l = us.filter(u => u.outcome === 'late' || u.outcome === 'late3'); return l.length ? sum(l.map(u => u.late)) / l.length : null; };
+  out.awards = { n: units.length, cents: sum(units.map(u => u.cents)), due: units.filter(u => u.due).length, by: tally(units), onTime: rate(units), lateAvg: lateAvg(units),
+    months: months.map(m => ({ ym: m.ym, label: m.label, by: tally(units.filter(u => u.planYm === m.ym)) })) };
+  const newReq = R1.filter(r => !R0.some(q => q.key === r.key)), goneReq = R0.filter(r => !byNow.has(r.key));
+  const groups = new Map();
+  const gOf = (key, label) => groups.get(key) || (groups.set(key, { key, label, start: 0, now: 0, obligated: 0, units: [], newN: 0, droppedN: 0 }), groups.get(key));
+  const subOf = r => (r.events.length ? r.events[0].sub : ''), noIpt = 'No IPT given';
+  if (pk === null) {
+    for (const x of parts) for (const P of x.b.pmos) { const g = gOf(P.key, P.label); g.start += P.planYear; g.now += P.planNow; g.obligated += P.obligated; }
+    for (const u of units) gOf(u.req.pmoKey, u.req.pmo).units.push(u);
+    for (const r of newReq) gOf(r.pmoKey, r.pmo).newN++;
+    for (const r of goneReq) gOf(r.pmoKey, r.pmo).droppedN++;
+  } else {
+    for (const x of parts) {
+      if (!x.P) continue;
+      let s0 = x.P.planYear, s1 = x.P.planNow, ob = x.P.obligated;
+      for (const t of x.P.ipts) { const g = gOf(t.key, t.label); g.start += t.planYear; g.now += t.planNow; g.obligated += t.obligated; s0 -= t.planYear; s1 -= t.planNow; ob -= t.obligated; }
+      if (s0 || s1 || ob) { const g = gOf('', noIpt); g.start += s0; g.now += s1; g.obligated += ob; }
+    }
+    for (const u of units) gOf(SP.normKey(u.sub), u.sub || noIpt).units.push(u);
+    for (const r of newReq) gOf(SP.normKey(subOf(r)), subOf(r) || noIpt).newN++;
+    for (const r of goneReq) gOf(SP.normKey(subOf(r)), subOf(r) || noIpt).droppedN++;
+  }
+  const srow = g => ({ key: g.key, label: g.label, start: g.start, now: g.now, change: g.now - g.start, obligated: g.obligated, pct: g.now ? g.obligated / g.now : null,
+    onTime: rate(g.units), lateAvg: lateAvg(g.units), due: g.units.filter(u => u.due).length, newN: g.newN, droppedN: g.droppedN });
+  const srows = [...groups.values()].map(srow).filter(r => r.start || r.now || r.obligated || r.due || r.newN || r.droppedN)
+    .sort((a, b) => (pk === null ? eng_pmoKeyCmp(a.key, b.key) : (a.key === '') - (b.key === '') || eng_cmp(a.label, b.label)));
+  out.score = { by: pk === null ? 'pmo' : 'ipt', rows: srows,
+    total: { start: T.start, now: T.now, change: T.change, obligated: T.obligated, pct: T.pct, onTime: out.awards.onTime, lateAvg: out.awards.lateAvg, due: out.awards.due, newN: newReq.length, droppedN: goneReq.length } };
+  const US = opt.ufrStart && typeof opt.ufrStart === 'object' ? opt.ufrStart : {}, apsIn = [...new Set(parts.map(x => x.b.ap))];
+  const kept = apsIn.filter(ap => Array.isArray(US[ap])), notKept = apsIn.filter(ap => !Array.isArray(US[ap]));
+  const uKey = l => l.ap + '|' + l.fy + '|' + (SP.normKey(l.ccar) !== '' ? 'c' + SP.normKey(l.ccar) : 't' + SP.normKey(l.title));
+  const uIn = l => kept.includes(l.ap) && (pk === null || l.pmoKey === pk);
+  const U0 = kept.flatMap(ap => US[ap]).filter(uIn), U1 = (Array.isArray(opt.ufrNow) ? opt.ufrNow : []).filter(uIn);
+  const m0 = new Map(), m1 = new Map();
+  for (const l of U0) { const k = uKey(l), x = m0.get(k) || { l, cents: 0 }; x.cents += l.sum; m0.set(k, x); }
+  for (const l of U1) { const k = uKey(l), x = m1.get(k) || { l, cents: 0 }; x.cents += l.sum; m1.set(k, x); }
+  const planKeys = new Set();
+  for (const r of (Mn ? SP.requirementsOf(Mn) : [])) if (r.planned > 0) { planKeys.add(r.ap + '|' + r.fy + '|c' + SP.normKey(r.ccar)); planKeys.add(r.ap + '|' + r.fy + '|t' + SP.normKey(r.title)); }
+  const U = { kept: kept.map(ap => SP.apLabel(ap)), notKept: notKept.map(ap => SP.apLabel(ap)), start: { n: m0.size, cents: 0 }, end: { n: m1.size, cents: 0 },
+    stayed: { n: 0, start: 0, end: 0 }, funded: { n: 0, cents: 0 }, removed: { n: 0, cents: 0 }, added: { n: 0, cents: 0 }, top: [] };
+  for (const [k, x] of m0) {
+    U.start.cents += x.cents;
+    if (m1.has(k)) { U.stayed.n++; U.stayed.start += x.cents; U.stayed.end += m1.get(k).cents; continue; }
+    const t = planKeys.has(k) ? 'funded' : 'removed';
+    U[t].n++; U[t].cents += x.cents; U.top.push({ line: x.l, what: t, cents: x.cents });
+  }
+  for (const [k, x] of m1) { U.end.cents += x.cents; if (!m0.has(k)) { U.added.n++; U.added.cents += x.cents; U.top.push({ line: x.l, what: 'added', cents: x.cents }); } }
+  U.check = { want: U.end.cents, got: U.start.cents - U.funded.cents - U.removed.cents + U.added.cents + (U.stayed.end - U.stayed.start) };
+  U.top.sort((a, b) => b.cents - a.cents || eng_cmp(a.line.title, b.line.title));
+  U.top = U.top.slice(0, N);
+  out.ufr = U;
+  const nx = units.filter(u => u.outcome === 'nextfy').sort((a, b) => b.cents - a.cents || eng_cmp(a.req.title, b.req.title));
+  out.next = { fy: Number.isInteger(E) ? E + 1 : null, carries: T.carries, expires: T.expires, moved: { n: nx.length, cents: sum(nx.map(u => u.cents)) }, top: nx.slice(0, N) };
+  const W = { start: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, now: 0, later: 0, earlier: 0 };
+  for (const x of parts) for (const k of Object.keys(W)) W[k] += x.why[k] || 0;
+  const all = parts.flatMap(x => x.lines).sort(eng_bigFirst);
+  W.check = { want: W.now, got: W.start + W.added - W.dropped + W.inPlace + W.unread };
+  W.n = { added: all.filter(l => l.kind === 'new').length, dropped: all.filter(l => l.kind === 'gone').length };
+  W.top = all.slice(0, N);
+  W.restN = Math.max(0, all.length - N);
+  out.bridge = W;
+  out.lines = eng_annualLines(out);
+  return out;
+};
+function eng_annualLines(A) {
+  const M = SP.fmtMText, P = SP.fmtPct, T = A.results.total, L = [];
+  const signed = c => (c > 0 ? '+' : c < 0 ? '−' : '') + M(Math.abs(c));
+  if (!A.results.rows.length) return L;
+  L.push('Year-end result: obligated ' + M(T.obligated) + ' of a ' + M(T.now) + ' plan, ' + P(T.pct) + (T.goal !== null ? ', against a ' + P(T.goal) + ' goal: ' + SP.statusWord(T.status) + '.' : '.'));
+  const ex = A.results.rows.filter(r => r.fate === 'expires' && r.notObl > 0);
+  if (ex.length) L.push(ex.map(r => r.apLabel + ' ' + SP.fyText(r.fy) + ' ends its last year to obligate at ' + P(r.pct) + ': ' + M(r.notObl) + ' not obligated expires on 30 Sep').join('; ') + '.');
+  else if (A.results.rows.some(r => r.fate === 'expires')) L.push('Money in its last year to obligate: ' + A.results.rows.filter(r => r.fate === 'expires').map(r => r.apLabel + ' ' + SP.fyText(r.fy)).join(', ') + ', all obligated.');
+  const p = A.pace, q4 = A.quarters[3];
+  if (p.months) L.push('Pace: at or above the goal at ' + p.atGoal + ' of ' + p.months + (p.months === 1 ? ' month end.' : ' month ends.')
+    + (q4.closed && q4.share !== null ? ' ' + P(q4.share) + ' of the year’s obligations came in Q4, ' + M(p.sep) + ' in September alone.' : ''));
+  const W = A.bridge;
+  L.push('Plan stability: the plan ' + (W.now >= W.start ? 'grew ' : 'shrank ') + signed(W.now - W.start) + ' net: ' + W.n.added + ' new plan ' + (W.n.added === 1 ? 'event' : 'events') + ' added ' + M(W.added)
+    + ', ' + W.n.dropped + ' dropped took ' + M(W.dropped) + ' out, and changes in place moved it ' + signed(W.inPlace) + (W.unread ? ' (' + M(W.unread) + ' in rows that could not be read)' : '') + '.');
+  const a = A.awards, b = a.by;
+  if (a.n) L.push('Awards against plan: ' + b.ontime.n + ' of ' + a.due + ' plan events due by Data through were awarded in their planned month' + (a.onTime !== null ? ' (' + P(a.onTime) + ')' : '')
+    + '; ' + (b.late.n + b.late3.n) + ' late' + (b.late3.n ? ', ' + b.late3.n + ' of them 3 months or more' : '')
+    + (b.open.n + b.nextfy.n ? '; ' + (b.open.n + b.nextfy.n) + ' not awarded' + (b.nextfy.n ? ', ' + b.nextfy.n + ' of those now planned in ' + SP.fyText(A.next.fy) : '') : '')
+    + (b.dropped.n ? '; ' + b.dropped.n + ' dropped from the plan' : '') + '.');
+  const S = A.score.rows.filter(r => r.start || r.now);
+  if (S.length > 1) {
+    const grew = S.slice().sort((x, y) => y.change - x.change)[0], rated = S.filter(r => r.onTime !== null).sort((x, y) => y.onTime - x.onTime);
+    const said = [];
+    if (grew.change > 0) said.push(grew.label + ' grew most (' + signed(grew.change) + ')');
+    if (rated.length > 1 && rated[0].onTime !== rated[rated.length - 1].onTime) said.push(rated[0].label + ' awarded most on time (' + P(rated[0].onTime) + '), ' + rated[rated.length - 1].label + ' least (' + P(rated[rated.length - 1].onTime) + ')');
+    if (said.length) L.push((A.score.by === 'ipt' ? 'IPTs: ' : 'Offices: ') + said.join('; ') + '.');
+  }
+  return L;
+}
 SP.ptpHow = function ptpHow(X) {
   const t = X.asOfLabel;
   return 'Plan = the start-of-year pull, every status, by the month each plan event is dated in. Actual = the pull on screen’s Actual Execution, by the month it is dated in. '
@@ -8615,7 +8849,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart) || st_checkMonthRecord(st.monthRecord);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -8659,10 +8893,23 @@ function st_checkHold(H) {
   const ok = st_isObj(H) && Object.keys(H).every(k => SP.APS.some(a => a.id === k) && st_isObj(H[k]) && typeof H[k].setAt === 'string');
   return ok ? '' : 'its held pulls are not in the shape this page reads';
 }
+function st_checkMonthRecord(R) {
+  if (R === undefined) return '';
+  const fig = o => st_isObj(o) && Number.isSafeInteger(o.approved) && Number.isSafeInteger(o.obligated);
+  const pm = o => o === null || (st_isObj(o) && Object.keys(o).every(fy => st_isObj(o[fy]) && Object.keys(o[fy]).every(k => Array.isArray(o[fy][k]) && o[fy][k].length === 2 && o[fy][k].every(Number.isSafeInteger))));
+  const ok = st_isObj(R) && Object.keys(R).every(ap => SP.APS.some(a => a.id === ap) && st_isObj(R[ap]) && Object.keys(R[ap]).every(ym => /^\d{4}-\d{2}$/.test(ym)
+    && st_isObj(R[ap][ym]) && typeof R[ap][ym].at === 'string' && st_isObj(R[ap][ym].totals) && Object.keys(R[ap][ym].totals).every(fy => /^\d{4}$/.test(fy) && fig(R[ap][ym].totals[fy])) && pm(R[ap][ym].pmo)));
+  return ok ? '' : 'its record of the year month by month is not in the shape this page reads';
+}
 function st_checkYearStart(Y, P) {
   if (Y !== undefined && Y !== null) {
     const ok = st_isObj(Y) && Object.keys(Y).every(k => SP.APS.some(a => a.id === k) && st_isObj(Y[k]) && typeof Y[k].setAt === 'string');
     if (!ok) return 'its start of the year is not in the shape this page reads';
+    for (const k of Object.keys(Y)) if (Y[k].ufr !== undefined) {
+      const U = Y[k].ufr;
+      if (!st_isObj(U) || st_checkUfr(U) || Object.keys(U).some(fk => U[fk].lines.some(l => l.ap !== k)))
+        return 'its unfunded list at the start of the year (' + SP.apLabel(k) + ') is not in the shape this page reads';
+    }
   }
   const ks = o => (st_isObj(o) ? Object.keys(o).sort().join('|') : '');
   return ks(Y) === ks(P) ? '' : 'its start of the year and the start-of-year pulls it keeps are not for the same appropriations';
@@ -8926,6 +9173,22 @@ function st_totals(pulls, settings) {
   }
   return out;
 }
+function st_pmoTotals(pulls, settings) {
+  const out = {};
+  for (const a of SP.APS) {
+    const p = pulls[a.id];
+    if (!p || !Array.isArray(p.rows)) continue;
+    for (const row of p.rows) {
+      const d = SP.deriveRow(row, settings);
+      if (d.bad || !Number.isInteger(d.fy) || !Number.isSafeInteger(d.cents)) continue;
+      const k = a.id + '|' + d.fy, o = out[k] || (out[k] = {}), pk = d.k.pmo;
+      const t = st_own(o, pk) ? o[pk] : (o[pk] = [0, 0]);
+      t[0] += d.cents;
+      if (d.status === 'exec') t[1] += d.cents;
+    }
+  }
+  return out;
+}
 function st_readable(p) {
   let rows = 0, cents = 0;
   for (const r of (p && Array.isArray(p.rows) ? p.rows : [])) {
@@ -9154,7 +9417,7 @@ SP.applyImport = function applyImport(parsed) {
   const was = first ? null : st.settings.asOf;
   const moveAsOf = keys.length > 0 && (first || aps.length > 0);
   st.settings = moveAsOf ? (first ? def : Object.assign({}, st.settings, { asOf: def.asOf })) : st.settings;
-  const hist = { importedAt, aps, totals: st_totals(st_pick(st.pulls.current, aps), st.settings) };
+  const hist = { importedAt, aps, totals: st_totals(st_pick(st.pulls.current, aps), st.settings), pmo: st_pmoTotals(st_pick(st.pulls.current, aps), st.settings) };
   if (baeIn) { const r = st_baeReadable(st.bae.current); hist.bae = { rows: r.rows, approved: r.approved, authorized: r.authorized }; }
   st.history.push(hist);
   st.lastImport = { report: st_clone(report) };
@@ -9358,6 +9621,7 @@ SP.takePlan = function takePlan(text, name) {
   if (!Array.isArray(next.history)) next.history = [];
   if (next.lastImport === undefined) next.lastImport = null;
   delete next.viewOnly;
+  delete next.monthRecord;
   if (copy) st_unmarkCopy(next.ufr);
   st_baeFill(next);
   next.savedAt = st.savedAt === undefined ? null : st.savedAt;
@@ -9771,6 +10035,7 @@ SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
   c.viewOnly = true;
   c.savedAt = nowIso || new Date().toISOString();
   if (st_isObj(c.bae)) c.bae.previous = null;
+  c.monthRecord = SP.monthRecordOf(SP.state.history);
   c.history = [];
   c.lastImport = null;
   delete c.sfwg;
@@ -9943,11 +10208,24 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   const at = p.importedAt, w = t => typeof t === 'string' && t ? st_when(t) : 'an earlier date';
   if (was && JSON.stringify(st.pulls.yearStart[ap]) === JSON.stringify(p)) return { ok: true, same: true, message: a.label + ': the pull of ' + w(at) + ' is already the start of the year. Nothing changed.' };
   st.pulls = Object.assign({}, st.pulls, { yearStart: Object.assign({}, st_isObj(st.pulls.yearStart) ? st.pulls.yearStart : {}, { [ap]: st_clone(p) }) });
-  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString() } });
+  st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString(), ufr: st_ysUfr(st, ap) } });
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
     + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
 };
+function st_ysUfr(st, ap) {
+  const ed = st_isObj(st.ufr) ? SP.ufrEdited(st.ufr, st.ufrEdits).ufr : {}, out = {};
+  const str = v => (typeof v === 'string' ? v : '');
+  for (const fk of Object.keys(ed)) {
+    const f = ed[fk];
+    if (!st_isObj(f) || !Array.isArray(f.lines) || !Number.isInteger(f.fy)) continue;
+    const lines = f.lines.filter(l => st_isObj(l) && l.ap === ap && Number.isInteger(l.fy) && Array.isArray(l.cents) && l.cents.length === 7 && l.cents.every(Number.isSafeInteger))
+      .map(l => ({ ap, fy: l.fy, sheet: str(l.sheet), row: Number.isInteger(l.row) ? l.row : 0, rank: str(l.rank), title: str(l.title), pmo: str(l.pmo), ccar: str(l.ccar),
+        status: str(l.status), exec: str(l.exec), sfcb: str(l.sfcb), cents: l.cents.slice(), total: l.cents.reduce((a, c) => a + c, 0) }));
+    out[fk] = { fy: f.fy, name: str(f.name), importedAt: str(f.importedAt), lines };
+  }
+  return out;
+}
 SP.clearYearStart = function clearYearStart(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap);
   const was = a ? SP.yearStartOf(ap) : null;
@@ -9961,6 +10239,31 @@ SP.clearYearStart = function clearYearStart(ap) {
   st_changed(false);
   return { ok: true, message: a.label + ': the start of the year (the pull of ' + (was.importedAt ? st_when(was.importedAt) : 'an earlier date') + ') is cleared. '
     + 'It leaves the file when you Save: until then, opening the file again without saving brings it back; after, only importing that pull again and setting it does. What changed and What moved compare as before.' };
+};
+SP.monthRecordOf = function monthRecordOf(history) {
+  const out = {};
+  for (const h of Array.isArray(history) ? history : []) {
+    if (!st_isObj(h) || typeof h.importedAt !== 'string' || isNaN(Date.parse(h.importedAt)) || !Array.isArray(h.aps) || !st_isObj(h.totals)) continue;
+    const ym = SP.lastFullMonth(h.importedAt);
+    for (const ap of h.aps) {
+      if (!SP.APS.some(a => a.id === ap)) continue;
+      const totals = {}, pmo = st_isObj(h.pmo) ? {} : null;
+      for (const k of Object.keys(h.totals)) {
+        const i = k.indexOf('|'), t = h.totals[k];
+        if (k.slice(0, i) !== ap || !/^\d{4}$/.test(k.slice(i + 1)) || !st_isObj(t) || !Number.isSafeInteger(t.approved) || !Number.isSafeInteger(t.obligated)) continue;
+        const fy = k.slice(i + 1);
+        totals[fy] = { approved: t.approved, obligated: t.obligated };
+        if (pmo) {
+          const P = st_isObj(h.pmo[k]) ? h.pmo[k] : {}, o = {};
+          for (const pk of Object.keys(P)) if (Array.isArray(P[pk]) && P[pk].length === 2 && P[pk].every(Number.isSafeInteger)) o[pk] = P[pk].slice();
+          pmo[fy] = o;
+        }
+      }
+      const A = out[ap] || (out[ap] = {}), was = A[ym];
+      if (!was || Date.parse(h.importedAt) >= Date.parse(was.at)) A[ym] = { at: h.importedAt, totals, pmo };
+    }
+  }
+  return out;
 };
 SP.isDirty = function isDirty() { return st_dirty; };
 SP.onStateChange = function onStateChange(fn) {
@@ -10241,7 +10544,7 @@ const UI_SVC = SP.SERVICES.concat([SP.SVC_UNKNOWN]);
 const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['outlook', 'Monthly Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
+  { h: 'Briefing', items: [['overview', 'Overview'], ['outlook', 'Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
   { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
   { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
   { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
@@ -10276,7 +10579,7 @@ const ui = {
   ovFy: undefined,
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
-  ol: { pmo: null },
+  ol: { pmo: null, mode: 'month', ap: null },
   rs: { on: false, ap: null, fy: null, moved: null },
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },
   sfM: null,
@@ -11384,6 +11687,7 @@ function ui_vOutlook(M0) {
   const offices = (M0.pmos || []).map(p => ({ key: p.key, label: p.label, code: p.code }));
   if (ui.ol.pmo !== null && !offices.some(p => p.key === ui.ol.pmo)) ui.ol.pmo = null;
   const P = ui.ol.pmo === null ? null : offices.find(p => p.key === ui.ol.pmo);
+  if (ui.ol.mode === 'annual') return ui_vAnnual(M0, offices, P);
   const M = P ? SP.outlookPmoModel(M0, P.key) : M0;
   const X = SP.outlookOf(M, ui_reqs(M0).filter(r => !P || r.pmoKey === P.key)), rep = ui_rep(M), ms = X.months;
   const pick = '<label>PMO <select data-act="olpmo" data-f="pmo" data-fkey="olpmo" id="uiOlPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
@@ -11391,7 +11695,7 @@ function ui_vOutlook(M0) {
   const head = '<h2 class="title oltitle" id="uiOlTitle">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Monthly Outlook: 30, 60 and 90 days</h2>'
     + '<div class="olbar"><p class="l2" id="uiOlWhen">Data through ' + ui_e(M.asOfLabel) + (ms.length ? ' · ' + ms.map(m => m.days + ' days: ' + ui_e(m.label)).join(' · ') : '') + ' · $M'
     + (rep ? ' · Approved from the BAE report ' + ui_e(M.bae.of) : ' · Approved is the CCaR plan') + '</p>'
-    + (offices.length ? pick : '') + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
+    + ui_olSeg('month') + (offices.length ? pick : '') + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>'
     + '<p class="l3' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
   if (!X.blocks.length) return head + '<p class="none" id="uiOlNone">No appropriation and FY has rows to show' + (P ? ' for ' + ui_e(P.label) : '') + '.</p>';
   const t = X.tiles, req = n => SP.fmtInt(n) + (n === 1 ? ' requirement' : ' requirements');
@@ -11448,6 +11752,154 @@ function ui_vOutlook(M0) {
   return '<div class="olpage" id="uiOl">' + head + tiles + table + happen + ufr + charts + sign + '</div>';
 }
 
+const UI_AN_OUT = [['ontime', 'On time'], ['early', 'Early'], ['late', '1–2 months late'], ['late3', '3+ months late'], ['nodate', 'Awarded, no date'],
+  ['open', 'Not awarded'], ['nextfy', 'Moved to the next year'], ['later', 'Planned later this year'], ['dropped', 'Dropped from the plan']];
+function ui_anUfr(M0) {
+  const st = ui_state() || {}, out = { start: {}, now: [] };
+  if (!ui_fn('ufrView')) return out;
+  const Mf = ui_pubModel(M0), P = ui_pubState(), v = ui_view(), set = ui_settings();
+  const lines = u => SP.ufrView(Mf, v, u, P.pub, set, {}).lines;
+  const ys = st.yearStart && typeof st.yearStart === 'object' ? st.yearStart : {};
+  for (const a of SP.APS) if (Object.prototype.hasOwnProperty.call(ys, a.id) && ys[a.id]) out.start[a.id] = ys[a.id].ufr && typeof ys[a.id].ufr === 'object' ? lines(ys[a.id].ufr) : null;
+  out.now = lines(SP.ufrEdited(st.ufr && typeof st.ufr === 'object' ? st.ufr : {}, st.ufrEdits).ufr);
+  return out;
+}
+function ui_anRecord() {
+  const st = ui_state() || {};
+  return ui_vo() ? (st.monthRecord && typeof st.monthRecord === 'object' ? st.monthRecord : {}) : SP.monthRecordOf(st.history);
+}
+function ui_olSeg(mode) {
+  return '<div class="seg" role="group" aria-label="Outlook">' + [['month', 'Month'], ['annual', 'Annual']].map(([m, w]) => '<button type="button" data-act="olmode" data-m="' + m
+    + '" data-fkey="olmode:' + m + '" aria-pressed="' + (mode === m ? 'true' : 'false') + '">' + w + '</button>').join('') + '</div>';
+}
+function ui_anAwChart(A) {
+  const W = 300, H = 120, L = 24, R = 4, T = 6, B = 18, pw = W - L - R, ph = H - T - B, ms = A.awards.months;
+  const top = Math.max(1, ...ms.map(m => UI_AN_OUT.reduce((s, [k]) => s + m.by[k].n, 0))), step = pw / 12;
+  let g = '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/>'
+    + '<text class="ax" x="' + (L - 4) + '" y="' + (T + 6) + '" text-anchor="end">' + top + '</text><text class="ax" x="' + (L - 4) + '" y="' + (T + ph) + '" text-anchor="end">0</text>';
+  ms.forEach((m, i) => {
+    let y0 = T + ph;
+    for (const [k, w] of UI_AN_OUT) {
+      const n = m.by[k].n;
+      if (!n) continue;
+      const h = n / top * ph;
+      y0 -= h;
+      g += '<rect class="anb an-' + k + '" x="' + (L + i * step + 2).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + (step - 4).toFixed(1) + '" height="' + h.toFixed(1) + '"><title>'
+        + ui_e(m.label + ': ' + n + ' ' + w.toLowerCase()) + '</title></rect>';
+    }
+    g += '<text class="ax" x="' + (L + i * step + step / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + ui_e(m.label.slice(0, 1)) + '</text>';
+  });
+  return '<svg class="ovsvg ansvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Plan events by the month the start of the year planned them, by what became of them">' + g + '</svg>';
+}
+function ui_vAnnual(M0, offices, P) {
+  const vo = ui_vo(), D = ui_ptpData(), X = D.X;
+  const head0 = t => '<h2 class="title oltitle" id="uiOlTitle">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + t + '</h2>';
+  const bar = (l2, extra) => '<div class="olbar"><p class="l2" id="uiAnWhen">' + l2 + '</p>' + ui_olSeg('annual') + (extra || '')
+    + '<button type="button" class="primary" data-act="olprint" data-fkey="olprint" id="uiOlPrint">Print</button></div>';
+  const where = vo ? 'This copy was published with none.' : 'Set it on What Changed (Data checks), or on the What moved card in Charts.';
+  if (!X) return '<div class="olpage anpage" id="uiAn">' + head0('Annual Outlook') + bar('') + '<p class="err">The Annual Outlook could not be worked out: ' + ui_e(D.err) + '</p></div>';
+  if (!X.aps.length) return '<div class="olpage anpage" id="uiAn">' + head0('Annual Outlook: the year in review') + bar('$M')
+    + '<p class="none" id="uiAnNone">No start of the year is set. The Annual Outlook reviews the year from the pull you set as the start of the year to the pull on screen. ' + ui_e(where) + '</p></div>';
+  if (ui.ol.ap !== null && !X.aps.some(a => a.ap === ui.ol.ap)) ui.ol.ap = null;
+  const apPick = '<label>Appropriation <select data-act="olap" data-f="ap" data-fkey="olap" id="uiAnAp" data-narrow><option value="' + UI_FIND_ALL + '">All appropriations</option>'
+    + X.aps.map(a => '<option value="=' + ui_e(a.ap) + '"' + (ui.ol.ap === a.ap ? ' selected' : '') + '>' + ui_e(a.label) + '</option>').join('') + '</select></label>';
+  const pmoPick = offices.length ? '<label>PMO <select data-act="olpmo" data-f="pmo" data-fkey="olpmo" id="uiOlPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P && P.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>' : '';
+  const U = ui_anUfr(M0);
+  const A = SP.annualOf(X, { ap: ui.ol.ap, pmo: P ? P.key : null, record: ui_anRecord(), ufrStart: U.start, ufrNow: U.now });
+  const apL = ui.ol.ap === null ? '' : SP.apLabel(ui.ol.ap) + ' · ';
+  const fyW = Number.isInteger(A.E) ? SP.fyText(A.E) : '';
+  const head = head0(ui_e(apL) + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Annual Outlook: the year in review' + (fyW ? ', ' + ui_e(fyW) : ''));
+  const pairs = A.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return { a, w0: w0 || 'an unknown date', w1: w1 || 'an unknown date' }; });
+  const same = pairs.every(p => p.w0 === pairs[0].w0 && p.w1 === pairs[0].w1);
+  const whenW = same ? 'Start of the year: the pull of ' + ui_e(pairs[0].w0) + '. Year end: the pull of ' + ui_e(pairs[0].w1)
+    : pairs.map(p => ui_e(p.a.label) + ': the pull of ' + ui_e(p.w0) + ' to the pull of ' + ui_e(p.w1)).join('; ');
+  const top = head + bar(whenW + ' (Data through ' + ui_e(A.asOfLabel) + ') · $M', apPick + pmoPick)
+    + '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>'
+    + (A.missing.length ? '<p class="note" id="uiAnMissing">No start of the year is set for ' + ui_e(ui_andW(A.missing.map(a => a.label))) + ', so ' + (A.missing.length === 1 ? 'it is' : 'they are') + ' not in this review. ' + ui_e(where) + '</p>' : '');
+  if (!A.results.rows.length) return '<div class="olpage anpage" id="uiAn">' + top + '<p class="none" id="uiAnEmpty">Nothing to review' + (P ? ' for ' + ui_e(P.label) : '') + (ui.ol.ap ? ' in ' + ui_e(SP.apLabel(ui.ol.ap)) : '') + '.</p></div>';
+  const band = (id, n, words, note) => '<h3 class="olsec" id="' + id + '"><b>' + n + ' ' + words + '</b><span>' + note + '</span></h3>';
+  const ok = c => c.want === c.got;
+  const T = A.results.total, nx = A.next.fy ? SP.fyText(A.next.fy) : 'the next year';
+  const brief = '<section class="olbox anbrief" id="uiAnBrief"><h3>The year in brief</h3><ul class="anlines">' + A.lines.map(l => '<li>' + ui_e(l) + '</li>').join('') + '</ul></section>';
+  const fateW = r => (r.fate === 'expires' ? 'Last year: expires 30 Sep' : r.fate === 'expired' ? 'Expired: past its last year' : 'Carries into ' + nx);
+  const res = band('uiAnSecRes', '1', 'Results by appropriation', 'the plan at the start of the year against the plan at year end')
+    + '<div class="tw"><table class="grid ant" id="uiAnRes"><caption>Results by appropriation ($M)</caption><thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th>'
+    + '<th scope="col" class="n">Plan at start</th><th scope="col" class="n">Plan at year end</th><th scope="col" class="n">Change</th><th scope="col" class="n">Obligated</th><th scope="col" class="n">% of plan</th>'
+    + '<th scope="col" class="n">OSD goal</th><th scope="col">Status</th><th scope="col" class="n">Not obligated</th><th scope="col">What happens to it</th></tr></thead><tbody>'
+    + A.results.rows.map(r => '<tr data-bk="' + ui_e(r.key) + '"><th scope="row">' + ui_e(r.apLabel) + '</th><td>' + ui_e(SP.fyText(r.fy)) + '</td>' + ui_m(r.start) + ui_m(r.now) + ui_m(r.change) + ui_m(r.obligated)
+      + ui_p(r.pct) + ui_p(r.goal) + ui_st(r.status) + ui_m(r.notObl) + '<td class="anfate">' + ui_e(fateW(r)) + '</td></tr>').join('')
+    + '</tbody><tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL</th>' + ui_m(T.start) + ui_m(T.now) + ui_m(T.change) + ui_m(T.obligated) + ui_p(T.pct) + ui_p(T.goal) + ui_st(T.status) + ui_m(T.notObl)
+    + '<td class="anfate">' + ui_e([T.expires ? SP.fmtMText(T.expires) + ' expires' : '', T.carries ? SP.fmtMText(T.carries) + ' carries' : '', T.expired ? SP.fmtMText(T.expired) + ' expired' : ''].filter(Boolean).join(' · ')) + '</td></tr></tfoot></table></div>'
+    + '<p class="olnote">The goal of the TOTAL is each block’s OSD goal for ' + ui_e(A.asOfLabel) + ', weighted by its plan at year end. A BAE report is not read here: Plan is the CCaR plan.</p>';
+  const ms = A.months, anyEst = ms.some(m => m.est);
+  const mrow = m => '<tr data-ym="' + ui_e(m.ym) + '"><th scope="row">' + ui_e(m.label) + '</th>' + ui_m(m.approved) + ui_m(m.change) + ui_m(m.inMonth) + ui_m(m.toDate)
+    + '<td class="n">' + (m.pct === null ? '' : ui_e(SP.fmtPct(m.pct)) + (m.est ? '*' : '')) + '</td>' + ui_p(m.goal) + '<td class="n">' + (m.against === null ? '' : ui_e(SP.fmtDelta(m.against))) + '</td>' + ui_st(m.status) + '</tr>';
+  const chart = ui_ovChart({ apLabel: 'The year', fy: A.E, later: null, months: ms.map(m => ({ label: m.label || '', v: m.pct, goal: m.goal, kind: 'actual', status: m.status })) });
+  const qs = '<table class="olli anq" id="uiAnQ"><thead><tr><th scope="col">Quarter</th><th scope="col" class="n">Obligated</th><th scope="col" class="n">Share of the year</th></tr></thead><tbody>'
+    + A.quarters.map(q => '<tr><td>' + q.label + (q.closed || q.cents === null ? '' : ' (so far)') + '</td>' + ui_m(q.cents) + ui_p(q.share) + '</tr>').join('') + '</tbody></table>';
+  const mon = band('uiAnSecMon', '2', 'The year month by month', vo ? 'each month’s last import, as recorded when this copy was published' : 'each month’s last import, as this file recorded it')
+    + '<div class="anrow"><div class="tw"><table class="grid ant" id="uiAnMon"><caption>The year month by month ($M)</caption><thead><tr class="hd"><th scope="col">Month</th><th scope="col" class="n">Plan at month end</th>'
+    + '<th scope="col" class="n">Change</th><th scope="col" class="n">Obligated in month</th><th scope="col" class="n">Obligated to date</th><th scope="col" class="n">% obligated</th><th scope="col" class="n">OSD goal</th>'
+    + '<th scope="col" class="n">Against goal</th><th scope="col">Status</th></tr></thead><tbody>' + ms.map(mrow).join('') + '</tbody></table></div>'
+    + '<div class="anside"><figure class="ovc anc"><figcaption>% obligated to date against the OSD goal</figcaption>' + chart + '</figure>' + qs + '</div></div>'
+    + '<p class="olnote">Plan at month end: the last import of that month' + (P ? ', its figures for ' + ui_e(P.label) : '') + '. Obligated: the year-end pull’s Actual Execution by the month it is dated; to date adds Prior Yr.'
+    + (anyEst ? ' * No import of that month was recorded' + (P ? ' with each office’s figures (an import before this version)' : '') + ': % is of the plan at year end.' : '') + '</p>';
+  const page1 = top + brief + res + mon;
+  const aw = A.awards, by = aw.by;
+  const awRows = UI_AN_OUT.filter(([k]) => by[k].n || ['ontime', 'early', 'late', 'late3', 'open', 'dropped'].includes(k))
+    .map(([k, w]) => '<tr data-o="' + k + '"><th scope="row"><span class="answ an-' + k + '" aria-hidden="true"></span>' + ui_e(w) + '</th><td class="n">' + SP.fmtInt(by[k].n) + '</td>'
+      + ui_p(aw.n ? by[k].n / aw.n : null) + ui_m(by[k].cents) + '</tr>').join('');
+  const awards = band('uiAnSecAw', '3', 'Did awards happen when planned?', 'every plan event the start of the year planned in ' + ui_e(fyW) + ', by the month it was planned')
+    + '<div class="anrow"><figure class="ovc anc">' + ui_anAwChart(A) + '</figure><div class="anside"><table class="olli anaw" id="uiAnAw"><thead><tr><th scope="col">Outcome at year end</th><th scope="col" class="n">Plan events</th>'
+    + '<th scope="col" class="n">Share</th><th scope="col" class="n">$M planned</th></tr></thead><tbody>' + awRows + '</tbody><tfoot><tr class="antot"><th scope="row">Planned at the start of the year</th><td class="n">'
+    + SP.fmtInt(aw.n) + '</td>' + ui_p(aw.n ? 1 : null) + ui_m(aw.cents) + '</tr></tfoot></table></div></div>'
+    + '<p class="olnote">On time: awarded in the month the start of the year planned; early and late count whole months. On time % is of the ' + SP.fmtInt(aw.due) + ' plan events due by Data through'
+    + (aw.lateAvg === null ? '' : '; those awarded late were ' + ui_e(aw.lateAvg.toFixed(1)) + ' months late on average') + '.</p>';
+  const S = A.score, ipt = S.by === 'ipt';
+  const srow = (r, tot) => '<tr' + (tot ? ' class="total" data-bk="total"' : ' data-k="' + ui_e(r.key) + '"') + '><th scope="row">' + ui_e(tot ? 'TOTAL' : r.label) + '</th>' + ui_m(r.start) + ui_m(r.now) + ui_m(r.change) + ui_p(r.pct)
+    + ui_p(r.onTime) + '<td class="n">' + (r.lateAvg === null ? '' : ui_e(r.lateAvg.toFixed(1))) + '</td><td class="n">' + SP.fmtInt(r.newN) + '</td><td class="n">' + SP.fmtInt(r.droppedN) + '</td></tr>';
+  const score = band('uiAnSecScore', '4', ipt ? 'IPTs: scorecard' : 'Offices: scorecard', ipt ? ui_e(P.label) + '’s IPTs, by Sub-PMO' : 'each office as the pulls assign it')
+    + '<div class="tw"><table class="grid ant" id="uiAnScore"><caption>Scorecard ($M)</caption><thead><tr class="hd"><th scope="col">' + (ipt ? 'IPT' : 'PMO') + '</th><th scope="col" class="n">Plan at start</th>'
+    + '<th scope="col" class="n">Plan at year end</th><th scope="col" class="n">Change</th><th scope="col" class="n">% obligated</th><th scope="col" class="n">Awards on time</th><th scope="col" class="n">Avg months late</th>'
+    + '<th scope="col" class="n">New requirements</th><th scope="col" class="n">Dropped</th></tr></thead><tbody>' + S.rows.map(r => srow(r)).join('') + '</tbody><tfoot>' + srow(S.total, true) + '</tfoot></table></div>';
+  const Uf = A.ufr;
+  let ufr = band('uiAnSecUfr', '5', 'Unfunded: the start of the year against year end', 'the tracker’s lines, matched by CCaR record (else title)');
+  if (!Uf.kept.length) ufr += '<p class="none" id="uiAnUfrNone">The unfunded list at the start of the year was not kept: ' + ui_e(ui_andW(Uf.notKept)) + '’s start of the year was set before this version. '
+    + (vo ? '' : 'Setting the start of the year again keeps the list loaded then.') + '</p>';
+  else {
+    const c = (w, n, cents, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th scope="row">' + w + '</th><td class="n">' + SP.fmtInt(n) + '</td>' + ui_m(cents) + '</tr>';
+    ufr += '<div class="anrow"><div class="anside"><table class="olli anuf" id="uiAnUfr"><thead><tr><th scope="col"></th><th scope="col" class="n">Lines</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
+      + c('At the start of the year', Uf.start.n, Uf.start.cents) + c('Funded during the year (in the plan now)', Uf.funded.n, -Uf.funded.cents) + c('Removed (not in the plan)', Uf.removed.n, -Uf.removed.cents)
+      + c('Added during the year', Uf.added.n, Uf.added.cents) + c('Change on lines still listed', Uf.stayed.n, Uf.stayed.end - Uf.stayed.start) + c('At year end', Uf.end.n, Uf.end.cents, 'antot')
+      + '</tbody></table><p class="note anchk' + (ok(Uf.check) ? '' : ' bad') + '" data-want="' + Uf.check.want + '" data-got="' + Uf.check.got + '">' + (ok(Uf.check) ? '✓ adds up to the list at year end.' : '✗ the lines add up to '
+      + ui_e(SP.fmtMText(Uf.check.got)) + ', the list at year end is ' + ui_e(SP.fmtMText(Uf.check.want)) + '.') + '</p></div>'
+      + (Uf.top.length ? '<table class="olli antop"><thead><tr><th scope="col">Largest</th><th scope="col">Unfunded line</th><th scope="col">PMO</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
+        + Uf.top.map(t => '<tr><td>' + ({ funded: 'Funded', removed: 'Removed', added: 'Added' })[t.what] + '</td><td class="olnm">' + ui_e(t.line.title || '(no title)') + '</td><td class="olpm">' + ui_e(ui_rsPmo(t.line.pmoLabel)) + '</td>' + ui_m(t.cents) + '</tr>').join('')
+        + '</tbody></table>' : '<p class="none">No line left the list or joined it.</p>') + '</div>'
+      + (Uf.notKept.length ? '<p class="olnote">' + ui_e(ui_andW(Uf.notKept)) + ': the list at the start of the year was not kept (set before this version), so ' + (Uf.notKept.length === 1 ? 'it is' : 'they are') + ' not counted here.</p>' : '');
+  }
+  const Nx = A.next;
+  const next = band('uiAnSecNext', '6', 'Into ' + ui_e(nx), 'what the year hands on, $M')
+    + '<div class="anrow"><div class="anside"><table class="olli annx" id="uiAnNext"><tbody><tr><th scope="row">Not obligated, carries into ' + ui_e(nx) + '</th>' + ui_m(Nx.carries) + '</tr>'
+    + '<tr><th scope="row">Not obligated in its last year: expires 30 Sep</th>' + ui_m(Nx.expires) + '</tr><tr><th scope="row">Plan events planned in ' + ui_e(fyW) + ', now planned in ' + ui_e(nx) + ' (' + SP.fmtInt(Nx.moved.n) + ')</th>'
+    + ui_m(Nx.moved.cents) + '</tr></tbody></table></div>'
+    + (Nx.top.length ? '<table class="olli antop"><thead><tr><th scope="col">Requirement</th><th scope="col">PMO</th><th scope="col">Was planned</th><th scope="col">Now</th><th scope="col" class="n">$M</th></tr></thead><tbody>'
+      + Nx.top.map(u => '<tr><td class="olnm">' + ui_e(u.req.title) + ' · ' + ui_e(u.pe) + '</td><td class="olpm">' + ui_e(ui_rsPmo(u.req.pmo)) + '</td><td>' + ui_e(SP.ymWords(u.planYm)) + '</td><td>' + ui_e(SP.ymWords(u.nextYm)) + '</td>' + ui_m(u.cents) + '</tr>').join('')
+      + '</tbody></table>' : '<p class="none">No plan event moved into ' + ui_e(nx) + '.</p>') + '</div>';
+  const W = A.bridge;
+  const bridge = band('uiAnSecBr', '7', 'What moved the plan', 'the start of the year to year end, every line of both pulls')
+    + '<p class="anbr anchk' + (ok(W.check) ? '' : ' bad') + '" id="uiAnBr" data-want="' + W.check.want + '" data-got="' + W.check.got + '">' + ui_e(SP.fmtMText(W.start)) + ' + ' + ui_e(SP.fmtMText(W.added)) + ' new − '
+    + ui_e(SP.fmtMText(W.dropped)) + ' dropped ' + (W.inPlace < 0 ? '− ' + ui_e(SP.fmtMText(-W.inPlace)) : '+ ' + ui_e(SP.fmtMText(W.inPlace))) + ' changed in place' + (W.unread ? ' + ' + ui_e(SP.fmtMText(W.unread)) + ' unreadable' : '')
+    + ' = ' + ui_e(SP.fmtMText(W.check.got)) + (ok(W.check) ? ' ✓ the plan at year end.' : ' ✗ the plan at year end is ' + ui_e(SP.fmtMText(W.now)) + '.') + ' Moved later ' + ui_e(SP.fmtMText(W.later)) + ', earlier ' + ui_e(SP.fmtMText(W.earlier)) + ' (no change in total).</p>'
+    + (W.top.length ? '<table class="olli antop" id="uiAnBrTop"><thead><tr><th scope="col">Requirement</th><th scope="col">PMO</th><th scope="col">Plan event</th><th scope="col">What happened</th><th scope="col" class="n">Start $M</th><th scope="col" class="n">Year end</th><th scope="col" class="n">Change</th></tr></thead><tbody>'
+      + W.top.map(l => '<tr><td class="olnm">' + ui_e(l.title) + '</td><td class="olpm">' + ui_e(ui_rsPmo(l.pmo)) + '</td><td>' + ui_e(l.pe) + '</td><td>' + ui_e(SP.ptpKind(l)) + '</td>' + ui_m(l.before) + ui_m(l.after) + ui_m(l.change) + '</tr>').join('')
+      + '</tbody></table><p class="olnote">The ' + SP.fmtInt(W.top.length) + ' largest single changes' + (W.restN ? '; ' + SP.fmtInt(W.restN) + ' more are on Plan vs Actual' : '') + '.</p>' : '<p class="none">No line changed.</p>');
+  const sign = '<p class="olsign">Notes: <span class="olline"></span> Reviewed: <span class="olline olshort"></span> Date: <span class="olline olshort"></span></p>';
+  const page2 = '<div class="anp2" id="uiAnP2"><h2 class="title oltitle anhead2" aria-hidden="true">' + ui_e(UI_OL_PORTFOLIO) + ' · ' + ui_e(apL) + (P ? ui_e(ui_olOffice(P)) + ' · ' : '') + 'Annual Outlook' + (fyW ? ', ' + ui_e(fyW) : '') + ' · page 2 of 2</h2>'
+    + awards + score + ufr + next + bridge + sign + '</div>';
+  return '<div class="olpage anpage" id="uiAn">' + page1 + page2 + '</div>';
+}
 function ui_ptpData() {
   const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null, cur = ui_pulls(), sk = JSON.stringify([ui_settings(), ui_view()]);
   if (!ui.ptp || ui.ptp.ys !== ys || ui.ptp.cur !== cur || ui.ptp.sk !== sk) {
@@ -13971,7 +14423,7 @@ function ui_render() {
   try { html = ui_drawMain(M); }
   catch (e) { html = '<p class="err">This view could not be drawn: ' + ui_e((e && e.message) || e) + '</p>'; }
   ui.els.main.className = has && M && (ui.view === 'overview' || ui.view === 'find' || ui.view === 'mypmo' || ui.view === 'cal' || ui.view === 'charts') ? 'ov' : 'sheet';
-  if (has && M && ui.view === 'outlook') ui.els.main.className = 'sheet ol';
+  if (has && M && ui.view === 'outlook') ui.els.main.className = ui.ol.mode === 'annual' ? 'sheet ol ann' : 'sheet ol';
   ui.els.main.innerHTML = html;
   if (ui.els.filters) { ui.els.main.insertBefore(ui.els.filters, ui.els.main.firstChild); ui_placePicks(); }
   if (ui.els.shell) ui.els.shell.classList.toggle('rsfold', (ui.view === 'ufr' && ui_rsOn() && !!ui.els.main.querySelector('.rshead')) || (ui.view === 'sfwg' && !!ui.els.main.querySelector('.sfhead')));
@@ -14294,7 +14746,7 @@ function ui_onClick(ev) {
     case 'view': {
       const v = t.getAttribute('data-v'), moved = v !== ui.view;
       if (v === 'sfwg' && ui.view !== 'sfwg') ui.sfwg.back = ui.view;
-      if (v === 'outlook' && moved) ui.ol.pmo = null;
+      if (v === 'outlook' && moved) { ui.ol.pmo = null; ui.ol.ap = null; }
       ui.view = v;
       ui.navOpen = false;
       ui_render();
@@ -14393,6 +14845,11 @@ function ui_onClick(ev) {
       ui.focusTo = 'findq';
       ui_render();
       break;
+    case 'olmode': {
+      ui.ol.mode = t.getAttribute('data-m') === 'annual' ? 'annual' : 'month';
+      ui_render();
+      break;
+    }
     case 'olprint': {
       try { window.print(); } catch (e) { ui_say('This browser could not open its print window.', 'warn'); }
       break;
@@ -14678,6 +15135,11 @@ function ui_onChange(ev) {
       ui_schedule(); return;
     }
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
+    case 'olap': {
+      ui.ol.ap = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
     case 'olpmo': {
       ui.ol.pmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
       ui_render();

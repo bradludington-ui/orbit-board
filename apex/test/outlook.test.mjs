@@ -86,7 +86,7 @@ try {
   await settle(60);
   const nb = navB();
   C.chk('the menu lists the Monthly Outlook under Briefing, right after Overview', nb.indexOf('outlook') === nb.indexOf('overview') + 1 && nb.indexOf('overview') >= 0, J(nb));
-  C.eq('… named Monthly Outlook', txt(doc.querySelector('#uiNav [data-v="outlook"]')), 'Monthly Outlook');
+  C.eq('… named Outlook (§101: its Month and Annual are chosen on the page)', txt(doc.querySelector('#uiNav [data-v="outlook"]')), 'Outlook');
   const sum0 = J(Wd.eval('ui_model()').summary);
 
   await click(doc.querySelector('#uiNav [data-v="outlook"]'));
