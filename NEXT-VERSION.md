@@ -1079,6 +1079,9 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   check on the page.
 - **To ask him:** (1) the unfunded list's start: kept with the start of the year as above (recommended), or set on its own;
   (2) Annual for one appropriation at a time with All as the portfolio (recommended), or All only.
+- **His answers** (12 Dec 2026): (1) *"yes"*: the unfunded lists are kept when the start of the year is set. (2) *"Go
+  consolidated and an appropriation review. Do both"*: Annual offers the consolidated review (All appropriations) and a review
+  of each appropriation, picked at its top. Nothing is built until he says go.
 - Mock-ups: 12 Dec 2026, two landscape pages, made-up data, outside the repository.
 
 ## Later
