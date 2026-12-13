@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-13.2: the T-Rex breaks out of the ring, and the Outlook's Annual, the year in review -- items 200 and 201, built on Brad's "Go on 200 and 201" of 13 Dec 2026; not merged
+### APEX 2026-12-13.2: the T-Rex breaks out of the ring, and the Outlook's Annual, the year in review -- items 200 and 201, built on Brad's "Go on 200 and 201" of 13 Dec 2026; merged on his "Merge" of 13 Dec 2026, 9:32 AM EST (PR #118, merge commit 35c476a9; GitHub's test run passed on 347871dd)
 CONTRACT §100 and §101 are its record.
 - **What he asked:** of six T-Rex mock-ups, *"5"*. Of the year-end summary, *"I need the end of year to be a solid enhancement
   over the monthly outlook ... I'm ok with it being two pages. I want it to have insights and data that helps us review the
