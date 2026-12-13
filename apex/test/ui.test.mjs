@@ -423,6 +423,10 @@ C.chk('keyboard: Enter on a view button opens it', (await P.$eval('[data-act=vie
 await P.focus('[data-act=view][data-v=outlook]'); await P.keyboard.press('Space');
 C.chk('keyboard: Space on a view button opens it, and keeps the keyboard there', (await P.$eval('[data-act=view][data-v=outlook]', e => e.getAttribute('aria-pressed'))) === 'true'
   && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'view:outlook'));
+// and back to the Overview the same way: the switches below are read off its table's total row
+await P.focus('[data-act=view][data-v=overview]'); await P.keyboard.press('Space');
+C.chk('keyboard: Space on the Overview button opens it again', (await P.$eval('[data-act=view][data-v=overview]', e => e.getAttribute('aria-pressed'))) === 'true'
+  && !!(await P.$('#uiMain .ovsum tr[data-bk=total]')));
 await ddOpen(P, 'svc'); await P.focus('[data-act=svc][data-i="0"]'); await P.keyboard.press('Space');
 C.chk('keyboard: Space on the USAF switch turns it off', (await cents(P, 'tr[data-bk=total] td.n')) === O.usafOff.summary.approved
   && await P.evaluate(() => document.activeElement.getAttribute('data-fkey') === 'svc:0'));

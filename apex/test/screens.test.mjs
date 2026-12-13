@@ -199,7 +199,7 @@ try {
     btn: !!(document.getElementById('uiMsgX') || {}).hidden, focus: document.activeElement && document.activeElement.getAttribute('data-fkey'),
     pad: getComputedStyle(document.documentElement).scrollPaddingTop }));
   C.chk('S7: Dismiss empties the message line and the top shrinks back', after7.msg === '' && after7.h === h0 && after7.btn, J(after7) + ' was ' + h0);
-  C.chk('S7: the keyboard goes to the view it was reading, never the top of the page', after7.focus === 'view:summary', J(after7));
+  C.chk('S7: the keyboard goes to the view it was reading, never the top of the page', after7.focus === 'view:overview', J(after7));
   C.chk('S5: the page’s scroll padding follows the top as it shrinks', parseFloat(after7.pad) >= h0 && parseFloat(after7.pad) < h1, J(after7) + ' top ' + h0);
   C.chk('S7: no message, no Dismiss', await p.evaluate(() => !!(document.getElementById('uiMsgX') || {}).hidden));
 
