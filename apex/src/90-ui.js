@@ -1728,11 +1728,29 @@ function ui_vAnnual(M0, offices, P) {
 // the switches (§88, Brad, 9 Dec 2026: "when I turn off mandatory, I need all the numbers throughout the page to reflect that
 // change"): the line under the heading says what is shown, as on every view, and it holds for the whole page.
 // ---------------------------------------------------------------------------------------------------------------
+// §103 (item 185) THE SERVICES A SWITCH CAN HIDE A ROW OF: those the pull on screen counts (M.present), and Service not
+// identified where a start-of-year pull of an appropriation on screen has such a row, since Plan vs Actual reads that pull
+// through the same switches. Worked out once per pair of pulls and settings.
+function ui_presentSvcs(M) {
+  const base = M && M.present ? M.present.services : [];
+  const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null;
+  if (!ys || typeof ys !== 'object' || !Object.keys(ys).length || base.includes(SP.SVC_UNKNOWN)) return base;
+  const cur = ui_pulls(), sk = JSON.stringify(ui_settings());
+  if (!ui.ysSvc || ui.ysSvc.ys !== ys || ui.ysSvc.cur !== cur || ui.ysSvc.sk !== sk) {
+    let has = false;
+    try {
+      const both = {}; for (const ap of Object.keys(SP.yearStartPulls())) if (cur && cur[ap]) both[ap] = SP.yearStartPulls()[ap];
+      if (Object.keys(both).length) has = SP.buildModel(both, ui_settings(), SP.defaultView(), null).present.services.includes(SP.SVC_UNKNOWN);
+    } catch (e) { has = false; }
+    ui.ysSvc = { ys, cur, sk, has };
+  }
+  return ui.ysSvc.has ? base.concat([SP.SVC_UNKNOWN]) : base;
+}
 function ui_ptpData() {
   const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null, cur = ui_pulls(), sk = JSON.stringify([ui_settings(), ui_view()]);
   if (!ui.ptp || ui.ptp.ys !== ys || ui.ptp.cur !== cur || ui.ptp.sk !== sk) {
     let X = null, err = '';
-    try { X = SP.ptpOf(SP.yearStartPulls(), cur, ui_settings(), ui_view(), 10); } catch (e) { err = (e && e.message) || String(e); }
+    try { X = SP.ptpOf(SP.yearStartPulls(), cur, ui_settings(), ui_view(), 10, ui_bae()); } catch (e) { err = (e && e.message) || String(e); }
     ui.ptp = { ys, cur, sk, X, err };
   }
   return ui.ptp;
@@ -4509,7 +4527,7 @@ function ui_drawFilters(M) {
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
-  const svcs = UI_SVC.map((s, i) => [s, i]).filter(([s, i]) => i < 6 || M.present.services.includes(s));
+  const pres = ui_presentSvcs(M), svcs = UI_SVC.map((s, i) => [s, i]).filter(([s, i]) => i < 6 || pres.includes(s));
   const box = (s, i) => '<label class="chk"><input type="checkbox" data-act="svc" data-i="' + i + '" data-fkey="svc:' + i + '"' + (on(v.svc, s) ? ' checked' : '') + '> ' + ui_e(s) + '</label>';
   const grp = (h, list) => list.length ? '<span class="fgrp" aria-hidden="true">' + h + '</span>' + list.map(([s, i]) => box(s, i)).join('') : '';
   const svcOn = svcs.filter(([s]) => on(v.svc, s)), lanesOn = UI_LANES.filter(([l]) => on(v.lane, l));
@@ -4566,7 +4584,8 @@ function ui_narrowings() {
   if (!M) return out;
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
   const words = lab => (lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '');
-  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) out.push({ k: 'svc:' + i, sw: 'svc', name: s, text: s + ' left out' }); });
+  const pres = ui_presentSvcs(M);
+  UI_SVC.forEach((s, i) => { if ((i < 6 || pres.includes(s)) && off(v.svc, s)) out.push({ k: 'svc:' + i, sw: 'svc', name: s, text: s + ' left out' }); });
   UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) out.push({ k: 'lane:' + l, sw: 'lane', name: w, text: w + ' not counted' }); });
   for (const el of E.main.querySelectorAll('#uiPicks select, select[data-narrow], input[data-narrow], [data-narrow][role=group]')) {
     if (el.tagName === 'SELECT') {

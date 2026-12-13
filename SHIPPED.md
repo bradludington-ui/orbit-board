@@ -1,5 +1,20 @@
 ## Shipped
 
+### APEX 2026-12-13.4: Plan vs Actual reads the report's OBBBA marks and names every switch it is read through; the math test -- items 184 and 185, and the math review kept as a test, built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; not merged
+CONTRACT §103 is its record.
+- **What he asked:** *"Go on the permanent math test, 184 and 185"*.
+- **What changed:**
+  - Plan vs Actual leaves out FY2025 O&M funding the loaded BAE report marks as OBBBA, as every other figure does. The
+    start-of-year pull is judged by the report loaded now (a pull keeps no report of its own).
+  - Where the start-of-year pull has a budget naming no service and *Service not identified* is switched off, the filter bar
+    still offers that box and Clear all, and Plan vs Actual says which services it shows. Before, it said *All services, both
+    lanes* and offered no way back.
+  - `apex/test/math.test.mjs`: every total, subtotal, tree, month row and cumulative row on every view and picker, the
+    appropriation pages against the Overview, the Overview against the fixture's own rows, the PMO tabs against the Overview,
+    and the workbook, on every run of the tests (about two minutes).
+- **Checked:** `ptp-switches.test.mjs` gains both items' cases; taking out either fix turns them red. Each of the math
+  test's checks was shown to fail on a planted mistake. Photographed before and after at 1440, 1366 and 390 px.
+
 ### APEX 2026-12-13.3: the Annual Outlook's month by month agrees with Results -- item 202, built on Brad's "Go for fix" of 13 Dec 2026; merged on his "Merge" of 13 Dec 2026, 10:47 AM EST (PR #119, merge commit ada1685a; GitHub's test run passed on 8a32e03f)
 CONTRACT §102 is its record.
 - **What he asked:** *"Let's do a math review. Run through all the adds to make sure the math is consistent and accurate

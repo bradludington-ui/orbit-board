@@ -872,7 +872,7 @@ function eng_baeTot(t, list) {
 // ---------------------------------------------------------------------------------------------------------------
 // bae: the BAE report on screen (SP.state.bae.current), or null/absent. With none, the model is exactly §4's: not one
 // field §14 adds is set, so every product, test and saved comparison made before §14 reads it unchanged.
-SP.buildModel = function buildModel(pulls, settings, view, bae) {
+SP.buildModel = function buildModel(pulls, settings, view, bae, opt) {
   const S = eng_settings(settings, true);
   S.specialSet = new Set(S.special);
   const V = eng_view(view);
@@ -893,7 +893,8 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
   let obLoaded = false;
   // §17.1 the budgets the loaded report marks as FY2025 O&M OBBBA funding in its Budget Flex 02 (none with no report): a
   // pull row of one is marked by it, so the plan and the report leave out the same money
-  const obMarks = SP.baeObbbaKeys(B);
+  // §103 Plan vs Actual builds with no report (its plan is the pull's own rows) and passes the loaded report's marks alone
+  const obMarks = opt && opt.obMarks instanceof Set ? opt.obMarks : SP.baeObbbaKeys(B);
   // §17.2 whether any row anywhere holds the word (a pull row's Budget, unidentified rows' too, or a report row's name or
   // Budget Flex 02, read or not, of any FY): only then is model.obbbaElsewhere written, so a plan with none is the model
   // before §17 byte for byte; and the OBBBA money that counts, per (ap, fy), whatever the switches
@@ -2287,7 +2288,10 @@ SP.movedOf = function movedOf(D, keep, max) {
 //     read every row whatever the switches, so with Mandatory off the tables showed the discretionary plan and Why it
 //     differs still explained the whole one. A + new - dropped + changed + unread = B on every block and every PMO, carried
 //     as `check` with both sides, never assumed: the models' totals against the lines' changes, two workings out.
-//   SP.ptpOf(startPulls, curPulls, settings, view, max) -> {aps, missing, blocks, total}
+//   SP.ptpOf(startPulls, curPulls, settings, view, max, bae) -> {aps, missing, blocks, total}
+//   bae: the BAE report loaded now, or null. Only its FY2025 O&M OBBBA marks are read (§103, item 184): both pulls' rows of a
+//   budget it marks are left out, as the Summary leaves them out; a pull keeps no report of its own, so the start of the
+//   year is judged by the report loaded now.
 //   aps: [{ap, label, startAt, nowAt}] the appropriations with both pulls; missing: [{ap, label}] those on screen with no start.
 // ---------------------------------------------------------------------------------------------------------------
 function eng_ptpSide(b) {
@@ -2320,22 +2324,22 @@ function eng_ptpFigs(s, n, cx) {
   return { planYear, planNow: n ? n.total : 0, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
     pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
 }
-SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
+SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
   const out = { aps: [], missing: [], blocks: [], total: null };
   const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
   const both = ENG_AP_IDS.filter(ap => S0[ap] && C0[ap]);
   for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: SP.apLabel(ap) });
   if (!both.length) return out;
   const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
-  const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
+  const marks = SP.baeObbbaKeys(eng_baeOf(eng_keepBae(bae, settings).bae));   // §103 the report's marks, as the Summary reads them
+  const Ms = SP.buildModel(pick(S0), settings, view, null, { obMarks: marks }), Mn = SP.buildModel(pick(C0), settings, view, null, { obMarks: marks });
   const cx = { asOfIndex: Mn.asOfIndex };
   // §88 the rows Why it differs reads, in both pulls: the ones the two models above count. The switches (eng_shows), and never
-  // FY2025 O&M OBBBA funding (§15: left out of every figure; by its own name, as these models are given no report to mark
-  // it). A row that cannot be read is kept where the switches show it, so it still marks its line as not read; one of a
+  // FY2025 O&M OBBBA funding (§15: left out of every figure; by its own name, or by the loaded report's mark, §103). A row that cannot be read is kept where the switches show it, so it still marks its line as not read; one of a
   // service or lane that is off is hidden with the rest of that service or lane.
   const V = eng_view(view);
   const seen = P => { const o = {}; for (const ap of both) { const p = P[ap];
-    o[ap] = Array.isArray(p.rows) ? Object.assign({}, p, { rows: p.rows.filter(row => { const x = SP.deriveRow(row, settings); return eng_shows(V, x) && !SP.isObbba25(x.budget, x.fy, ap, false); }) }) : p; }
+    o[ap] = Array.isArray(p.rows) ? Object.assign({}, p, { rows: p.rows.filter(row => { const x = SP.deriveRow(row, settings); return eng_shows(V, x) && !SP.isObbba25(x.budget, x.fy, ap, marks.has(SP.normKey(x.budget))); }) }) : p; }
     return o; };
   const D = SP.diffPulls(seen(S0), seen(C0), settings);
   const lim = Number.isInteger(max) && max > 0 ? max : 10;
@@ -2421,7 +2425,9 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
   out.total = Object.assign(tot, { diffToDate: tot.actualToDate - tot.planToDate, pctToDate: tot.planToDate ? tot.actualToDate / tot.planToDate : null,
     pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
   out.asOfLabel = Mn.asOfLabel;
-  out.shown = Mn.shown;
+  // §103 (item 185) what is shown is said of both pulls the page reads: a switch that hides a row of the start of the year
+  // is named, even where the pull on screen has no such row (Service not identified)
+  out.shown = eng_shown(V, { svc: new Set(Ms.present.services.concat(Mn.present.services)) });
   out.models = { start: Ms, now: Mn };   // §101 the two models it read, for the Annual Outlook's awards
   return out;
 };

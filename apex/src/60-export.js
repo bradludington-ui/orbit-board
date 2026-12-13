@@ -1215,7 +1215,7 @@ SP.exportExcel = async function exportExcel() {
     const model = SP.buildModel(pulls, settings, view, bae);
     // §84 the review, as the view works it out: the start of the year's pulls against these, the same switches
     const ys = typeof SP.yearStartPulls === 'function' ? SP.yearStartPulls() : {};
-    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10) : null;
+    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10, bae) : null;
     const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae, ptp });
     const name = SP.excelFileName(model, today);
     SP.download(name, bytes, EX_MIME);

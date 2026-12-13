@@ -328,9 +328,63 @@ try {
     COMBOS.map(on => { const b = blk(ptp(on, copy(S.state.pulls.current), SET25), 'om|2025'); return [whyOf(b), pmoOf(b)]; }), COMBOS.map(on => { const o = want(on, START, NOW_MANY, 2025); return [flat(o), o.pmo]; }));
   C.eq('… What changed still compares it (610 and 590), as it says it does', S.diffPulls(YS, CUR, SET25).om.byBlock['om|2025'].approved, [K(610), K(590)]);
 
+  // ---- 8b. §103 (item 184): the same FY2025 money on a budget whose own name does not say OBBBA, marked only by the BAE
+  // report's Budget Flex 02. By hand ($K): with no report it counts, 610 at the start (90 + 500 + 20) and 590 now
+  // (120 + 450 + 20), the plan event first among the changes (500 to 450). With the report loaded, Plan vs Actual leaves it out
+  // as the Summary does: 110 and 140, Lot 9 the one line, the start of the year judged by the report loaded now.
+  {
+    const PLAIN = 'USAF O&M- Tessa Special Discretionary';
+    const rename = P => { const o = copy(P); for (const row of o.om.rows) if (row.c[4] === OBB) row.c[4] = PLAIN; return o; };
+    const YSp = rename(YS), CURp = rename(CUR);
+    C.chk('§103 the renamed budget is on both pulls, and its name does not say OBBBA', [YSp, CURp].every(P => P.om.rows.some(r => r.c[4] === PLAIN)) && !/obbba/i.test(PLAIN));
+    const BAE = { headers: ['Budget', 'FY', 'Approved', 'Authorized', 'Budget Flex 02'], rows: [{ c: [PLAIN, 2025, K(450), K(450)], x: { 'Budget Flex 02': 'OBBBA' } }] };
+    C.eq('… the report marks it, and that budget alone', [...S.baeObbbaKeys(BAE)], [S.normKey(PLAIN)]);
+    const p0 = S.ptpOf(YSp, CURp, SET25, viewOf(ALL), 10, null), b0 = blk(p0, 'om|2025');
+    C.eq('… with no report it counts: 610 at the start, 590 now, the marked plan event among the changes ($K)', [b0 && b0.planYear / K(1), b0 && b0.planNow / K(1), whyOf(b0)[0], whyOf(b0)[5], linesOf(b0, S).some(l => l[0] === 'Lot 10' && l[2] === 500 && l[3] === 450)],
+      [610, 590, 610, 590, true]);
+    const p1 = S.ptpOf(YSp, CURp, SET25, viewOf(ALL), 10, BAE), b1 = blk(p1, 'om|2025');
+    C.eq('… with the report loaded it is in no figure: 110 at the start, 140 now, +30 in place, Lot 9 the one line ($K)', [b1 && b1.planYear / K(1), b1 && b1.planNow / K(1), whyOf(b1), linesOf(b1, S)],
+      [110, 140, [110, 0, 0, 30, 0, 140, 0, 0], [['Lot 9', 'amount', 90, 120]]]);
+    const Msum = S.buildModel(CURp, SET25, viewOf(ALL), BAE), sumPlan = Msum.blocks.find(b => b.key === 'om|2025');
+    const counted = sumPlan ? sumPlan.rows.reduce((t, r) => t + r.cents, 0) : null;
+    C.eq('… and its plan now is the Summary’s counted rows for O&M FY25, given the same report (140)', [b1 && b1.planNow, counted], [K(140), K(140)]);
+    C.eq('… by PMO: Air Vehicle 90 to 120, Maintenance Systems 20 and 20', b1 && b1.pmos.map(p => [p.label, p.planYear / K(1), p.planNow / K(1)]), [[AV, 90, 120], [MX, 20, 20]]);
+  }
+
   const errs = A.errors.filter(e => !/^Not implemented: (Window's scrollTo\(\) method|HTMLInputElement\.prototype\.click|HTMLCanvasElement)/.test(String(e)));
   C.eq('no script error on the page', J(errs), '[]');
   A.close();
+
+  // ---- 9. §103 (item 185): Service not identified turned off by its own box while the start of the year had a budget naming no
+  // service, then a pull whose budgets all name one. By hand ($K, O&M FY2027): the start of the year 140 (100 on a USAF budget,
+  // 40 on one naming none), now 140 (both naming USAF). The switch hides the 40 of the start of the year: the page must offer
+  // its box and say what is shown; turned back on by that box, the plan for the year is 140, 140 now, no line.
+  {
+    const B = loadTool({ html: pageHtml({}) }), BW = B.window, bd = B.window.document, BS = B.SP;
+    for (let i = 0; i < 200 && !bd.getElementById('uiMain'); i++) await settle(5);
+    const H9 = ['FY', 'CCaR No', 'Title', 'Budget', 'Plan Event', 'Date', 'Amount', 'Alloc', 'PMO'];
+    const pull = noSvcBudget => [{ name: 'om.csv', data: H9.join(',') + '\n2027,K1,Wren Kit,USAF O&M- Tessa Base Discretionary,L1,2027-03-01,100000,Forecast,' + q(AV)
+      + '\n2027,K2,Pipit Pool,' + noSvcBudget + ',L2,2027-04-01,40000,Forecast,' + q(AV) }];
+    const bimp = async (files, at) => { BS.applyImport(await BS.parseFiles(files, { now: at })); await settle(60); };
+    await bimp(pull('O&M- Tessa Pool Discretionary'), T[0]); BS.setSettings({ asOf: '2026-11' });
+    C.chk('§103 the start of the year is set on the pull with a budget naming no service', BS.setYearStart('om', 'current', T[0]).ok);
+    const box = () => bd.querySelector('#uiFilters input[data-act=svc][data-i="6"]');
+    C.chk('… its box is offered while that pull is on screen', !!box() && box().checked);
+    box().click(); await settle(80);
+    C.chk('… and turned off by it', BS.getView().svc[BS.SVC_UNKNOWN] === false);
+    await bimp(pull('USAF O&M- Tessa Pool Discretionary'), T[1]);
+    bd.querySelector('#uiNav [data-v="ptp"]').dispatchEvent(new BW.MouseEvent('click', { bubbles: true })); await settle(80);
+    const R9 = READ(bd);
+    C.chk('… with the pull now on screen naming every service, the box is still offered, unticked (it hid nothing there before §103: no box)', !!box() && !box().checked);
+    C.eq('… Plan vs Actual says what it does not show, and is marked filtered', [R9.shown, R9.filtered], ['Services shown: USAF, USAF ANG, USAF AFRC, USMC B (STOVL), USMC C (USMC CV), USN (USN CV); lanes shown: Discretionary, Mandatory', true]);
+    C.eq('… the plan for the year is the 100 the switch leaves ($K)', R9.top / K(1), 100);
+    C.chk('… and the filter bar offers Clear all (a switch is off)', [...bd.querySelectorAll('#uiFilters button, #uiFilters [data-act]')].some(b => /clear all/i.test(b.textContent || '')));
+    box().click(); await settle(80);
+    const R9b = READ(bd), X9 = BS.ptpOf(BS.yearStartPulls(), BS.state.pulls.current, BS.state.settings, BS.getView(), 10, null), b9 = X9.blocks.find(b => b.key === 'om|2027');
+    C.eq('… its box ticked again: 140 at the start and 140 now, no line; the page says everything is shown', [R9b.top / K(1), whyOf(b9)[0], whyOf(b9)[5], b9.why.top.length, R9b.shown, R9b.filtered],
+      [140, 140, 140, 0, 'All services, both lanes', false]);
+    B.close();
+  }
 } catch (e) { C.chk('the jsdom part ran to its end', false, e && e.stack); }
 
 // ================================================================================================ Chromium, the real mouse

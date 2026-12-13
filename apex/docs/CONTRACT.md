@@ -4188,3 +4188,35 @@ on the same page. Every other total, subtotal and cross-check it read, on the sc
   month; with USAF off, every month against the 500 left, September 100%, marked *; the page's note in both
   cases. Each fix, taken out, turns these checks red.
 - Version `2026-12-13.3`.
+
+## §103 Plan vs Actual reads the report's OBBBA marks and names every switch it is read through; the math is held on every view (Brad, 13 Dec 2026: "Go on the permanent math test, 184 and 185")
+
+Items 184 and 185, found while building §88, and the math review of §102 kept as a test.
+
+- **The report's marks (item 184).** Plan vs Actual builds its two models with no BAE report, on purpose (its plan is the
+  pull's own rows), so a FY2025 O&M budget the report marks as OBBBA funding in Budget Flex 02, while its own name does not
+  say so, was counted there and left out everywhere else (§17). `SP.ptpOf` now takes the loaded report and passes its marks
+  alone (`SP.baeObbbaKeys`) to both models (`buildModel`'s `opt.obMarks`) and to *Why it differs*, through the one predicate
+  `SP.isObbba25`. A pull keeps no report of its own, so **the start-of-year pull is judged by the report loaded now**. With no
+  report nothing changes. On the item's plan (90 then 120 on an ordinary budget, 500 then 450 on a marked one, $K): plan for
+  the year 110, plan now 140, the marked plan event in no line; plan now is the Summary's counted rows.
+- **Every switch it is read through is named (item 185).** The filter bar drew the *Service not identified* box, and the
+  Clear all chips counted it, only when the pull on screen had a row naming no service. A start-of-year pull with such a row,
+  the switch left off, hid money on Plan vs Actual while the page said *All services, both lanes* and offered no way back. Now
+  the box and its chip are drawn when either pull has such a row (`ui_presentSvcs`), and Plan vs Actual's line says what is
+  shown of both pulls it reads. The other views' lines are still about their own pull (review S2). The switch is not read as
+  on: what was turned off stays off, and is said.
+- **The math test** (`test/math.test.mjs`, one of `run-all.mjs`'s files). The review's crawl, kept: in Chromium, on the
+  fixture's invented plan (its BAE report, an invented UFR tracker, a start of the year, then its second pull of O&M and Full
+  Fund), every view and every option of every picker on it (Settings' per-budget pickers aside), every table read by the cents
+  each figure carries. It holds: every total row is its rows; every subtotal its group; every tree parent its children; on a
+  month table, Total = Prior Yr through Sep + FY28+ + No date, every Total column of a row agrees, and a Cumulative row is the
+  running sum of the totals row above it and, with No date, ends on the Total; no check the page prints of itself fails; each
+  appropriation page says what the Overview says, and Unobligated = Approved − Obligated; the Overview's Obligated, Approved
+  and Authorized are the fixture's own rows (the report's in-scope rows, or where it has none for a block, the CCaR plan in
+  both), worked out from the fixture's manifest; the PMO tabs add up to the Overview, Approved and Authorized less the report
+  money no plan event uses; the workbook, read by openpyxl, has every TOTAL row equal to its rows (shares aside) and its
+  Top-Line sheet equal to the Overview. A count of each kind of comparison is held too, so a crawl that reads nothing fails.
+  About two minutes. Each kind was shown to fail on a planted mistake.
+- **Tests:** `ptp-switches.test.mjs` gains both items' cases; taking out either fix turns them red.
+- Version `2026-12-13.4`.
