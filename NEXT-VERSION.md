@@ -1089,7 +1089,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - The copy does not carry the import history (§77); it carries a month record, each month's last import's figures alone.
   - *Use the list loaded now* is **Keep the list loaded now**, under Annual's Unfunded, in the keeper's file only.
 
-#### 202. APEX: the math review, and two figures on the Annual Outlook that do not agree with Results (Brad, 13 Dec 2026: "Let's do a math review. Run through all the adds to make sure the math is consistent and accurate across APEX"; fixes 1 and 2 built on his "Go for fix" of 13 Dec 2026 as APEX 2026-12-13.3, CONTRACT §102; not merged)
+#### 202. APEX: the math review, and two figures on the Annual Outlook that do not agree with Results (Brad, 13 Dec 2026: "Let's do a math review. Run through all the adds to make sure the math is consistent and accurate across APEX"; fixes 1 and 2 built on his "Go for fix" of 13 Dec 2026 as APEX 2026-12-13.3, CONTRACT §102; merged on his "Merge" of 13 Dec 2026, 10:47 AM EST (PR #119, merge commit ada1685a; GitHub's test run passed on 8a32e03f))
 - **Built** (13 Dec 2026): fix 1 as proposed. Fix 2 is wider than first written: the review's $1.33M was actual awards dated
   in months not yet closed, as well as money with no date, so the last closed month counts everything obligated with no date
   or dated after it. The note's amount is in $M like the rest of the page.

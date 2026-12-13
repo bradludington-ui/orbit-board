@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-13.3: the Annual Outlook's month by month agrees with Results -- item 202, built on Brad's "Go for fix" of 13 Dec 2026; not merged
+### APEX 2026-12-13.3: the Annual Outlook's month by month agrees with Results -- item 202, built on Brad's "Go for fix" of 13 Dec 2026; merged on his "Merge" of 13 Dec 2026, 10:47 AM EST (PR #119, merge commit ada1685a; GitHub's test run passed on 8a32e03f)
 CONTRACT §102 is its record.
 - **What he asked:** *"Let's do a math review. Run through all the adds to make sure the math is consistent and accurate
   across APEX"*; of the two figures it found, *"Go for fix"*.
