@@ -3,7 +3,7 @@
 //   await SP.excelBytes(model, pulls, settings, meta)  -> Uint8Array, the workbook
 //   SP.excelSpec(model, pulls, settings, meta)         -> the spec SP.writeXlsx is given (what the tests read before bytes)
 //   SP.excelFileName(model, today)                     -> 'APEX FY27 - data through Oct-2026 - 2026-11-09.xlsx'
-//   await SP.exportExcel()                             -> {ok, message, name}: the UI action (build, download, say what)
+//   await SP.exportExcel(opt)                          -> {ok, message, name}: the UI action (build, download, say what)
 //
 //   meta = {report?: the last import's report, today?: 'YYYY-MM-DD' (the date in the file name; this browser's today),
 //           bae?: the BAE report the model was built with (SP.state.bae.current), whose rows the BAE Report sheet prints}
@@ -724,8 +724,9 @@ const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the I
 function ex_ptpSheet(X) {
   const W = [34.97].concat(Array(15).fill(EX_W_MONTH), [EX_W_TOTAL, EX_W_TOTAL]);
   const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
-  ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
+  ex_title(K, 'Performance to Plan' + (X.pmo ? ' - ' + X.pmo.label : '') + ' - the start of the year to now (data through ' + X.asOfLabel + ')');
   ex_subLine(K, SP.ptpHow(X));
+  if (X.pmo) ex_span(K, SP.ptpPmoLine(X.pmo) + ' The other sheets are the whole portfolio.', EXS.lineB, 0, K.W - 1);   // §105
   ex_shownLine(K, X);     // §88: the whole sheet, Why it differs with it, as every other sheet's line is for all of it
   for (const a of X.aps) ex_span(K, a.label + ': the start of the year is the pull of ' + (ex_localWhen(a.startAt) || 'an unknown date') + '; now is the pull of ' + (ex_localWhen(a.nowAt) || 'an unknown date') + '.', EXS.line, 0, K.W - 1);
   if (X.missing.length) ex_span(K, 'No start of the year is set for ' + X.missing.map(a => a.label).join(', ') + ', so ' + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review.', EXS.note, 0, K.W - 1);
@@ -743,7 +744,7 @@ function ex_ptpSheet(X) {
     ex_mc(T.diffToDate, EXS.totM), ex_cell(ex_num(T.pctToDate), EXS.totP), ex_mc(T.obligated, EXS.totM), ex_cell(ex_num(T.pctOfPlan), EXS.totP), { s: EXS.totBlank }, { s: EXS.totBlank }]);
   for (const b of X.blocks) {
     ex_blank(K);
-    ex_bar(K, b.apLabel + ' ' + SP.fyText(b.fy) + ' - plan against actual', EXS.barAp, 21);
+    ex_bar(K, b.apLabel + ' ' + SP.fyText(b.fy) + ' - plan against actual' + (b.pmo ? ' - ' + b.pmo.label : ''), EXS.barAp, 21);
     // the months: No date only where it holds money, as the view shows it; To date and Year as the view has them (SP.ptpHow)
     const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
     ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['To date', 'Year']), 24);
@@ -768,6 +769,8 @@ function ex_ptpSheet(X) {
     ex_blank(K);
     const wn = SP.ptpWhyNote(X);
     ex_span(K, wn, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(wn, ex_widthOf(K, 0, K.W - 1), 10), 10) });
+    const mv = SP.ptpMovedText(b);   // §105 a plan event that changed office, on that office's sheet
+    if (mv) ex_span(K, mv, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(mv, ex_widthOf(K, 0, K.W - 1), 10), 10) });
     ex_headRow(K, ['Why it differs, by PMO ($M)', 'Plan at start', 'New', 'Dropped', 'Changed in place', 'Unreadable lines', 'Plan now', 'Moved later', 'Moved earlier', 'Adds up'], 30.75);
     const ok = c => c.want === c.got;
     const wrow = (lab, p, s) => ex_push(K, [{ v: lab, s: s ? EXS.totLab : EXS.tApLab }].concat([p.start, p.added, -p.dropped, p.inPlace, p.unread, p.now, p.later, p.earlier].map(c => ex_mc(c, s ? EXS.totM : EXS.tM)),
@@ -1199,7 +1202,7 @@ SP.excelFileName = function excelFileName(model, today) {
 
 // The UI action: the model from the saved state and this browser's switches, the workbook, the download, and a sentence
 // saying what was written. A failure is said, never thrown past the button.
-SP.exportExcel = async function exportExcel() {
+SP.exportExcel = async function exportExcel(opt) {
   try {
     const st = SP.state && typeof SP.state === 'object' ? SP.state : null;
     const pulls = st && st.pulls && st.pulls.current && typeof st.pulls.current === 'object' ? st.pulls.current : {};
@@ -1215,7 +1218,10 @@ SP.exportExcel = async function exportExcel() {
     const model = SP.buildModel(pulls, settings, view, bae);
     // §84 the review, as the view works it out: the start of the year's pulls against these, the same switches
     const ys = typeof SP.yearStartPulls === 'function' ? SP.yearStartPulls() : {};
-    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10, bae) : null;
+    let ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10, bae) : null;
+    // §105 the PMO picked on Plan vs Actual: its sheet is that office's, named in its title; a PMO the pulls no longer hold is All
+    const pk = opt && typeof opt.ptpPmo === 'string' ? opt.ptpPmo : null;
+    if (ptp && pk !== null && SP.ptpPmosOf(ptp).some(p => p.key === pk)) ptp = SP.ptpPmoOf(ptp, pk);
     const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae, ptp });
     const name = SP.excelFileName(model, today);
     SP.download(name, bytes, EX_MIME);

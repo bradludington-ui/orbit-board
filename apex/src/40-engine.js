@@ -2324,6 +2324,22 @@ function eng_ptpFigs(s, n, cx) {
   return { planYear, planNow: n ? n.total : 0, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
     pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
 }
+function eng_ptpMonths(cols, ai, plan, exec, planYear, goalAt) {
+  // the months of a block, or of one office in it (§105): the same rule for both, so an office's page and the roll-up agree
+  const months = [];
+  let cp = 0, ca = 0;
+  for (let i = 0; i < ENG_NC; i++) {
+    const c = cols[i], closed = i <= ai;
+    const nodate = i === ENG_NODATE;
+    if (!nodate) { cp += plan[i]; if (closed) ca += exec[i]; }
+    months.push({ id: c.id, label: c.label, plan: plan[i], actual: closed || nodate || exec[i] !== 0 ? exec[i] : null,
+      diff: closed ? exec[i] - plan[i] : null,
+      cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
+      cumPlanPct: nodate || !planYear ? null : cp / planYear, cumActualPct: nodate || !closed || !planYear ? null : ca / planYear,
+      goal: goalAt(i) });
+  }
+  return months;
+}
 SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
   const out = { aps: [], missing: [], blocks: [], total: null };
   const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
@@ -2356,18 +2372,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
     // month, No date, and a month not yet closed that already holds an obligation (dated ahead of Data through): so the actual
     // cells add up to obligated now, and the closed ones to actual to date (review, 9 Dec 2026). The difference and the
     // cumulative actual are of closed months only.
-    const months = [];
-    let cp = 0, ca = 0;
-    for (let i = 0; i < ENG_NC; i++) {
-      const c = Mn.cols[i], closed = i <= cx.asOfIndex;
-      const nodate = i === ENG_NODATE;
-      if (!nodate) { cp += s.money[i]; if (closed) ca += n.exec[i]; }
-      months.push({ id: c.id, label: c.label, plan: s.money[i], actual: closed || nodate || n.exec[i] !== 0 ? n.exec[i] : null,
-        diff: closed ? n.exec[i] - s.money[i] : null,
-        cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
-        cumPlanPct: nodate || !f.planYear ? null : cp / f.planYear, cumActualPct: nodate || !closed || !f.planYear ? null : ca / f.planYear,
-        goal: any.goalC ? any.goalC[i] : null });
-    }
+    const months = eng_ptpMonths(Mn.cols, cx.asOfIndex, s.money, n.exec, f.planYear, i => (any.goalC ? any.goalC[i] : null));
     const goal = any.goal;
     // PMOs (and their IPTs) of the months, over both pulls, in PMO order
     const pk = [...new Set([...s.pmos.keys(), ...n.pmos.keys()])].sort(eng_pmoKeyCmp);
@@ -2429,7 +2434,67 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
   // is named, even where the pull on screen has no such row (Service not identified)
   out.shown = eng_shown(V, { svc: new Set(Ms.present.services.concat(Mn.present.services)) });
   out.models = { start: Ms, now: Mn };   // §101 the two models it read, for the Annual Outlook's awards
+  out.max = lim; out.asOfIndex = cx.asOfIndex;   // §105 for SP.ptpPmoOf: how many changes a block lists, and the last closed month
   return out;
+};
+// ---------------------------------------------------------------------------------------------------------------
+// §105 PLAN VS ACTUAL FOR ONE PMO (item 204, Brad, 14 Dec 2026: "For Plans vs Actuals, can we make this filterable by PMO as
+// well? I like the total roll up but it would be useful for the PMOs as well. Allows them to see what changed over time to
+// assist with briefings."). No new sum: SP.ptpOf already works out every office's figures, months, IPTs and Why it differs
+// (with its own check) and names each changed line's office. This reads one office out of it, in the shape SP.ptpOf answers,
+// so the view, the workbook sheet and the slide pictures draw one office's page as they draw the roll-up.
+//   SP.ptpPmosOf(X) -> [{key, label}] every office in any block, in PMO order
+//   SP.ptpPmoOf(X, key) -> X for that office (X itself for null); blocks the office has nothing in are left out. Each block:
+//     its figures, months and IPTs the office's; why the office's byPmo line, with only its changed lines; the goal the block's
+//     (it is by month, not by office) and the status the office's % of the year's plan against it; moved: the plan events that
+//     left this office for another, or came from one, between the two pulls (each pull files a line under the office it names,
+//     so such a line is dropped here and new there: said, never hidden, and every office still adds up).
+// ---------------------------------------------------------------------------------------------------------------
+SP.ptpPmosOf = function ptpPmosOf(X) {
+  const m = new Map();
+  for (const b of X && X.blocks ? X.blocks : []) for (const p of b.pmos) if (!m.has(p.key)) m.set(p.key, { key: p.key, label: p.label });
+  return [...m.values()].sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+};
+SP.ptpPmoOf = function ptpPmoOf(X, key) {
+  if (!X || key === null || key === undefined) return X;
+  const lim = Number.isInteger(X.max) && X.max > 0 ? X.max : 10, ai = Number.isInteger(X.asOfIndex) ? X.asOfIndex : -1;
+  const office = SP.ptpPmosOf(X).find(p => p.key === key) || null;
+  const zero = { start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 };
+  const same = l => JSON.stringify([l.parts[0], l.parts[1], l.parts[3], l.parts[4], l.parts[5]]);   // the line but for its office
+  const blocks = [];
+  for (const b of X.blocks) {
+    const P = b.pmos.find(p => p.key === key);
+    if (!P) continue;
+    const W = b.why.byPmo.find(p => p.key === key) || Object.assign({ key, label: P.label, check: { want: 0, got: 0 } }, zero);
+    const all = b.why.lines || [], lines = all.filter(l => l.parts[2] === key);
+    const moved = [];
+    for (const l of lines) {
+      if (l.kind !== 'gone' && l.kind !== 'new') continue;
+      const o = all.find(x => x.parts[2] !== key && x.kind === (l.kind === 'gone' ? 'new' : 'gone') && same(x) === same(l));
+      if (o) moved.push({ dir: l.kind === 'gone' ? 'out' : 'in', title: l.title, pe: l.pe, pmo: o.pmo, cents: l.kind === 'gone' ? l.before : l.after });
+    }
+    const why = Object.assign({}, zero, { start: W.start, now: W.now, added: W.added, dropped: W.dropped, inPlace: W.inPlace, unread: W.unread, later: W.later, earlier: W.earlier },
+      { byPmo: [W], check: W.check, lines, top: lines.slice(0, lim), restN: Math.max(0, lines.length - lim), restC: lines.slice(lim).reduce((a, l) => a + l.size, 0), moved });
+    const figs = {};
+    for (const k of ['planYear', 'planNow', 'planToDate', 'actualToDate', 'obligated', 'diffToDate', 'pctToDate', 'pctOfPlan']) figs[k] = P[k];
+    blocks.push(Object.assign({}, b, figs, { pmo: { key, label: P.label }, months: eng_ptpMonths(b.months, ai, P.plan, P.exec, P.planYear, i => b.months[i].goal),
+      pmos: [P], why, status: SP.statusOf(P.pctOfPlan, b.goal), plan: P.plan.slice(), exec: P.exec.slice() }));
+  }
+  const tot = { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 };
+  for (const b of blocks) for (const k of Object.keys(tot)) tot[k] += b[k];
+  const total = Object.assign(tot, { diffToDate: tot.actualToDate - tot.planToDate, pctToDate: tot.planToDate ? tot.actualToDate / tot.planToDate : null,
+    pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
+  return Object.assign({}, X, { blocks, total, pmo: office || { key, label: key } });
+};
+// the line under the title, the sheet's and the view's, naming the office (§105)
+SP.ptpPmoLine = function ptpPmoLine(P) { return 'PMO: ' + P.label + ' only. Every figure is this office’s; All PMOs shows the whole portfolio.'; };
+// what a plan event moving between offices does to one office's page, said where it happens (§105)
+SP.ptpMovedText = function ptpMovedText(b) {
+  const mv = b && b.why && b.why.moved ? b.why.moved : [];
+  if (!mv.length) return '';
+  return 'Moved between PMOs since the start of the year: ' + mv.map(m => m.title + ', ' + m.pe + ', $' + SP.fmtMText(m.cents) + 'M, ' + (m.dir === 'out' ? 'went to ' : 'came from ') + m.pmo).join('; ')
+    + '. Each pull files a plan event under the PMO it names, so ' + (mv.length === 1 ? 'it reads' : 'they read') + ' here as '
+    + (mv.every(m => m.dir === 'out') ? 'dropped' : mv.every(m => m.dir === 'in') ? 'new' : 'dropped or new') + ', and the other way under the other PMO; All PMOs counts each once.';
 };
 // ---------------------------------------------------------------------------------------------------------------
 // §101 THE ANNUAL OUTLOOK: THE YEAR IN REVIEW (Brad, 13 Dec 2026: "I need the end of year to be a solid enhancement over the

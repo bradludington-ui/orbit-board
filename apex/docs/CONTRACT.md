@@ -4239,3 +4239,43 @@ appropriations.
   hand: FY27 9.0M at 100.00%, the table's FY27 Approved; every FY 13.0M, the table's TOTAL; with a report 15.00§. A wrong
   Total or a wrong heading turns them red. The math test reads the Total as a total row of its card.
 - Version `2026-12-14`.
+
+## §105 Plan vs Actual for one PMO (Brad, 14 Dec 2026: "For Plans vs Actuals, can we make this filterable by PMO as well? I like the total roll up but it would be useful for the PMOs as well. Allows them to see what changed over time to assist with briefings."; then "Go on 204 with your recommendations")
+
+Item 204. Plan vs Actual (§84, §88) showed the whole portfolio. Each block already had a By PMO table and Why it differs by
+PMO, but an office preparing a brief had to read its own line out of each table.
+
+- A **PMO** box in the view's bar, beside the fiscal years: **All PMOs** first (the page as it was), then each office in
+  either pull. It narrows the page, so it has its chip, and Clear all puts it back (§78). The choice is kept while the page
+  is open and is never saved in the plan.
+- With an office picked, every part of the page is that office's: the first table (each appropriation and FY it has, and its
+  TOTAL), each block's months, cumulative rows and percentages, its PMO and IPT table, Why it differs (start, each step, now
+  and its check), and the largest changes (its own lines only, up to the same ten, with the rest counted). A line under the
+  title names the office, and so does each block's heading. A fiscal year the office has nothing in says so.
+- **No second sum.** `SP.ptpOf` already works out each office's figures, months, IPTs and Why it differs (with its own
+  check), and names each changed line's office. `SP.ptpPmoOf(X, key)` reads one office out of that answer, in the same
+  shape, so the view, the workbook sheet and the slide pictures draw an office's page as they draw the roll-up. An office's
+  months use the same rule as a block's (`eng_ptpMonths`, one function for both).
+- **OSD Goal %** stays the block's: the goal is by month, not by office. **Status** is the office's own % of the year's plan
+  measured against that goal. The proposal logged with the item said "the status stays the block's"; built that way, a
+  green block status would have sat beside a red office's own figures, so the status is the office's, measured the same
+  way as the block's.
+- **A plan event that moved between PMOs** (recommendation 1, taken): each pull files a line under the PMO it names, so the
+  old office shows it dropped and the new office shows it new. Each office's figures add up, and so does the roll-up. Under
+  Why it differs, each office's page names what moved, how much, and where it went or came from, and says All PMOs counts it
+  once.
+- **The workbook and the pictures follow the box** (recommendation 2, taken): Export Excel writes the Performance to Plan
+  sheet for the office picked, with the office in its title, a line saying the other sheets are the whole portfolio, the
+  office in each block's bar, and the moved note. A slide picture names the office in its heading and in its file name
+  (`PMO <office> - O&M FY27 Performance to Plan.png`). The other sheets do not change.
+- **The view-only copy offers the box too** (recommendation 3, taken): it holds the same pulls.
+- Help says what the box does, what follows it, and how a moved plan event reads.
+- **Tests:** `ptp-pmo.test.mjs` (54 checks) holds a hand-worked plan with two offices and a plan event that moves from one
+  to the other. Each office's first-table row, months, cumulative rows, IPTs, Why it differs, check, largest changes and
+  moved note are worked out by hand. The two offices add up to the roll-up in every figure, every month and every step. It
+  also checks the box on the page with its chip and Clear all, the workbook from the Export Excel button, the picture's
+  name and heading, and the view-only copy. Seven planted mistakes turn it red: an office's months drawn from the block's
+  plan, every office's lines listed, the workbook ignoring the box, the moved note lost, the picture's heading without the
+  office, the block's status shown for an office, and an office's dropped step lost. The math test walks the new box with
+  every other picker.
+- Version `2026-12-14.2`.

@@ -4592,6 +4592,21 @@ function eng_ptpFigs(s, n, cx) {
   return { planYear, planNow: n ? n.total : 0, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
     pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
 }
+function eng_ptpMonths(cols, ai, plan, exec, planYear, goalAt) {
+  const months = [];
+  let cp = 0, ca = 0;
+  for (let i = 0; i < ENG_NC; i++) {
+    const c = cols[i], closed = i <= ai;
+    const nodate = i === ENG_NODATE;
+    if (!nodate) { cp += plan[i]; if (closed) ca += exec[i]; }
+    months.push({ id: c.id, label: c.label, plan: plan[i], actual: closed || nodate || exec[i] !== 0 ? exec[i] : null,
+      diff: closed ? exec[i] - plan[i] : null,
+      cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
+      cumPlanPct: nodate || !planYear ? null : cp / planYear, cumActualPct: nodate || !closed || !planYear ? null : ca / planYear,
+      goal: goalAt(i) });
+  }
+  return months;
+}
 SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
   const out = { aps: [], missing: [], blocks: [], total: null };
   const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
@@ -4617,18 +4632,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
     const bs = Ms.blocks.find(b => b.key === key) || null, bn = Mn.blocks.find(b => b.key === key) || null, any = bn || bs;
     const s = eng_ptpSide(bs), n = eng_ptpSide(bn);
     const f = eng_ptpFigs(s, n, cx);
-    const months = [];
-    let cp = 0, ca = 0;
-    for (let i = 0; i < ENG_NC; i++) {
-      const c = Mn.cols[i], closed = i <= cx.asOfIndex;
-      const nodate = i === ENG_NODATE;
-      if (!nodate) { cp += s.money[i]; if (closed) ca += n.exec[i]; }
-      months.push({ id: c.id, label: c.label, plan: s.money[i], actual: closed || nodate || n.exec[i] !== 0 ? n.exec[i] : null,
-        diff: closed ? n.exec[i] - s.money[i] : null,
-        cumPlan: nodate ? null : cp, cumActual: nodate || !closed ? null : ca,
-        cumPlanPct: nodate || !f.planYear ? null : cp / f.planYear, cumActualPct: nodate || !closed || !f.planYear ? null : ca / f.planYear,
-        goal: any.goalC ? any.goalC[i] : null });
-    }
+    const months = eng_ptpMonths(Mn.cols, cx.asOfIndex, s.money, n.exec, f.planYear, i => (any.goalC ? any.goalC[i] : null));
     const goal = any.goal;
     const pk = [...new Set([...s.pmos.keys(), ...n.pmos.keys()])].sort(eng_pmoKeyCmp);
     const pmos = pk.map(k => {
@@ -4682,7 +4686,52 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
   out.asOfLabel = Mn.asOfLabel;
   out.shown = eng_shown(V, { svc: new Set(Ms.present.services.concat(Mn.present.services)) });
   out.models = { start: Ms, now: Mn };
+  out.max = lim; out.asOfIndex = cx.asOfIndex;
   return out;
+};
+SP.ptpPmosOf = function ptpPmosOf(X) {
+  const m = new Map();
+  for (const b of X && X.blocks ? X.blocks : []) for (const p of b.pmos) if (!m.has(p.key)) m.set(p.key, { key: p.key, label: p.label });
+  return [...m.values()].sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+};
+SP.ptpPmoOf = function ptpPmoOf(X, key) {
+  if (!X || key === null || key === undefined) return X;
+  const lim = Number.isInteger(X.max) && X.max > 0 ? X.max : 10, ai = Number.isInteger(X.asOfIndex) ? X.asOfIndex : -1;
+  const office = SP.ptpPmosOf(X).find(p => p.key === key) || null;
+  const zero = { start: 0, now: 0, added: 0, dropped: 0, inPlace: 0, unread: 0, later: 0, earlier: 0 };
+  const same = l => JSON.stringify([l.parts[0], l.parts[1], l.parts[3], l.parts[4], l.parts[5]]);
+  const blocks = [];
+  for (const b of X.blocks) {
+    const P = b.pmos.find(p => p.key === key);
+    if (!P) continue;
+    const W = b.why.byPmo.find(p => p.key === key) || Object.assign({ key, label: P.label, check: { want: 0, got: 0 } }, zero);
+    const all = b.why.lines || [], lines = all.filter(l => l.parts[2] === key);
+    const moved = [];
+    for (const l of lines) {
+      if (l.kind !== 'gone' && l.kind !== 'new') continue;
+      const o = all.find(x => x.parts[2] !== key && x.kind === (l.kind === 'gone' ? 'new' : 'gone') && same(x) === same(l));
+      if (o) moved.push({ dir: l.kind === 'gone' ? 'out' : 'in', title: l.title, pe: l.pe, pmo: o.pmo, cents: l.kind === 'gone' ? l.before : l.after });
+    }
+    const why = Object.assign({}, zero, { start: W.start, now: W.now, added: W.added, dropped: W.dropped, inPlace: W.inPlace, unread: W.unread, later: W.later, earlier: W.earlier },
+      { byPmo: [W], check: W.check, lines, top: lines.slice(0, lim), restN: Math.max(0, lines.length - lim), restC: lines.slice(lim).reduce((a, l) => a + l.size, 0), moved });
+    const figs = {};
+    for (const k of ['planYear', 'planNow', 'planToDate', 'actualToDate', 'obligated', 'diffToDate', 'pctToDate', 'pctOfPlan']) figs[k] = P[k];
+    blocks.push(Object.assign({}, b, figs, { pmo: { key, label: P.label }, months: eng_ptpMonths(b.months, ai, P.plan, P.exec, P.planYear, i => b.months[i].goal),
+      pmos: [P], why, status: SP.statusOf(P.pctOfPlan, b.goal), plan: P.plan.slice(), exec: P.exec.slice() }));
+  }
+  const tot = { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 };
+  for (const b of blocks) for (const k of Object.keys(tot)) tot[k] += b[k];
+  const total = Object.assign(tot, { diffToDate: tot.actualToDate - tot.planToDate, pctToDate: tot.planToDate ? tot.actualToDate / tot.planToDate : null,
+    pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
+  return Object.assign({}, X, { blocks, total, pmo: office || { key, label: key } });
+};
+SP.ptpPmoLine = function ptpPmoLine(P) { return 'PMO: ' + P.label + ' only. Every figure is this office’s; All PMOs shows the whole portfolio.'; };
+SP.ptpMovedText = function ptpMovedText(b) {
+  const mv = b && b.why && b.why.moved ? b.why.moved : [];
+  if (!mv.length) return '';
+  return 'Moved between PMOs since the start of the year: ' + mv.map(m => m.title + ', ' + m.pe + ', $' + SP.fmtMText(m.cents) + 'M, ' + (m.dir === 'out' ? 'went to ' : 'came from ') + m.pmo).join('; ')
+    + '. Each pull files a plan event under the PMO it names, so ' + (mv.length === 1 ? 'it reads' : 'they read') + ' here as '
+    + (mv.every(m => m.dir === 'out') ? 'dropped' : mv.every(m => m.dir === 'in') ? 'new' : 'dropped or new') + ', and the other way under the other PMO; All PMOs counts each once.';
 };
 SP.ANNUAL_TOP = 5;
 SP.annualOf = function annualOf(X, o) {
@@ -7582,8 +7631,9 @@ const EX_BAE_TOTAL_WHY = 'No: the report’s own total row, never counted (the I
 function ex_ptpSheet(X) {
   const W = [34.97].concat(Array(15).fill(EX_W_MONTH), [EX_W_TOTAL, EX_W_TOTAL]);
   const K = ex_sheet('Performance to Plan', W, { freeze: 'A4' });
-  ex_title(K, 'Performance to Plan - the start of the year to now (data through ' + X.asOfLabel + ')');
+  ex_title(K, 'Performance to Plan' + (X.pmo ? ' - ' + X.pmo.label : '') + ' - the start of the year to now (data through ' + X.asOfLabel + ')');
   ex_subLine(K, SP.ptpHow(X));
+  if (X.pmo) ex_span(K, SP.ptpPmoLine(X.pmo) + ' The other sheets are the whole portfolio.', EXS.lineB, 0, K.W - 1);
   ex_shownLine(K, X);
   for (const a of X.aps) ex_span(K, a.label + ': the start of the year is the pull of ' + (ex_localWhen(a.startAt) || 'an unknown date') + '; now is the pull of ' + (ex_localWhen(a.nowAt) || 'an unknown date') + '.', EXS.line, 0, K.W - 1);
   if (X.missing.length) ex_span(K, 'No start of the year is set for ' + X.missing.map(a => a.label).join(', ') + ', so ' + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review.', EXS.note, 0, K.W - 1);
@@ -7601,7 +7651,7 @@ function ex_ptpSheet(X) {
     ex_mc(T.diffToDate, EXS.totM), ex_cell(ex_num(T.pctToDate), EXS.totP), ex_mc(T.obligated, EXS.totM), ex_cell(ex_num(T.pctOfPlan), EXS.totP), { s: EXS.totBlank }, { s: EXS.totBlank }]);
   for (const b of X.blocks) {
     ex_blank(K);
-    ex_bar(K, b.apLabel + ' ' + SP.fyText(b.fy) + ' - plan against actual', EXS.barAp, 21);
+    ex_bar(K, b.apLabel + ' ' + SP.fyText(b.fy) + ' - plan against actual' + (b.pmo ? ' - ' + b.pmo.label : ''), EXS.barAp, 21);
     const cols = b.months.filter(c => c.id !== 'nodate' || c.plan || c.actual);
     ex_headRow(K, ['By month ($M)'].concat(cols.map(c => c.label), ['To date', 'Year']), 24);
     const row = (lab, f, cell, tot) => ex_push(K, [{ v: lab, s: EXS.lText }].concat(cols.map(c => cell(c[f])), tot));
@@ -7623,6 +7673,8 @@ function ex_ptpSheet(X) {
     ex_blank(K);
     const wn = SP.ptpWhyNote(X);
     ex_span(K, wn, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(wn, ex_widthOf(K, 0, K.W - 1), 10), 10) });
+    const mv = SP.ptpMovedText(b);
+    if (mv) ex_span(K, mv, EXS.note, 0, K.W - 1, { ht: ex_ht(ex_lines(mv, ex_widthOf(K, 0, K.W - 1), 10), 10) });
     ex_headRow(K, ['Why it differs, by PMO ($M)', 'Plan at start', 'New', 'Dropped', 'Changed in place', 'Unreadable lines', 'Plan now', 'Moved later', 'Moved earlier', 'Adds up'], 30.75);
     const ok = c => c.want === c.got;
     const wrow = (lab, p, s) => ex_push(K, [{ v: lab, s: s ? EXS.totLab : EXS.tApLab }].concat([p.start, p.added, -p.dropped, p.inPlace, p.unread, p.now, p.later, p.earlier].map(c => ex_mc(c, s ? EXS.totM : EXS.tM)),
@@ -7973,7 +8025,7 @@ SP.excelFileName = function excelFileName(model, today) {
     + (model.shown && model.shown.all ? '' : ' [filtered]') + '.xlsx';
 };
 
-SP.exportExcel = async function exportExcel() {
+SP.exportExcel = async function exportExcel(opt) {
   try {
     const st = SP.state && typeof SP.state === 'object' ? SP.state : null;
     const pulls = st && st.pulls && st.pulls.current && typeof st.pulls.current === 'object' ? st.pulls.current : {};
@@ -7988,7 +8040,9 @@ SP.exportExcel = async function exportExcel() {
     const bae = st && st.bae ? st.bae.current : null;
     const model = SP.buildModel(pulls, settings, view, bae);
     const ys = typeof SP.yearStartPulls === 'function' ? SP.yearStartPulls() : {};
-    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10, bae) : null;
+    let ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10, bae) : null;
+    const pk = opt && typeof opt.ptpPmo === 'string' ? opt.ptpPmo : null;
+    if (ptp && pk !== null && SP.ptpPmosOf(ptp).some(p => p.key === pk)) ptp = SP.ptpPmoOf(ptp, pk);
     const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae, ptp });
     const name = SP.excelFileName(model, today);
     SP.download(name, bytes, EX_MIME);
@@ -8335,7 +8389,7 @@ function pic_rowsOf(block, opt) {
 }
 SP.pictureName = function pictureName(block, opt) {
   const base = (block && block.apLabel ? block.apLabel : '') + ' ' + SP.fyText(block ? block.fy : '');
-  if (opt && opt.ptp) return base + ' Performance to Plan';
+  if (opt && opt.ptp) return (opt.ptpPmo ? 'PMO ' + opt.ptpPmo.label + ' - ' : '') + base + ' Performance to Plan';
   return opt && opt.pmo ? 'PMO ' + (opt.pmo.code || opt.pmo.label || '') + ' - ' + base : base;
 };
 function pic_layout(ctx, block, model, opt) {
@@ -8469,7 +8523,7 @@ function pic_ptpCanvas(b, opt) {
   let y = top;
   ctx.fillStyle = PIC.navy; ctx.fillRect(x0, y, W, T.titleH);
   ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(b.apLabel + ' ' + SP.fyText(b.fy) + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
+  ctx.fillText(b.apLabel + ' ' + SP.fyText(b.fy) + (b.pmo ? ' - ' + b.pmo.label : '') + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
   y += T.titleH;
   const row = (cells, widths, h, head) => {
     let x = x0;
@@ -8668,7 +8722,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-14';
+SP.VERSION = '2026-12-14.2';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -10600,6 +10654,7 @@ const ui = {
   since: 'last',
   ptpFy: undefined,
   ptp: null,
+  ptpPmo: null,
   ovFy: undefined,
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
@@ -11975,12 +12030,19 @@ function ui_vPtp(M) {
   const head = '<h2 class="title">Performance to Plan: the start of the year to now</h2>';
   const where = ui_vo() ? 'This copy was published with none.' : 'Set it on What Changed (Data checks), or on the What moved card in Charts: the pull loaded now, or the earlier pull.';
   if (!ui_fn('ptpOf')) return head + '<p class="none">Performance to Plan is not available yet.</p>';
-  const P = ui_ptpData(), X = P.X;
+  const P = ui_ptpData();
+  let X = P.X;
   if (!X) return head + '<p class="err">Performance to Plan could not be worked out: ' + ui_e(P.err) + '</p>';
   const miss = X.missing.length ? '<p class="note" id="uiPtpMissing">No start of the year is set for ' + ui_e(ui_andW(X.missing.map(a => a.label))) + ', so '
     + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review. ' + ui_e(where) + '</p>' : '';
   if (!X.aps.length) return head + '<p class="none" id="uiPtpNone">No start of the year is set. Performance to Plan measures the pull on screen against the pull you set as the start of the year. '
     + ui_e(where) + '</p>';
+  const offices = SP.ptpPmosOf(X);
+  if (ui.ptpPmo !== null && !offices.some(p => p.key === ui.ptpPmo)) ui.ptpPmo = null;
+  X = ui.ptpPmo === null ? X : SP.ptpPmoOf(X, ui.ptpPmo);
+  const P0 = ui.ptpPmo === null ? null : X.pmo;
+  const pick = offices.length > 1 || P0 ? '<label>PMO <select data-act="ptppmo" data-f="pmo" data-fkey="ptppmo" id="uiPtpPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P0 && P0.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>' : '';
   const { fys, fy } = ui_ptpFy(X, M);
   const seg = '<div class="seg" role="group" aria-label="Fiscal year">' + fys.map(f => '<button type="button" data-act="ptpfy" data-fy="' + f + '" data-fkey="ptpfy:' + f
     + '" aria-pressed="' + (fy === f ? 'true' : 'false') + '">' + SP.fyText(f) + '</button>').join('')
@@ -11988,17 +12050,19 @@ function ui_vPtp(M) {
   const pairs = X.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return ui_e(a.label) + ': the pull of ' + ui_e(w0 || 'an unknown date') + ' against the pull of ' + ui_e(w1 || 'an unknown date'); });
   const l2 = '<p class="l2">' + ui_e(SP.ptpHow(X)) + '</p>'
     + '<ul class="notes" id="uiPtpPulls">' + pairs.map(p => '<li>' + p + '</li>').join('') + '</ul>';
-  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>';
+  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>'
+    + (P0 ? '<p class="l3 filtered" id="uiPtpPmoLine">' + ui_e(SP.ptpPmoLine(P0)) + '</p>' : '');
   const list = X.blocks.filter(b => fy === null || b.fy === fy);
   const T = list.reduce((t, b) => { for (const k of ['planYear', 'planToDate', 'actualToDate', 'obligated']) t[k] += b[k]; return t; }, { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 });
   const thd = '<thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Plan for the year ($M)</th><th scope="col" class="n">Plan to date</th>'
     + '<th scope="col" class="n">Actual to date</th><th scope="col" class="n">Difference</th><th scope="col" class="n">% of plan to date</th><th scope="col" class="n">Obligated now</th>'
     + '<th scope="col" class="n">% of the year’s plan</th><th scope="col" class="n">OSD Goal %</th><th scope="col">Status</th></tr></thead>';
-  const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
+  const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan' + (P0 ? ', ' + ui_e(P0.label) : '') + ' ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
     + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' ' + SP.fyText(fy)) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
     + ui_p(T.planToDate ? T.actualToDate / T.planToDate : null) + ui_m(T.obligated) + ui_p(T.planYear ? T.obligated / T.planYear : null) + '<td></td><td></td></tr></tfoot></table></div>';
   const secs = list.map(b => ui_ptpBlock(b, M, X)).join('');
-  return head + '<div class="ptpbar">' + seg + '</div>' + l2 + shown + miss + top + secs;
+  return head + '<div class="ptpbar">' + pick + seg + '</div>' + l2 + shown + miss
+    + (list.length ? top + secs : '<p class="none" id="uiPtpPmoNone">' + ui_e(P0 ? P0.label : '') + ' has nothing in ' + ui_e(fy === null ? 'any FY' : SP.fyText(fy)) + ' in either pull.</p>');
 }
 function ui_ptpBlock(b, M, X) {
   const cols = b.months.filter(m => m.id !== 'nodate' || m.plan || m.actual);
@@ -12041,8 +12105,9 @@ function ui_ptpBlock(b, M, X) {
   const pi = ui.reg.ptp.push(b) - 1, pn = SP.pictureName(b, { ptp: true });
   const pics = '<div class="slidebtns"><button type="button" data-act="ptppic" data-w="copy" data-i="' + pi + '" data-fkey="ptpcp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
     + '<button type="button" data-act="ptppic" data-w="save" data-i="' + pi + '" data-fkey="ptpsp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>';
-  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' ' + ui_e(SP.fyText(b.fy)) + ': plan against actual</h3>' + pics + months + pmos
+  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' ' + ui_e(SP.fyText(b.fy)) + ': plan against actual' + (b.pmo ? ' · ' + ui_e(b.pmo.label) : '') + '</h3>' + pics + months + pmos
     + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.ptpWhyNote(X)) + '</p>'
+    + (SP.ptpMovedText(b) ? '<p class="note ptpmv">' + ui_e(SP.ptpMovedText(b)) + '</p>' : '')
     + whyTiles + whyPmo + lines + '</section>';
 }
 function ui_pictureName(b) { return b.apLabel + ' ' + SP.fyText(b.fy) + '.png'; }
@@ -13983,6 +14048,8 @@ function ui_vHelpAll() {
       'It stays until you set another or clear it, whatever you import or hold, and Save keeps it in the file. What changed and What moved can compare <strong>Since the start of the year</strong> '
       + 'in place of the last (or held) pull.',
       'Export Excel has a Performance to Plan sheet while a start of the year is set, and each fiscal year on the view has Copy picture and Save picture.',
+      'Its <strong>PMO</strong> box shows one office: every figure, month, IPT, step of why it differs and largest change is that office’s, and the workbook’s sheet and the pictures follow it, '
+      + 'with the office in their titles. A plan event that changed office between the two pulls reads as dropped under the old office and new under the new one, and the page says so. All PMOs is the whole portfolio.',
     ])
     + '<h3 class="sub">The figures</h3>' + li([
       '<strong>Columns:</strong> Prior Yr (dated before the execution year), Oct to Sep of the execution year, the next-year column, and No date. Total is the sum of all of them.',
@@ -14776,7 +14843,7 @@ async function ui_picture(kind, i, pi) {
 async function ui_ptpPicture(kind, i) {
   const b = ui.reg.ptp[i], X = ui_ptpData().X;
   if (!b || !X) return;
-  const opt = { ptp: true, shown: X.shown && !X.shown.all ? X.shown.text : '' }, what = SP.pictureName(b, opt);
+  const opt = { ptp: true, ptpPmo: b.pmo || null, shown: X.shown && !X.shown.all ? X.shown.text : '' }, what = SP.pictureName(b, opt);
   if (kind === 'copy') {
     if (!ui_need('copyBlockPicture', 'Copy picture')) return;
     await ui_busy('copying the picture', async () => { ui_say('Drawing ' + what + '…', 'info'); ui_result(await SP.copyBlockPicture(b, null, opt), 'The picture of ' + what + ' is on the clipboard.'); });
@@ -14944,7 +15011,7 @@ function ui_onClick(ev) {
     case 'savecopy': if (ui_need('saveCopy', 'Save a copy')) ui_busy('saving a copy', async () => { ui_say('Saving a copy…', 'info'); ui_result(await SP.saveCopy(), 'Saved a copy.'); ui_render(); }); break;
     case 'export':
       if (!ui_hasData()) { ui_say('Import a CCaR pull first: there is nothing to export yet.', 'err'); break; }
-      if (ui_need('exportExcel', 'Export Excel')) ui_busy('the export', async () => { ui_say('Writing the workbook…', 'info'); ui_result(await SP.exportExcel(), 'The workbook was written.'); });
+      if (ui_need('exportExcel', 'Export Excel')) ui_busy('the export', async () => { ui_say('Writing the workbook…', 'info'); ui_result(await SP.exportExcel({ ptpPmo: ui.ptpPmo }), 'The workbook was written.'); });
       break;
     case 'ordreset': ui_ordReset(t.getAttribute('data-b')); ui_say('That table is back in the standard order: PMOs as listed, titles largest first.', 'ok'); ui_render(); break;
     case 'fullscreen': ui_fullscreen(); break;
@@ -15212,6 +15279,11 @@ function ui_onChange(ev) {
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'olap': {
       ui.ol.ap = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
+    case 'ptppmo': {
+      ui.ptpPmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
       ui_render();
       return;
     }
