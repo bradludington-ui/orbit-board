@@ -3520,7 +3520,7 @@ function eng_baeTot(t, list) {
   return t;
 }
 
-SP.buildModel = function buildModel(pulls, settings, view, bae) {
+SP.buildModel = function buildModel(pulls, settings, view, bae, opt) {
   const S = eng_settings(settings, true);
   S.specialSet = new Set(S.special);
   const V = eng_view(view);
@@ -3534,7 +3534,7 @@ SP.buildModel = function buildModel(pulls, settings, view, bae) {
     unreadable: { rows: 0 }, obbba: { rows: 0, cents: 0, obligated: 0, blocks: [], budgets: [] } };
   const obBlocks = new Map(), obBudgets = new Map(), obGone = new Set();
   let obLoaded = false;
-  const obMarks = SP.baeObbbaKeys(B);
+  const obMarks = opt && opt.obMarks instanceof Set ? opt.obMarks : SP.baeObbbaKeys(B);
   let wordLoaded = false;
   const obElse = new Map();
   const elseOf = (ap, fy) => {
@@ -4587,18 +4587,19 @@ function eng_ptpFigs(s, n, cx) {
   return { planYear, planNow: n ? n.total : 0, planToDate, actualToDate, obligated, diffToDate: actualToDate - planToDate,
     pctToDate: planToDate !== 0 ? actualToDate / planToDate : null, pctOfPlan: planYear !== 0 ? obligated / planYear : null };
 }
-SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
+SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max, bae) {
   const out = { aps: [], missing: [], blocks: [], total: null };
   const S0 = startPulls && typeof startPulls === 'object' ? startPulls : {}, C0 = curPulls && typeof curPulls === 'object' ? curPulls : {};
   const both = ENG_AP_IDS.filter(ap => S0[ap] && C0[ap]);
   for (const ap of ENG_AP_IDS) if (C0[ap] && !S0[ap]) out.missing.push({ ap, label: SP.apLabel(ap) });
   if (!both.length) return out;
   const pick = P => { const o = {}; for (const ap of both) o[ap] = P[ap]; return o; };
-  const Ms = SP.buildModel(pick(S0), settings, view, null), Mn = SP.buildModel(pick(C0), settings, view, null);
+  const marks = SP.baeObbbaKeys(eng_baeOf(eng_keepBae(bae, settings).bae));
+  const Ms = SP.buildModel(pick(S0), settings, view, null, { obMarks: marks }), Mn = SP.buildModel(pick(C0), settings, view, null, { obMarks: marks });
   const cx = { asOfIndex: Mn.asOfIndex };
   const V = eng_view(view);
   const seen = P => { const o = {}; for (const ap of both) { const p = P[ap];
-    o[ap] = Array.isArray(p.rows) ? Object.assign({}, p, { rows: p.rows.filter(row => { const x = SP.deriveRow(row, settings); return eng_shows(V, x) && !SP.isObbba25(x.budget, x.fy, ap, false); }) }) : p; }
+    o[ap] = Array.isArray(p.rows) ? Object.assign({}, p, { rows: p.rows.filter(row => { const x = SP.deriveRow(row, settings); return eng_shows(V, x) && !SP.isObbba25(x.budget, x.fy, ap, marks.has(SP.normKey(x.budget))); }) }) : p; }
     return o; };
   const D = SP.diffPulls(seen(S0), seen(C0), settings);
   const lim = Number.isInteger(max) && max > 0 ? max : 10;
@@ -4674,7 +4675,7 @@ SP.ptpOf = function ptpOf(startPulls, curPulls, settings, view, max) {
   out.total = Object.assign(tot, { diffToDate: tot.actualToDate - tot.planToDate, pctToDate: tot.planToDate ? tot.actualToDate / tot.planToDate : null,
     pctOfPlan: tot.planYear ? tot.obligated / tot.planYear : null });
   out.asOfLabel = Mn.asOfLabel;
-  out.shown = Mn.shown;
+  out.shown = eng_shown(V, { svc: new Set(Ms.present.services.concat(Mn.present.services)) });
   out.models = { start: Ms, now: Mn };
   return out;
 };
@@ -7982,7 +7983,7 @@ SP.exportExcel = async function exportExcel() {
     const bae = st && st.bae ? st.bae.current : null;
     const model = SP.buildModel(pulls, settings, view, bae);
     const ys = typeof SP.yearStartPulls === 'function' ? SP.yearStartPulls() : {};
-    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10) : null;
+    const ptp = Object.keys(ys).length && typeof SP.ptpOf === 'function' ? SP.ptpOf(ys, pulls, settings, view, 10, bae) : null;
     const bytes = await SP.excelBytes(model, pulls, settings, { report: st.lastImport && st.lastImport.report, today, bae, ptp });
     const name = SP.excelFileName(model, today);
     SP.download(name, bytes, EX_MIME);
@@ -8662,7 +8663,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-13.3';
+SP.VERSION = '2026-12-13.4';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -11925,11 +11926,26 @@ function ui_vAnnual(M0, offices, P) {
     + awards + score + ufr + next + bridge + sign + '</div>';
   return '<div class="olpage anpage" id="uiAn">' + page1 + page2 + '</div>';
 }
+function ui_presentSvcs(M) {
+  const base = M && M.present ? M.present.services : [];
+  const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null;
+  if (!ys || typeof ys !== 'object' || !Object.keys(ys).length || base.includes(SP.SVC_UNKNOWN)) return base;
+  const cur = ui_pulls(), sk = JSON.stringify(ui_settings());
+  if (!ui.ysSvc || ui.ysSvc.ys !== ys || ui.ysSvc.cur !== cur || ui.ysSvc.sk !== sk) {
+    let has = false;
+    try {
+      const both = {}; for (const ap of Object.keys(SP.yearStartPulls())) if (cur && cur[ap]) both[ap] = SP.yearStartPulls()[ap];
+      if (Object.keys(both).length) has = SP.buildModel(both, ui_settings(), SP.defaultView(), null).present.services.includes(SP.SVC_UNKNOWN);
+    } catch (e) { has = false; }
+    ui.ysSvc = { ys, cur, sk, has };
+  }
+  return ui.ysSvc.has ? base.concat([SP.SVC_UNKNOWN]) : base;
+}
 function ui_ptpData() {
   const st = ui_state(), ys = st && st.pulls ? st.pulls.yearStart : null, cur = ui_pulls(), sk = JSON.stringify([ui_settings(), ui_view()]);
   if (!ui.ptp || ui.ptp.ys !== ys || ui.ptp.cur !== cur || ui.ptp.sk !== sk) {
     let X = null, err = '';
-    try { X = SP.ptpOf(SP.yearStartPulls(), cur, ui_settings(), ui_view(), 10); } catch (e) { err = (e && e.message) || String(e); }
+    try { X = SP.ptpOf(SP.yearStartPulls(), cur, ui_settings(), ui_view(), 10, ui_bae()); } catch (e) { err = (e && e.message) || String(e); }
     ui.ptp = { ys, cur, sk, X, err };
   }
   return ui.ptp;
@@ -14286,7 +14302,7 @@ function ui_drawFilters(M) {
   if (!M) { E.filters.innerHTML = ''; return; }
   const v = ui_view();
   const on = (o, k) => !(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
-  const svcs = UI_SVC.map((s, i) => [s, i]).filter(([s, i]) => i < 6 || M.present.services.includes(s));
+  const pres = ui_presentSvcs(M), svcs = UI_SVC.map((s, i) => [s, i]).filter(([s, i]) => i < 6 || pres.includes(s));
   const box = (s, i) => '<label class="chk"><input type="checkbox" data-act="svc" data-i="' + i + '" data-fkey="svc:' + i + '"' + (on(v.svc, s) ? ' checked' : '') + '> ' + ui_e(s) + '</label>';
   const grp = (h, list) => list.length ? '<span class="fgrp" aria-hidden="true">' + h + '</span>' + list.map(([s, i]) => box(s, i)).join('') : '';
   const svcOn = svcs.filter(([s]) => on(v.svc, s)), lanesOn = UI_LANES.filter(([l]) => on(v.lane, l));
@@ -14332,7 +14348,8 @@ function ui_narrowings() {
   if (!M) return out;
   const v = ui_view(), off = (o, k) => !!(o && Object.prototype.hasOwnProperty.call(o, k) && !o[k]);
   const words = lab => (lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '');
-  UI_SVC.forEach((s, i) => { if ((i < 6 || M.present.services.includes(s)) && off(v.svc, s)) out.push({ k: 'svc:' + i, sw: 'svc', name: s, text: s + ' left out' }); });
+  const pres = ui_presentSvcs(M);
+  UI_SVC.forEach((s, i) => { if ((i < 6 || pres.includes(s)) && off(v.svc, s)) out.push({ k: 'svc:' + i, sw: 'svc', name: s, text: s + ' left out' }); });
   UI_LANES.forEach(([l, w]) => { if (off(v.lane, l)) out.push({ k: 'lane:' + l, sw: 'lane', name: w, text: w + ' not counted' }); });
   for (const el of E.main.querySelectorAll('#uiPicks select, select[data-narrow], input[data-narrow], [data-narrow][role=group]')) {
     if (el.tagName === 'SELECT') {
