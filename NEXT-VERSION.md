@@ -1152,6 +1152,38 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   card's Approved against the Overview table; a check that the headings and Total are drawn for a year and for All; the design
   check; photographs before and after at 1440, 1366 and 390 px.
 
+#### 204. APEX: Plan vs Actual narrowed to one PMO (Brad, 14 Dec 2026: "For Plans vs Actuals, can we make this filterable by PMO as well? I like the total roll up but it would be useful for the PMOs as well. Allows them to see what changed over time to assist with briefings."; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** Plan vs Actual (§84, §88) has a fiscal-year choice and the Services and Lanes switches, and no PMO
+  picker. Each block already has a *By PMO, and IPT* table and *Why it differs, by PMO*, but the top table, the months, the
+  cumulative rows and the largest changes are the whole portfolio's. A PMO preparing a brief has to read its own line out
+  of each table.
+- **What the code already holds** (read in `src/40-engine.js`, `SP.ptpOf`): for every block, each PMO's own months (plan at
+  the start and Actual Execution now, by column, `pmos[].plan`/`.exec`, written for the Annual Outlook's PMO picker, §101),
+  its figures (plan for the year, plan to date, actual to date, obligated now, the percentages), its IPTs, and its own *Why it
+  differs* (plan at the start, new, dropped, changed in place, moved later or earlier, plan now) with its own check that the
+  steps add up. Every line of the largest changes names its PMO. So one PMO's page can be drawn from figures the roll-up is
+  made of, with no second sum.
+- **What is needed:** a PMO picker on Plan vs Actual, *All PMOs* first (the page as it is). With one PMO picked, every part
+  of the page is that office's: the top table (one row per appropriation and FY, its TOTAL), each block's months and
+  cumulative rows and their percentages, its IPT table, *Why it differs* (start, each step, now, the check), and the largest
+  changes (that office's lines only). The line under the title names the PMO, as the switches are named. The PMO's figures
+  add up to the roll-up across PMOs, which a test holds.
+- **Proposed:** the picker in the view's bar beside the fiscal years (`data-narrow`, as the Outlook's is, so Clear all and
+  the filter bar's chips reach it); the choice kept for the session, not saved in the plan. OSD Goal % and the status stay
+  the block's (the goal is by month, not by office).
+- **To ask him:**
+  1. A plan event that moved from one PMO to another between the two pulls: the code files a line under the PMO each pull
+     names, so the old office shows it *dropped* and the new one *new* (each office's figures still add up, and so does the
+     roll-up). Recommended: keep that, and say it in the note when it happens. Or: show it as moved in, or out, as its own step.
+  2. Whether the workbook's Plan vs Actual sheet and the slide pictures follow the picker (recommended: yes, with the PMO in
+     the sheet's title and the picture's heading, as the Outlook's printed page does), or stay the roll-up.
+  3. Whether the view-only copy offers the picker too (recommended: yes; it holds the same pulls).
+- **Checks to hold:** a hand-worked plan with two PMOs and a line that changes PMO: each office's top row, months, IPTs and
+  *Why it differs* by hand; the two offices add up to the roll-up in every figure; the largest changes hold only the picked
+  office's lines; the picker in the filter bar's chips and Clear all; the math test walks the new picker; the design check;
+  photographs before and after at 1440, 1366 and 390 px.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
