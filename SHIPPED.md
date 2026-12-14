@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-13.4: Plan vs Actual reads the report's OBBBA marks and names every switch it is read through; the math test -- items 184 and 185, and the math review kept as a test, built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; not merged
+### APEX 2026-12-13.4: Plan vs Actual reads the report's OBBBA marks and names every switch it is read through; the math test -- items 184 and 185, and the math review kept as a test, built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged on his "Merge" of 14 Dec 2026, 6:43 AM EST (PR #120, merge commit 77757a30; GitHub's test run passed on 354274eb)
 CONTRACT §103 is its record.
 - **What he asked:** *"Go on the permanent math test, 184 and 185"*.
 - **What changed:**
