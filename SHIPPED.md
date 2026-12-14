@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-14.2: Plan vs Actual for one PMO -- item 204, built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; not merged
+### APEX 2026-12-14.2: Plan vs Actual for one PMO -- item 204, built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged on his "Merge" of 14 Dec 2026, 10:54 AM EST (PR #122, merge commit 4054214d; GitHub's test run passed on cf9528cc)
 CONTRACT §105 is its record.
 - **What he asked:** *"For Plans vs Actuals, can we make this filterable by PMO as well? I like the total roll up but it
   would be useful for the PMOs as well. Allows them to see what changed over time to assist with briefings."*; then *"Go on
