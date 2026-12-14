@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-14: the Overview's Approved by appropriation says what its columns are -- item 203, built on Brad's "Go on 203" of 14 Dec 2026; not merged
+### APEX 2026-12-14: the Overview's Approved by appropriation says what its columns are -- item 203, built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121 (merge commit 1d6db9b9)
 CONTRACT §104 is its record.
 - **What he asked:** of a photograph of the card, *"It's unclear what these percentages indicate."*; then *"Go on 203"*.
 - **What changed:** the card's table has headings (Appropriation, Approved ($M), Share of FY27 Approved, or of all FYs) and
