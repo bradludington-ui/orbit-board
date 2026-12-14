@@ -1396,9 +1396,17 @@ function ui_vOverview(M) {
     + ui_ovGrid(O)
     + '<p class="ovleg"><span class="k ka"></span>Actual <span class="k kp"></span>Plan <span class="k kg"></span>OSD goal</p></section>';
   const aps = '<section class="card"><h3>Approved by appropriation' + (O.fy === null ? '' : ', ' + SP.fyText(O.fy)) + '</h3><div class="ovap">' + ui_ovDonut(O.byAp)
-    + '<table class="ovaps"><tbody>' + O.byAp.map(a => '<tr data-ap="' + ui_e(a.ap) + '"><th scope="row"><span class="k" style="background:'
+    // §104 (item 203) the card says what its columns are: each appropriation's Approved in $M, and its share of the
+    // Approved those appropriations add up to for the year picked (or every FY); a Total line, the same Approved as the
+    // table's TOTAL for that year, at 100%. Before, two bare columns of figures beside money read as an Obligation %.
+    + '<table class="ovaps"><caption class="vh">Approved by appropriation' + (O.fy === null ? ', every FY' : ', ' + SP.fyText(O.fy))
+    + '</caption><thead><tr><th scope="col">Appropriation</th><th scope="col" class="n">Approved ($M)</th><th scope="col" class="n">'
+    + 'Share of ' + (O.fy === null ? 'all FYs' : ui_e(SP.fyText(O.fy))) + ' Approved</th></tr></thead><tbody>' + O.byAp.map(a => '<tr data-ap="' + ui_e(a.ap) + '"><th scope="row"><span class="k" style="background:'
       + UI_OV_AP[SP.APS.findIndex(x => x.id === a.ap) % UI_OV_AP.length] + '"></span>' + ui_e(a.label) + '</th><td class="n" data-c="' + a.approved + '">' + ui_e(SP.fmtMText(a.approved)) + (a.sect ? ui_markSpan('§', M) : '')
-      + '</td><td class="n">' + (a.share === null ? '' : ui_e(SP.fmtPct(a.share))) + '</td></tr>').join('') + '</tbody></table></div></section>';
+      + '</td><td class="n">' + (a.share === null ? '' : ui_e(SP.fmtPct(a.share))) + '</td></tr>').join('') + '</tbody>'
+    + (O.byAp.length ? '<tfoot><tr class="ovapt"><th scope="row">Total</th><td class="n" data-c="' + O.total.approved + '">' + ui_e(SP.fmtMText(O.total.approved))
+      + (O.byAp.some(a => a.sect) ? ui_markSpan('§', M) : '') + '</td><td class="n">' + (O.total.approved !== 0 ? ui_e(SP.fmtPct(1)) : '') + '</td></tr></tfoot>' : '')
+    + '</table></div></section>';
   // §99 a § in Approved by appropriation is the table's own mark, said once under the table above; the † and ‡ marked
   // Authorized, which this part no longer shows
   return top + head + '<div class="ovnotes">' + staleNote + '</div><div class="ovtwo' + (new Set(O.charts.map(c => c.fy)).size > 2 ? ' ovwide' : '') + '">' + charts + aps + '</div>';
@@ -4080,7 +4088,7 @@ function ui_vHelpAll() {
       'The <strong>Overview</strong>, under Briefing, is the page APEX opens on. At its top is the Top-Line Snapshot: each appropriation and FY with Approved, '
       + 'Authorized, Obligated, Unobligated, Obl %, OSD Goal %, Delta and Status, the TOTAL row, the status legend and the notes.',
       'Under it, <strong>By fiscal year</strong> works out nothing of its own: each small chart is a slide block’s own Obligation % and OSD goal by month, an actual '
-      + 'through the Data through month and the plan after; Approved by appropriation is the table’s Approved for the fiscal year picked.',
+      + 'through the Data through month and the plan after; Approved by appropriation is the table’s Approved for the fiscal year picked, in $M, with each appropriation’s share of that year’s Approved (the ring draws the same shares) and a Total at 100%.',
       'Pick a fiscal year, or All, at the right of By fiscal year: it changes the charts and Approved by appropriation, never the table, which shows every FY. A chart’s '
       + 'name opens that appropriation. A chart with nothing in Oct to Sep says so, and names the slide block’s column its plan is in.',
       'With a BAE report loaded, the table measures the report’s Approved and each chart measures the CCaR plan, as its slide block does: '

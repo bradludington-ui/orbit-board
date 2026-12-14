@@ -1,5 +1,13 @@
 ## Shipped
 
+### APEX 2026-12-14: the Overview's Approved by appropriation says what its columns are -- item 203, built on Brad's "Go on 203" of 14 Dec 2026; not merged
+CONTRACT §104 is its record.
+- **What he asked:** of a photograph of the card, *"It's unclear what these percentages indicate."*; then *"Go on 203"*.
+- **What changed:** the card's table has headings (Appropriation, Approved ($M), Share of FY27 Approved, or of all FYs) and
+  a Total line, the table's TOTAL for that year at 100.00%. No figure changes. Help says what the columns are.
+- **Checked:** `overview.test.mjs` holds the headings and the Total by hand for a year, for every FY and with a report; a
+  wrong Total or heading turns them red. Photographed before and after at 1440, 1366 and 390 px, a year and All.
+
 ### APEX 2026-12-13.4: Plan vs Actual reads the report's OBBBA marks and names every switch it is read through; the math test -- items 184 and 185, and the math review kept as a test, built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged on his "Merge" of 14 Dec 2026, 6:43 AM EST (PR #120, merge commit 77757a30; GitHub's test run passed on 354274eb)
 CONTRACT §103 is its record.
 - **What he asked:** *"Go on the permanent math test, 184 and 185"*.

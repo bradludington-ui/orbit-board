@@ -33,7 +33,7 @@ const OM = [
 const SPR = [row(2027, 'TS0005', 'Tessa E', B_SP, 'T5', '2027-06-01', '1000000', NA)];
 const D = d => Math.round(d * 100);
 // Approved by appropriation added up, read off the page: the FY picker's one figure since §99 took the tiles away
-const apSum = m => [...m.querySelectorAll('.ovaps td[data-c]')].reduce((s, td) => s + Number(td.getAttribute('data-c')), 0);
+const apSum = m => [...m.querySelectorAll('.ovaps tbody td[data-c]')].reduce((s, td) => s + Number(td.getAttribute('data-c')), 0);
 // §99 the Overview holds no tile and no status count, and no way to a Summary page
 const noTiles = m => !m.querySelector('.tiles, .tile, .ovstatus') && !m.querySelector('[data-v=summary]');
 
@@ -112,9 +112,19 @@ try {
     C.chk('an Authorized nobody entered carries †, explained once under the table, not again under the picker', /†/.test(m.querySelector('tr[data-bk=total]').textContent)
       && m.querySelectorAll('.mark-note[data-mark=dag]').length === 1 && !m.querySelector('.ovnotes .mark-note'));
     C.eq('FY27 by appropriation: O&M 8.0M (88.89%), Initial Spares 1.0M (11.11%)',
-      [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c')), tr.querySelectorAll('td')[1].textContent]),
+      [...m.querySelectorAll('.ovaps tbody tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c')), tr.querySelectorAll('td')[1].textContent]),
       [['om', D(8e6), '88.89%'], ['sp', D(1e6), '11.11%']]);
     C.chk('the split is drawn, one arc per appropriation', m.querySelectorAll('svg.donut circle').length === 2);
+    // §104 (item 203; Brad, 14 Dec 2026: "It's unclear what these percentages indicate.") the card names its columns and
+    // closes on a Total: by hand, 8.0M + 1.0M = 9.0M at 100.00%, the table's Approved for FY27
+    const head = t => [...m.querySelectorAll('.ovaps thead th')].map(th => th.textContent), foot = () => {
+      const tr = m.querySelector('.ovaps tfoot tr'); return tr ? [tr.querySelector('th').textContent, Number(tr.querySelector('td[data-c]').getAttribute('data-c')), tr.querySelectorAll('td')[1].textContent] : null; };
+    C.eq('§104 FY27: the card names its columns', head(), ['Appropriation', 'Approved ($M)', 'Share of FY27 Approved']);
+    C.eq('§104 FY27: … and closes on a Total, 9.0M at 100.00%', foot(), ['Total', D(9e6), '100.00%']);
+    C.eq('§104 FY27: … the table above\'s Approved for FY27', D(9e6), summaryRows(m).filter(r => r.k.endsWith('|2027')).reduce((a, r) => a + r.c[0], 0));
+    m = await T.fy('all');
+    C.eq('§104 every FY: the share is of all FYs\' Approved, and the Total is the table\'s TOTAL, 13.0M', [head()[2], foot()], ['Share of all FYs Approved', ['Total', D(13e6), '100.00%']]);
+    m = await T.fy('2027');
     C.eq('FY27 has a chart for each of its blocks', [...m.querySelectorAll('.ovc')].map(f => f.getAttribute('data-bk')), ['om|2027', 'sp|2027']);
     // O&M FY2027 by month: October is closed, 3.0M of 8.0M obligated = 37.50% actual; November to February the plan is
     // still 3.0M of 8.0M; from March the plan is the whole 8.0M
@@ -160,7 +170,7 @@ try {
     }
     C.eq('every FY, worked by hand: Approved by appropriation adds up to 13.0M, the table’s TOTAL', [apSum(m), sum.find(r => r.k === 'total').c[0]], [D(13e6), D(13e6)]);
     m = await T.fy('2026');
-    C.eq('FY26, worked by hand: Approved by appropriation is O&M’s 4.0M alone', [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]), [['om', D(4e6)]]);
+    C.eq('FY26, worked by hand: Approved by appropriation is O&M’s 4.0M alone', [...m.querySelectorAll('.ovaps tbody tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]), [['om', D(4e6)]]);
     // its two ways out
     T.click(m.querySelector('.ovc[data-bk="om|2026"] .ovopen')); await settle();
     C.chk('a chart’s name opens its appropriation', T.doc.querySelector('#uiNav [data-v=om]').getAttribute('aria-pressed') === 'true' && T.main().className === 'sheet');
@@ -186,7 +196,7 @@ try {
     C.chk('the report is on screen', !!(T.SP.state.bae && T.SP.state.bae.current) && /BAE report/.test(m.querySelector('.ovsub').textContent));
     // Approved 10.0M + the plan's 1.0M (§); Authorized 6.0M + 1.0M standing in (†); Obligated 3.0M; Unobligated 8.0M
     C.eq('FY27 with the report, by hand: Approved by appropriation O&M 10.0M (the report’s), Initial Spares 1.0M (the plan’s, §)',
-      [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), tr.querySelector('td[data-c]').textContent]), [['om', '10.00'], ['sp', '1.00§']]);
+      [...m.querySelectorAll('.ovaps tbody tr')].map(tr => [tr.getAttribute('data-ap'), tr.querySelector('td[data-c]').textContent]), [['om', '10.00'], ['sp', '1.00§']]);
     C.chk('… the § is explained once, under the table', m.querySelectorAll('.mark-note[data-mark=sect]').length === 1 && !m.querySelector('.ovnotes .mark-note'));
     // the chart stays on the CCaR plan, as the slide block does (§14.3): 3.0M of 8.0M
     C.chk('a chart stays on the CCaR plan, and its label says so', m.querySelector('.ovc[data-bk="om|2027"] .ovpct').textContent === '37.50%'
@@ -195,6 +205,7 @@ try {
     // O&M FY27 the report's 10.0 / 6.0, O&M FY26 the plan's 4.0 / 4.0 (§ †), Initial Spares 1.0 / 1.0 (§ †): 15.0, 11.0; 5.0 obligated
     C.eq('every FY with the report, by hand: the table’s TOTAL is 15.0M, 11.0M, 5.0M, 10.0M', summaryRows(all).find(r => r.k === 'total').c, [D(15e6), D(11e6), D(5e6), D(10e6)]);
     C.eq('… and Approved by appropriation adds up to it', apSum(all), D(15e6));
+    C.eq('§104 with a report: the card\'s Total is the TOTAL, marked § as a line of it is', all.querySelector('.ovaps tfoot td[data-c]').textContent, '15.00§');
     C.eq('with a report: no script error', T.errors(), []);
     T.t.close();
   }
@@ -272,7 +283,7 @@ try {
       && rects.every(r => Number(r.getAttribute('y')) >= 8 && Number(r.getAttribute('y')) + Number(r.getAttribute('height')) <= 112.05), J(rects.slice(0, 2).map(r => [r.getAttribute('y'), r.getAttribute('height')])));
     C.chk('… and FY27 alone, every share above zero, draws the split', m.querySelectorAll('svg.donut circle').length === 2);
     m = await T.fy('all');
-    C.eq('MC-7: with a negative Approved (O&M -2.0M) the table still lists both', [...m.querySelectorAll('.ovaps tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]),
+    C.eq('MC-7: with a negative Approved (O&M -2.0M) the table still lists both', [...m.querySelectorAll('.ovaps tbody tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]),
       [['om', D(-2e6)], ['sp', D(2e6)]]);
     C.chk('MC-7: … and no ring is drawn of a negative share', !m.querySelector('svg.donut'));
     C.eq('above 100%: no script error', T.errors(), []);
