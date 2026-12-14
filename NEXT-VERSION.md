@@ -1132,6 +1132,26 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
     report; correct the comment when this is built.
 - **To ask him:** build fixes 1 and 2 (recommended), and whether either of the two by-design readings above should change.
 
+#### 203. APEX: the Overview's *Approved by appropriation* does not say what its two columns are (Brad, 14 Dec 2026, with a photograph of it: "It's unclear what these percentages indicate."; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** on the Overview, below the charts, the card *Approved by appropriation, FY27*: a ring and four lines, each
+  an appropriation, a figure and a percentage. Nothing on the card says what either column is.
+- **What they are** (read in `src/90-ui.js`, the card, and `src/40-engine.js`, `SP.overviewOf`'s `byAp`): the figure is that
+  appropriation's Approved for the fiscal year picked, in $M (the same Approved as the table above, § where it is the CCaR
+  plan); the percentage is its share of the four appropriations' Approved added together for that year
+  (`approved / total.approved`). The ring draws the same shares. On the fixture's plan (FY27, invented): O&M 423.86 (48.30%),
+  Full Fund 246.92 (28.14%), Initial Spares 111.85 (12.75%), OPN 94.88 (10.81%). It is not obligated, not a goal and not
+  a share of anything outside this page.
+- **Why it reads unclear:** the card has no column headings, no unit and no total, so a percentage beside money reads as an
+  Obligation % (the table above prints those beside the same appropriations).
+- **What is needed:** the card says what each column is, in its own words, without a reader having to know the code.
+- **Proposed:** a heading row (*Approved ($M)*, *Share of FY27 Approved*; *of all FYs* when All is picked), a **Total** line
+  under the four (the year's Approved, 100.00%), and the title kept. The total is the same figure as the table's TOTAL for that
+  year, so the card is checked against it. No figure changes.
+- **Checks to hold:** the math test (`math.test.mjs`) picks up the new Total line (a total row equal to its rows) and the
+  card's Approved against the Overview table; a check that the headings and Total are drawn for a year and for All; the design
+  check; photographs before and after at 1440, 1366 and 390 px.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
