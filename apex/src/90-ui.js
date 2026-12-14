@@ -71,6 +71,7 @@ const ui = {
   since: 'last',           // §84 What changed and What moved compare with the last (or held) pull, or 'start': the start of the year
   ptpFy: undefined,         // §84 Performance to Plan's fiscal year: undefined until picked (the execution year), 'all', or an FY
   ptp: null,                // §84 its figures, for the pulls, settings and switches on screen
+  ptpPmo: null,             // §105 its PMO: null for All PMOs (the roll-up), else an office's key; kept while the page is open, never saved
   ovFy: undefined,          // the Overview's fiscal year: undefined until picked (the execution year, if it has a block), 'all', or an FY
   model: null, modelErr: null, pending: false,
   ufr: { pmo: null, ap: null, fy: null, status: null, kind: null, q: '', open: '' },
@@ -1778,12 +1779,20 @@ function ui_vPtp(M) {
   const head = '<h2 class="title">Performance to Plan: the start of the year to now</h2>';   // the view's title, also when it has nothing to show
   const where = ui_vo() ? 'This copy was published with none.' : 'Set it on What Changed (Data checks), or on the What moved card in Charts: the pull loaded now, or the earlier pull.';
   if (!ui_fn('ptpOf')) return head + '<p class="none">Performance to Plan is not available yet.</p>';
-  const P = ui_ptpData(), X = P.X;
+  const P = ui_ptpData();
+  let X = P.X;
   if (!X) return head + '<p class="err">Performance to Plan could not be worked out: ' + ui_e(P.err) + '</p>';
   const miss = X.missing.length ? '<p class="note" id="uiPtpMissing">No start of the year is set for ' + ui_e(ui_andW(X.missing.map(a => a.label))) + ', so '
     + (X.missing.length === 1 ? 'it is' : 'they are') + ' not in this review. ' + ui_e(where) + '</p>' : '';
   if (!X.aps.length) return head + '<p class="none" id="uiPtpNone">No start of the year is set. Performance to Plan measures the pull on screen against the pull you set as the start of the year. '
     + ui_e(where) + '</p>';
+  // §105 (item 204) one PMO's page: SP.ptpPmoOf reads the office out of the roll-up, and every part below draws it as it draws All
+  const offices = SP.ptpPmosOf(X);
+  if (ui.ptpPmo !== null && !offices.some(p => p.key === ui.ptpPmo)) ui.ptpPmo = null;
+  X = ui.ptpPmo === null ? X : SP.ptpPmoOf(X, ui.ptpPmo);
+  const P0 = ui.ptpPmo === null ? null : X.pmo;
+  const pick = offices.length > 1 || P0 ? '<label>PMO <select data-act="ptppmo" data-f="pmo" data-fkey="ptppmo" id="uiPtpPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P0 && P0.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>' : '';
   const { fys, fy } = ui_ptpFy(X, M);
   const seg = '<div class="seg" role="group" aria-label="Fiscal year">' + fys.map(f => '<button type="button" data-act="ptpfy" data-fy="' + f + '" data-fkey="ptpfy:' + f
     + '" aria-pressed="' + (fy === f ? 'true' : 'false') + '">' + SP.fyText(f) + '</button>').join('')
@@ -1791,17 +1800,19 @@ function ui_vPtp(M) {
   const pairs = X.aps.map(a => { const [w0, w1] = ui_pullPair(a.startAt, a.nowAt); return ui_e(a.label) + ': the pull of ' + ui_e(w0 || 'an unknown date') + ' against the pull of ' + ui_e(w1 || 'an unknown date'); });
   const l2 = '<p class="l2">' + ui_e(SP.ptpHow(X)) + '</p>'
     + '<ul class="notes" id="uiPtpPulls">' + pairs.map(p => '<li>' + p + '</li>').join('') + '</ul>';
-  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>';
+  const shown = '<p class="l3' + (X.shown.all ? '' : ' filtered') + '">' + ui_e(X.shown.text) + '</p>'
+    + (P0 ? '<p class="l3 filtered" id="uiPtpPmoLine">' + ui_e(SP.ptpPmoLine(P0)) + '</p>' : '');
   const list = X.blocks.filter(b => fy === null || b.fy === fy);
   const T = list.reduce((t, b) => { for (const k of ['planYear', 'planToDate', 'actualToDate', 'obligated']) t[k] += b[k]; return t; }, { planYear: 0, planToDate: 0, actualToDate: 0, obligated: 0 });
   const thd = '<thead><tr class="hd"><th scope="col">Appropriation</th><th scope="col">FY</th><th scope="col" class="n">Plan for the year ($M)</th><th scope="col" class="n">Plan to date</th>'
     + '<th scope="col" class="n">Actual to date</th><th scope="col" class="n">Difference</th><th scope="col" class="n">% of plan to date</th><th scope="col" class="n">Obligated now</th>'
     + '<th scope="col" class="n">% of the year’s plan</th><th scope="col" class="n">OSD Goal %</th><th scope="col">Status</th></tr></thead>';
-  const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
+  const top = '<div class="tw"><table class="grid" id="uiPtpTop"><caption>Executed against the start-of-year plan' + (P0 ? ', ' + ui_e(P0.label) : '') + ' ($M)</caption>' + thd + '<tbody>' + ui_ptpTopRows(list) + '</tbody>'
     + '<tfoot><tr class="total" data-bk="total"><th scope="row" colspan="2">TOTAL' + (fy === null ? '' : ' ' + SP.fyText(fy)) + '</th>' + ui_m(T.planYear) + ui_m(T.planToDate) + ui_m(T.actualToDate) + ui_m(T.actualToDate - T.planToDate)
     + ui_p(T.planToDate ? T.actualToDate / T.planToDate : null) + ui_m(T.obligated) + ui_p(T.planYear ? T.obligated / T.planYear : null) + '<td></td><td></td></tr></tfoot></table></div>';
   const secs = list.map(b => ui_ptpBlock(b, M, X)).join('');
-  return head + '<div class="ptpbar">' + seg + '</div>' + l2 + shown + miss + top + secs;
+  return head + '<div class="ptpbar">' + pick + seg + '</div>' + l2 + shown + miss
+    + (list.length ? top + secs : '<p class="none" id="uiPtpPmoNone">' + ui_e(P0 ? P0.label : '') + ' has nothing in ' + ui_e(fy === null ? 'any FY' : SP.fyText(fy)) + ' in either pull.</p>');
 }
 function ui_ptpBlock(b, M, X) {
   const cols = b.months.filter(m => m.id !== 'nodate' || m.plan || m.actual);
@@ -1848,8 +1859,9 @@ function ui_ptpBlock(b, M, X) {
   const pi = ui.reg.ptp.push(b) - 1, pn = SP.pictureName(b, { ptp: true });
   const pics = '<div class="slidebtns"><button type="button" data-act="ptppic" data-w="copy" data-i="' + pi + '" data-fkey="ptpcp:' + ui_e(b.key) + '" aria-label="Copy picture of ' + ui_e(pn) + '">Copy picture</button>'
     + '<button type="button" data-act="ptppic" data-w="save" data-i="' + pi + '" data-fkey="ptpsp:' + ui_e(b.key) + '" aria-label="Save picture of ' + ui_e(pn) + '">Save picture</button></div>';
-  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' ' + ui_e(SP.fyText(b.fy)) + ': plan against actual</h3>' + pics + months + pmos
+  return '<section class="ptpblk" data-bk="' + ui_e(b.key) + '"><h3 class="bar">' + ui_e(b.apLabel) + ' ' + ui_e(SP.fyText(b.fy)) + ': plan against actual' + (b.pmo ? ' · ' + ui_e(b.pmo.label) : '') + '</h3>' + pics + months + pmos
     + '<h4 class="sub">Why it differs</h4><p class="note">' + ui_e(SP.ptpWhyNote(X)) + '</p>'
+    + (SP.ptpMovedText(b) ? '<p class="note ptpmv">' + ui_e(SP.ptpMovedText(b)) + '</p>' : '')
     + whyTiles + whyPmo + lines + '</section>';
 }
 function ui_pictureName(b) { return b.apLabel + ' ' + SP.fyText(b.fy) + '.png'; }
@@ -4105,6 +4117,8 @@ function ui_vHelpAll() {
       'It stays until you set another or clear it, whatever you import or hold, and Save keeps it in the file. What changed and What moved can compare <strong>Since the start of the year</strong> '
       + 'in place of the last (or held) pull.',
       'Export Excel has a Performance to Plan sheet while a start of the year is set, and each fiscal year on the view has Copy picture and Save picture.',
+      'Its <strong>PMO</strong> box shows one office: every figure, month, IPT, step of why it differs and largest change is that office’s, and the workbook’s sheet and the pictures follow it, '
+      + 'with the office in their titles. A plan event that changed office between the two pulls reads as dropped under the old office and new under the new one, and the page says so. All PMOs is the whole portfolio.',
     ])
     + '<h3 class="sub">The figures</h3>' + li([
       '<strong>Columns:</strong> Prior Yr (dated before the execution year), Oct to Sep of the execution year, the next-year column, and No date. Total is the sum of all of them.',
@@ -5106,7 +5120,7 @@ async function ui_picture(kind, i, pi) {
 async function ui_ptpPicture(kind, i) {
   const b = ui.reg.ptp[i], X = ui_ptpData().X;
   if (!b || !X) return;
-  const opt = { ptp: true, shown: X.shown && !X.shown.all ? X.shown.text : '' }, what = SP.pictureName(b, opt);
+  const opt = { ptp: true, ptpPmo: b.pmo || null, shown: X.shown && !X.shown.all ? X.shown.text : '' }, what = SP.pictureName(b, opt);
   if (kind === 'copy') {
     if (!ui_need('copyBlockPicture', 'Copy picture')) return;
     await ui_busy('copying the picture', async () => { ui_say('Drawing ' + what + '…', 'info'); ui_result(await SP.copyBlockPicture(b, null, opt), 'The picture of ' + what + ' is on the clipboard.'); });
@@ -5285,7 +5299,7 @@ function ui_onClick(ev) {
     case 'savecopy': if (ui_need('saveCopy', 'Save a copy')) ui_busy('saving a copy', async () => { ui_say('Saving a copy…', 'info'); ui_result(await SP.saveCopy(), 'Saved a copy.'); ui_render(); }); break;
     case 'export':
       if (!ui_hasData()) { ui_say('Import a CCaR pull first: there is nothing to export yet.', 'err'); break; }
-      if (ui_need('exportExcel', 'Export Excel')) ui_busy('the export', async () => { ui_say('Writing the workbook…', 'info'); ui_result(await SP.exportExcel(), 'The workbook was written.'); });
+      if (ui_need('exportExcel', 'Export Excel')) ui_busy('the export', async () => { ui_say('Writing the workbook…', 'info'); ui_result(await SP.exportExcel({ ptpPmo: ui.ptpPmo }), 'The workbook was written.'); });
       break;
     case 'ordreset': ui_ordReset(t.getAttribute('data-b')); ui_say('That table is back in the standard order: PMOs as listed, titles largest first.', 'ok'); ui_render(); break;
     case 'fullscreen': ui_fullscreen(); break;
@@ -5571,6 +5585,11 @@ function ui_onChange(ev) {
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'olap': {   // §101 the Annual Outlook's appropriation
       ui.ol.ap = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
+    case 'ptppmo': {  // §105 Plan vs Actual's PMO
+      ui.ptpPmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
       ui_render();
       return;
     }

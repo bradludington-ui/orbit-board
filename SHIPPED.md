@@ -1,6 +1,19 @@
 ## Shipped
 
-### APEX 2026-12-14: the Overview's Approved by appropriation says what its columns are -- item 203, built on Brad's "Go on 203" of 14 Dec 2026; not merged
+### APEX 2026-12-14.2: Plan vs Actual for one PMO -- item 204, built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; not merged
+CONTRACT §105 is its record.
+- **What he asked:** *"For Plans vs Actuals, can we make this filterable by PMO as well? I like the total roll up but it
+  would be useful for the PMOs as well. Allows them to see what changed over time to assist with briefings."*; then *"Go on
+  204 with your recommendations"*.
+- **What changed:** a PMO box on Plan vs Actual, All PMOs first. With an office picked, every table, month, IPT, step of
+  Why it differs and largest change is that office's, read out of the roll-up (`SP.ptpPmoOf`), never summed again. A plan
+  event that changed office reads as dropped in one and new in the other, and each office's page says so. The workbook's
+  sheet and the slide pictures follow the box, with the office in their titles; the view-only copy has the box too. The
+  status is the office's own % against the block's goal (the logged proposal said the block's; CONTRACT §105 says why).
+- **Checked:** `ptp-pmo.test.mjs`, 54 checks from a hand-worked plan; the two offices add to the roll-up in every figure;
+  seven planted mistakes each turn it red. Photographed before and after at 1440, 1366 and 390 px, All and each office.
+
+### APEX 2026-12-14: the Overview's Approved by appropriation says what its columns are -- item 203, built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121 (merge commit 1d6db9b9)
 CONTRACT §104 is its record.
 - **What he asked:** of a photograph of the card, *"It's unclear what these percentages indicate."*; then *"Go on 203"*.
 - **What changed:** the card's table has headings (Appropriation, Approved ($M), Share of FY27 Approved, or of all FYs) and

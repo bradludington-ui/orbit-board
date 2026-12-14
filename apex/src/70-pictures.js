@@ -79,7 +79,7 @@ function pic_rowsOf(block, opt) {
 }
 SP.pictureName = function pictureName(block, opt) {
   const base = (block && block.apLabel ? block.apLabel : '') + ' ' + SP.fyText(block ? block.fy : '');
-  if (opt && opt.ptp) return base + ' Performance to Plan';
+  if (opt && opt.ptp) return (opt.ptpPmo ? 'PMO ' + opt.ptpPmo.label + ' - ' : '') + base + ' Performance to Plan';   // §105 one office's names it
   return opt && opt.pmo ? 'PMO ' + (opt.pmo.code || opt.pmo.label || '') + ' - ' + base : base;
 };
 function pic_layout(ctx, block, model, opt) {
@@ -242,7 +242,7 @@ function pic_ptpCanvas(b, opt) {
   let y = top;
   ctx.fillStyle = PIC.navy; ctx.fillRect(x0, y, W, T.titleH);
   ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(b.apLabel + ' ' + SP.fyText(b.fy) + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);
+  ctx.fillText(b.apLabel + ' ' + SP.fyText(b.fy) + (b.pmo ? ' - ' + b.pmo.label : '') + ' - Performance to Plan ($M)', x0 + 12, y + T.titleH / 2, W - 24);   // §105
   y += T.titleH;
   const row = (cells, widths, h, head) => {
     let x = x0;
