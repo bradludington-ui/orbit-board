@@ -4220,3 +4220,22 @@ Items 184 and 185, found while building §88, and the math review of §102 kept 
   About two minutes. Each kind was shown to fail on a planted mistake.
 - **Tests:** `ptp-switches.test.mjs` gains both items' cases; taking out either fix turns them red.
 - Version `2026-12-13.4`.
+
+## §104 The Overview's Approved by appropriation says what its columns are (Brad, 14 Dec 2026, with a photograph of the card: "It's unclear what these percentages indicate."; then "Go on 203")
+
+Item 203. The card below the Overview's charts listed each appropriation with two bare figures: its Approved for the year
+picked, in $M, and its share of the Approved those appropriations add up to that year (`SP.overviewOf`'s `byAp`). With no
+headings and no total, a percentage beside money read as an Obligation %, which the table above prints beside the same
+appropriations.
+
+- The card's table now has headings: **Appropriation**, **Approved ($M)**, and **Share of FY27 Approved** (the year picked;
+  **Share of all FYs Approved** when All is picked). A hidden caption names the table for a screen reader.
+- A **Total** line closes it: the same Approved as the table's TOTAL for that year (`O.total.approved`, never added up
+  again here), marked § when a line of it is, at 100.00%.
+- No figure changes. The ring is unchanged. Where the card is narrow (the two-column Overview at 1440 px), the table sits
+  under the ring; where it is wide, beside it.
+- Help says what the two columns and the Total are.
+- **Tests:** `overview.test.mjs` reads the card's body rows for the appropriations and holds the headings and the Total by
+  hand: FY27 9.0M at 100.00%, the table's FY27 Approved; every FY 13.0M, the table's TOTAL; with a report 15.00§. A wrong
+  Total or a wrong heading turns them red. The math test reads the Total as a total row of its card.
+- Version `2026-12-14`.

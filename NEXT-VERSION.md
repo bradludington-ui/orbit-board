@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-13.4** on its branch (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; not merged); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-14** on its branch (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; not merged); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -1131,6 +1131,58 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
     say which. The engine's comment at the Charts scoreboard claims they divide the same way, which is not true with a BAE
     report; correct the comment when this is built.
 - **To ask him:** build fixes 1 and 2 (recommended), and whether either of the two by-design readings above should change.
+
+#### 203. APEX: the Overview's *Approved by appropriation* does not say what its two columns are (Brad, 14 Dec 2026, with a photograph of it: "It's unclear what these percentages indicate."; built in APEX 2026-12-14 on his "Go on 203" of 14 Dec 2026, CONTRACT §104)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** on the Overview, below the charts, the card *Approved by appropriation, FY27*: a ring and four lines, each
+  an appropriation, a figure and a percentage. Nothing on the card says what either column is.
+- **What they are** (read in `src/90-ui.js`, the card, and `src/40-engine.js`, `SP.overviewOf`'s `byAp`): the figure is that
+  appropriation's Approved for the fiscal year picked, in $M (the same Approved as the table above, § where it is the CCaR
+  plan); the percentage is its share of the four appropriations' Approved added together for that year
+  (`approved / total.approved`). The ring draws the same shares. On the fixture's plan (FY27, invented): O&M 423.86 (48.30%),
+  Full Fund 246.92 (28.14%), Initial Spares 111.85 (12.75%), OPN 94.88 (10.81%). It is not obligated, not a goal and not
+  a share of anything outside this page.
+- **Why it reads unclear:** the card has no column headings, no unit and no total, so a percentage beside money reads as an
+  Obligation % (the table above prints those beside the same appropriations).
+- **What is needed:** the card says what each column is, in its own words, without a reader having to know the code.
+- **Proposed:** a heading row (*Approved ($M)*, *Share of FY27 Approved*; *of all FYs* when All is picked), a **Total** line
+  under the four (the year's Approved, 100.00%), and the title kept. The total is the same figure as the table's TOTAL for that
+  year, so the card is checked against it. No figure changes.
+- **Checks to hold:** the math test (`math.test.mjs`) picks up the new Total line (a total row equal to its rows) and the
+  card's Approved against the Overview table; a check that the headings and Total are drawn for a year and for All; the design
+  check; photographs before and after at 1440, 1366 and 390 px.
+
+#### 204. APEX: Plan vs Actual narrowed to one PMO (Brad, 14 Dec 2026: "For Plans vs Actuals, can we make this filterable by PMO as well? I like the total roll up but it would be useful for the PMOs as well. Allows them to see what changed over time to assist with briefings."; not built)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** Plan vs Actual (§84, §88) has a fiscal-year choice and the Services and Lanes switches, and no PMO
+  picker. Each block already has a *By PMO, and IPT* table and *Why it differs, by PMO*, but the top table, the months, the
+  cumulative rows and the largest changes are the whole portfolio's. A PMO preparing a brief has to read its own line out
+  of each table.
+- **What the code already holds** (read in `src/40-engine.js`, `SP.ptpOf`): for every block, each PMO's own months (plan at
+  the start and Actual Execution now, by column, `pmos[].plan`/`.exec`, written for the Annual Outlook's PMO picker, §101),
+  its figures (plan for the year, plan to date, actual to date, obligated now, the percentages), its IPTs, and its own *Why it
+  differs* (plan at the start, new, dropped, changed in place, moved later or earlier, plan now) with its own check that the
+  steps add up. Every line of the largest changes names its PMO. So one PMO's page can be drawn from figures the roll-up is
+  made of, with no second sum.
+- **What is needed:** a PMO picker on Plan vs Actual, *All PMOs* first (the page as it is). With one PMO picked, every part
+  of the page is that office's: the top table (one row per appropriation and FY, its TOTAL), each block's months and
+  cumulative rows and their percentages, its IPT table, *Why it differs* (start, each step, now, the check), and the largest
+  changes (that office's lines only). The line under the title names the PMO, as the switches are named. The PMO's figures
+  add up to the roll-up across PMOs, which a test holds.
+- **Proposed:** the picker in the view's bar beside the fiscal years (`data-narrow`, as the Outlook's is, so Clear all and
+  the filter bar's chips reach it); the choice kept for the session, not saved in the plan. OSD Goal % and the status stay
+  the block's (the goal is by month, not by office).
+- **To ask him:**
+  1. A plan event that moved from one PMO to another between the two pulls: the code files a line under the PMO each pull
+     names, so the old office shows it *dropped* and the new one *new* (each office's figures still add up, and so does the
+     roll-up). Recommended: keep that, and say it in the note when it happens. Or: show it as moved in, or out, as its own step.
+  2. Whether the workbook's Plan vs Actual sheet and the slide pictures follow the picker (recommended: yes, with the PMO in
+     the sheet's title and the picture's heading, as the Outlook's printed page does), or stay the roll-up.
+  3. Whether the view-only copy offers the picker too (recommended: yes; it holds the same pulls).
+- **Checks to hold:** a hand-worked plan with two PMOs and a line that changes PMO: each office's top row, months, IPTs and
+  *Why it differs* by hand; the two offices add up to the roll-up in every figure; the largest changes hold only the picked
+  office's lines; the picker in the filter bar's chips and Clear all; the math test walks the new picker; the design check;
+  photographs before and after at 1440, 1366 and 390 px.
 
 ## Later
 
