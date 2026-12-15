@@ -4307,6 +4307,8 @@ the subtotals and the totals were every office's, so an office had to add up its
   all, no wildcards). If two offices ever shared a label, theirs would add their own lines' cells one by one instead. The
   total adds the offices; the cumulative runs as the Summary's does. The message after a download names the sheet.
 - **The view-only copy offers the box too** (his answer 2): it holds the same plan.
+- **On a phone** the PMO box takes its own row after the two dates, so Download keeps a row of its own: beside the box,
+  half a row wide, its words took two lines and it stood taller than the box (the design check's R, side by side one height).
 - Help has no CR section (the page's own note says how it reads), so none was added.
 - **Tests:** `cr-pmo.test.mjs` (53 checks) holds cr.test's hand-worked plan, with two offices: each office's lines, totals
   by period and amounts left out by hand; the two add up to the roll-up in every period, count and amount left out; By PMO
