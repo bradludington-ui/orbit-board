@@ -1204,7 +1204,16 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   they are, remembered in this browser. The engine narrows `SP.crView`'s answer to one office (`pmoKey`) and counts the
   *Not counted* amounts by office as it goes, so nothing is worked out twice. An office with nothing in this CR says so in
   words, as the page does now when nothing is due.
-- **To ask him:**
+- **His answers** (15 Dec 2026, to the three questions below):
+  1. *"No. The Excel pulls everything."* The download stays the whole portfolio whatever the picker shows: every
+     office, every line, as now. The picker narrows the page only. (This is not what was recommended: the recommendation
+     was for the download to follow the picker.)
+  2. *"Yes."* The view-only copy offers the picker too.
+  3. *"Yes. I need a PMO summary in the excel."* A *By PMO* table: each office's CR need by period and its total, adding
+     to the CR total. It goes on the Summary tab on screen, and in the workbook as its own sheet (*By PMO*, after the
+     Summary), its office rows figures and its total a live formula, as the Summary's are. On screen it shows every office
+     with All PMOs picked, and the one office's row when one is picked.
+- **The questions he was asked:**
   1. Whether the Excel download follows the picker (recommended: yes, with the office in the file name, the title and each
      sheet's heading, as the Plan vs Actual sheet does), or always stays the whole portfolio.
   2. Whether the view-only copy offers the picker too (recommended: yes; it holds the same plan and already shows CR Cash
@@ -1215,7 +1224,8 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
 - **Checks to hold:** a hand-worked plan with two offices, both with money inside the CR and some outside it (late, no date,
   after the CR, Mandatory, obligated): each office's tiles, Summary, lines, subtotals, totals and *Not counted* amounts by
   hand; the two offices add up to the roll-up in every period and every *Not counted* amount; the chip and Clear all; the
-  workbook read back for one office; the view-only copy; the math test walks the new picker; the design check; photographs
+  workbook the same whole portfolio with an office picked, and its By PMO sheet read back (offices add to the total, the
+  formula works out to the figure); the view-only copy; the math test walks the new picker; the design check; photographs
   before and after at 1440, 1366 and 390 px.
 
 ## Later
