@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-14.2** on its branch (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; not merged); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -1183,6 +1183,50 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   *Why it differs* by hand; the two offices add up to the roll-up in every figure; the largest changes hold only the picked
   office's lines; the picker in the filter bar's chips and Clear all; the math test walks the new picker; the design check;
   photographs before and after at 1440, 1366 and 390 px.
+
+#### 205. APEX: CR Cash Needs narrowed to one PMO (Brad, 15 Dec 2026: "Add new feature to also filter CR needs by PMO."; built in APEX 2026-12-15 on his "Go on 205" of 15 Dec 2026, CONTRACT §106, with his three answers)
+An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
+- **What he sees:** CR Cash Needs (§75, under Tools) has the two CR dates and the appropriation tabs (Summary, then each
+  appropriation), and no PMO picker. Every line of an appropriation's table names its PMO, but the tiles, the Summary, each
+  service's subtotal and the totals are the whole portfolio's. A PMO that wants its own CR need has to add its lines by hand.
+- **What the code already holds** (read in `src/46-publish.js`, `SP.crView`): every requirement line carries its office's key
+  (`pmoKey`) and label, and each line's own money by period. So one office's page can be the lines it already draws, with the
+  subtotals and totals added up from them, and no second rule for what counts. What is not there: the *Not counted* amounts
+  in the note (late, no award date, after the CR, earlier years, Mandatory, already obligated) are added up for the whole
+  portfolio only, so they would need counting by office as well.
+- **What is needed:** a PMO picker on CR Cash Needs, *All PMOs* first (the page as it is). With one PMO picked, every part of
+  the page is that office's: the tiles (the CR need and each appropriation's), the appropriation tabs (only those where the
+  office has money), the Summary by appropriation and service, each appropriation's lines, subtotals and total, and the
+  *Not counted* note. A line under the title names the office. The offices add up to the roll-up in every period, which a
+  test holds.
+- **Proposed:** the same pattern as Plan vs Actual's picker (§105): a box in the CR bar beside the two dates (`data-narrow`,
+  so the filter bar's chip and Clear all reach it), kept for the session and never saved in the plan; the CR dates stay as
+  they are, remembered in this browser. The engine narrows `SP.crView`'s answer to one office (`pmoKey`) and counts the
+  *Not counted* amounts by office as it goes, so nothing is worked out twice. An office with nothing in this CR says so in
+  words, as the page does now when nothing is due.
+- **His answers** (15 Dec 2026, to the three questions below):
+  1. *"No. The Excel pulls everything."* The download stays the whole portfolio whatever the picker shows: every
+     office, every line, as now. The picker narrows the page only. (This is not what was recommended: the recommendation
+     was for the download to follow the picker.)
+  2. *"Yes."* The view-only copy offers the picker too.
+  3. *"Yes. I need a PMO summary in the excel."* A *By PMO* table: each office's CR need by period and its total, adding
+     to the CR total. It goes on the Summary tab on screen, and in the workbook as its own sheet (*By PMO*, after the
+     Summary), its office rows figures and its total a live formula, as the Summary's are. On screen it shows every office
+     with All PMOs picked, and the one office's row when one is picked.
+- **The questions he was asked:**
+  1. Whether the Excel download follows the picker (recommended: yes, with the office in the file name, the title and each
+     sheet's heading, as the Plan vs Actual sheet does), or always stays the whole portfolio.
+  2. Whether the view-only copy offers the picker too (recommended: yes; it holds the same plan and already shows CR Cash
+     Needs).
+  3. Whether to also offer a *By PMO* table on the Summary tab (each office's CR need by period, adding to the total), so
+     leadership sees every office on one sheet without picking each (recommended: yes, as one more table under the Summary,
+     and a sheet in the workbook; or leave it out and keep the picker alone).
+- **Checks to hold:** a hand-worked plan with two offices, both with money inside the CR and some outside it (late, no date,
+  after the CR, Mandatory, obligated): each office's tiles, Summary, lines, subtotals, totals and *Not counted* amounts by
+  hand; the two offices add up to the roll-up in every period and every *Not counted* amount; the chip and Clear all; the
+  workbook the same whole portfolio with an office picked, and its By PMO sheet read back (offices add to the total, the
+  formula works out to the figure); the view-only copy; the math test walks the new picker; the design check; photographs
+  before and after at 1440, 1366 and 390 px.
 
 ## Later
 

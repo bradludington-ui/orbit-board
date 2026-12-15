@@ -4279,3 +4279,44 @@ PMO, but an office preparing a brief had to read its own line out of each table.
   office, the block's status shown for an office, and an office's dropped step lost. The math test walks the new box with
   every other picker.
 - Version `2026-12-14.2`.
+
+## §106 CR Cash Needs for one PMO, and a By PMO summary (Brad, 15 Dec 2026: "Add new feature to also filter CR needs by PMO."; his answers: "No. The Excel pulls everything.", "Yes.", "Yes. I need a PMO summary in the excel"; then "Go on 205")
+
+Item 205. CR Cash Needs (§75) showed the whole portfolio. Each requirement line named its PMO, but the tiles, the Summary,
+the subtotals and the totals were every office's, so an office had to add up its own lines by hand.
+
+- A **PMO** box in the CR bar, after the two dates: **All PMOs** first (the page as it was), then each office with money in
+  the CR or left out of it. It narrows the page, so it has its chip, and Clear all puts it back (§78). The choice is kept
+  while the page is open and is never saved, in the plan or in this browser (which keeps the CR's two dates alone).
+- With an office picked, every part of the page is that office's: the tiles, the appropriation tabs (only those it has
+  money in), the Summary, each appropriation's lines, subtotals and total, and the *Not counted* note (late, no award date,
+  after the CR, earlier years, Mandatory, already obligated: the office's own). A line under the title names the office and
+  says the Excel download is always the whole portfolio. An office with nothing in the CR says so, and its note still names
+  what of its money is left out.
+- **No second sum.** `SP.crView` counts what is left out by office as it counts the whole (`offices`, each with its own
+  `out`). `SP.crPmoOf(V, key)` keeps the lines that name the office and adds its services, appropriations and total up from
+  them as `crView` does, so the offices add up to the roll-up in every period and every amount left out. A line's PMO is its
+  office's label, one spelling an office.
+- **By PMO** (Brad: "I need a PMO summary"): under the Summary tab, each office's CR need by period, its lines counted, and
+  the total, which is the CR total (`SP.crByPmo`, in the offices' order). With an office picked, its row alone.
+- **The workbook is always the whole portfolio** (his answer 1, against the recommendation that it follow the box): the
+  download is the same file whatever the box shows. It gains a **By PMO** sheet after the Summary: each office's need by
+  period, the total and the cumulative. Each office's period is a live figure, `SUMPRODUCT(EXACT(<the sheet's PMO
+  column>, <the office>) * <the sheet's period column>)` over each appropriation sheet's requirement rows, so a figure
+  changed by hand on an appropriation sheet is carried to its office's row and the total (EXACT: the whole label, case and
+  all, no wildcards). If two offices ever shared a label, theirs would add their own lines' cells one by one instead. The
+  total adds the offices; the cumulative runs as the Summary's does. The message after a download names the sheet.
+- **The view-only copy offers the box too** (his answer 2): it holds the same plan.
+- **On a phone** the PMO box takes its own row after the two dates, so Download keeps a row of its own: beside the box,
+  half a row wide, its words took two lines and it stood taller than the box (the design check's R, side by side one height).
+- Help has no CR section (the page's own note says how it reads), so none was added.
+- **Tests:** `cr-pmo.test.mjs` (53 checks) holds cr.test's hand-worked plan, with two offices: each office's lines, totals
+  by period and amounts left out by hand; the two add up to the roll-up in every period, count and amount left out; By PMO
+  on the page and in the workbook (read back, every formula, and LibreOffice working a changed figure through to one office
+  and the total, never the other); the box with its chip and Clear all; the download unchanged with an office picked; an
+  office with nothing in a CR; the saved file unchanged by a pick; the view-only copy. Eight planted mistakes turn it red:
+  offices not counting what is left out, one office keeping every line, By PMO reading one appropriation, the By PMO sheet
+  reading the wrong column, the Summary ignoring the box, the download following the box, the By PMO table without its
+  total, and a line's PMO not its office's label. `cr.test.mjs` now finds its sheets by name, and its list of sheets names
+  By PMO. The math test walks the new box with every other picker.
+- Version `2026-12-15`.

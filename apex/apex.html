@@ -700,6 +700,7 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   #uiMain .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > button,#uiMain .sfctl > button,#uiMain .acts.filt > button,#uiMain .acts.pubhead > button,#uiMain p.acts:has(> label > select) > button{flex:1 1 calc(50% - 4px);min-height:40px;margin:0;font-size:14px}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > .grow,.sfctl > .grow,.acts.filt > .grow,.acts.pubhead > .grow,#uiMain p.acts:has(> label > select) > .grow{display:none}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > span:not(.grow),.sfctl > span:not(.grow),.acts.filt > span:not(.grow),.acts.pubhead > span:not(.grow),#uiMain p.acts:has(> label > select) > span:not(.grow){flex:1 1 calc(50% - 4px);align-self:center}
+  #uiMain .crbar > label:has(#uiCrPmo){flex-basis:100%}
   .filtbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
   .filtbar .fshow,.filtbar .grow{display:none}
   .filtbar .fddb{width:100%;justify-content:space-between;height:40px;font-size:16px}
@@ -6141,20 +6142,24 @@ SP.crEventsText = function crEventsText(l) {
 };
 SP.crView = function crView(M, opt) {
   const o = opt || {}, C = SP.crCols(o.start, o.end);
-  const out = { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
-  if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out };
+  const zOut = () => ({ before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 }), out = zOut();
+  if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out, offices: [] };
   const nc = C.cols.length, colOf = iso => { for (let i = 0; i < nc; i++) if (iso >= C.cols[i].from && iso <= C.cols[i].to) return i; return -1; };
   const pmoLabel = new Map(); (M.pmos || []).forEach(p => pmoLabel.set(p.key, p.label));
   const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
   const apMap = new Map();
+  const offs = new Map();
+  const offOf = d => { let o = offs.get(d.k.pmo); if (!o) offs.set(d.k.pmo, (o = { sp: new Map(), out: zOut() })); pb_tally(o.sp, String(d.pmo === null || d.pmo === undefined ? '' : d.pmo).trim()); return o; };
+  const left = (f, d, c) => { out[f] += c; offOf(d).out[f] += c; };
   for (const b of M.blocks || []) {
     for (const r of b.rows || []) {
       const d = r.d, dated = typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date), iso = dated ? d.date.slice(0, 10) : '';
       const inWin = dated && iso >= o.start && iso <= o.end, exec = d.status === 'exec', disc = d.lane !== 'mand';
-      if (b.fy !== C.fy) { if (b.fy < C.fy && inWin && disc && !exec) out.prior += r.cents; continue; }
-      if (!inWin) { if (disc && !exec) { if (!dated) out.nodate += r.cents; else if (iso < o.start) out.before += r.cents; else out.after += r.cents; } continue; }
-      if (exec) { if (disc) out.obligated += r.cents; continue; }
-      if (!disc) { out.mand += r.cents; continue; }
+      if (b.fy !== C.fy) { if (b.fy < C.fy && inWin && disc && !exec) left('prior', d, r.cents); continue; }
+      if (!inWin) { if (disc && !exec) { if (!dated) left('nodate', d, r.cents); else if (iso < o.start) left('before', d, r.cents); else left('after', d, r.cents); } continue; }
+      if (exec) { if (disc) left('obligated', d, r.cents); continue; }
+      if (!disc) { left('mand', d, r.cents); continue; }
+      offOf(d);
       const ci = colOf(iso);
       let A = apMap.get(b.ap);
       if (!A) apMap.set(b.ap, (A = { ap: b.ap, apLabel: b.apLabel, svc: new Map() }));
@@ -6174,6 +6179,8 @@ SP.crView = function crView(M, opt) {
       q.amt[ci] += r.cents;
     }
   }
+  const offLabel = new Map();
+  for (const [k, o] of offs) offLabel.set(k, pmoLabel.get(k) || pb_major(o.sp, '') || '(no PMO)');
   const zero = () => new Array(nc).fill(0), add = (x, y) => { for (let i = 0; i < nc; i++) x[i] += y[i]; return x; }, sum = a => a.reduce((n, c) => n + c, 0);
   const aps = [], total = zero();
   let n = 0;
@@ -6183,7 +6190,7 @@ SP.crView = function crView(M, opt) {
     const svcs = [], apAmt = zero();
     for (const si of [...A.svc.keys()].sort((x, y) => x - y)) {
       const lines = [...A.svc.get(si).values()].map(q => {
-        const title = pb_major(q.sp[1], '(no title)'), ccar = pb_major(q.sp[2], ''), pmo = pmoLabel.get(q.pmoKey) || pb_major(q.sp[0], '') || '(no PMO)';
+        const title = pb_major(q.sp[1], '(no title)'), ccar = pb_major(q.sp[2], ''), pmo = offLabel.get(q.pmoKey);
         return { key: q.pmoKey + '|' + SP.normKey(title) + '|' + SP.normKey(ccar), title, ccar, pmo, pmoKey: q.pmoKey,
           events: [...q.ev.values()].sort((x, y) => pb_cmp(x.date, y.date) || pb_cmp(x.pe, y.pe)), tags: [...q.tags].sort(), amt: q.amt, sum: sum(q.amt) };
       }).filter(l => l.sum !== 0 || l.amt.some(c => c !== 0))
@@ -6197,7 +6204,45 @@ SP.crView = function crView(M, opt) {
     aps.push({ ap: A.ap, apLabel: A.apLabel, svcs, amt: apAmt, sum: sum(apAmt), n: svcs.reduce((t, s) => t + s.lines.length, 0) });
     add(total, apAmt);
   }
-  return { ok: true, why: '', fy: C.fy, start: o.start, end: o.end, cols: C.cols, aps, total: { amt: total, sum: sum(total) }, n, out };
+  const offices = [...offs.keys()].sort(eng_pmoKeyCmp).map(k => ({ key: k, label: offLabel.get(k), out: offs.get(k).out }));
+  return { ok: true, why: '', fy: C.fy, start: o.start, end: o.end, cols: C.cols, aps, total: { amt: total, sum: sum(total) }, n, out, offices };
+};
+SP.crPmosOf = function crPmosOf(V) { return (V && V.offices ? V.offices : []).map(o => ({ key: o.key, label: o.label })); };
+SP.crPmoOf = function crPmoOf(V, key) {
+  if (!V || !V.ok || key === null || key === undefined) return V;
+  const off = (V.offices || []).find(o => o.key === key) || null, nc = V.cols.length;
+  const zero = () => new Array(nc).fill(0), add = (x, y) => { for (let i = 0; i < nc; i++) x[i] += y[i]; return x; }, sum = a => a.reduce((n, c) => n + c, 0);
+  const aps = [], total = zero();
+  let n = 0;
+  for (const A of V.aps) {
+    const svcs = [], apAmt = zero();
+    for (const S of A.svcs) {
+      const lines = S.lines.filter(l => l.pmoKey === key);
+      if (!lines.length) continue;
+      const amt = lines.reduce((t, l) => add(t, l.amt), zero());
+      svcs.push({ i: S.i, label: S.label, lines, amt, sum: sum(amt) });
+      add(apAmt, amt); n += lines.length;
+    }
+    if (!svcs.length) continue;
+    aps.push({ ap: A.ap, apLabel: A.apLabel, svcs, amt: apAmt, sum: sum(apAmt), n: svcs.reduce((t, s) => t + s.lines.length, 0) });
+    add(total, apAmt);
+  }
+  const out = off ? Object.assign({}, off.out) : { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
+  return Object.assign({}, V, { aps, total: { amt: total, sum: sum(total) }, n, out, offices: off ? [off] : [], pmo: { key, label: off ? off.label : key } });
+};
+SP.crByPmo = function crByPmo(V) {
+  if (!V || !V.ok) return [];
+  const nc = V.cols.length, by = new Map();
+  for (const A of V.aps) for (const S of A.svcs) for (const l of S.lines) {
+    let o = by.get(l.pmoKey);
+    if (!o) by.set(l.pmoKey, (o = { key: l.pmoKey, label: l.pmo, amt: new Array(nc).fill(0), sum: 0, n: 0 }));
+    for (let i = 0; i < nc; i++) o.amt[i] += l.amt[i];
+    o.sum += l.sum; o.n++;
+  }
+  return [...by.values()].sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+};
+SP.crPmoLine = function crPmoLine(P) {
+  return 'PMO: ' + P.label + ' only. Every figure is this office’s; All PMOs shows the whole portfolio. The Excel download is always the whole portfolio, with a By PMO sheet.';
 };
 
 // ===== 47-pdf.js =====
@@ -8328,7 +8373,33 @@ SP.crSpec = function crSpec(V, meta) {
     mrg(r, 1, mid); if (split) mrg(r, mid + 1, lastLab);
   });
   ex_crFoot(S, mt);
-  return { creator: 'APEX', sheets: [S.sh].concat(apSheets) };
+  const offs = SP.crByPmo(V), pw = i => SP.colLetter(1 + i);
+  const Pk = ex_sheet('By PMO', [36].concat(colW, [13]), { tabColor: EX_NAVY, page: EX_CR_PAGE });
+  ex_crTop(Pk, V, mt, SP.fyText(V.fy) + ' CR Cash Needs by PMO');
+  ex_span(Pk, 'Cash need by PMO and period ($M)', EXC.sect, 0, Pk.W - 1, { ht: 22 });
+  ex_push(Pk, [{ v: 'PMO', s: EXC.headL }].concat(heads.map(h => ({ v: h, s: EXC.head })), [{ v: 'Total', s: EXC.head }]), { ht: 30 });
+  const span = new Map();
+  for (const w of at.values()) { const x = span.get(w.sheet); if (!x) span.set(w.sheet, { a: w.row, b: w.row }); else { x.a = Math.min(x.a, w.row); x.b = Math.max(x.b, w.row); } }
+  const shared = new Set(), seen = new Set();
+  for (const o of offs) { if (seen.has(o.label)) shared.add(o.label); seen.add(o.label); }
+  const q = nm => "'" + String(nm).replace(/'/g, "''") + "'!";
+  const offRows = [];
+  offs.forEach((o, k) => {
+    const r = Pk.sh.rows.length + 1, z = k % 2;
+    const mine = [...at.entries()].filter(([l]) => l.pmoKey === o.key).map(([, w]) => w);
+    const sheets = [...new Set(mine.map(w => w.sheet))];
+    const f = i => {
+      if (i === P) return 'SUM(' + pw(0) + r + ':' + pw(P - 1) + r + ')';
+      if (shared.has(o.label)) return mine.map(w => ex_ref(w.sheet, 3 + i, w.row)).join('+');
+      return sheets.map(nm => { const x = span.get(nm), c = SP.colLetter(3 + i);
+        return 'SUMPRODUCT(EXACT(' + q(nm) + '$B$' + x.a + ':$B$' + x.b + ',$A' + r + ')*' + q(nm) + c + '$' + x.a + ':' + c + '$' + x.b + ')'; }).join('+');
+    };
+    offRows.push(ex_crLive(Pk, [{ v: o.label, s: EXC.svc[z].s }], EXC.svc[z], o.amt, o.sum, f));
+  });
+  const pt = ex_crLive(Pk, [{ v: 'Total CR cash need, every PMO', s: EXC.total.s }], EXC.total, V.total.amt, V.total.sum, i => 'SUM(' + offRows.map(r => pw(i) + r).join(',') + ')', { ht: 20 });
+  ex_crCumLive(Pk, [{ v: 'Cumulative cash need', s: EXC.cum.s }], EXC.cum, V.total.amt, V.total.sum, pt, 1);
+  ex_crFoot(Pk, mt);
+  return { creator: 'APEX', sheets: [S.sh, Pk.sh].concat(apSheets) };
 };
 SP.crBytes = async function crBytes(V, meta) { return SP.writeXlsx(SP.crSpec(V, meta)); };
 SP.crFileName = function crFileName(V, model, today) {
@@ -8722,7 +8793,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-14.2';
+SP.VERSION = '2026-12-15';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -10663,7 +10734,7 @@ const ui = {
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },
   sfM: null,
   ufrEd: null,
-  cr: { start: '', end: '', tab: '' },
+  cr: { start: '', end: '', tab: '', pmo: null },
   srrb: { pmo: null, ap: null, fy: null, q: '', ob: null },
   pub: { fys: null, miss: false }, pubM: null,
   open: new Map(),
@@ -12798,27 +12869,42 @@ function ui_crSummary(V) {
   return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrS">' + head + '<tbody>' + body
     + '<tr class="utotal band"><th scope="row">Total CR cash need, every appropriation</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '</tr></tbody></table></div>';
 }
+function ui_crByPmo(V, one) {
+  const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>', rows = SP.crByPmo(V);
+  if (!rows.length) return '';
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">PMO</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(SP.dayWords(c.from) + ' to ' + SP.dayWords(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
+    + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+  const body = rows.map((o, k) => '<tr class="' + (k % 2 ? 'alt' : '') + '" data-pmo="' + ui_e(o.key) + '"><th scope="row" class="lab">' + ui_e(o.label) + '<span class="fsub">' + SP.fmtInt(o.n) + (o.n === 1 ? ' requirement line' : ' requirement lines') + '</span></th>' + o.amt.map(m).join('') + m(o.sum) + '</tr>').join('');
+  return '<h3 class="pmoall" id="uiCrByPmoH">' + (one ? 'This PMO’s CR cash need ($M)' : 'By PMO ($M)') + '</h3><div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrP">' + head + '<tbody>' + body
+    + (one ? '' : '<tr class="utotal band"><th scope="row">Total CR cash need, every PMO</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '</tr>') + '</tbody></table></div>';
+}
 function ui_vCr(M) {
-  const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
+  const C = ui_crDates(), V0 = SP.crView(M, { start: C.start, end: C.end });
+  const offices = SP.crPmosOf(V0);
+  if (C.pmo !== null && !offices.some(p => p.key === C.pmo)) C.pmo = null;
+  const V = C.pmo === null ? V0 : SP.crPmoOf(V0, C.pmo), P0 = C.pmo === null ? null : V.pmo;
+  const pick = offices.length > 1 || P0 ? '<label>PMO <select data-act="crpmo" data-f="pmo" data-fkey="crpmo" id="uiCrPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P0 && P0.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>' : '';
   const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" min="1990-01-01" max="2100-12-31" value="' + ui_e(C[f]) + '"></label>';
-  let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
-    + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
+  let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + pick + '<span class="grow"></span>'
+    + (V0.ok && V0.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
   if (!V.ok) return html + '</div><p class="none" id="uiCrBad">' + ui_e(V.why) + '</p>';
   html += '<span class="ovsub">' + SP.fyText(V.fy) + ' Discretionary not yet obligated, by award date · ' + ui_e(SP.dayWords(V.start)) + ' to ' + ui_e(SP.dayWords(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
+    + (P0 ? '<p class="l3 filtered" id="uiCrPmoLine">' + ui_e(SP.crPmoLine(P0)) + '</p>' : '');
   const outs = ui_crOutWords(V);
   const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s ' + SP.fyText(V.fy) + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
     + 'The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. '
     + (outs.length ? 'Not counted: ' + ui_e(outs.join('; ')) + '.' : 'Nothing else of ' + SP.fyText(V.fy) + ' Discretionary is left out.') + ' Press a requirement to open it in Requirements.</p>';
-  if (!V.n) return html + '<p class="none" id="uiCrNone">No ' + SP.fyText(V.fy) + ' Discretionary money still to obligate has an award date in this CR.</p>' + note;
+  if (!V.n) return html + '<p class="none" id="uiCrNone">' + (P0 ? ui_e(P0.label) + ' has no ' + SP.fyText(V.fy) + ' Discretionary money still to obligate with an award date in this CR.' : 'No ' + SP.fyText(V.fy) + ' Discretionary money still to obligate has an award date in this CR.') + '</p>' + note;
   const tabs = [['', 'Summary']].concat(V.aps.map(A => [A.ap, A.apLabel]));
   if (!tabs.some(x => x[0] === ui.cr.tab)) ui.cr.tab = '';
   const A = V.aps.find(x => x.ap === ui.cr.tab);
   html += '<div class="tiles">' + ui_tile('sum', 'CR cash need ($M)', ui_e(SP.fmtM(V.total.sum)), SP.fmtInt(V.n) + (V.n === 1 ? ' requirement line' : ' requirement lines') + ', ' + SP.fmtInt(V.aps.length) + (V.aps.length === 1 ? ' appropriation' : ' appropriations'), V.total.sum)
     + V.aps.map(x => ui_tile('ap-' + x.ap, ui_e(x.apLabel) + ' ($M)', ui_e(SP.fmtM(x.sum)), SP.fmtInt(x.n) + (x.n === 1 ? ' line' : ' lines'), x.sum)).join('') + '</div>'
     + '<span class="seg crtabs" role="group" aria-label="Appropriation">' + tabs.map(([v, w]) => '<button type="button" data-act="crtab" data-v="' + ui_e(v) + '" data-fkey="crtab:' + ui_e(v) + '" aria-pressed="' + (v === ui.cr.tab ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
-    + (A ? ui_crTable(V, A) : ui_crSummary(V)) + note;
+    + (A ? ui_crTable(V, A) : ui_crSummary(V) + ui_crByPmo(V, !!P0)) + note;
   return html;
 }
 function ui_crDownload() {
@@ -12829,7 +12915,7 @@ function ui_crDownload() {
     if (!V.ok || !V.n) { ui_say(V.ok ? 'There is nothing in this CR to download.' : V.why, 'warn'); return; }
     const today = ui_crToday(), bytes = await SP.crBytes(V, { asOfLabel: M.asOfLabel, shown: M.shown.text, notOut: ui_crOutWords(V), today }), name = SP.crFileName(V, M, today);
     SP.download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    ui_say('Wrote “' + name + '” (a Summary and ' + V.aps.length + (V.aps.length === 1 ? ' appropriation tab' : ' appropriation tabs') + ') as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    ui_say('Wrote “' + name + '” (a Summary, a By PMO sheet and ' + V.aps.length + (V.aps.length === 1 ? ' appropriation tab' : ' appropriation tabs') + ') as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
   });
 }
 
@@ -15279,6 +15365,11 @@ function ui_onChange(ev) {
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'olap': {
       ui.ol.ap = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
+    case 'crpmo': {
+      ui.cr.pmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
       ui_render();
       return;
     }

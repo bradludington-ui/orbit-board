@@ -1,6 +1,19 @@
 ## Shipped
 
-### APEX 2026-12-14.2: Plan vs Actual for one PMO -- item 204, built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; not merged
+### APEX 2026-12-15: CR Cash Needs for one PMO, and a By PMO summary -- item 205, built on Brad's "Go on 205" of 15 Dec 2026
+CONTRACT §106 is its record.
+- **What he asked:** *"Add new feature to also filter CR needs by PMO."*; his answers: *"No. The Excel pulls everything."*,
+  *"Yes."* (the view-only copy), *"Yes. I need a PMO summary in the excel"*; then *"Go on 205"*.
+- **What changed:** a PMO box on CR Cash Needs, All PMOs first. With an office picked, the tiles, tabs, Summary, lines,
+  subtotals, totals and the *Not counted* note are that office's, read out of the roll-up (`SP.crPmoOf`), never summed
+  again. A By PMO table under the Summary gives each office's need by period, adding to the total. The Excel download
+  is always the whole portfolio (his answer, against the recommendation) and gains a By PMO sheet with live formulas.
+  The view-only copy has the box too.
+- **Checked:** `cr-pmo.test.mjs`, 53 checks from a hand-worked plan; the two offices add to the roll-up in every period
+  and every amount left out; LibreOffice carries a changed figure to one office's row and the total; eight planted
+  mistakes each turn it red. Photographed before and after at 1440, 1366 and 390 px.
+
+### APEX 2026-12-14.2: Plan vs Actual for one PMO -- item 204, built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged on his "Merge" of 14 Dec 2026, 10:54 AM EST (PR #122, merge commit 4054214d; GitHub's test run passed on cf9528cc)
 CONTRACT §105 is its record.
 - **What he asked:** *"For Plans vs Actuals, can we make this filterable by PMO as well? I like the total roll up but it
   would be useful for the PMOs as well. Allows them to see what changed over time to assist with briefings."*; then *"Go on

@@ -874,6 +874,9 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   #uiMain .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > button,#uiMain .sfctl > button,#uiMain .acts.filt > button,#uiMain .acts.pubhead > button,#uiMain p.acts:has(> label > select) > button{flex:1 1 calc(50% - 4px);min-height:40px;margin:0;font-size:14px}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > .grow,.sfctl > .grow,.acts.filt > .grow,.acts.pubhead > .grow,#uiMain p.acts:has(> label > select) > .grow{display:none}
   .findbar:not(.rsbar):not(.sfbar):not(.ufrapbar) > span:not(.grow),.sfctl > span:not(.grow),.acts.filt > span:not(.grow),.acts.pubhead > span:not(.grow),#uiMain p.acts:has(> label > select) > span:not(.grow){flex:1 1 calc(50% - 4px);align-self:center}
+  /* §106 CR Cash Needs' PMO box takes its own row on a phone, after the two dates, so Download keeps a row of its own (its
+     words fit one line, one height with its row) */
+  #uiMain .crbar > label:has(#uiCrPmo){flex-basis:100%}
   /* §78 the bar's boxes two to a row, each word over its box; a drop-down opens the row's width */
   .filtbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
   .filtbar .fshow,.filtbar .grow{display:none}
