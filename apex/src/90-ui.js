@@ -80,7 +80,7 @@ const ui = {
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },   // §89 by: 'pmo' or 'rank' (Ranked 1–N), not saved; moved: the line just moved   // §70 SFWG mode: its tab, appropriation and year, order, Show, what is open, and the view it came from
   sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
   ufrEd: null,   // §69 the Add or Edit form on the Unfunded page, while it is open   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
-  cr: { start: '', end: '', tab: '' },   // §75 the CR's dates (remembered in this browser) and the tab shown
+  cr: { start: '', end: '', tab: '', pmo: null },   // §75 the CR's dates (remembered in this browser) and the tab shown; §106 its PMO (null: All PMOs), kept while the page is open, never saved
   srrb: { pmo: null, ap: null, fy: null, q: '', ob: null },   // the SRRB view's pickers, its Find box (§44) and Show: every line, or Unobligated only ('unob', §76)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
   pub: { fys: null, miss: false }, pubM: null,   // Publish spend plan (§33): the years ticked (null: every year), only records with no description, its own model
   open: new Map(),          // scope -> Map(path key -> true/false): a node opened or closed by hand
@@ -2649,27 +2649,45 @@ function ui_crSummary(V) {
   return '<div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrS">' + head + '<tbody>' + body
     + '<tr class="utotal band"><th scope="row">Total CR cash need, every appropriation</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '</tr></tbody></table></div>';
 }
+// §106 the By PMO table, under the Summary: each office's CR need by period, adding up to the total (Brad, 15 Dec 2026:
+// "I need a PMO summary"). With one office picked, its row alone.
+function ui_crByPmo(V, one) {
+  const m = c => '<td class="n" data-c="' + c + '">' + ui_e(SP.fmtM(c)) + '</td>', rows = SP.crByPmo(V);
+  if (!rows.length) return '';
+  const head = '<thead><tr class="hd"><th scope="col" class="lab">PMO</th>' + V.cols.map(c => '<th scope="col" class="n" title="' + ui_e(SP.dayWords(c.from) + ' to ' + SP.dayWords(c.to)) + '">' + ui_e(c.label) + '</th>').join('')
+    + '<th scope="col" class="n">Total ($M)</th></tr></thead>';
+  const body = rows.map((o, k) => '<tr class="' + (k % 2 ? 'alt' : '') + '" data-pmo="' + ui_e(o.key) + '"><th scope="row" class="lab">' + ui_e(o.label) + '<span class="fsub">' + SP.fmtInt(o.n) + (o.n === 1 ? ' requirement line' : ' requirement lines') + '</span></th>' + o.amt.map(m).join('') + m(o.sum) + '</tr>').join('');
+  return '<h3 class="pmoall" id="uiCrByPmoH">' + (one ? 'This PMO’s CR cash need ($M)' : 'By PMO ($M)') + '</h3><div class="fsheet tw"><table class="grid findt ufrt crt" id="uiCrP">' + head + '<tbody>' + body
+    + (one ? '' : '<tr class="utotal band"><th scope="row">Total CR cash need, every PMO</th>' + V.total.amt.map(m).join('') + m(V.total.sum) + '</tr>') + '</tbody></table></div>';
+}
 function ui_vCr(M) {
-  const C = ui_crDates(), V = SP.crView(M, { start: C.start, end: C.end });
+  const C = ui_crDates(), V0 = SP.crView(M, { start: C.start, end: C.end });
+  // §106 (item 205) one PMO's page: SP.crPmoOf keeps the lines that name the office, and everything below draws it as it draws All
+  const offices = SP.crPmosOf(V0);
+  if (C.pmo !== null && !offices.some(p => p.key === C.pmo)) C.pmo = null;
+  const V = C.pmo === null ? V0 : SP.crPmoOf(V0, C.pmo), P0 = C.pmo === null ? null : V.pmo;
+  const pick = offices.length > 1 || P0 ? '<label>PMO <select data-act="crpmo" data-f="pmo" data-fkey="crpmo" id="uiCrPmo" data-narrow><option value="' + UI_FIND_ALL + '">All PMOs</option>'
+    + offices.map(p => '<option value="=' + ui_e(p.key) + '"' + (P0 && P0.key === p.key ? ' selected' : '') + '>' + ui_e(p.label) + '</option>').join('') + '</select></label>' : '';
   const date = (f, lab) => '<label>' + lab + ' <input type="date" data-act="crd" data-f="' + f + '" data-fkey="crd:' + f + '" min="1990-01-01" max="2100-12-31" value="' + ui_e(C[f]) + '"></label>';
-  let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + '<span class="grow"></span>'
-    + (V.ok && V.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
+  let html = '<div class="findbar pmobar ufrbar crbar">' + date('start', 'CR starts') + date('end', 'CR ends') + pick + '<span class="grow"></span>'
+    + (V0.ok && V0.n ? '<button type="button" class="dlbtn" data-act="crdl" data-fkey="crdl">Download CR cash needs (Excel)</button>' : '') + '</div>'
     + '<div class="ovhead"><h2 class="ovtitle">Continuing Resolution (CR) cash needs</h2>';
   if (!V.ok) return html + '</div><p class="none" id="uiCrBad">' + ui_e(V.why) + '</p>';
   html += '<span class="ovsub">' + SP.fyText(V.fy) + ' Discretionary not yet obligated, by award date · ' + ui_e(SP.dayWords(V.start)) + ' to ' + ui_e(SP.dayWords(V.end)) + ' · Data through ' + ui_e(M.asOfLabel) + '</span></div>'
-    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>';
+    + '<p class="ovshown' + (M.shown.all ? '' : ' filtered') + '">' + ui_e(M.shown.text) + '</p>'
+    + (P0 ? '<p class="l3 filtered" id="uiCrPmoLine">' + ui_e(SP.crPmoLine(P0)) + '</p>' : '');
   const outs = ui_crOutWords(V);
   const note = '<p class="cardnote findnote" id="uiCrNote">Figures are $M: each plan event’s ' + SP.fyText(V.fy) + ' Discretionary money that is not Actual Execution, in the column its award date falls in. '
     + 'The month the CR starts in is one column; every later month is two, the 1st to the 15th and the 16th to its end. '
     + (outs.length ? 'Not counted: ' + ui_e(outs.join('; ')) + '.' : 'Nothing else of ' + SP.fyText(V.fy) + ' Discretionary is left out.') + ' Press a requirement to open it in Requirements.</p>';
-  if (!V.n) return html + '<p class="none" id="uiCrNone">No ' + SP.fyText(V.fy) + ' Discretionary money still to obligate has an award date in this CR.</p>' + note;
+  if (!V.n) return html + '<p class="none" id="uiCrNone">' + (P0 ? ui_e(P0.label) + ' has no ' + SP.fyText(V.fy) + ' Discretionary money still to obligate with an award date in this CR.' : 'No ' + SP.fyText(V.fy) + ' Discretionary money still to obligate has an award date in this CR.') + '</p>' + note;
   const tabs = [['', 'Summary']].concat(V.aps.map(A => [A.ap, A.apLabel]));
   if (!tabs.some(x => x[0] === ui.cr.tab)) ui.cr.tab = '';
   const A = V.aps.find(x => x.ap === ui.cr.tab);
   html += '<div class="tiles">' + ui_tile('sum', 'CR cash need ($M)', ui_e(SP.fmtM(V.total.sum)), SP.fmtInt(V.n) + (V.n === 1 ? ' requirement line' : ' requirement lines') + ', ' + SP.fmtInt(V.aps.length) + (V.aps.length === 1 ? ' appropriation' : ' appropriations'), V.total.sum)
     + V.aps.map(x => ui_tile('ap-' + x.ap, ui_e(x.apLabel) + ' ($M)', ui_e(SP.fmtM(x.sum)), SP.fmtInt(x.n) + (x.n === 1 ? ' line' : ' lines'), x.sum)).join('') + '</div>'
     + '<span class="seg crtabs" role="group" aria-label="Appropriation">' + tabs.map(([v, w]) => '<button type="button" data-act="crtab" data-v="' + ui_e(v) + '" data-fkey="crtab:' + ui_e(v) + '" aria-pressed="' + (v === ui.cr.tab ? 'true' : 'false') + '">' + ui_e(w) + '</button>').join('') + '</span>'
-    + (A ? ui_crTable(V, A) : ui_crSummary(V)) + note;
+    + (A ? ui_crTable(V, A) : ui_crSummary(V) + ui_crByPmo(V, !!P0)) + note;
   return html;
 }
 function ui_crDownload() {
@@ -2680,7 +2698,7 @@ function ui_crDownload() {
     if (!V.ok || !V.n) { ui_say(V.ok ? 'There is nothing in this CR to download.' : V.why, 'warn'); return; }
     const today = ui_crToday(), bytes = await SP.crBytes(V, { asOfLabel: M.asOfLabel, shown: M.shown.text, notOut: ui_crOutWords(V), today }), name = SP.crFileName(V, M, today);
     SP.download(name, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    ui_say('Wrote “' + name + '” (a Summary and ' + V.aps.length + (V.aps.length === 1 ? ' appropriation tab' : ' appropriation tabs') + ') as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
+    ui_say('Wrote “' + name + '” (a Summary, a By PMO sheet and ' + V.aps.length + (V.aps.length === 1 ? ' appropriation tab' : ' appropriation tabs') + ') as a download: ' + SP.DOWNLOAD_WHERE, 'ok');
   });
 }
 
@@ -5585,6 +5603,11 @@ function ui_onChange(ev) {
     case 'rsfy': { ui.rs.fy = t.value || null; ui.rs.moved = null; ui_render(); return; }
     case 'olap': {   // §101 the Annual Outlook's appropriation
       ui.ol.ap = t.value === UI_FIND_ALL ? null : t.value.slice(1);
+      ui_render();
+      return;
+    }
+    case 'crpmo': {   // §106 CR Cash Needs' PMO
+      ui.cr.pmo = t.value === UI_FIND_ALL ? null : t.value.slice(1);
       ui_render();
       return;
     }

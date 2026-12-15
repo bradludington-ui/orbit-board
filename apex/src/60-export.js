@@ -1573,7 +1573,38 @@ SP.crSpec = function crSpec(V, meta) {
     mrg(r, 1, mid); if (split) mrg(r, mid + 1, lastLab);
   });
   ex_crFoot(S, mt);
-  return { creator: 'APEX', sheets: [S.sh].concat(apSheets) };
+  // §106 BY PMO (Brad, 15 Dec 2026: "I need a PMO summary in the excel"), after the Summary: each office's CR need by period,
+  // adding up to the CR total. The workbook is always the whole portfolio, whatever the page's PMO picker shows ("The Excel
+  // pulls everything"). Each office's period is a live figure: on each appropriation sheet, the lines whose PMO column is the
+  // office's label (EXACT: whole, case and all, no wildcards), added up, so a figure changed by hand there is carried here.
+  // An office is one label (crView), but if two ever shared one, theirs read their own lines' cells one by one instead.
+  const offs = SP.crByPmo(V), pw = i => SP.colLetter(1 + i);
+  const Pk = ex_sheet('By PMO', [36].concat(colW, [13]), { tabColor: EX_NAVY, page: EX_CR_PAGE });
+  ex_crTop(Pk, V, mt, SP.fyText(V.fy) + ' CR Cash Needs by PMO');
+  ex_span(Pk, 'Cash need by PMO and period ($M)', EXC.sect, 0, Pk.W - 1, { ht: 22 });
+  ex_push(Pk, [{ v: 'PMO', s: EXC.headL }].concat(heads.map(h => ({ v: h, s: EXC.head })), [{ v: 'Total', s: EXC.head }]), { ht: 30 });
+  const span = new Map();   // each appropriation sheet: its first and last requirement row
+  for (const w of at.values()) { const x = span.get(w.sheet); if (!x) span.set(w.sheet, { a: w.row, b: w.row }); else { x.a = Math.min(x.a, w.row); x.b = Math.max(x.b, w.row); } }
+  const shared = new Set(), seen = new Set();
+  for (const o of offs) { if (seen.has(o.label)) shared.add(o.label); seen.add(o.label); }
+  const q = nm => "'" + String(nm).replace(/'/g, "''") + "'!";
+  const offRows = [];
+  offs.forEach((o, k) => {
+    const r = Pk.sh.rows.length + 1, z = k % 2;
+    const mine = [...at.entries()].filter(([l]) => l.pmoKey === o.key).map(([, w]) => w);
+    const sheets = [...new Set(mine.map(w => w.sheet))];
+    const f = i => {
+      if (i === P) return 'SUM(' + pw(0) + r + ':' + pw(P - 1) + r + ')';
+      if (shared.has(o.label)) return mine.map(w => ex_ref(w.sheet, 3 + i, w.row)).join('+');
+      return sheets.map(nm => { const x = span.get(nm), c = SP.colLetter(3 + i);
+        return 'SUMPRODUCT(EXACT(' + q(nm) + '$B$' + x.a + ':$B$' + x.b + ',$A' + r + ')*' + q(nm) + c + '$' + x.a + ':' + c + '$' + x.b + ')'; }).join('+');
+    };
+    offRows.push(ex_crLive(Pk, [{ v: o.label, s: EXC.svc[z].s }], EXC.svc[z], o.amt, o.sum, f));
+  });
+  const pt = ex_crLive(Pk, [{ v: 'Total CR cash need, every PMO', s: EXC.total.s }], EXC.total, V.total.amt, V.total.sum, i => 'SUM(' + offRows.map(r => pw(i) + r).join(',') + ')', { ht: 20 });
+  ex_crCumLive(Pk, [{ v: 'Cumulative cash need', s: EXC.cum.s }], EXC.cum, V.total.amt, V.total.sum, pt, 1);
+  ex_crFoot(Pk, mt);
+  return { creator: 'APEX', sheets: [S.sh, Pk.sh].concat(apSheets) };
 };
 SP.crBytes = async function crBytes(V, meta) { return SP.writeXlsx(SP.crSpec(V, meta)); };
 SP.crFileName = function crFileName(V, model, today) {

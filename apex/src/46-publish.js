@@ -1436,7 +1436,11 @@ SP.ufrView = function ufrView(Mfull, view, ufr, pub, settings, F) {
 //   SP.crCols(start, end) -> {ok, why, fy, cols:[{from, to, label, sub}]}   dates 'YYYY-MM-DD'
 //   SP.crView(M, {start, end}) -> {ok, why, fy, cols, aps:[{ap, apLabel, svcs:[{i, label, lines, amt, sum}], amt, sum, n}],
 //        total:{amt, sum}, n, out:{before, nodate, after, prior, mand, obligated}}
+//        offices:[{key, label, out}]
 //     a line: {key, title, ccar, pmo, pmoKey, events:[{pe, date}], tags:[text], amt:[cents by column], sum}
+//     offices: every PMO with money counted here or left out, in the offices' order (eng_pmoKeyCmp), each with its own out
+//       (§106, item 205: the page for one PMO says what of that office's money is left out). A line's pmo is its office's
+//       label, so one office is one spelling on the page and in the workbook (whose By PMO sheet finds its lines by it).
 //     out: the money left out, each said beside the figures so the total is never mistaken for the whole plan:
 //       before   this FY's unobligated discretionary dated before the CR starts (late, still to award)
 //       nodate   the same with no award date
@@ -1498,20 +1502,25 @@ SP.crEventsText = function crEventsText(l) {
 };
 SP.crView = function crView(M, opt) {
   const o = opt || {}, C = SP.crCols(o.start, o.end);
-  const out = { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
-  if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out };
+  const zOut = () => ({ before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 }), out = zOut();
+  if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out, offices: [] };
   const nc = C.cols.length, colOf = iso => { for (let i = 0; i < nc; i++) if (iso >= C.cols[i].from && iso <= C.cols[i].to) return i; return -1; };
   const pmoLabel = new Map(); (M.pmos || []).forEach(p => pmoLabel.set(p.key, p.label));
   const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
   const apMap = new Map();
+  // §106 each office: the spellings its rows use (for its label) and what of its money is left out, added as out is
+  const offs = new Map();
+  const offOf = d => { let o = offs.get(d.k.pmo); if (!o) offs.set(d.k.pmo, (o = { sp: new Map(), out: zOut() })); pb_tally(o.sp, String(d.pmo === null || d.pmo === undefined ? '' : d.pmo).trim()); return o; };
+  const left = (f, d, c) => { out[f] += c; offOf(d).out[f] += c; };
   for (const b of M.blocks || []) {
     for (const r of b.rows || []) {
       const d = r.d, dated = typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date), iso = dated ? d.date.slice(0, 10) : '';
       const inWin = dated && iso >= o.start && iso <= o.end, exec = d.status === 'exec', disc = d.lane !== 'mand';
-      if (b.fy !== C.fy) { if (b.fy < C.fy && inWin && disc && !exec) out.prior += r.cents; continue; }
-      if (!inWin) { if (disc && !exec) { if (!dated) out.nodate += r.cents; else if (iso < o.start) out.before += r.cents; else out.after += r.cents; } continue; }
-      if (exec) { if (disc) out.obligated += r.cents; continue; }
-      if (!disc) { out.mand += r.cents; continue; }
+      if (b.fy !== C.fy) { if (b.fy < C.fy && inWin && disc && !exec) left('prior', d, r.cents); continue; }
+      if (!inWin) { if (disc && !exec) { if (!dated) left('nodate', d, r.cents); else if (iso < o.start) left('before', d, r.cents); else left('after', d, r.cents); } continue; }
+      if (exec) { if (disc) left('obligated', d, r.cents); continue; }
+      if (!disc) { left('mand', d, r.cents); continue; }
+      offOf(d);
       const ci = colOf(iso);
       let A = apMap.get(b.ap);
       if (!A) apMap.set(b.ap, (A = { ap: b.ap, apLabel: b.apLabel, svc: new Map() }));
@@ -1531,6 +1540,8 @@ SP.crView = function crView(M, opt) {
       q.amt[ci] += r.cents;
     }
   }
+  const offLabel = new Map();
+  for (const [k, o] of offs) offLabel.set(k, pmoLabel.get(k) || pb_major(o.sp, '') || '(no PMO)');
   const zero = () => new Array(nc).fill(0), add = (x, y) => { for (let i = 0; i < nc; i++) x[i] += y[i]; return x; }, sum = a => a.reduce((n, c) => n + c, 0);
   const aps = [], total = zero();
   let n = 0;
@@ -1540,7 +1551,7 @@ SP.crView = function crView(M, opt) {
     const svcs = [], apAmt = zero();
     for (const si of [...A.svc.keys()].sort((x, y) => x - y)) {
       const lines = [...A.svc.get(si).values()].map(q => {
-        const title = pb_major(q.sp[1], '(no title)'), ccar = pb_major(q.sp[2], ''), pmo = pmoLabel.get(q.pmoKey) || pb_major(q.sp[0], '') || '(no PMO)';
+        const title = pb_major(q.sp[1], '(no title)'), ccar = pb_major(q.sp[2], ''), pmo = offLabel.get(q.pmoKey);
         return { key: q.pmoKey + '|' + SP.normKey(title) + '|' + SP.normKey(ccar), title, ccar, pmo, pmoKey: q.pmoKey,
           events: [...q.ev.values()].sort((x, y) => pb_cmp(x.date, y.date) || pb_cmp(x.pe, y.pe)), tags: [...q.tags].sort(), amt: q.amt, sum: sum(q.amt) };
       }).filter(l => l.sum !== 0 || l.amt.some(c => c !== 0))
@@ -1554,5 +1565,52 @@ SP.crView = function crView(M, opt) {
     aps.push({ ap: A.ap, apLabel: A.apLabel, svcs, amt: apAmt, sum: sum(apAmt), n: svcs.reduce((t, s) => t + s.lines.length, 0) });
     add(total, apAmt);
   }
-  return { ok: true, why: '', fy: C.fy, start: o.start, end: o.end, cols: C.cols, aps, total: { amt: total, sum: sum(total) }, n, out };
+  const offices = [...offs.keys()].sort(eng_pmoKeyCmp).map(k => ({ key: k, label: offLabel.get(k), out: offs.get(k).out }));
+  return { ok: true, why: '', fy: C.fy, start: o.start, end: o.end, cols: C.cols, aps, total: { amt: total, sum: sum(total) }, n, out, offices };
+};
+// §106 CR CASH NEEDS FOR ONE PMO (item 205; Brad, 15 Dec 2026: "Add new feature to also filter CR needs by PMO."). Every
+// figure is SP.crView's own: one office's page keeps the lines that name it and adds its services, appropriations and total up
+// from them as crView adds the whole; what is left out is the office's own (crView counts it as it goes). Nothing is worked
+// out a second way, so the offices add up to the roll-up in every period. The workbook is always the whole portfolio (Brad:
+// "The Excel pulls everything"); its By PMO sheet is SP.crByPmo's.
+//   SP.crPmosOf(V) -> [{key, label}]            every office crView names, in the offices' order
+//   SP.crPmoOf(V, key) -> V for that office, with pmo:{key, label}; V itself for null (All PMOs)
+//   SP.crByPmo(V) -> [{key, label, amt, sum, n}]  each office with a line in the CR, its need by period, in the same order
+SP.crPmosOf = function crPmosOf(V) { return (V && V.offices ? V.offices : []).map(o => ({ key: o.key, label: o.label })); };
+SP.crPmoOf = function crPmoOf(V, key) {
+  if (!V || !V.ok || key === null || key === undefined) return V;
+  const off = (V.offices || []).find(o => o.key === key) || null, nc = V.cols.length;
+  const zero = () => new Array(nc).fill(0), add = (x, y) => { for (let i = 0; i < nc; i++) x[i] += y[i]; return x; }, sum = a => a.reduce((n, c) => n + c, 0);
+  const aps = [], total = zero();
+  let n = 0;
+  for (const A of V.aps) {
+    const svcs = [], apAmt = zero();
+    for (const S of A.svcs) {
+      const lines = S.lines.filter(l => l.pmoKey === key);
+      if (!lines.length) continue;
+      const amt = lines.reduce((t, l) => add(t, l.amt), zero());
+      svcs.push({ i: S.i, label: S.label, lines, amt, sum: sum(amt) });
+      add(apAmt, amt); n += lines.length;
+    }
+    if (!svcs.length) continue;
+    aps.push({ ap: A.ap, apLabel: A.apLabel, svcs, amt: apAmt, sum: sum(apAmt), n: svcs.reduce((t, s) => t + s.lines.length, 0) });
+    add(total, apAmt);
+  }
+  const out = off ? Object.assign({}, off.out) : { before: 0, nodate: 0, after: 0, prior: 0, mand: 0, obligated: 0 };
+  return Object.assign({}, V, { aps, total: { amt: total, sum: sum(total) }, n, out, offices: off ? [off] : [], pmo: { key, label: off ? off.label : key } });
+};
+SP.crByPmo = function crByPmo(V) {
+  if (!V || !V.ok) return [];
+  const nc = V.cols.length, by = new Map();
+  for (const A of V.aps) for (const S of A.svcs) for (const l of S.lines) {
+    let o = by.get(l.pmoKey);
+    if (!o) by.set(l.pmoKey, (o = { key: l.pmoKey, label: l.pmo, amt: new Array(nc).fill(0), sum: 0, n: 0 }));
+    for (let i = 0; i < nc; i++) o.amt[i] += l.amt[i];
+    o.sum += l.sum; o.n++;
+  }
+  return [...by.values()].sort((a, b) => eng_pmoKeyCmp(a.key, b.key));
+};
+// the line under the title on one office's page
+SP.crPmoLine = function crPmoLine(P) {
+  return 'PMO: ' + P.label + ' only. Every figure is this office’s; All PMOs shows the whole portfolio. The Excel download is always the whole portfolio, with a By PMO sheet.';
 };

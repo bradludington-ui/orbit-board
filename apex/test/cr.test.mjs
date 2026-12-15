@@ -118,9 +118,10 @@ try {
   const d = got[0];
   C.chk('the file is named for the FY, the CR and the data', !!d && /^APEX FY27 - CR cash needs 2026-12-12 to 2027-04-30 - data through Nov-2026 - \d{4}-\d{2}-\d{2}\.xlsx$/.test(d.name), d && d.name);
   const wb = await S.readXlsx(d.bytes.buffer.slice(d.bytes.byteOffset, d.bytes.byteOffset + d.bytes.byteLength));
-  C.eq('a Summary sheet and one per appropriation', J(wb.sheets.map(s => s.name)), J(['Summary', 'O&M', 'Full Fund']));
+  C.eq('a Summary sheet, the By PMO sheet (§106) and one per appropriation', J(wb.sheets.map(s => s.name)), J(['Summary', 'By PMO', 'O&M', 'Full Fund']));
+  const wbSh = nm => wb.sheets.find(s => s.name === nm);
   const cells = s => s.rows.map(r => (r || []).map(v => (v === undefined || v === null ? '' : v)));
-  const sum = cells(wb.sheets[0]), tot = sum.find(r => r[0] === 'Total CR cash need, every appropriation');
+  const sum = cells(wbSh('Summary')), tot = sum.find(r => r[0] === 'Total CR cash need, every appropriation');
   C.eq('the Summary’s total row, in $M', J(tot), J(['Total CR cash need, every appropriation', 1, 0.5, 0.3, 0, 0, 0.25, 0.15, 0, 0.2, 2.4]));
   C.eq('the Summary’s title', sum[1][0], 'FY27 Continuing Resolution (CR) Cash Needs');
   C.eq('the headline: the total and each appropriation, in $M', J(sum.filter(r => ['Total CR cash need', 'O&M', 'Full Fund'].includes(r[0])).map(r => r.slice(0, 2).concat([r[3]]))),
@@ -130,14 +131,14 @@ try {
     J([['O&M FY27', 2], ['USAF', 1.8], ['ANG', 0.2], ['Full Fund FY27', 0.4], ['STOVL', 0.4]]));
   C.eq('the largest requirements, to speak to', J(sum.filter(r => /^\d+\. /.test(r[0])).map(r => [r[0], r[1], r[r.length - 1]])),
     J([['1. Lark Repair (K1)', 'O&M · USAF · Propulsion (PP)', 1.5], ['2. Hawk Engines (K7)', 'Full Fund · STOVL · Propulsion (PP)', 0.4], ['3. Wren Overhaul (K2)', 'O&M · USAF · Air Vehicle (AV)', 0.3], ['4. Kite Spares (K3)', 'O&M · ANG · Air Vehicle (AV)', 0.2]]));
-  const om = cells(wb.sheets[1]);
+  const om = cells(wbSh('O&M'));
   C.chk('the O&M sheet’s heading row names each period in two lines, its month, then its days', om.some(r => r[0] === 'Requirement (CCaR)' && r[3] === 'Dec 2026\n12–31' && r[4] === 'Jan 2027\n1–15' && r[5] === 'Jan 2027\n16–31' && r[12] === 'Total'));
   C.eq('the O&M sheet: a bar per service, its subtotal, the total and the cumulative', J(om.filter(r => /^(USAF|ANG)  —|^Subtotal|^Total, |^Cumulative/.test(String(r[0]))).map(r => /  —  /.test(r[0]) ? [r[0]] : [r[0], r[r.length - 1]])),
     J([['USAF  —  2 requirements'], ['Subtotal, USAF', 1.8], ['ANG  —  1 requirement'], ['Subtotal, ANG', 0.2], ['Total, O&M FY27', 2], ['Cumulative cash need', 2]]));
   const lark = om.find(r => r[0] === 'Lark Repair (K1)');
   C.eq('Lark Repair’s line on the O&M sheet', J(lark), J(['Lark Repair (K1)', PP, 'Lot 1 (20 Dec 2026); Lot 2 (10 Jan 2027)', 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 1.5]));
   C.chk('every sheet carries the CUI marking at its top and foot, and says what is not counted', wb.sheets.every(s => { const r = cells(s); return r[0][0] === S.CUI && r[r.length - 1][0] === S.CUI && r.some(x => x[0] === 'Not counted') && r.some(x => /dated before the CR starts/.test(String(x[0]))); }));
-  const ffs = cells(wb.sheets[2]);
+  const ffs = cells(wbSh('Full Fund'));
   C.chk('a Not Allocated line is not marked so on its sheet (Brad, 4 Dec 2026: "we don\u2019t need to list Not Allocated")', ffs.some(r => r[0] === 'Hawk Engines (K7)') && !ffs.some(r => /Not Allocated\]/.test(String(r[0]))));
 
   const spec = S.crSpec(V, {});
@@ -146,7 +147,7 @@ try {
   // Appropriation math should feed to the summary tab"): a requirement's periods are figures, everything added up is a formula
   const fOf = c => c && c.v && typeof c.v === 'object' && typeof c.v.f === 'string' ? c.v.f : '';
   const rowOf = (sh, lab) => sh.rows.findIndex(r => r.cells[0] && r.cells[0].v === lab) + 1;
-  const [sS, sOm, sFf] = spec.sheets;
+  const specSh = nm => spec.sheets.find(s => s.name === nm), [sS, sOm, sFf] = ['Summary', 'O&M', 'Full Fund'].map(specSh);
   const larkR = rowOf(sOm, 'Lark Repair (K1)'), wrenR = rowOf(sOm, 'Wren Overhaul (K2)'), subU = rowOf(sOm, 'Subtotal, USAF'), subA = rowOf(sOm, 'Subtotal, ANG'), totO = rowOf(sOm, 'Total, O&M FY27');
   C.eq('a requirement’s periods are figures and its total adds them up', [fOf(sOm.rows[larkR - 1].cells[3]), fOf(sOm.rows[larkR - 1].cells[12])], ['', 'SUM(D' + larkR + ':L' + larkR + ')']);
   C.eq('each service’s subtotal adds up its requirements, period by period and in total', [fOf(sOm.rows[subU - 1].cells[3]), fOf(sOm.rows[subU - 1].cells[12])], ['SUM(D' + larkR + ':D' + wrenR + ')', 'SUM(M' + larkR + ':M' + wrenR + ')']);
@@ -219,7 +220,7 @@ try {
     W2.document.querySelector('#uiNav [data-v="cr"]').dispatchEvent(new W2.MouseEvent('click', { bubbles: true })); await settle();
     C.eq('a requirement with five plan events: the page counts them, with their dates', W2.document.querySelector('#uiCrT .crev').textContent, want);
     const wb2 = await S2.readXlsx((await S2.crBytes(V2, {})).buffer);
-    const rowsOfWb = i => wb2.sheets[i].rows.map(r => (r || []).map(v => (v === undefined || v === null ? '' : v)));
+    const rowsOfWb = i => wb2.sheets.filter(s => s.name !== 'By PMO')[i].rows.map(r => (r || []).map(v => (v === undefined || v === null ? '' : v)));
     C.chk('… and so does the workbook, on the Summary and on the O&M sheet', rowsOfWb(0).some(r => r[0] === '1. Tern Sustainment (K8)' && r.includes(want))
       && rowsOfWb(1).some(r => r[0] === 'Tern Sustainment (K8)' && r[2] === want));
   }
@@ -232,7 +233,7 @@ try {
     S3.applyImport(await S3.parseFiles([{ name: 'om.csv', data: csv(OM.concat([row(2027, 'K1', 'Lark Repair', B.ang, 'Lot 3', '2027-02-05', 700, F, PP)])) }, { name: 'ff.csv', data: csv(FF) }], { now: NOW }));
     S3.setSettings({ asOf: '2026-11' }); await settle(60);
     const V3 = S3.crView(W3.eval('ui_model()'), { start: '2026-12-12', end: '2027-04-30' });
-    const sp3 = S3.crSpec(V3, {}), sum3 = sp3.sheets[0], om3 = sp3.sheets[1];
+    const sp3 = S3.crSpec(V3, {}), sum3 = sp3.sheets.find(s => s.name === 'Summary'), om3 = sp3.sheets.find(s => s.name === 'O&M');
     const tops = sum3.rows.filter(r => r.cells[0] && /^\d+\. /.test(r.cells[0].v));
     const larkRows = om3.rows.map((r, i) => (r.cells[0] && r.cells[0].v === 'Lark Repair (K1)' ? i + 1 : 0)).filter(Boolean);
     C.eq('the largest requirements: Lark Repair once, USAF and ANG together, its plan events all named', J(tops.map(r => [r.cells[0].v, r.cells[1].v, r.cells[r.cells.length - 1].v.v])),
