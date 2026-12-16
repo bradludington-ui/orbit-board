@@ -1,6 +1,6 @@
 ## Shipped
 
-### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; not merged
+### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged on his "Merge" of 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)
 CONTRACT §107 is its record.
 - **What he asked:** *"Perform a code review to identify dead code and to optimize performance"*; then *"Go on 207, delete the
   unused styles"*.
