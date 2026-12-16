@@ -1238,6 +1238,37 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
 - **Proposed:** let that heading wrap to two lines on a phone (as the total row's label already does), or name it
   *Appropriation / service*. Ask Brad which.
 
+#### 207. APEX: code review for dead code and speed (Brad, 16 Dec 2026: "Perform a code review to identify dead code and to optimize performance"; reviewed, queued, not built)
+- **What was looked at** (16 Dec 2026): all of `apex/src` (about 19,400 lines, after items 197 to 205) and its stylesheet. Dead
+  code by two call graphs (every top-level name, and every `SP.` member with what reaches it from the page's handlers);
+  unused values by ESLint; copy and paste by jscpd; unused styles by searching the code for each class; speed by opening every
+  view in Chromium, timing each first draw and a redraw, and counting every engine call, on the made-up pull (about 600 lines)
+  and on a copy eight times as long (about 4,900 lines, the size of a real pull). No real data.
+- **What is clean:**
+  - **No dead functions.** Of 1,205 functions, 1,203 are reached. The other two are the test hooks item 197 kept
+    (`SP.savedHtml`, `SP.uiRender`).
+  - **No copy and paste** at the size jscpd looks for (8 lines): none found.
+  - **One unused value:** the `model` parameter of `SP.approvedMark`, kept so it is called like `SP.authMark`. Leave it.
+  - **Typing in Find redraws only the list**, not the page.
+  - **Speed is fine at a real pull's size.** At about 4,900 lines every view draws in under 0.2 s: the slowest are SFWG mode
+    (0.19 s first, 0.10 s again), Publish (0.18 s, 0.12 s), the Calendar (0.11 s, 0.07 s; 8,100 elements) and Find (0.10 s,
+    0.05 s). Every other view is under 0.1 s. At the test pull's size every view is under 0.06 s.
+- **Worth fixing:**
+  1. **Dead styles:** four `.ovstatus` rules in `style.css` (the Overview's status strip, removed in item 199) match nothing.
+     Proposed: delete them. The only other mention is the test that checks it never comes back, which stays.
+  2. **The publish figures are worked out again on every draw** (item 196's point 1, measured again): `SP.publishData` takes
+     45 to 70 ms of each redraw of Publish, SFWG mode, the Monthly Outlook, the UFR view and Settings at 4,900 lines, though
+     nothing it reads has changed. Item 196 holds the proposal.
+  3. **Changes and Charts compare the two pulls again on every draw:** `SP.diffPulls` reads every line of both (about 20 ms at
+     4,900 lines). Proposed: keep the answer beside the model, cleared where the model is (`ui_invalidate`), so it is worked out
+     once per change. A test changes each input and proves the answer moves with it.
+- **Still open from item 197** (not built then): 6, the §65 type layer's 25 overwritten settings; 7, the two month spellings
+  and the repeated one-line helpers.
+- **Expected:** 1 removes 4 lines and changes nothing on screen. 2 and 3 save about 0.05 s a redraw on the slowest views at a
+  real pull's size, which no one would notice today; they are headroom for larger pulls. No figure, word or layout changes; the
+  full run, the design check and photographs before and after at 1440, 1366 and 390 px would say so.
+- **Recommended:** build 1 (it is free). Leave 2 and 3 queued with item 196 unless pulls grow. Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
