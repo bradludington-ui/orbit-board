@@ -1,6 +1,16 @@
 ## Shipped
 
-### APEX 2026-12-15: CR Cash Needs for one PMO, and a By PMO summary -- item 205, built on Brad's "Go on 205" of 15 Dec 2026
+### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; not merged
+CONTRACT §107 is its record.
+- **What he asked:** *"Perform a code review to identify dead code and to optimize performance"*; then *"Go on 207, delete the
+  unused styles"*.
+- **What changed:** the four `.ovstatus` style rules (the Overview's status strip, gone since item 199) are deleted from
+  `apex/src/style.css`; `.tile` and `.card` keep their shared rule. No code, figure, word or layout changes.
+- **How it was checked:** all 91 test files passed; the design check passed before and after (169 states, 73 checks); of
+  the 169 photographs, 143 are the same to the byte, and the other 26 differ only in the version number, the import times and
+  faint edge smoothing on the logo. `npm run check` passed.
+
+### APEX 2026-12-15: CR Cash Needs for one PMO, and a By PMO summary -- item 205, built on Brad's "Go on 205" of 15 Dec 2026; merged on his "Merge when successful" of 15 Dec 2026, 10:46 AM EST (PR #123, merge commit 59cd67d5; GitHub's test run passed on 9fc261ef)
 CONTRACT §106 is its record.
 - **What he asked:** *"Add new feature to also filter CR needs by PMO."*; his answers: *"No. The Excel pulls everything."*,
   *"Yes."* (the view-only copy), *"Yes. I need a PMO summary in the excel"*; then *"Go on 205"*.
@@ -11,7 +21,8 @@ CONTRACT §106 is its record.
   The view-only copy has the box too.
 - **Checked:** `cr-pmo.test.mjs`, 53 checks from a hand-worked plan; the two offices add to the roll-up in every period
   and every amount left out; LibreOffice carries a changed figure to one office's row and the total; eight planted
-  mistakes each turn it red. Photographed before and after at 1440, 1366 and 390 px.
+  mistakes each turn it red. The first full run found the PMO box and Download unequal in height on a phone; the box now
+  takes its own row there, and the second run passed all 91 files. Photographed before and after at 1440, 1366 and 390 px.
 
 ### APEX 2026-12-14.2: Plan vs Actual for one PMO -- item 204, built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged on his "Merge" of 14 Dec 2026, 10:54 AM EST (PR #122, merge commit 4054214d; GitHub's test run passed on cf9528cc)
 CONTRACT §105 is its record.

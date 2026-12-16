@@ -4320,3 +4320,15 @@ the subtotals and the totals were every office's, so an office had to add up its
   total, and a line's PMO not its office's label. `cr.test.mjs` now finds its sheets by name, and its list of sheets names
   By PMO. The math test walks the new box with every other picker.
 - Version `2026-12-15`.
+
+## §107 The unused styles are taken out (Brad, 16 Dec 2026: "Perform a code review to identify dead code and to optimize performance"; then "Go on 207, delete the unused styles")
+- The code review of 16 Dec 2026 (item 207) found no unused function and four style rules that match nothing: `.ovstatus`
+  (the Overview's status strip, taken out with the Summary tiles in §99) in a shared rule with `.tile` and `.card`, and its
+  own three rules. All four are gone; `.tile` and `.card` keep theirs.
+- Nothing on screen changes. The design check photographed all 169 states before and after (every view, at 1440, 1366, 1024
+  and 390 px and in the view-only copy): 143 are the same to the byte, and in the other 26 the only differences are the
+  version number, the import times (each run imports afresh) and faint edge smoothing on the logo. The Overview test that
+  checks the strip never comes back stays.
+- The two speed fixes the review found (publish figures and the pulls' comparison worked out again on every draw) stay
+  queued with item 196.
+- Version `2026-12-16`.
