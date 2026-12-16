@@ -1,5 +1,15 @@
 ## Shipped
 
+### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; not merged
+CONTRACT §107 is its record.
+- **What he asked:** *"Perform a code review to identify dead code and to optimize performance"*; then *"Go on 207, delete the
+  unused styles"*.
+- **What changed:** the four `.ovstatus` style rules (the Overview's status strip, gone since item 199) are deleted from
+  `apex/src/style.css`; `.tile` and `.card` keep their shared rule. No code, figure, word or layout changes.
+- **How it was checked:** all 91 test files passed; the design check passed before and after (169 states, 73 checks); of
+  the 169 photographs, 143 are the same to the byte, and the other 26 differ only in the version number, the import times and
+  faint edge smoothing on the logo. `npm run check` passed.
+
 ### APEX 2026-12-15: CR Cash Needs for one PMO, and a By PMO summary -- item 205, built on Brad's "Go on 205" of 15 Dec 2026; merged on his "Merge when successful" of 15 Dec 2026, 10:46 AM EST (PR #123, merge commit 59cd67d5; GitHub's test run passed on 9fc261ef)
 CONTRACT §106 is its record.
 - **What he asked:** *"Add new feature to also filter CR needs by PMO."*; his answers: *"No. The Excel pulls everything."*,

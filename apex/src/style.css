@@ -339,17 +339,14 @@ main.ov .grow{flex:1 1 0}
 .seg{display:inline-flex;gap:4px}
 main.ov .seg button{padding:4px 14px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
-.tile,.card,.ovstatus{background:linear-gradient(180deg,var(--spanel2),var(--spanel));border:1px solid var(--sline);border-radius:10px;padding:12px 14px}
+.tile,.card{background:linear-gradient(180deg,var(--spanel2),var(--spanel));border:1px solid var(--sline);border-radius:10px;padding:12px 14px}
 .tile{display:flex;flex-direction:column;min-width:0}
 .tl{color:var(--smut);font-size:12px}
 .tv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ts{color:var(--smut);font-size:12px;min-height:1.35em}
 main.ov .dag,main.ov .ddag,main.ov .sect{color:var(--ochre);font-size:15px}
-.ovstatus{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-.ovstatus .tl{font-size:13px;color:var(--sink);font-weight:700}
 .stc{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px}
 .stn{border:1px solid var(--sedge);color:var(--sink)}
-.ovstatus button{margin-left:auto}
 .ovnotes .note{color:var(--smut);margin:6px 0 0}
 /* §99 the Overview's fiscal-year part, under the Summary's table it now opens with */
 main.ov .ovfyhead{margin-top:22px;padding-top:14px;border-top:1px solid var(--sline)}
