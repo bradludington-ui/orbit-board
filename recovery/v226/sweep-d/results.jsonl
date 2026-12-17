@@ -17,3 +17,12 @@
 {"id":"v220-151-split-kept","status":"caught","by":"board","ms":2357752,"tried":1}
 {"id":"v220-151-no-ask","status":"caught","by":"board","ms":2486387,"tried":1}
 {"id":"v220-151-undo-unguarded","status":"caught","by":"board","ms":2563100,"tried":1}
+{"id":"v220-151-undo-keeps-copy","status":"caught","by":"board","ms":3128022,"tried":1}
+{"id":"v220-151-retag-unasked","status":"caught","by":"board","ms":3256917,"tried":1}
+{"id":"v220-151-view-allowed","status":"caught","by":"board","ms":1798947,"tried":1}
+{"id":"v220-151-src-lists-empty","status":"caught","by":"board","ms":3365862,"tried":23}
+{"id":"v220-151-after-drops-kept","status":"caught","by":"board","ms":2440778,"tried":1}
+{"id":"v220-151-src-lists-self","status":"caught","by":"board","ms":5682970,"tried":17}
+{"id":"v220-151-no-button","status":"caught","by":"board","ms":3024614,"tried":2}
+{"id":"v221-152-cui-bottom-gone","status":"caught","by":"board","ms":2158947,"tried":2}
+{"id":"v221-152-band-no-office","status":"caught","by":"board","ms":2107460,"tried":17}
