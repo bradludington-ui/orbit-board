@@ -1,3 +1,12 @@
 {"id":"v200-u44-fold-takes-reserved","status":"caught","by":"import[98]","ms":2366153,"tried":2}
 {"id":"v200-u44-refuse-entry-list-words","status":"caught","by":"recon[64,65,66]","ms":2541494,"tried":5}
 {"id":"v200-u44-copies-strict","status":"caught","by":"recon[64,65,66]","ms":2791512,"tried":6}
+{"id":"v200-u44-fold-none-only","status":"caught","by":"recon[76,77]","ms":4584006,"tried":5}
+{"id":"v200-u44-panel-hides-repeat","status":"caught","by":"recon[67,68,69,70,71]","ms":3423337,"tried":5}
+{"id":"v200-u44-panel-repeat-unmarked","status":"caught","by":"recon[67,68,69,70,71]","ms":4343267,"tried":5}
+{"id":"v200-u44-del-repeat-clears","status":"caught","by":"recon[67,68,69,70,71]","ms":3676312,"tried":7}
+{"id":"v200-u44-fold-last-wins","status":"caught","by":"import[98]","ms":1914989,"tried":2}
+{"id":"v200-u44-picks-every-entry","status":"caught","by":"recon[67,68,69,70,71]","ms":7162985,"tried":26}
+{"id":"v200-u44-own-not-right","status":"caught","by":"import[98]","ms":164107,"tried":2}
+{"id":"v200-u44-menu-every-entry","status":"caught","by":"recon[67,68,69,70,71]","ms":3870369,"tried":12}
+{"id":"v200-u44-del-repeat-by-name","status":"caught","by":"recon[67,68,69,70,71]","ms":2368257,"tried":5}
