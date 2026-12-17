@@ -7,3 +7,13 @@
 {"id":"v219-150-wbs-refused","status":"caught","by":"import[216,217,218,219,220,221,222,223,224]","ms":173988,"tried":4}
 {"id":"v219-150-store-keeps-acemap","status":"caught","by":"board","ms":1855795,"tried":2}
 {"id":"v219-150-store-drops-rules","status":"caught","by":"board","ms":1897185,"tried":1}
+{"id":"v220-151-source-moved","status":"caught","by":"board","ms":1811465,"tried":1}
+{"id":"v220-151-skip-ignored","status":"caught","by":"board","ms":2042134,"tried":1}
+{"id":"v220-151-window-only","status":"caught","by":"board","ms":2509032,"tried":1}
+{"id":"v220-151-lines-merged","status":"caught","by":"board","ms":2421685,"tried":1}
+{"id":"v220-151-kx-copied","status":"caught","by":"board","ms":2316621,"tried":1}
+{"id":"v220-151-unit-dropped","status":"caught","by":"board","ms":2234117,"tried":1}
+{"id":"v219-150-src-unsaid","status":"caught","by":"board","ms":8862083,"tried":61}
+{"id":"v220-151-split-kept","status":"caught","by":"board","ms":2357752,"tried":1}
+{"id":"v220-151-no-ask","status":"caught","by":"board","ms":2486387,"tried":1}
+{"id":"v220-151-undo-unguarded","status":"caught","by":"board","ms":2563100,"tried":1}
