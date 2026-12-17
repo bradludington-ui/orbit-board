@@ -26,3 +26,16 @@
 {"id":"v220-151-no-button","status":"caught","by":"board","ms":3024614,"tried":2}
 {"id":"v221-152-cui-bottom-gone","status":"caught","by":"board","ms":2158947,"tried":2}
 {"id":"v221-152-band-no-office","status":"caught","by":"board","ms":2107460,"tried":17}
+{"id":"v221-152-cui-top-gone","status":"caught","by":"board","ms":4353402,"tried":8}
+{"id":"v221-152-band-no-appn","status":"caught","by":"board","ms":2808150,"tried":15}
+{"id":"v221-152-lane-key-fixed","status":"caught","by":"board","ms":3035123,"tried":6}
+{"id":"v221-152-ok-mid-swapped","status":"caught","by":"board","ms":3031170,"tried":1}
+{"id":"v221-152-unf-not-red","status":"caught","by":"board","ms":2983301,"tried":1}
+{"id":"v221-152-badge-never-dirty","status":"caught","by":"board","ms":2847856,"tried":2}
+{"id":"v221-152-tight4-skipped","status":"caught","by":"board","ms":2552917,"tried":1}
+{"id":"v222-w1-bar-trim-green","status":"caught","by":"board","ms":1892922,"tried":3}
+{"id":"v222-w1-bar-sized-by-funded","status":"caught","by":"board","ms":1944878,"tried":2}
+{"id":"v222-w1-bar-run-no-ranks","status":"caught","by":"board","ms":2029300,"tried":3}
+{"id":"v222-w1-bar-follows-filter","status":"caught","by":"board","ms":4458561,"tried":12}
+{"id":"v222-w1-cut-first-mandatory","status":"caught","by":"board","ms":1362237,"tried":1}
+{"id":"v222-w1-rows-own-cutline","status":"caught","by":"board","ms":753204,"tried":2}
