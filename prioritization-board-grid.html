@@ -826,6 +826,10 @@ span.tedit[onclick],.tt span.tedit[onclick],button.tedit[onclick]{display:inline
 input:not([type=checkbox]):not([type=radio]),select{min-height:24px;box-sizing:border-box}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;margin:0 2px;vertical-align:middle}
 .qb,.mcb,.perb{min-height:24px;min-width:24px;box-sizing:border-box}
+/* v2.26 (item 208): PPBE BUDGET POSITIONS' BUTTONS GROW TO 24PX TOO. The box became an entry of the left menu of its own, and the
+   standards check, which had never opened it, found ten of its buttons 17 to 21px tall (2.5.8): the service tabs, $ and $K,
+   + add an RCN / EEIC line, a logged position's chip, and Over the budget authority…. They were the same in v2.25. */
+#ppPanel .btn,#ppPanel button.chip{min-height:24px;box-sizing:border-box}
 /* ════ v1.90 (item 27) THE LAYOUT: one sticky top, workspace modes, three densities ═══════════════════
    Approved by Brad on 30 Sep 2026 exactly as prototyped. Every colour here is an existing theme token;
    the only new values are the selection tint (--sel, one per theme, measured below) and sizes.
@@ -4347,7 +4351,7 @@ if(DATA.buys){
 }
 const BASE_ITEMS = DATA.items.slice();
 const BASE_ASK = {}; BASE_ITEMS.forEach(i=>BASE_ASK[i.id]=i.ask.slice());
-const BUILD='v2.25 (6 Dec 2026)';
+const BUILD='v2.26 (16 Dec 2026)';
 function dataPackOf(){
   // complete data payload so a SHELL template can rehydrate from any saved board
   return JSON.parse(JSON.stringify({

@@ -1332,7 +1332,9 @@ An ORBIT board change (`prioritization-board-grid.html`), not an APEX one. He pi
   four reports two clicks away. C matches APEX in full but rebuilds those eleven boxes and lists; if he wants it later, it
   is best as its own version after B.
 - **Built** as v2.26 on his *"Go"* of 16 Dec 2026 (SHIPPED.md): the menu, its labels and every place that names an entry;
-  no figure changes. Not merged. Item 209 was found while building it.
+  no figure changes. Found and fixed while building: PPBE Budget Positions' buttons grow to 24px (the standards check opened
+  that box for the first time and found ten under 2.5.8's minimum, as they were in v2.25). Not merged. Item 209 was found
+  while building it.
 
 #### 209. ORBIT: a ▸ list can close as it opens while a toolbar menu is open (found 16 Dec 2026 while building v2.26)
 An ORBIT board change, not asked for by Brad; logged, not built.
