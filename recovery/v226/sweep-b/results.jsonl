@@ -25,3 +25,10 @@
 {"id":"v200-u44-own-say-not-on-opening","status":"caught","by":"recon[67,68,69,70,71]","ms":3321873,"tried":9}
 {"id":"v200-u44-own-fix-in-pmo","status":"caught","by":"recon[67,68,69,70,71]","ms":4567891,"tried":18}
 {"id":"v200-u44-del-first-clears","status":"caught","by":"recon[67,68,69,70,71]","ms":3313598,"tried":8}
+{"id":"v200-u44-own-fix-nothing","status":"caught","by":"recon[67,68,69,70,71]","ms":5729114,"tried":16}
+{"id":"v200-u44-tail-board-only","status":"caught","by":"recon[64,65,66]","ms":5253164,"tried":10}
+{"id":"v200-u44-keep-shared-none","status":"caught","by":"recon[67,68,69,70,71]","ms":4084224,"tried":5}
+{"id":"v200-u44-keep-folder-none","status":"caught","by":"recon[67,68,69,70,71]","ms":3103502,"tried":8}
+{"id":"v200-u44-keep-twice","status":"caught","by":"recon[67,68,69,70,71]","ms":3117220,"tried":5}
+{"id":"v200-u44-keep-replaces","status":"caught","by":"recon[67,68,69,70,71]","ms":3896033,"tried":5}
+{"id":"v200-u44-say-own-only","status":"caught","by":"board","ms":2283575,"tried":2}
