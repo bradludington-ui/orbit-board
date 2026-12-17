@@ -17,3 +17,11 @@
 {"id":"v200-u44-own-not-text-kept","status":"caught","by":"recon[59,60,61,62,63]","ms":4569199,"tried":17}
 {"id":"v200-u44-own-pointers-stay","status":"caught","by":"recon[67,68,69,70,71]","ms":4660580,"tried":12}
 {"id":"v200-u44-own-cycle-stays","status":"caught","by":"recon[67,68,69,70,71]","ms":2414524,"tried":9}
+{"id":"v200-u44-own-lmap-stays","status":"caught","by":"recon[64,65,66]","ms":3075534,"tried":5}
+{"id":"v200-u44-own-say-none","status":"caught","by":"import[98]","ms":1972583,"tried":2}
+{"id":"v200-u44-own-out-kept","status":"caught","by":"recon[64,65,66]","ms":4080729,"tried":42}
+{"id":"v200-u44-own-conflict-stays","status":"caught","by":"recon[64,65,66]","ms":4498616,"tried":11}
+{"id":"v200-u44-own-say-not-in-panel","status":"caught","by":"recon[67,68,69,70,71]","ms":2280565,"tried":6}
+{"id":"v200-u44-own-say-not-on-opening","status":"caught","by":"recon[67,68,69,70,71]","ms":3321873,"tried":9}
+{"id":"v200-u44-own-fix-in-pmo","status":"caught","by":"recon[67,68,69,70,71]","ms":4567891,"tried":18}
+{"id":"v200-u44-del-first-clears","status":"caught","by":"recon[67,68,69,70,71]","ms":3313598,"tried":8}
