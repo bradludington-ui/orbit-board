@@ -1,6 +1,6 @@
 ## Shipped
 
-### v2.26 — 16 Dec 2026: the left menu kept consistent with APEX's, option B (item 208) -- built on Brad's "Go" of 16 Dec 2026; not merged
+### v2.26 — 16 Dec 2026: the left menu kept consistent with APEX's, option B (item 208) -- built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST (PR #125, merge commit 2e30ed14)
 
 ##### 208. The left menu, as APEX's
 - **Asked** (Brad, 16 Dec 2026): *"Review our left side menu. Let's keep it consistent with APEX. Show me mock-ups for changes.
