@@ -122,7 +122,7 @@ PART B -- THE FIRST SAVE OF A FILE (item 140)
 
 PART A -- THE BIG IMPORT (item 141), in a NEW InPrivate/Incognito window
  1. Open "ORBIT v2.14 candidate.html". It opens empty and says it holds no board.
- 2. Imports & exports > Import a full board (new version)... > choose "${BIGN}". Answer OK to "Import everything ...?".
+ 2. Imports & Exports > Import a full board (new version)... > choose "${BIGN}". Answer OK to "Import everything ...?".
     Expected: "Nothing was imported ... browser storage refused ..." and a box offering
     "Write the imported board into a new file...".
  3. Press it. The save window suggests a NEW name ending "(ORBIT v2.14).html". Keep it. Do NOT pick the big board or the program.

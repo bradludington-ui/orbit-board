@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building it; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; not merged); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; not merged, PR #125); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -1238,7 +1238,7 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
 - **Proposed:** let that heading wrap to two lines on a phone (as the total row's label already does), or name it
   *Appropriation / service*. Ask Brad which.
 
-#### 207. APEX: code review for dead code and speed (Brad, 16 Dec 2026: "Perform a code review to identify dead code and to optimize performance"; 1 built on his "Go on 207, delete the unused styles" of 16 Dec 2026 as APEX 2026-12-16, CONTRACT §107; 2 and 3 not built)
+#### 207. APEX: code review for dead code and speed (Brad, 16 Dec 2026: "Perform a code review to identify dead code and to optimize performance"; 1 built on his "Go on 207, delete the unused styles" of 16 Dec 2026 as APEX 2026-12-16, CONTRACT §107, and merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7); 2 and 3 not built)
 - **What was looked at** (16 Dec 2026): all of `apex/src` (about 19,400 lines, after items 197 to 205) and its stylesheet. Dead
   code by two call graphs (every top-level name, and every `SP.` member with what reaches it from the page's handlers);
   unused values by ESLint; copy and paste by jscpd; unused styles by searching the code for each class; speed by opening every
@@ -1268,6 +1268,92 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   real pull's size, which no one would notice today; they are headroom for larger pulls. No figure, word or layout changes; the
   full run, the design check and photographs before and after at 1440, 1366 and 390 px would say so.
 - **Recommended:** build 1 (it is free). Leave 2 and 3 queued with item 196 unless pulls grow. Nothing is built until he says go.
+
+#### 208. ORBIT: the left menu kept consistent with APEX's (Brad, 16 Dec 2026: "Review our left side menu. Let's keep it consistent with APEX. Show me mock-ups for changes. Show three variations"; three mock-ups shown 16 Dec 2026; B picked 16 Dec 2026: "I like Option B"; built on his "Go" of 16 Dec 2026 as v2.26; not merged)
+An ORBIT board change (`prioritization-board-grid.html`), not an APEX one. He picked B and said go: built as v2.26
+(SHIPPED.md).
+- **What he sees:** the left menu is a navy column 168 px wide from the header down to the CUI line, under two headings.
+  PLAN: Requirements, Funding, Allocate, FYDP ▸, Budget Year ▸, Cycles & compare, Brief. BOARD: Reports & exports, Imports &
+  exports, Data, Program offices ▸, Audit ▸, History & recovery ▸, Setup ▸. The six ▸ entries open a list beside the menu;
+  Reports & exports, Imports & exports and Data open a box. The page you are on is a light pill. On a phone (where the
+  board is for review only) all 14 entries wrap into a block across the top of the screen.
+- **What the review showed** (APEX's menu read in `apex/src/90-ui.js`, `UI_NAV`, and both menus measured in Chromium at
+  1440 and 390 px, 16 Dec 2026):
+  1. Capitals. APEX capitalises every word in its menu (APEX's CONTRACT §56, Brad, 22 Nov 2026). Five ORBIT entries are in sentence
+     case: Cycles & compare, Reports & exports, Imports & exports, Program offices, History & recovery.
+  2. Groups. APEX sorts 22 entries under six headings by the job (Briefing, Spend Plans, Tools, Explore, Data checks, Set
+     up). ORBIT has two headings, and Board holds seven different jobs.
+  3. Lists that slide out. Every APEX entry opens a page. In ORBIT four reports take two clicks: the five-year spend plan
+     and PPBE Budget Positions behind FYDP ▸, Spend Plan Forecast and CR Cash Needs behind Budget Year ▸.
+  4. The page you are on. APEX lights it with a 3 px blue bar down its left edge (CONTRACT §25); ORBIT has the light pill, no bar.
+  5. The shape. APEX's menu is a card that ends after its last entry, rounded on the right; ORBIT's runs to the bottom of
+     the window.
+  6. On a phone. At 640 px and narrower APEX folds its menu behind one Menu button that names the page (CONTRACT §38); pressed, it
+     opens two entries to a row, each at least 42 px tall.
+  7. Small things. APEX's entries are about 3 px taller (33 px) and its headings a shade lighter.
+  Already the same: the navy, the light ink, words only, the heading style, and Title Case in the Reports & exports box.
+- **Width stays 168 px in every option.** ORBIT's names are longer than APEX's: at 13 px *History & Recovery ▸* takes about
+  115 px of line and *PPBE Budget Positions* (an entry in B and C) about 120 px. APEX's 144 px menu leaves 112 px, so both
+  would wrap there, and APEX's own rule refuses a wrapped name (CONTRACT §82).
+- **The three options** (mock-ups with made-up figures, ORBIT and APEX today side by side first:
+  https://claude.ai/artifact/MDGNA3csjP5UDPiQtb29mb):
+  - **A. Look only.** Every entry in Title Case; APEX's blue bar on the page you are on; APEX's card, ending after Setup;
+    entries 33 px; headings in APEX's shade; on a phone, APEX's Menu button. The 14 entries, their order, Plan and Board,
+    and every ▸ list and box stay. Size: small.
+  - **B. APEX's groups.** A, plus five headings by the job: Plan (Requirements, Funding, Allocate), FYDP (Five-Year Spend
+    Plan, PPBE Budget Positions, Cycles & Compare), Budget Year (Spend Plan Forecast, CR Cash Needs), Briefing (Brief,
+    Reports & Exports), Board (Imports & Exports, Data, Program Offices ▸, Audit ▸, History & Recovery ▸, Setup ▸). The four
+    reports get entries of their own, one click each, and still open in their own boxes. 16 entries: on a short laptop
+    screen the menu scrolls inside itself, as APEX's does. Size: small to medium.
+  - **C. APEX's layout in full.** B in APEX's order, Briefing first (CONTRACT §83, 7 Dec 2026), and no ▸ anywhere: Board (Imports &
+    Exports, Data, Program Offices), Records (Audit, History & Recovery), Set up (Settings). Every entry opens a page: the
+    lists become pages laid out like APEX's Settings, each action a button with a line saying what it does, and the boxes
+    (Reports, Imports, Data and the four reports) open as pages beside the menu. Every action keeps what it does, and the
+    board still opens on Requirements. 16 entries under seven headings: the menu scrolls inside itself on most laptop
+    screens. Size: large, a version of its own: eleven boxes and lists become pages, and every check that opens them follows.
+- **What is needed, whichever he picks:**
+  - The menu's style rules (`#uiSide`, `.uiNi`, `.uiGrp`, the lit entry by its `aria-current`) and the entries' labels; for
+    B and C, `UI_NAV`, `uiGo` and `UI_FLY` follow the new entries, and FYDP ▸ and Budget Year ▸ go.
+  - Every place that names an entry follows its new capitals: the five names are spelled 95 times in the board (as `&` and
+    `&amp;`; the menu, messages and Help) and in 23 tool files. `npm run menus` holds every path in a message or Help to the
+    menu as drawn; `npm run leftmenu` holds the whole map, written out again for B or C, and CLAUDE.md §8's map with it.
+  - The phone button departs from a decision, and says so: CLAUDE.md §8 (v2.21) has the menu *"always 168px wide, no icons,
+    no fold"*. That still holds at 900 px and wider. The fold is on a phone only, where the board is for review only and the
+    14 entries fill the top of the screen, as APEX folds its menu at 640 px and narrower.
+  - Help is at its size budget (70,000 characters): capitals cost nothing; B and C rewrite where Help says what the menu
+    holds, and trim to fit.
+  - Checks (CLAUDE.md §10): `leftmenu`, `menus`, `keys`, `dropdowns`, `dialogs`, `panels`, `pointer`, `pmosave`,
+    `savetarget`, `fileimport`, `pmoyears`, `storagefull`, and `standards` (the blue bar and the lighter headings measured in
+    every theme); photographs before and after at 1440, 1366 and 390 px.
+- **His pick: B** (Brad, 16 Dec 2026: *"I like Option B"*), as recommended. It takes A's look and adds the two
+  differences he would notice most, headings by the job and the four reports one click away, and leaves alone the boxes
+  that hold the imports and the saves, where the can't-fails live. What stays unlike APEX: Board's four lists still slide
+  out, and the boxes stay boxes. A was the smallest, the look alone, but kept Board's seven jobs under one heading and the
+  four reports two clicks away. C matches APEX in full but rebuilds those eleven boxes and lists; if he wants it later, it
+  is best as its own version after B.
+- **Built** as v2.26 on his *"Go"* of 16 Dec 2026 (SHIPPED.md): the menu, its labels and every place that names an entry;
+  no figure changes. Found and fixed while building: PPBE Budget Positions' buttons grow to 24px (the standards check opened
+  that box for the first time and found ten under 2.5.8's minimum, as they were in v2.25). Not merged. Item 209 was found
+  while building it.
+
+#### 209. ORBIT: a ▸ list can close as it opens while a toolbar menu is open (found 16 Dec 2026 while building v2.26)
+An ORBIT board change, not asked for by Brad; logged, not built.
+- **What a person would see:** with one of the toolbar's menus open (Mode tools, for one), a press on Program Offices ▸,
+  Audit ▸, History & Recovery ▸ or Setup ▸ opens its list, and the list closes again at once. Only in a browser that does
+  not move the keyboard to a button when it is clicked: Safari, and Firefox on a Mac. In Edge and Chrome the press moves the
+  keyboard first, which closes the toolbar's menu before the list opens. Read from the code and shown in Chromium with the
+  board put in that state; not tried in Safari, which this machine does not have.
+- **What testing showed:** the panels check (`npm run panels`) failed on v2.26's board: *"the left menu's Program Offices
+  opens, with its items height:0 items:0"*. The check's reset took the open look off the toolbar's menus and left the
+  board's own note that one was open (`openMenu`). The list opened and gave the keyboard to its first item; the toolbar
+  menu's watcher saw the keyboard go outside its menu and closed it (`openMenu=null; syncBtns()`); `syncBtns()` drew the
+  list's items afresh, taking away the one the keyboard was on; and the list's own watcher (`uiFlyFocus`) read that as the
+  keyboard leaving the list, and closed it. v2.25 does the same (shown on its board with Audit ▸ opened first). It stayed
+  hidden because the first list the check opened was FYDP ▸, whose items are not drawn afresh; v2.26 took FYDP ▸ away.
+- **What is needed:** the list's watcher ignores an item no longer on the page (`uiFlyFocus`: a target the document does not
+  contain is not the keyboard leaving), or the toolbar's watcher closes its menu without drawing an open list afresh. A check
+  in Chromium: with a toolbar menu open, each ▸ list opened without moving the keyboard first stays open with its items.
+- **In v2.26** only the check's reset was fixed (`tools/panels-render.mjs` resets `openMenu` too); the board does as v2.25 did.
 
 ## Later
 

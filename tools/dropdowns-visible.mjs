@@ -28,6 +28,11 @@
 // (Imports & exports, Reports & exports, Data) is opened from its entry the way a person does, at every size and in both
 // fonts, and judged as a toolbar menu is: in the window, every item in it and on top.
 //
+// v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone. Their four reports are entries of their own (Five-Year Spend Plan,
+// PPBE Budget Positions, Spend Plan Forecast, CR Cash Needs), each opening its box, and each box is judged here as the other
+// boxes are. The left menu itself is judged too, at every size: five headings and sixteen entries at 33px make it taller than
+// a 730px window leaves it room for, so the card must scroll, and every entry in it is scrolled into view and must be on top.
+//
 //   node tools/dropdowns-visible.mjs
 import { chromium } from 'playwright-core';
 import { resolve, join, dirname } from 'node:path';
@@ -110,13 +115,23 @@ for (const [font, FILE] of FONTS) for (const [W, h] of SIZES) {
   // v2.00 (menu): THE LEFT MENU'S FLYOUTS AND BOXES, each from its entry; Setup's folded groups each opened from its heading.
   // Work kept aside is set, so History & recovery draws its items.
   await p.evaluate(() => { try { drawerClose(); } catch (e) {} try { _keptMeta = { t: Date.now(), why: 'folder' }; syncBtns(); } catch (e) {} });
-  const LEFT = await p.evaluate(() => (typeof UI_NAV !== 'undefined' ? UI_NAV : []).filter(k => ['rep', 'imp', 'data'].concat(typeof UI_FLY !== 'undefined' ? UI_FLY : []).indexOf(k) >= 0
-    && (document.getElementById('uiNav_' + k) || {}).getClientRects().length));
-  if (LEFT.join() !== 'fydp,exec,rep,imp,data,pmo,aud,hist,setup,save') bad.push(`${w}×${h}: the left menu's flyouts and boxes are not all there (${LEFT.join(', ')})`);
+  // v2.26: the left menu itself, judged as a menu: the card in the window, every entry in it scrolled into view and on top
+  await p.evaluate(() => window.scrollTo(0, 0));
+  const side = await judge(p, '#uiSide'); looked++;
+  if (side.none) bad.push(`${w}×${h}: the left menu is not there`);
+  else if (side.items !== 16) bad.push(`${w}×${h}: the left menu shows ${side.items} entries, not 16`);
+  else side.problems.forEach(x => bad.push(`${w}×${h} left menu: ${x}`));
+  await p.evaluate(() => { const s = document.getElementById('uiSide'); if (s) s.scrollTop = 0; window.scrollTo(0, 0); });
+  const BOXES = ['fyplan', 'ppbe', 'fcast', 'crcash', 'rep', 'imp', 'data'];
+  const LEFT = await p.evaluate(BOXES => (typeof UI_NAV !== 'undefined' ? UI_NAV : []).filter(k => BOXES.concat(typeof UI_FLY !== 'undefined' ? UI_FLY : []).indexOf(k) >= 0
+    && (document.getElementById('uiNav_' + k) || {}).getClientRects().length), BOXES);
+  if (LEFT.join() !== 'fyplan,ppbe,fcast,crcash,rep,imp,data,pmo,aud,hist,setup,save') bad.push(`${w}×${h}: the left menu's flyouts and boxes are not all there (${LEFT.join(', ')})`);
   for (const k of LEFT) {
     await p.evaluate(() => { window.scrollTo(0, 0); try { uiFlyClose(); } catch (e) {} });
-    await p.click('#uiNav_' + k); await p.waitForTimeout(150);
-    const sel = ['rep', 'imp', 'data'].includes(k) ? '.modal-bg.open > .modal' : '#uiFly.open';
+    // v2.26: an entry the window cuts off cannot be pressed; that is said by name, and the rest are still judged
+    try { await p.click('#uiNav_' + k, { timeout: 5000 }); } catch (e) { bad.push(`${w}×${h} left ${k}: its entry could not be pressed (${String(e.message).split('\n')[0]})`); continue; }
+    await p.waitForTimeout(150);
+    const sel = BOXES.includes(k) ? '.modal-bg.open > .modal' : '#uiFly.open';
     const r = await judge(p, sel); looked++;
     if (r.none) bad.push(`${w}×${h} left ${k}: it did not open`);
     else r.problems.forEach(x => bad.push(`${w}×${h} left ${k}: ${x}`));
@@ -129,7 +144,9 @@ for (const [font, FILE] of FONTS) for (const [W, h] of SIZES) {
       else rg.problems.forEach(x => bad.push(`${w}×${h} left ${k} › ${g}: ${x}`));
     }
     await p.keyboard.press('Escape'); await p.waitForTimeout(80);
-    await p.evaluate(() => { try { uiFlyClose(); uiImpClose(); uiRepClose(); uiDataClose(); } catch (e) {} });
+    await p.evaluate(() => { try { uiFlyClose(); uiImpClose(); uiRepClose(); uiDataClose(); } catch (e) {}
+      try { if (fydpOpen) toggleFydp(); } catch (e) {} try { if (ppOpen) toggleP2(); } catch (e) {}
+      try { if (fcOpen) toggleFc(); } catch (e) {} try { if (crOpen) toggleCr(); } catch (e) {} });
   }
   // A ROW'S ⋯ MENU on the first and the last row, in the whole list and in a short one
   const rowMenu = async (which, tag) => {

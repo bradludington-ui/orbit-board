@@ -245,7 +245,7 @@ p.u             basis - drawn          allocated, and no lane could pay it  "bey
   office or star alone at $0 is OTHER, in no step. A + every step = B and the rows = B − A are computed and printed, ✓ or ✗ with
   both figures; the pots are a line, not a step. Who and when is the journal's one reading (`jrnlWhoBy`, §7); on a full lock a move
   alone is *not recorded* and the lanes name no one. (history: v2.25 item 157)
-- **Certify this board is one implementation**, `certifyRun()` (Reports & exports › Working Documents › Certify This Board): the
+- **Certify this board is one implementation**, `certifyRun()` (Reports & Exports › Working Documents › Certify This Board): the
   box, its one-sheet workbook and `verify:file` draw what it returns; the command line may check more than the button, never less,
   never differently. It reads and never writes: other years from copies, CLIN readers under `clinReadOnly`, workbooks through
   `xlsxCapture` (built in memory, never downloaded), the file reopened in a sealed frame; its sixth check proves nothing changed. A
@@ -537,22 +537,32 @@ Approved by Brad on 30 Sep 2026, and the same in `AGENTS.md` and at the row in `
 ### Where every action lives: the left menu
 Brad, 19 Oct 2026: each action has exactly one home. The top right holds only the message line and Help. **Save is in the
 header** (`#uiSave`: 💾 Save, `saveInPlace()`, Ctrl+S; its ▾ `dd_save` Save a copy; the save state; the pen; ✉ Submit input in a
-PMO copy). The left menu (words only, always 168px wide, no icons, no fold), top to bottom:
+PMO copy). The left menu is words only, no icons, every word capitalised as APEX's are; 168px wide, a card that ends after its
+last entry, the lit entry marked by a 3px blue bar. Five headings, top to bottom, each a `.uiNg` group named by its `aria-label`
+(v2.26, item 208, option B):
 
-- **Views:** Requirements, Funding, **FYDP ▸** (five-year spend plan, PPBE Budget Positions), **Budget Year ▸** (Spend Plan
-  Forecast, CR Cash Needs), Cycles & compare, Brief. A view lives there and nowhere else.
-- **Reports & exports** (`#uiRepPanel`, `dd_reports`): Find with Pre-Flight Check beside it, then plain sections (`sec()`:
-  Working Documents (Certify This Board first), Spend Plan & Cash, Five Years & PPBE; CCaR Files), each item a title in title case with its format on a tag
-  (`ri()`), and a foot naming where the views live and linking the companion tool. Find reads the tags' words (`data-k`).
-- **Board:** Imports & exports (`#uiImpPanel`, `dd_boards`); Data (`#uiDataPanel`, `dd_data`); Program offices ▸ (`dd_offices`;
-  hidden in a PMO copy); Audit ▸ (`dd_audit`); History & recovery ▸ (with `dd_kept`); Setup ▸ (`dd_setup`: Who and where — Linked
+- **Plan:** Requirements, Funding, Allocate.
+- **FYDP:** Five-Year Spend Plan, PPBE Budget Positions, Cycles & Compare.
+- **Budget Year:** Spend Plan Forecast, CR Cash Needs.
+- **Briefing:** Brief; **Reports & Exports** (`#uiRepPanel`, `dd_reports`): Find with Pre-Flight Check beside it, then plain
+  sections (`sec()`: Working Documents (Certify This Board first), Spend Plan & Cash, Five Years & PPBE; CCaR Files), each item a
+  title in title case with its format on a tag (`ri()`), and a foot naming where the views live and linking the companion tool.
+  Find reads the tags' words (`data-k`).
+- **Board:** Imports & Exports (`#uiImpPanel`, `dd_boards`); Data (`#uiDataPanel`, `dd_data`); Program Offices ▸ (`dd_offices`;
+  hidden in a PMO copy); Audit ▸ (`dd_audit`); History & Recovery ▸ (with `dd_kept`); Setup ▸ (`dd_setup`: Who and where — Linked
   tool… among it —, Codes and structure, Appearance, then Live view, Save diagnostics, Clear this computer).
 
+A view lives there and nowhere else. The four reports are entries of their own, each opening its box with one press (`uiGo` runs
+the box's toggle after the click, through `mRun`); `UI_NAV` is every entry in order, `UI_FLY` those with a flyout and Save's ▾.
+**On a phone (640px and narrower, `uiPhone()`) the menu folds behind one Menu button** (`#uiNavBtn`) that names the page on
+screen: pressed, the menu opens under it, two entries to a row; choosing one folds it again (`uiNavFold`). Wider, nothing folds it.
+This departs from v2.21's "no fold" on a phone only: there the sixteen entries filled the screen before any figure.
 `syncBtns()` writes every list; a flyout (`#uiFly`) borrows its list from `#uiHold`. `uiPlain()` takes icons off every left-menu
-list (the tick, ● ○, … and ▸ stay). A path in a message or the guide names the entry without an icon ("Audit › My editor name…");
-`npm run menus` checks each. `npm run leftmenu` holds the whole map (named exceptions: Save by Ctrl+S too; Live view from Setup
-and from Earlier copies; work kept aside from History & recovery and the save state's notice). `HISTORY.md` sections name the
-menus as they were; read them through this map. (history: "Where every action lives", v2.05, v2.21)
+list (the tick, ● ○, … and ▸ stay). A path in a message or the guide names the entry without an icon and in its own capitals
+("Audit › My editor name…", "Budget Year › CR Cash Needs"); `npm run menus` checks each, and that no path names the five
+renamed entries in their old capitals. `npm run leftmenu` holds the whole map (named exceptions: Save by Ctrl+S too; Live view
+from Setup and from Earlier copies; work kept aside from History & Recovery and the save state's notice). `HISTORY.md` sections
+name the menus as they were; read them through this map. (history: "Where every action lives", v2.05, v2.21, v2.26 item 208)
 
 ### The guide
 `#helpPanel` is inside the file (`<template id="helpDoc">`, no network). Every menu path in it is `.mp[data-m]`, every button

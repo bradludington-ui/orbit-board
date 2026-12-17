@@ -1,6 +1,66 @@
 ## Shipped
 
-### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; not merged
+### v2.26 — 16 Dec 2026: the left menu kept consistent with APEX's, option B (item 208) -- built on Brad's "Go" of 16 Dec 2026; not merged
+
+##### 208. The left menu, as APEX's
+- **Asked** (Brad, 16 Dec 2026): *"Review our left side menu. Let's keep it consistent with APEX. Show me mock-ups for changes.
+  Show three variations"*; of the three, *"I like Option B"*; then *"Go"*. The review and the three mock-ups are item 208's.
+- **Built:** the left menu under five headings by the job: **Plan** (Requirements, Funding, Allocate), **FYDP** (Five-Year
+  Spend Plan, PPBE Budget Positions, Cycles & Compare), **Budget Year** (Spend Plan Forecast, CR Cash Needs), **Briefing**
+  (Brief, Reports & Exports) and **Board** (Imports & Exports, Data, Program Offices ▸, Audit ▸, History & Recovery ▸,
+  Setup ▸). The four reports that sat behind FYDP ▸ and Budget Year ▸ are entries of their own, one press each, and still
+  open in their own boxes; FYDP ▸ and Budget Year ▸ are gone. APEX's look: every word capitalised; the page you are on lit
+  with a 3px blue bar down its left edge; the menu a card that ends after its last entry, rounded on the right, scrolling
+  inside itself when the window is shorter than it; entries 33px tall; headings in APEX's lighter shade. Each heading and its
+  entries are a group a screen reader names (`role="group"`, `aria-label`). The width stays 168px. No figure, saved file or
+  export changes.
+- **On a phone** (640px and narrower) the menu folds behind one **Menu** button that names the page on screen. Pressed, the
+  menu opens under it, two entries to a row, each at least 42px tall; choosing one folds it again, and a box opened from it
+  hands the keyboard back to the button when it closes. **This departs from a decision, on a phone only:** CLAUDE.md §8 (v2.21)
+  had the menu *"always 168px wide, no icons, no fold"*. There the sixteen entries filled the screen before any figure, and
+  APEX folds its menu the same way (APEX's CONTRACT §38). At 641px and wider nothing folds it; CLAUDE.md §8 says so now.
+- **The five names in their new capitals wherever they are named:** the menu, the titles of the Imports & Exports and Reports
+  & Exports boxes, every message that names a path into them (42 lines), Help, Start here and the Reports box's foot. Help's
+  paragraph on the menu names the five headings and the phone's Menu button, and its four paths into the reports drop the
+  "…", as the entries read (*FYDP › Five-Year Spend Plan*, *Budget Year › CR Cash Needs*). **Corrected in passing:** that
+  paragraph still said Save was pinned at the menu's foot; it has been in the top line since v2.21. Help is 62,022 characters
+  of its 70,000 (257 more). Ctrl K offers the four reports as views, under FYDP and Budget Year.
+- **Found and fixed while building: PPBE Budget Positions' buttons were under the 24px a pointer target needs.** The
+  standards check (`npm run standards`), which opens the four report boxes now that they are entries of their own, had never
+  opened this one. It found ten of its buttons 17 to 21px tall (WCAG 2.5.8): the service tabs, $ and $K, *+ add an RCN /
+  EEIC line*, a logged position's chip, and *Over the budget authority…*. They were the same in v2.25. One style rule makes
+  each 24px tall; the box's lines holding them are a few pixels taller and nothing else moves. CLAUDE.md §9 keeps the 508
+  baseline empty, so this was fixed here rather than recorded as debt.
+- **Found while building, not built:** item 209 (NEXT-VERSION.md): a ▸ list can close as it opens while a toolbar menu is
+  open, in a browser that does not move the keyboard to a pressed button (Safari, Firefox on a Mac). v2.25 does the same. The
+  panels check met it through its own reset, which now clears `openMenu` too; the board is unchanged there.
+- **Checks**, all on the final board (BUILD v2.26): `npm run check` passes. Every browser check: 33 pass (`chrome`, `csp`,
+  `controls`, `inspector`, `toolbar`, `editors`, `colours`, `menus`, `panels`, `frames`, `hostile`, `look`, `palette`, `record`,
+  `reqpage`, `across`, `alloc`, `keys`, `dropdowns`, `dialogs`, `leftmenu`, `pmosave`, `savetarget`, `fileimport`, `pmoyears`,
+  `pointer`, `storagefull`, `standards`, `ia:census`, `lines`, `certify`, `bridge`, `gosplit`); `layout` fails only on its
+  carried D ×8 (the first requirement is not on screen as the board opens at every width, since v2.00), with the same figures as
+  v2.25. The jsdom suites: all ten pass: eight `ALL CHECKS PASSED` banners (`audit`, `audit-other`, `audit-board`,
+  `audit-import`, `audit-recon`, `audit-hostile`, `audit-inject`, `audit-ui`), `legacy-fsrc`'s *"every legacy Force setting
+  computes exactly as before"* and `boot-same`'s *"identical either way"*; the three heavy suites one at a time at 8 GB (import
+  24 min, recon 9, board 15).
+  - `left-menu`: E (Audit and every ▸ list from the keyboard) and H, the phone: folded at 390px behind the Menu button,
+    which names the page; opened, two entries to a row; CR Cash Needs chosen folds it and its box hands the keyboard back to
+    the button; Audit ▸ opens its list in the window with the menu left open, Esc puts the keyboard back on Audit; widened to
+    1024px the menu shows, narrowed again it is folded. H's Audit line proved on a board that folds the menu before a ▸ list
+    opens: that line alone fails (40 pass).
+  - `menus`: every path in a message or Help names an entry as drawn, and none names the five renamed entries in their old
+    capitals.
+  - `dropdowns`: judges the left menu itself (16 entries, in the window, on top) and the four report boxes. Proved on two
+    boards: Spend Plan Forecast's entry not opening its box (fails at every size), and the menu without its height limit
+    (fails: it runs past a 730px window).
+  - `standards`: opens the four report boxes and measures the phone's Menu button and the opened menu at 390px; it failed on
+    the PPBE buttons above until the rule went in.
+  - Ten mutation targets the renames moved are retargeted, each proved caught by its own check
+    (`recovery/v226/proved-208.jsonl`); every one of the 3,688 targets is found once on the final board.
+- **Photographs** before and after at 1440, 1366 and 390px, and the PPBE box's buttons before and after
+  (`recovery/v226/shots-208/`).
+
+### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)
 CONTRACT §107 is its record.
 - **What he asked:** *"Perform a code review to identify dead code and to optimize performance"*; then *"Go on 207, delete the
   unused styles"*.

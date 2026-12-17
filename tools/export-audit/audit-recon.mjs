@@ -4997,7 +4997,7 @@ await (async () => {
       + 'removes that row alone, and the file written again.';
     const CYCLE = 'A locked cycle’s list stays as it was locked, so ⬅ Import one appropriation and ⇊ Import several boards '
       + 'refuse every file that carries that cycle. The file itself opens as a board.';
-    const FULL = 'A whole board of your own comes across with its lists as they are by Imports & exports → ⬅ Import a full board, which says first what they '
+    const FULL = 'A whole board of your own comes across with its lists as they are by Imports & Exports → ⬅ Import a full board, which says first what they '
       + 'hold. That replaces this board’s whole BAE list and execution data with the file’s, when it carries them, so it is not the way to take one '
       + 'appropriation.';
     // a file that also carries a locked cycle whose list a file handed over is refused for; a board .html opens as a board
@@ -5302,7 +5302,7 @@ await (async () => {
       const mk = bootMark();
       const EXP = '⬇ O&M exported as a working board of its own — its plan, its locked cycles, its execution data and its BAE rows, with the destination list '
         + 'and reprogramming log. ';
-      const BACK = 'Take it back with Imports & exports → ⬅ Import one appropriation.';
+      const BACK = 'Take it back with Imports & Exports → ⬅ Import one appropriation.';
       const NOT_BACK = 'It is not taken back by ⬅ Import one appropriation or ⇊ Import several boards, which refuse it: ';
       const stat = ev => ev(`(function(){ var _P=window.uiPrompt; window.uiPrompt=function(m,d,cb){ cb('1'); }; window.alert=function(){};
         try{ exportOneAppn(); }finally{ window.uiPrompt=_P; } return (document.getElementById('shareStat')||{}).textContent||''; })()`);
@@ -5642,11 +5642,11 @@ await (async () => {
       w5Chk(name, 'the help · ⬅ Import one appropriation', 'it says a file carrying a locked cycle whose list breaks the rule is refused, whichever board saved it, and what takes it',
         X.ev(`(function(){ var s=helpSections().filter(function(x){ return x.id==='t-one'; })[0]; if(!s) return 'no section';
           var p=[].slice.call(s.el.querySelectorAll('p')).filter(function(p){ return /Import one appropriation…/.test(p.textContent); })[0]; return p? p.textContent : 'no paragraph'; })()`),
-        'Imports & exports › Import one appropriation… takes appropriations back from any board file. It lists what the file holds and '
+        'Imports & Exports › Import one appropriation… takes appropriations back from any board file. It lists what the file holds and '
           + 'takes only what you name; each one is checked for work this board did meanwhile and previewed before it replaces anything, and its locked '
           + 'cycles come with it. Nothing else on the board changes. A file that carries a locked cycle whose RCN / EEIC list breaks the rule for one — a '
           + 'key repeated, missing, not text or beginning with two underscores, or something in it that is not an entry — is refused, whichever board saved '
-          + 'it: a locked cycle’s list stays as it was locked. Such a file opens as a board, and Imports & exports › Import a full '
+          + 'it: a locked cycle’s list stays as it was locked. Such a file opens as a board, and Imports & Exports › Import a full '
           + 'board (new version)… takes it whole.');
     }
     // the door on the rest of the rule
@@ -7467,7 +7467,7 @@ await (async () => {
   try {
     {
       const { X } = w4Make({ ents: [w4dU], to: 'unassigned' }), b = w4Ls(X.ev);
-      w5Chk(name, 'A1 a board holding “unassigned” · Program offices › Publish PMO copy…', 'refused in true words before it asks anything; no file handed out; browser storage byte-identical',
+      w5Chk(name, 'A1 a board holding “unassigned” · Program Offices › Publish PMO copy…', 'refused in true words before it asks anything; no file handed out; browser storage byte-identical',
         w4J([w4Out(X.ev, 'publishPmoCopy();'), w4Moved(b, w4Ls(X.ev))]), w4J([[[], 0, [w4Blocked('Publishing a PMO copy', 'it ' + W4_HU)], ''], []]));
     }
     {
@@ -7619,7 +7619,7 @@ await (async () => {
     {
       const { file } = w4Make({ ents: [w4D(1, 'Depot One')], to: 1 });
       const T = boot(), r = w4Full(T.ev, file), R = boot({ ls: w4Ls(T.ev) });
-      w5Chk(name, 'D1 own board, an entry keyed by the number 1 (Depot One, R1 on it) · Imports & exports › Import a full board · reopened', 'taken; Depot One under a text key of its own, R1 on it; the saved file passes its own door',
+      w5Chk(name, 'D1 own board, an entry keyed by the number 1 (Depot One, R1 on it) · Imports & Exports › Import a full board · reopened', 'taken; Depot One under a text key of its own, R1 on it; the saved file passes its own door',
         w4J([r.ret, r.threw, w4Keys(R), w4On(R, 'R1'), typeof w4KeyOf(R, 'R1'), R.ev('inboundCheck(buildSavedHtml())')]),
         w4J([true, '', [[W4_OWNK, 'Depot One']], 'Depot One', 'string', '']));
     }
@@ -7765,7 +7765,7 @@ await (async () => {
     const TAIL = 'A destination list names each destination once, by a text key of its own that ORBIT does not keep for one of its own rows. '
       + 'An ORBIT before this one took such a list without a word and could save it and send it on; a board of this version that holds one says so '
       + 'each time it opens, and publishes no PMO copy and issues or sends back no package until it is put right. A whole board of your own comes '
-      + 'across by Imports & exports → ⬅ Import a full board, which puts its list right and says first what it changes; that replaces what this board '
+      + 'across by Imports & Exports → ⬅ Import a full board, which puts its list right and says first what it changes; that replaces what this board '
       + 'holds with everything the file carries, so it is not the way to take one appropriation. A package, a PMO copy or one appropriation is taken '
       + 'once the board that wrote it has put its list right and written the file again. A submittal comes from a PMO copy, which cannot put its list '
       + 'right: the board that published the copy puts its list right and publishes a new one, and the office makes its changes again in the new copy.';
@@ -7778,7 +7778,7 @@ await (async () => {
     {
       const { file } = w4Make({ ents: [w4dA, w4dA2], to: 'dA' });
       const T = boot(), b = w4Ls(T.ev), [al] = JSON.parse(await w4Take(T.ev, file, 'colleague-board.html'));
-      w5Chk(name, 'F4 Imports & exports › Import one appropriation… · a board file whose list holds dA twice', 'refused whole, in the door’s words; browser storage byte-identical',
+      w5Chk(name, 'F4 Imports & Exports › Import one appropriation… · a board file whose list holds dA twice', 'refused whole, in the door’s words; browser storage byte-identical',
         w4J([al.length, (al[0] || '').startsWith('“colleague-board.html” was not imported: the destination list at the saved state.appns.om.flow.ents holds the key “dA” twice'), w4Moved(b, w4Ls(T.ev))]),
         w4J([1, true, []]));
     }
@@ -7943,7 +7943,7 @@ await (async () => {
       const FFS = 'Full Fund’s plan carries a copy of it that ' + W4_HU + '; Full Fund’s store of locked cycles carries a copy of it that ' + W4_HU;
       w5Chk(name, 'H8 a full import that kept Full Fund holding “unassigned” · O&M reopened', 'it says so, naming Full Fund’s plan and its store of locked cycles: on opening, after the import’s report, and in the Destinations box',
         w4J([r.ret, w4OwnSaid(w4Stat(R)), panelSays(R)]), w4J([true, w4Owns(FFS), w4Owns(FFS)]));
-      w5Chk(name, 'H8 the same · Program offices › Publish PMO copy…', 'refused in true words, naming Full Fund’s copies; nothing handed out',
+      w5Chk(name, 'H8 the same · Program Offices › Publish PMO copy…', 'refused in true words, naming Full Fund’s copies; nothing handed out',
         w4J(w4Out(R.ev, 'publishPmoCopy();')), w4J([[], 0, [w4Blocked('Publishing a PMO copy', FFS)], '']));
       const fx = w4Fix(R), after = w4Ls(R.ev), R2 = boot({ ls: after }), F = boot({ ls: after, appn: 'FULL FUND' });
       const cy = JSON.parse(F.ev(`(function(){ try{ var c=CYCDB.cycles['PB|2027'], y=Object.keys(c.years)[0], d=(c.years[y].dest||{}).R1;

@@ -3353,23 +3353,25 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   // v2.22 W1: read each entry's own words -- v2.21 (item 152) took the data-tip stand-ins off the menu (it is always words), and this
   // read them, so it failed on the slot commit itself; and BOARD now heads the menu from Reports & exports on (item 155)
   const lab = JSON.parse(B.ev(`JSON.stringify(['uiNav_rep','uiNav_imp','uiNav_data','uiNav_pmo','uiNav_aud','uiNav_hist','uiNav_setup'].map(function(id){ const e=document.getElementById(id); return e? e.textContent.replace(/[▸]/g,'').trim() : null; }))`));
-  chk(name, 'left menu', 'the BOARD heading stands right before Reports & exports (v2.22 W1)', B.ev(`(function(){ var p=document.getElementById('uiNav_rep').previousElementSibling; return p? p.className+' '+p.textContent : ''; })()`), 'uiGrp Board');
-  chk(name, 'left menu', 'Reports & exports, then Board: Imports & exports, Data, Program offices, Audit, History & recovery, Setup', lab.join(' | '),
-    'Reports & exports | Imports & exports | Data | Program offices | Audit | History & recovery | Setup');
+  // v2.26 (item 208, option B): Reports & Exports is under BRIEFING, after Brief, and BOARD heads the menu from Imports & Exports on
+  chk(name, 'left menu', 'the BRIEFING heading stands right before Brief, and the BOARD heading right before Imports & Exports (v2.26, item 208)',
+    B.ev(`['uiNav_brief','uiNav_imp'].map(function(id){ var p=document.getElementById(id).previousElementSibling; return p? p.className+' '+p.textContent : ''; }).join(' | ')`), 'uiGrp Briefing | uiGrp Board');
+  chk(name, 'left menu', 'Reports & Exports, then Board: Imports & Exports, Data, Program Offices, Audit, History & Recovery, Setup', lab.join(' | '),
+    'Reports & Exports | Imports & Exports | Data | Program Offices | Audit | History & Recovery | Setup');
   const items = B.ev(`(function(){ syncBtns(); return [document.getElementById('saveBtn').textContent].concat(['dd_save','dd_offices','dd_audit','dd_setup','dd_boards'].map(function(k){ return document.getElementById(k).textContent; })).join(' ¦ '); })()`);
   const order = ['Save', 'Save a copy', 'Publish PMO copy', 'Review submittals', 'Change journal', 'Save history', 'Take the pen', 'My editor name', 'Live view',
     'Save diagnostics', 'Import a full board (new version)', 'Import one appropriation', 'Import several boards at once', 'Export one appropriation',
     'Appropriation packages'].map(t => items.indexOf(t));
   chk(name, 'left menu', 'every entry the File menu had is there, each in its one place, in that order', order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), true);
   // v1.90: Budget year became Reports & exports, Data, Setup and the mode tools -- the copy is in none of them
-  chk(name, 'one home', 'the PMO copy is under Program offices and nowhere else', /Publish PMO copy|Review submittals|Submit input/.test(B.ev(`['dd_reports','dd_data','dd_setup','dd_audit','dd_boards','dd_save','dd_kept','dd_fy','dd_modetools','t_review','t_rank','t_fund','t_compare','t_brief'].map(function(k){ const e=document.getElementById(k); return e? e.textContent : ''; }).join(' ')`)), false);
+  chk(name, 'one home', 'the PMO copy is under Program Offices and nowhere else', /Publish PMO copy|Review submittals|Submit input/.test(B.ev(`['dd_reports','dd_data','dd_setup','dd_audit','dd_boards','dd_save','dd_kept','dd_fy','dd_modetools','t_review','t_rank','t_fund','t_compare','t_brief'].map(function(k){ const e=document.getElementById(k); return e? e.textContent : ''; }).join(' ')`)), false);
   const P = boot({ html: v184Publish(B.ev) });
   // v2.22 W1: Save is in the header since v2.21 (item 152), not at the left menu's foot -- this read the foot, and failed on the slot commit
   chk(name, 'copy', 'in a copy, ✉ Submit input is in Save’s place in the header, and the bar button stays',
     /Submit input/.test(P.ev(`(function(){ const b=document.getElementById('saveBtn'); return b && b.closest('.hdr #uiSave')? b.textContent : ''; })()`)) + ' ' + /Submit input/.test(P.ev(`document.getElementById('subBanner').textContent`)), 'true true');
   // v1.96 (item 65): in a copy it is the one way out, so it is unfolded on top, and a copy has no Program offices group.
   // v2.00 (menu): it is the Save spot itself, and Program offices is not shown and holds nothing
-  chk(name, 'copy', 'in a copy, ✉ Submit input is the Save spot (pmoSubmit), not in a list, and there is no Program offices',
+  chk(name, 'copy', 'in a copy, ✉ Submit input is the Save spot (pmoSubmit), not in a list, and there is no Program Offices',
     P.ev(`(function(){ syncBtns(); const b=document.getElementById('saveBtn'), po=document.getElementById('uiNav_pmo');
       return JSON.stringify([!!b && b.getAttribute('onclick')==='pmoSubmit()' && !b.closest('#uiHold, #uiFly'), !!po && po.hidden && document.getElementById('dd_offices').innerHTML==='']); })()`), '[true,true]');
   } catch (e) {
@@ -3519,7 +3521,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     chk(name, at, 'Brad’s work is kept aside, not lost', /BRAD NOTE/.test(R.ev(`localStorage.getItem(_AP.key+'.kept')||''`)), true);
     chk(name, at, 'and the board says so', /kept aside, not lost/.test(status(R.ev)), true);
     chk(name, at, 'the header says so for as long as it is kept', /work kept aside/.test(header(R.ev)), true);
-    chk(name, at, 'and History & recovery on the left menu offers to put it back', /Put back work kept aside/.test(R.ev(`document.getElementById('dd_kept')? document.getElementById('dd_kept').textContent : ''`)), true);
+    chk(name, at, 'and History & Recovery on the left menu offers to put it back', /Put back work kept aside/.test(R.ev(`document.getElementById('dd_kept')? document.getElementById('dd_kept').textContent : ''`)), true);
     R.ev(`globalThis.__yes=true; keptPutBack(); 'ok'`);
     // v2.00 (U19): what was on screen -- the colleague's save, in no copy this board can reach but the file -- is kept aside in its place
     chk(name, at, 'one click puts it back, and what was on screen (the colleague’s copy, saved only in the file) is kept aside in its place',
@@ -9704,7 +9706,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     await putBackK(A, sc);
     chk(name, sc, 'and names the saved file and who saved it after K, as before: K was kept by the opening (a CONTROL)',
       status(A.ev).includes('💾 Save will ask before it writes over the saved file, which Alice saved after it.'), true);
-    chk(name, sc, '↶ Put back: the save state beside Save at the top offers S1, as what was on screen when other work was put back; History & recovery says the same',
+    chk(name, sc, '↶ Put back: the save state beside Save at the top offers S1, as what was on screen when other work was put back; History & Recovery says the same',
       J([SWAPTITLE.test(keptTitle(A.ev) || ''), menuText(A.ev).includes(SWAPMENU), menuText(A.ev).includes('from before the saved file replaced it')]), J([true, true, false]));
     let q0 = qs(A.ev).length; await clickSave(A.ev); await pause(20); saveK(A, f, sc, qs(A.ev).slice(q0));
     chk(name, sc, 'after 💾 Save: S1 is kept aside, offered beside Save at the top, and its text is in this browser’s storage',
@@ -9740,14 +9742,14 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     chk(name, sc, 'reopened: K on screen and in the file, saved; S1 kept aside', J([scr(B.ev), fileNote(fB.content, 'A'), ...unsaved(B.ev), where(B.ev, fB, S1)]),
       J([K, K, false, false, false, ['kept']])); }
   // (c) THROUGH 📁 FILE AND THE NOTE EDITOR: S1 typed in 📄 Description & note, 📁 File → 💾 Save, → ↶ Put back, → 💾 Save.
-  { const sc = '(c) the board file through Ctrl+S, History & recovery and the note editor; HOLD ON answered OK; reopened';
+  { const sc = '(c) the board file through Ctrl+S, History & Recovery and the note editor; HOLD ON answered OK; reopened';
     const { A, f } = await inFile();
     const typed = typeNote(A.ev, S1); await pause(5);
     const s1 = await fileMenu(A.ev, 'mRun(saveInPlace)');
     chk(name, sc, 'S1 typed in the editor and saved through Ctrl+S: nothing asked; S1 in the file, saved; K still kept aside (a CONTROL)',
       J([typed, s1, qs(A.ev).length, fileNote(f.content, 'A'), ...unsaved(A.ev), kept(A.ev)]), J(['typed', 'clicked', 0, S1, false, false, false, [K, 'file']]));
     const pb = await putBackK(A, sc, () => fileMenu(A.ev, 'mRun(keptPutBack)'));
-    chk(name, sc, 'History & recovery → ↶ Put back: History & recovery then says what the work kept aside is', J([pb, menuText(A.ev).includes(SWAPMENU)]), J(['clicked', true]));
+    chk(name, sc, 'History & Recovery → ↶ Put back: History & Recovery then says what the work kept aside is', J([pb, menuText(A.ev).includes(SWAPMENU)]), J(['clicked', true]));
     const q0 = qs(A.ev).length; const s2 = await fileMenu(A.ev, 'mRun(saveInPlace)'); saveK(A, f, sc, qs(A.ev).slice(q0));
     chk(name, sc, 'after Ctrl+S: S1 is kept aside', J([s2, where(A.ev, f, S1), anywhere(A.ev, f, S1)]), J(['clicked', ['kept'], true]));
     const { B, fB } = await reopen(A, f);
@@ -9992,11 +9994,11 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     A2.ev(`setNote('A',${J(N)}); 'ok'`); await pause(5); await A2.ev('driveStorePush(false)'); await pause(5);
     await A.ev('saveInPlace()'); await A.ev(`driveResolve('theirs')`); await pause(5);
     A.ev(`setNote('A',${J(S1)}); 'ok'`); await pause(5);
-    chk(name, sc, 'K kept aside by Load theirs: the save state and History & recovery say what it is, as before (a CONTROL)',
+    chk(name, sc, 'K kept aside by Load theirs: the save state and History & Recovery say what it is, as before (a CONTROL)',
       J([kept(A.ev), /^Work this browser held that no saved copy had, kept aside .+\. Put it back\.$/.test(keptTitle(A.ev) || ''), menuText(A.ev).includes('from before the shared folder replaced it')]),
       J([[K, 'folder'], true, true]));
     clickPutBack(A.ev);
-    chk(name, sc, 'S1, unsaved, put aside: K on screen; the save state and History & recovery offer S1 as what was on screen when other work was put back',
+    chk(name, sc, 'S1, unsaved, put aside: K on screen; the save state and History & Recovery offer S1 as what was on screen when other work was put back',
       J([scr(A.ev), kept(A.ev), SWAPTITLE.test(keptTitle(A.ev) || ''), menuText(A.ev).includes(SWAPMENU)]), J([K, [S1, 'swap'], true, true]));
     await clickSave(A.ev); await pause(20); const q2 = qs(A.ev).length; await A.ev(`driveResolve('mine')`); await pause(20);
     chk(name, sc, 'K saved over the folder’s copy: one question; K in the folder, saved; S1 still kept (a CONTROL)',
@@ -10187,7 +10189,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
       st.dataPack.services=st.dataPack.services.concat(['XTRA']); localStorage.setItem(_AP.key+'.kept', s.slice(0,i)+'\\n'+JSON.stringify(st)); return 'ok'; })()`);
     const r = clickPutBack(A.ev);
     const o = await fileMenu(A.ev, 'mRun(keptPutBack)');
-    chk(name, sc, 'refused (twice, the second through History & recovery): K still kept; the save state and History & recovery describe K, not a copy kept at a put-back',
+    chk(name, sc, 'refused (twice, the second through History & Recovery): K still kept; the save state and History & Recovery describe K, not a copy kept at a put-back',
       J([r, o, kept(A.ev), /^Work this browser held that no saved copy had, kept aside .+\. Put it back\.$/.test(keptTitle(A.ev) || ''), SWAPTITLE.test(keptTitle(A.ev) || ''), menuText(A.ev).includes(SWAPMENU), menuText(A.ev).includes('from before the saved file replaced it')]),
       J(['clicked', 'clicked', [K, 'file'], true, false, false, true])); }
   // (ad) CONTROL: THE HOLD ON'S CANCEL ADVICE WITH NOTHING KEPT ASIDE. K, kept by the opening, is discarded (📁 File →
@@ -15927,7 +15929,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     const r2 = await viaDoor(T2, NEW.html, 'new-board.html', ['prio27ff']);
     // v2.14 RV2-A (take-all-big-board-dead-end): refused for room, the alert now ends by naming the full import as the way on
     chk(name, '(c) refused', 'all or nothing: storage byte-identical, memory put back, nothing reopened, and the refusal said',
-      J([w2Diff(ls0, w2LsOf(T2.ev)), T2.ev('JSON.stringify([MS, impMemSnap()])') === ms0, r2.nav, r2.al.length === 1 && /^Nothing was imported from “new-board\.html” — browser storage refused Full Fund board data \(QuotaExceededError\)\.\n\nThis board is exactly as it was\.\n\nBrowser storage has no room for it\. To bring a whole board in anyway, use Imports & exports › Import a full board \(new version\)…: it writes a board browser storage cannot hold into a new board file\.$/.test(r2.al[0])]),
+      J([w2Diff(ls0, w2LsOf(T2.ev)), T2.ev('JSON.stringify([MS, impMemSnap()])') === ms0, r2.nav, r2.al.length === 1 && /^Nothing was imported from “new-board\.html” — browser storage refused Full Fund board data \(QuotaExceededError\)\.\n\nThis board is exactly as it was\.\n\nBrowser storage has no room for it\. To bring a whole board in anyway, use Imports & Exports › Import a full board \(new version\)…: it writes a board browser storage cannot hold into a new board file\.$/.test(r2.al[0])]),
       J(['', true, 0, true]));
   }
   // (d) A ONE-APPROPRIATION FILE into an empty board whose own file carries Full Fund's execution data and BAE rows: the merging door,
@@ -18884,7 +18886,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
         return JSON.stringify({al:al, cf:cf.length, stat:(document.getElementById('shareStat')||{}).textContent||''}); })()`));
       return r;
     };
-    const way = /Imports & exports › Import a full board \(new version\)…/;
+    const way = /Imports & Exports › Import a full board \(new version\)…/;
     const r1 = take('QuotaExceededError');
     chk(name, 'refused for room', 'nothing was imported, and the alert says so (a CONTROL on the route)', J([r1.al.length, /^Nothing was imported from “new-board\.html”/.test(r1.al[0] || '')]), J([1, true]));
     chk(name, 'refused for room', 'the alert and the message line name Import a full board (new version)… as the way to bring in a board browser storage cannot hold',
