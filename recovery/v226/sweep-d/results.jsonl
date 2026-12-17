@@ -39,3 +39,15 @@
 {"id":"v222-w1-bar-follows-filter","status":"caught","by":"board","ms":4458561,"tried":12}
 {"id":"v222-w1-cut-first-mandatory","status":"caught","by":"board","ms":1362237,"tried":1}
 {"id":"v222-w1-rows-own-cutline","status":"caught","by":"board","ms":753204,"tried":2}
+{"id":"v222-w1-tile-disc-of-ask","status":"caught","by":"board","ms":848256,"tried":1}
+{"id":"v222-w1-unfx-lane-reading","status":"caught","by":"board","ms":1454888,"tried":2}
+{"id":"v222-w1-bar-say-off-by-one","status":"caught","by":"board","ms":4071827,"tried":21}
+{"id":"v222-w1-funded-disc-only","status":"caught","by":"board","ms":2762843,"tried":10}
+{"id":"v222-w1-whole-board-never","status":"caught","by":"board","ms":2323639,"tried":16}
+{"id":"v222-w1-showing-of-shown","status":"caught","by":"board","ms":2286034,"tried":3}
+{"id":"v222-w1-todo-miscounts","status":"caught","by":"board","ms":2323356,"tried":1}
+{"id":"v222-w1-incomplete-filter-open","status":"caught","by":"board","ms":2347968,"tried":2}
+{"id":"v222-w1-chip-not-pressed","status":"caught","by":"board","ms":2388497,"tried":2}
+{"id":"v222-w1-attpop-other-call","status":"caught","by":"board","ms":2396130,"tried":1}
+{"id":"v222-w1-svc-bars-netted","status":"caught","by":"board","ms":2347656,"tried":2}
+{"id":"v222-w1-segs-lane-reading","status":"caught","by":"board","ms":2328298,"tried":1}
