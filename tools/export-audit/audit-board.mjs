@@ -3588,7 +3588,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   ev(`menuGrpOpen={view:''}; menuFindQ=''; openMenu=null; 'ok'`);
   // v2.02: the ATR/BTR log export and the Execution & reprogramming section went with the tracker (18 -> 17)
   // v2.03 (item 105): the Filter menu's "☰ By-service detail on every row" went with the card leftovers -- only the card's rows read it (3 -> 2)
-  chk(name, 'rows', 'opened with nothing unfolded: Reports & exports 20 (Find, Pre-flight and the eighteen reports and exports, side by side -- v2.04 added the three AI review entries), Setup 6 (three groups, Live view, Save diagnostics, Clear this computer -- v2.04), Filter 2, the year 9, Data 8, Program offices 4, Audit 4, Save’s ▾ 3, Imports & exports 5',
+  chk(name, 'rows', 'opened with nothing unfolded: Reports & Exports 20 (Find, Pre-flight and the eighteen reports and exports, side by side -- v2.04 added the three AI review entries), Setup 6 (three groups, Live view, Save diagnostics, Clear this computer -- v2.04), Filter 2, the year 9, Data 8, Program Offices 4, Audit 4, Save’s ▾ 3, Imports & Exports 5',
     // v2.05 (item 114): 15 -- the deck, the synopsis and Executive decision removed, and the companion tool a link at the box's foot
     // v2.12 W1: Data 8 -- the Annual Cost Estimate card gains the import report (item 132)
     // v2.15 W3: Save’s ▾ 3 -- Save as a new file… and Choose another file… beside Save a copy… (item 146)
@@ -3604,7 +3604,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
       .map(function(h){ return h.textContent; })); })()`));
   // v2.05 (item 114): two lists -- Working Documents (Briefing, renamed), Spend Plan & Cash with its year beside it, Five Years &
   // PPBE; then CCaR & Accounting Files and AI Review, advisory only. Companion tools is the box's foot.
-  chk(name, 'groups', 'Reports & exports is grouped by the job, in two lists, nothing folded', J([secs('reports'), heads('reports')]),
+  chk(name, 'groups', 'Reports & Exports is grouped by the job, in two lists, nothing folded', J([secs('reports'), heads('reports')]),
     J([['Working Documents', 'Spend Plan & Cash ' + ev('FYL()'), 'Five Years & PPBE', 'CCaR Files'], []]));   // v2.19 (item 150)
   chk(name, 'groups', 'Setup and Filter fold', J([heads('setup'), heads('view')]),
     J([['Who and where', 'Codes and structure', 'Appearance — yours only'], ['Funding', 'Service — funded requirements only']]));
@@ -3618,11 +3618,9 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   const calls = (k, g) => JSON.parse(ev(`(function(){ syncBtns(); const b=document.getElementById('mg_'+${J(k)}+'_'+${J(g)}); if(!b) return '[]';
       return JSON.stringify([].slice.call(b.querySelectorAll('.mi')).map(${callOf})); })()`));
   const callsIn = sel => JSON.parse(ev(`(function(){ syncBtns(); return JSON.stringify([].slice.call(document.querySelectorAll(${J(sel)})).map(${callOf})); })()`));
-  const flyCalls = k => JSON.parse(ev(`(function(){ const d=document.createElement('div'); d.innerHTML=uiFlyItems(${J(k)});
-      return JSON.stringify([].slice.call(d.querySelectorAll('button[onclick]')).map(${callOf})); })()`));
   // v2.10 A: the foot names FYDP Disconnects among the FYDP views (item 130)
   chk(name, 'contents', 'Spend plan & cash: Two Spend Plans and the CR Cash Return (1A9A); the forecast and CR Cash Needs are views, and the box’s foot says where each view lives',
-    J([callsIn('#dd_reports .uiRs[data-g="spend"] .mi'), /CR Cash Needs under Budget Year ▸; the five-year spend plan and PPBE Budget Positions under FYDP ▸/.test(ev(`document.querySelector('#dd_reports .uiRfoot').textContent`))]),
+    J([callsIn('#dd_reports .uiRs[data-g="spend"] .mi'), /Five-Year Spend Plan and PPBE Budget Positions under FYDP, Spend Plan Forecast and CR Cash Needs under Budget Year/.test(ev(`document.querySelector('#dd_reports .uiRfoot').textContent`))]),
     J([['togglePlans', 'crExport'], true]));
   // v2.05 (item 114; Brad, 23 Oct 2026): Briefing is Working Documents, without the deck, the synopsis and Executive decision; the
   // companion tool is a link at the foot, and changing it is a setting, under Setup › Who and where
@@ -3644,7 +3642,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
         [].slice.call(document.querySelectorAll('#'+k+' button.mi')).forEach(function(b){
           var x=b.querySelector(':scope > b'), t=x? x.textContent : [].slice.call(b.childNodes).filter(function(n){ return n.nodeType===3; }).map(function(n){ return n.textContent; }).join('');
           if(/^(?:(?![●○$])[^\\p{L}\\p{N}\\s"'“(])+\\s/u.test(t.trim()+' ')) bad.push(k+': '+t.trim().slice(0,30)); }); });
-      ['fydp','exec','hist'].forEach(function(k){ var d=document.createElement('div'); d.innerHTML=uiFlyItems(k);
+      ['hist'].forEach(function(k){ var d=document.createElement('div'); d.innerHTML=uiFlyItems(k);   // v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone
         [].slice.call(d.querySelectorAll('button')).forEach(function(b){ var t=[].slice.call(b.childNodes).filter(function(n){ return n.nodeType===3; }).map(function(n){ return n.textContent; }).join('');
           if(/^(?:(?![●○$])[^\\p{L}\\p{N}\\s"'“(])+\\s/u.test(t.trim()+' ')) bad.push(k+': '+t.trim().slice(0,30)); }); });
       _keptMeta=null; syncBtns(); return JSON.stringify(bad); })()`), '[]');
@@ -3657,10 +3655,17 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   // v2.10 A: FYDP Disconnects is a FYDP view, beside the Spruills (item 130)
   // v2.12 W3: Fit to the PPBE position (item 134) is a FYDP view, after PPBE Budget Positions
   // v2.24 (item 162): the section is Budget Year; Active Year Execution, QPE coverage and ORBIT vs CCaR are gone
-  chk(name, 'contents', 'the views, one home each on the left menu: FYDP ▸ and Budget Year ▸',
-    J([flyCalls('fydp'), flyCalls('exec')]),
-    J([['toggleFydp', 'toggleP2'], ['toggleFc', 'toggleCr']]));   // v2.19 (item 150): the Spruills, FYDP Disconnects, the fit and the funds flow are gone
-  chk(name, 'contents', 'what the File menu held, each in one place: Program offices; Audit; Imports & exports; Save’s ▾; Live view and Save diagnostics under Setup',
+  // v2.26 (item 208, option B): the four views FYDP ▸ and Budget Year ▸ listed are entries of their own, under the headings FYDP and
+  // Budget Year: each entry pressed runs its view's call (mRun's, after the click), and nothing else of the four
+  ev(`window.__ran=[]; window.__keep={}; ['toggleFydp','toggleP2','toggleFc','toggleCr'].forEach(function(f){ window.__keep[f]=window[f];
+      window[f]=function(){ window.__ran.push(f); }; });
+    ['fyplan','ppbe','fcast','crcash'].forEach(function(k){ window.__ran.push('['+k+']'); document.getElementById('uiNav_'+k).click(); }); 'ok'`);
+  await new Promise(r => setTimeout(r, 40));
+  const ranOwn = ev(`(function(){ var r=window.__ran.slice(); Object.keys(window.__keep).forEach(function(f){ window[f]=window.__keep[f]; }); return JSON.stringify(r); })()`);
+  chk(name, 'contents', 'the views, one home each on the left menu: the four reports are entries of their own under FYDP and Budget Year, each running its view',
+    J([ev(`JSON.stringify(['uiNg_fydp','uiNg_budget'].map(function(g){ return [].map.call(document.querySelectorAll('#'+g+' button[id^="uiNav_"]'), function(b){ return b.id.slice(6); }); }))`), ranOwn]),
+    J([J([['fyplan', 'ppbe', 'cyc'], ['fcast', 'crcash']]), J(['[fyplan]', '[ppbe]', '[fcast]', '[crcash]', 'toggleFydp', 'toggleP2', 'toggleFc', 'toggleCr'])]));   // v2.19 (item 150): the Spruills, FYDP Disconnects, the fit and the funds flow are gone
+  chk(name, 'contents', 'what the File menu held, each in one place: Program Offices; Audit; Imports & Exports; Save’s ▾; Live view and Save diagnostics under Setup',
     J([callsIn('#dd_offices .mi'), callsIn('#dd_audit .mi'), callsIn('#dd_boards .mi'), callsIn('#dd_save .mi'), callsIn('#dd_setup > .mi')]),
     J([['publishPmoCopy', 'subOpenReview', "uiPmoLoad('one')", "uiPmoLoad('all')"], ['toggleJrnl', 'showLog', 'takePen', 'whoAmI'],
        // v2.15 W3: Save’s ▾ holds Save as a new file… and Choose another file… too (item 146)
@@ -3672,7 +3677,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
   const homes = ev(`(function(){ syncBtns(); const out={};
       const lists=[].slice.call(document.querySelectorAll('.menu[id^="m_"] .mdd')).concat(['dd_reports','dd_data','dd_setup','dd_boards','dd_offices','dd_audit','dd_kept','dd_save']
         .map(function(id){ return document.getElementById(id); }).filter(Boolean));
-      ['fydp','exec','hist'].forEach(function(k){ const d=document.createElement('div'); d.id='fly_'+k; d.innerHTML=uiFlyItems(k); lists.push(d); });
+      ['hist'].forEach(function(k){ const d=document.createElement('div'); d.id='fly_'+k; d.innerHTML=uiFlyItems(k); lists.push(d); });   // v2.26 (item 208): the one flyout that draws its own
       ['setBaseYear','resetYear','toggleRlg'].forEach(function(f){ out[f]=[];
         lists.forEach(function(dd){
           if([].slice.call(dd.querySelectorAll('button')).some(function(e){ return (e.getAttribute('onclick')||'').indexOf(f)>=0; })) out[f].push(dd.id); }); });
@@ -7817,7 +7822,7 @@ await (async () => {
     const whole = lines(B).filter(e => e.p[0] === 'custom' && e.p.length === 2 && typeof e.p[1] === 'string').length;
     chk(name, '(d) the panel', 'each whole added-requirement line reads “not put back here”, with why on hover',
       // v2.15 W3: the wording names the menus as they are (item 146: "Delete this added requirement", and earlier copies of the board file)
-      J(cells.filter(t => /^An added requirement as a whole — added or removed — is not put back from the change journal\. To take one out, use Delete this added requirement on its row’s ⋯ menu; to bring one back, open an earlier saved copy of the board file \(or, working out of the shared folder, History & recovery › Earlier copies…\)\.$/.test(t)).length), J(whole));
+      J(cells.filter(t => /^An added requirement as a whole — added or removed — is not put back from the change journal\. To take one out, use Delete this added requirement on its row’s ⋯ menu; to bring one back, open an earlier saved copy of the board file \(or, working out of the shared folder, History & Recovery › Earlier copies…\)\.$/.test(t)).length), J(whole));
     chk(name, '(e) the panel', 'and the line filed by place reads it too, with its own reason',
       J(cells.filter(t => /^Recorded before v2\.14 by its place in the list of added requirements\. Put back now, it could land on another requirement, so it is not offered\.$/.test(t)).length), '1');
     B.ev(`jrnlOpen=false; render(); 'ok'`);
@@ -10276,14 +10281,15 @@ await (async () => {
     // 1. every handler the page draws -- the left menu's lists, its flyouts, Needs attention and the guide -- names no removed feature
     const GONE = /\b(toggleSp|spGather|pmoDetail|toggleFdc|exportFdc|fdc[A-Z]\w*|toggleFit|toggleFlow|exportFlow|flowCalc|exportCoa|toggleCoa|toggleIds|exportIdsReq|aiExport|aiImport|aiShow|exportAceTieout|toggleAce|importAce|aceRepShow|aceColAsk)\b/;
     const calls = JSON.parse(ev(`(function(){ syncBtns(); var d=document.createElement('div');
-      d.innerHTML=['fydp','exec','hist'].map(function(k){ return uiFlyItems(k); }).join('');
+      d.innerHTML=['hist'].map(function(k){ return uiFlyItems(k); }).join('');   // v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone
       var all=[].slice.call(document.querySelectorAll('[onclick]')).concat([].slice.call(d.querySelectorAll('[onclick]')));
       return JSON.stringify(all.map(function(e){ return e.getAttribute('onclick'); })); })()`));
     chk(name, 'handlers', 'no handler on the page or in a flyout calls a removed feature', J(calls.filter(c => GONE.test(c))), '[]');
     chk(name, 'handlers', 'CONTROL: the page draws handlers to judge (more than a hundred)', calls.length > 100, true);
-    chk(name, 'FYDP', 'FYDP ▸ is the five-year spend plan and PPBE Budget Positions, nothing else',
-      ev(`(function(){ var d=document.createElement('div'); d.innerHTML=uiFlyItems('fydp'); return JSON.stringify([].map.call(d.querySelectorAll('[onclick]'), function(b){ return (b.getAttribute('onclick').match(/toggle\\w+/)||[''])[0]; })); })()`),
-      J(['toggleFydp', 'toggleP2']));
+    // v2.26 (item 208): FYDP is a heading, and FYDP ▸'s two items entries under it, with Cycles & Compare
+    chk(name, 'FYDP', 'under FYDP: the five-year spend plan, PPBE Budget Positions and Cycles & Compare, nothing else',
+      ev(`JSON.stringify([].map.call(document.querySelectorAll('#uiNg_fydp [onclick]'), function(b){ return b.getAttribute('onclick'); }))`),
+      J(["uiGo('fyplan',this)", "uiGo('ppbe',this)", "uiGo('cyc',this)"]));
     // 2. the guide names none of them as something ORBIT does
     const help = ev(`(function(){ var t=document.getElementById('helpDoc'); return t? t.innerHTML : ''; })()`);
     chk(name, 'the guide', 'no section on the IDS batch, the cost estimate import or the funds flow',
@@ -10458,8 +10464,10 @@ await (async () => {
       J([mn.fold, mn.icons, mn.tips, mn.brand, mn.after, mn.before]), J([false, 0, 0, false, true, true]));
     // v2.23 W3: Allocate (item 159), between Funding and FYDP
     chk(name, 'menu', 'its entries are words, in order', J(mn.words),
-      // v2.24 (item 162): the section Execution reads Budget Year
-      J(['Requirements', 'Funding', 'Allocate', 'FYDP', 'Budget Year', 'Cycles & compare', 'Brief', 'Reports & exports', 'Imports & exports', 'Data', 'Program offices', 'Audit', 'History & recovery', 'Setup']));
+      // v2.24 (item 162): the section Execution reads Budget Year. v2.26 (item 208, option B): every word capitalised, as APEX's are, and
+      // the four reports FYDP ▸ and Budget Year ▸ listed are entries of their own, where FYDP and Budget Year stood
+      J(['Requirements', 'Funding', 'Allocate', 'Five-Year Spend Plan', 'PPBE Budget Positions', 'Cycles & Compare', 'Spend Plan Forecast', 'CR Cash Needs', 'Brief',
+         'Reports & Exports', 'Imports & Exports', 'Data', 'Program Offices', 'Audit', 'History & Recovery', 'Setup']));
     // 4. the rows' title band
     // v2.22 W1: the band's title is its own span now, beside the table's filter chips
     const band = () => ev(`(document.getElementById('gridBandT')||{}).textContent||''`);
@@ -10655,13 +10663,15 @@ await (async () => {
     // v2.22 integration: the find box calls the palette's own opener (cmdOpen), so the check reads that the palette opened
     const fr = JSON.parse(ev(`(function(){ var got=[]; document.getElementById('cmdOpen').click();
       var cp=document.getElementById('cmdPanel'); if(cp && dlgIsOpen(cp)) got.push('palette open'); try{ cmdClose(); }catch(e){}
-      var m=document.getElementById('uiSide'), seq=[].map.call(m.children, function(e){ return e.classList.contains('uiGrp')? '['+e.textContent+']' : e.id.replace('uiNav_',''); });
+      var m=document.getElementById('uiSide'), seq=[].map.call(m.querySelectorAll('.uiGrp, button[id^="uiNav_"]'), function(e){ return e.classList.contains('uiGrp')? '['+e.textContent+']' : e.id.replace('uiNav_',''); });
       return JSON.stringify({ key:got, inHdr:!!document.querySelector('.hdr #cmdOpen'), seq:seq, add:document.querySelectorAll('#uiAddBtn').length, toolAdd:document.getElementById('toolAdd').className,
         tbar:!!document.querySelector('#uiPage .uiHd .tbar'), top:!!document.querySelector('#topStack .tbar, #topStack #posture') }); })()`));
     chk(name, 'frame', 'the find box is in the header and opens the Ctrl K palette', J([fr.inHdr, fr.key]), J([true, ['palette open']]));
     // v2.23 W3: Allocate (item 159) sits between Funding and FYDP
-    chk(name, 'frame', 'the left menu reads PLAN, its pages, then BOARD from Reports & exports', J(fr.seq),
-      J(['[Plan]', 'req', 'fund', 'alloc', 'fydp', 'exec', 'cyc', 'brief', '[Board]', 'rep', 'imp', 'data', 'pmo', 'aud', 'hist', 'setup']));
+    // v2.26 (item 208, option B): five headings by the job, as APEX's menu has them (PLAN, then BOARD from Reports & exports, until v2.26)
+    chk(name, 'frame', 'the left menu reads its five headings by the job, each with its entries: Plan, FYDP, Budget Year, Briefing, Board', J(fr.seq),
+      J(['[Plan]', 'req', 'fund', 'alloc', '[FYDP]', 'fyplan', 'ppbe', 'cyc', '[Budget Year]', 'fcast', 'crcash', '[Briefing]', 'brief', 'rep',
+         '[Board]', 'imp', 'data', 'pmo', 'aud', 'hist', 'setup']));
     chk(name, 'frame', 'one Add requirement, in the main-button look, the task bar in the page’s heading and nothing of it in the sticky top',
       J([fr.add, fr.toolAdd, fr.tbar, fr.top]), J([0, 'btn pri', true, false]));
     chk(name, 'errors', 'no page error', errors.length, 0);
@@ -12650,28 +12660,28 @@ await (async () => {
       var take=function(root){ root.querySelectorAll('*').forEach(function(e){ for(var i=0;i<e.attributes.length;i++){ var a=e.attributes[i];
         if(/^on/.test(a.name) && re.test(a.value)) out.push(a.value.slice(0,60)); } }); };
       take(document);
-      ['fydp','exec','hist'].forEach(function(k){ var d=document.createElement('div'); d.innerHTML=uiFlyItems(k); take(d); });
+      ['hist'].forEach(function(k){ var d=document.createElement('div'); d.innerHTML=uiFlyItems(k); take(d); });   // v2.26 (item 208): the one flyout that draws its own
       return JSON.stringify([out, !!document.getElementById('srcFile')]); })()`);
     chk(name, 'gone', 'no control on the page or in a flyout opens one of them, and the QPE file input is gone', hits, J([[], false]));
     chk(name, 'gone', 'the Data panel has no CCaR QPE card', ev(`String(/QPE/.test(document.getElementById('dd_data').textContent))`), 'false');
     chk(name, 'gone', 'CONTROL: the Data panel still offers the CCaR records list and the BAE extract',
       ev(`String(/CCaR records/i.test(document.getElementById('dd_data').textContent) && /BAE/.test(document.getElementById('dd_data').textContent))`), 'true');
     // 2. the section is Budget Year, holding exactly the forecast and the CR cash
-    chk(name, 'Budget Year', 'the left menu’s entry reads Budget Year (its key and id stay exec / uiNav_exec)',
-      ev(`(document.querySelector('#uiNav_exec .t')||{}).textContent||''`), 'Budget Year');
-    chk(name, 'Budget Year', 'its flyout is headed Budget Year and holds exactly Spend Plan Forecast and CR Cash Needs',
-      ev(`(function(){ var d=document.createElement('div'); d.innerHTML=uiFlyItems('exec');
-        return JSON.stringify([((d.querySelector('.uiFh')||{}).textContent||'').trim(),
-          [].map.call(d.querySelectorAll('[onclick]'), function(e){ return (e.getAttribute('onclick').match(/\\b(toggle\\w+)/)||[])[1]||e.getAttribute('onclick'); })]); })()`),
-      J(['Budget Year', ['toggleFc', 'toggleCr']]));
+    // v2.26 (item 208): Budget Year is a heading (an entry with a flyout, uiNav_exec, until v2.26), and its two items entries under it
+    chk(name, 'Budget Year', 'the left menu’s heading reads Budget Year',
+      ev(`(document.querySelector('#uiNg_budget .uiGrp')||{}).textContent||''`), 'Budget Year');
+    chk(name, 'Budget Year', 'under it, exactly Spend Plan Forecast and CR Cash Needs',
+      ev(`JSON.stringify([].map.call(document.querySelectorAll('#uiNg_budget [onclick]'), function(e){ return [(e.textContent||'').trim(), e.getAttribute('onclick')]; }))`),
+      J([['Spend Plan Forecast', "uiGo('fcast',this)"], ['CR Cash Needs', "uiGo('crcash',this)"]]));
     // 3. the guide: no path to anything removed, every Budget Year path names one of the two, and it is still under its size
     const help = JSON.parse(ev(`(function(){ var t=document.getElementById('helpDoc'), c=t.content;
       return JSON.stringify([t.innerHTML.length,
         /Execution \\u203a|Execution \\u25b8|Active Year Execution|QPE coverage|ORBIT vs CCaR|WBS from execution data|Import CCaR QPE/.test(c.textContent),
         [].map.call(c.querySelectorAll('.mp[data-m="exec"]'), function(e){ return e.textContent; })]); })()`));
     chk(name, 'Help', 'the guide names no Execution path and none of the removed views or imports', help[1], false);
-    chk(name, 'Help', 'every path the guide gives into the section reads Budget Year › Spend Plan Forecast… or Budget Year › CR Cash Needs…',
-      J([help[2].length > 0, help[2].filter(t => !/^Budget Year › (Spend Plan Forecast|CR Cash Needs)…$/.test(t))]), J([true, []]));
+    // v2.26 (item 208): the entry's own words, without the … the flyout's items carried
+    chk(name, 'Help', 'every path the guide gives into the section reads Budget Year › Spend Plan Forecast or Budget Year › CR Cash Needs',
+      J([help[2].length > 0, help[2].filter(t => !/^Budget Year › (Spend Plan Forecast|CR Cash Needs)$/.test(t))]), J([true, []]));
     chk(name, 'Help', 'CONTROL: the guide is under its 70,000-character budget', help[0] < 70000, true);
     // 4. the realignment offers no active-year source, however much execution data the board carries
     ev(`rlgOpen=true; render(); 'ok'`);
@@ -13184,7 +13194,7 @@ await (async () => {
       return {open:document.getElementById('certPanel').classList.contains('open'), h:q('h4.certT'), meta:q('.certMeta dd'), sum:q('.certSum'),
         ok:q('li.certC.ok').length, no:q('li.certC.no').length, note:q('.certNote'), mark:q('.certMark'), btns:q('.certBtns button'),
         say:(document.getElementById('certSay')||{}).textContent||''}; })())`));
-    chk(name, 'box', 'Reports & exports › Working Documents › Certify This Board opens the box and draws the certificate', J([drawn, box.open, box.h]), J([true, true, ['ORBIT board certificate']]));
+    chk(name, 'box', 'Reports & Exports › Working Documents › Certify This Board opens the box and draws the certificate', J([drawn, box.open, box.h]), J([true, true, ['ORBIT board certificate']]));
     chk(name, 'box', 'it names the file, the build, who ran it, the appropriation and the years checked',
       J([box.meta.length, box.meta[1] === ev('BUILD'), /by Pat Certifier$/.test(box.meta[2] || ''), box.meta[3], /^FY27/.test(box.meta[4] || '')]), J([5, true, true, 'O&M', true]));
     chk(name, 'box', 'six checks hold, one line says so, and Full Fund is named as certified on its own board',

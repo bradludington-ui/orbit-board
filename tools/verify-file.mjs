@@ -146,7 +146,7 @@ async function boardChecks(sec, html, slug) {
   if (!Array.isArray(R.checks) || !R.checks.length) { check(sec, false, 'the board’s checks ran', 'it returned no checks'); return R; }
   if (!!R.ok !== R.checks.every(c => !!c.ok)) check(sec, false, 'the board’s verdict is its checks’', `it says ${R.ok ? 'every check holds' : 'a check fails'}, and its checks say otherwise`);
   const yrs = (R.years || []).map(y => 'FY' + String(y).slice(-2));
-  note(sec, `${R.ap}${R.copy ? ' (a PMO copy)' : ''} · ${yrs.length ? 'years ' + yrs.join(', ') : 'no year'} · ${R.build} · the same checks as Reports & exports › Working Documents › Certify This Board`);
+  note(sec, `${R.ap}${R.copy ? ' (a PMO copy)' : ''} · ${yrs.length ? 'years ' + yrs.join(', ') : 'no year'} · ${R.build} · the same checks as Reports & Exports › Working Documents › Certify This Board`);
   for (const c of R.checks || []) {
     check(sec, !!c.ok, c.what, c.detail);
     const F = c.fails || [];

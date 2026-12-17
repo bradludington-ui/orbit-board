@@ -93,8 +93,9 @@ const census = await page.evaluate(() => {
   // boxes (Reports & exports' sections, Data's cards, Imports & exports' cards) and its flyouts (Program offices, Audit,
   // History & recovery, Setup with its folded groups, Save's ▾, FYDP, Budget Year). Each is read as a menu: its entry on the
   // left is its header, a section's, card's or flyout's heading is a group, and every item in order with its call and hint.
+  // v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone -- their four reports are entries of their own, which open no list
   const LISTS = [['rep', 'dd_reports'], ['imp', 'dd_boards'], ['data', 'dd_data'], ['pmo', 'dd_offices'], ['aud', 'dd_audit'],
-                 ['hist', null], ['setup', 'dd_setup'], ['save', 'dd_save'], ['fydp', null], ['exec', null]];
+                 ['hist', null], ['setup', 'dd_setup'], ['save', 'dd_save']];
   for (const [k, id] of LISTS) {
     const nav = document.getElementById('uiNav_' + k); if (!nav) continue;
     let root = id ? document.getElementById(id) : null;

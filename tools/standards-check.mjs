@@ -63,7 +63,8 @@ const SC = {
 // finding per instance is a baseline nobody can read and a diff nobody can review. The key is what
 // makes two findings the same PROBLEM -- a colour pair, a handler, a control shape -- and the count
 // rides along so the scale is still visible.
-const PROBE = () => {
+// v2.26 (item 208): root, when given, limits what is measured to the elements inside it (the phone's menu pass, below)
+const PROBE = (root) => {
   const out = [];
   const px = v => parseFloat(v) || 0;
 
@@ -122,6 +123,7 @@ const PROBE = () => {
 
   // 1.4.3 — text against what is actually behind it
   for (const el of document.querySelectorAll('body *')) {
+    if (root && !el.closest(root)) continue;
     const t = ownText(el);
     if (!t || !vis(el)) continue;
     const cs = getComputedStyle(el);
@@ -141,6 +143,7 @@ const PROBE = () => {
   // carries the same control rather than 115 copies of it.
   const CTRL = 'button, input, select, textarea, a[href], [onclick], [onchange]';
   for (const el of document.querySelectorAll(CTRL)) {
+    if (root && !el.closest(root)) continue;
     if (!vis(el)) continue;
     const tag = el.tagName.toLowerCase();
     const h = (el.getAttribute('onclick') || el.getAttribute('onchange') || '')
@@ -170,6 +173,7 @@ const PROBE = () => {
   // div on the page would be noise, and 1.4.11 is about user interface components.
   const STATEFUL = 'button, input, select, textarea, a[href], [onclick], [onchange], .rchip, .chip';
   for (const el of document.querySelectorAll(STATEFUL)) {
+    if (root && !el.closest(root)) continue;
     if (!vis(el)) continue;
     const cs = getComputedStyle(el);
     const w = Math.max(px(cs.borderTopWidth), px(cs.borderBottomWidth),
@@ -195,6 +199,7 @@ const PROBE = () => {
   // 1.3.1 — a data table with no header cells states no relationship between a figure and what it
   // is a figure OF. The exports are read by other people in other tools; this is the on-screen half.
   for (const t of document.querySelectorAll('table')) {
+    if (root && !t.closest(root)) continue;
     if (!vis(t)) continue;
     const rows = t.querySelectorAll('tr');
     if (rows.length < 3) continue;                       // a two-row layout table states nothing
@@ -211,6 +216,7 @@ const PROBE = () => {
   // entry covers every row carrying the same control. Not a finding: a panel's backdrop, which closes
   // on a click OUTSIDE the panel -- every panel has its own close button and Esc.
   for (const el of document.querySelectorAll('[onclick]')) {
+    if (root && !el.closest(root)) continue;
     if (!vis(el)) continue;
     const tag = el.tagName;
     const native = /^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|OPTION)$/.test(tag) || (tag === 'A' && el.hasAttribute('href'));
@@ -305,7 +311,12 @@ for (const build of BUILDS) {
     // fold to icons is gone with the icons; Save and its unsaved badge are in the header.) Work kept aside
     // is set, so History & recovery and the save state show their controls.
     // v2.13 (item 136): and the PPBE cycle's (cyc), its list naming every appropriation's cycle
-    for (const m of ['view', 'fy', 'cyc', 'pmo', 'basis', 'modetools', '(row)', 'left:rep', 'left:imp', 'left:data', 'left:fydp', 'left:exec',
+    // v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone; their four reports are entries of their own, each opening its box
+    // (left:fyplan, left:ppbe, left:fcast, left:crcash), opened from its entry the way a person does and measured open, as the
+    // three boxes are. Each must have opened, or the run fails.
+    const LEFT_BOX = { fyplan: 'fydpPanel', ppbe: 'ppPanel', fcast: 'fcPanel', crcash: 'crPanel' };
+    for (const m of ['view', 'fy', 'cyc', 'pmo', 'basis', 'modetools', '(row)', 'left:rep', 'left:imp', 'left:data',
+                     'left:fyplan', 'left:ppbe', 'left:fcast', 'left:crcash',
                      'left:pmo', 'left:aud', 'left:hist', 'left:setup', 'left:save', 'left:dirty']) {
       await page.evaluate(m => { try {
         if (m === 'basis' || m === 'modetools') { uiMode = 'fund'; uiApply(); render(); }
@@ -314,10 +325,14 @@ for (const build of BUILDS) {
           _keptMeta = { t: 1700000000000, why: 'folder' }; render();
           if (k === 'rep') uiRepOpen(); else if (k === 'imp') uiImpOpen(); else if (k === 'data') uiDataOpen();
           else if (k === 'dirty') { DIRTY = true; syncBtns(); }
+          else if (k === 'fyplan' || k === 'ppbe' || k === 'fcast' || k === 'crcash') uiGo(k, document.getElementById('uiNav_' + k));
           else uiFlyOpen(k, document.getElementById('uiNav_' + k)); }
         else { rowMenuId = null; openMenu = m; syncBtns(); } } catch (e) {} }, m);
       await page.waitForTimeout(150);
       for (const f of await page.evaluate(PROBE)) record(build, theme, f);
+      if (LEFT_BOX[m.slice(5)] && !(await page.evaluate(id => !!document.querySelector('#' + id + '.open > .modal'), LEFT_BOX[m.slice(5)])))
+        record(build, theme, { sc: 'coverage', key: `the box ${m} opens was not on screen to measure`,
+          detail: `#${LEFT_BOX[m.slice(5)]} was NOT open after its entry was pressed`, n: 1 });
       if (m === 'cyc') { const cl = await page.evaluate(() => { const d = document.getElementById('dd_cyc');
           return !!d && d.getClientRects().length > 0 && d.querySelectorAll('.cycall-row').length >= 2 && d.querySelectorAll('button.mi').length >= 3; });
         if (!cl) record(build, theme, { sc: 'coverage', key: 'the PPBE cycle’s list was not on screen to measure',
@@ -332,6 +347,7 @@ for (const build of BUILDS) {
       }
       if (gs.length) await page.evaluate(m => { try { menuGrpOpen[m] = ''; syncBtns(); } catch (e) {} }, gk);
       if (m.indexOf('left:') === 0) await page.evaluate(() => { try { uiFlyClose(); uiRepClose(); uiImpClose(); uiDataClose();
+        if (fydpOpen) toggleFydp(); if (ppOpen) toggleP2(); if (fcOpen) toggleFc(); if (crOpen) toggleCr();
         uiSync(); DIRTY = false; _keptMeta = null; syncBtns(); } catch (e) {} });
     }
     await page.evaluate(() => { try { openMenu = null; rowMenuId = null; uiMode = 'review'; uiApply(); syncBtns(); render(); } catch (e) {} });
@@ -717,6 +733,24 @@ for (const build of BUILDS) {
       if (edFocus.n < 5) record(build, theme, { sc: 'coverage', key: 'the edit box’s controls were not sampled for a visible focus',
         detail: `${edFocus.n} control shape(s) of the box took focus to be sampled`, n: 1 });
     }
+    // v2.26 (item 208): THE PHONE'S MENU BUTTON AND THE MENU IT OPENS. At 640px and narrower the left menu folds behind one Menu
+    // button (#uiNavBtn); pressed, the menu opens under it, two entries to a row. Neither is painted at 1700px, so both are measured
+    // here at 390px, folded and open, and only they are (PROBE's root): the rest of the board below 760px is for reviewing only, as
+    // v2.17 left it, and is not this pass's business. Both must have been on screen, or the run fails.
+    const phone = { btn: false, open: false };
+    await page.evaluate(() => { try { if (typeof erClose === 'function') erClose(); } catch (e) {} });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(250);
+    phone.btn = await page.evaluate(() => { try { const b = document.getElementById('uiNavBtn'), s = document.getElementById('uiSide');
+      return !!b && b.getClientRects().length > 0 && s.getClientRects().length === 0; } catch (e) { return false; } });
+    if (phone.btn) for (const f of await page.evaluate(PROBE, '#uiNavBtn, #uiSide')) record(build, theme, f);
+    phone.open = await page.evaluate(() => { try { uiNavToggle(); const s = document.getElementById('uiSide');
+      return document.documentElement.classList.contains('ui-navopen') && s.getClientRects().length > 0
+        && [...s.querySelectorAll('.uiNi')].filter(e => e.getClientRects().length > 0).length === 16; } catch (e) { return false; } });
+    await page.waitForTimeout(150);
+    if (phone.open) for (const f of await page.evaluate(PROBE, '#uiNavBtn, #uiSide')) record(build, theme, f);
+    if (!phone.btn || !phone.open) record(build, theme, { sc: 'coverage', key: 'the phone’s Menu button and its menu were not on screen to measure',
+      detail: `at 390px the Menu button ${phone.btn ? 'was' : 'was NOT'} drawn with the menu folded; the menu ${phone.open ? 'was' : 'was NOT'} drawn open`, n: 1 });
     await page.close();
   }
 }

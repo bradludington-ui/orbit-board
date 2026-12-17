@@ -223,8 +223,12 @@ console.log('\n' + FILE.split('/').pop());
       const el = document.getElementById(id); if (!el) return;
       el.querySelectorAll('[onclick]').forEach(e => out.push(e.getAttribute('onclick')));
     });
-    if (typeof uiFlyItems === 'function') ['fydp', 'exec', 'hist'].forEach(k => { const d = document.createElement('div'); d.innerHTML = uiFlyItems(k);
+    if (typeof uiFlyItems === 'function') ['hist'].forEach(k => { const d = document.createElement('div'); d.innerHTML = uiFlyItems(k);
       d.querySelectorAll('[onclick]').forEach(e => out.push(e.getAttribute('onclick'))); });
+    // v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone; their four reports are entries of their own, each running its call from
+    // uiGo -- read as the call it makes, as a list's item is
+    if (typeof uiGo === 'function') { const re = /k==='(\w+)'\)\{[^}]*?(mRun\(\w+\))/g; let x;
+      while ((x = re.exec(String(uiGo)))) if (document.getElementById('uiNav_' + x[1])) out.push(x[2]); }
     return out.join('\n');
   });
   for (const [menu, list] of Object.entries(OLD)) {
