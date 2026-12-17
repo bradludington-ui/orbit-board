@@ -1,0 +1,16 @@
+{"id":"fc-weights-not-dollars","status":"caught","by":"board","ms":17740,"tried":1}
+{"id":"fc-drops-unscheduled","status":"caught","by":"board","ms":35453,"tried":1}
+{"id":"fc-mand-not-carried","status":"caught","by":"board","ms":34704,"tried":1}
+{"id":"mon-grand-skips-none","status":"caught","by":"excel","ms":39734,"tried":1}
+{"id":"mon-block-drops-nod","status":"caught","by":"excel","ms":23701,"tried":1}
+{"id":"inc-residual-netted","status":"caught","by":"board","ms":23406,"tried":1}
+{"id":"inc-residual-basis","status":"caught","by":"board","ms":38085,"tried":1}
+{"id":"fc-board-weighted","status":"caught","by":"recon[19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34]","ms":126491,"tried":3}
+{"id":"inc-residual-ignores-prior","status":"caught","by":"board","ms":41638,"tried":1}
+{"id":"cut-natm-unguarded","status":"caught","by":"board","ms":47546,"tried":1}
+{"id":"cut-natu-half-guarded","status":"caught","by":"board","ms":57961,"tried":1}
+{"id":"abs-take-netted","status":"caught","by":"board","ms":66202,"tried":1}
+{"id":"abs-floor-not-spread","status":"caught","by":"board","ms":1212142,"tried":1}
+{"id":"fc-plan-literal","status":"caught","by":"board","ms":1414493,"tried":3}
+{"id":"sb-floor-drops-mc","status":"caught","by":"board","ms":1279551,"tried":2}
+{"id":"sb-mc-coverage","status":"caught","by":"board","ms":1273040,"tried":2}
