@@ -135,3 +135,15 @@
 {"id":"v222-w3-budget-said-twice","status":"caught","by":"other","ms":83238,"tried":5}
 {"id":"v222-w3-savenext-unsaved","status":"caught","by":"board","ms":2553585,"tried":1}
 {"id":"v222-w3-box-builder-words","status":"caught","by":"other","ms":147000,"tried":2}
+{"id":"v222-w3-savenext-over-refusal","status":"caught","by":"board","ms":2602762,"tried":1}
+{"id":"v222-w3-budget-automatic","status":"caught","by":"board","ms":2676583,"tried":2}
+{"id":"v222-w3-box-year-thrice","status":"caught","by":"board","ms":2597151,"tried":18}
+{"id":"v222-w3-box-star-note-wrong","status":"caught","by":"board","ms":2576666,"tried":5}
+{"id":"v222-w3-awd-month-again","status":"caught","by":"board","ms":2725746,"tried":2}
+{"id":"v222-w3-awd-blocks-joined","status":"caught","by":"board","ms":2674796,"tried":1}
+{"id":"v222-w3-awdorig-code","status":"caught","by":"board","ms":2043371,"tried":1}
+{"id":"v222-w3-fields-wbs-dropped","status":"caught","by":"board","ms":2018524,"tried":3}
+{"id":"v222-w3-clin-writes","status":"caught","by":"board","ms":2027692,"tried":1}
+{"id":"v222-w3-clin-count-short","status":"caught","by":"board","ms":2018196,"tried":1}
+{"id":"v222-w3-locked-unsaid","status":"caught","by":"board","ms":2580948,"tried":10}
+{"id":"v222-w3-years-by-id","status":"caught","by":"board","ms":2590693,"tried":17}
