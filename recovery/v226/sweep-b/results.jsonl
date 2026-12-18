@@ -48,3 +48,5 @@
 {"id":"v200-u44-picks-by-text","status":"caught","by":"recon[67,68,69,70,71]","ms":5907545,"tried":27}
 {"id":"v200-u44-copy-not-text-read","status":"caught","by":"recon[64,65,66]","ms":3210988,"tried":32}
 {"id":"v200-u44-same-ignores-terms","status":"caught","by":"recon[64,65,66]","ms":1945668,"tried":8}
+{"id":"v200-u44-same-ignores-kind","status":"caught","by":"recon[64,65,66]","ms":3372261,"tried":21}
+{"id":"v200-u44-awards-bulk-every","status":"caught","by":"recon[67,68,69,70,71]","ms":2922621,"tried":6}
