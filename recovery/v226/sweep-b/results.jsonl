@@ -39,3 +39,12 @@
 {"id":"v200-u44-block-push-open","status":"caught","by":"recon[59,60,61,62,63]","ms":2714655,"tried":5}
 {"id":"v200-u44-fix-saves-first","status":"caught","by":"recon[59,60,61,62,63]","ms":8333250,"tried":43}
 {"id":"v200-u44-tail-submittal-false","status":"caught","by":"recon[64,65,66]","ms":3079706,"tried":7}
+{"id":"v200-u44-own-same-by-name","status":"caught","by":"recon[64,65,66]","ms":2545242,"tried":40}
+{"id":"v200-u44-del-first-by-name","status":"caught","by":"recon[67,68,69,70,71]","ms":2558146,"tried":7}
+{"id":"v200-u44-same-name-words","status":"caught","by":"recon[67,68,69,70,71]","ms":3193263,"tried":5}
+{"id":"v200-u44-opening-replaces","status":"caught","by":"import[98]","ms":815052,"tried":2}
+{"id":"v200-u44-own-end-stays","status":"caught","by":"recon[64,65,66]","ms":2451098,"tried":30}
+{"id":"v200-u44-del-repeat-unkept","status":"caught","by":"recon[67,68,69,70,71]","ms":1856055,"tried":5}
+{"id":"v200-u44-picks-by-text","status":"caught","by":"recon[67,68,69,70,71]","ms":5907545,"tried":27}
+{"id":"v200-u44-copy-not-text-read","status":"caught","by":"recon[64,65,66]","ms":3210988,"tried":32}
+{"id":"v200-u44-same-ignores-terms","status":"caught","by":"recon[64,65,66]","ms":1945668,"tried":8}
