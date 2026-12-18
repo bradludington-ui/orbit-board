@@ -267,3 +267,10 @@
 {"id":"cycle-window-ignores-screen-year","status":"caught","by":"board","ms":118813,"tried":1}
 {"id":"cycle-lock-no-reference","status":"caught","by":"recon[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]","ms":10482,"tried":1}
 {"id":"cycle-lock-projects-screen-year","status":"caught","by":"board","ms":120400,"tried":1}
+{"id":"cycle-legacy-not-migrated","status":"caught","by":"board","ms":958594,"tried":1}
+{"id":"cycle-file-drops-store","status":"caught","by":"import[213,214,215,216,217,218]","ms":25580,"tried":1}
+{"id":"cycle-unlock-unstamped","status":"caught","by":"board","ms":1023319,"tried":2}
+{"id":"view-save-not-refused","status":"caught","by":"board","ms":3695831,"tried":45}
+{"id":"cycle-import-replaces-lock","status":"caught","by":"board","ms":86963,"tried":1}
+{"id":"proposal-gate-open","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":3830,"tried":1}
+{"id":"proposal-dropped","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":42167,"tried":1}
