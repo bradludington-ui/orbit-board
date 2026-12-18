@@ -99,3 +99,16 @@
 {"id":"v212-rv3-door-pos-unchecked","status":"caught","by":"board","ms":2855250,"tried":31}
 {"id":"v212-rv3-door-cell-words","status":"caught","by":"board","ms":1330703,"tried":8}
 {"id":"v212-rv3-cell-words-zero","status":"caught","by":"board","ms":823044,"tried":4}
+{"id":"v212-rv3-cell-text-zero","status":"caught","by":"board","ms":1469947,"tried":8}
+{"id":"v212-rv3-door-line-null","status":"caught","by":"board","ms":3112556,"tried":27}
+{"id":"v212-rv3-door-lock-pos-unchecked","status":"caught","by":"board","ms":3782143,"tried":31}
+{"id":"v212-rv3-ba-raw-parts","status":"caught","by":"board","ms":1134247,"tried":1}
+{"id":"v212-rv3-ba-fractions-rounded","status":"caught","by":"board","ms":1183321,"tried":3}
+{"id":"v212-rv3-figs-text-unnamed","status":"caught","by":"board","ms":2132932,"tried":5}
+{"id":"v212-rv3-new-year-not-live","status":"caught","by":"board","ms":1045183,"tried":2}
+{"id":"v212-rv3-over-screen-year","status":"caught","by":"board","ms":526780,"tried":1}
+{"id":"v212-rv3-held-below-drawn","status":"caught","by":"board","ms":1576212,"tried":14}
+{"id":"v212-rv3-ba-adds-raw","status":"caught","by":"board","ms":2820242,"tried":23}
+{"id":"v212-rv3-lock-drops-tag","status":"caught","by":"board","ms":2613012,"tried":3}
+{"id":"v212-rv3-held-unclamped","status":"caught","by":"board","ms":4554216,"tried":54}
+{"id":"v212-rv3-att-names-tag","status":"caught","by":"board","ms":3951866,"tried":54}
