@@ -1314,6 +1314,9 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
 - **Questions for Brad:** (a) how many characters is the longest title in a real pull (the count only)? The column is sized
   to it. (b) A title longer than the smallest size holds: end it in "…" (one line, the whole title on the screen and in the
   workbook), or give it a second line? Nothing is built until he says go.
+- **His answer to (b)** (18 Dec 2026): *"For now let's do ..."*: a title longer than the smallest size holds ends in "…" on the
+  picture; the whole title stays on the screen and in the workbook. (a) not yet given: the column is sized to the
+  proposal's about 75 characters at full size and about 90 at the smallest until he gives the count.
 
 ## Later
 
