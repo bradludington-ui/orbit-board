@@ -90,3 +90,11 @@
 {"id":"v200-u44-follow-keys-reserved","status":"caught","by":"import[98]","ms":1839137,"tried":2}
 {"id":"v200-u44-diff-end-raw","status":"caught","by":"recon[67,68,69,70,71]","ms":4402289,"tried":13}
 {"id":"v200-u44-gone-shared-used","status":"caught","by":"recon[74,75]","ms":6077968,"tried":50}
+{"id":"v200-u44-name-unique-only","status":"caught","by":"recon[74,75]","ms":6519596,"tried":49}
+{"id":"v200-u44-rep-place-unheld","status":"caught","by":"recon[64,65,66]","ms":4063801,"tried":37}
+{"id":"v200-u44-rep-place-ungone","status":"caught","by":"recon[67,68,69,70,71]","ms":3546258,"tried":14}
+{"id":"v200-u44-follow-untouched","status":"caught","by":"recon[74,75]","ms":5262819,"tried":55}
+{"id":"v200-u44-del-place-naive","status":"caught","by":"recon[67,68,69,70,71]","ms":3424493,"tried":6}
+{"id":"v200-u44-snap-place-naive","status":"caught","by":"recon[64,65,66]","ms":2967097,"tried":42}
+{"id":"v200-u44-del-no-kept-on-no","status":"caught","by":"recon[67,68,69,70,71]","ms":3894025,"tried":7}
+{"id":"v200-u40-typed-duplicate-kept","status":"caught","by":"import[98]","ms":101842,"tried":2}
