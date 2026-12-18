@@ -77,3 +77,9 @@
 {"id":"v200-u44-own-key-text-only","status":"caught","by":"recon[72,73]","ms":3535517,"tried":29}
 {"id":"v200-u44-own-key-by-name","status":"caught","by":"import[98]","ms":1670737,"tried":2}
 {"id":"v200-u44-own-key-used","status":"caught","by":"recon[72,73]","ms":6087830,"tried":56}
+{"id":"v200-u44-own-key-none-only","status":"caught","by":"recon[72,73]","ms":7778127,"tried":53}
+{"id":"v200-u44-own-key-follow","status":"caught","by":"import[98]","ms":156199,"tried":2}
+{"id":"v200-u44-name-repeat","status":"caught","by":"recon[74,75]","ms":3233805,"tried":23}
+{"id":"v200-u44-gone-shared-unread","status":"caught","by":"recon[74,75]","ms":4027493,"tried":49}
+{"id":"v200-u44-own-key-rep-random","status":"caught","by":"recon[72,73]","ms":4454422,"tried":35}
+{"id":"v200-u44-diff-raw-keys","status":"caught","by":"recon[67,68,69,70,71]","ms":2679783,"tried":5}
