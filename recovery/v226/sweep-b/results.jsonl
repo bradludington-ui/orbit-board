@@ -64,3 +64,6 @@
 {"id":"v200-u44-moved-use-unsaid","status":"caught","by":"recon[67,68,69,70,71]","ms":4070481,"tried":13}
 {"id":"v200-u44-block-return-open","status":"caught","by":"recon[59,60,61,62,63]","ms":4113553,"tried":5}
 {"id":"v200-u44-block-sendback-open","status":"caught","by":"recon[59,60,61,62,63]","ms":3946461,"tried":6}
+{"id":"v200-u44-own-say-no-return","status":"caught","by":"recon[67,68,69,70,71]","ms":4183889,"tried":17}
+{"id":"v200-u44-moved-browser-first","status":"caught","by":"recon[72,73]","ms":3221286,"tried":18}
+{"id":"v200-u44-moved-browser-only","status":"caught","by":"recon[72,73]","ms":5264923,"tried":18}
