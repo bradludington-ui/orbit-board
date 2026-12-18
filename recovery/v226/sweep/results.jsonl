@@ -121,3 +121,10 @@
 {"id":"year-ask-not-carried","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":36521,"tried":2}
 {"id":"save-no-lt-escape","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":10937,"tried":1}
 {"id":"save-drops-awards","status":"caught","by":"other","ms":88689,"tried":1}
+{"id":"pkg-svc-unguarded","status":"caught","by":"import[16,17,18,19,20,21,22,23,24]","ms":2095979,"tried":5}
+{"id":"svc-guard-off","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":24250,"tried":2}
+{"id":"svc-pack-top-only","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":176299,"tried":8}
+{"id":"year-move-leaves-source","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":2080734,"tried":2}
+{"id":"svc-check-order-blind","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":1815,"tried":1}
+{"id":"year-drops-a-container","status":"caught","by":"import[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]","ms":3039694,"tried":2}
+{"id":"save-rounds-money","status":"caught","by":"board","ms":2741502,"tried":1}
