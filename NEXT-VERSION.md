@@ -1269,6 +1269,28 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   full run, the design check and photographs before and after at 1440, 1366 and 390 px would say so.
 - **Recommended:** build 1 (it is free). Leave 2 and 3 queued with item 196 unless pulls grow. Nothing is built until he says go.
 
+#### 208. APEX: each title on one line in the spend plans (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; queued, not built)
+- **What he sees:** in PMO Spend Plan, O&M, Full Fund, Initial Spares and OPN, a long title wraps onto two or three lines in
+  the *PMO / Title / Plan Event / CCaR* column. The column is held to 16–30 characters' widths of room (`.grid th.lab`,
+  `max-width:30em`; on a phone the pinned column is 11.5em).
+- **What testing showed** (18 Dec 2026, Chromium, the made-up pull with one title made 90 characters long): at 1440 px it
+  takes two lines, at 1366 px three, at 390 px three. The made-up pull's own titles are short enough to fit already.
+  Tried on a copy of the page with the title kept to one line: it fits on one line at 1440 and 1366 px, but the column
+  widens to the longest title (about 520 px for 90 characters) and the table no longer fits its box: Sep, FY28+, No date
+  and the right-hand Total move off the right and are reached by scrolling the table sideways (the box already does this
+  when a table is too wide; the page itself does not scroll sideways).
+- **Proposed** (his choice):
+  - **A. One line, whole title** (recommended): titles never wrap on a computer; when one is long, the table scrolls
+    sideways inside its box and the title column stays pinned on the left while the months move under it, so every line
+    can still be read against its figures. On a phone the pinned column keeps wrapping, since one line would cover the
+    screen.
+  - **B. One line, cut at a set width:** titles past about 40 characters' room end in "…" with the whole title on hover
+    and in Find. The table fits more often, but part of a long title is hidden.
+- Either way: PMO Spend Plan and the four appropriation plans together, every level of the tree (PMO, title, plan event,
+  CCaR); no figure moves. The Spend Plan PDFs and the Excel workbook are not changed by this. The design check, the full run
+  and photographs before and after at 1440, 1366 and 390 px.
+- **Question for Brad:** A or B? Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
