@@ -158,3 +158,13 @@
 {"id":"v222-int-onsay-silent-inc","status":"caught","by":"board","ms":2723209,"tried":1}
 {"id":"v222-int-menu-clear-keeps-inc","status":"caught","by":"board","ms":2785370,"tried":4}
 {"id":"v222-int-reassign-unnamed","status":"caught","by":"board","ms":2832061,"tried":1}
+{"id":"v222-rv-addsay-double-esc","status":"caught","by":"board","ms":2052099,"tried":1}
+{"id":"v222-rv-ccar-substring","status":"caught","by":"board","ms":3417847,"tried":28}
+{"id":"v222-rv-repair-cleared-flagged","status":"caught","by":"board","ms":2588749,"tried":1}
+{"id":"v222-rv-tiles-all-drawn-unused","status":"caught","by":"board","ms":2547680,"tried":1}
+{"id":"v222-rv-tiles-mand-withheld-silent","status":"caught","by":"board","ms":2574487,"tried":1}
+{"id":"v222-rv-fund-tile-withheld-silent","status":"caught","by":"board","ms":2618134,"tried":1}
+{"id":"v222-rv-recmsg-by-id","status":"caught","by":"board","ms":2693782,"tried":1}
+{"id":"v222-rv-recmsg-markup","status":"caught","by":"board","ms":2784041,"tried":1}
+{"id":"v222-rv-draft-writes-clins","status":"caught","by":"board","ms":2974312,"tried":1}
+{"id":"v222-rv-years-fill-replaces","status":"caught","by":"board","ms":2402655,"tried":1}
