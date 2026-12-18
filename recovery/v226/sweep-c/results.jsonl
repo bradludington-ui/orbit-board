@@ -216,3 +216,10 @@
 {"id":"v214-w1-picked-denied-kept","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":26341,"tried":1}
 {"id":"v214-w1-picked-remembered-early","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":1412048,"tried":4}
 {"id":"v214-w1-own-name-lost","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":2931646,"tried":16}
+{"id":"v214-w1-drops-unasked","status":"caught","by":"board","ms":2716537,"tried":2}
+{"id":"v214-w1-drops-cancel-writes","status":"caught","by":"board","ms":2312389,"tried":2}
+{"id":"v214-w1-drops-appns-blind","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":2396433,"tried":10}
+{"id":"v214-w1-drops-empty-carried","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":3186366,"tried":7}
+{"id":"v213-rv-view-cycle-unnamed","status":"caught","by":"board","ms":8240191,"tried":34}
+{"id":"v214-w1-drops-years-blind","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":4167796,"tried":14}
+{"id":"v214-w1-drops-cycles-blind","status":"caught","by":"import[144,145,146,147,148,149,150]","ms":3811239,"tried":10}
