@@ -67,3 +67,13 @@
 {"id":"v200-u44-own-say-no-return","status":"caught","by":"recon[67,68,69,70,71]","ms":4183889,"tried":17}
 {"id":"v200-u44-moved-browser-first","status":"caught","by":"recon[72,73]","ms":3221286,"tried":18}
 {"id":"v200-u44-moved-browser-only","status":"caught","by":"recon[72,73]","ms":5264923,"tried":18}
+{"id":"v200-u44-return-issued-only","status":"caught","by":"recon[59,60,61,62,63]","ms":4528681,"tried":7}
+{"id":"v200-u44-movable-no-split","status":"caught","by":"recon[72,73]","ms":7086908,"tried":23}
+{"id":"v200-u44-own-key-random","status":"caught","by":"import[98]","ms":205265,"tried":2}
+{"id":"v200-u44-movable-no-bool","status":"caught","by":"recon[72,73]","ms":8686924,"tried":39}
+{"id":"v200-u44-follow-used-only","status":"caught","by":"recon[72,73]","ms":6692153,"tried":56}
+{"id":"v200-u44-gone-moved-unread","status":"caught","by":"recon[72,73]","ms":2032925,"tried":20}
+{"id":"v200-u44-gone-not-moved","status":"caught","by":"recon[72,73]","ms":3933893,"tried":19}
+{"id":"v200-u44-own-key-text-only","status":"caught","by":"recon[72,73]","ms":3535517,"tried":29}
+{"id":"v200-u44-own-key-by-name","status":"caught","by":"import[98]","ms":1670737,"tried":2}
+{"id":"v200-u44-own-key-used","status":"caught","by":"recon[72,73]","ms":6087830,"tried":56}
