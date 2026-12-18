@@ -189,3 +189,15 @@
 {"id":"v213-136-fit-mixed-unnamed","status":"caught","by":"board","ms":3518718,"tried":22}
 {"id":"v213-136-lock-tags-copy","status":"caught","by":"board","ms":1336946,"tried":2}
 {"id":"v213-136-empty-other-mixed","status":"caught","by":"board","ms":2622761,"tried":10}
+{"id":"v213-136-own-refusal-unsaid","status":"caught","by":"board","ms":815946,"tried":1}
+{"id":"v213-rv-question-window","status":"caught","by":"board","ms":803047,"tried":4}
+{"id":"v213-rv-record-names-old-file","status":"caught","by":"board","ms":844775,"tried":3}
+{"id":"v213-rv-unreadable-no-plan","status":"caught","by":"board","ms":967625,"tried":1}
+{"id":"v213-rv-headline-every","status":"caught","by":"board","ms":1528654,"tried":1}
+{"id":"v213-rv-unreadable-unsaid","status":"caught","by":"board","ms":2459175,"tried":18}
+{"id":"v213-136-tab-ignored","status":"caught","by":"board","ms":5715680,"tried":62}
+{"id":"v213-rv-others-all-on-lead","status":"caught","by":"board","ms":1322587,"tried":6}
+{"id":"v213-136-tab-any-tag","status":"caught","by":"board","ms":6342798,"tried":62}
+{"id":"v213-rv-copy-box-live","status":"caught","by":"board","ms":1293255,"tried":2}
+{"id":"v213-rv-copy-lock-promises","status":"caught","by":"board","ms":1350170,"tried":3}
+{"id":"v213-rv-overview-empty-behind","status":"caught","by":"board","ms":1347768,"tried":2}
