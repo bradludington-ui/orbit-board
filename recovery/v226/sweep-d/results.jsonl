@@ -178,3 +178,12 @@
 {"id":"v223-w1-months-wrong-award","status":"caught","by":"board","ms":2202617,"tried":3}
 {"id":"v223-w1-chart-sched-counts-unsched","status":"caught","by":"board","ms":2186765,"tried":3}
 {"id":"v223-w1-fig-unf-beyond","status":"caught","by":"board","ms":2137807,"tried":4}
+{"id":"v222-fold-not-kept","status":"caught","by":"board","ms":8020950,"tried":43}
+{"id":"v223-w1-fig-mand-always","status":"caught","by":"board","ms":2667837,"tried":11}
+{"id":"v223-w1-svc-unf-beyond","status":"caught","by":"board","ms":2786478,"tried":4}
+{"id":"v223-w1-svc-drew-dropped","status":"caught","by":"board","ms":2921994,"tried":4}
+{"id":"v223-w1-svc-directed-as-drawn","status":"caught","by":"board","ms":2988661,"tried":3}
+{"id":"v223-w1-mand-col-always","status":"caught","by":"board","ms":3096458,"tried":11}
+{"id":"v223-w1-jrnl-every-line","status":"caught","by":"board","ms":2960157,"tried":10}
+{"id":"v223-w1-jrnl-oldest-first","status":"caught","by":"board","ms":2931053,"tried":10}
+{"id":"v223-w1-jrnl-narrowing-left","status":"caught","by":"board","ms":2955860,"tried":1}
