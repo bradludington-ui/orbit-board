@@ -369,3 +369,16 @@
 {"id":"cycles-file-dropped","status":"caught","by":"import[156,157,158,159,160]","ms":62715,"tried":3}
 {"id":"export-never-frees","status":"caught","by":"board","ms":278444,"tried":1}
 {"id":"pmo-refusal-silent","status":"caught","by":"other","ms":2804543,"tried":27}
+{"id":"fydp-copy-unstamped","status":"caught","by":"import[34,35,36,37,38,39,40]","ms":835082,"tried":4}
+{"id":"pmo-tab-copy-unstamped","status":"caught","by":"import[34,35,36,37,38,39,40]","ms":821272,"tried":5}
+{"id":"take-stores-always","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":8857319,"tried":20}
+{"id":"cycles-older-wins","status":"caught","by":"import[34,35,36,37,38,39,40]","ms":1845783,"tried":8}
+{"id":"dest-not-az","status":"caught","by":"import[34,35,36,37,38,39,40]","ms":11829,"tried":1}
+{"id":"dest-legacy-by-key","status":"caught","by":"import[82,83,84,85,86]","ms":1611139,"tried":2}
+{"id":"dest-delete-one-year","status":"caught","by":"import[34,35,36,37,38,39,40]","ms":17314,"tried":1}
+{"id":"dest-not-repointed","status":"caught","by":"recon[75,76,77]","ms":3935644,"tried":4}
+{"id":"dest-copy-shares-key","status":"caught","by":"import[34,35,36,37,38,39,40]","ms":22417,"tried":1}
+{"id":"dest-delete-ignores-elsewhere","status":"caught","by":"import[98]","ms":3059442,"tried":1}
+{"id":"dest-cycles-twice","status":"caught","by":"import[98]","ms":3987470,"tried":7}
+{"id":"dest-file-no-list","status":"caught","by":"recon[75,76,77]","ms":16167,"tried":2}
+{"id":"fld-impact-old-name","status":"caught","by":"import[112,113,114,115,116,117]","ms":144419,"tried":4}
