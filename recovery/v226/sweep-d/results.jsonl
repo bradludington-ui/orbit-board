@@ -147,3 +147,14 @@
 {"id":"v222-w3-clin-count-short","status":"caught","by":"board","ms":2018196,"tried":1}
 {"id":"v222-w3-locked-unsaid","status":"caught","by":"board","ms":2580948,"tried":10}
 {"id":"v222-w3-years-by-id","status":"caught","by":"board","ms":2590693,"tried":17}
+{"id":"v222-w3-years-stale","status":"caught","by":"board","ms":2496855,"tried":6}
+{"id":"v222-w3-years-link-lost","status":"caught","by":"board","ms":2513646,"tried":3}
+{"id":"v222-w3-reassign-unnamed","status":"caught","by":"board","ms":2515576,"tried":1}
+{"id":"v222-w3-down-wrong-column","status":"caught","by":"board","ms":2498613,"tried":3}
+{"id":"v222-w3-press-lost","status":"caught","by":"board","ms":2534825,"tried":2}
+{"id":"v222-w3-outside-stays","status":"caught","by":"board","ms":2539978,"tried":4}
+{"id":"v222-int-clearall-keeps-inc","status":"caught","by":"board","ms":2552085,"tried":1}
+{"id":"v222-int-reveal-keeps-inc","status":"caught","by":"board","ms":2615777,"tried":1}
+{"id":"v222-int-onsay-silent-inc","status":"caught","by":"board","ms":2723209,"tried":1}
+{"id":"v222-int-menu-clear-keeps-inc","status":"caught","by":"board","ms":2785370,"tried":4}
+{"id":"v222-int-reassign-unnamed","status":"caught","by":"board","ms":2832061,"tried":1}
