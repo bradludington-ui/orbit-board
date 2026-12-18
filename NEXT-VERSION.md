@@ -1269,7 +1269,7 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   full run, the design check and photographs before and after at 1440, 1366 and 390 px would say so.
 - **Recommended:** build 1 (it is free). Leave 2 and 3 queued with item 196 unless pulls grow. Nothing is built until he says go.
 
-#### 208. APEX: each title on one line in the spend plans (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; queued, not built)
+#### 208. APEX: each title on one line in the spend plans (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; then, 18 Dec 2026: "Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"; queued, not built)
 - **What he sees:** in PMO Spend Plan, O&M, Full Fund, Initial Spares and OPN, a long title wraps onto two or three lines in
   the *PMO / Title / Plan Event / CCaR* column. The column is held to 16–30 characters' widths of room (`.grid th.lab`,
   `max-width:30em`; on a phone the pinned column is 11.5em).
@@ -1289,7 +1289,31 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
 - Either way: PMO Spend Plan and the four appropriation plans together, every level of the tree (PMO, title, plan event,
   CCaR); no figure moves. The Spend Plan PDFs and the Excel workbook are not changed by this. The design check, the full run
   and photographs before and after at 1440, 1366 and 390 px.
-- **Question for Brad:** A or B? Nothing is built until he says go.
+- **His answer:** A, and every chart the same size, fitting a slide, with a smaller font for extra-long titles.
+- **What the slide pictures do today** (PMO Spend Plan's Copy picture and Save picture; measured 18 Dec 2026 on the made-up
+  pull): every picture is 2,000 x 675 px, but each is laid out to its own titles and then scaled to fill the width. So the
+  title column is 377 px on one and 520 px on another, the months sit in different places, the text is 17.7 to 19.6 px from
+  picture to picture, and a title wider than 520 px takes two lines (`pic_layout`, `PIC_T.labelMax`).
+- **Tried on a copy of the page:** one fixed grid for every picture: the title column 470 units, each money column 78, the
+  same scale on every picture (text 15.9 px, a little smaller than today's 17.7 to 19.6), the table at the same place.
+  A title too long for the column shrinks in half-pixel steps, to 80% at most. A made-up 90-character title fits on one line
+  at 80%; the two AV pictures (FY26 with 7 titles, FY27 with 3) then line up column for column.
+- **Proposed:**
+  1. **Pictures:** one fixed grid for every spend plan picture (every PMO, appropriation and year): the same width, column
+     positions and text size, the table top-aligned so it starts at the same place on every slide. Each title on one line;
+     an extra-long title shrinks, by at most a fifth. The title column holds about 75 characters at full size and about 90
+     at the smallest. Up to about 14 titles fit the 675 px height; a PMO with more gets a taller picture at the same text
+     size, as today (shrinking it to fit would make its text differ from the rest).
+  2. **Screen** (option A): in PMO Spend Plan and the four appropriation plans, every table on a page the same width, the
+     title column as wide as the page's longest title needs, each title on one line (an extra-long one a size smaller); when
+     the window is too narrow the table scrolls sideways inside its box, with the title column pinned on the left. On a
+     phone the pinned column keeps wrapping.
+  3. No figure moves. The appropriation pictures (Slide Blocks, one row per PMO) take the same fixed grid so they match.
+     Tests: every picture's column widths and scale equal; a long title on one line at no less than 80%; the screen's
+     tables equal in width; the design check, the full run, and photographs before and after at 1440, 1366 and 390 px.
+- **Questions for Brad:** (a) how many characters is the longest title in a real pull (the count only)? The column is sized
+  to it. (b) A title longer than the smallest size holds: end it in "…" (one line, the whole title on the screen and in the
+  workbook), or give it a second line? Nothing is built until he says go.
 
 ## Later
 
