@@ -73,3 +73,14 @@
 {"id":"v222-w2-nomatch-wrong-way-back","status":"caught","by":"other","ms":248489,"tried":7}
 {"id":"v222-w2-nomatch-search-unnamed","status":"caught","by":"board","ms":1786326,"tried":1}
 {"id":"v222-w2-nomatch-banners-only","status":"caught","by":"other","ms":1856906,"tried":16}
+{"id":"v222-w2-filter-stray-divider","status":"caught","by":"other","ms":103762,"tried":1}
+{"id":"v222-w2-filter-first-folded","status":"caught","by":"other","ms":181817,"tried":2}
+{"id":"v222-w2-palette-own-predicate","status":"caught","by":"other","ms":77988,"tried":1}
+{"id":"v222-w2-cmdk-no-meta","status":"caught","by":"other","ms":76702,"tried":1}
+{"id":"v222-w2-cmdk-not-held","status":"caught","by":"other","ms":79792,"tried":1}
+{"id":"v222-w1-second-add","status":"caught","by":"board","ms":4135932,"tried":5}
+{"id":"v222-w2-unfunded-unsaid","status":"caught","by":"other","ms":92218,"tried":1}
+{"id":"v222-w2-pill-wrong-lane","status":"caught","by":"other","ms":264565,"tried":5}
+{"id":"v222-w2-mc-short-is-unfunded","status":"caught","by":"other","ms":154585,"tried":1}
+{"id":"v222-w2-arrows-stuck","status":"caught","by":"other","ms":189362,"tried":2}
+{"id":"v222-w2-active-unnamed","status":"caught","by":"other","ms":386438,"tried":6}
