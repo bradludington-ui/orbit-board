@@ -187,3 +187,13 @@
 {"id":"v223-w1-jrnl-every-line","status":"caught","by":"board","ms":2960157,"tried":10}
 {"id":"v223-w1-jrnl-oldest-first","status":"caught","by":"board","ms":2931053,"tried":10}
 {"id":"v223-w1-jrnl-narrowing-left","status":"caught","by":"board","ms":2955860,"tried":1}
+{"id":"v223-w1-recent-six","status":"caught","by":"board","ms":2922270,"tried":3}
+{"id":"v223-w1-rank-off-by-one","status":"caught","by":"board","ms":2936989,"tried":8}
+{"id":"v223-w1-step-not-selected","status":"caught","by":"board","ms":2376138,"tried":3}
+{"id":"v223-w1-back-no-keyboard","status":"caught","by":"board","ms":2398412,"tried":1}
+{"id":"v223-w1-prev-is-next","status":"caught","by":"board","ms":4745664,"tried":6}
+{"id":"v223-w1-esc-over-menu","status":"caught","by":"board","ms":3333014,"tried":9}
+{"id":"v223-w1-esc-dead","status":"caught","by":"board","ms":3131703,"tried":3}
+{"id":"v223-w1-mode-keeps-page","status":"caught","by":"board","ms":3086016,"tried":12}
+{"id":"v223-w1-nav-keeps-page","status":"caught","by":"board","ms":2942524,"tried":17}
+{"id":"v223-w1-tab-fails-whole-page","status":"caught","by":"board","ms":2303521,"tried":7}
