@@ -314,3 +314,17 @@
 {"id":"bud-non-ang-read-as-ang","status":"caught","by":"other","ms":3541025,"tried":57}
 {"id":"pmo-publish-no-pv","status":"caught","by":"hostile","ms":131171,"tried":5}
 {"id":"pmo-keys-always-v1","status":"caught","by":"import[112,113,114,115,116,117]","ms":432952,"tried":12}
+{"id":"bud-old-layout-lost","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":2214526,"tried":5}
+{"id":"pmo-val-empty-object","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":98619,"tried":6}
+{"id":"pmo-val-false","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":191044,"tried":12}
+{"id":"pmo-norm-band-unchecked","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":85351,"tried":4}
+{"id":"pmo-norm-wbs-width","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":25055,"tried":2}
+{"id":"pmo-unread-silent","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":40833,"tried":3}
+{"id":"pmo-home-now","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":33499,"tried":2}
+{"id":"pmo-rank-never-built","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":43969,"tried":3}
+{"id":"pmo-rank-row-missing","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":45387,"tried":3}
+{"id":"pmo-rank-conflict-always","status":"caught","by":"import[112,113,114,115,116,117]","ms":42717,"tried":1}
+{"id":"pmo-publish-no-ord","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":2956178,"tried":13}
+{"id":"pmo-rank-moves-master","status":"caught","by":"board","ms":1520647,"tried":1}
+{"id":"pmo-grp-apply-home","status":"caught","by":"import[25,26,27,28,29,30,31,32,33]","ms":9435,"tried":1}
+{"id":"bud-guesses-first","status":"caught","by":"other","ms":7087143,"tried":60}
