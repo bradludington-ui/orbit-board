@@ -32,3 +32,10 @@
 {"id":"v200-u44-keep-twice","status":"caught","by":"recon[67,68,69,70,71]","ms":3117220,"tried":5}
 {"id":"v200-u44-keep-replaces","status":"caught","by":"recon[67,68,69,70,71]","ms":3896033,"tried":5}
 {"id":"v200-u44-say-own-only","status":"caught","by":"board","ms":2283575,"tried":2}
+{"id":"v200-u44-fix-mix-lifts","status":"caught","by":"recon[59,60,61,62,63]","ms":6328899,"tried":25}
+{"id":"v200-u44-say-no-cycles","status":"caught","by":"recon[67,68,69,70,71]","ms":3632516,"tried":12}
+{"id":"v200-u44-block-pkg-open","status":"caught","by":"board","ms":2317496,"tried":3}
+{"id":"v200-u44-block-pmo-open","status":"caught","by":"recon[67,68,69,70,71]","ms":4622920,"tried":5}
+{"id":"v200-u44-block-push-open","status":"caught","by":"recon[59,60,61,62,63]","ms":2714655,"tried":5}
+{"id":"v200-u44-fix-saves-first","status":"caught","by":"recon[59,60,61,62,63]","ms":8333250,"tried":43}
+{"id":"v200-u44-tail-submittal-false","status":"caught","by":"recon[64,65,66]","ms":3079706,"tried":7}
