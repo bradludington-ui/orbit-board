@@ -483,3 +483,16 @@
 {"id":"v214-rv1-d-custom-unsaid","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":149349,"tried":5}
 {"id":"v214-rv1-d-rcn-held-no-sig","status":"caught","by":"board","ms":6128202,"tried":54}
 {"id":"v214-rv1-d-door-mends-any-plan","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":42733,"tried":1}
+{"id":"v214-rv1-d-jrnl-older-undo-generic","status":"caught","by":"import[180,181,182,183,184,185,186]","ms":2584070,"tried":4}
+{"id":"v214-rv1-d-custom-aside-dropped","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":4154827,"tried":16}
+{"id":"v214-rv1-d-import-unmended","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":167359,"tried":5}
+{"id":"v214-rv1-d-restore-keeps-folder-copy","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":25358,"tried":1}
+{"id":"v214-rv1-d-restore-occupied-newer","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":156228,"tried":3}
+{"id":"v214-rv1-d-other-appn-unread","status":"caught","by":"board","ms":3656679,"tried":1}
+{"id":"v214-rv1-d-kept-put-words","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":23220,"tried":1}
+{"id":"v214-rv1-d-door-refuses-mendable","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":5729700,"tried":27}
+{"id":"v214-rv1-d-jrnl-field-gone-any","status":"caught","by":"import[117,118,119,120,121,122,123,124,125,126]","ms":465613,"tried":10}
+{"id":"v214-rv1-d-other-appn-counts-aside","status":"caught","by":"board","ms":4851682,"tried":1}
+{"id":"v214-rv2-was-dl-open-only","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":927673,"tried":30}
+{"id":"v214-rv2-holds-closed-ignored","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":87434,"tried":2}
+{"id":"v214-rv2-stray-advice-slot-blind","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":128221,"tried":2}
