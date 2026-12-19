@@ -247,3 +247,14 @@
 {"id":"v223-w2-mand-line-kept","status":"caught","by":"board","ms":4120750,"tried":21}
 {"id":"v223-w2-add-unlinked","status":"caught","by":"board","ms":2685872,"tried":1}
 {"id":"v223-w2-add-grow-lost","status":"caught","by":"board","ms":2777327,"tried":1}
+{"id":"v223-w2-fill-writes-split","status":"caught","by":"board","ms":2091879,"tried":1}
+{"id":"v223-w2-add-title-raw","status":"caught","by":"board","ms":3404781,"tried":20}
+{"id":"v223-w2-fill-flat","status":"caught","by":"board","ms":2731096,"tried":3}
+{"id":"v223-w2-fill-saves-each","status":"caught","by":"board","ms":2680229,"tried":1}
+{"id":"v223-w2-strip-no-tab","status":"caught","by":"board","ms":2647838,"tried":5}
+{"id":"v223-w2-strip-no-lane","status":"caught","by":"board","ms":2645460,"tried":5}
+{"id":"v223-w2-strip-two-years","status":"caught","by":"board","ms":2622333,"tried":5}
+{"id":"v223-w3-rule-ignores-year","status":"caught","by":"board","ms":2616838,"tried":4}
+{"id":"v223-w3-rule-leaks-years","status":"caught","by":"board","ms":2702678,"tried":2}
+{"id":"v223-w3-mandon-always","status":"caught","by":"board","ms":2720045,"tried":1}
+{"id":"v223-w3-normalise-keeps","status":"caught","by":"board","ms":2759656,"tried":1}
