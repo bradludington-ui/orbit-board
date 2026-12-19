@@ -324,3 +324,11 @@
 {"id":"v223-rvc-journal-switch-unsaid","status":"caught","by":"board","ms":3319433,"tried":6}
 {"id":"v223-rvc-putback-mand-off","status":"caught","by":"board","ms":2293980,"tried":3}
 {"id":"v223-rvc-journal-yes-not-set","status":"caught","by":"board","ms":4127206,"tried":28}
+{"id":"v223-rvc-copy-carries-mand","status":"caught","by":"board","ms":2022738,"tried":4}
+{"id":"v223-rvc-copy-silent","status":"caught","by":"board","ms":1945958,"tried":4}
+{"id":"v223-rvc-journal-unnamed","status":"caught","by":"board","ms":7860825,"tried":31}
+{"id":"v223-rvc-nd-blames-lane","status":"caught","by":"board","ms":2735752,"tried":1}
+{"id":"v223-rvc-leave-discards-early","status":"caught","by":"board","ms":1906008,"tried":1}
+{"id":"v223-rvc-mode-keeps-draft","status":"caught","by":"board","ms":1847995,"tried":2}
+{"id":"v223-rvc-mandback-every-year","status":"caught","by":"board","ms":8841389,"tried":57}
+{"id":"v223-rvc-paste-rounding-silent","status":"caught","by":"board","ms":2328988,"tried":1}
