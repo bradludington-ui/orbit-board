@@ -6,7 +6,7 @@ CONTRACT §108 is its record.
   wrapping"*; then *"Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's
   find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"*;
   then *"For now let's do ..."*; then *"Go on 208"*.
-- **What changed:** the slide pictures share one grid (`PIC_G`, `pic_grid`): the title column 480 units, every figure
+- **What changed:** the slide pictures share one grid (`PIC_G`, `pic_grid`): the title column 542 units (about 85 characters at full size, his "add 10 characters"), every figure
   column 78, so one scale and text size on every picture, the table at the top of its region. A requirement title is one
   line; too long, it is drawn half a pixel smaller at a time to four fifths of its size, then ends in "…" (`pic_oneLine`).
   On the screen (PMO Spend Plan and the four appropriation plans) every record title is one line; a page's trees are one

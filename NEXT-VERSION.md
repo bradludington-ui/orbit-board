@@ -1318,13 +1318,16 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   picture; the whole title stays on the screen and in the workbook. (a) not yet given: the column is sized to the
   proposal's about 75 characters at full size and about 90 at the smallest until he gives the count.
 
-- **Built** (APEX 2026-12-19, CONTRACT §108; PR #126, not merged): every picture on one grid (title column 480 units,
+- **Built** (APEX 2026-12-19, CONTRACT §108; PR #126, not merged): every picture on one grid (title column 542 units,
   figure columns 78, one scale, the table at the top); a title too long shrinks to four fifths, then ends in "…". On the
   screen the record titles are one line, every tree on a page one width, and a tree too wide scrolls inside its box with
   its first column pinned. Two departures, each said in §108: the PMO names, plan events and CCaR still wrap (on one line
   they took every tree past its box at 1366 px with no long title, against UX-1), and no title on the screen is a size
-  smaller (the tree scrolls instead). (a), the longest title in a real pull, is still open: the column holds about 75
-  characters at full size and about 90 at the smallest.
+  smaller (the tree scrolls instead).
+- **His answer to (a)** (19 Dec 2026): *"Just add 10 characters to what we already have"*: the title column grows from 480 to
+  542 units, about 85 characters at full size and about 103 at the smallest (6.2 units a character, measured in the
+  picture's own font). Every picture's text is a little smaller to make the room (15.3 px from 15.9); every picture is
+  still one size.
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

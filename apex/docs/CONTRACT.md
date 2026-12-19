@@ -4340,10 +4340,10 @@ the subtotals and the totals were every office's, so an office had to add up its
   scrolls sideways inside it, and its first column and that column's heading stay put while the months move under them;
   the page itself never scrolls sideways. On a phone the first column stays narrow and wraps, as before (§38).
 - **The pictures** (Copy picture and Save picture, on PMO Spend Plan and Slide Blocks, and the zip): one grid for every
-  picture (`PIC_G`, `pic_grid`): the title column 480 units, about 75 characters at full size, every figure column 78, so
+  picture (`PIC_G`, `pic_grid`): the title column 542 units, about 85 characters at full size, every figure column 78, so
   every picture has the same scale, text size and column places, and the table starts at the top of its region on every
   slide, never centred on its own height. Each requirement title is one line: a title too long is drawn a half pixel
-  smaller at a time, never under four fifths of its size (12 px from 14.5, about 90 characters); past that it ends in "…"
+  smaller at a time, never under four fifths of its size (12 px from 14.5, about 103 characters); past that it ends in "…"
   (`pic_oneLine`). The whole title stays on the screen and in the workbook. The band's labels (Obligation % and the rest)
   wrap as before and are never cut. A figure wider than its column, which no amount under $100 billion is, widens that
   column rather than run over its neighbour. The title bar's words shrink the same way. A PMO with more titles than the
@@ -4354,8 +4354,10 @@ the subtotals and the totals were every office's, so an office had to add up its
   CCaR fit beside the menu at 1366 px, scrollbar included). They wrap as before; a long record title still makes its tree
   scroll sideways, as he chose. The proposal also said an extra-long title on the screen would be a size smaller. It is not:
   the screen scrolls sideways instead, so every title on a page reads at one size, and a title's button keeps the one size
-  the design rule (§82) gives it. The proposal's title column of 470 units is 480, which fits a 90-character title at the
-  smallest size with room to spare.
+  the design rule (§82) gives it. The proposal's title column of 470 units is 542: Brad, 19 Dec 2026, asked
+  of the longest title in a real pull, *"Just add 10 characters to what we already have"*; the first build held about 75
+  characters at full size (480 units), so the column holds about 85, at 6.2 units a character in the picture's own font,
+  and about 103 at the smallest. Every picture's text is a little smaller for it (15.3 px from 15.9).
 - No figure moves. The workbook and the Spend Plan PDFs are not changed.
 - Held by `test/one-line.test.mjs` (Chromium, the made-up plan with two titles made about 90 and 155 characters long):
   every picture's grid, scale and top; each title one line, at full size where it fits, never under four fifths, cut

@@ -4,7 +4,7 @@
 // Possibly shrink the font a little for extra long titles"; "For now let's do ..."). In Chromium, on the invented plan
 // make_fixture.py writes, with two of Air Vehicle's titles made long: one of about 90 characters, one of 155.
 //   Pictures (every appropriation block and every PMO block):
-//     G  every picture has one grid: the title column 480 units, every figure column 78, the same scale, the table at the
+//     G  every picture has one grid: the title column 542 units, every figure column 78, the same scale, the table at the
 //        region's top;
 //     R  a requirement title is one line: a short one at full size and whole; the 90-character one whole, a half pixel
 //        smaller at a time and never under four fifths of the size; the 155-character one at its smallest, cut with "…"
@@ -104,8 +104,8 @@ try {
     });
     const all = A.concat(P);
     C.chk('G there are pictures to hold: every appropriation block and many PMO blocks', A.length >= 4 && P.length >= 10, A.length + ' + ' + P.length);
-    const gridBad = all.filter(x => x.w[0] !== 480 || x.w.slice(1).some(v => v !== 78)).map(x => x.k + ' ' + J(x.w));
-    C.chk('G every picture’s title column is 480 units and every figure column 78', !gridBad.length, gridBad.slice(0, 4).join(' | '));
+    const gridBad = all.filter(x => x.w[0] !== 542 || x.w.slice(1).some(v => v !== 78)).map(x => x.k + ' ' + J(x.w));
+    C.chk('G every picture’s title column is 542 units and every figure column 78', !gridBad.length, gridBad.slice(0, 4).join(' | '));
     const sc = [...new Set(all.map(x => x.s.toFixed(6)))];
     C.chk('G every picture has the same scale', sc.length === 1, J(sc));
     const topBad = all.filter(x => Math.abs(x.oy - x.ry) > 1e-9).map(x => x.k);
@@ -114,7 +114,7 @@ try {
     const px = f => +(/(\d+(?:\.\d+)?)px/.exec(f) || [])[1];
     const multi = rows.filter(r => r.lines.length !== 1 || r.lines[0] !== r.t || r.h !== 22);
     C.chk('R every requirement title in every picture is one line, its row one height (' + rows.length + ' titles)', rows.length >= 30 && !multi.length, J(multi.slice(0, 3)));
-    const over = rows.filter(r => r.w > 480 - 14 + 1e-6);
+    const over = rows.filter(r => r.w > 542 - 14 + 1e-6);
     C.chk('R every title fits inside its column', !over.length, J(over.slice(0, 3).map(r => [r.k, r.t, r.w])));
     const shortR = rows.filter(r => r.t !== LONG && !r.t.startsWith(TOOLONG.slice(0, 20)));
     const shortBad = shortR.filter(r => px(r.font) !== FPMO || /…$/.test(r.t));

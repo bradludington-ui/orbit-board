@@ -41,13 +41,13 @@ function pic_font(px, bold, italic) { return (italic ? 'italic ' : '') + (bold ?
 // find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles";
 // then "For now let's do ..."). Each picture was laid out to its own titles and scaled to fill the width, so the title
 // column, the months' places and the text size moved from slide to slide (377 or 520 units, text 17.7 to 19.6 px), and a
-// title past 520 units took two lines. Now every column has one width: the title column holds about 75 characters at full
+// title past 520 units took two lines. Now every column has one width: the title column holds about 85 characters at full
 // size, every figure column the same, so every picture has the same scale. A requirement title is one line: too long, it
 // is drawn a half pixel smaller at a time, to four fifths of its size at most, and past that it ends in "…" (the whole
 // title is on the screen and in the workbook). The band's labels (Obligation % and the rest) wrap in the column as before:
 // they are never cut. A figure wider than its column, which no amount under $100 billion is, widens that column rather
 // than run over its neighbour. The title bar's words shrink the same way.
-const PIC_G = Object.freeze({ labelW: 480, numW: 78, least: 0.8, step: 0.5 });
+const PIC_G = Object.freeze({ labelW: 542, numW: 78, least: 0.8, step: 0.5 });
 // one line of text in maxW: shrunk a half pixel at a time to `least` of px, then cut with "…"; {t, px}
 function pic_oneLine(ctx, text, px, bold, maxW) {
   const t0 = String(text ?? '');
