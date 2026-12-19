@@ -299,3 +299,12 @@
 {"id":"v223-rva-a4-lock-unsaid","status":"caught","by":"board","ms":2869652,"tried":8}
 {"id":"v223-rva-a4-lock-names-id","status":"caught","by":"board","ms":2722778,"tried":8}
 {"id":"v223-rvb-link-not-repointed","status":"caught","by":"board","ms":2639005,"tried":12}
+{"id":"v223-rvb-link-source-line-only","status":"caught","by":"board","ms":2660184,"tried":1}
+{"id":"v223-rvb-link-unsimulated","status":"caught","by":"board","ms":2751877,"tried":1}
+{"id":"v223-rvb-held-unchecked","status":"caught","by":"board","ms":2862416,"tried":2}
+{"id":"v223-rvb-held-cur-only","status":"caught","by":"board","ms":2982361,"tried":1}
+{"id":"v223-rvb-box-names-source","status":"caught","by":"board","ms":2929378,"tried":15}
+{"id":"v223-rvb-open-no-link","status":"caught","by":"board","ms":2817051,"tried":2}
+{"id":"v223-rvb-stat-names-source","status":"caught","by":"board","ms":2806637,"tried":1}
+{"id":"v223-rvb-total-no-directed","status":"caught","by":"board","ms":2796560,"tried":4}
+{"id":"v223-rvb-total-cap-zero","status":"caught","by":"board","ms":2487768,"tried":7}
