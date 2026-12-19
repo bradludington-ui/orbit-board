@@ -308,3 +308,11 @@
 {"id":"v223-rvb-stat-names-source","status":"caught","by":"board","ms":2806637,"tried":1}
 {"id":"v223-rvb-total-no-directed","status":"caught","by":"board","ms":2796560,"tried":4}
 {"id":"v223-rvb-total-cap-zero","status":"caught","by":"board","ms":2487768,"tried":7}
+{"id":"v223-rvb-total-mand-dir-drawn","status":"caught","by":"board","ms":2444163,"tried":12}
+{"id":"v223-rvb-total-dir-drawn","status":"caught","by":"board","ms":4454273,"tried":12}
+{"id":"v223-rvc-save-no-reread","status":"caught","by":"board","ms":1620243,"tried":1}
+{"id":"v223-rvb-total-mand-off-counted","status":"caught","by":"board","ms":2978816,"tried":10}
+{"id":"v223-rvb-total-mand-cap","status":"caught","by":"board","ms":4671785,"tried":19}
+{"id":"v223-rvc-moved-not-rebased","status":"caught","by":"board","ms":4002381,"tried":39}
+{"id":"v223-rvc-drop-silent","status":"caught","by":"board","ms":2423359,"tried":22}
+{"id":"v223-rvc-shared-ignores-draft","status":"caught","by":"board","ms":1795707,"tried":2}
