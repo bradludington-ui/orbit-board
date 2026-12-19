@@ -29,7 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, viewAsBefore, switchesOf, keepEveryYear, fy96Source } from './harness.mjs';
+import { loadTool, pageHtml, checks, scratchDir, mainAsBefore, viewAsBefore, switchesOf, keepEveryYear, fy96Source, fy108Tree } from './harness.mjs';
 keepEveryYear();   // §23: these checks are of O&M FY2025 rows, which the tool leaves out entirely unless settings.leftOut says otherwise
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -190,7 +190,7 @@ async function assembleBefore() {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy108Tree(f, fy96Source(f, r.stdout)));   // §96, §108
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble;

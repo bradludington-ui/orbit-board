@@ -4332,3 +4332,43 @@ the subtotals and the totals were every office's, so an office had to add up its
 - The two speed fixes the review found (publish figures and the pulls' comparison worked out again on every draw) stay
   queued with item 196.
 - Version `2026-12-16`.
+
+## §108 Every title on one line, and every picture one size (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; then "Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"; then "For now let's do ..."; then "Go on 208")
+- **The screen** (PMO Spend Plan, O&M, Full Fund, Initial Spares, OPN): on a window wider than a phone every record title
+  (the tree's second level) is one line, held to 30em, about 68 characters (Brad, 19 Dec 2026, of the first build: *"On the
+  dashboard, the line is too long. Reduce by 25%"*; asked what a longer title does, *"End in …"*): a title that fits is
+  whole; a longer one ends in "…" inside its own span (`span.rtitle`), so the control around it is never cut, and says the
+  whole title on hover (`ui_layout` sets it only where the title is cut). The whole title is in Find, the workbook and the
+  pictures, which keep their 85 characters. The made-up pull's 90-character title takes 28% less room than it did whole.
+  Every tree on a page is one width, the widest as the browser lays it out,
+  the room a narrower one gains given to its first column so the figures stand in the same places (`ui_layout`). A tree wider than its box
+  scrolls sideways inside it, and its first column and that column's heading stay put while the months move under them;
+  the page itself never scrolls sideways. On a phone the first column stays narrow and wraps, as before (§38).
+- **The pictures** (Copy picture and Save picture, on PMO Spend Plan and Slide Blocks, and the zip): one grid for every
+  picture (`PIC_G`, `pic_grid`): the title column 542 units, about 85 characters at full size, every figure column 78, so
+  every picture has the same scale, text size and column places, and the table starts at the top of its region on every
+  slide, never centred on its own height. Each requirement title is one line: a title too long is drawn a half pixel
+  smaller at a time, never under four fifths of its size (12 px from 14.5, about 103 characters); past that it ends in "…"
+  (`pic_oneLine`). The whole title stays on the screen and in the workbook. The band's labels (Obligation % and the rest)
+  wrap as before and are never cut. A figure wider than its column, which no amount under $100 billion is, widens that
+  column rather than run over its neighbour. The title bar's words shrink the same way. A PMO with more titles than the
+  slide's height holds still gets a taller picture at the same text size, as before.
+- **Departs from the proposal:** the proposal said every level of the tree would be one line. Only the record titles
+  are: on one line, a long office name (the first level, at its larger size) and the plan events (often as long as a
+  title) took every tree opened to CCaR past its box at 1366 px with no long title at all, against UX-1 (trees opened to
+  CCaR fit beside the menu at 1366 px, scrollbar included). They wrap as before; a long record title still makes its tree
+  scroll sideways, as he chose. The proposal also said an extra-long title on the screen would be a size smaller. It is not:
+  the screen scrolls sideways instead, so every title on a page reads at one size, and a title's button keeps the one size
+  the design rule (§82) gives it. The proposal's title column of 470 units is 542: Brad, 19 Dec 2026, asked
+  of the longest title in a real pull, *"Just add 10 characters to what we already have"*; the first build held about 75
+  characters at full size (480 units), so the column holds about 85, at 6.2 units a character in the picture's own font,
+  and about 103 at the smallest. Every picture's text is a little smaller for it (15.3 px from 15.9).
+- No figure moves. The workbook and the Spend Plan PDFs are not changed.
+- Held by `test/one-line.test.mjs` (Chromium, the made-up plan with two titles made about 90 and 155 characters long):
+  every picture's grid, scale and top; each title one line, at full size where it fits, never under four fifths, cut
+  with "…" only past that and inside its column; the band's labels whole; the screen's record titles one line and held to 30em, a longer one cut with "…" and whole on hover, its trees one
+  width, the first column pinned when scrolled, no sideways page; the phone as before. Each check was shown to fail on a
+  page with its rule taken out (nine planted mistakes). `pictures.test.mjs`'s comparison with the code before the report
+  gives that old code the same grid (`fy108Source`), so it still holds every other pixel to it. The three tests that hold the views' markup to
+  an older build (obbba, obbba-om, screens-bae) give that old code the record title's span the same way (`fy108Tree`).
+- Version `2026-12-19`.

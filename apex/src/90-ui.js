@@ -462,12 +462,15 @@ function ui_tree(M, scope, nodes, out, bk) {
     const oi = bk && SP.ORDER_DRAG !== false ? ui_ordReg(scope, bk, n, keys) : -1;
     const kids = n.children && n.children.length;
     const open = kids && ui_isOpen(scope, n);
+    // §108 a record title (the second level) is its own span, so a long one can end in "…" inside its column, the
+    // control around it never cut (ui_layout names the whole title on hover where it is cut)
+    const name = n.level === 2 ? '<span class="rtitle">' + ui_e(n.label) + '</span>' : ui_e(n.label);
     let lab;
     if (kids) {
       const id = ui_nodeId(scope, n);
       lab = '<button type="button" class="tg" data-act="tg" data-id="' + id + '" data-fkey="tg:' + id + '" aria-expanded="' + (open ? 'true' : 'false')
-        + '"><span class="arr" aria-hidden="true">' + (open ? '▾' : '▸') + '</span>' + ui_e(n.label) + '</button>';
-    } else lab = '<span class="leaf">' + ui_e(n.label) + '</span>';
+        + '"><span class="arr" aria-hidden="true">' + (open ? '▾' : '▸') + '</span>' + name + '</button>';
+    } else lab = '<span class="leaf">' + name + '</span>';
     out.push('<tr class="lv' + n.level + (oi >= 0 ? ' mv" data-o="' + oi : '') + '"><th scope="row" class="lab lv' + n.level + '"' + (oi >= 0 ? ' title="Drag to move; Alt with an up or down arrow moves it too"' : '') + '>' + lab + '</th>' + ui_m(n.total, 'tot')
       + ui_vis(M).map(c => ui_m(n.cols[c.index], c.closed ? 'cl' : '')).join('') + ui_m(n.total, 'tot') + '</tr>');
     if (open) ui_tree(M, scope, n.children, out, n.level < 2 ? bk : null);
@@ -4301,6 +4304,24 @@ function ui_layout() {
     const pinned = ui_topPinned();
     const topH = Math.ceil((cui ? cui.offsetHeight : 0) + (pinned ? E.top.offsetHeight : (E.navBtn && !E.navBtn.hidden ? E.navBtn.offsetHeight : 0)));
     let headH = 0;
+    // §108: a page's trees are one width ("I can't have them varying"): each as wide as the widest, the room it gains
+    // given to its first column, so the figures stand in the same places from tree to tree. The widest is taken as the
+    // browser laid it out, never a first column at its full length: a tree that fits its box stays in it (UX-1). All
+    // cleared, then all read, then all written, so the page is laid out once. A phone keeps its own narrow first column
+    // (§38) and nothing is set.
+    const trees = [...E.main.querySelectorAll('.tw.treew table.tree')];
+    const labs = trees.map(t => t.querySelector('thead th.lab'));
+    trees.forEach((t, i) => { t.style.minWidth = ''; if (labs[i]) labs[i].style.minWidth = ''; });
+    if (trees.length > 1 && !(window.matchMedia && window.matchMedia('(max-width:640px)').matches)) {
+      const W = el => el ? el.getBoundingClientRect().width : 0;   // to the fraction of a pixel, so none ends a pixel short
+      const tw0 = trees.map(W), lw0 = labs.map(W);
+      const wide = Math.max(0, ...tw0);
+      if (wide) trees.forEach((t, i) => { if (labs[i]) labs[i].style.minWidth = (wide - tw0[i] + lw0[i]) + 'px'; t.style.minWidth = wide + 'px'; });
+    }
+    // §108 a record title cut with "…" (Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"; then,
+    // for a longer title, "End in …") says the whole of itself on hover; one that fits says nothing more. Read all, then write.
+    const rts = [...E.main.querySelectorAll('.tw.treew span.rtitle')], cut = rts.map(s => s.scrollWidth > s.clientWidth + 1);
+    rts.forEach((s, i) => { if (cut[i]) s.title = s.textContent; else s.removeAttribute('title'); });
     for (const tw of E.main.querySelectorAll('.tw.treew')) {
       const t = tw.querySelector('table');
       if (!t) continue;

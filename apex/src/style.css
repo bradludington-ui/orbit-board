@@ -200,6 +200,23 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 .tw.treew.fit table.tree thead th{position:sticky;top:var(--topH, 140px);z-index:5}
 .tw.treew.box{max-height:calc(100vh - var(--topH, 140px) - var(--cuiH) - 12px);overflow:auto;scroll-padding-top:3em}
 .tw.treew.box table.tree thead th{position:sticky;top:0;z-index:5}
+/* §108 (Brad, 18 Dec 2026: "let's make sure that the record titles can be viewed on one line each without wrapping";
+   option A): on a window wider than a phone every record title (the tree's second level) is one line, whole. The PMO
+   above it and the plan events and CCaR below it wrap as before: on one line, a long office name at its larger size and
+   the plan events, often as long as a title, took every tree past its box at 1366 px, titles short or long (CONTRACT
+   §108, UX-1). A tree wider than its box scrolls sideways
+   inside it, and its first column stays put, as on a phone (§38), so the line a figure belongs to stays on screen. A phone
+   keeps its narrow, wrapping first column (below). */
+@media (min-width:641px){
+  table.tree th.lab.lv2{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  /* Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"; a longer title "End in …". A record title holds 30em
+     (about 68 characters at 12 px, a quarter less than the made-up pull's 90-character title took); a longer one ends in
+     "…", whole on hover (ui_layout), in Find, the workbook and the pictures. On a phone it wraps whole, as before. */
+  table.tree span.rtitle{display:inline-block;max-width:30em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+  .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
+  .tw.treew.box table.tree thead th.lab{z-index:6}
+  .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}
+}
 /* the long lists (Requirements, My PMO, Unfunded, SRRB) keep their column headings on screen too, where the table fits its
    box, as the Calendar's do (§25; review I35): ui_layout marks such a box .fit, and it then scrolls with the page. A list
    wider than its box (a narrow window) keeps its sideways box and its headings at the top of the table, as before; a phone

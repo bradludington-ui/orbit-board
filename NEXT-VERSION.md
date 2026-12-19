@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; not merged, PR #125); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST, PR #125); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-19** (item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first): every record title on one line, every picture one size, CONTRACT §108; built on Brad's "Go on 208" of 18 Dec 2026; merged 19 Dec 2026, PR #126); before it **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -1238,7 +1238,7 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
 - **Proposed:** let that heading wrap to two lines on a phone (as the total row's label already does), or name it
   *Appropriation / service*. Ask Brad which.
 
-#### 207. APEX: code review for dead code and speed (Brad, 16 Dec 2026: "Perform a code review to identify dead code and to optimize performance"; 1 built on his "Go on 207, delete the unused styles" of 16 Dec 2026 as APEX 2026-12-16, CONTRACT §107, and merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7); 2 and 3 not built)
+#### 207. APEX: code review for dead code and speed (Brad, 16 Dec 2026: "Perform a code review to identify dead code and to optimize performance"; 1 built on his "Go on 207, delete the unused styles" of 16 Dec 2026 as APEX 2026-12-16, CONTRACT §107; merged on his "Merge" of 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7); 2 and 3 not built)
 - **What was looked at** (16 Dec 2026): all of `apex/src` (about 19,400 lines, after items 197 to 205) and its stylesheet. Dead
   code by two call graphs (every top-level name, and every `SP.` member with what reaches it from the page's handlers);
   unused values by ESLint; copy and paste by jscpd; unused styles by searching the code for each class; speed by opening every
@@ -1269,7 +1269,7 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   full run, the design check and photographs before and after at 1440, 1366 and 390 px would say so.
 - **Recommended:** build 1 (it is free). Leave 2 and 3 queued with item 196 unless pulls grow. Nothing is built until he says go.
 
-#### 208. ORBIT: the left menu kept consistent with APEX's (Brad, 16 Dec 2026: "Review our left side menu. Let's keep it consistent with APEX. Show me mock-ups for changes. Show three variations"; three mock-ups shown 16 Dec 2026; B picked 16 Dec 2026: "I like Option B"; built on his "Go" of 16 Dec 2026 as v2.26; not merged)
+#### 208. ORBIT: the left menu kept consistent with APEX's (Brad, 16 Dec 2026: "Review our left side menu. Let's keep it consistent with APEX. Show me mock-ups for changes. Show three variations"; three mock-ups shown 16 Dec 2026; B picked 16 Dec 2026: "I like Option B"; built on his "Go" of 16 Dec 2026 as v2.26; merged 16 Dec 2026, 9:16 PM EST, PR #125)
 An ORBIT board change (`prioritization-board-grid.html`), not an APEX one. He picked B and said go: built as v2.26
 (SHIPPED.md).
 - **What he sees:** the left menu is a navy column 168 px wide from the header down to the CUI line, under two headings.
@@ -1355,6 +1355,68 @@ An ORBIT board change, not asked for by Brad; logged, not built.
   in Chromium: with a toolbar menu open, each ▸ list opened without moving the keyboard first stays open with its items.
 - **In v2.26** only the check's reset was fixed (`tools/panels-render.mjs` resets `openMenu` too); the board does as v2.25 did.
 
+#### 210. APEX: each title on one line in the spend plans (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; then, 18 Dec 2026: "Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"; then "For now let's do ..."; built on his "Go on 208" as APEX 2026-12-19, CONTRACT §108; merged on his "Merge" of 19 Dec 2026, PR #126); numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first)
+- **What he sees:** in PMO Spend Plan, O&M, Full Fund, Initial Spares and OPN, a long title wraps onto two or three lines in
+  the *PMO / Title / Plan Event / CCaR* column. The column is held to 16–30 characters' widths of room (`.grid th.lab`,
+  `max-width:30em`; on a phone the pinned column is 11.5em).
+- **What testing showed** (18 Dec 2026, Chromium, the made-up pull with one title made 90 characters long): at 1440 px it
+  takes two lines, at 1366 px three, at 390 px three. The made-up pull's own titles are short enough to fit already.
+  Tried on a copy of the page with the title kept to one line: it fits on one line at 1440 and 1366 px, but the column
+  widens to the longest title (about 520 px for 90 characters) and the table no longer fits its box: Sep, FY28+, No date
+  and the right-hand Total move off the right and are reached by scrolling the table sideways (the box already does this
+  when a table is too wide; the page itself does not scroll sideways).
+- **Proposed** (his choice):
+  - **A. One line, whole title** (recommended): titles never wrap on a computer; when one is long, the table scrolls
+    sideways inside its box and the title column stays pinned on the left while the months move under it, so every line
+    can still be read against its figures. On a phone the pinned column keeps wrapping, since one line would cover the
+    screen.
+  - **B. One line, cut at a set width:** titles past about 40 characters' room end in "…" with the whole title on hover
+    and in Find. The table fits more often, but part of a long title is hidden.
+- Either way: PMO Spend Plan and the four appropriation plans together, every level of the tree (PMO, title, plan event,
+  CCaR); no figure moves. The Spend Plan PDFs and the Excel workbook are not changed by this. The design check, the full run
+  and photographs before and after at 1440, 1366 and 390 px.
+- **His answer:** A, and every chart the same size, fitting a slide, with a smaller font for extra-long titles.
+- **What the slide pictures do today** (PMO Spend Plan's Copy picture and Save picture; measured 18 Dec 2026 on the made-up
+  pull): every picture is 2,000 x 675 px, but each is laid out to its own titles and then scaled to fill the width. So the
+  title column is 377 px on one and 520 px on another, the months sit in different places, the text is 17.7 to 19.6 px from
+  picture to picture, and a title wider than 520 px takes two lines (`pic_layout`, `PIC_T.labelMax`).
+- **Tried on a copy of the page:** one fixed grid for every picture: the title column 470 units, each money column 78, the
+  same scale on every picture (text 15.9 px, a little smaller than today's 17.7 to 19.6), the table at the same place.
+  A title too long for the column shrinks in half-pixel steps, to 80% at most. A made-up 90-character title fits on one line
+  at 80%; the two AV pictures (FY26 with 7 titles, FY27 with 3) then line up column for column.
+- **Proposed:**
+  1. **Pictures:** one fixed grid for every spend plan picture (every PMO, appropriation and year): the same width, column
+     positions and text size, the table top-aligned so it starts at the same place on every slide. Each title on one line;
+     an extra-long title shrinks, by at most a fifth. The title column holds about 75 characters at full size and about 90
+     at the smallest. Up to about 14 titles fit the 675 px height; a PMO with more gets a taller picture at the same text
+     size, as today (shrinking it to fit would make its text differ from the rest).
+  2. **Screen** (option A): in PMO Spend Plan and the four appropriation plans, every table on a page the same width, the
+     title column as wide as the page's longest title needs, each title on one line (an extra-long one a size smaller); when
+     the window is too narrow the table scrolls sideways inside its box, with the title column pinned on the left. On a
+     phone the pinned column keeps wrapping.
+  3. No figure moves. The appropriation pictures (Slide Blocks, one row per PMO) take the same fixed grid so they match.
+     Tests: every picture's column widths and scale equal; a long title on one line at no less than 80%; the screen's
+     tables equal in width; the design check, the full run, and photographs before and after at 1440, 1366 and 390 px.
+- **Questions for Brad:** (a) how many characters is the longest title in a real pull (the count only)? The column is sized
+  to it. (b) A title longer than the smallest size holds: end it in "…" (one line, the whole title on the screen and in the
+  workbook), or give it a second line? Nothing is built until he says go.
+- **His answer to (b)** (18 Dec 2026): *"For now let's do ..."*: a title longer than the smallest size holds ends in "…" on the
+  picture; the whole title stays on the screen and in the workbook. (a) not yet given: the column is sized to the
+  proposal's about 75 characters at full size and about 90 at the smallest until he gives the count.
+
+- **Built** (APEX 2026-12-19, CONTRACT §108; PR #126, merged 19 Dec 2026): every picture on one grid (title column 542 units,
+  figure columns 78, one scale, the table at the top); a title too long shrinks to four fifths, then ends in "…". On the
+  screen the record titles are one line, every tree on a page one width, and a tree too wide scrolls inside its box with
+  its first column pinned. Two departures, each said in §108: the PMO names, plan events and CCaR still wrap (on one line
+  they took every tree past its box at 1366 px with no long title, against UX-1), and no title on the screen is a size
+  smaller (the tree scrolls instead).
+- **His answer to (a)** (19 Dec 2026): *"Just add 10 characters to what we already have"*: the title column grows from 480 to
+  542 units, about 85 characters at full size and about 103 at the smallest (6.2 units a character, measured in the
+  picture's own font). Every picture's text is a little smaller to make the room (15.3 px from 15.9); every picture is
+  still one size.
+- **Then** (19 Dec 2026, of the screen): *"On the dashboard, the line is too long. Reduce by 25%"*; asked what a title longer
+  than that does, *"End in …"*. A record title on the screen holds 30em, about 68 characters; a longer one ends in "…" and
+  shows whole on hover (and in Find, the workbook and the pictures). The pictures keep their 85.
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

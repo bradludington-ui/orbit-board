@@ -31,13 +31,64 @@ const PIC_CUI_BAND = 30, PIC_CUI_PX = 18, PIC_MARGIN = 16, PIC_SHOWN_H = 26;
 // The table in its own units (about a pixel at 1:1), scaled as a whole to the region afterwards. Sizes follow v12:
 // title bar 14 pt, header 11 pt, PMO rows 11 pt, the totals band 10 pt.
 const PIC_T = Object.freeze({
-  titleH: 34, headH: 30, rowH: 22, spacerH: 10, padX: 7, minNumW: 64,
-  labelMax: 520,              // a longer PMO name wraps in its cell rather than squeezing every figure on the slide
+  titleH: 34, headH: 30, rowH: 22, spacerH: 10, padX: 7,   // §108: the columns' widths are PIC_G's
   fTitle: 19, fHead: 14, fPmo: 14.5, fBand: 13.3,
   lPmo: 17, lBand: 16,        // line heights, for a label that wraps
 });
 function pic_font(px, bold, italic) { return (italic ? 'italic ' : '') + (bold ? 'bold ' : '') + px + 'px ' + PIC_FONT; }
 
+// §108 ONE GRID FOR EVERY PICTURE (Brad, 18 Dec 2026: "make all the charts the same size. I can't have them varying so let's
+// find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles";
+// then "For now let's do ..."). Each picture was laid out to its own titles and scaled to fill the width, so the title
+// column, the months' places and the text size moved from slide to slide (377 or 520 units, text 17.7 to 19.6 px), and a
+// title past 520 units took two lines. Now every column has one width: the title column holds about 85 characters at full
+// size, every figure column the same, so every picture has the same scale. A requirement title is one line: too long, it
+// is drawn a half pixel smaller at a time, to four fifths of its size at most, and past that it ends in "…" (the whole
+// title is on the screen and in the workbook). The band's labels (Obligation % and the rest) wrap in the column as before:
+// they are never cut. A figure wider than its column, which no amount under $100 billion is, widens that column rather
+// than run over its neighbour. The title bar's words shrink the same way.
+const PIC_G = Object.freeze({ labelW: 542, numW: 78, least: 0.8, step: 0.5 });
+// one line of text in maxW: shrunk a half pixel at a time to `least` of px, then cut with "…"; {t, px}
+function pic_oneLine(ctx, text, px, bold, maxW) {
+  const t0 = String(text ?? '');
+  let p = px;
+  ctx.font = pic_font(p, bold);
+  while (ctx.measureText(t0).width > maxW && p - PIC_G.step >= px * PIC_G.least - 1e-9) { p -= PIC_G.step; ctx.font = pic_font(p, bold); }
+  if (ctx.measureText(t0).width <= maxW) return { t: t0, px: p };
+  const ch = [...t0];
+  let n = ch.length;
+  while (n > 0 && ctx.measureText(ch.slice(0, n).join('').trimEnd() + '…').width > maxW) n--;
+  return { t: ch.slice(0, n).join('').trimEnd() + '…', px: p };
+}
+function pic_grid(ctx, rows, nNum, title0) {
+  const T = PIC_T, G = PIC_G;
+  const widths = [G.labelW].concat(new Array(nNum).fill(G.numW));
+  for (const r of rows) {
+    r.cells.forEach((c, j) => {
+      if (!j || !c.t) return;
+      ctx.font = c.font;
+      widths[j] = Math.max(widths[j], ctx.measureText(c.t).width + 2 * T.padX + (c.swatch ? 14 : 0));
+    });
+  }
+  for (const r of rows) {
+    if (r.kind === 'head') { r.h = T.headH; continue; }
+    if (r.kind === 'spacer') { r.h = T.spacerH; continue; }
+    const lab = r.cells[0];
+    if (r.kind === 'pmo') {
+      const f = pic_oneLine(ctx, lab.t, T.fPmo, true, widths[0] - 2 * T.padX);
+      lab.t = f.t; lab.font = pic_font(f.px, true); lab.lines = [f.t];
+      r.h = T.rowH; r.lh = T.lPmo;
+      continue;
+    }
+    ctx.font = lab.font;
+    lab.lines = pic_wrap(ctx, lab.t, widths[0] - 2 * T.padX);
+    r.h = Math.max(T.rowH, lab.lines.length * T.lBand + 6);
+    r.lh = T.lBand;
+  }
+  const natW = widths.reduce((a, b) => a + b, 0);
+  const tf = pic_oneLine(ctx, title0, T.fTitle, true, natW - 2 * T.padX - 8);
+  return { widths, natW, title: tf.t, titleFont: pic_font(tf.px, true) };
+}
 // ---------------------------------------------------------------------------------------------------------------
 // LAYOUT: what goes in each cell, and how wide and tall everything is before scaling. Kept apart from the drawing, so
 // a test can hold the layout to the region without reading pixels, and the pixels to the layout.
@@ -131,36 +182,11 @@ function pic_layout(ctx, block, model, opt) {
   };
   rows.push(band('OSD Status', st(sl.status, false, null), c => { const s = block.statusC[c.index] || {}; return st(s.status, s.kind === 'plan', c); }));
 
-  // widths: each column as wide as its widest text, the label column up to labelMax (wider labels wrap)
-  const widths = new Array(nNum + 1).fill(0);
-  for (const r of rows) {
-    r.cells.forEach((c, j) => {
-      if (!c.t) return;
-      ctx.font = c.font;
-      let w = ctx.measureText(c.t).width + 2 * T.padX + (c.swatch ? 14 : 0);
-      if (j === 0) w = Math.min(w, T.labelMax);
-      widths[j] = Math.max(widths[j], w);
-    });
-  }
-  for (let j = 1; j <= nNum; j++) widths[j] = Math.max(widths[j], T.minNumW);
-  widths[0] = Math.max(widths[0], 160);
-  // heights: a label that wraps makes its row taller; nothing is cut
-  for (const r of rows) {
-    if (r.kind === 'head') { r.h = T.headH; continue; }
-    if (r.kind === 'spacer') { r.h = T.spacerH; continue; }
-    const lab = r.cells[0];
-    ctx.font = lab.font;
-    lab.lines = pic_wrap(ctx, lab.t, widths[0] - 2 * T.padX);
-    const lh = r.kind === 'pmo' ? T.lPmo : T.lBand;
-    r.h = Math.max(T.rowH, lab.lines.length * lh + 6);
-    r.lh = lh;
-  }
-  const title = isPmo ? 'PMO: ' + (opt.pmo.label || '') + ' - ' + (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (slide-ready)'
+  // §108 ONE GRID FOR EVERY PICTURE (pic_grid): the same column widths, so the same scale, text size and column places on
+  // every slide; each requirement title on one line
+  const title0 = isPmo ? 'PMO: ' + (opt.pmo.label || '') + ' - ' + (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (slide-ready)'
     : (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (PMO Summary, slide-ready)';
-  ctx.font = pic_font(T.fTitle, true);
-  const tableW = widths.reduce((a, b) => a + b, 0);
-  const natW = Math.max(tableW, ctx.measureText(title).width + 2 * T.padX + 8);
-  if (natW > tableW) widths[0] += natW - tableW;   // a title wider than the table widens the label column, so the bar covers the table
+  const { widths, natW, title, titleFont } = pic_grid(ctx, rows, nNum, title0);
   const natH = T.titleH + rows.reduce((a, r) => a + r.h, 0);
 
   // the region and the scale: fit the width, then shrink further if the height would not fit (CONTRACT §10)
@@ -178,8 +204,9 @@ function pic_layout(ctx, block, model, opt) {
     if (isPmo) { region.h = Math.ceil(natH * scale); picH = top + region.h + 4 + PIC_CUI_BAND; }
     else scale = region.h / natH;
   }
-  const ox = region.x + (region.w - natW * scale) / 2, oy = region.y + (region.h - natH * scale) / 2;
-  return { title, rows, widths, natW, natH, scale, ox, oy, region, shown, nCols: nNum + 1, picH,
+  // §108 every table starts at the same place on its slide: the region's top, never centred on its own height
+  const ox = region.x + (region.w - natW * scale) / 2, oy = region.y;
+  return { title, titleFont, rows, widths, natW, natH, scale, ox, oy, region, shown, nCols: nNum + 1, picH,
     box: { x: ox, y: oy, w: natW * scale, h: natH * scale },
     edge: { top: { y: 0, h: PIC_CUI_BAND }, bottom: { y: picH - PIC_CUI_BAND, h: PIC_CUI_BAND } } };
 }
@@ -310,7 +337,7 @@ SP.blockCanvas = function blockCanvas(block, model, opt) {
   ctx.fillRect(0, 0, W, T.titleH);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, W, T.titleH); ctx.clip();
-  ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = PIC.white; ctx.font = L.titleFont || pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(L.title, T.padX + 4, T.titleH / 2);
   ctx.restore();
   ctx.strokeStyle = PIC.box; ctx.lineWidth = 2;
