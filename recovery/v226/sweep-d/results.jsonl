@@ -332,3 +332,11 @@
 {"id":"v223-rvc-mode-keeps-draft","status":"caught","by":"board","ms":1847995,"tried":2}
 {"id":"v223-rvc-mandback-every-year","status":"caught","by":"board","ms":8841389,"tried":57}
 {"id":"v223-rvc-paste-rounding-silent","status":"caught","by":"board","ms":2328988,"tried":1}
+{"id":"v223-rvd-cutline-full-budget-off","status":"caught","by":"board","ms":2454177,"tried":1}
+{"id":"v223-rvd-cutline-no-why","status":"caught","by":"board","ms":2673500,"tried":1}
+{"id":"v223-rvd-svc-banner-mandatory","status":"caught","by":"board","ms":1415424,"tried":5}
+{"id":"v223-rvc-drewwhy-off-ignored","status":"caught","by":"board","ms":9332338,"tried":61}
+{"id":"v223-rvd-moneybar-no-why","status":"caught","by":"board","ms":1710703,"tried":1}
+{"id":"v223-rvd-rank-line-no-why","status":"caught","by":"board","ms":1720767,"tried":1}
+{"id":"v223-rvd-mandlive-ignores-view","status":"caught","by":"board","ms":5915849,"tried":47}
+{"id":"v223-rvd-rank-today-no-why","status":"caught","by":"board","ms":2662168,"tried":1}
