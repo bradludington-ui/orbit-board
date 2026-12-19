@@ -1,7 +1,9 @@
 // On a phone (CONTRACT §38): the same page at 640 px and narrower. The menu is folded behind one Menu button that names the
 // view on screen, the top bar scrolls away, nothing scrolls the page sideways, and a wide table keeps its first column.
 // A wider window is as it was. Invented data throughout; the layout is measured in Chromium, which is the only place a
-// layout exists.
+// layout exists. §109 (item 182; Brad, 19 Dec 2026: "Go on 206, 183 and 182"): every view is measured at 320 px too, the
+// narrowest phone APEX is held to; at 320 px SFWG (11 px) and the Monthly Outlook (12 px) could be dragged sideways. And
+// (item 206) on CR Cash Needs no heading's words run past its own column.
 //
 //   node apex/test/phone.test.mjs
 process.env.TZ = 'America/New_York';
@@ -118,7 +120,7 @@ try {
   const VIEWS = ['find', 'mypmo', 'cal', 'charts', 'sfwg', 'pmos', 'om', 'ufr', 'overview', 'ptp', 'slides', 'publish', 'na', 'report', 'settings'];
 
   // a phone
-  for (const width of [390, 360]) {
+  for (const width of [390, 360, 320]) {
     const { p, errs, cx } = await open({ width, height: 800 }, true);
     const ids = await p.evaluate(() => [...document.querySelectorAll('#uiNav button[data-v]')].map(b => b.getAttribute('data-v')));
     C.chk('at ' + width + ' px: every view named in this test is in the menu', VIEWS.every(v => ids.includes(v)), J(VIEWS.filter(v => !ids.includes(v))));
@@ -148,6 +150,14 @@ try {
     }
     C.eq('at ' + width + ' px: on every view the menu opens, folds once a view is chosen, and the page does not scroll sideways', J(bad), '[]');
     C.eq('at ' + width + ' px: nothing pressed in a view is under 30 px high', J(tiny), '[]');
+    // §109 (item 206) CR Cash Needs: each heading's words end inside its own column, and so start after the one before ends.
+    // "Appropriation and service" on one line ran 16 px past its 137 px column, under "Dec 2026"
+    await p.tap('#uiNavBtn'); await p.waitForTimeout(60); await p.tap('#uiNav button[data-v=cr]'); await p.waitForTimeout(220);
+    const crh = await p.evaluate(() => [...document.querySelectorAll('#uiMain table.crt thead tr.hd th')].map(th => { const g = document.createRange(); g.selectNodeContents(th);
+      const rs = [...g.getClientRects()].filter(x => x.width > 0), c = th.getBoundingClientRect(), cs = getComputedStyle(th);
+      return { t: th.textContent, over: rs.length ? Math.round((Math.max(...rs.map(x => x.right)) - (c.right - parseFloat(cs.paddingRight))) * 10) / 10 : NaN }; }));
+    C.chk('at ' + width + ' px: CR Cash Needs has its tables\' headings (the Summary and By PMO)', crh.length >= 6 && crh.some(h => h.t === 'Appropriation and service') && crh.some(h => h.t === 'PMO'), J(crh.map(h => h.t)));
+    C.eq('at ' + width + ' px: on CR Cash Needs every heading\'s words end inside its own column', J(crh.filter(h => !(h.over <= 0.5))), '[]');
     // §72 (Brad, 3 Dec 2026: "Clean up the drop downs and boxes on the phone UI, they're all over the place")
     await p.tap('#uiNavBtn'); await p.tap('#uiNav button[data-v=find]'); await p.waitForTimeout(200);
     lined.push(...await pickers(p, 'the filter bar'));

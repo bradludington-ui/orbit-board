@@ -2,14 +2,17 @@
 // different days the mark at the top names the oldest pull too: "Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026,
 // 68 days ago)". It was one line that nothing let wrap, 387 to 419 px wide: on a phone its end was cut off at the edge of the
 // screen and every page could be dragged sideways, on every day but the day of an import. On a phone (640 px and narrower) the
-// note about the oldest pull is now the mark's second line; on a wider screen the mark is the one line it was.
+// note about the oldest pull is now the mark's second line. §109 (item 183; Brad, 19 Dec 2026: "Go on 206, 183 and 182"): so
+// it is at every width, since on one line (422 px) on a wide screen it pushed Manage data (1440 px) and Help (1366 px) onto a
+// second row of the top bar.
 //
 // Held here, in Chromium, on the page built from src, with a plan of invented data (the fixture make_fixture.py writes):
 //   - the words: one sentence in two parts, the same at every width, on the day of an import, the day after and eleven days on;
 //   - on a phone: two lines, neither broken, the mark as wide as its longer line, corners 10 px, inside the screen, no
 //     view or Help wider than the screen, and the CUI banner at the foot of the page on the foot of the screen, in the
 //     keeper's page and in a view-only copy;
-//   - on a wider screen: one line with the round ends it had;
+//   - on a wider screen: the same two lines, and at 1440 and 1366 px the top bar one row, in the keeper's page and in a
+//     view-only copy, at the line's usual wording and at its widest;
 //   - the short line (every pull imported on one day): one part, one line and round ends at every width, as before.
 // The pulls come in on different days the way a keeper's do: the page's clock is held on one day for the plan's import, on a
 // later day for a later pull of O&M, and on the day of each reading. Nothing reaches into the plan's state.
@@ -43,7 +46,16 @@ const READ = () => {
     box: { l: n1(r.left), r: n1(r.right), w: n1(r.width), h: n1(r.height) },
     edge: n1(parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)),
     corners: [...new Set([cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius])].join(' '), sw: de.scrollWidth, cw: de.clientWidth,
-    foot: cui ? n1(cui.getBoundingClientRect().bottom) : -1, ch: de.clientHeight };
+    foot: cui ? n1(cui.getBoundingClientRect().bottom) : -1, ch: de.clientHeight, bar: barRows() };
+  // §109 the top bar's rows: what the bar shows, grouped where their heights overlap (the two-line mark beside a button
+  // is one row; a button that has dropped under the mark is a row of its own)
+  function barRows() {
+    const bar = document.querySelector('header.top .bar1'); if (!bar) return -1;
+    const rows = [];
+    for (const k of bar.children) { const x = k.getBoundingClientRect(); if (!x.width || !x.height || getComputedStyle(k).display === 'none') continue;
+      const r = rows.find(y => x.top < y.b - 2 && x.bottom > y.t + 2); if (r) { r.t = Math.min(r.t, x.top); r.b = Math.max(r.b, x.bottom); } else rows.push({ t: x.top, b: x.bottom }); }
+    return rows.length;
+  }
 };
 const PHONES = [320, 344, 360, 390, 412, 430, 640], WIDE = [641, 1024, 1366, 1440];
 
@@ -124,13 +136,11 @@ try {
     // banner's 20 showing) and 85 px below it at the widest wording (429 px: none of it showing)
     if (W >= 360) C.chk(where + ': the CUI banner at the foot of the page ends at the foot of the screen', Math.abs(m.foot - m.ch) <= 1, m.foot + ' of ' + m.ch);
   };
-  const oneLine = (who, W, m, line) => {
-    const [a, b] = partsAt(m), where = who + ' at ' + W + ' px';
-    C.eq(where + ': the words are the one sentence', m.text, line);
-    C.chk(where + ': the two parts are one line, the note a space after the day', a.rows === 1 && b.rows === 1 && Math.abs(b.t - a.t) <= 0.5 && b.l - a.r > 1.5 && b.l - a.r < 6, J(m.parts));
-    C.eq(where + ': one line keeps its round ends', m.corners, '999px');
-    C.chk(where + ': the mark holds its words', Math.abs(m.box.w - (b.r - a.l + m.edge)) <= 1, J([m.box, a, b, m.edge]));
-    C.chk(where + ': the mark is inside the window, and the page no wider than it', m.box.l >= 0 && m.box.r <= W && m.sw <= W + 1, J([m.box, m.sw]));
+  // §109 on a wide screen the mark is the same two lines, and at the two desktop widths every screen change is photographed at
+  // (§82) the top bar is one row: with the note beside the day it was two rows at 1440 px (Manage data alone) and 1366 px
+  const wideLines = (who, W, m, line) => {
+    twoLines(who, W, m, line);
+    if (W >= 1366) C.eq(who + ' at ' + W + ' px: the top bar is one row', m.bar, 1);
   };
   const parts = (who, m, cls, day, note) => C.eq(who + ': the mark is its two parts, the day and the note, and is marked as two', J([m.hidden, m.cls, m.parts.map(x => [x.cls, x.text])]),
     J([false, cls, [['updt', day], ['updm', note]]]));
@@ -169,9 +179,9 @@ try {
     for (const [at, when, day, note] of READS) {
       const m = await drawn(o, noon(at), 1440);
       parts('a wide screen, ' + when, m, 'upd upd-old upd2', day, note);
-      oneLine('a wide screen, ' + when + ',', 1440, m, day + ' ' + note);
+      wideLines('a wide screen, ' + when + ',', 1440, m, day + ' ' + note);
     }
-    for (const W of WIDE) oneLine('a wide screen, the day after,', W, await drawn(o, noon('2026-12-09'), W), READS[1][2] + ' ' + READS[1][3]);
+    for (const W of WIDE) wideLines('a wide screen, the day after,', W, await drawn(o, noon('2026-12-09'), W), READS[1][2] + ' ' + READS[1][3]);
     C.eq('no script error in the keeper’s page on a wide screen', J(o.errs), '[]');
     await o.cx.close();
   }
@@ -195,7 +205,7 @@ try {
   {
     const o = await open(COPY, 1440, false, noon('2026-12-09')); o.phone = false;
     await o.p.waitForTimeout(400);
-    oneLine('a copy on a wide screen', 1440, await drawn(o, noon('2026-12-09'), 1440), READS[1][2] + ' ' + READS[1][3]);
+    for (const W of [1440, 1366]) wideLines('a copy on a wide screen', W, await drawn(o, noon('2026-12-09'), W), READS[1][2] + ' ' + READS[1][3]);
     C.eq('no script error in the copy on a wide screen', J(o.errs), '[]');
     await o.cx.close();
   }
@@ -213,6 +223,14 @@ try {
       C.eq('a phone at ' + W + ' px, the widest wording: no view, nor Help, is wider than the screen', J(e.past), '[]');
     }
     C.eq('no script error with the widest wording', J(o.errs), '[]');
+    await o.cx.close();
+  }
+  {
+    // §109 the widest wording on a wide screen: two lines, and the top bar one row at 1440 and 1366 px
+    const day = 'Data uploaded 28 Nov 2026 · 11 days ago', note = '(oldest pull 22 Aug 2026, 109 days ago)';
+    const o = await keeper(1440, false, '2026-08-22', '2026-11-28');
+    for (const W of WIDE) wideLines('a wide screen, the widest wording,', W, await drawn(o, noon('2026-12-09'), W), day + ' ' + note);
+    C.eq('no script error with the widest wording on a wide screen', J(o.errs), '[]');
     await o.cx.close();
   }
 

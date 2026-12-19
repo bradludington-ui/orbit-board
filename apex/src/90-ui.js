@@ -4494,8 +4494,9 @@ function ui_drawTop(M) {
   const up = SP.uploadAge(shown.map(a => ui_day(P[a.id].importedAt)), ui_today());
   E.upd.hidden = !up;
   // §87 THE MARK IN ITS TWO PARTS (item 181): the newest import, and, only where the pulls came in on different days, the
-  // note about the oldest. Read as text they are the one sentence they always were, and on a wide screen they sit on one
-  // line as before. On a phone the stylesheet puts the note on the mark's second line: as one line the mark was 387 to
+  // note about the oldest. Read as text they are the one sentence they always were. The stylesheet puts the note on the
+  // mark's second line, at every width since §109 (item 183: on one line on a wide screen it pushed the top bar's last
+  // buttons onto a second row), and on a phone since item 181: as one line the mark was 387 to
   // 419 px wide and nothing let it wrap, so its end was cut off at the edge of a 390 px screen and every page could be
   // dragged sideways, on every day but the day of an import ("today" is four letters shorter than "yesterday").
   E.upd.className = 'upd' + (up ? ' upd-' + up.level : '') + (up && up.more ? ' upd2' : '');

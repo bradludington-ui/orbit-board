@@ -4372,3 +4372,32 @@ the subtotals and the totals were every office's, so an office had to add up its
   gives that old code the same grid (`fy108Source`), so it still holds every other pixel to it. The three tests that hold the views' markup to
   an older build (obbba, obbba-om, screens-bae) give that old code the record title's span the same way (`fy108Tree`).
 - Version `2026-12-19`.
+
+## §109 A long heading wraps on a phone, the Data uploaded note is a second line on every screen, and every view fits 320 px (Brad, 19 Dec 2026: "Go on 206, 183 and 182, wrap the heading")
+Three layout items found while photographing earlier work (items 206, 183 and 182). No figure, file or export changes.
+- **CR Cash Needs' first heading wraps on a phone** (item 206). At every phone width the Summary's *Appropriation and service*
+  was one line, held so by the rule that keeps every table's headings on one line, and ran 16 px past its 137 px column, under
+  *Dec 2026*. On a phone it now takes two lines inside its column, as the total row's label already did; his choice
+  between that and renaming it *Appropriation / service* was "wrap the heading". The By PMO table's *PMO* already fit.
+- **The note about the oldest pull is the mark's second line at every width** (item 183). Where the pulls on screen came in on
+  different days the mark reads *Data uploaded 8 Dec 2026 · yesterday (oldest pull 2 Oct 2026, 68 days ago)*. Item 181 (§87)
+  put the note on a second line on a phone only. On a wide screen one line was 422 px wide (456 at the widest wording) and the
+  top bar took two rows (84 px tall): Manage data dropped to the second row at 1440 px, Help and Manage data at 1366 px.
+  On two lines the mark is 225 px wide (244 at the widest) and the bar one row, 60 px tall, at 1440 and 1366 px, in the
+  keeper's page and in a view-only copy (47 px with the short line, which is unchanged). Corners 10 px on two lines, as on a
+  phone.
+- **Every view fits a 320 px screen** (item 182). On his go APEX is held to 320 px, the narrowest phone in use, where 360 px was
+  the narrowest measured. Measured on 19 Dec 2026, two views could be dragged sideways at 320 px: **SFWG** by 11 px (its tabs,
+  *Unfunded · Rack & Stack* ending at 331 px) and the **Monthly Outlook** by 12 px (its expiring-money table, *Not planned*
+  ending at 332 px). On a phone the SFWG tabs now wrap onto a second row where they do not fit, and that table's headings wrap;
+  a figure never does. From 344 px up neither wraps.
+  **Departs from the item as logged:** the item named the **Overview**'s year buttons (25 px past at 320 px on 9 Dec). They
+  now fit without a change, since item 193 (§96) shortened *FY2025* to *FY25*: measured on a plan of four fiscal years, the
+  Overview is inside 320 px. The Monthly Outlook was added after the item was logged, so the item did not name it.
+- **Checks:** `phone.test.mjs` measures every view at 320 px as at 390 and 360 (the menu, the page's width, every control's
+  height, every picker), and on CR Cash Needs at each width that every heading's words end inside their own column.
+  `upload-line.test.mjs` now holds the two lines on a wide screen too (641, 1024, 1366 and 1440 px, in both wordings, the
+  keeper's page and a copy), and at 1440 and 1366 px that the top bar is one row. Each check was shown to fail on a page with
+  its rule taken out (four planted mistakes: the note back to one line on a wide screen fails 48 checks, the bar's among them
+  at both widths; each of the other three fails its own check).
+- Version `2026-12-19.2`.
