@@ -642,3 +642,11 @@
 {"id":"impmixed-boot-silent","status":"caught","by":"import[59,60,61,62,63,64,65,66,67]","ms":212152,"tried":4}
 {"id":"w3-pkg-awards-not-walked","status":"caught","by":"import[68,69,70,71,72]","ms":33646,"tried":2}
 {"id":"w3-pkg-added-not-reordered","status":"caught","by":"import[68,69,70,71,72]","ms":33495,"tried":2}
+{"id":"w3-pkg-remap-pads","status":"caught","by":"import[68,69,70,71,72]","ms":138883,"tried":5}
+{"id":"w3-pkg-nolist-awards","status":"caught","by":"import[68,69,70,71,72]","ms":125792,"tried":3}
+{"id":"w3-pkg-base-width","status":"caught","by":"import[68,69,70,71,72]","ms":175383,"tried":3}
+{"id":"w3-review-award-count","status":"caught","by":"import[68,69,70,71,72]","ms":30702,"tried":2}
+{"id":"w3-apply-any-year","status":"caught","by":"import[219,220,221,222,223,224]","ms":6274,"tried":1}
+{"id":"w3-held-year-onscreen","status":"caught","by":"import[219,220,221,222,223,224]","ms":5085,"tried":1}
+{"id":"w3-year-missing-silent","status":"caught","by":"import[68,69,70,71,72]","ms":82706,"tried":3}
+{"id":"w3-year-unreadable-taken","status":"caught","by":"import[219,220,221,222,223,224]","ms":151971,"tried":5}
