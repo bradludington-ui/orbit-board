@@ -99,8 +99,13 @@ const openBox = async box => {
     const HOST = { uiRepPanel: 'rep', uiDataPanel: 'data', uiImpPanel: 'imp', dd_setup: 'setup', dd_offices: 'pmo', dd_audit: 'aud', dd_kept: 'hist', dd_save: 'save' };
     for (const [id, k] of Object.entries(HOST)) { const c = document.getElementById(id);
       if (c && [...c.querySelectorAll('button')].some(e => has(e) && !e.disabled)) return { left: k }; }
-    if (typeof uiFlyItems === 'function') for (const k of ['fydp', 'exec', 'hist']) { const d = document.createElement('div'); d.innerHTML = uiFlyItems(k);
+    // v2.26 (item 208): History & Recovery ▸ alone draws its own (FYDP ▸ and Budget Year ▸ did until v2.26) ...
+    if (typeof uiFlyItems === 'function') for (const k of ['hist']) { const d = document.createElement('div'); d.innerHTML = uiFlyItems(k);
       if ([...d.querySelectorAll('button')].some(e => has(e) && !e.disabled)) return { left: k }; }
+    // ... and their four reports are entries of their own, each running its switch itself: found by the call uiGo makes for it
+    if (typeof uiGo === 'function') { const re = /k==='(\w+)'\)\{[^}]*?mRun\((\w+)\)/g; let x;
+      while ((x = re.exec(String(uiGo)))) { const e = document.getElementById('uiNav_' + x[1]), oc = 'mRun(' + x[2] + ')';
+        if (e && e.getClientRects().length && (nm ? nm.test(oc) : oc.indexOf(pat) >= 0)) return { entry: x[1] }; } }
     const bt = [...document.querySelectorAll('button, [role="button"], a')].find(e => has(e) && e.getClientRects().length && !e.closest('.modal-bg'));
     if (bt) { bt.setAttribute('data-probe', '1'); return { btn: true }; }
     return null; }, box.pat);
@@ -114,6 +119,8 @@ const openBox = async box => {
       if (mi) mi.setAttribute('data-probe', '1'); return !!mi; }, [box.pat, how.menu]);
     if (!found) { await p.keyboard.press('Escape'); return null; }
     await p.focus('[data-probe="1"]'); await p.keyboard.press('Enter');
+  } else if (how.entry) {
+    await p.focus('#uiNav_' + how.entry); await p.keyboard.press('Enter');   // v2.26 (item 208): the entry is the switch
   } else if (how.left) {
     await p.focus('#uiNav_' + how.left); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
     const mark = () => p.evaluate(pat => {
@@ -313,7 +320,7 @@ await p.keyboard.press('Escape'); await p.waitForTimeout(200);
 await ctx.close();
 console.log(`\n${pass} -- boxes: ${opened} opened (${opened - viaFn.length} from their own menu or button by keyboard, ${viaFn.length} by their switch: ${viaFn.join(', ') || 'none'}), ${typed} with a text field typed in`);
 console.log(`the Add box: ${addFields} text field(s) of its form typed into one by one (Esc must ask on each)`);
-if (impWant) console.log(`the left menu's boxes handed the keyboard back to their entries ${impBack} time(s) of ${impWant} (Imports & exports, Reports & exports and Data, by key and by a click that takes no focus, each way of closing each)`);
+if (impWant) console.log(`the left menu's boxes handed the keyboard back to their entries ${impBack} time(s) of ${impWant} (Imports & Exports, Reports & Exports and Data, by key and by a click that takes no focus, each way of closing each)`);
 if (impBack !== impWant) bad.push(`the left menu's boxes handed the keyboard back ${impBack} time(s) of ${impWant}`);
 if (errs.length) bad.push('page errors: ' + errs.slice(0, 3).join(' | '));
 if (docked) for (let i = n0; i < bad.length; i++) bad[i] = 'docked: ' + bad[i];

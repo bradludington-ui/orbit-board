@@ -3792,8 +3792,11 @@ const w2Boot = (sc = W2F, o = {}) => {
       .filter(function(h,i,arr){ return arr.indexOf(h)===i; }).sort()); })()`));
     chk(name, 'actions', 'CONTROL: the left menu holds many items here', J(harvest.length > 40), 'true');
     chk(name, 'actions', 'every item on the left menu is offered, and nothing that is not on it', J(offered), J(harvest));
-    chk(name, 'actions', 'the views are offered as views: Requirements, Funding, Cycles & compare, Brief',
-      ev(`cmdActions().filter(function(a){ return a.view; }).map(function(a){ return a.t+'·'+a.path; }).join(' | ')`), 'Requirements·Views | Funding·Views | Allocate·Views | Cycles & compare·Views | Brief·Views');   // v2.23 W3: Allocate is a view (item 159)
+    // v2.26 (item 208, option B): and the four reports, entries of their own, each offered as its entry under its heading, as each was
+    // under FYDP ▸ or Budget Year ▸
+    chk(name, 'actions', 'the views are offered as views: Requirements, Funding, Allocate, Cycles & Compare, Brief, and the four reports under FYDP and Budget Year',
+      ev(`cmdActions().filter(function(a){ return a.view; }).map(function(a){ return a.t+'·'+a.path; }).join(' | ')`),
+      'Requirements·Views | Funding·Views | Allocate·Views | Five-Year Spend Plan·FYDP | PPBE Budget Positions·FYDP | Cycles & Compare·Views | Spend Plan Forecast·Budget Year | CR Cash Needs·Budget Year | Brief·Views');   // v2.23 W3: Allocate is a view (item 159)
     // > lists actions only
     ev(`cmdOpen(); __set('cmdQ', '>e'); 'ok'`);
     chk(name, 'actions', '> first: actions only, even where requirements and records hold the words', J(grp().map(g => g[0])), J(['Actions']));
@@ -3807,7 +3810,7 @@ const w2Boot = (sc = W2F, o = {}) => {
       J([ev(`JSON.stringify(__clicked.filter(function(c){ return c.h==='mRun(toggleJrnl)'; }))`), ev(`String(jrnlOpen)`), state().open]), J([J([{ h: 'mRun(toggleJrnl)', id: '', where: 'fly' }]), 'true', false]));
     ev(`toggleJrnl(); 'ok'`);
     ev(`window.__xl=0; exportExcel=function(){ window.__xl++; }; cmdOpen(); __set('cmdQ', 'excel workbook'); __clicked=[]; __key('Enter', __g('cmdQ')); 'ok'`); await w2Tick();
-    chk(name, 'run', 'Excel Workbook: Reports & exports’ own item is pressed in its box, the export runs once, and the box closes',
+    chk(name, 'run', 'Excel Workbook: Reports & Exports’ own item is pressed in its box, the export runs once, and the box closes',
       J([ev(`JSON.stringify(__clicked.filter(function(c){ return /exportExcel/.test(c.h); }).map(function(c){ return c.where; }))`), ev(`__xl`), ev(`__g('uiRepPanel').classList.contains('open')`)]),
       J([J(['uiRepPanel']), 1, false]));
     ev(`cmdOpen(); __set('cmdQ', 'funding'); 'ok'`);
@@ -3826,14 +3829,14 @@ const w2Boot = (sc = W2F, o = {}) => {
       chk(name, 'PMO copy', 'CONTROL: a copy was published', J(html.length > 100000), 'true');
       const C = boot({ html });
       const acts = JSON.parse(C.ev(`(function(){ CMD.acts=null; return JSON.stringify({sb:!!SANDBOX, hs:cmdActions().map(function(a){ return a.h; })}); })()`));
-      chk(name, 'PMO copy', 'nothing of Program offices is offered (Publish PMO copy, Review submittals, the submittal loads), and Save is ✉ Submit input',
+      chk(name, 'PMO copy', 'nothing of Program Offices is offered (Publish PMO copy, Review submittals, the submittal loads), and Save is ✉ Submit input',
         J([acts.sb, acts.hs.filter(h => /publishPmoCopy|subOpenReview|uiPmoLoad/.test(h)), acts.hs.includes('pmoSubmit()'), acts.hs.includes('saveInPlace()')]), J([true, [], true, false]));
       // the copy also leaves Program offices' list empty, so that alone could not tell: on the board, an entry the menu does not
       // show offers nothing even where its list holds items
       const hid = JSON.parse(B.ev(`(function(){ CMD.acts=null; var was=cmdActions().filter(function(a){ return /publishPmoCopy/.test(a.h); }).length;
         __g('uiNav_pmo').hidden=true; CMD.acts=null; var now=cmdActions().filter(function(a){ return a.nav==='uiNav_pmo'; }).length;
         __g('uiNav_pmo').hidden=false; CMD.acts=null; return JSON.stringify([was, now]); })()`));
-      chk(name, 'hidden entry', 'Program offices hidden on the board: none of its items is offered (CONTROL: shown, Publish PMO copy is)', J(hid), J([1, 0]));
+      chk(name, 'hidden entry', 'Program Offices hidden on the board: none of its items is offered (CONTROL: shown, Publish PMO copy is)', J(hid), J([1, 0]));
     }
   } catch (e) {
     failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
@@ -3860,7 +3863,7 @@ const w2Boot = (sc = W2F, o = {}) => {
         J([/Start here/.test(ev(`__g('list').textContent`)), ev(`String(__g('list').querySelectorAll('button').length)`)]), J([true, '0']));
       // each way in presses its own left-menu item
       ev(`window.__ff=0; __g('fullFile').addEventListener('click', function(e){ window.__ff++; e.preventDefault(); }); __clicked=[]; startHere('open'); 'ok'`); await w2Tick();
-      chk(name, 'Start here', 'Open your saved board…: Imports & exports’ own Import a full board is pressed, and its file picker asked for',
+      chk(name, 'Start here', 'Open your saved board…: Imports & Exports’ own Import a full board is pressed, and its file picker asked for',
         J([ev(`JSON.stringify(__clicked.filter(function(c){ return /fullFile/.test(c.h); }).map(function(c){ return c.where; }))`), ev(`__ff`)]), J([J(['uiImpPanel']), 1]));
       ev(`__clicked=[]; startHere('folder'); 'ok'`); await w2Tick();
       chk(name, 'Start here', 'Connect the shared folder…: Setup’s own Live view… is pressed, and Live view opens',
@@ -4433,7 +4436,7 @@ await (async () => {
     const list = async () => JSON.parse(await w.eval(`(async function(){ await driveHistShow(); return JSON.stringify([MS.cur, _driveHist.map(function(x){ return x.name; })]); })()`));
     const v = JSON.parse(ev(`(function(){ var k=Object.keys(blStore())[0]; cycView(k); return JSON.stringify([k, CYCVIEW===k, MS.cur]); })()`));
     chk(name, 'the file opened, its cycle viewed', 'CONTROL: the cycle opened from the file and is on screen, at the year the file wrote, 2027.5', J([v[1], v[2]]), J([true, 2027.5]));
-    chk(name, 'History & recovery, the folder’s earlier copies, in the view', 'only 2027.5’s own O&M copy is listed -- not 202705’s, not 2027’s, not Full Fund’s',
+    chk(name, 'History & Recovery, the folder’s earlier copies, in the view', 'only 2027.5’s own O&M copy is listed -- not 202705’s, not 2027’s, not Full Fund’s',
       J(await list()), J([2027.5, ['spmt-2027.5-om-20261201-120000.json']]));
     ev(`cycLeave(); 'ok'`);
     chk(name, 'CONTROL · the same, out of the view', 'the working year 2027 lists its own copy alone: the folder stand-in is read',

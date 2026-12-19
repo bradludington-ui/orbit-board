@@ -1,0 +1,12 @@
+[
+ {"id": "v200-u2-putback-while-saving", "caughtBy": "audit-import / v2.00 (U2) — put back waits for a save to finish"},
+ {"id": "v200-u10-kept-gate-after-question", "caughtBy": "audit-recon / v2.00 (U10) — “↶ work kept aside” pressed in a locked view"},
+ {"id": "v200-cycreg-advice-unwarned", "caughtBy": "audit-recon / v2.00 (U32, U33)"},
+ {"id": "v200-cycreg-help-refusal-unsaid", "caughtBy": "audit-recon / v2.00 (U32, U33)"},
+ {"id": "v222-w1-menu-no-plan", "caughtBy": "audit-board / v2.22 W1 — the money bar"},
+ {"id": "v222-w2-starthere-open-wrong-entry", "caughtBy": "audit-other / v2.22 W2 — Start here"},
+ {"id": "v224-162-label-execution", "caughtBy": "audit-board / (item 162)"},
+ {"id": "v224-162-flyout-heading", "caughtBy": "audit-other / v2.22 W2 — Ctrl K finds requirements"},
+ {"id": "v224-162-flyout-item-back", "caughtBy": "audit-board / (item 162)"},
+ {"id": "v224-162-help-execution-path", "caughtBy": "audit-board / (item 162)"}
+]

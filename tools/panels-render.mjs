@@ -124,7 +124,8 @@ const INLINE = {
 // (POS_SEED), so its list draws every appropriation's line, the cycles to put them on -- one with "controls entered" -- and the
 // plan on screen.
 const MENUS = { view: 'Filter', fy: 'FY', cyc: 'PPBE cycle', pmo: 'PMO', basis: 'Spend plan basis', modetools: 'Mode tools' };
-const LEFT = { fydp: 'FYDP', exec: 'Budget Year', pmo: 'Program offices', aud: 'Audit', hist: 'History & recovery', setup: 'Setup', save: 'Save ▾' };
+// v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone -- their four reports are entries of their own, whose boxes are swept above
+const LEFT = { pmo: 'Program Offices', aud: 'Audit', hist: 'History & Recovery', setup: 'Setup', save: 'Save ▾' };
 const PREP = { basis: `uiMode='fund'; uiApply(); render();`,
                modetools: `uiMode='fund'; uiApply(); render();`,     // and a 1000px window: see below
                cyc: POS_SEED + `baLiveAll(); save(); render();` };
@@ -210,7 +211,13 @@ for (const f of ['prioritization-board-grid.html']) {
     'hardOpen','jrnlOpen','liveOpen','matOpen','pfOpen','pkgOpen','planOpen','pmoOpen','poOpen',
     'posOpen','ppOpen','rcnOpen','rlgOpen','rollOpen','rmOpen','subOpen',
     'svcPanelOpen','addOpen','budRegOpen','diagOpen','msgIsOpen'];
-  const NUL = ['wbsOpen', 'attOpen'];
+  // v2.26 (item 208): and openMenu, the toolbar menu the board thinks is open. closeAll took the open look off a menu and left the
+  // board thinking it was open, so the first left-menu list opened after it closed as it opened: taking the keyboard, it set off the
+  // board's own "close the toolbar menu" (openMenu=null; syncBtns()), which redrew the list under the keyboard, and the list read
+  // that as the keyboard leaving it. The first list was FYDP ▸, whose items are not redrawn, until v2.26 removed it; Program
+  // Offices is first now. A person cannot leave the board in that state in Edge or Chrome (pressing an entry closes the menu first);
+  // a browser whose buttons take no focus on a click can, and that is item 209, logged.
+  const NUL = ['wbsOpen', 'attOpen', 'openMenu'];
   const closeAll = () => p.evaluate(({ F, N }) => {
     const set = (n, v) => { try { (0, eval)(n + '=' + v); } catch (_) {} };
     F.forEach(n => set(n, 'false')); N.forEach(n => set(n, 'null'));

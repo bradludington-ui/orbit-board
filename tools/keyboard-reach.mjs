@@ -54,7 +54,7 @@ const LIVE = buildPopulated(FILE);
 let bad = 0;
 const chk = (what, ok, detail) => { if (!ok) bad++; console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${detail ? '   ' + detail : ''}`); };
 const LONG = '⚠ The shared folder holds a newer save by K Jones (10:42). Your work is kept aside, not lost: '
-  + 'History & recovery › Put back work kept aside restores it. Nothing was written over.';
+  + 'History & Recovery › Put back work kept aside restores it. Nothing was written over.';
 
 const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 // v2.00 (UI S4): docked -- the RECORD panel docked beside the table, set as View › Record panel › Docked beside the table
@@ -367,7 +367,7 @@ for (const [pass, docked] of [['sliding over', false], ['docked', true]]) {
     // v2.05 (item 114): nine -- "(Excel)" left the titles for the XLSX tag, and Find reads the tag's words, so every workbook is
     // found, the Priority Drill, the 1A9A and the IDS file among them
     // v2.19 (item 150): six -- the ACE Tie-Out, the Chart of Accounts and the IDS file removed with their features
-    chk('G2 · Find is the first stop in Reports & exports; typing "excel" shows the six workbooks, and Tab goes to the first',
+    chk('G2 · Find is the first stop in Reports & Exports; typing "excel" shows the six workbooks, and Tab goes to the first',
       first === 'mFind' && shown.length === 6 && next === shown[0], JSON.stringify({ first, n: shown.length, next }));
     await p.keyboard.press('Escape'); await p.waitForTimeout(250);
     const shut = await p.evaluate(() => ({ open: document.getElementById('uiRepPanel').classList.contains('open'), focus: document.activeElement && document.activeElement.id }));
@@ -389,8 +389,9 @@ for (const [pass, docked] of [['sliding over', false], ['docked', true]]) {
     const { p, ctx, errs } = await open('review');
     await p.evaluate(() => { try { localStorage.removeItem('spmtMenuGroups'); } catch (e) {} menuGrpOpen = {}; _keptMeta = { t: Date.now(), why: 'folder' }; syncBtns(); });
     const FLY = await p.evaluate(() => (typeof UI_FLY !== 'undefined' ? UI_FLY : []).filter(k => { const e = document.getElementById('uiNav_' + k); return e && e.getClientRects().length; }));
-    chk('G3 · the left menu has its flyouts to check: FYDP, Budget Year, Program offices, Audit, History & recovery, Setup and Save’s ▾',
-      FLY.join() === 'fydp,exec,pmo,aud,hist,setup,save', FLY.join(', '));
+    // v2.26 (item 208): FYDP ▸ and Budget Year ▸ are gone, their four reports entries of their own (left-menu E checks them)
+    chk('G3 · the left menu has its flyouts to check: Program Offices, Audit, History & Recovery, Setup and Save’s ▾',
+      FLY.join() === 'pmo,aud,hist,setup,save', FLY.join(', '));
     for (const k of FLY) {
       await p.evaluate(() => uiFlyClose());
       await p.focus('#uiNav_' + k); await p.keyboard.press('Enter'); await p.waitForTimeout(120);

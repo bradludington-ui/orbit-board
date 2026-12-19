@@ -826,6 +826,10 @@ span.tedit[onclick],.tt span.tedit[onclick],button.tedit[onclick]{display:inline
 input:not([type=checkbox]):not([type=radio]),select{min-height:24px;box-sizing:border-box}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;margin:0 2px;vertical-align:middle}
 .qb,.mcb,.perb{min-height:24px;min-width:24px;box-sizing:border-box}
+/* v2.26 (item 208): PPBE BUDGET POSITIONS' BUTTONS GROW TO 24PX TOO. The box became an entry of the left menu of its own, and the
+   standards check, which had never opened it, found ten of its buttons 17 to 21px tall (2.5.8): the service tabs, $ and $K,
+   + add an RCN / EEIC line, a logged position's chip, and Over the budget authority…. They were the same in v2.25. */
+#ppPanel .btn,#ppPanel button.chip{min-height:24px;box-sizing:border-box}
 /* ════ v1.90 (item 27) THE LAYOUT: one sticky top, workspace modes, three densities ═══════════════════
    Approved by Brad on 30 Sep 2026 exactly as prototyped. Every colour here is an existing theme token;
    the only new values are the selection tint (--sel, one per theme, measured below) and sizes.
@@ -1336,18 +1340,24 @@ html[data-mode="brief"] .inspector,html[data-mode="brief"] .drawerscrim{display:
    own handlers, the file inputs' own .click()); nothing here computes, saves or reads a figure of its own. All of
    it is switched on by the class ui-on, which the UI script sets on <html> AFTER the page source (SRC0) is taken,
    so a saved board carries none of it. */
-:root{--uiNav:#25394d;--uiNav2:#3b5470;--uiNavInk:#eaf0f6;--uiNavMut:#c3d4e6;--uiSideW:168px;--cuiH:20px}
+:root{--uiNav:#25394d;--uiNav2:#3b5470;--uiNavInk:#eaf0f6;--uiNavMut:#c3d4e6;--uiNavHd:#c9d6e3;--uiNavBar:#055795;--uiSideW:168px;--cuiH:20px}
 /* v2.21 (item 152): THE LEFT MENU IS APEX'S. Navy, text only, always its full width, starting under the header (--apxHdrH, set by
    syncSticky); the section on screen is a light pill; a group's heading is white, bold and over a rule. Below 900px (html.ui-narrow)
-   it is a row of its entries under the sticky top, as APEX's is. */
-#uiSide,#uiPage,#uiFly,.uiPop{display:none}
+   it is a row of its entries under the sticky top, as APEX's is.
+   v2.26 (item 208; Brad, 16 Dec 2026, option B): AND IT IS DRESSED AS APEX'S. A card that ends after its last entry, rounded on the
+   right, scrolling inside itself where the window is shorter than the menu (until v2.26 a column to the foot of the window); entries
+   33px; the page on screen keeps its light pill and takes APEX's 3px blue bar down its left edge (--uiNavBar); the headings are
+   APEX's shade (--uiNavHd). Each heading and its entries are a group (.uiNg). On a phone (html.ui-phone) it folds behind #uiNavBtn. */
+#uiSide,#uiPage,#uiFly,.uiPop,#uiNavBtn{display:none}
 html.ui-on body{padding-left:var(--uiSideW)}
-html.ui-on #uiSide{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:calc(var(--apxHdrH,70px) + 8px);bottom:var(--cuiH);width:var(--uiSideW);z-index:55;
-  padding:10px 6px 16px;background:var(--uiNav);color:var(--uiNavInk);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;border-radius:0 10px 0 0}
-#uiSide .uiNi{display:flex;align-items:center;gap:6px;width:100%;padding:7px 10px;border:0;border-radius:6px;background:transparent;min-height:30px;
-  color:var(--uiNavInk);font-family:inherit;font-weight:400;font-size:13px;line-height:1.2;text-align:left;cursor:pointer;position:relative}
+html.ui-on #uiSide{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:calc(var(--apxHdrH,70px) + 8px);width:var(--uiSideW);z-index:55;
+  max-height:calc(100vh - var(--apxHdrH,70px) - 8px - var(--cuiH) - 12px);
+  padding:10px 6px;background:var(--uiNav);color:var(--uiNavInk);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;border-radius:0 8px 8px 0}
+#uiSide .uiNg{display:flex;flex-direction:column;gap:2px}
+#uiSide .uiNi{display:flex;align-items:center;gap:6px;width:100%;padding:6px 10px;border:0;border-radius:7px;background:transparent;min-height:33px;
+  color:var(--uiNavInk);font-family:inherit;font-weight:400;font-size:13px;line-height:1.45;text-align:left;cursor:pointer;position:relative;box-sizing:border-box}
 #uiSide .uiNi:hover{background:var(--uiNav2);color:#fff}
-#uiSide .uiNi.on{background:var(--uiNavInk);color:var(--uiNav);font-weight:700}
+#uiSide .uiNi.on{background:var(--uiNavInk);color:var(--uiNav);font-weight:700;box-shadow:inset 3px 0 0 var(--uiNavBar)}
 /* v2.00 (508): every entry takes a ring when focused from the keyboard (2.4.7) -- white on the navy, navy on the light pill */
 #uiSide .uiNi:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 #uiSide .uiNi.on:focus-visible{outline-color:var(--uiNav)}
@@ -1355,9 +1365,27 @@ html.ui-on #uiSide{display:flex;flex-direction:column;gap:2px;position:fixed;lef
 #uiSide .uiNi.on .car{color:var(--uiNav)}
 #uiSide .uiGrp{margin:12px 4px 3px;padding:9px 6px 0;border-top:1px solid #4d6781;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:800}
 html.ui-on.ui-narrow body{padding-left:0}
-html.ui-on.ui-narrow #uiSide{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 4px;padding:6px 8px;margin:0 0 8px;border-radius:0;overflow:visible}
+html.ui-on.ui-narrow #uiSide{position:static;width:auto;max-height:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 4px;padding:6px 8px;margin:0 0 8px;border-radius:0;overflow:visible}
+html.ui-on.ui-narrow #uiSide .uiNg{display:contents}
 html.ui-on.ui-narrow #uiSide .uiNi{width:auto}
 html.ui-on.ui-narrow #uiSide .uiGrp{margin:0 4px 0 8px;padding:0;border-top:0}
+/* v2.26 (item 208): ON A PHONE THE MENU FOLDS BEHIND ONE BUTTON THAT NAMES THE PAGE ON SCREEN (APEX's CONTRACT §38): the 16 entries filled
+   the top of the screen before any figure. Pressed, the menu opens under it, two entries to a row, each a finger high; choosing one
+   folds it again (uiNavFold). This departs from v2.21's "no fold" on a phone only: at 641px and wider nothing folds it. */
+html.ui-on.ui-phone #uiNavBtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:6px 14px;box-sizing:border-box;
+  font-family:inherit;font-weight:700;text-align:left;border:0;border-radius:0;background:var(--uiNav);color:var(--uiNavInk);cursor:pointer}
+html.ui-on.ui-phone.ui-navopen #uiNavBtn{margin-bottom:0;border-bottom:1px solid #4d6781}
+#uiNavBtn .nbm{font-size:18px;line-height:1}
+#uiNavBtn .nbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#uiNavBtn .nbv{flex:1 1 0;min-width:0;text-align:right;font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#uiNavBtn .nbc{font-size:12px}
+#uiNavBtn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+html.ui-on.ui-phone #uiSide{display:none}
+html.ui-on.ui-phone.ui-navopen #uiSide{display:block;padding:4px 8px 10px;margin:0 0 8px;border-radius:0 0 10px 10px}
+html.ui-on.ui-phone.ui-navopen #uiSide .uiNg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:stretch}
+html.ui-on.ui-phone.ui-navopen #uiSide .uiGrp{grid-column:1 / -1;margin:8px 4px 2px;padding:6px 0 0;border-top:1px solid #4d6781}
+html.ui-on.ui-phone.ui-navopen #uiSide .uiGrp1{margin-top:4px;padding-top:0;border-top:0}
+html.ui-on.ui-phone.ui-navopen #uiSide .uiNi{width:auto;min-height:42px;padding:8px 10px}
 /* the section flyout: the section's own items, each the same call as its menu item */
 html.ui-on #uiFly.open{display:block;position:fixed;z-index:56;left:calc(var(--uiSideW) + 6px);min-width:280px;max-width:380px;max-height:80vh;overflow:auto;
   background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
@@ -1714,9 +1742,9 @@ html.ui-on .hdr .ctx{gap:8px}
 html.ui-on .hdr .ctx .btn,html.ui-on .hdr .ctx select{border-radius:999px;font-weight:700;padding:3px 14px;min-height:30px}
 html.ui-on .hdr .ctx select{padding-right:26px}
 html.ui-on .hdr .apxSub{display:none}
-/* the left menu: PLAN, then BOARD */
-#uiSide .uiGrp1{margin-top:2px;border-top:0;padding-top:2px}
-#uiSide .uiGrp{font-size:11px;letter-spacing:.1em;color:var(--uiNavMut)}
+/* the left menu's headings, APEX's: 11px, bold, in its lighter shade (v2.26, item 208: --uiNavHd; until v2.26 --uiNavMut and 800) */
+#uiSide .uiGrp1{margin-top:0;border-top:0;padding-top:0}
+#uiSide .uiGrp{font-size:11px;letter-spacing:.1em;color:var(--uiNavHd);font-weight:700}
 /* THE HEADING LINE: the page's name and what is showing, then the task bar -- the modes as a segmented control, the mode's tools and
    the one Add requirement, last, in the main-button look (149.35) */
 html.ui-on #uiPage{padding-top:10px}
@@ -2620,24 +2648,40 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <!-- v2.00 UI (chunk 1): THE NAVY LEFT MENU (v2.21, item 152: APEX's -- text only, beneath the header, after it in the page). Hidden until the UI script sets html.ui-on (after the page source is
      taken). Each section runs what the board already had: a workspace mode (uiSetMode), a menu (toggleMenu), or a
      short list of that section's own menu items, each the same call as the item. -->
+<!-- v2.26 (item 208): on a phone (html.ui-phone, 640px and narrower) the menu folds behind this one button, which names the page on
+     screen, as APEX's does (APEX's CONTRACT §38); at any other width it is not shown -->
+<button type="button" class="uiNavBtn" id="uiNavBtn" aria-controls="uiSide" aria-expanded="false" onclick="uiNavToggle()"><span class="nbm" aria-hidden="true">&#9776;</span><span class="nbl">Menu</span><span class="nbv">Requirements</span><span class="nbc" aria-hidden="true">&#9662;</span></button>
 <nav id="uiSide" aria-label="Sections">
-  <!-- v2.22 W1 (item 155): the entries under two headings, PLAN (the pages) and BOARD (the board as a file and its setup) -->
-  <div class="uiGrp uiGrp1">Plan</div>
+  <!-- v2.26 (item 208; Brad, 16 Dec 2026, option B): FIVE HEADINGS BY THE JOB, as APEX sorts its menu (until v2.26 two, PLAN and BOARD,
+       v2.22 W1, item 155). Every word capitalised, as APEX's are. The four reports FYDP ▸ and Budget Year ▸ listed are entries of their
+       own, one click each, still opening in their own boxes; Board's four lists keep their ▸. Each group is named for a screen reader
+       by its heading, which is said once (APEX's way). -->
+  <div class="uiNg" id="uiNg_plan" role="group" aria-label="Plan"><div class="uiGrp uiGrp1" aria-hidden="true">Plan</div>
   <button type="button" class="uiNi" id="uiNav_req" onclick="uiGo('req',this)"><span class="t">Requirements</span></button>
   <button type="button" class="uiNi" id="uiNav_fund" onclick="uiGo('fund',this)"><span class="t">Funding</span></button>
   <button type="button" class="uiNi" id="uiNav_alloc" onclick="uiGo('alloc',this)"><span class="t">Allocate</span></button>
-  <button type="button" class="uiNi" id="uiNav_fydp" aria-haspopup="true" onclick="uiGo('fydp',this)"><span class="t">FYDP</span><span class="car">&#9656;</span></button>
-  <button type="button" class="uiNi" id="uiNav_exec" aria-haspopup="true" onclick="uiGo('exec',this)"><span class="t">Budget Year</span><span class="car">&#9656;</span></button>
-  <button type="button" class="uiNi" id="uiNav_cyc" onclick="uiGo('cyc',this)"><span class="t">Cycles &amp; compare</span></button>
+  </div>
+  <div class="uiNg" id="uiNg_fydp" role="group" aria-label="FYDP"><div class="uiGrp" aria-hidden="true">FYDP</div>
+  <button type="button" class="uiNi" id="uiNav_fyplan" aria-haspopup="dialog" onclick="uiGo('fyplan',this)"><span class="t">Five-Year Spend Plan</span></button>
+  <button type="button" class="uiNi" id="uiNav_ppbe" aria-haspopup="dialog" onclick="uiGo('ppbe',this)"><span class="t">PPBE Budget Positions</span></button>
+  <button type="button" class="uiNi" id="uiNav_cyc" onclick="uiGo('cyc',this)"><span class="t">Cycles &amp; Compare</span></button>
+  </div>
+  <div class="uiNg" id="uiNg_budget" role="group" aria-label="Budget Year"><div class="uiGrp" aria-hidden="true">Budget Year</div>
+  <button type="button" class="uiNi" id="uiNav_fcast" aria-haspopup="dialog" onclick="uiGo('fcast',this)"><span class="t">Spend Plan Forecast</span></button>
+  <button type="button" class="uiNi" id="uiNav_crcash" aria-haspopup="dialog" onclick="uiGo('crcash',this)"><span class="t">CR Cash Needs</span></button>
+  </div>
+  <div class="uiNg" id="uiNg_briefing" role="group" aria-label="Briefing"><div class="uiGrp" aria-hidden="true">Briefing</div>
   <button type="button" class="uiNi" id="uiNav_brief" onclick="uiGo('brief',this)"><span class="t">Brief</span></button>
-  <div class="uiGrp">Board</div>
-  <button type="button" class="uiNi" id="uiNav_rep" aria-haspopup="dialog" onclick="uiGo('rep',this)"><span class="t">Reports &amp; exports</span></button>
-  <button type="button" class="uiNi" id="uiNav_imp" aria-haspopup="dialog" onclick="uiGo('imp',this)"><span class="t">Imports &amp; exports</span></button>
+  <button type="button" class="uiNi" id="uiNav_rep" aria-haspopup="dialog" onclick="uiGo('rep',this)"><span class="t">Reports &amp; Exports</span></button>
+  </div>
+  <div class="uiNg" id="uiNg_board" role="group" aria-label="Board"><div class="uiGrp" aria-hidden="true">Board</div>
+  <button type="button" class="uiNi" id="uiNav_imp" aria-haspopup="dialog" onclick="uiGo('imp',this)"><span class="t">Imports &amp; Exports</span></button>
   <button type="button" class="uiNi" id="uiNav_data" aria-haspopup="dialog" onclick="uiGo('data',this)"><span class="t">Data</span></button>
-  <button type="button" class="uiNi" id="uiNav_pmo" aria-haspopup="true" onclick="uiGo('pmo',this)"><span class="t">Program offices</span><span class="car">&#9656;</span></button>
+  <button type="button" class="uiNi" id="uiNav_pmo" aria-haspopup="true" onclick="uiGo('pmo',this)"><span class="t">Program Offices</span><span class="car">&#9656;</span></button>
   <button type="button" class="uiNi" id="uiNav_aud" aria-haspopup="true" onclick="uiGo('aud',this)"><span class="t">Audit</span><span class="car">&#9656;</span></button>
-  <button type="button" class="uiNi" id="uiNav_hist" aria-haspopup="true" onclick="uiGo('hist',this)"><span class="t">History &amp; recovery</span><span class="car">&#9656;</span></button>
+  <button type="button" class="uiNi" id="uiNav_hist" aria-haspopup="true" onclick="uiGo('hist',this)"><span class="t">History &amp; Recovery</span><span class="car">&#9656;</span></button>
   <button type="button" class="uiNi" id="uiNav_setup" aria-haspopup="true" onclick="uiGo('setup',this)"><span class="t">Setup</span><span class="car">&#9656;</span></button>
+  </div>
 </nav>
 <!-- v2.00 UI (chunk 1): the page heading, the four KPI cards (whole dollars, the figures scoreboard() already
      worked out for the posture strip) and the toolbar. The search box and the Filter menu are moved in here by the
@@ -2889,8 +2933,8 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <p>If you edited a requirement that belongs to another office, the copy names it and leaves it out; raise it with that office instead.</p>
 </section>
 <section data-part="office" data-id="o-export" data-t="Exporting from your copy, and the five-year plan">
-<p>You can export the workbook and the other reports from <b>Reports &amp; exports</b>, on the left menu, for your own working. Every file you export is stamped, in the file name and across the top of the first sheet, with the date the copy was published — <b>◨ PMO COPY (snapshot of …, NOT the current plan)</b>. Please leave the stamp on: a copy is out of date the moment the portfolio team moves a dollar, and the stamp is what stops a file from November being briefed in February as the current plan.</p>
-<p class="fydp-help"><span class="mp" data-m="fydp">FYDP › Five-year spend plan…</span> then <b>📊 Export the workbook</b> gives the five-year plan for your copy’s appropriation: a Summary, then a tab for the appropriation, each service and each office, the requirements in 1-N order under their CCaR record, Requirement and Funded for the base year and the next four, totals at the right and the bottom.</p>
+<p>You can export the workbook and the other reports from <b>Reports &amp; Exports</b>, on the left menu, for your own working. Every file you export is stamped, in the file name and across the top of the first sheet, with the date the copy was published — <b>◨ PMO COPY (snapshot of …, NOT the current plan)</b>. Please leave the stamp on: a copy is out of date the moment the portfolio team moves a dollar, and the stamp is what stops a file from November being briefed in February as the current plan.</p>
+<p class="fydp-help"><span class="mp" data-m="fydp">FYDP › Five-Year Spend Plan</span> then <b>📊 Export the workbook</b> gives the five-year plan for your copy’s appropriation: a Summary, then a tab for the appropriation, each service and each office, the requirements in 1-N order under their CCaR record, Requirement and Funded for the base year and the next four, totals at the right and the bottom.</p>
 </section>
 <section data-part="office" data-id="o-travels" data-t="What travels, and what does not">
 <table class="hx-t"><tr><th>Field</th><th>Sent?</th><th>Why</th></tr>
@@ -2928,10 +2972,10 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 </section>
 <section data-part="team" data-id="t-board" data-t="The board, its menus and its file">
 <p>The board is one file that holds all four appropriations — O&amp;M, Full Fund, Initial Spares and OPN — switched with the <b>Appropriation</b> box at the top. Each has its own plan for every year in the FYDP window, its own locked PPBE cycles and its own positions; the BAE list, the destination list and execution data are shared across all four.</p>
-<p>Only the top line stays in view as you scroll: the <b>Appropriation</b>, the <b>Fiscal year</b>, the <b>PPBE cycle</b>, the <b>PMO</b>, the latest message (<b>More</b> opens a long one) and <b>Help</b>. Under it are the page’s own tools — on <b>Requirements</b>, <b>Review</b> and <b>Rank</b>, the four totals, then the search, <b>Filter ▾</b> (a filter that is on shows as a chip with ✕), <b>Columns</b> and <b>View</b> — and they scroll away with the list. <b>Funding</b> adds the money columns, the allocation box and the funding posture: what is left in each lane, mission critical, what is unfunded by service, and <b>Needs attention</b>. Everything else is on the <b>left menu</b>, each in one place: the views, <b>Reports &amp; exports</b>, then under Board <b>Imports &amp; exports</b>, <b>Data</b>, <b>Program offices</b>, <b>Audit</b>, <b>History &amp; recovery</b> and <b>Setup</b>. <b>💾 Save</b> is pinned at its foot with whether your work is saved and who holds the pen; its <b>▾</b> saves a copy, and Ctrl+S saves too. Below about 760 pixels wide the board is for reading a requirement; rank and fund on a wider screen.</p>
+<p>Only the top line stays in view as you scroll: the <b>Appropriation</b>, the <b>Fiscal year</b>, the <b>PPBE cycle</b>, the <b>PMO</b>, the latest message (<b>More</b> opens a long one) and <b>Help</b>. Under it are the page’s own tools — on <b>Requirements</b>, <b>Review</b> and <b>Rank</b>, the four totals, then the search, <b>Filter ▾</b> (a filter that is on shows as a chip with ✕), <b>Columns</b> and <b>View</b> — and they scroll away with the list. <b>Funding</b> adds the money columns, the allocation box and the funding posture: what is left in each lane, mission critical, what is unfunded by service, and <b>Needs attention</b>. Everything else is on the <b>left menu</b>, each in one place, under five headings: <b>Plan</b> (Requirements, Funding, Allocate), <b>FYDP</b> (Five-Year Spend Plan, PPBE Budget Positions, Cycles &amp; Compare), <b>Budget Year</b> (Spend Plan Forecast, CR Cash Needs), <b>Briefing</b> (Brief, Reports &amp; Exports) and <b>Board</b> (Imports &amp; Exports, Data, Program Offices, Audit, History &amp; Recovery, Setup). On a phone it folds behind one <b>Menu</b> button that names the page you are on. <b>💾 Save</b> is in the top line, beside Help, with whether your work is saved and who holds the pen; its <b>▾</b> saves a copy, and Ctrl+S saves too. Below about 760 pixels wide the board is for reading a requirement; rank and fund on a wider screen.</p>
 <p><b>Everything works from the keyboard.</b> Tab moves through the top of the board and into a menu you have opened, item by item; Enter or Space runs what has focus; Esc closes a menu, a row’s ⋯ menu or the message and leaves you on the button that opened it. The Funding detail headers and the service chips work the same way. Type a figure in a row and press Tab: it is applied and you move on to the next field. Enter applies it and stays.</p>
 <p><b>Every box works the same way.</b> A report, an editor or a list opens with the keyboard inside it, and Tab and Shift+Tab go round the box, never out onto the board behind it. Esc closes the box on top and puts you back on what opened it. If you have typed something the box has not saved yet, Esc, <b>✕ Close</b> or a click outside asks <i>Discard what you typed?</i> first: Cancel keeps the box open with your text in it. Every menu, a row’s <b>⋯</b> included, opens whole on screen: near the bottom of the window it opens upward, and a long one scrolls.</p>
-<p><b>A long menu opens folded.</b> Setup and Filter show their everyday items and a heading for each group, with how many items it holds; press a heading, or Tab to it and press Enter, and the group opens under it. One group is open at a time, and each menu opens again on the group you used last, in this browser. <b>Reports &amp; exports</b> lays its groups out in two lists, each report with the kind of file it gives on a tag at the right (XLSX, TXT; VIEW when it opens on screen first), and its <b>Find</b> box at the top lists every report and export whose name you type, from every group at once. A path in this guide names the group: <i>Reports &amp; exports › Working Documents › Excel Workbook</i>.</p>
+<p><b>A long menu opens folded.</b> Setup and Filter show their everyday items and a heading for each group, with how many items it holds; press a heading, or Tab to it and press Enter, and the group opens under it. One group is open at a time, and each menu opens again on the group you used last, in this browser. <b>Reports &amp; Exports</b> lays its groups out in two lists, each report with the kind of file it gives on a tag at the right (XLSX, TXT; VIEW when it opens on screen first), and its <b>Find</b> box at the top lists every report and export whose name you type, from every group at once. A path in this guide names the group: <i>Reports &amp; Exports › Working Documents › Excel Workbook</i>.</p>
 <p><b class="bt" data-q="#saveBtn">💾 Save</b> writes the board back into its own file. Your work is also kept in this browser as you go, so a closed tab loses nothing — but the file is the record: save before you share it or switch machines. The first 💾 Save of a file in a browser asks which file: pick the board file you opened, which ORBIT reads and checks before writing anything, or save it as a new file. Save asks, naming them, before writing over an appropriation, a requirement, a locked cycle or a list the board on screen does not carry. If somebody saved the file after the copy you are working from, Save asks before it writes over their work; and if you open a newer file while this browser holds work that is in no saved copy, that work is kept aside, not lost — the save state beside Save at the top says <i>↶ work kept aside</i>, and one click puts it back.</p>
 <p><b>One writer per board file.</b> Each board file records its writer, and only that person’s browser saves it in place. Anyone else’s Save is refused and names the writer; they can still read the board, export, publish PMO copies and ⬇ Save a copy. The guarantee is the folder: give write access to the shared board file, or the shared folder, to its writer alone. To hand over, the folder’s owner moves write access to the new writer, who then uses <span class="mp" data-m="aud">Audit › Take the pen…</span>. It asks first, names the writer it replaces, and the old writer’s next Save is refused. Where two people can both write the file, this is cooperative only: two Saves can still overwrite each other.</p>
 <p><b>Saving is careful about timing.</b> One save runs at a time, and a change made while a save is writing stays marked unsaved until the next Save writes it. That holds for everything the file carries, not only the board: a cycle locked or unlocked, a destination, execution data or BAE list, or a package taken for another appropriation marks the board unsaved until Save writes the file. Working out of the shared folder, Save writes the board alone, so those lists are not in the folder’s copy; and every Save there — the automatic one too — first keeps the copy it replaces in the folder’s history: if that copy cannot be kept, nothing is written, your changes stay on screen, unsaved, and the board says why. A list browser storage refuses is on this screen only: the save state beside Save at the top says unsaved until it is in the file or storage takes it again. <span class="v199-h95">Reopening keeps the count: a list browser storage holds that the file does not — this board’s lists, and another appropriation’s plan or locked cycles — reads unsaved when the board opens, and the saved-state tooltip names it, until 💾 Save writes it. What opening an older file writes into its lists (today’s shape) is not counted. An execution import takes nothing unless it reads to the end.</span> If earlier work is already kept aside, a newer copy is not loaded over new work: put the kept work back (what is on screen is kept aside in its place), ⬇ save it as a file, or discard it first. Nothing kept aside is removed except by putting it back or discarding it.</p>
@@ -2941,27 +2985,27 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <p>The value is the requirement, never funding: the requirement lands at the bottom of the order on a Split, drawing only what the lanes hold below everything above it, and its band, ★ Mission Critical, award dates and RCN / EEIC are set on the board afterwards. Its record name is read from the CCaR records list, never typed. <i>Add and open its record</i> adds it and opens its record on the right; if a filter would hide it, the filter is taken off and the message says so. <i>From another year</i> brings in requirements the office held in another year, linked to the ones they came from: the ready ones at once, the rest one by one in the form to finish (if you were typing one by hand, you are asked before it is replaced).</p>
 </section>
 <section data-part="team" data-id="t-publish" data-t="Publishing a PMO copy">
-<p><span class="mp" data-m="offices">Program offices › Publish PMO copy…</span> downloads a working snapshot of the board for the appropriation on screen. Programme offices open it, explore it, update their own requirements and send back a small submittal file. The copy is a sandbox: it cannot save over this board, the allocation is locked in it, and everything exported from it is stamped as a snapshot.</p>
+<p><span class="mp" data-m="offices">Program Offices › Publish PMO copy…</span> downloads a working snapshot of the board for the appropriation on screen. Programme offices open it, explore it, update their own requirements and send back a small submittal file. The copy is a sandbox: it cannot save over this board, the allocation is locked in it, and everything exported from it is stamped as a snapshot.</p>
 <p>Put it on Teams or in the shared folder and tell the offices which appropriation it is. Each office’s work is kept in its own browser against that copy, and <b>💾 Save</b> in the copy keeps it in a file of that office’s own — never the copy you published, which every office opens, and never this board. So publish a new copy only when there is a reason to — offices should submit from the old one before they move to the new.</p>
 <p>The copy covers the base year and the four years after it, each as the board holds it when you publish. A year this board has not started is offered too: it opens blank in the copy, for new requirements only. In the copy, offices cannot roll requirements forward, copy or move one to another year, move the base year or reset a year.</p>
 <p>The copy carries this guide, and opens it from <b>📖 How this copy works</b> in its top bar; it never opens by itself.</p>
 </section>
 <section data-part="team" data-id="t-subs" data-t="Taking submittals back">
-<p><span class="mp" data-m="offices">Program offices › Review submittals…</span> opens the review. Load each office’s <i>ORBIT SUBMITTAL … .json</i> with <b>⬅ Load a submittal file…</b> in the review, or every office’s at once with <span class="mp" data-m="offices">Program offices › Load all submissions at once…</span>; load them all and review them together.</p>
+<p><span class="mp" data-m="offices">Program Offices › Review submittals…</span> opens the review. Load each office’s <i>ORBIT SUBMITTAL … .json</i> with <b>⬅ Load a submittal file…</b> in the review, or every office’s at once with <span class="mp" data-m="offices">Program Offices › Load all submissions at once…</span>; load them all and review them together.</p>
 <p>Every proposed field arrives <b>unticked</b>, beside what the board says today. A field this board changed too since the copy was published is marked as a <b>conflict</b>. <b>📄 Export change report</b> gives the whole round as a workbook for the SFWG. Tick what you accept — a new requirement and an office’s ranking are each taken whole or not at all — then <b>✔ Apply ticked</b>. The allocation never travels in a submittal, and nothing is applied until you apply it.</p>
 <p>A submittal applies to the <b>fiscal years it was written for</b>. A copy sends one file for every year it covers; loading it holds each year’s changes for that year, and the review groups them under each year. A file from a copy published before this version carries one year: if that is not the year on screen, loading it says so, naming both years, and holds it for its own year; a second question lets you hold it for the year on screen instead. <b>✔ Apply ticked</b> puts every ticked year’s changes into their own years at once, and asks first, naming each year and how many changes go into it; a year this board has not started is started first, rolled forward or blank, as you choose, before anything goes into it. Award changes show each award’s date and its dollars by service. A submittal whose services are listed in a different order is matched up by name, awards included; one that does not say which services its figures are for, or carries a list for the wrong number of services, is refused and the figures are named.</p>
 <p><b>A PMO copy itself is never imported.</b> An office’s work comes in as its submittal, here and nowhere else: ⬅ Import, Import a full board, Import one appropriation and Import several boards at once each refuse a PMO copy file, name its office, and ask for its ✉ Submit input file. 💾 Save never writes over a PMO copy either.</p>
 </section>
 <section data-part="team" data-id="t-full" data-t="A new version: import the full board">
-<p>When a new version of ORBIT comes out, open the new file and use <span class="mp" data-m="imp">Imports &amp; exports › Import a full board (new version)…</span>. Pick the board file you were working in. It takes <b>everything</b> that file carries: all four appropriations with every year, every locked cycle of every appropriation, the BAE list, execution data, the reprogramming log and the destination list. Cost estimates a board saved before v2.19 carries are left out: ORBIT no longer keeps them.</p>
+<p>When a new version of ORBIT comes out, open the new file and use <span class="mp" data-m="imp">Imports &amp; Exports › Import a full board (new version)…</span>. Pick the board file you were working in. It takes <b>everything</b> that file carries: all four appropriations with every year, every locked cycle of every appropriation, the BAE list, execution data, the reprogramming log and the destination list. Cost estimates a board saved before v2.19 carries are left out: ORBIT no longer keeps them.</p>
 <p>One confirmation lists what comes across and says it <b>replaces</b> what the new board holds. If the new board already has work of its own on an appropriation, it names each change that would be lost and asks first. Anything the file does not carry — an appropriation it has no plan for, a list an older version did not save — is kept as the board has it, and the report says so. The board reopens with a report of what arrived. Files saved by v1.80 onward are accepted.</p>
 <p>It is all or nothing. If this browser’s storage refuses any part of it (it is full), nothing is imported and the board stays as it was; it then offers to <b>write the imported board into a new board file</b> instead. Save any work it names, choose a <b>new</b> name (the browser empties the file you choose), and open that file. If storage also refuses putting the old board back, it says which lists hold what and offers this board as it was and the file you imported: save both first.</p>
 <p>Then press <b>💾 Save</b>, so the new file holds your work.</p>
 </section>
 <section data-part="team" data-id="t-one" data-t="One appropriation in or out">
-<p><span class="mp" data-m="imp">Imports &amp; exports › Export one appropriation…</span> makes a working board file holding one appropriation: its plan, its locked cycles, its execution data and its BAE rows, with the destination list and reprogramming log. It opens on that appropriation, and edits and saves like any board — hand it to an appropriation lead.</p>
-<p><span class="mp" data-m="imp">Imports &amp; exports › Import one appropriation…</span> takes appropriations back from any board file. It lists what the file holds and takes only what you name; each one is checked for work this board did meanwhile and previewed before it replaces anything, and its locked cycles come with it. Nothing else on the board changes. A file that carries a locked cycle whose RCN / EEIC list breaks the rule for one — a key repeated, missing, not text or beginning with two underscores, or something in it that is not an entry — is refused, whichever board saved it: a locked cycle’s list stays as it was locked. Such a file opens as a board, and <span class="mp" data-m="imp">Imports &amp; exports › Import a full board (new version)…</span> takes it whole.</p>
-<p><span class="mp" data-m="imp">Imports &amp; exports › Import several boards at once…</span> merges several board files in one go. It takes all of them or none: every file is read and checked first — which appropriation it is, that no two are for the same one, its services against that appropriation’s (a different order is matched up by name if you say so) — and if any is refused, cannot be read, or you answer No, nothing is imported and it says why. It is off while a locked cycle is on screen. Should the board on screen still refuse its appropriation once the files are written, every list is put back and read back; if one cannot be put back, it says which lists hold what, holds 💾 Save and the shared folder, and offers this board as it was and each file it took — save them before anything else, as after a full import that stopped part-way. <span class="mp" data-m="imp">Imports &amp; exports › Appropriation packages…</span> hands an appropriation to its manager and takes it back against a ledger.</p>
+<p><span class="mp" data-m="imp">Imports &amp; Exports › Export one appropriation…</span> makes a working board file holding one appropriation: its plan, its locked cycles, its execution data and its BAE rows, with the destination list and reprogramming log. It opens on that appropriation, and edits and saves like any board — hand it to an appropriation lead.</p>
+<p><span class="mp" data-m="imp">Imports &amp; Exports › Import one appropriation…</span> takes appropriations back from any board file. It lists what the file holds and takes only what you name; each one is checked for work this board did meanwhile and previewed before it replaces anything, and its locked cycles come with it. Nothing else on the board changes. A file that carries a locked cycle whose RCN / EEIC list breaks the rule for one — a key repeated, missing, not text or beginning with two underscores, or something in it that is not an entry — is refused, whichever board saved it: a locked cycle’s list stays as it was locked. Such a file opens as a board, and <span class="mp" data-m="imp">Imports &amp; Exports › Import a full board (new version)…</span> takes it whole.</p>
+<p><span class="mp" data-m="imp">Imports &amp; Exports › Import several boards at once…</span> merges several board files in one go. It takes all of them or none: every file is read and checked first — which appropriation it is, that no two are for the same one, its services against that appropriation’s (a different order is matched up by name if you say so) — and if any is refused, cannot be read, or you answer No, nothing is imported and it says why. It is off while a locked cycle is on screen. Should the board on screen still refuse its appropriation once the files are written, every list is put back and read back; if one cannot be put back, it says which lists hold what, holds 💾 Save and the shared folder, and offers this board as it was and each file it took — save them before anything else, as after a full import that stopped part-way. <span class="mp" data-m="imp">Imports &amp; Exports › Appropriation packages…</span> hands an appropriation to its manager and takes it back against a ledger.</p>
 </section>
 <section data-part="team" data-id="t-alloc" data-t="Allocating, and what does not draw">
 <p>A requirement’s allocation is typed per service as <b>Disc</b> and <b>Mand</b> dollars, in the <b>BY SERVICE</b> table of the RECORD panel. Whatever is left of the requirement value is that service’s UFR. A typed figure is paid only as far as that service’s lane still holds money at the requirement’s rank, and only up to the requirement value; the rest is not paid, and a <i>drew $…</i> line appears under the figure.</p>
@@ -2982,7 +3026,7 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <p>In <b>CR Cash Needs</b> and the 1A9A return, each award’s dollars sit in the half of the month its own date falls in: the 1st to the 15th, or the 16th to the end. An award saved with a month and no day counts as the 1st. Nothing switches a half by hand — to move cash, change the award’s date. Two awards on the same date are taken in the order they arrived on it: one whose date you change goes to the bottom of that date’s group.</p>
 <p>The award block shows <b>Balance to schedule — discretionary + mandatory</b> for each service, and beside each award how it splits between the two; <b>↵ put on last</b> puts the whole remaining balance on the latest award, and every funded dollar then has a date. <b>Needs attention</b> lists every requirement whose awards fall short of its funding.</p>
 <p>An award arriving in a file is checked first: real months, days 1 to 31, whole dollars, one figure per service. An import or a submittal that carries one the board cannot read is refused, and the message names it; a figure written as text in an older file is converted, and said. A saved board you open is never refused for an award and never loses one. A list for the wrong number of services keeps its total, spread over the requirement’s values and marked <b>SPLIT INFERRED</b>; a figure or date that cannot be read is marked <b>NEEDS REPAIR</b>, and its cash is UNSCHEDULED until you enter it again. Each such award keeps the record as it was saved, shown in its award block, and is listed under <b>Needs attention › 🔧</b> with what was done and the split used, until you press <b>✓ Checked</b>.</p>
-<p><span class="mp" data-m="exec">Budget Year › Spend Plan Forecast…</span> and <span class="mp" data-m="exec">Budget Year › CR Cash Needs…</span> show it on screen. In the forecast, <b>Show</b> beside the title picks the whole portfolio, one PMO or one service: the roll-up is drawn for that view in the same format, with the breakdown beneath it the other way (a PMO by service, a service by PMO), and a requirement two offices share counts at each office’s share, in whole dollars that add up to the requirement. <b>⬇ Export this view</b> saves exactly what is on screen as a workbook. In <b>Fund</b>, <span class="mp" data-m="basis">Spend plan basis ▾ › ◨ Discretionary only</span> is a what-if that withholds mandatory from every spend plan at once, and says so on each; it is off every time the board opens.</p>
+<p><span class="mp" data-m="exec">Budget Year › Spend Plan Forecast</span> and <span class="mp" data-m="exec">Budget Year › CR Cash Needs</span> show it on screen. In the forecast, <b>Show</b> beside the title picks the whole portfolio, one PMO or one service: the roll-up is drawn for that view in the same format, with the breakdown beneath it the other way (a PMO by service, a service by PMO), and a requirement two offices share counts at each office’s share, in whole dollars that add up to the requirement. <b>⬇ Export this view</b> saves exactly what is on screen as a workbook. In <b>Fund</b>, <span class="mp" data-m="basis">Spend plan basis ▾ › ◨ Discretionary only</span> is a what-if that withholds mandatory from every spend plan at once, and says so on each; it is off every time the board opens.</p>
 </section>
 <section data-part="team" data-id="t-dest" data-t="Destinations: one list for every appropriation">
 <p><span class="mp" data-m="setup">Setup › Who and where › Destinations…</span> keeps where money can go — contractors, government activities and others. It is <b>one list for all four appropriations</b>, shown A to Z here and in every picker: a destination added on O&amp;M is there on Full Fund. A new one is placed first in the list, ready to name.</p>
@@ -2995,14 +3039,14 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <section data-part="team" data-id="t-rcn" data-t="RCN / EEIC on a prime’s CLINs">
 <p><span class="mp" data-m="setup">Setup › Codes and structure › RCN / EEIC…</span> lists the RCN and EEIC combinations, each ticked for the services that may use it: USAF, ANG and AFRC. A requirement takes one in the RECORD panel, with another for a service that differs. A prime is funded one CLIN at a time, so in its <b>🧾 CLIN drill</b> each CLIN takes its own, and the CLIN’s pick is the <b>standard</b> for every Air Force service on it.</p>
 <p>Where one service on a CLIN differs, press <b>by service ▾</b> beside the CLIN’s pick. One line opens under the CLIN with each Air Force service it carries, its dollars and a picker that starts at <i>= CLIN’s</i>: change only the one that differs, and <b>↺ all on the CLIN’s</b> puts them back. With the line closed the button names it (<i>ANG differs</i>). A service whose money on the CLIN is on no combination says <b>not set</b>, in amber. Each picker lists the combinations ticked for its service; a choice that no longer fits is kept and marked ⚠, never changed.</p>
-<p>A dollar is on the CLIN’s choice for its service, then the CLIN’s own, then the requirement’s choice for that service, then the requirement’s own. The <b>RCN-EEIC by Month</b> tab of <span class="mp" data-m="rep">Reports &amp; exports › Working Documents › Excel Workbook</span>, its CLIN breakout and the Spend Plan Source all read that one rule, so they agree to the dollar; a prime whose CLINs differ is listed once under each combination, with its share. Removing a combination clears every requirement, service and CLIN pointing at it, and says how many.</p>
+<p>A dollar is on the CLIN’s choice for its service, then the CLIN’s own, then the requirement’s choice for that service, then the requirement’s own. The <b>RCN-EEIC by Month</b> tab of <span class="mp" data-m="rep">Reports &amp; Exports › Working Documents › Excel Workbook</span>, its CLIN breakout and the Spend Plan Source all read that one rule, so they agree to the dollar; a prime whose CLINs differ is listed once under each combination, with its share. Removing a combination clears every requirement, service and CLIN pointing at it, and says how many.</p>
 <p>A <b>locked PPBE cycle</b> keeps the list it was locked with: its view, and every report taken from it, print the codes it had then, whatever the list says now. A cycle locked before v1.99 did not keep one; it reads today’s list, and its line under PPBE cycles says <i>(RCN / EEIC: today’s list)</i>.</p>
 </section>
 <section data-part="team" data-id="t-diag" data-t="When something goes wrong: Save diagnostics">
 <p><span class="mp" data-m="setup">Setup › Save diagnostics…</span> makes a small text file for support instead of sending the board. It holds the version, what kind of file this is (the live board, a PMO copy and whose, or one appropriation), the browser and window, how the file was opened and where Save writes, browser storage and any write it refused, counts only, and the last 50 warnings and script errors with their times. <b>It never holds a dollar figure, a requirement title, a name, a CCaR record, a PID or a budget name</b>: in the messages a figure reads # and anything taken out reads …. The office code stays. The box shows exactly what Save writes; Cancel or Esc writes nothing; nothing is sent anywhere. The board keeps that list in memory only — never in the file, never in browser storage.</p>
 </section>
 <section data-part="team" data-id="t-fydp" data-t="The five-year plan by PMO">
-<p class="fydp-help"><span class="mp" data-m="fydp">FYDP › Five-year spend plan…</span> shows the base year and the next four for the working plan or a locked cycle, one view at a time. <b>📊 Export the workbook</b> prints that plan for every appropriation: a Summary with a chart, then a tab for each appropriation, each service and each PMO, each a roll-up by appropriation and then each appropriation’s block — the requirements in 1-N order under their CCaR record, printed once, and Requirement and Funded (what discretionary and mandatory pay) for each year in $M, with totals at the right and the bottom. The other appropriations are read from their own boards, so every block ties to what that board prints; a year a plan does not hold prints —. Each year’s money is under the PMO that year assigns: a requirement moved to another office is listed under each, for the years that office held it. The service tabs and the PMO tabs each add up to the appropriation tab.</p>
+<p class="fydp-help"><span class="mp" data-m="fydp">FYDP › Five-Year Spend Plan</span> shows the base year and the next four for the working plan or a locked cycle, one view at a time. <b>📊 Export the workbook</b> prints that plan for every appropriation: a Summary with a chart, then a tab for each appropriation, each service and each PMO, each a roll-up by appropriation and then each appropriation’s block — the requirements in 1-N order under their CCaR record, printed once, and Requirement and Funded (what discretionary and mandatory pay) for each year in $M, with totals at the right and the bottom. The other appropriations are read from their own boards, so every block ties to what that board prints; a year a plan does not hold prints —. Each year’s money is under the PMO that year assigns: a requirement moved to another office is listed under each, for the years that office held it. The service tabs and the PMO tabs each add up to the appropriation tab.</p>
 <p class="v212-h132s">On the workbook’s service tabs Full Fund’s USMC-B is the STOVL tab’s, whichever board is open, so STOVL carries every appropriation’s F-35B money and the service tabs still add up to each appropriation’s tab.</p>
 <p class="cyc-ap">Each appropriation is locked on its own board: <b>🔒 Lock</b> under PPBE cycles locks the appropriation on screen and no other, and its lock is named for it (<i>O&amp;M PB27</i>). <b>Locks by appropriation</b>, at the top of that panel, shows every appropriation’s locks and working tag side by side, says when one is behind the calendar the others are on, and its <b>Go to</b> opens that appropriation’s board with the panel open. An appropriation lead, or the portfolio lead, locks and reopens it there; every lock and reopen is stamped with the editor name and the date. This file cannot check who someone is, so it does not check who may lock: the name is the one typed under Audit › My editor name, and what stops anyone else is who can write to the board’s folder. A lock refuses a plan tagged with another cycle; <b>Retag</b> moves every appropriation that has locked the cycle being left and names any that has not. A package, or one appropriation taken from a file, comes in under the cycle this board has for it, with only that cycle’s position.</p>
 <p class="cyc-keeps">What a <b>locked PPBE cycle</b> keeps: every year’s plan in its window, its projection, from v1.99 its RCN / EEIC list, and from v2.02 every other list it is read through — the <b>destination list</b>, the <b>decision bands</b>, the <b>BAE budget list</b>, the <b>PMO list</b>, the <b>requirement data</b> its plan never changed and the <b>destination rules</b>. Its view and every report taken from it read them as they were locked: rename a destination, re-colour a band, retire a BAE name or delete an office afterwards, and the cycle still shows them as they were. A cycle locked before v2.02 kept none of these and reads them as they are now; its line under PPBE cycles and its view say so. For every cycle, execution data, the PPBE positions and the other appropriations’ plans are read as they are now, and the services it holds keep their names and places on the board while it is kept. From v2.12 a lock also keeps a copy of the PPBE position its budget authority was read from, and its view reads that copy.</p>
@@ -3010,7 +3054,7 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 </section>
 <section data-part="team" data-id="t-ppbe" data-t="Budget authority from the PPBE position">
 <p class="v213-h136">The <b>PPBE cycle</b> box at the top of the board, beside the fiscal year, says which cycle the board works in. Choose one there (BES28, say) and every appropriation that holds a plan is put on it at once, each change in its own change journal; the cycles offered are the ones any appropriation is on or has controls entered for, and the next. It reads <i>Mixed</i> while the appropriations disagree, and opening the board then offers to put them on one. Beside it, what the budget authority BES28 gives (its controls, with any funding added or withheld) leaves <b>unallocated</b> in the year on screen, or is <b>over</b> by, service by service and lane by lane, never netted; it opens the list of what is over. Working out of the shared folder, it moves the board on screen, and each other board offers the cycle when it opens. Deltas read against a locked cycle do not change with it.</p>
-<p class="v212-h134">With the plan on BES28, every year of it reads its budget authority from this appropriation’s BES28 position in <span class="mp" data-m="fydp">FYDP › PPBE Budget Positions…</span>, live: each service the position names takes that year’s figures as its base, and typing into the position moves the budget at once. A position logged one figure per line sets each service’s total for the year, split between discretionary and mandatory as the board’s own base for that service and year splits it (all discretionary where that base is $0); Take from a PPBE position reads it so too. Retag the plan and every year moves to the new position. A service it does not name, a year it logs nothing for, or an untagged plan keeps the board’s own base, and says so. <b>Budget Management</b> shows a tagged plan’s base read-only, naming the position; added funding sources still add on top.</p>
+<p class="v212-h134">With the plan on BES28, every year of it reads its budget authority from this appropriation’s BES28 position in <span class="mp" data-m="fydp">FYDP › PPBE Budget Positions</span>, live: each service the position names takes that year’s figures as its base, and typing into the position moves the budget at once. A position logged one figure per line sets each service’s total for the year, split between discretionary and mandatory as the board’s own base for that service and year splits it (all discretionary where that base is $0); Take from a PPBE position reads it so too. Retag the plan and every year moves to the new position. A service it does not name, a year it logs nothing for, or an untagged plan keeps the board’s own base, and says so. <b>Budget Management</b> shows a tagged plan’s base read-only, naming the position; added funding sources still add on top.</p>
 <p><b>Needs attention</b> shows <b>🏛 N over BES28</b> while requirements hold more than a year’s budget authority (<i>over the board’s own budget</i> where no position is read), service by service and lane by lane: the list names the requirements holding money there, in priority order, and <b>Go to it</b> selects one. ORBIT reduces nothing; you choose which gives. Funded is still what the lane draws, so no report states more than the budget authority (the position plus added funding). <b>Unallocated</b> is budget authority nobody holds.</p>
 <p><b>UPL</b> is added funding no requirement holds. It is the last line, after the requirements and after their TOTAL, never inside it: on the board under the last row, on the Excel workbook’s Funding Streams sheet, on the Priority Drill’s 1-N tab and on each year of the FYDP Spend Plan’s appropriation tabs. It is not on the Spend Plan Source: CCaR keeps its own UPL.</p>
 <p>A <b>lock</b> tags an untagged plan with its own cycle first, so it is taken under the position it gives the plan, and keeps a copy of that position: its view and its reports read the copy, and a position changed afterwards moves only the working plan. A lock taken before v2.12 kept none, and its years read as they were locked.</p>
@@ -3024,7 +3068,7 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <p>The <b>Spend Plan Source</b> carries each line’s paragraph code in its WBS column (the code only, as it did with no estimate loaded), so CCaR’s plan events take ORBIT’s WBS. A requirement split across paragraphs goes out a line per paragraph, its dollars split as the office typed them, with any part not yet assigned on a line of its own; the lines add up to the line they replace, to the dollar. A line with no paragraph goes out with the column blank; the export names them, as ▦ without a WBS lists them.</p>
 </section>
 <section data-part="team" data-id="t-cert" data-t="Certify this board">
-<p><span class="mp" data-m="rep">Reports &amp; exports › Working Documents › Certify This Board</span> checks the board on screen and shows the answer as a certificate: the file 💾 Save would write reopens with every value; every requirement’s lanes add to its value, per service, in every year; no lane is drawn past its budget; the exports’ totals add to their rows; and the workbook’s totals agree with the board. A failure names the year, the requirement, the service and the figure. Running it changes nothing. <b>Print or save as PDF</b> prints the certificate alone; <b>Download the certificate</b> keeps it as a workbook. Each appropriation is certified on its own board, and a PMO copy certifies itself.</p>
+<p><span class="mp" data-m="rep">Reports &amp; Exports › Working Documents › Certify This Board</span> checks the board on screen and shows the answer as a certificate: the file 💾 Save would write reopens with every value; every requirement’s lanes add to its value, per service, in every year; no lane is drawn past its budget; the exports’ totals add to their rows; and the workbook’s totals agree with the board. A failure names the year, the requirement, the service and the figure. Running it changes nothing. <b>Print or save as PDF</b> prints the certificate alone; <b>Download the certificate</b> keeps it as a workbook. Each appropriation is certified on its own board, and a PMO copy certifies itself.</p>
 </section>
 </template>
 
@@ -3268,17 +3312,18 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
 <div class="modal-bg" id="impFilePanel"><div class="modal" style="width:640px;max-width:98vw"><h3>The imported board is too big for browser storage <button type="button" class="x" onclick="impFileClose()">✕ Close</button></h3><div id="impFileBody"></div></div></div>
 <div class="modal-bg" id="uiImpPanel" onclick="if(event.target===this)uiImpClose()">
   <div class="modal uiImp uiPanel">
-    <h3>Imports &amp; exports <button type="button" class="x" onclick="uiImpClose()">✕ Close</button></h3>
+    <h3>Imports &amp; Exports <button type="button" class="x" onclick="uiImpClose()">✕ Close</button></h3>
     <p class="lead">A whole board or one appropriation, in or out. Nothing is read until you pick the file, and every import checks and previews before it changes anything.</p>
     <div id="dd_boards"></div>
     <div class="uiImpFoot"><span class="sp"></span><button type="button" class="btn" onclick="uiImpClose()">Cancel</button></div>
   </div>
 </div>
-<!-- Reports & exports: what the Reports & exports menu held, its six groups laid out as sections, each item one click. A view with
-     a section of its own on the left (FYDP ▸, Budget Year ▸) is opened there, and its section here says so. -->
+<!-- Reports & Exports: what the Reports & exports menu held, its six groups laid out as sections, each item one click. A view with
+     an entry of its own on the left (the four reports under FYDP and Budget Year, v2.26 item 208; FYDP ▸ and Budget Year ▸ until
+     then) is opened there, and its section here says so. -->
 <div class="modal-bg" id="uiRepPanel" onclick="if(event.target===this)uiRepClose()">
   <div class="modal uiRepM uiPanel">
-    <h3>Reports &amp; exports <button type="button" class="x" onclick="uiRepClose()">✕ Close</button></h3>
+    <h3>Reports &amp; Exports <button type="button" class="x" onclick="uiRepClose()">✕ Close</button></h3>
     <div id="dd_reports"></div>
   </div>
 </div>
@@ -3290,7 +3335,7 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
     <div id="dd_data"></div>
   </div>
 </div>
-<!-- v2.25 W2 (item 168): Certify this board, from Reports & exports › Working Documents › Certify This Board. certifyRun() answers;
+<!-- v2.25 W2 (item 168): Certify this board, from Reports & Exports › Working Documents › Certify This Board. certifyRun() answers;
      this box draws it (certDraw), prints it alone (certPrint) and downloads it (exportCert). -->
 <div class="modal-bg" id="certPanel" onclick="if(event.target===this)toggleCert()">
   <div class="modal certM">
@@ -4306,7 +4351,7 @@ if(DATA.buys){
 }
 const BASE_ITEMS = DATA.items.slice();
 const BASE_ASK = {}; BASE_ITEMS.forEach(i=>BASE_ASK[i.id]=i.ask.slice());
-const BUILD='v2.25 (6 Dec 2026)';
+const BUILD='v2.26 (16 Dec 2026)';
 function dataPackOf(){
   // complete data payload so a SHELL template can rehydrate from any saved board
   return JSON.parse(JSON.stringify({
@@ -8278,7 +8323,7 @@ function jrnlLabel(e){
 // A requirement is removed or restored on the board itself (its row's ⋯ menu, the Removed list).
 function jrnlRemovedLine(e){ return !!(e && Array.isArray(e.p) && String(e.p[0])==='removed'); }
 const JRNL_NOT_REMOVED='The Removed list is not put back from the change journal: it is recorded by place in the list, and putting one line back could bring back or remove a different requirement. Remove a requirement from its row\u2019s \u22ef menu; restore one from the Removed list.';
-const JRNL_NOT_WHOLE='An added requirement as a whole — added or removed — is not put back from the change journal. To take one out, use Delete this added requirement on its row’s ⋯ menu; to bring one back, open an earlier saved copy of the board file (or, working out of the shared folder, History & recovery › Earlier copies…).';
+const JRNL_NOT_WHOLE='An added requirement as a whole — added or removed — is not put back from the change journal. To take one out, use Delete this added requirement on its row’s ⋯ menu; to bring one back, open an earlier saved copy of the board file (or, working out of the shared folder, History & Recovery › Earlier copies…).';
 const JRNL_NOT_PLACE='Recorded before v2.14 by its place in the list of added requirements. Put back now, it could land on another requirement, so it is not offered.';
 // v2.15 W4 (item 146): a line filed by place in a year whose added ids repeat -- recorded so by this version, never "before v2.14"
 const JRNL_NOT_PLACE_REP='Recorded by its place in the list of added requirements, because an id is on that year’s list more than once. Put back now, it could land on another requirement, so it is not offered.';
@@ -8774,7 +8819,7 @@ function keptOfferHtml(){
   if(keptOtherListNow()) return 'it belongs to another requirement list, so it is not put back here: '
     +'<button type="button" class="nb lnk" onclick="keptSaveFile()">save it as a file</button> and open that as its own board, or '
     +'<button type="button" class="nb lnk" onclick="keptDiscard()">discard it</button>';
-  return '<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; recovery, any time)';
+  return '<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; Recovery, any time)';
 }
 function keptPutBack(){
   // v2.00 (U10): NOT IN A LOCKED VIEW. Putting kept work back replaces the working plan, which a view does not hold: in a view it
@@ -8797,7 +8842,7 @@ function keptPutBack(){
   // came from, over the checkpoint the kept work brings back, so the next Save would write over that copy without asking.
   // Nothing is changed: the kept work stays kept and what is on screen stays as it is, to be put back once the save is done.
   // Said in the past tense: a quiet autosave says nothing when it lands, so this line can still be on screen after it.
-  if(_saveBusy){ setStat('⏳ <b>Not put back</b>: a save was under way. Nothing was changed: the kept work is still kept, and what is on screen is unchanged. Put it back once the save has finished (\u21b6 work kept aside, beside Save at the top, or from History &amp; recovery).'); render(); return; }
+  if(_saveBusy){ setStat('⏳ <b>Not put back</b>: a save was under way. Nothing was changed: the kept work is still kept, and what is on screen is unchanged. Put it back once the save has finished (\u21b6 work kept aside, beside Save at the top, or from History &amp; Recovery).'); render(); return; }
   // WORK ON SCREEN THAT NO SAVED COPY HAS IS KEPT IN ITS PLACE (v1.95, item 50): putting work back
   // never throws away the work it replaces. The slot it frees takes what is on screen.
   const nowUnsaved=!!(DIRTY || baseGet().dirty);
@@ -8957,7 +9002,7 @@ function pmoTakeFile(){
   if(_saveBusy){ setStat('\u23f3 The file\u2019s version was <b>not opened</b>: a save was under way, so nothing was replaced. Open it again once the save has landed.'); return; }
   const off=pmoForOf(PUB), by=PUB.by||'', ts=+(PUB.ts||0);
   if(!confirm('Open '+(off? off+'\u2019s file' : 'the file')+' as it was saved'+(by? ' by '+by : '')+' '+fmtTs(ts)+'?\n\n'
-    +'What is on screen now is kept aside in this browser first, not lost: put it back any time from History & recovery.')) return;
+    +'What is on screen now is kept aside in this browser first, not lost: put it back any time from History & Recovery.')) return;
   const ka=keepAside(MS, {why:'file', by:by, ts:ts}, baseGet());
   if(ka==='occupied'){ setStat(keptOccupiedMsg(by, ts, 'the saved file')+' Then choose <b>open the file\u2019s version</b> again.'); render(); return; }
   if(ka!==true){
@@ -8971,7 +9016,7 @@ function pmoTakeFile(){
   persist(); DIRTY=false; _bootMoved=0; render();
   setStat('\ud83d\udce6 Opened '+(off? '<b>'+esc(off)+'</b>\u2019s file' : 'the file')+' as it was saved'+(by? ' by <b>'+esc(by)+'</b>' : '')+' '+esc(fmtTs(ts))
     +'. What was on screen is <b>kept aside</b>, not lost: <button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> '
-    +'(or from History &amp; recovery, any time).');
+    +'(or from History &amp; Recovery, any time).');
 }
 function buildSavedHtml(opts){
   if(CYCVIEW){ cycRefuse('Building a board file'); throw new Error('a locked cycle is on screen — leave the view before saving or publishing'); }
@@ -13729,7 +13774,7 @@ const IN_RCN_TAIL={
   opens:'The file itself opens as a board.',
   full:'A whole '
     +'board of your own comes across with its lists as they are by '
-    +'Imports & exports → ⬅ Import a full board, which says first what they hold. That replaces this board’s whole BAE list and execution '
+    +'Imports & Exports → ⬅ Import a full board, which says first what they hold. That replaces this board’s whole BAE list and execution '
     +'data with the file’s, when it carries them, so it is not the way to take one appropriation.',
   entry:'An RCN / EEIC list holds combinations and nothing else. No ORBIT makes such an entry',
   entryOld:', though one before this could take '
@@ -13787,7 +13832,7 @@ function inRcnTail(w, txt){
 const IN_DEST_TAIL='A destination list names each destination once, by a text key of its own that ORBIT does not keep '
   +'for one of its own rows. An ORBIT before this one took such a list without a word and could save it and send it on; a board of '
   +'this version that holds one says so each time it opens, and publishes no PMO copy and issues or sends back no package until it is put right. '
-  +'A whole board of your own comes across by Imports & exports → ⬅ Import a full board, which puts its list right and says first what it '
+  +'A whole board of your own comes across by Imports & Exports → ⬅ Import a full board, which puts its list right and says first what it '
   +'changes; that replaces what this board holds with everything the file carries, so it is not the way to take one appropriation. '
   +'A package, a PMO copy or one appropriation is taken once the board that wrote it has put its list right and written the file '
   +'again. A submittal comes from a PMO copy, which cannot put its list right: the board that published the copy puts its list '
@@ -13823,11 +13868,11 @@ function pmoCopyRefuse(fname, txt, tail){
           +'browser’s newer work opens instead, its opening line offers to open the file’s version, keeping this browser’s work aside first.'
         : 'A copy’s work is never imported into another copy. Open that file itself to carry on in it; ✉ Submit input sends its work to the portfolio team.')
       : 'A PMO copy comes in only through the PMO import screen: ask '+who+' for its ✉ Submit input file and load it under '
-        +'Program offices \u203a Review submittals\u2026 \u2014 every field is reviewed there before anything is applied. Taken here, a copy would replace '
+        +'Program Offices \u203a Review submittals\u2026 \u2014 every field is reviewed there before anything is applied. Taken here, a copy would replace '
         +'this board’s plans — and its locked cycles, which a copy carries only as a reference — with none of that review.')
     +'\n\nNothing '+(SANDBOX? 'in this copy' : 'on this board')+' was changed.');
   setStat('⚠ Nothing imported — “'+esc(fname)+'” '+esc(why)+'. '
-    +(SANDBOX? 'Open it itself to work in it.' : 'An office’s work comes in as its ✉ Submit input file, under Program offices \u203a Review submittals\u2026.'));
+    +(SANDBOX? 'Open it itself to work in it.' : 'An office’s work comes in as its ✉ Submit input file, under Program Offices \u203a Review submittals\u2026.'));
   return true;
 }
 // v2.09 second review: A PMO COPY TAKES NO BOARD, PACKAGE OR STATE FILE AT ALL. Its work comes and goes only as ✉ Submit input,
@@ -13866,11 +13911,11 @@ function pkgCopyRefuse(pkg, fname){
   alert(head+'.\n\n'
     +(SANDBOX? 'A copy’s work is never imported into another copy; ✉ Submit input sends it to the portfolio team.'
       : 'A PMO copy comes in only through the PMO import screen: ask '+who+' for its ✉ Submit input file and load it under '
-        +'Program offices › Review submittals… — every field is reviewed there before anything is applied. Taken here, the copy’s '
+        +'Program Offices › Review submittals… — every field is reviewed there before anything is applied. Taken here, the copy’s '
         +'package would replace this appropriation with the office’s copy of it, other offices’ requirements and all, with none of that review.')
     +'\n\nNothing '+(SANDBOX? 'in this copy' : 'on this board')+' was changed.');
   setStat('⚠ Nothing imported — “'+esc(fname)+'” '+esc(why)+'. '
-    +(SANDBOX? '✉ Submit input sends a copy’s work.' : 'An office’s work comes in as its ✉ Submit input file, under Program offices › Review submittals….'));
+    +(SANDBOX? '✉ Submit input sends a copy’s work.' : 'An office’s work comes in as its ✉ Submit input file, under Program Offices › Review submittals….'));
   return true;
 }
 // ==============================================================================================================
@@ -14088,9 +14133,9 @@ function fullImportUndone(done, W, txt, fname){
     // nothing to say what to do with a board browser storage cannot hold -- the very case v2.14 exists for.
     const room=(done.at>=0 && /quota/i.test(String(done.why||'')));
     alert('Nothing was imported from “'+fname+'” — '+what+'.\n\nThis board is exactly as it was.'
-      +(room? '\n\nBrowser storage has no room for it. To bring a whole board in anyway, use Imports & exports \u203a Import a full board (new version)\u2026: it writes a board browser storage cannot hold into a new board file.' : ''));
+      +(room? '\n\nBrowser storage has no room for it. To bring a whole board in anyway, use Imports & Exports \u203a Import a full board (new version)\u2026: it writes a board browser storage cannot hold into a new board file.' : ''));
     setStat('⛔ <b>Nothing was imported</b> — '+esc(what)+'; this board is exactly as it was.'
-      +(room? ' Browser storage has no room for it: to bring a whole board in anyway, use Imports &amp; exports \u203a Import a full board (new version)\u2026, which writes a board browser storage cannot hold into a new board file.' : ''));
+      +(room? ' Browser storage has no room for it: to bring a whole board in anyway, use Imports &amp; Exports \u203a Import a full board (new version)\u2026, which writes a board browser storage cannot hold into a new board file.' : ''));
     return false;
   }
   // v2.14 (item 141, C19): a plan's record is not a list the import carries -- never named here, never in the mixed mark
@@ -15072,7 +15117,7 @@ function exportOneAppn(){
       setStat('⬇ '+esc(_SLUGMAP[k].t)+' exported as a working board of its own — its plan, its locked cycles, its execution '
         +'data and its BAE rows, with the destination list and reprogramming log. '
         +(back? 'It is not taken back by ⬅ Import one appropriation or ⇊ Import several boards, which refuse it: '+esc(back)+'. '+esc(inRcnTail(back, html))
-          : 'Take it back with Imports & exports → ⬅ Import one appropriation.'));
+          : 'Take it back with Imports & Exports → ⬅ Import one appropriation.'));
     });
 }
 function importState(inp){
@@ -19681,7 +19726,7 @@ function exportSrc(){
         +(bad.length>12? NL+'  ... and '+(bad.length-12)+' more' : '')
         +NL+NL+'Pick again, or clear the choice, under BAE budget in each RECORD panel. The pre-flight lists them all.');
       setStat('\u270b Spend Plan Source not exported \u2014 <b>'+bad.length+'</b> line'+(bad.length===1?' has':'s have')
-        +' a chosen budget that cannot be used \u2014 '+(bad.length===1?'it is':'they are')+' listed under Reports &amp; exports \u203a \u2708 Pre-flight check.');
+        +' a chosen budget that cannot be used \u2014 '+(bad.length===1?'it is':'they are')+' listed under Reports &amp; Exports \u203a \u2708 Pre-flight check.');
       return;
     }
   }
@@ -21566,7 +21611,7 @@ function cycTagTxt(t){ return t? (cycKeyOk(t)? blLblTxt(t) : String(t)+' (not a 
 // the working plan, or a locked cycle viewed read only (uiCycGo: cycView / cycLeave, the calls the Cycle control in the context bar
 // made before v2.13 -- the one control does both now). In a PMO copy and in a locked view it says why the cycle cannot change,
 // and offers nothing that would. Entering the controls and tagging one appropriation alone keep their own homes (FYDP › PPBE Budget
-// Positions, Cycles & compare › PPBE cycles): named here, not repeated.
+// Positions, Cycles & Compare › PPBE cycles): named here, not repeated.
 function cycMenuHtml(mi){
   const sb=(typeof SANDBOX!=='undefined' && SANDBOX), view=(typeof CYCVIEW!=='undefined' && CYCVIEW) || '';
   let h='';
@@ -21596,14 +21641,14 @@ function cycMenuHtml(mi){
         has.length? 'controls entered: '+esc(has.join(', ')) : 'no controls entered for it yet');
     }).join('');
     h+='<div class="cycall-note">Controls are entered under FYDP › PPBE Budget Positions; one appropriation alone is tagged under '
-      +'Cycles &amp; compare › PPBE cycles.</div>';
+      +'Cycles &amp; Compare › PPBE cycles.</div>';
   }
   const keys=uiCycKeys();
   h+='<div class="msep"></div><div class="mlbl">Plan on screen</div>'
     +mi('Working plan', "mRun(()=>uiCycGo(''))", !view, 'the plan you change and save')
     +keys.map(function(k){ return mi(blLbl(k)+' — locked', 'mRun(()=>uiCycGo('+jsa(k)+'))', view===k,
       'view read only: nothing changed while viewing it is kept'); }).join('')
-    +(keys.length? '' : '<div class="cycall-note">No locked cycle holds a plan to view yet. Cycles are locked in Cycles &amp; compare.</div>');
+    +(keys.length? '' : '<div class="cycall-note">No locked cycle holds a plan to view yet. Cycles are locked in Cycles &amp; Compare.</div>');
   return h;
 }
 // THE BUTTON SAYS WHICH CYCLE IS IN FORCE, or Mixed. Its tooltip names every appropriation's.
@@ -29837,7 +29882,8 @@ function syncBtns(){
   // ✈ Pre-flight check stays unfolded on top: the house rule is to run it before every export.
   { const fe=document.activeElement, findFocus=!!(fe && fe.id==='mFind'), at=findFocus? fe.selectionStart : 0;
   // v2.00 (menu, 19 Oct): A BOX ON THE LEFT MENU, its groups laid out as sections (sec), every item one click. A view whose
-  // home is FYDP ▸ or Budget Year ▸ on the left menu is opened there and nowhere else -- one home each.
+  // home is the left menu (v2.26, item 208: an entry of its own under FYDP or Budget Year) is opened there and nowhere else -- one
+  // home each.
   // v2.05 (item 114; Brad, 23 Oct 2026: "Has too much going on"): TWO PLAIN LISTS, NOT SIX CARDS. A section is a heading with a
   // rule under it, nothing boxed, so nothing stands half empty; each item is a title and one line of hint with its format on a
   // tag (ri). Pre-Flight Check sits beside Find. The three sentences saying where the views went are one line at the foot, with
@@ -29853,8 +29899,8 @@ function syncBtns(){
     +'</div><div class="uiRcol">'
     +sec('ccar','CCaR Files', I.src)
     +'</div></div>'
-    +'<p class="uiRfoot"><span class="uiRsV">On-screen views are in the left menu: Spend Plan Forecast and CR Cash Needs under <b>Budget Year ▸</b>; '
-      +'the five-year spend plan and PPBE Budget Positions under <b>FYDP ▸</b>.</span>'
+    +'<p class="uiRfoot"><span class="uiRsV">On-screen views are in the left menu: Five-Year Spend Plan and PPBE Budget Positions under <b>FYDP</b>, '
+      +'Spend Plan Forecast and CR Cash Needs under <b>Budget Year</b>.</span>'
       +'<span>Companion tool: '+I.link+'</span></p>'
     +'<div class="mnone" hidden>Nothing matches. Clear the box to see every group.</div>';
   menuFindApply();
@@ -30528,9 +30574,9 @@ async function driveStorePull(quiet){
   if(!quiet || keep) setStat('⬇ Loaded '+esc(APPN_LBL[mySlug()]||mySlug())+' FY'+(MS.cur%100)
     +' from the shared folder — saved by <b>'+esc(j.by||'unknown')+'</b> '+esc(liveAge(theirs))+'.'
     +(own? ' This browser held work no saved copy had; it is <b>kept aside</b>: '
-      +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; recovery, any time).'
+      +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; Recovery, any time).'
       : keep? ' What was on screen is saved only in the board file, which the shared folder does not keep, so it is <b>kept aside</b>: '
-      +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; recovery, any time).' : ''));
+      +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; Recovery, any time).' : ''));
   return true;
 }
 // WRITE BACK, after checking nobody moved it underneath us. Queued (v1.95, item 47): one save at a time.
@@ -30798,7 +30844,7 @@ async function _driveResolveRun(which){
   driveBaseSet(ap, theirs, true);
   persist(); DIRTY=false; render();
   setStat('\u2b07 Loaded <b>'+esc(by)+'</b>\u2019s copy of '+esc(lbl)+'.'
-    +(kept? ' Your work is <b>kept aside</b>: <button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; recovery, any time).' : ''));
+    +(kept? ' Your work is <b>kept aside</b>: <button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; Recovery, any time).' : ''));
   return true;
 }
 // TAKE THE PEN (v1.95, item 58): the only way a board file, or a shared-folder copy, changes writer.
@@ -30974,9 +31020,9 @@ async function driveRestore(i){
       +(driveStoreOn()? 'browser; press \u{1F4BE} Save to write it back to the folder for everyone.'
         : 'browser. \u{1F4BE} Save writes it into the board file, not the shared folder, because \ud83d\udce1 Live view is just watching: switch Live view to \u25cf Working out of this folder first to put it back in the folder for everyone.')
       +((keep && !own)? ' What was on screen is saved only in the board file, which the shared folder does not keep, so it is <b>kept aside</b>: '
-        +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; recovery, any time).' : '')
+        +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; Recovery, any time).' : '')
       +(own? ' What was on screen, in no saved copy, is <b>kept aside</b>: '
-        +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; recovery, any time).' : ''));
+        +'<button type="button" class="nb lnk" onclick="keptPutBack()">put it back</button> (or from History &amp; Recovery, any time).' : ''));
     render();
   }catch(e){
     setStat('⚠ That copy could not be put back — '+esc((e&&e.message)||String(e)));
@@ -33724,8 +33770,8 @@ function clearComputer(){
   let only=false; try{ only=memOnlyNow(); }catch(e){}
   const warn=(only? '\n\n⚠ This board has changes ON SCREEN ONLY: browser storage refused them, so neither this browser nor the file holds them. They will be lost. Cancel and 💾 Save first to keep them.'
              : unsaved? '\n\n⚠ This board has UNSAVED CHANGES. They are in this browser only and will be lost. Cancel and 💾 Save first to keep them.' : '')
-    +(kept? '\n\n⚠ Work KEPT ASIDE in this browser will be lost. Cancel and save it as a file first (History & recovery).' : '')
-    +(strays.length? '\n\n⚠ This browser holds '+strays.join(', ')+' work typed on a page with no board file. No file has it, and 💾 Save does not write it: it will be lost. Cancel, open '+(strays.length===1? strays[0] : 'each')+' once (its opening keeps that work aside), then save it as a file (History & recovery).' : '');
+    +(kept? '\n\n⚠ Work KEPT ASIDE in this browser will be lost. Cancel and save it as a file first (History & Recovery).' : '')
+    +(strays.length? '\n\n⚠ This browser holds '+strays.join(', ')+' work typed on a page with no board file. No file has it, and 💾 Save does not write it: it will be lost. Cancel, open '+(strays.length===1? strays[0] : 'each')+' once (its opening keeps that work aside), then save it as a file (History & Recovery).' : '');
   if(!confirm('Clear this computer?\n\nThis removes everything ORBIT keeps in this browser ('+keys.length+' item'+(keys.length===1?'':'s')
     +'): the copies of every board and list, work kept aside, your editor name and writer key, your settings, and the remembered save file.'
     +'\n\nThe board FILE is not touched: the page reopens from it, exactly as last saved. Next time you save, you will be asked where, '
@@ -35984,7 +36030,7 @@ if(_bootRestoreErr){
   setStat('\u26a0 <b>This board could not read its saved state from browser storage</b> \u2014 '
     +esc(_bootRestoreErr)+'. What you are looking at is the <b>empty default</b>, not your work. '
     +'Your saved <b>.html file is a separate copy and is not affected</b>: open it with '
-    +'Imports &amp; exports \u2192 \u2b05 Import a full board. Do not save over anything until you have.');
+    +'Imports &amp; Exports \u2192 \u2b05 Import a full board. Do not save over anything until you have.');
 } else if(impMixedOn()){
   _bootSaid=true;                     // v1.95 (item 48): a full import that could not be put back, before this reload
   setStat(impMixedMsg(''));
@@ -36248,15 +36294,17 @@ loadShared(sharedOpened);
 //   Its own preferences (the sidebar as a rail, the hidden columns) are READ at opening and WRITTEN only when the
 //   person changes them, under keys prefixed prio27ui. Opening the board writes nothing.
 // ==============================================================================================================
-var UI2={on:false, dock:false, cols:{}, fly:'', t:0, kpiErr:''};
+var UI2={on:false, dock:false, cols:{}, fly:'', t:0, kpiErr:'', navOpen:false};   // navOpen: the phone's menu, open or folded (v2.26); never saved
 // v2.21 (item 152): the left menu is APEX's, text only and always its full width -- the rail it could fold to, and that rail's
 // peek over the page at 900px and narrower, are gone (Brad, 24 Nov 2026). Below 900px it is a row of its items under the header.
 const UI_SIDEW=168;
 var UI_SEC={review:'req', rank:'req', fund:'fund', compare:'cyc', brief:'brief', alloc:'alloc'};
-var UI_TTL={req:'Requirements', fund:'Funding', cyc:'Cycles & compare', brief:'Brief', alloc:'Allocate'};
-var UI_NAV=['req','fund','alloc','fydp','exec','cyc','brief','rep','imp','data','pmo','aud','hist','setup','save'];
-// v2.00 (menu, 19 Oct): the left menu's flyouts, and the list syncBtns() writes that each one shows (UI_FLYHOST)
-var UI_FLY=['fydp','exec','pmo','aud','hist','setup','save'];
+var UI_TTL={req:'Requirements', fund:'Funding', cyc:'Cycles & Compare', brief:'Brief', alloc:'Allocate'};
+// v2.26 (item 208, option B): the four reports FYDP ▸ and Budget Year ▸ listed are entries of their own (fyplan, ppbe, fcast, crcash)
+var UI_NAV=['req','fund','alloc','fyplan','ppbe','cyc','fcast','crcash','brief','rep','imp','data','pmo','aud','hist','setup','save'];
+// v2.00 (menu, 19 Oct): the left menu's flyouts, and the list syncBtns() writes that each one shows (UI_FLYHOST). v2.26 (item 208):
+// FYDP ▸ and Budget Year ▸ are gone, their four items entries of their own
+var UI_FLY=['pmo','aud','hist','setup','save'];
 var UI_FLYHOST={pmo:'dd_offices', aud:'dd_audit', hist:'dd_kept', setup:'dd_setup', save:'dd_save'};
 // the columns a person may hide, and where each sits in each mode's row (the order render() draws the cells in)
 var UI_COLS=[['pmo','PMO'],['band','Decision band'],['cum','Cumulative allocation'],['lane','Lane']];
@@ -36288,6 +36336,8 @@ function uiDockSet(dock){
 }
 // ── the room the row has, and the sidebar at 900px and narrower ──────────────────────────────────────────────
 function uiNarrow(){ const w=window.innerWidth||0; return w>0 && w<=900; }
+// v2.26 (item 208): a phone's width, 640px and narrower (APEX's), where the menu folds behind the Menu button
+function uiPhone(){ const w=window.innerWidth||0; return w>0 && w<=640; }
 function uiRoom(){
   const w=window.innerWidth||(document.documentElement && document.documentElement.clientWidth)||0;
   if(!w) return 0;
@@ -36300,6 +36350,8 @@ function uiLayoutApply(){
   if(!UI2 || !UI2.on) return;
   const h=document.documentElement;
   h.classList.toggle('ui-narrow', uiNarrow());
+  h.classList.toggle('ui-phone', uiPhone());
+  uiNavSync();
   h.classList.toggle('ui-dock', !!UI2.dock);
   h.classList.toggle('ui-sandbox', uiSandbox());
   const r=uiRoom();
@@ -36572,6 +36624,7 @@ function uiGo(k, btn){
   uiPopsClose();
   if(UI_FLY.indexOf(k)>=0){ if(UI2.fly===k) uiFlyClose(); else uiFlyOpen(k, btn); return; }
   uiFlyClose();
+  btn=uiNavFold()||btn;   // v2.26 (item 208): on a phone the menu folds once an entry is chosen; the Menu button stands for the entry
   if(k==='req'){ if(uiMode!=='review' && uiMode!=='rank') uiSetMode('review'); return; }
   if(k==='fund'){ if(uiMode!=='fund') uiSetMode('fund'); return; }
   if(k==='alloc'){ if(uiMode!=='alloc') uiSetMode('alloc'); return; }   // v2.23 W3 (item 159): Allocate, its one home
@@ -36580,6 +36633,34 @@ function uiGo(k, btn){
   if(k==='imp'){ uiImpOpen(btn); return; }
   if(k==='rep'){ uiRepOpen(btn); return; }
   if(k==='data'){ uiDataOpen(btn); return; }
+  // v2.26 (item 208, option B): THE FOUR REPORTS ARE ENTRIES OF THEIR OWN, one click each, by the call each made from FYDP ▸ or Budget
+  // Year ▸ (mRun, the box opening after this click is done). The entry takes the keyboard first, so the box hands it back there.
+  if(k==='fyplan'){ uiRunFrom(btn); mRun(toggleFydp); return; }
+  if(k==='ppbe'){ uiRunFrom(btn); mRun(toggleP2); return; }
+  if(k==='fcast'){ uiRunFrom(btn); mRun(toggleFc); return; }
+  if(k==='crcash'){ uiRunFrom(btn); mRun(toggleCr); return; }
+}
+function uiRunFrom(btn){ if(btn && typeof btn.focus==='function'){ try{ btn.focus({preventScroll:true}); }catch(e){} } }
+// v2.26 (item 208): THE PHONE'S MENU (html.ui-phone), APEX's (its CONTRACT §38): folded behind #uiNavBtn, which names the page on screen;
+// pressed, the menu opens under it; an entry chosen folds it again, and the keyboard goes to the Menu button (the entry it was on is
+// folded away, and a box opened from it hands the keyboard back to the button). Open or folded is never saved; wider than a phone it
+// is always folded, so it opens folded when the window narrows again.
+function uiNavSync(){
+  const h=document.documentElement, b=document.getElementById('uiNavBtn');
+  if(!uiPhone()) UI2.navOpen=false;
+  h.classList.toggle('ui-navopen', !!UI2.navOpen);
+  if(!b) return;
+  b.setAttribute('aria-expanded', UI2.navOpen? 'true' : 'false');
+  const v=b.querySelector('.nbv'), c=b.querySelector('.nbc'), t=UI_TTL[UI_SEC[uiMode]||'req']||'Requirements';
+  if(v && v.textContent!==t) v.textContent=t;
+  if(c) c.textContent=UI2.navOpen? '\u25B4' : '\u25BE';
+}
+function uiNavToggle(){ uiFlyClose(); UI2.navOpen=!UI2.navOpen; uiNavSync(); }
+function uiNavFold(){
+  if(!UI2.navOpen) return null;
+  UI2.navOpen=false; uiNavSync();
+  const b=document.getElementById('uiNavBtn'); uiRunFrom(b);
+  return b;
 }
 // v2.00 (menu, 19 Oct): CTRL+S SAVES -- the same call as the 💾 Save button at the left menu's foot: saveInPlace() on the board,
 // and, since v2.09 (item 127), the copy's own Save (pmoSaveCopy) in a PMO copy. The browser's own "save this page" is not what
@@ -36592,14 +36673,15 @@ function uiSaveKey(e){
 // v2.00 (menu, 19 Oct): AN ITEM IN A LEFT-MENU BOX OR FLYOUT RUNS AS ITS MENU ITEM DID, AND THE BOX OR FLYOUT CLOSES FIRST.
 // Taken on the way down (capture), before the item's own call (mRun) redraws the list it sits in: the item is the call its
 // menu item made, unchanged, and the keyboard goes back to the left-menu entry that opened it, so a box the item opens hands
-// the keyboard back there when it closes -- FYDP ▸ and Budget Year ▸ included, whose items closed their flyout and left the
-// keyboard on nothing. A folded group's heading opens in place and closes nothing.
+// the keyboard back there when it closes -- FYDP ▸ and Budget Year ▸ included until v2.26 (item 208: their items are entries of their
+// own now), whose items closed their flyout and left the keyboard on nothing. A folded group's heading opens in place and closes
+// nothing. v2.26 (item 208): on a phone the menu folds too, and the Menu button takes the keyboard in place of the folded entry.
 function uiPanelRun(e){
   const t=e.target, b=(t && t.closest)? t.closest('#uiImpPanel button.mi, #uiRepPanel button.mi, #uiDataPanel button.mi, #uiFly button:not(.gh)') : null;
   if(!b || b.disabled) return;
   const box=b.closest('#uiImpPanel, #uiRepPanel, #uiDataPanel');
   if(box){ box.classList.remove('open'); return; }
-  if(UI2.fly){ const k=UI2.fly; uiFlyClose(); const n=document.getElementById('uiNav_'+k); try{ if(n) n.focus({preventScroll:true}); }catch(x){} }
+  if(UI2.fly){ const k=UI2.fly; uiFlyClose(); const n=uiNavFold()||document.getElementById('uiNav_'+k); try{ if(n) n.focus({preventScroll:true}); }catch(x){} }
 }
 // v2.00 (menu, 19 Oct): A FLYOUT CLOSES WHEN THE KEYBOARD LEAVES IT, as a toolbar menu does when Tab takes the keyboard out
 // of it (v1.92, item 36): anywhere but the flyout and the entry that opened it
@@ -36614,20 +36696,13 @@ function uiFlyItems(k){
   const has=function(fn){ return typeof window[fn]==='function'; };
   const it=function(lbl, sub, fn){ return has(fn)? '<button type="button" onclick="uiFlyClose();mRun('+fn+')">'+lbl+(sub? '<small>'+sub+'</small>' : '')+'</button>' : ''; };
   const sep='<div class="uiFsep"></div>';
-  if(k==='fydp') return '<div class="uiFh">FYDP</div>'
-    + it('Five-year spend plan…', 'by requirement · PMO · service — a locked cycle or the working plan', 'toggleFydp')
-    + it('PPBE Budget Positions…', 'POM · BES · PB · DoN', 'toggleP2');
-  // v2.24 (item 162, Brad, 26 Nov 2026): the section is BUDGET YEAR -- preparing for the coming budget year. Its key stays
-  // 'exec' (and its button uiNav_exec) so nothing that names the section moves; Active Year Execution, QPE coverage and
-  // ORBIT vs CCaR went with the CCaR pull they read.
-  if(k==='exec') return '<div class="uiFh">Budget Year</div>'
-    + it('Spend Plan Forecast…', 'the budget year, month by month', 'toggleFc')
-    + it('CR Cash Needs…', 'half/full month · Service/PMO', 'toggleCr');
+  // v2.26 (item 208, option B): FYDP ▸ (the five-year spend plan, PPBE Budget Positions) and Budget Year ▸ (Spend Plan Forecast, CR
+  // Cash Needs; Execution ▸ until v2.24, item 162) are gone: each of the four is an entry of its own under its heading (uiGo)
   // v2.00 (menu): the change journal and the save history are under Audit; History keeps the copies and the work kept aside
-  if(k==='hist') return '<div class="uiFh">History &amp; recovery</div>'
+  if(k==='hist') return '<div class="uiFh">History &amp; Recovery</div>'
       + it('Earlier copies…', 'kept in the shared folder — in Live view', 'toggleLive')
       + sep + '<div class="uiFh">Work kept aside</div><div data-host="dd_kept"></div>';
-  if(k==='pmo') return '<div class="uiFh">Program offices</div><div data-host="dd_offices"></div>';
+  if(k==='pmo') return '<div class="uiFh">Program Offices</div><div data-host="dd_offices"></div>';
   if(k==='aud') return '<div class="uiFh">Audit</div><div data-host="dd_audit"></div>';
   if(k==='setup') return '<div class="uiFh">Setup</div><div data-host="dd_setup"></div>';
   if(k==='save') return '<div class="uiFh">Save</div><div data-host="dd_save"></div>';
@@ -36649,7 +36724,7 @@ function uiFlyOpen(k, btn){
   uiFlyPark();
   f.innerHTML=uiFlyItems(k);
   [].slice.call(f.querySelectorAll('[data-host]')).forEach(function(p){ const d=document.getElementById(p.getAttribute('data-host')); if(d) p.parentNode.replaceChild(d, p); });
-  f.setAttribute('aria-label', ({fydp:'FYDP', exec:'Budget Year', pmo:'Program offices', aud:'Audit', hist:'History and recovery', setup:'Setup', save:'Save'})[k]||'Section items');
+  f.setAttribute('aria-label', ({pmo:'Program Offices', aud:'Audit', hist:'History and Recovery', setup:'Setup', save:'Save'})[k]||'Section items');
   UI2.fly=k; f.classList.add('open');
   // v2.21 (item 152): an entry of the left menu opens its list beside it (a row of entries below 900px: under it); Save's ▾, in the
   // header, opens its list under itself
@@ -37033,10 +37108,10 @@ async function uiSubMany(inp){
     return refuse((n===1? '“'+out.asks[0].file+'” would ask a question before it could be loaded'
                         : n+' of them would ask a question before they could be loaded')+', and a batch loads only files that need no answer', {
       more:'  • '+out.asks.map(function(a){ return '“'+a.file+'” — '+a.q; }).join('\n  • ')
-        +'\n\nLoad '+(n===1? 'it' : 'each of those')+' on its own (Program offices › Load one submission…), where its question is asked about that file '
+        +'\n\nLoad '+(n===1? 'it' : 'each of those')+' on its own (Program Offices › Load one submission…), where its question is asked about that file '
         +'alone; then load the rest.',
       stat:out.asks.map(function(a){ return '“'+a.file+'”'; }).join(', ')+' would ask a question first — load '+(n===1? 'it' : 'each')
-        +' on its own (Program offices › Load one submission…)'});
+        +' on its own (Program Offices › Load one submission…)'});
   }
   for(let i=0;i<P.length;i++){
     const mark=PMOSUBS.slice(); let landed=false, err='';
@@ -37444,7 +37519,7 @@ function startHereOn(){
     && !(typeof _driveLive!=='undefined' && _driveLive) && !boardHasReqs(); }catch(e){ return false; }
 }
 var START_HERE={
-  open:   {re:/document\.getElementById\('fullFile'\)\.click\(\)/, nav:'imp', what:'Imports & exports › Import a full board (new version)…'},
+  open:   {re:/document\.getElementById\('fullFile'\)\.click\(\)/, nav:'imp', what:'Imports & Exports › Import a full board (new version)…'},
   folder: {re:/^mRun\(toggleLive\)$/, nav:'setup', what:'Setup › Live view…'},
   board:  {re:/^mRun\(toggleSvcPanel\)$/, nav:'setup', what:'Setup › Who and where › Services…'}
 };
@@ -37454,7 +37529,7 @@ function startHereHtml(){
     +'<ol class="sh-steps">'
     +'<li><button type="button" class="btn pri" onclick="startHere(\'open\')">Open your saved board…</button>'
       +'<span>Pick the board file you last saved: everything in it — requirements, budgets, every year, PPBE positions, logs — loads from it. '
-      +'The same as <b>Imports &amp; exports › Import a full board (new version)…</b></span></li>'
+      +'The same as <b>Imports &amp; Exports › Import a full board (new version)…</b></span></li>'
     +'<li><button type="button" class="btn" onclick="startHere(\'folder\')">Connect the shared folder…</button>'
       +'<span>Your team keeps the board in a shared <b>Data</b> folder: point ORBIT at it once and it loads the current position, and keeps it there as you work. '
       +'The same as <b>Setup › Live view…</b></span></li>'
@@ -37599,6 +37674,10 @@ function cmdActions(){
   const out=[], seen={};
   const BOX={rep:'uiRepPanel', imp:'uiImpPanel', data:'uiDataPanel'};
   const VIEWS={req:1, fund:1, alloc:1, cyc:1, brief:1};   // v2.23 W3: Allocate is a view
+  // v2.26 (item 208, option B): the four reports FYDP ▸ and Budget Year ▸ listed are entries of their own: each is offered as the entry,
+  // under its heading (FYDP, Budget Year), as each was under its list
+  const OWN={fyplan:1, ppbe:1, fcast:1, crcash:1};
+  const headOf=function(nb){ const g=nb.closest('.uiNg'); return g? (g.getAttribute('aria-label')||'') : ''; };
   const shown=function(e, root){ for(let x=e; x && x!==root; x=x.parentElement){ if(x.hidden && !x.classList.contains('gbody')) return false; } return !e.disabled; };
   const take=function(k, root, rootSel){
     const nl=cmdNavLbl(k);
@@ -37616,6 +37695,7 @@ function cmdActions(){
     const nb=cmdEl('uiNav_'+k); if(!nb) return;
     for(let x=nb; x; x=x.parentElement){ if(x.hidden) return; }
     if(VIEWS[k]){ out.push({nav:'uiNav_'+k, view:true, h:'', t:cmdNavLbl(k), path:'Views'}); return; }
+    if(OWN[k]){ out.push({nav:'uiNav_'+k, view:true, h:'', t:cmdNavLbl(k), path:headOf(nb)}); return; }
     if(BOX[k]){ const bx=cmdEl(BOX[k]); if(bx) take(k, bx, '#'+BOX[k]); return; }
     if(UI_FLY.indexOf(k)>=0){
       const tmp=document.createElement('div'); tmp.innerHTML=uiFlyItems(k);
@@ -40192,7 +40272,7 @@ function cbrSheet(D, title, st){
 }
 // ==== end v2.25 W1 ====
 // ==== v2.25 W2 ====
-// v2.25 W2 (item 168): CERTIFY THIS BOARD -- Reports & exports › Working Documents › Certify This Board (recovery/v225/contract.md
+// v2.25 W2 (item 168): CERTIFY THIS BOARD -- Reports & Exports › Working Documents › Certify This Board (recovery/v225/contract.md
 // §1.2). The certificate for the file a person briefs from was a developer's command (tools/verify-file.mjs); the board now runs
 // the same checks on the board on screen, and the person sees, prints and keeps the answer. ONE IMPLEMENTATION: certifyRun()
 // answers, and the box, its workbook and the command line (verify-file.mjs, through ev) all draw what it returns, so the button
@@ -40819,7 +40899,7 @@ function certPrint(){
 function exportCert(){
   if(cycBlock('Downloading the certificate')) return;
   const R=CERT_LAST;
-  if(!R || !Array.isArray(R.checks)){ setStat('Run the checks first: <b>Reports &amp; exports › Working Documents › Certify This Board</b>.'); return; }
+  if(!R || !Array.isArray(R.checks)){ setStat('Run the checks first: <b>Reports &amp; Exports › Working Documents › Certify This Board</b>.'); return; }
   const H=2, B=1, SEC=6, TI=7;
   const rows=[[{v:expTitle()+'  —  ORBIT board certificate', s:TI}], []];
   certMetaRows(R).forEach(function(m){ rows.push([{v:m[0], s:B}, {v:m[1], s:0}]); });

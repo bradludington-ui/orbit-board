@@ -32,19 +32,22 @@ const sc = { services: SVCN, items, disc: [5000000, 1000000, 500000],
 // went to one place there: Imports & exports, Program offices, Audit, History & recovery, Setup, or Save's ▾. A path names
 // the left-menu entry; what it holds is read from the list the board draws for it (a box's or a flyout's), and FYDP ▸,
 // Budget Year ▸ (Execution ▸ until v2.24) and History & recovery ▸, which draw their own, are drawn into the page to be read (FLYDRAW).
+// v2.26 (item 208, option B): every word of an entry capitalised, as APEX's are (Reports & Exports, Imports & Exports, Program Offices,
+// History & Recovery); FYDP and Budget Year are headings, and a path through one names an entry under it (FYDP › PPBE Budget Positions),
+// read from the heading's group in the menu (#uiNg_fydp, #uiNg_budget) -- FYDP ▸ and Budget Year ▸ drew lists of their own until then.
 const MENUS = {
-  'Reports &amp; exports': 'dd_reports',
-  'Reports & exports':     'dd_reports',
+  'Reports &amp; Exports': 'dd_reports',
+  'Reports & Exports':     'dd_reports',
   'Data':        'dd_data',
   'Setup':       'dd_setup',
-  'Imports &amp; exports': 'dd_boards',
-  'Imports & exports':     'dd_boards',
-  'Program offices':       'dd_offices',
+  'Imports &amp; Exports': 'dd_boards',
+  'Imports & Exports':     'dd_boards',
+  'Program Offices':       'dd_offices',
   'Audit':       'dd_audit',
-  'History &amp; recovery': 'mp_fly_hist',
-  'History & recovery':     'mp_fly_hist',
-  'FYDP':        'mp_fly_fydp',
-  'Budget Year': 'mp_fly_exec',   // v2.24 (item 162): Execution until v2.24; its key stays 'exec'
+  'History &amp; Recovery': 'mp_fly_hist',
+  'History & Recovery':     'mp_fly_hist',
+  'FYDP':        'uiNg_fydp',
+  'Budget Year': 'uiNg_budget',   // v2.24 (item 162): Execution until v2.24; the guide's key for it stays 'exec'
   'Filter':      'm_view',
   'PMO':         'm_pmo',
   'Fiscal year': 'm_fy',
@@ -70,9 +73,10 @@ const strip = s => unesc(s)
   .replace(/\s+/g, ' ').trim();
 
 // v2.00 (menu): the left menu's flyouts that draw their own items (uiFlyItems), drawn into hidden lists in the page so a path
-// to them is read like any other; History & recovery's own list holds the work kept aside it shows (dd_kept)
+// to them is read like any other; History & recovery's own list holds the work kept aside it shows (dd_kept). v2.26 (item 208):
+// History & Recovery's alone -- FYDP ▸ and Budget Year ▸ are gone, their items entries of their own
 const FLYDRAW = () => { if (typeof uiFlyItems !== 'function') return;
-  ['fydp', 'exec', 'hist'].forEach(k => { let d = document.getElementById('mp_fly_' + k);
+  ['hist'].forEach(k => { let d = document.getElementById('mp_fly_' + k);
     if (!d) { d = document.createElement('div'); d.id = 'mp_fly_' + k; d.hidden = true; document.body.appendChild(d); }
     d.innerHTML = uiFlyItems(k);
     d.querySelectorAll('[data-host]').forEach(h => { const src = document.getElementById(h.getAttribute('data-host')); h.innerHTML = src ? src.innerHTML : ''; }); }); };
@@ -170,6 +174,23 @@ for (const f of ['prioritization-board-grid.html']) {
     if (item.length >= 3) refs.push({ menu, group, item });
   }
   chk('the source names at least one menu path', refs.length > 0, refs.length + ' reference(s)');
+  // v2.26 (item 208): THE FIVE ENTRIES APEX'S CAPITALS RENAMED are named as the menu names them, wherever a path through one is
+  // written -- a message, the guide, a comment -- whatever the separator (› or →, escaped or not). Until v2.26 each was in sentence
+  // case (Cycles & compare, Reports & exports, Imports & exports, Program offices, History & recovery); a path in those capitals is the
+  // old menu, and the check above, which matches a menu's name exactly, would pass over it in silence.
+  {
+    const CASED = ['Cycles & Compare', 'Reports & Exports', 'Imports & Exports', 'Program Offices', 'History & Recovery'];
+    const SEP = '\\s*(?:›|\\\\u203a|→|\\\\u2192|&rsaquo;|&rarr;)';
+    const lines = src.split('\n'), old = [];
+    for (const name of CASED) {
+      const pat = name.replace(/&/, '(?:&|&amp;)').replace(/ /g, '\\s+');
+      const re = new RegExp('(' + pat + ')' + SEP, 'gi');
+      lines.forEach((l, i) => { let x; re.lastIndex = 0;
+        while ((x = re.exec(l))) { const said = x[1].replace(/&amp;/g, '&').replace(/\s+/g, ' '); if (said !== name) old.push((i + 1) + ': ' + x[0]); } });
+    }
+    chk('no path names Cycles & Compare, Reports & Exports, Imports & Exports, Program Offices or History & Recovery in other capitals',
+      old.length === 0, old.slice(0, 6).join(' | ') + (old.length > 6 ? ' … ' + old.length + ' in all' : ''));
+  }
   const seen = new Set();
   for (const { menu, group, item } of refs) {
     const key = menu + '|' + group + '|' + item;
@@ -193,8 +214,12 @@ for (const f of ['prioritization-board-grid.html']) {
     await p2.evaluate(`(${FLYDRAW.toString()})()`);
     // v2.00 (menu): a guide path's data-m names a toolbar menu (m_<data-m>) or a left-menu entry, read from its list
     const LEFTM = { rep: 'dd_reports', data: 'dd_data', setup: 'dd_setup', imp: 'dd_boards', offices: 'dd_offices', aud: 'dd_audit',
-                    hist: 'mp_fly_hist', fydp: 'mp_fly_fydp', exec: 'mp_fly_exec' };
-    const g = await p2.evaluate(([part, LEFTM]) => {
+                    hist: 'mp_fly_hist', fydp: 'uiNg_fydp', exec: 'uiNg_budget' };   // v2.26 (item 208): FYDP and Budget Year are headings
+    // v2.26 (item 208): and the name a guide path starts with is the menu's own, capitals and all -- the entry's words, or the
+    // heading's -- so a path in the old capitals (Reports &amp; exports ›) fails where the menu says Reports & Exports
+    const NAMED = { rep: '#uiNav_rep .t', data: '#uiNav_data .t', setup: '#uiNav_setup .t', imp: '#uiNav_imp .t', offices: '#uiNav_pmo .t',
+                    aud: '#uiNav_aud .t', hist: '#uiNav_hist .t', fydp: '#uiNg_fydp .uiGrp', exec: '#uiNg_budget .uiGrp' };
+    const g = await p2.evaluate(([part, LEFTM, NAMED]) => {
       const shut = !/\bopen\b/.test((document.getElementById('helpPanel') || {}).className || '');
       const secs = (typeof helpSections === 'function') ? helpSections().filter(s => s.part === part) : [];
       const menus = {}; document.querySelectorAll('.menu').forEach(m => { menus[m.id] = (m.textContent || '').replace(/\s+/g, ' '); });
@@ -207,15 +232,19 @@ for (const f of ['prioritization-board-grid.html']) {
         s.el.querySelectorAll('.bt').forEach(e => { const q = e.getAttribute('data-q'); const t = document.querySelector(q);
           btns.push({ sec: s.t, q, text: e.textContent, have: t ? (t.textContent || '').replace(/\s+/g, ' ') : null, shown: vis(t) }); });
       });
-      return { shut, n: secs.length, menus, ids, paths, btns };
-    }, [part, LEFTM]);
+      const names = {}; Object.entries(NAMED).forEach(([k, q]) => { const e = document.querySelector(q); names[k] = e ? (e.textContent || '').trim() : null; });
+      return { shut, n: secs.length, menus, ids, paths, btns, names };
+    }, [part, LEFTM, NAMED]);
     const gshape = await p2.evaluate(READ_SHAPE, g.ids);
     await ctx2.close();
     chk(`${where}: the guide does not open by itself`, g.shut);
     chk(`${where}: the guide’s ${part} part is in the file`, g.n > 0, g.n + ' section(s)');
     for (const r of g.paths) {
       const parts = r.text.split('›'), item = parts[parts.length - 1], group = parts.length > 2 ? parts[1] : null;
-      const why = g.menus['m_' + r.m] === undefined ? 'no menu #m_' + r.m : placed(gshape['m_' + r.m], group, item);
+      const first = parts[0].replace(/\s+/g, ' ').trim();
+      const why = g.menus['m_' + r.m] === undefined ? 'no menu #m_' + r.m
+        : (r.m in g.names && first !== g.names[r.m]) ? 'it starts “' + first + '”; the menu says “' + g.names[r.m] + '”'
+        : placed(gshape['m_' + r.m], group, item);
       chk(`${where} guide, “${r.sec}”: ${r.text.replace(/\s+/g, ' ').trim()}`, !why, why);
     }
     for (const r of g.btns) {
