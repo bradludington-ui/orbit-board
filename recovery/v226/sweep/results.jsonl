@@ -832,3 +832,7 @@
 {"id":"v197w4-del-says-nothing","status":"caught","by":"board","ms":484415,"tried":1}
 {"id":"v197w4-cycle-blind","status":"caught","by":"board","ms":4218190,"tried":37}
 {"id":"v197w4-panel-data-backed","status":"caught","by":"board","ms":2268145,"tried":25}
+{"id":"v197w4-journal-put-back-by-place","status":"caught","by":"board","ms":744435,"tried":6}
+{"id":"v197w4-held-alloc","status":"caught","by":"board","ms":2256940,"tried":30}
+{"id":"v197w4-move-unmapped","status":"caught","by":"board","ms":328548,"tried":1}
+{"id":"w5-rp-seal-ignored","status":"caught","by":"board","ms":341463,"tried":1}
