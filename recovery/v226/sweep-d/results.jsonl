@@ -268,3 +268,13 @@
 {"id":"v223-w3-off-this-year-only","status":"caught","by":"board","ms":2914996,"tried":18}
 {"id":"v223-w3-off-earlier-years","status":"caught","by":"board","ms":2867047,"tried":9}
 {"id":"v223-w3-cancel-writes","status":"caught","by":"board","ms":2814346,"tried":2}
+{"id":"v223-w3-copy-switch-open","status":"caught","by":"board","ms":2770641,"tried":2}
+{"id":"v223-w3-apply-keeps-mv","status":"caught","by":"board","ms":2762724,"tried":1}
+{"id":"v223-w3-move-not-given","status":"caught","by":"board","ms":2769662,"tried":1}
+{"id":"v223-w3-mandoff-not-saved","status":"caught","by":"board","ms":2819101,"tried":1}
+{"id":"v223-w3-draft-writes-board","status":"caught","by":"board","ms":2916282,"tried":1}
+{"id":"v223-w3-view-saved-tiers","status":"caught","by":"board","ms":2921267,"tried":4}
+{"id":"v223-w3-sheet-unfunded-beyond","status":"caught","by":"board","ms":2927005,"tried":4}
+{"id":"v223-w3-left-drawn-not-directed","status":"caught","by":"board","ms":2964914,"tried":2}
+{"id":"v223-w3-save-seeds-late","status":"caught","by":"board","ms":3058084,"tried":1}
+{"id":"v223-w3-save-skips-over","status":"caught","by":"board","ms":3107306,"tried":1}
