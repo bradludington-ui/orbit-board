@@ -236,3 +236,14 @@
 {"id":"v223-w2-unf-beyond","status":"caught","by":"board","ms":2511509,"tried":4}
 {"id":"v223-w2-copy-disc-box","status":"caught","by":"import[216,217,218,219,220,221,222,223,224]","ms":34646,"tried":3}
 {"id":"v223-w2-copy-other-year","status":"caught","by":"import[216,217,218,219,220,221,222,223,224]","ms":35446,"tried":3}
+{"id":"v223-w2-locked-boxes","status":"caught","by":"board","ms":1218090,"tried":5}
+{"id":"v223-w2-total-before-base","status":"caught","by":"board","ms":1938576,"tried":7}
+{"id":"v223-w2-mand-ignored","status":"caught","by":"board","ms":2641924,"tried":22}
+{"id":"v223-w2-window-at-base","status":"caught","by":"board","ms":3334661,"tried":27}
+{"id":"v223-w2-start-unasked","status":"caught","by":"board","ms":2029598,"tried":7}
+{"id":"v223-w2-add-awards","status":"caught","by":"board","ms":1988284,"tried":1}
+{"id":"v223-w2-add-farthest","status":"caught","by":"import[216,217,218,219,220,221,222,223,224]","ms":47040,"tried":3}
+{"id":"v223-w2-add-other-office","status":"caught","by":"import[216,217,218,219,220,221,222,223,224]","ms":13644,"tried":1}
+{"id":"v223-w2-mand-line-kept","status":"caught","by":"board","ms":4120750,"tried":21}
+{"id":"v223-w2-add-unlinked","status":"caught","by":"board","ms":2685872,"tried":1}
+{"id":"v223-w2-add-grow-lost","status":"caught","by":"board","ms":2777327,"tried":1}
