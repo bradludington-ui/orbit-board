@@ -1,6 +1,19 @@
 ## Shipped
 
-### APEX 2026-12-19: every record title on one line, every picture one size -- item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first), built on Brad's "Go on 208" of 18 Dec 2026; merged on his "Merge" of 19 Dec 2026 (PR #126)
+### APEX 2026-12-19.2: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, every view fits 320 px -- items 206, 183 and 182, built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; not merged
+CONTRACT §109 is its record. No figure, file or export changes.
+- **206:** on a phone CR Cash Needs' *Appropriation and service* takes two lines inside its column; on one line it ran 16 px
+  past it, under *Dec 2026*. His choice was to wrap it, not rename it.
+- **183:** where the pulls came in on different days, the note about the oldest pull is the mark's second line at every width
+  (it was so on a phone since item 181). At 1440 and 1366 px the top bar is one row (60 px tall) where it was two (84 px).
+- **182:** APEX is held to a 320 px screen. SFWG's tabs and the Monthly Outlook's expiring-money headings wrap on a phone where
+  they do not fit; at 320 px the two views could be dragged sideways by 11 and 12 px. **Departs from the item:** the Overview it
+  named fits at 320 px without a change since item 193's *FY25*; the Outlook came after it was logged.
+- **How it was checked:** `phone.test.mjs` measures every view at 320 px as well as 390 and 360, and every CR Cash Needs heading
+  against its column; `upload-line.test.mjs` holds two lines on a wide screen and the top bar one row at 1440 and 1366 px, in
+  both wordings, keeper and copy. Four planted mistakes, one per rule, each turn their test red.
+
+### APEX 2026-12-19: every record title on one line, every picture one size -- item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first), built on Brad's "Go on 208" of 18 Dec 2026; merged on his "Merge" of 19 Dec 2026, 8:50 AM EST (PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919)
 CONTRACT §108 is its record.
 - **What he asked:** *"In the spend plans, let's make sure that the record titles can be viewed on one line each without
   wrapping"*; then *"Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's
