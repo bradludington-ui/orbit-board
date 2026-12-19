@@ -12,6 +12,9 @@ CONTRACT §109 is its record. No figure, file or export changes.
 - **How it was checked:** `phone.test.mjs` measures every view at 320 px as well as 390 and 360, and every CR Cash Needs heading
   against its column; `upload-line.test.mjs` holds two lines on a wide screen and the top bar one row at 1440 and 1366 px, in
   both wordings, keeper and copy. Four planted mistakes, one per rule, each turn their test red.
+  The full run passed (all 92 test files) and the design check (73 checks). Photographed before and after on every state the
+  design check draws (169): 127 are identical; the top bar with the long line changes at 1440, 1366 and 1024 px as above; the
+  rest differ only in an import time, the version number or a pixel of text rendering.
 
 ### APEX 2026-12-19: every record title on one line, every picture one size -- item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first), built on Brad's "Go on 208" of 18 Dec 2026; merged on his "Merge" of 19 Dec 2026, 8:50 AM EST (PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919)
 CONTRACT §108 is its record.
