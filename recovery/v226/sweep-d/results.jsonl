@@ -289,3 +289,13 @@
 {"id":"v223-w3-kpi-mand-shown","status":"caught","by":"board","ms":2881094,"tried":1}
 {"id":"v223-w3-posture-mand-shown","status":"caught","by":"board","ms":2921209,"tried":2}
 {"id":"v223-w3-fund-col-unmarked","status":"caught","by":"board","ms":2826770,"tried":1}
+{"id":"v223-rva-a1-page-unmarked","status":"caught","by":"board","ms":2238158,"tried":2}
+{"id":"v223-rva-a1-esc-no-revert","status":"caught","by":"board","ms":2224917,"tried":1}
+{"id":"v223-rva-a1-redraw-unheld","status":"caught","by":"board","ms":4510271,"tried":3}
+{"id":"v223-rva-a2-page-reads-view","status":"caught","by":"board","ms":3101798,"tried":10}
+{"id":"v223-rva-a2-rank-banner-gone","status":"caught","by":"board","ms":2273179,"tried":1}
+{"id":"v223-rva-a3-disabled-first","status":"caught","by":"board","ms":2237575,"tried":1}
+{"id":"v223-rva-a2-page-note-gone","status":"caught","by":"board","ms":4427071,"tried":8}
+{"id":"v223-rva-a4-lock-unsaid","status":"caught","by":"board","ms":2869652,"tried":8}
+{"id":"v223-rva-a4-lock-names-id","status":"caught","by":"board","ms":2722778,"tried":8}
+{"id":"v223-rvb-link-not-repointed","status":"caught","by":"board","ms":2639005,"tried":12}
