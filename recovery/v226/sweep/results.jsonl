@@ -761,3 +761,11 @@
 {"id":"v197w1-guard-setFsrcSvc","status":"caught","by":"board","ms":388956,"tried":1}
 {"id":"v197w1-guard-setAlloc","status":"caught","by":"board","ms":625166,"tried":4}
 {"id":"v197w1-buy-product-unbounded","status":"caught","by":"board","ms":236582,"tried":1}
+{"id":"v197w1-amt-round-silent","status":"caught","by":"board","ms":2908640,"tried":29}
+{"id":"v197w1-eff-negative","status":"caught","by":"board","ms":363447,"tried":1}
+{"id":"v197w2-side-uncounted","status":"caught","by":"board","ms":719258,"tried":1}
+{"id":"v197w1-guard-addReq","status":"caught","by":"other","ms":3841804,"tried":18}
+{"id":"v197w2-own-key-as-list","status":"caught","by":"board","ms":3233006,"tried":3}
+{"id":"v197w2-reprog-key-missed","status":"caught","by":"import[78,79,80]","ms":1856023,"tried":2}
+{"id":"v197w2-dest-key-missed","status":"caught","by":"import[78,79,80]","ms":2487414,"tried":2}
+{"id":"v197w2-other-boards-missed","status":"caught","by":"board","ms":1933735,"tried":1}
