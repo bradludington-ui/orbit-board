@@ -543,3 +543,15 @@
 {"id":"v214-rv2-b-carry-raw-carried-only","status":"caught","by":"board","ms":2702667,"tried":1}
 {"id":"v214-rv2-b-ladder-bypasses-apput","status":"caught","by":"import[213,214,215,216,217,218,219]","ms":22740,"tried":1}
 {"id":"v214-rv2-b-carry-not-kept","status":"caught","by":"board","ms":3344055,"tried":2}
+{"id":"v214-rv2-b-record-not-marked","status":"caught","by":"board","ms":2982295,"tried":1}
+{"id":"v214-rv2-b-issue-bypasses-apput","status":"caught","by":"board","ms":2538637,"tried":2}
+{"id":"v214-rv2-b-apply-bypasses-apput","status":"caught","by":"board","ms":2546970,"tried":2}
+{"id":"v214-rv2-b-carrysaved-drops-entry","status":"caught","by":"board","ms":2585896,"tried":1}
+{"id":"v214-rv2-b-held-ladder-promised","status":"caught","by":"board","ms":2568722,"tried":1}
+{"id":"v214-rv2-b-ladder-refused-last-only","status":"caught","by":"board","ms":2551969,"tried":5}
+{"id":"v214-rv2-b-byband-storage-first","status":"caught","by":"board","ms":2511566,"tried":2}
+{"id":"v214-rv2-b-sideboot-stray-counted","status":"caught","by":"board","ms":2513924,"tried":1}
+{"id":"v214-rv2-b-stray-unsaid","status":"caught","by":"board","ms":2474973,"tried":9}
+{"id":"v214-rv2-b-clear-stray-unwarned","status":"caught","by":"board","ms":2529061,"tried":2}
+{"id":"v214-rv2-b-heldwhy-always-file","status":"caught","by":"board","ms":2078299,"tried":1}
+{"id":"v214-rv2-b-pubsown-kept-after-save","status":"caught","by":"board","ms":2088138,"tried":2}
