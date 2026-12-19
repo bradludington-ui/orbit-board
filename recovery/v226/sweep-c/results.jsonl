@@ -516,3 +516,12 @@
 {"id":"v214-rv2-a-write-over-was","status":"caught","by":"import[187,188,189,190,191,192,193]","ms":801015,"tried":21}
 {"id":"v214-rv2-a-persist-unrecorded","status":"caught","by":"import[194,195,196,197,198]","ms":4988580,"tried":11}
 {"id":"v214-rv2-a-putback-blank-dropped","status":"caught","by":"import[194,195,196,197,198]","ms":2638735,"tried":3}
+{"id":"v214-rv2-a-imp-putback-words","status":"caught","by":"import[194,195,196,197,198]","ms":3995904,"tried":6}
+{"id":"v214-rv2-a-was-fail-unheld","status":"caught","by":"import[194,195,196,197,198]","ms":211788,"tried":11}
+{"id":"v214-rv2-a-imp-kept-unmarked","status":"caught","by":"import[194,195,196,197,198]","ms":5424687,"tried":16}
+{"id":"v214-rv2-a-was-fail-says-written","status":"caught","by":"import[194,195,196,197,198]","ms":157498,"tried":6}
+{"id":"v214-rv2-a-was-fail-no-was-btn","status":"caught","by":"import[194,195,196,197,198]","ms":240461,"tried":11}
+{"id":"v214-rv2-a-was-fail-line-silent","status":"caught","by":"import[194,195,196,197,198]","ms":152284,"tried":6}
+{"id":"v214-rv2-a-putback-blank-forgotten","status":"caught","by":"import[194,195,196,197,198]","ms":4777166,"tried":4}
+{"id":"v214-rv2-a-room-unnamed","status":"caught","by":"import[194,195,196,197,198]","ms":3936827,"tried":5}
+{"id":"v214-rv2-a-was-fail-unmarked","status":"caught","by":"import[194,195,196,197,198]","ms":5429962,"tried":15}
