@@ -153,6 +153,12 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 .tw.treew.box{max-height:calc(100vh - var(--topH, 140px) - var(--cuiH) - 12px);overflow:auto;scroll-padding-top:3em}
 .tw.treew.box table.tree thead th{position:sticky;top:0;z-index:5}
 @media (min-width:641px){
+  table.tree th.lab{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
+  .tw.treew.box table.tree thead th.lab{z-index:6}
+  .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}
+}
+@media (min-width:641px){
   .fsheet.tw.fit{overflow:visible}
   .fsheet.tw.fit table.findt thead th{position:sticky;top:var(--topH, 140px);z-index:5}
 }
@@ -8417,13 +8423,53 @@ const PIC = Object.freeze({
 const PIC_FONT = 'Calibri, Carlito, "Segoe UI", Arial, sans-serif';
 const PIC_CUI_BAND = 30, PIC_CUI_PX = 18, PIC_MARGIN = 16, PIC_SHOWN_H = 26;
 const PIC_T = Object.freeze({
-  titleH: 34, headH: 30, rowH: 22, spacerH: 10, padX: 7, minNumW: 64,
-  labelMax: 520,
+  titleH: 34, headH: 30, rowH: 22, spacerH: 10, padX: 7,
   fTitle: 19, fHead: 14, fPmo: 14.5, fBand: 13.3,
   lPmo: 17, lBand: 16,
 });
 function pic_font(px, bold, italic) { return (italic ? 'italic ' : '') + (bold ? 'bold ' : '') + px + 'px ' + PIC_FONT; }
 
+const PIC_G = Object.freeze({ labelW: 480, numW: 78, least: 0.8, step: 0.5 });
+function pic_oneLine(ctx, text, px, bold, maxW) {
+  const t0 = String(text ?? '');
+  let p = px;
+  ctx.font = pic_font(p, bold);
+  while (ctx.measureText(t0).width > maxW && p - PIC_G.step >= px * PIC_G.least - 1e-9) { p -= PIC_G.step; ctx.font = pic_font(p, bold); }
+  if (ctx.measureText(t0).width <= maxW) return { t: t0, px: p };
+  const ch = [...t0];
+  let n = ch.length;
+  while (n > 0 && ctx.measureText(ch.slice(0, n).join('').trimEnd() + '…').width > maxW) n--;
+  return { t: ch.slice(0, n).join('').trimEnd() + '…', px: p };
+}
+function pic_grid(ctx, rows, nNum, title0) {
+  const T = PIC_T, G = PIC_G;
+  const widths = [G.labelW].concat(new Array(nNum).fill(G.numW));
+  for (const r of rows) {
+    r.cells.forEach((c, j) => {
+      if (!j || !c.t) return;
+      ctx.font = c.font;
+      widths[j] = Math.max(widths[j], ctx.measureText(c.t).width + 2 * T.padX + (c.swatch ? 14 : 0));
+    });
+  }
+  for (const r of rows) {
+    if (r.kind === 'head') { r.h = T.headH; continue; }
+    if (r.kind === 'spacer') { r.h = T.spacerH; continue; }
+    const lab = r.cells[0];
+    if (r.kind === 'pmo') {
+      const f = pic_oneLine(ctx, lab.t, T.fPmo, true, widths[0] - 2 * T.padX);
+      lab.t = f.t; lab.font = pic_font(f.px, true); lab.lines = [f.t];
+      r.h = T.rowH; r.lh = T.lPmo;
+      continue;
+    }
+    ctx.font = lab.font;
+    lab.lines = pic_wrap(ctx, lab.t, widths[0] - 2 * T.padX);
+    r.h = Math.max(T.rowH, lab.lines.length * T.lBand + 6);
+    r.lh = T.lBand;
+  }
+  const natW = widths.reduce((a, b) => a + b, 0);
+  const tf = pic_oneLine(ctx, title0, T.fTitle, true, natW - 2 * T.padX - 8);
+  return { widths, natW, title: tf.t, titleFont: pic_font(tf.px, true) };
+}
 function pic_cols(model) { return model.cols.filter(c => c.id !== 'nodate' || model.showNoDate); }
 function pic_money(c) { return typeof c === 'number' && isFinite(c) ? SP.fmtM(c) : ''; }
 function pic_pct(x) { return typeof x === 'number' && isFinite(x) ? SP.fmtPct(x) : ''; }
@@ -8497,34 +8543,9 @@ function pic_layout(ctx, block, model, opt) {
   };
   rows.push(band('OSD Status', st(sl.status, false, null), c => { const s = block.statusC[c.index] || {}; return st(s.status, s.kind === 'plan', c); }));
 
-  const widths = new Array(nNum + 1).fill(0);
-  for (const r of rows) {
-    r.cells.forEach((c, j) => {
-      if (!c.t) return;
-      ctx.font = c.font;
-      let w = ctx.measureText(c.t).width + 2 * T.padX + (c.swatch ? 14 : 0);
-      if (j === 0) w = Math.min(w, T.labelMax);
-      widths[j] = Math.max(widths[j], w);
-    });
-  }
-  for (let j = 1; j <= nNum; j++) widths[j] = Math.max(widths[j], T.minNumW);
-  widths[0] = Math.max(widths[0], 160);
-  for (const r of rows) {
-    if (r.kind === 'head') { r.h = T.headH; continue; }
-    if (r.kind === 'spacer') { r.h = T.spacerH; continue; }
-    const lab = r.cells[0];
-    ctx.font = lab.font;
-    lab.lines = pic_wrap(ctx, lab.t, widths[0] - 2 * T.padX);
-    const lh = r.kind === 'pmo' ? T.lPmo : T.lBand;
-    r.h = Math.max(T.rowH, lab.lines.length * lh + 6);
-    r.lh = lh;
-  }
-  const title = isPmo ? 'PMO: ' + (opt.pmo.label || '') + ' - ' + (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (slide-ready)'
+  const title0 = isPmo ? 'PMO: ' + (opt.pmo.label || '') + ' - ' + (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (slide-ready)'
     : (block.apLabel || '') + ' ' + SP.fyText(block.fy) + ' - Spend Plan (PMO Summary, slide-ready)';
-  ctx.font = pic_font(T.fTitle, true);
-  const tableW = widths.reduce((a, b) => a + b, 0);
-  const natW = Math.max(tableW, ctx.measureText(title).width + 2 * T.padX + 8);
-  if (natW > tableW) widths[0] += natW - tableW;
+  const { widths, natW, title, titleFont } = pic_grid(ctx, rows, nNum, title0);
   const natH = T.titleH + rows.reduce((a, r) => a + r.h, 0);
 
   const shown = SP.PIC_CUI === true && model.shown && !model.shown.all ? String(model.shown.text || '') : '';
@@ -8535,8 +8556,8 @@ function pic_layout(ctx, block, model, opt) {
     if (isPmo) { region.h = Math.ceil(natH * scale); picH = top + region.h + 4 + PIC_CUI_BAND; }
     else scale = region.h / natH;
   }
-  const ox = region.x + (region.w - natW * scale) / 2, oy = region.y + (region.h - natH * scale) / 2;
-  return { title, rows, widths, natW, natH, scale, ox, oy, region, shown, nCols: nNum + 1, picH,
+  const ox = region.x + (region.w - natW * scale) / 2, oy = region.y;
+  return { title, titleFont, rows, widths, natW, natH, scale, ox, oy, region, shown, nCols: nNum + 1, picH,
     box: { x: ox, y: oy, w: natW * scale, h: natH * scale },
     edge: { top: { y: 0, h: PIC_CUI_BAND }, bottom: { y: picH - PIC_CUI_BAND, h: PIC_CUI_BAND } } };
 }
@@ -8654,7 +8675,7 @@ SP.blockCanvas = function blockCanvas(block, model, opt) {
   ctx.fillRect(0, 0, W, T.titleH);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, W, T.titleH); ctx.clip();
-  ctx.fillStyle = PIC.white; ctx.font = pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = PIC.white; ctx.font = L.titleFont || pic_font(T.fTitle, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(L.title, T.padX + 4, T.titleH / 2);
   ctx.restore();
   ctx.strokeStyle = PIC.box; ctx.lineWidth = 2;
@@ -8790,7 +8811,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-16';
+SP.VERSION = '2026-12-19';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -14265,6 +14286,14 @@ function ui_layout() {
     const pinned = ui_topPinned();
     const topH = Math.ceil((cui ? cui.offsetHeight : 0) + (pinned ? E.top.offsetHeight : (E.navBtn && !E.navBtn.hidden ? E.navBtn.offsetHeight : 0)));
     let headH = 0;
+    const trees = [...E.main.querySelectorAll('.tw.treew table.tree')];
+    const labs = trees.map(t => t.querySelector('thead th.lab'));
+    trees.forEach((t, i) => { t.style.minWidth = ''; if (labs[i]) labs[i].style.minWidth = ''; });
+    if (trees.length > 1 && !(window.matchMedia && window.matchMedia('(max-width:640px)').matches)) {
+      const lw = Math.max(0, ...labs.map(h => h ? h.offsetWidth : 0)), tw0 = labs.map(h => h ? h.offsetWidth : 0);
+      const wide = Math.max(0, ...trees.map((t, i) => t.offsetWidth + lw - tw0[i]));
+      if (lw && wide) trees.forEach((t, i) => { if (labs[i]) labs[i].style.minWidth = lw + "px"; t.style.minWidth = wide + "px"; });
+    }
     for (const tw of E.main.querySelectorAll('.tw.treew')) {
       const t = tw.querySelector('table');
       if (!t) continue;

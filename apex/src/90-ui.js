@@ -4301,6 +4301,17 @@ function ui_layout() {
     const pinned = ui_topPinned();
     const topH = Math.ceil((cui ? cui.offsetHeight : 0) + (pinned ? E.top.offsetHeight : (E.navBtn && !E.navBtn.hidden ? E.navBtn.offsetHeight : 0)));
     let headH = 0;
+    // §108: a page's trees are one width ("I can't have them varying"). Each first column is as wide as the page's widest
+    // title, each table as wide as its widest: all cleared, then all read, then all written, so the page is laid out once.
+    // A phone keeps its own narrow first column (§38) and nothing is set.
+    const trees = [...E.main.querySelectorAll('.tw.treew table.tree')];
+    const labs = trees.map(t => t.querySelector('thead th.lab'));
+    trees.forEach((t, i) => { t.style.minWidth = ''; if (labs[i]) labs[i].style.minWidth = ''; });
+    if (trees.length > 1 && !(window.matchMedia && window.matchMedia('(max-width:640px)').matches)) {
+      const lw = Math.max(0, ...labs.map(h => h ? h.offsetWidth : 0)), tw0 = labs.map(h => h ? h.offsetWidth : 0);
+      const wide = Math.max(0, ...trees.map((t, i) => t.offsetWidth + lw - tw0[i]));
+      if (lw && wide) trees.forEach((t, i) => { if (labs[i]) labs[i].style.minWidth = lw + "px"; t.style.minWidth = wide + "px"; });
+    }
     for (const tw of E.main.querySelectorAll('.tw.treew')) {
       const t = tw.querySelector('table');
       if (!t) continue;

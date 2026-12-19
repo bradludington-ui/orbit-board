@@ -158,3 +158,22 @@ export function fy96Source(name, text) {
     + "SP.fyCell = function fyCell(fy) { return typeof fy === 'number' && Number.isInteger(fy) && fy >= 1000 && fy <= 9999 ? fy % 100 : fy; };\n";
   return s;
 }
+
+// §108: the pictures are laid out on one grid (every column one width, each requirement title one line, the table at the
+// region's top). A test that holds a picture to the code before a change (pictures.test.mjs, against 0c71592) gives that
+// old code the same grid: `cur` is today's 70-pictures.js, from which the grid's own lines are taken whole, so the two
+// draw alike exactly where nothing but the grid moved. Every rewrite must find its place, or this throws.
+export function fy108Source(name, text, cur) {
+  if (!/70-pictures\.js$/.test(name)) return text;
+  let s = String(text);
+  const one = (re, to, what) => { if (!re.test(s)) throw new Error('fy108Source: ' + what + ' not found'); s = s.replace(re, to); };
+  const g = String(cur).match(/\/\/ §108 ONE GRID FOR EVERY PICTURE \(Brad[\s\S]*?\n(?=\/\/ -{20,}\n\/\/ LAYOUT)/);
+  if (!g) throw new Error('fy108Source: the grid is not in the current source');
+  one(/(?=\/\/ -{20,}\n\/\/ LAYOUT)/, () => g[0], 'the LAYOUT banner');
+  one(/  \/\/ widths: each column as wide as its widest text[\s\S]*?\n  const title = ([^\n]*);\n[\s\S]*?covers the table\n/,
+    (m, t) => '  const title0 = ' + t + ';\n  const { widths, natW, title, titleFont } = pic_grid(ctx, rows, nNum, title0);\n', 'the widths block');
+  one(/oy = region\.y \+ \(region\.h - natH \* scale\) \/ 2;/, 'oy = region.y;', 'the centred top');
+  one(/return \{ title, rows,/, 'return { title, titleFont, rows,', 'the layout\'s return');
+  one(/ctx\.font = pic_font\(T\.fTitle, true\);( ctx\.textAlign = 'left'; ctx\.textBaseline = 'middle';\s*\n\s*ctx\.fillText\(L\.title,)/, 'ctx.font = L.titleFont || pic_font(T.fTitle, true);$1', 'the title bar\'s font');
+  return s;
+}
