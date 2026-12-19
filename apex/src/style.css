@@ -201,11 +201,14 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 .tw.treew.box{max-height:calc(100vh - var(--topH, 140px) - var(--cuiH) - 12px);overflow:auto;scroll-padding-top:3em}
 .tw.treew.box table.tree thead th{position:sticky;top:0;z-index:5}
 /* §108 (Brad, 18 Dec 2026: "let's make sure that the record titles can be viewed on one line each without wrapping";
-   option A): on a window wider than a phone every title is one line, whole. A tree wider than its box scrolls sideways
+   option A): on a window wider than a phone every record title (the tree's second level) is one line, whole. The PMO
+   above it and the plan events and CCaR below it wrap as before: on one line, a long office name at its larger size and
+   the plan events, often as long as a title, took every tree past its box at 1366 px, titles short or long (CONTRACT
+   §108, UX-1). A tree wider than its box scrolls sideways
    inside it, and its first column stays put, as on a phone (§38), so the line a figure belongs to stays on screen. A phone
    keeps its narrow, wrapping first column (below). */
 @media (min-width:641px){
-  table.tree th.lab{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  table.tree th.lab.lv2{white-space:nowrap;max-width:none;overflow-wrap:normal}
   .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
   .tw.treew.box table.tree thead th.lab{z-index:6}
   .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}

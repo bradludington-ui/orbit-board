@@ -11,7 +11,8 @@
 //        inside its column, the rest of it the title's own start; the band's labels whole;
 //     D  the drawn PNG is 2000 wide, as every picture is.
 //   Screen (1440 and 1366 wide; 390 for a phone):
-//     L  every title in a spend plan's tree is one line, the long ones included, and whole;
+//     L  every record title (a tree's second level) is one line, the long ones included, and whole; the PMO above and the
+//        plan events below wrap as before (CONTRACT §108, UX-1);
 //     W  a page's trees are one width;
 //     P  scrolled sideways, a tree keeps its title column in place, and the page itself never scrolls sideways;
 //     F  on a phone the title column is narrow and wraps, as before (§38).
@@ -143,7 +144,7 @@ try {
   // ---- the screen ---------------------------------------------------------------------------------------------------
   const SCREEN = () => {
     const tws = [...document.querySelectorAll('#uiMain .tw.treew')];
-    const labs = [...document.querySelectorAll('#uiMain table.tree tbody th.lab')].filter(th => th.offsetParent);
+    const labs = [...document.querySelectorAll('#uiMain table.tree tbody th.lab.lv2')].filter(th => th.offsetParent);
     // the lines a title's words take: the tops of its text's boxes, a new line where one starts 6 px or more below the last
     const line = th => { const el = th.querySelector('.leaf,.tg') || th, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), tops = [];
       for (let t = w.nextNode(); t; t = w.nextNode()) { if (t.parentElement.closest('.arr')) continue; const r = document.createRange(); r.selectNodeContents(t); for (const q of r.getClientRects()) if (q.width > 0) tops.push(q.top); }
@@ -162,7 +163,7 @@ try {
       await go(p, v);
       const s = await p.evaluate(SCREEN);
       const hasLong = await p.evaluate(L => [...document.querySelectorAll('#uiMain table.tree th.lab')].some(th => th.textContent.includes(L)), LONG);
-      C.chk('L ' + w + ' ' + v + ': every title in the trees is one line, whole (' + s.n + ' titles, the long ones among them)', s.n >= 10 && hasLong && !s.lines.length && !s.clip.length, J([s.lines.slice(0, 3), s.clip]));
+      C.chk('L ' + w + ' ' + v + ': every record title in the trees is one line, whole (' + s.n + ' titles, the long ones among them)', s.n >= 10 && hasLong && !s.lines.length && !s.clip.length, J([s.lines.slice(0, 3), s.clip]));
       C.chk('W ' + w + ' ' + v + ': the page’s trees are one width', s.widths.length >= 2 && new Set(s.widths).size === 1, J(s.widths));
       C.chk('P ' + w + ' ' + v + ': the page does not scroll sideways', s.page[0] <= s.page[1], J(s.page));
     }

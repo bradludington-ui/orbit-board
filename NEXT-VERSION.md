@@ -1269,7 +1269,7 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   full run, the design check and photographs before and after at 1440, 1366 and 390 px would say so.
 - **Recommended:** build 1 (it is free). Leave 2 and 3 queued with item 196 unless pulls grow. Nothing is built until he says go.
 
-#### 208. APEX: each title on one line in the spend plans (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; then, 18 Dec 2026: "Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"; queued, not built)
+#### 208. APEX: each title on one line in the spend plans (Brad, 18 Dec 2026: "In the spend plans, let's make sure that the record titles can be viewed on one line each without wrapping"; then, 18 Dec 2026: "Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"; then "For now let's do ..."; built on his "Go on 208" as APEX 2026-12-19, CONTRACT §108; not merged)
 - **What he sees:** in PMO Spend Plan, O&M, Full Fund, Initial Spares and OPN, a long title wraps onto two or three lines in
   the *PMO / Title / Plan Event / CCaR* column. The column is held to 16–30 characters' widths of room (`.grid th.lab`,
   `max-width:30em`; on a phone the pinned column is 11.5em).
@@ -1318,6 +1318,13 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   picture; the whole title stays on the screen and in the workbook. (a) not yet given: the column is sized to the
   proposal's about 75 characters at full size and about 90 at the smallest until he gives the count.
 
+- **Built** (APEX 2026-12-19, CONTRACT §108; PR #126, not merged): every picture on one grid (title column 480 units,
+  figure columns 78, one scale, the table at the top); a title too long shrinks to four fifths, then ends in "…". On the
+  screen the record titles are one line, every tree on a page one width, and a tree too wide scrolls inside its box with
+  its first column pinned. Two departures, each said in §108: the PMO names, plan events and CCaR still wrap (on one line
+  they took every tree past its box at 1366 px with no long title, against UX-1), and no title on the screen is a size
+  smaller (the tree scrolls instead). (a), the longest title in a real pull, is still open: the column holds about 75
+  characters at full size and about 90 at the smallest.
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

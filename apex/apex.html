@@ -153,7 +153,7 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 .tw.treew.box{max-height:calc(100vh - var(--topH, 140px) - var(--cuiH) - 12px);overflow:auto;scroll-padding-top:3em}
 .tw.treew.box table.tree thead th{position:sticky;top:0;z-index:5}
 @media (min-width:641px){
-  table.tree th.lab{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  table.tree th.lab.lv2{white-space:nowrap;max-width:none;overflow-wrap:normal}
   .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
   .tw.treew.box table.tree thead th.lab{z-index:6}
   .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}
@@ -14290,9 +14290,10 @@ function ui_layout() {
     const labs = trees.map(t => t.querySelector('thead th.lab'));
     trees.forEach((t, i) => { t.style.minWidth = ''; if (labs[i]) labs[i].style.minWidth = ''; });
     if (trees.length > 1 && !(window.matchMedia && window.matchMedia('(max-width:640px)').matches)) {
-      const lw = Math.max(0, ...labs.map(h => h ? h.offsetWidth : 0)), tw0 = labs.map(h => h ? h.offsetWidth : 0);
-      const wide = Math.max(0, ...trees.map((t, i) => t.offsetWidth + lw - tw0[i]));
-      if (lw && wide) trees.forEach((t, i) => { if (labs[i]) labs[i].style.minWidth = lw + "px"; t.style.minWidth = wide + "px"; });
+      const W = el => el ? el.getBoundingClientRect().width : 0;
+      const tw0 = trees.map(W), lw0 = labs.map(W);
+      const wide = Math.max(0, ...tw0);
+      if (wide) trees.forEach((t, i) => { if (labs[i]) labs[i].style.minWidth = (wide - tw0[i] + lw0[i]) + 'px'; t.style.minWidth = wide + 'px'; });
     }
     for (const tw of E.main.querySelectorAll('.tw.treew')) {
       const t = tw.querySelector('table');
