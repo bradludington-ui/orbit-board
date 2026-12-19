@@ -154,6 +154,7 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 .tw.treew.box table.tree thead th{position:sticky;top:0;z-index:5}
 @media (min-width:641px){
   table.tree th.lab.lv2{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  table.tree span.rtitle{display:inline-block;max-width:30em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
   .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
   .tw.treew.box table.tree thead th.lab{z-index:6}
   .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}
@@ -11055,12 +11056,13 @@ function ui_tree(M, scope, nodes, out, bk) {
     const oi = bk && SP.ORDER_DRAG !== false ? ui_ordReg(scope, bk, n, keys) : -1;
     const kids = n.children && n.children.length;
     const open = kids && ui_isOpen(scope, n);
+    const name = n.level === 2 ? '<span class="rtitle">' + ui_e(n.label) + '</span>' : ui_e(n.label);
     let lab;
     if (kids) {
       const id = ui_nodeId(scope, n);
       lab = '<button type="button" class="tg" data-act="tg" data-id="' + id + '" data-fkey="tg:' + id + '" aria-expanded="' + (open ? 'true' : 'false')
-        + '"><span class="arr" aria-hidden="true">' + (open ? '▾' : '▸') + '</span>' + ui_e(n.label) + '</button>';
-    } else lab = '<span class="leaf">' + ui_e(n.label) + '</span>';
+        + '"><span class="arr" aria-hidden="true">' + (open ? '▾' : '▸') + '</span>' + name + '</button>';
+    } else lab = '<span class="leaf">' + name + '</span>';
     out.push('<tr class="lv' + n.level + (oi >= 0 ? ' mv" data-o="' + oi : '') + '"><th scope="row" class="lab lv' + n.level + '"' + (oi >= 0 ? ' title="Drag to move; Alt with an up or down arrow moves it too"' : '') + '>' + lab + '</th>' + ui_m(n.total, 'tot')
       + ui_vis(M).map(c => ui_m(n.cols[c.index], c.closed ? 'cl' : '')).join('') + ui_m(n.total, 'tot') + '</tr>');
     if (open) ui_tree(M, scope, n.children, out, n.level < 2 ? bk : null);
@@ -14295,6 +14297,8 @@ function ui_layout() {
       const wide = Math.max(0, ...tw0);
       if (wide) trees.forEach((t, i) => { if (labs[i]) labs[i].style.minWidth = (wide - tw0[i] + lw0[i]) + 'px'; t.style.minWidth = wide + 'px'; });
     }
+    const rts = [...E.main.querySelectorAll('.tw.treew span.rtitle')], cut = rts.map(s => s.scrollWidth > s.clientWidth + 1);
+    rts.forEach((s, i) => { if (cut[i]) s.title = s.textContent; else s.removeAttribute('title'); });
     for (const tw of E.main.querySelectorAll('.tw.treew')) {
       const t = tw.querySelector('table');
       if (!t) continue;

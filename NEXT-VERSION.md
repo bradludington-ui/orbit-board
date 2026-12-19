@@ -1328,6 +1328,9 @@ An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not buil
   542 units, about 85 characters at full size and about 103 at the smallest (6.2 units a character, measured in the
   picture's own font). Every picture's text is a little smaller to make the room (15.3 px from 15.9); every picture is
   still one size.
+- **Then** (19 Dec 2026, of the screen): *"On the dashboard, the line is too long. Reduce by 25%"*; asked what a title longer
+  than that does, *"End in …"*. A record title on the screen holds 30em, about 68 characters; a longer one ends in "…" and
+  shows whole on hover (and in Find, the workbook and the pictures). The pictures keep their 85.
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

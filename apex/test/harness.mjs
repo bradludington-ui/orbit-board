@@ -177,3 +177,19 @@ export function fy108Source(name, text, cur) {
   one(/ctx\.font = pic_font\(T\.fTitle, true\);( ctx\.textAlign = 'left'; ctx\.textBaseline = 'middle';\s*\n\s*ctx\.fillText\(L\.title,)/, 'ctx.font = L.titleFont || pic_font(T.fTitle, true);$1', 'the title bar\'s font');
   return s;
 }
+
+// §108 (Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"): a record title (a tree's second level)
+// is drawn in its own span, so a long one can end in "…". A test that holds a view's markup to the code before a change gives
+// that old code the same span (fy108Tree), so the two draw alike exactly where nothing but the span moved. It must find both
+// places, or it throws.
+export function fy108Tree(name, text) {
+  if (!/90-ui\.js$/.test(name)) return text;
+  let s = String(text);
+  const W = "(n.level === 2 ? '<span class=\"rtitle\">' + ui_e(n.label) + '</span>' : ui_e(n.label))";
+  for (const [a, b] of [["+ ui_e(n.label) + '</button>';", '+ ' + W + " + '</button>';"],
+    ["lab = '<span class=\"leaf\">' + ui_e(n.label) + '</span>';", "lab = '<span class=\"leaf\">' + " + W + " + '</span>';"]]) {
+    if (s.split(a).length !== 2) throw new Error('fy108Tree: ' + a + ' is not in the old tree once');
+    s = s.replace(a, b);
+  }
+  return s;
+}

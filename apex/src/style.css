@@ -209,6 +209,10 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
    keeps its narrow, wrapping first column (below). */
 @media (min-width:641px){
   table.tree th.lab.lv2{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  /* Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"; a longer title "End in …". A record title holds 30em
+     (about 68 characters at 12 px, a quarter less than the made-up pull's 90-character title took); a longer one ends in
+     "…", whole on hover (ui_layout), in Find, the workbook and the pictures. On a phone it wraps whole, as before. */
+  table.tree span.rtitle{display:inline-block;max-width:30em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
   .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
   .tw.treew.box table.tree thead th.lab{z-index:6}
   .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}

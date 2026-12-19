@@ -11,8 +11,9 @@
 //        inside its column, the rest of it the title's own start; the band's labels whole;
 //     D  the drawn PNG is 2000 wide, as every picture is.
 //   Screen (1440 and 1366 wide; 390 for a phone):
-//     L  every record title (a tree's second level) is one line, the long ones included, and whole; the PMO above and the
-//        plan events below wrap as before (CONTRACT §108, UX-1);
+//     L  every record title (a tree's second level) is one line, held to 30em (Brad, 19 Dec 2026: "On the dashboard, the
+//        line is too long. Reduce by 25%"): one that fits is whole, a longer one ends in "…" and says itself on hover; the
+//        PMO above and the plan events below wrap as before (CONTRACT §108, UX-1);
 //     W  a page's trees are one width;
 //     P  scrolled sideways, a tree keeps its title column in place, and the page itself never scrolls sideways;
 //     F  on a phone the title column is narrow and wraps, as before (§38).
@@ -153,6 +154,9 @@ try {
       n: labs.length,
       lines: labs.map(th => [th.textContent.replace(/\s+/g, ' ').trim(), line(th)]).filter(x => x[1] !== 1),
       clip: labs.filter(th => th.scrollWidth > th.clientWidth + 1).map(th => th.textContent.trim()).slice(0, 3),
+      // each title's own span: cut (its words wider than it), its width, its hover, its words, the 30em it may take
+      spans: labs.map(th => th.querySelector('span.rtitle')).filter(Boolean).map(x => ({ t: x.textContent, cut: x.scrollWidth > x.clientWidth + 1, w: x.getBoundingClientRect().width, full: x.scrollWidth,
+        hover: x.getAttribute('title'), em: 30 * parseFloat(getComputedStyle(x).fontSize), end: getComputedStyle(x).textOverflow })),
       widths: tws.map(t => t.querySelector('table').offsetWidth),
       page: [document.documentElement.scrollWidth, document.documentElement.clientWidth],
     };
@@ -163,7 +167,16 @@ try {
       await go(p, v);
       const s = await p.evaluate(SCREEN);
       const hasLong = await p.evaluate(L => [...document.querySelectorAll('#uiMain table.tree th.lab')].some(th => th.textContent.includes(L)), LONG);
-      C.chk('L ' + w + ' ' + v + ': every record title in the trees is one line, whole (' + s.n + ' titles, the long ones among them)', s.n >= 10 && hasLong && !s.lines.length && !s.clip.length, J([s.lines.slice(0, 3), s.clip]));
+      C.chk('L ' + w + ' ' + v + ': every record title in the trees is one line, none spilling out of its cell (' + s.n + ' titles, the long ones among them)', s.n >= 10 && hasLong && !s.lines.length && !s.clip.length, J([s.lines.slice(0, 3), s.clip]));
+      // Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"; a longer title "End in …"
+      const sp = s.spans, cutL = sp.filter(x => x.cut), whole = sp.filter(x => !x.cut);
+      C.chk('L ' + w + ' ' + v + ': every record title is held to 30em (about 68 characters); the long ones are cut there with “…” and say the whole title on hover',
+        sp.length === s.n && sp.every(x => x.w <= x.em + 1) && cutL.length >= 2 && cutL.every(x => x.end === 'ellipsis' && x.hover === x.t && Math.abs(x.w - x.em) <= 1)
+        && cutL.some(x => x.t === LONG) && cutL.some(x => x.t === TOOLONG), J(cutL.map(x => [x.t.slice(0, 20), x.w, x.em, x.hover && x.hover.slice(0, 20)])));
+      C.chk('L ' + w + ' ' + v + ': a title that fits is whole, with no hover of its own', whole.length >= 10 && whole.every(x => x.hover === null && x.t !== LONG && x.t !== TOOLONG), J(whole.filter(x => x.hover !== null).slice(0, 3)));
+      const lg = cutL.filter(x => x.t === LONG);
+      C.chk('L ' + w + ' ' + v + ': the 90-character title takes about a quarter less room than it would whole (20% to 32% less)',
+        lg.length >= 1 && lg.every(x => x.w / x.full >= 0.68 && x.w / x.full <= 0.8), J(lg.map(x => [x.w, x.full, +(1 - x.w / x.full).toFixed(3)])));
       C.chk('W ' + w + ' ' + v + ': the page’s trees are one width', s.widths.length >= 2 && new Set(s.widths).size === 1, J(s.widths));
       C.chk('P ' + w + ' ' + v + ': the page does not scroll sideways', s.page[0] <= s.page[1], J(s.page));
     }
@@ -177,15 +190,16 @@ try {
       tw.scrollIntoView({ block: 'start' });
       const b0 = tw.getBoundingClientRect().left, l0 = th.getBoundingClientRect().left, d0 = td.getBoundingClientRect().left, h0 = head.getBoundingClientRect().left;
       const room = tw.scrollWidth - tw.clientWidth;
-      tw.scrollLeft = 300;
-      const r = { box: tw.classList.contains('box'), room, b0, l0, l1: th.getBoundingClientRect().left, d0, d1: td.getBoundingClientRect().left, h0, h1: head.getBoundingClientRect().left,
+      let r0 = 0;
+      tw.scrollLeft = room; r0 = tw.scrollLeft;
+      const r = { box: tw.classList.contains('box'), room, moved: r0, b0, l0, l1: th.getBoundingClientRect().left, d0, d1: td.getBoundingClientRect().left, h0, h1: head.getBoundingClientRect().left,
         bg: getComputedStyle(th).backgroundColor, at: document.elementFromPoint(th.getBoundingClientRect().left + 20, th.getBoundingClientRect().top + 8) };
       r.at = r.at ? (th.contains(r.at) ? 'title' : r.at.tagName) : null;
       tw.scrollLeft = 0;
       return r;
     }, LONG);
     C.chk('P ' + w + ': a tree wider than its box scrolls inside it, and its title column (and its heading) stays put while the figures move under it',
-      pin && pin.box && pin.room >= 300 && Math.abs(pin.l1 - pin.l0) <= 1.5 && Math.abs(pin.h1 - pin.h0) <= 1.5 && pin.d0 - pin.d1 > 290 && pin.at === 'title' && pin.bg !== 'rgba(0, 0, 0, 0)', J(pin));
+      pin && pin.box && pin.room >= 50 && Math.abs(pin.l1 - pin.l0) <= 1.5 && Math.abs(pin.h1 - pin.h0) <= 1.5 && pin.d0 - pin.d1 >= pin.moved - 1 && pin.moved >= 50 && pin.at === 'title' && pin.bg !== 'rgba(0, 0, 0, 0)', J(pin));
     C.eq('no script error at ' + w, errs, []);
     await cx.close();
   }

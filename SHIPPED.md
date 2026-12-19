@@ -9,15 +9,18 @@ CONTRACT §108 is its record.
 - **What changed:** the slide pictures share one grid (`PIC_G`, `pic_grid`): the title column 542 units (about 85 characters at full size, his "add 10 characters"), every figure
   column 78, so one scale and text size on every picture, the table at the top of its region. A requirement title is one
   line; too long, it is drawn half a pixel smaller at a time to four fifths of its size, then ends in "…" (`pic_oneLine`).
-  On the screen (PMO Spend Plan and the four appropriation plans) every record title is one line; a page's trees are one
+  On the screen (PMO Spend Plan and the four appropriation plans) every record title is one line, held to about 68
+  characters (his "Reduce by 25%"); a longer one ends in "…" and shows whole on hover (his "End in …"); a page's trees are one
   width; a tree wider than its box scrolls sideways inside it with its first column pinned. A phone is as before. No figure
   moves; the workbook and PDFs are not changed.
 - **Departs from the proposal:** the PMO names, plan events and CCaR still wrap (on one line they took every tree opened to
   CCaR past its box at 1366 px with no long title, against UX-1); no screen title is a size smaller (the tree scrolls).
-- **How it was checked:** `one-line.test.mjs`, 32 checks in Chromium on the made-up plan with titles of about 90 and 155
-  characters; seven planted mistakes each turn it red. `pictures.test.mjs` holds the old code, given the same grid
+- **How it was checked:** `one-line.test.mjs`, 44 checks in Chromium on the made-up plan with titles of about 90 and 155
+  characters; nine planted mistakes each turn it red. `pictures.test.mjs` holds the old code, given the same grid
   (`fy108Source`), to every other pixel. The first full run found the one-line rule and the equal widths taking trees past
-  their box at 1366 px (UX-1, and screens' S6); both were fixed and the full run passed.
+  their box at 1366 px (UX-1, and screens' S6); both were fixed and the full run passed. The title's own span (his "Reduce by
+  25%") changed the markup three older comparisons hold to an older build (obbba, obbba-om, screens-bae); each now gives
+  that old code the same span (`fy108Tree`), and they pass.
 
 ### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged on his "Merge" of 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)
 CONTRACT §107 is its record.
