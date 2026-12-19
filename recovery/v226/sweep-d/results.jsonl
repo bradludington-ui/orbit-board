@@ -316,3 +316,11 @@
 {"id":"v223-rvc-moved-not-rebased","status":"caught","by":"board","ms":4002381,"tried":39}
 {"id":"v223-rvc-drop-silent","status":"caught","by":"board","ms":2423359,"tried":22}
 {"id":"v223-rvc-shared-ignores-draft","status":"caught","by":"board","ms":1795707,"tried":2}
+{"id":"v223-rvc-pull-ignores-draft","status":"caught","by":"board","ms":1784411,"tried":1}
+{"id":"v223-rvc-sync-plan-blind","status":"caught","by":"board","ms":5646948,"tried":51}
+{"id":"v223-rvc-moved-unnamed","status":"caught","by":"board","ms":7152550,"tried":39}
+{"id":"v223-rvc-draft-not-held","status":"caught","by":"board","ms":3151330,"tried":4}
+{"id":"v223-rvc-journal-offers-switch","status":"caught","by":"board","ms":3281436,"tried":3}
+{"id":"v223-rvc-journal-switch-unsaid","status":"caught","by":"board","ms":3319433,"tried":6}
+{"id":"v223-rvc-putback-mand-off","status":"caught","by":"board","ms":2293980,"tried":3}
+{"id":"v223-rvc-journal-yes-not-set","status":"caught","by":"board","ms":4127206,"tried":28}
