@@ -555,3 +555,17 @@
 {"id":"v214-rv2-b-clear-stray-unwarned","status":"caught","by":"board","ms":2529061,"tried":2}
 {"id":"v214-rv2-b-heldwhy-always-file","status":"caught","by":"board","ms":2078299,"tried":1}
 {"id":"v214-rv2-b-pubsown-kept-after-save","status":"caught","by":"board","ms":2088138,"tried":2}
+{"id":"v214-rv2-b-blank-mark-cleared","status":"caught","by":"board","ms":2025847,"tried":1}
+{"id":"v214-rv2-b-carryraw-stray","status":"caught","by":"board","ms":1867613,"tried":1}
+{"id":"v214-rv2-b-apply-over-stray","status":"caught","by":"board","ms":2284298,"tried":1}
+{"id":"v214-rv2-b-savedrops-newer-unnamed","status":"caught","by":"board","ms":6293729,"tried":31}
+{"id":"v214-rv2-b-newer-asked-when-seen","status":"caught","by":"board","ms":2994481,"tried":6}
+{"id":"v214-rv2-b-batch-record-saved","status":"caught","by":"board","ms":1481254,"tried":3}
+{"id":"v214-rv2-b-batch-mixed-names-record","status":"caught","by":"import[199,200,201,202,203]","ms":29759,"tried":1}
+{"id":"v214-rv2-b-batch-says-record","status":"caught","by":"import[199,200,201,202,203]","ms":163517,"tried":4}
+{"id":"v214-rv2-c-refused-record-marked","status":"caught","by":"import[199,200,201,202,203]","ms":668715,"tried":15}
+{"id":"v214-rv2-c-stored-record-put-back","status":"caught","by":"import[167,168,169,170,171,172,173]","ms":27336,"tried":2}
+{"id":"v214-rv2-b-take-record-saved","status":"caught","by":"board","ms":4047240,"tried":8}
+{"id":"v214-rv2-b-batch-record-blocks-undo","status":"caught","by":"import[199,200,201,202,203]","ms":3011632,"tried":13}
+{"id":"v214-rv2-b-newer-seen-ignored","status":"caught","by":"board","ms":5725156,"tried":10}
+{"id":"v214-rv2-c-adopt-asks-saved","status":"caught","by":"import[199,200,201,202,203]","ms":265052,"tried":3}
