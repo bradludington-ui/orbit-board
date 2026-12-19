@@ -720,3 +720,12 @@
 {"id":"menu-grp-focus-lost","status":"caught","by":"board","ms":485551,"tried":2}
 {"id":"menu-filter-no-auto","status":"caught","by":"board","ms":539236,"tried":2}
 {"id":"menu-grp-not-read","status":"caught","by":"board","ms":1917743,"tried":16}
+{"id":"menu-svc-now-unescaped","status":"caught","by":"board","ms":899453,"tried":6}
+{"id":"menu-base-year-twice","status":"caught","by":"board","ms":712948,"tried":5}
+{"id":"menu-find-no-group-name","status":"caught","by":"board","ms":583335,"tried":6}
+{"id":"menu-copy-offices","status":"caught","by":"import[49,50,51,52,53]","ms":120544,"tried":3}
+{"id":"menu-find-no-filter","status":"caught","by":"board","ms":1046262,"tried":11}
+{"id":"restore-own-stale","status":"caught","by":"import[200,201,202,203,204,205]","ms":292108,"tried":5}
+{"id":"menu-find-kept","status":"caught","by":"board","ms":691055,"tried":5}
+{"id":"restore-pin-ignored","status":"caught","by":"import[59,60,61,62,63,64,65,66,67]","ms":153297,"tried":2}
+{"id":"restore-keep-refusal-ignored","status":"caught","by":"import[59,60,61,62,63,64,65,66,67]","ms":272851,"tried":4}
