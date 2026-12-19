@@ -258,3 +258,13 @@
 {"id":"v223-w3-rule-leaks-years","status":"caught","by":"board","ms":2702678,"tried":2}
 {"id":"v223-w3-mandon-always","status":"caught","by":"board","ms":2720045,"tried":1}
 {"id":"v223-w3-normalise-keeps","status":"caught","by":"board","ms":2759656,"tried":1}
+{"id":"v223-w3-door-takes-any","status":"caught","by":"board","ms":2787465,"tried":13}
+{"id":"v223-w3-setter-takes-mand-off","status":"caught","by":"board","ms":2716483,"tried":1}
+{"id":"v223-w3-quiet-saves","status":"caught","by":"board","ms":2694707,"tried":2}
+{"id":"v223-w3-plan-by-size","status":"caught","by":"board","ms":2698275,"tried":7}
+{"id":"v223-w3-room-whole-ba","status":"caught","by":"board","ms":2774872,"tried":7}
+{"id":"v223-w3-plan-splits-only","status":"caught","by":"board","ms":2826239,"tried":2}
+{"id":"v223-w3-unfunded-after-wrong","status":"caught","by":"board","ms":2874864,"tried":5}
+{"id":"v223-w3-off-this-year-only","status":"caught","by":"board","ms":2914996,"tried":18}
+{"id":"v223-w3-off-earlier-years","status":"caught","by":"board","ms":2867047,"tried":9}
+{"id":"v223-w3-cancel-writes","status":"caught","by":"board","ms":2814346,"tried":2}
