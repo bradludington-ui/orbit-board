@@ -781,3 +781,9 @@
 {"id":"v197w2-refused-cleared-by-file","status":"caught","by":"board","ms":2149714,"tried":1}
 {"id":"v197w2-refused-ignored","status":"caught","by":"import[78,79,80]","ms":3258929,"tried":3}
 {"id":"v197w2-folder-owes-lists","status":"caught","by":"import[78,79,80]","ms":4426678,"tried":3}
+{"id":"v197w2-opening-counted","status":"caught","by":"import[78,79,80]","ms":4389458,"tried":2}
+{"id":"v197w2-download-stays","status":"caught","by":"import[78,79,80]","ms":5045466,"tried":2}
+{"id":"v197w2-folder-refusal-says-save","status":"caught","by":"import[78,79,80]","ms":5237855,"tried":6}
+{"id":"batch-cycle-asked","status":"caught","by":"import[78,79,80]","ms":5552137,"tried":12}
+{"id":"batch-cycle-late","status":"caught","by":"import[78,79,80]","ms":5632627,"tried":12}
+{"id":"batch-two-for-one","status":"caught","by":"import[78,79,80]","ms":5628667,"tried":12}
