@@ -1388,3 +1388,7 @@
 {"id":"v200-u37-band-also-first-named","status":"caught","by":"recon[53,54,55,56,57,58,59]","ms":37255,"tried":2}
 {"id":"v200-u37-col-a-to-z","status":"caught","by":"recon[53,54,55,56,57,58,59]","ms":40363,"tried":2}
 {"id":"v200-u37-c1-refused","status":"caught","by":"recon[53,54,55,56,57,58,59]","ms":133838,"tried":5}
+{"id":"v200-u37-made-always","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":5426954,"tried":36}
+{"id":"v200-u19-putback-words-needs-store","status":"caught","by":"import[101]","ms":6927008,"tried":6}
+{"id":"v200-u44-door-open","status":"caught","by":"recon[64,65]","ms":5624536,"tried":10}
+{"id":"v200-u44-door-repeat","status":"caught","by":"recon[64,65]","ms":5535432,"tried":8}
