@@ -743,3 +743,13 @@
 {"id":"v215-rv-c-offer-button-always","status":"caught","by":"board","ms":1806740,"tried":10}
 {"id":"v215-rv-c-button-moves-nothing","status":"caught","by":"board","ms":3063468,"tried":16}
 {"id":"v215-rv-c-leftsay-one-state","status":"caught","by":"board","ms":1261787,"tried":4}
+{"id":"v215-rv-c-count-what-locked","status":"caught","by":"board","ms":2870430,"tried":24}
+{"id":"v215-rv-c-reopened-state-lost","status":"caught","by":"board","ms":2271622,"tried":13}
+{"id":"v215-rv-c-tab-not-reread","status":"caught","by":"board","ms":1634561,"tried":1}
+{"id":"v215-rv-c-tab-reopened-counts","status":"caught","by":"board","ms":1679110,"tried":3}
+{"id":"v215-rv-c-tab-leave-unsaid","status":"caught","by":"board","ms":2213225,"tried":3}
+{"id":"v215-rv-c-lock-default-pb","status":"caught","by":"board","ms":2678708,"tried":3}
+{"id":"v215-rv-c-lock-refusal-no-own","status":"caught","by":"board","ms":2751897,"tried":13}
+{"id":"v215-rv-c-reopened-row-not-locked","status":"caught","by":"board","ms":7357748,"tried":28}
+{"id":"v215-rv-d-clinfig-commas","status":"caught","by":"board","ms":2160549,"tried":1}
+{"id":"v215-rv-d-clinfig-text-kept","status":"caught","by":"board","ms":2139114,"tried":1}
