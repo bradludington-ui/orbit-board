@@ -1392,3 +1392,10 @@
 {"id":"v200-u19-putback-words-needs-store","status":"caught","by":"import[101]","ms":6927008,"tried":6}
 {"id":"v200-u44-door-open","status":"caught","by":"recon[64,65]","ms":5624536,"tried":10}
 {"id":"v200-u44-door-repeat","status":"caught","by":"recon[64,65]","ms":5535432,"tried":8}
+{"id":"v200-u44-door-owned-ignored","status":"caught","by":"import[98]","ms":4978230,"tried":4}
+{"id":"v200-u44-door-none-only","status":"caught","by":"recon[64,65]","ms":5276238,"tried":9}
+{"id":"v200-u44-door-adjacent","status":"caught","by":"recon[64,65]","ms":6092547,"tried":10}
+{"id":"v200-u44-door-not-text","status":"caught","by":"recon[64,65]","ms":5115803,"tried":8}
+{"id":"v200-u44-full-refused","status":"caught","by":"import[98]","ms":217745,"tried":2}
+{"id":"v200-u44-refuse-old-words","status":"caught","by":"recon[64,65]","ms":4171231,"tried":5}
+{"id":"v200-u44-door-leave-sticks","status":"caught","by":"recon[64,65]","ms":4297965,"tried":5}
