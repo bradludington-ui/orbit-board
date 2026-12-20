@@ -1550,6 +1550,20 @@ and add/delete them. In some cases I need to be able to input two names"*.
   office's roles (a role and a name, the name may be VACANT), in his order; and one free line under the card (*Takes effect
   1 January 2027*). Every part is added, renamed, moved and taken off by hand.
 
+#### 214. The suites' fast boot: off since the bottom CUI line, and too heavy for 8 GB when it came back (found at v2.27's gate, 20 Dec 2026; not built)
+- **What testing showed:** `boot.mjs` has two ways to open a board in jsdom: the ordinary parse, and v1.86's fast one, which
+  sets the program in whole (about 250 ms a boot against 1,000). The fast one is taken only when nothing but `</body></html>`
+  follows the program. Since the bottom CUI line was put after the program, no board was that shape: every suite booted by the
+  ordinary parse, and `boot-same.mjs`, which is to prove the two ways the same, compared the ordinary parse with itself.
+  v2.27 (item 178) moved the line above the program, so the fast way came back on its own, and audit-board then ran out of the
+  nightly's 8 GB at about 690 s (main's own suite on the v2.27 board too; it passes with `BOOT_PARSE=1`, and with 12 GB).
+- **What v2.27 did:** the ordinary parse is the default again (as every suite was measured), the fast one is asked for with
+  `BOOT_PARSE=0`, and `boot-same` asks for it by name, so it compares the two for real (it does, and they are the same).
+- **Needed:** why the fast way holds more memory across audit-board (a small run of twelve boards shows no difference), and
+  whether to turn it back on: it would cut most of the suites' boot time.
+- **Proposed:** measure audit-board's heap block by block under each way, fix what holds it, then make the fast way the default
+  with a check in `boot-same` that a board really takes it.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

@@ -69,9 +69,15 @@ export async function settleBoards(rounds = 1) {
 // built from it -- which tools/export-audit/boot-same.mjs proves (audit:suites runs it first). A page not shaped like a board
 // (no pubMode block, or anything but </body></html> after the program) takes the ordinary parse,
 // and BOOT_PARSE=1 forces it everywhere.
+// v2.27: THE ORDINARY PARSE IS THE DEFAULT; BOOT_PARSE=0 ASKS FOR THIS ONE. From the day the bottom CUI line was put after the
+// program until v2.27 (item 178) moved it above, no board was shaped for this path, so every suite booted by the ordinary parse,
+// and audit-board's 8 GB (the nightly's) was measured that way. With the line moved, this path came back on its own, and
+// audit-board ran out of 8 GB at about 690 s where the ordinary parse finishes; main's own suite on the v2.27 board did the
+// same, and passed with BOOT_PARSE=1. Until that is understood, the suites keep the parse they were measured with;
+// boot-same.mjs still proves the two the same, now that a board takes this path again.
 const PH = '<script type="text/x-orbit-program"></script>';
 function splitProgram(src) {
-  if (process.env.BOOT_PARSE === '1') return null;
+  if (process.env.BOOT_PARSE !== '0') return null;
   const pm = src.indexOf('id="pubMode"'); if (pm < 0) return null;
   const a = src.indexOf('<script>', pm), b = src.lastIndexOf('</script>');
   if (a < 0 || b < a || !/^\s*<\/body>\s*<\/html>\s*$/.test(src.slice(b + 9))) return null;
