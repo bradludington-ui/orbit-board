@@ -358,3 +358,12 @@
 {"id":"v223-rvd-svcsum-left-walk","status":"caught","by":"board","ms":2476809,"tried":1}
 {"id":"v223-rvd-screen-left-walk","status":"caught","by":"board","ms":3671304,"tried":8}
 {"id":"v223-rvd-plan-card-both-pots","status":"caught","by":"board","ms":2337206,"tried":2}
+{"id":"v223-rvd-buys-card-no-why","status":"caught","by":"board","ms":3039017,"tried":2}
+{"id":"v223-rvd-ed-full-mand","status":"caught","by":"board","ms":3510512,"tried":1}
+{"id":"v223-rvd-ed-fullba-mand","status":"caught","by":"board","ms":3564195,"tried":1}
+{"id":"v224-160-present-dollars","status":"caught","by":"board","ms":3385934,"tried":5}
+{"id":"v224-160-k-floors","status":"caught","by":"board","ms":2362321,"tried":3}
+{"id":"v224-160-under-1k-zero","status":"caught","by":"board","ms":2509047,"tried":9}
+{"id":"v224-160-box-dollars","status":"caught","by":"board","ms":2533251,"tried":16}
+{"id":"v224-160-header-dollars","status":"caught","by":"board","ms":1700189,"tried":1}
+{"id":"v224-160-row-total-dollars","status":"caught","by":"board","ms":1689384,"tried":1}
