@@ -1,8 +1,10 @@
 # A range for the finish: each 5 Dec catching suite priced as it runs now (model 0 = pace226.py's one ratio; 1 = import-caught +N min; 2 = import- and recon-caught +N min, new ids as board). Changes nothing.
-import json, subprocess, statistics as st, datetime as dt
+import json, os, subprocess, statistics as st, datetime as dt
 REPO='/home/user/orbit-board'; OUT='/home/user/sweep226-out'
 old={json.loads(l)['id']:json.loads(l) for l in open(REPO+'/recovery/v225/sweep/results.jsonl') if l.strip()}
 def rows(t): return [json.loads(l) for l in t.splitlines() if l.strip().startswith('{')]
+def _rd(n): return [l.strip() for l in open(n) if l.strip()] if os.path.exists(n) else []
+def share(x): return (_rd('%s/ids-%s-own.txt'%(OUT,x)) or _rd('%s/ids-%s.txt'%(OUT,x)))+_rd('%s/ids-%s2.txt'%(OUT,x))   # after a cut: own list up to the cut, plus any list given
 now={'a':rows(open(OUT+'/run/results.jsonl').read())}
 for x in 'bcd':
     subprocess.run(['git','-C',REPO,'fetch','-q','origin','ccr-d04818fa-1edv6r-sweep226-'+x])
@@ -35,7 +37,7 @@ names={0:'as now (one ratio for all)',1:'import-caught +%.0f min each'%(add/6e4)
 for v in (0,1,2):
     tot=0; per=[]
     for x in 'abcd':
-        done={r['id'] for r in now[x]}; left=[l.strip() for l in open('%s/ids-%s.txt'%(OUT,x)) if l.strip() and l.strip() not in done]
+        done={r['id'] for r in now[x]}; left=[i for i in share(x) if i not in done]
         jh=sum(price(i,v) for i in left)/3.6e6; tot+=jh
         per.append('%s %.0f (%s)'%(x.upper(),jh,(t0+dt.timedelta(hours=jh/rate[x])).astimezone(EST).strftime('%a %d %I%p')))
     fin=t0+dt.timedelta(hours=tot/sum(rate.values()))

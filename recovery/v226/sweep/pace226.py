@@ -5,7 +5,9 @@ old={}
 for l in open(REPO+'/recovery/v225/sweep/results.jsonl'):
     if l.strip():
         r=json.loads(l); old[r['id']]=r
-def ids(x): return [l.strip() for l in open('%s/ids-%s.txt'%(OUT,x)) if l.strip()]
+import os
+def _rd(n): return [l.strip() for l in open(n) if l.strip()] if os.path.exists(n) else []
+def ids(x): return (_rd('%s/ids-%s-own.txt'%(OUT,x)) or _rd('%s/ids-%s.txt'%(OUT,x)))+_rd('%s/ids-%s2.txt'%(OUT,x))   # after a cut: own list up to the cut, plus any list given
 def rows(t):
     o=[]
     for l in t.splitlines():

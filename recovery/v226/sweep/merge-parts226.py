@@ -5,7 +5,8 @@
 #                                          recorded with different statuses
 # A is this machine (run/results.jsonl; its share is ids-a.txt, plus any ids-a2.txt). B, C and D are read from their
 # branches (ccr-d04818fa-1edv6r-sweep226-<x>, file recovery/v226/sweep-<x>/results.jsonl), fetched into
-# /home/user/orbit-board. A part's share is ids-<x>.txt plus any ids-<x>2.txt (a list given it after a rebalance).
+# /home/user/orbit-board. A part's share is ids-<x>.txt plus any ids-<x>2.txt (a list given it after a rebalance);
+# after a cut, ids-<x>-own.txt (ids-<x>.txt up to the cut; the rest moved to another part's ids-<y>2.txt) replaces ids-<x>.txt.
 # Changes nothing but results.jsonl, and that only with --write. Adapted from recovery/v225/sweep/merge-parts.py.
 import json, os, subprocess, sys, time
 
@@ -42,7 +43,7 @@ def part_rows(p):
 a = rows(open(RES).read()) if os.path.exists(RES) else []
 share, got, note = {}, {'A': a}, {'A': 'this machine'}
 for p in 'ABCD':
-    share[p] = ids('ids-%s.txt' % p.lower()) + ids('ids-%s2.txt' % p.lower())
+    share[p] = (ids('ids-%s-own.txt' % p.lower()) or ids('ids-%s.txt' % p.lower())) + ids('ids-%s2.txt' % p.lower())
 for p in 'BCD':
     got[p], note[p] = part_rows(p)
 
@@ -59,6 +60,15 @@ for p in 'ABCD':
     if left: complete = False
 
 alls = ids('ids-all.txt')
+# the shares must cover ids-all.txt: an id in no share would never run (a gap); one in two runs twice (overlap, allowed)
+_n = {}
+for p in 'ABCD':
+    for i in share[p]: _n[i] = _n.get(i, 0) + 1
+_gap = [i for i in alls if i not in _n]; _extra = [i for i in _n if i not in set(alls)]; _twice = [i for i, k in _n.items() if k > 1]
+if _gap or _extra:
+    print('shares do not cover ids-all.txt: %d in no share (%s); %d not in ids-all.txt (%s)' % (len(_gap), ', '.join(_gap[:5]), len(_extra), ', '.join(_extra[:5])))
+    complete = False
+if _twice: print('in two shares (run twice): %d (%s)' % (len(_twice), ', '.join(_twice[:5])))
 if '--write' not in sys.argv:
     print('complete' if complete else 'not complete'); sys.exit(0)
 if not complete:
