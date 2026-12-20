@@ -619,3 +619,6 @@
 {"id":"v215-w1-in-batch-skipped","status":"caught","by":"import[204,205,206,207,208]","ms":3648531,"tried":3}
 {"id":"v215-w1-in-left-counts-same","status":"caught","by":"import[204,205,206,207,208]","ms":6595894,"tried":16}
 {"id":"v215-w1-in-batch-result-unsaid","status":"caught","by":"import[204,205,206,207,208]","ms":4182486,"tried":2}
+{"id":"v215-w1-e2-line-unnamed","status":"caught","by":"import[204,205,206,207,208]","ms":3380744,"tried":6}
+{"id":"v215-w1-fit-no-short","status":"caught","by":"board","ms":2674305,"tried":1}
+{"id":"v215-w1-fit-no-move","status":"caught","by":"board","ms":2277049,"tried":1}
