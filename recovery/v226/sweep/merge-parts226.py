@@ -3,10 +3,10 @@
 #   python3 -I merge-parts226.py --write   only when every part is complete: back up results.jsonl, add every other
 #                                          part's result whose id is not there yet, and name any id two machines
 #                                          recorded with different statuses
-# A is this machine (run/results.jsonl; its share is ids-a.txt, plus any ids-a2.txt). B, C and D are read from their
+# A is this machine (run/results.jsonl; its share is ids-a.txt, plus any ids-a2.txt and ids-a3.txt). B, C and D are read from their
 # branches (ccr-d04818fa-1edv6r-sweep226-<x>, file recovery/v226/sweep-<x>/results.jsonl), fetched into
-# /home/user/orbit-board. A part's share is ids-<x>.txt plus any ids-<x>2.txt (a list given it after a rebalance);
-# after a cut, ids-<x>-own.txt (ids-<x>.txt up to the cut; the rest moved to another part's ids-<y>2.txt) replaces ids-<x>.txt.
+# /home/user/orbit-board. A part's share is ids-<x>.txt plus any ids-<x>2.txt and ids-<x>3.txt (lists given it after a rebalance);
+# after a cut, ids-<x>-own.txt (ids-<x>.txt up to the cut; the rest moved to another part's ids-<y>2.txt or ids-<y>3.txt) replaces ids-<x>.txt.
 # Changes nothing but results.jsonl, and that only with --write. Adapted from recovery/v225/sweep/merge-parts.py.
 import json, os, subprocess, sys, time
 
@@ -43,7 +43,7 @@ def part_rows(p):
 a = rows(open(RES).read()) if os.path.exists(RES) else []
 share, got, note = {}, {'A': a}, {'A': 'this machine'}
 for p in 'ABCD':
-    share[p] = (ids('ids-%s-own.txt' % p.lower()) or ids('ids-%s.txt' % p.lower())) + ids('ids-%s2.txt' % p.lower())
+    share[p] = (ids('ids-%s-own.txt' % p.lower()) or ids('ids-%s.txt' % p.lower())) + ids('ids-%s2.txt' % p.lower()) + ids('ids-%s3.txt' % p.lower())
 for p in 'BCD':
     got[p], note[p] = part_rows(p)
 
