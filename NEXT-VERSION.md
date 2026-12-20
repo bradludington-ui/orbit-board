@@ -1465,6 +1465,42 @@ An ORBIT board change, not asked for by Brad; logged, not built.
   (d) name, role and email.
 - **Built** on his *"Go on 211"* (20 Dec 2026) as APEX 2026-12-20, CONTRACT §110, as proposed, in Pop, with (b) to (d)
   as above. Named *Pulse* in the menu (his answer of 20 Dec 2026: the full name does not fit it at 1366 px). Not merged.
+
+#### 212. APEX: Pulse's SFWG and SFCB dates drawn as a fiscal-year clock (Brad, 20 Dec 2026: "What options do I have for showing the calendar? Give me some options for top notch displays"; then "I like the fiscal year clock")
+- **What he sees today** (with item 211, not merged, PR #129): Pulse's *SFWG and SFCB dates* card is a list, oldest
+  first. Each meeting has its day, a teal ring (SFWG) or a magenta diamond (SFCB), and what it covers. Held meetings are
+  greyed, a *Today* line sits between the last held meeting and the next, and the next meeting is lit with the days to it.
+  The list shows every date he has entered, but not where the year stands or how the meetings spread over it.
+- **Mock-ups** (20 Dec 2026, made-up dates, nothing built): five ways to show the dates. A, a three-month wall calendar.
+  B, the fiscal year on one line, a lane for each meeting. C, a countdown card with tear-off date pages. D, a
+  fiscal-year clock. E, a strip with one box per week, one row per quarter. He chose **D**.
+- **Proposed:**
+  1. **The dial** goes on the *SFWG and SFCB dates* card, with a *Coming up* list beside it on a computer and under it on
+     a phone. It covers the fiscal year that holds today, October at the top, running clockwise to September, with the
+     twelve months marked around it.
+  2. **The year so far** is the dial's arc from 1 Oct to today, in the Pop blue-to-purple. A hand points to today. In the
+     middle: the fiscal year and how much of it has gone, *Next: SFWG 14 Jan* and the days to it. With no meeting ahead
+     it says so.
+  3. **The meetings** are marked on the dial on their dates: SFWG as a teal ring, SFCB as a magenta diamond, as in the
+     list today. Held meetings are faded and the next one sits on a yellow ring. SFWGs are drawn on the dial's outer edge
+     and SFCBs just inside it, so two meetings a week apart never cover each other (in the mock-up, 14 Jan's yellow ring
+     covered part of 21 Jan's diamond).
+  4. **The *Coming up* list** holds the last meeting held, then every meeting ahead in the year: the day, the mark, what
+     it covers, and *held* or *in N days*, with the next one lit. The keeper's Edit button stays on each row and *Add a
+     meeting* stays under it, as now. Meetings in other fiscal years stay in the plan file and are listed under *Other
+     years*, folded.
+  5. **One drawing, done properly** (§82): an SVG with a `viewBox`, sharp on a 2× screen, never stretched, sized to its
+     card at every width down to 320 px. The dial is a picture for the eye only: the list says every date in words, so a
+     screen reader loses nothing. The colours are Pulse's own and no other page changes.
+  6. Nothing new is stored: the dial reads the meetings item 211 already keeps. The view-only copy shows it the same way.
+  7. Tests (each meeting's mark at the angle its date gives, from the fixture's own dates; today's hand; held meetings
+     faded; the next meeting lit; the list's order and days), planted mistakes, a CONTRACT section, the design check, the
+     full run, and photographs before and after at 1440, 1366, 390 and 320 px.
+- **Questions for Brad:** (a) The dial **replaces** the list as drawn today, keeping the list beside it as *Coming up*
+  (recommended), or is it added **above** today's list? (b) Should the dial also shade the week before each SFCB as the
+  read-ahead window (mock-ups A, B and E had it; D did not)? (c) Item 211 waits on his "Merge" (PR #129): build 212 on
+  top of it in the same pull request (recommended, as nothing of 211 has shipped yet), or after it merges?
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
