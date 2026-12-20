@@ -765,3 +765,13 @@
 {"id":"v215-rv-d-jrnl-rep-unstamped","status":"caught","by":"board","ms":5159303,"tried":28}
 {"id":"v216-148-old-lock-board-ids","status":"caught","by":"recon[75,76,77]","ms":83371,"tried":6}
 {"id":"v215-rv-d-null-said","status":"caught","by":"board","ms":6666370,"tried":49}
+{"id":"v216-148-rolled-no-title","status":"caught","by":"recon[75,76,77]","ms":3030618,"tried":2}
+{"id":"v216-148-shared-line","status":"caught","by":"recon[75,76,77]","ms":3624949,"tried":4}
+{"id":"v217-149-date-typed-taken","status":"caught","by":"board","ms":3487529,"tried":1}
+{"id":"v217-149-date-out-of-year","status":"caught","by":"board","ms":3559153,"tried":1}
+{"id":"v217-149-date-empty-clears","status":"caught","by":"board","ms":3227372,"tried":1}
+{"id":"v217-149-awyear-unlisted","status":"caught","by":"board","ms":2879715,"tried":1}
+{"id":"v217-149-sps-1902","status":"caught","by":"board","ms":2894571,"tried":2}
+{"id":"v217-149-esc-applies","status":"caught","by":"board","ms":2803140,"tried":11}
+{"id":"v217-149-closed-not-inert","status":"caught","by":"board","ms":2704839,"tried":2}
+{"id":"v217-149-esc-keeps-keyboard","status":"caught","by":"board","ms":2732640,"tried":1}
