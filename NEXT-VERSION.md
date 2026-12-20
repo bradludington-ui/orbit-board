@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST, PR #125); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-19.2** (items 206, 183 and 182: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, and every view fits 320 px, CONTRACT §109; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; not merged); before it **2026-12-19** (item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first): every record title on one line, every picture one size, CONTRACT §108; built on Brad's "Go on 208" of 18 Dec 2026; merged 19 Dec 2026, 8:50 AM EST, PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919); before it **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST, PR #125); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-20.2** (item 212: the fiscal-year clock, Coming up, Every date and dates of any kind, CONTRACT §111; built on Brad's "Build on top" of 20 Dec 2026, on top of item 211 in the same pull request; not merged, PR #129); before it **2026-12-20** (item 211: Sustainment Pulse, CONTRACT §110; built on Brad's "Go on 211" of 20 Dec 2026; not merged, PR #129); before it **2026-12-19.2** (items 206, 183 and 182: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, and every view fits 320 px, CONTRACT §109; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; merged on his "Merge" of 19 Dec 2026, 10:24 AM EST, PR #128, merge commit 4d1eb025; GitHub's test run passed on 3a12164c); before it **2026-12-19** (item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first): every record title on one line, every picture one size, CONTRACT §108; built on Brad's "Go on 208" of 18 Dec 2026; merged 19 Dec 2026, 8:50 AM EST, PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919); before it **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -442,7 +442,7 @@ Brad's go.
   Split every converted requirement is listed there. As built, unless Brad would rather list a conversion that moves no dollar as
   OTHER, in no step (the step's total is the same either way).
 
-#### 182. APEX: on a screen narrower than 360 px the Overview and SFWG run past the screen (found while building item 181, 9 Dec 2026; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026 as APEX 2026-12-19.2, CONTRACT §109; not merged)
+#### 182. APEX: on a screen narrower than 360 px the Overview and SFWG run past the screen (found while building item 181, 9 Dec 2026; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026 as APEX 2026-12-19.2, CONTRACT §109; merged 19 Dec 2026, PR #128)
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
 Found while measuring item 181 at phone widths below the ones the tests use. It is not part of item 181: the build before it
 does the same, to the pixel, and the Data uploaded mark is not what runs past the screen. It waits for Brad's go.
@@ -475,7 +475,7 @@ does the same, to the pixel, and the Data uploaded mark is not what runs past th
   since, by 12 px (its expiring-money table). On a phone the SFWG tabs and that table's headings now wrap where they do not fit;
   a figure never does. `phone.test.mjs` measures every view at 320 px.
 
-#### 183. APEX: with the long "Data uploaded" line the top bar takes a second row at 1440 and 1366 px (found in the photographs for item 181, 9 Dec 2026; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026 as APEX 2026-12-19.2, CONTRACT §109; not merged)
+#### 183. APEX: with the long "Data uploaded" line the top bar takes a second row at 1440 and 1366 px (found in the photographs for item 181, 9 Dec 2026; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026 as APEX 2026-12-19.2, CONTRACT §109; merged 19 Dec 2026, PR #128)
 An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONTRACT section, `SP.VERSION` and tests (apex/CLAUDE.md).
 Found in the wide-screen photographs taken for item 181. It is not part of item 181, whose proposal said "On a wider screen
 nothing changes": the build before it does the same, row for row. It waits for Brad's go.
@@ -1235,7 +1235,7 @@ An APEX item, not an ORBIT board change: built in `apex/src/`, with its own CONT
   formula works out to the figure); the view-only copy; the math test walks the new picker; the design check; photographs
   before and after at 1440, 1366 and 390 px.
 
-#### 206. APEX: on a phone, CR Cash Needs' first column heading runs into the next (found 15 Dec 2026 while photographing item 205; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026 as APEX 2026-12-19.2, CONTRACT §109; not merged)
+#### 206. APEX: on a phone, CR Cash Needs' first column heading runs into the next (found 15 Dec 2026 while photographing item 205; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026 as APEX 2026-12-19.2, CONTRACT §109; merged 19 Dec 2026, PR #128)
 An APEX item, not an ORBIT board change. Not asked for by Brad; logged, not built.
 - **What he would see:** at 390 px, the Summary table's first heading, *Appropriation and service*, is wider than its
   column and its last letters sit under *Dec 2026* ("Appropriation and serviDec 2026"). The By PMO table's *PMO* heading
@@ -1427,6 +1427,85 @@ An ORBIT board change, not asked for by Brad; logged, not built.
 - **Then** (19 Dec 2026, of the screen): *"On the dashboard, the line is too long. Reduce by 25%"*; asked what a title longer
   than that does, *"End in …"*. A record title on the screen holds 30em, about 68 characters; a longer one ends in "…" and
   shows whole on hover (and in Find, the workbook and the pictures). The pictures keep their 85.
+#### 211. APEX: Sustainment Pulse, a monthly section: the message, points of contact, and the SFWG and SFCB dates (Brad, 19 Dec 2026: "If I were to add a banner or section for needs from the PMOs or some kind of Sustainment Messaging that I wanted to push out each month, how would I do that?"; then "Give me a mock up of what it would look like"; then "Dig deep and come up with really cool options. Provide at least four variantions"; then, 20 Dec 2026: "I like a Sustainment Message section but I need a cooler name like Sustainment Highlights or something. In here I can have my monthly message, POCs by PMO and appropriation, and have a timeline for SFWGs and SFCBs.")
+- **What he sees today:** APEX has no place for a message to the PMOs. The SFWG and SFCB dates are kept nowhere
+  (Calendar is the award calendar; SFWG mode is the meeting's working view, and only in the keeper's copy). The CCaR pull
+  carries three name columns on each line (Contracting POC, Material Lead, PM/TPOC), which no screen reads (§81); there is no
+  list of who to call for a PMO and an appropriation.
+- **Mock-ups** (19–20 Dec 2026, drawn in a view-only copy of a made-up plan, nothing built): six ways to show a message
+  (a banner on the Overview; a header button with a side panel; a newsletter page with figures worked out from the plan;
+  a deadline timeline with a card per PMO; a need shown on the page where the work is done; a slide). He chose a section of
+  its own, then a seventh mock-up of it: a heading with the next meeting and the days to it; the month's message with past
+  months; the SFWG and SFCB dates on a timeline with today marked and the next meeting lit; and a points-of-contact table,
+  PMO by appropriation, with a Budget office row on top (on a phone, a list under each PMO).
+- **Proposed:**
+  1. **One new entry, first under Briefing**, in the keeper's copy and the view-only copy, with the three parts on one page.
+  2. **The message:** the keeper writes it in the keeper's copy (month, headline, text); each month's is kept, and past
+     months can be read. Plain text, no pictures or links to other files (APEX reads no network and no other file).
+  3. **The timeline:** the keeper enters each SFWG and SFCB (date, which one, an optional line of what it covers); the page
+     marks today, lights the next one and counts the days to it. Past meetings stay, greyed.
+  4. **Points of contact:** the keeper keeps the list (name, role, email) per PMO and appropriation, plus the budget office
+     per appropriation. Kept by hand, not read from the CCaR pull, so a pull never changes it. (An offer to fill an empty
+     list from the pull's names once, to be checked, could come later.)
+  5. All three are saved in the plan file and carried in the view-only copy, which only shows them. It is one-way: a copy
+     cannot write back. People's names and emails travel in the copy, as the pull's names already do (§81).
+  6. Tests, a CONTRACT section, the design check, the full run, and photographs at 1440, 1366, 390 and 320 px.
+- **Questions for Brad:** (a) **the name**, shown in the menu and as the page heading. Options: *Sustainment Pulse*
+  (recommended: short, and the page is the program's heartbeat: the message, the rhythm, the people), *Sustainment
+  Highlights*, *Battle Rhythm*, *Sustainment Brief*, *Sustainment Sitrep*, *The Sustainment Desk*. (b) Should the
+  Overview show a one-line pointer to it when a new month's message is in? (c) Should the message and the dates print,
+  on the Monthly Outlook or as a Slide Block? (d) Points of contact: name, role and email enough, or a phone number too?
+- **Colours** (20 Dec 2026): three versions were mocked up: *Calm* (APEX's own navy), *Pop* (a blue-to-purple heading with
+  the next meeting in a yellow box; each card topped in its own colour; SFWG a teal ring, SFCB a magenta diamond; each
+  appropriation its own heading colour, O&M blue, Full Fund green, Initial Spares burnt orange, OPN purple, with each
+  person's initials in a badge of that colour) and *Dark* (dark navy with gold and cyan). White text only on colours dark
+  enough to read it. The colours are this section's alone; no other page changes.
+- **His answer** (20 Dec 2026): *"Go with Pop and Sustainment Pulse"*: the section is named **Sustainment Pulse** and
+  drawn in **Pop**. (b) to (d) not yet answered; unless he says otherwise: (b) no pointer on the Overview, (c) not printed,
+  (d) name, role and email.
+- **Built** on his *"Go on 211"* (20 Dec 2026) as APEX 2026-12-20, CONTRACT §110, as proposed, in Pop, with (b) to (d)
+  as above. Named *Pulse* in the menu (his answer of 20 Dec 2026: the full name does not fit it at 1366 px). Not merged.
+
+#### 212. APEX: Pulse's SFWG and SFCB dates drawn as a fiscal-year clock (Brad, 20 Dec 2026: "What options do I have for showing the calendar? Give me some options for top notch displays"; then "I like the fiscal year clock")
+- **What he sees today** (with item 211, not merged, PR #129): Pulse's *SFWG and SFCB dates* card is a list, oldest
+  first. Each meeting has its day, a teal ring (SFWG) or a magenta diamond (SFCB), and what it covers. Held meetings are
+  greyed, a *Today* line sits between the last held meeting and the next, and the next meeting is lit with the days to it.
+  The list shows every date he has entered, but not where the year stands or how the meetings spread over it.
+- **Mock-ups** (20 Dec 2026, made-up dates, nothing built): five ways to show the dates. A, a three-month wall calendar.
+  B, the fiscal year on one line, a lane for each meeting. C, a countdown card with tear-off date pages. D, a
+  fiscal-year clock. E, a strip with one box per week, one row per quarter. He chose **D**.
+- **Proposed:**
+  1. **The dial** goes on the *SFWG and SFCB dates* card, with a *Coming up* list beside it on a computer and under it on
+     a phone. It covers the fiscal year that holds today, October at the top, running clockwise to September, with the
+     twelve months marked around it.
+  2. **The year so far** is the dial's arc from 1 Oct to today, in the Pop blue-to-purple. A hand points to today. In the
+     middle: the fiscal year and how much of it has gone, *Next: SFWG 14 Jan* and the days to it. With no meeting ahead
+     it says so.
+  3. **The meetings** are marked on the dial on their dates: SFWG as a teal ring, SFCB as a magenta diamond, as in the
+     list today. Held meetings are faded and the next one sits on a yellow ring. SFWGs are drawn on the dial's outer edge
+     and SFCBs just inside it, so two meetings a week apart never cover each other (in the mock-up, 14 Jan's yellow ring
+     covered part of 21 Jan's diamond).
+  4. **The *Coming up* list** holds the last meeting held, then every meeting ahead in the year: the day, the mark, what
+     it covers, and *held* or *in N days*, with the next one lit. The keeper's Edit button stays on each row and *Add a
+     meeting* stays under it, as now. Meetings in other fiscal years stay in the plan file and are listed under *Other
+     years*, folded.
+  5. **One drawing, done properly** (§82): an SVG with a `viewBox`, sharp on a 2× screen, never stretched, sized to its
+     card at every width down to 320 px. The dial is a picture for the eye only: the list says every date in words, so a
+     screen reader loses nothing. The colours are Pulse's own and no other page changes.
+  6. Nothing new is stored: the dial reads the meetings item 211 already keeps. The view-only copy shows it the same way.
+  7. Tests (each meeting's mark at the angle its date gives, from the fixture's own dates; today's hand; held meetings
+     faded; the next meeting lit; the list's order and days), planted mistakes, a CONTRACT section, the design check, the
+     full run, and photographs before and after at 1440, 1366, 390 and 320 px.
+- **Questions for Brad:** (a) The dial **replaces** the list as drawn today, keeping the list beside it as *Coming up*
+  (recommended), or is it added **above** today's list? (b) Should the dial also shade the week before each SFCB as the
+  read-ahead window (mock-ups A, B and E had it; D did not)? (c) Item 211 waits on his "Merge" (PR #129): build 212 on
+  top of it in the same pull request (recommended, as nothing of 211 has shipped yet), or after it merges?
+- **His answer** (20 Dec 2026): *"I want to be able to add more than just SFWG and SFCB dates. I want the coming up, but
+  need the list to be visible if someone wants it. Build on top"*: (a) the clock with Coming up beside it, and the whole
+  list a press away (*Every date*); (c) on top of 211, in PR #129. Added: an **Other** date with a name of its own. (b) not
+  answered: no read-ahead shading.
+- **Built** on that answer as APEX 2026-12-20.2, CONTRACT §111. Not merged.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

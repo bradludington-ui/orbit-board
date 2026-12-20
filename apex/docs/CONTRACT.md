@@ -4401,3 +4401,104 @@ Three layout items found while photographing earlier work (items 206, 183 and 18
   its rule taken out (four planted mistakes: the note back to one line on a wide screen fails 48 checks, the bar's among them
   at both widths; each of the other three fails its own check).
 - Version `2026-12-19.2`.
+
+## §110 Sustainment Pulse: the month's message, the SFWG and SFCB dates, and the points of contact (Brad, 19 Dec 2026: "If I were to add a banner or section for needs from the PMOs or some kind of Sustainment Messaging that I wanted to push out each month, how would I do that?"; 20 Dec 2026: "I like a Sustainment Message section but I need a cooler name like Sustainment Highlights or something. In here I can have my monthly message, POCs by PMO and appropriation, and have a timeline for SFWGs and SFCBs."; then "Go with Pop and Sustainment Pulse"; then "Go on 211")
+A new page, **Sustainment Pulse**, first under Briefing, in the keeper's page and in a view-only copy (item 211). No figure,
+export or existing view changes; the page still opens on the Overview (§99).
+- **In the menu it is *Pulse*** (Brad, 20 Dec 2026, choosing *"Pulse"* when asked): at 1366 px, where the menu shows a
+  scrollbar, *Sustainment Pulse* needs about 100 px and the menu's entry has 91; the menu stays 128 px so the CCaR trees keep
+  their full width (review UX-1), and §82 lets no name wrap or shrink. The page's heading, Help and this section say
+  *Sustainment Pulse*.
+- **The heading:** *Sustainment Pulse · December 2026* (the month of the message shown, else this month), and the next meeting
+  in a box: *Next: SFWG, 14 Jan*, *in 27 days · then SFCB, 21 Jan* (the next of the other kind, else the one after).
+- **The message:** one a month, a headline (up to 150 characters) and its text (up to 4,000); a blank line starts a paragraph.
+  The newest month's is shown; the months before it are listed under it and each opens on a press (*Back to the newest*
+  returns). The keeper writes it with *Write a message* (this month) or *Edit this message*; its month can be changed, but not
+  onto a month that has one. Both boxes empty takes the month's message off; text with no headline is refused.
+- **SFWG and SFCB dates:** each a day, a kind and an optional line of what it covers (up to 150). In date order on a line, SFWG
+  a teal ring, SFCB a magenta diamond (a legend says which); a dashed line marks today between the meetings held and those to
+  come; the next is lit and counted (*today*, *tomorrow*, *in n days*); those held are greyed. A screen reader hears each
+  one's day and *past* or the days to it. The same kind twice on one day is refused by name.
+- **Points of contact:** a row for the Budget office, then one for each PMO (the program's PMOs, any other the plan has, any
+  other given a contact), a column for each appropriation: a name, a role and an email (a mail link), each person's
+  initials in a badge. Typed by hand, never read from the CCaR pull, so a pull never changes them. A row's *Edit* changes its
+  four appropriations at once, each checked before any is written. On a phone (640 px and narrower) the table is a list under
+  each PMO. **Departs from the build as first drawn:** a PMO and an Appropriation picker over the table were taken out before
+  it shipped. The page has no filter bar (its Services and Lanes switches would change nothing here), and §78 holds that
+  whatever narrows a screen carries a chip in that bar and is put back by Clear all; every PMO and appropriation is shown.
+- **Saved and carried:** in the plan file as `st.pulse` (`msg` by month, `meet`, `poc`), checked at the door (`st_check`
+  refuses a file whose Pulse is out of shape, naming *Sustainment Pulse*). A view-only copy carries it whole and only shows it:
+  every setter refuses there and no button that writes is drawn. *Import from last version* takes the months, meetings (by day
+  and kind) and contacts (by PMO and appropriation) this page lacks and never writes over what it has; its message names
+  *Sustainment Pulse* and how many of each it took.
+- **The Pop colours are this page's alone.** §82 holds that adding a token colour is a change to the rule and needs Brad's
+  word: his choice of the Pop mock-up (*"Go with Pop"*) is that word, for this page only. The colours are scoped to `.pl` and
+  are on things that are not controls: the heading band (blue to purple), each card's top edge (message purple, dates teal,
+  contacts orange), the meeting marks, the appropriations' headings (O&M blue, Full Fund green, Initial Spares burnt orange, OPN
+  purple) and the initials badges. Every button, field and picker on the page is §82's own. White words only on colours that
+  clear 4.5:1.
+- **His open questions, as logged, answered by default** (he has not said otherwise): no pointer to it on the Overview; not
+  printed; a contact is a name, a role and an email (no phone).
+- **Help** has a section, *Sustainment Pulse*, in the keeper's page and in a copy.
+- **A text box's floor:** §82 had set every text box's least height to 0, and no view drew one where the design check
+  looked until this page's message box. It now has the field's 30 px floor, as every field; its height is still its rows, so
+  SFWG mode's note box looks as it did.
+- **Checks:** `pulse.test.mjs` (72 checks): the setters, each refusal and that it changes nothing, the door, a saved file and a
+  copy carrying it, the copy refusing every setter, Import from last version taking only what is lacking; the page drawn and
+  written through its own forms (message, meetings, contacts, the phone list), and a copy drawing no button that
+  writes. Seven planted mistakes each fail it (the same-day refusal, *past* on the day itself, the door's kinds, the import
+  writing over, the copy's buttons, the message's text unescaped, the four contacts checked before writing). The design check
+  measures the page filled in and each of its three forms at 1440, 1366, 1024 and 390 px, and the copy's filled page;
+  `phone.test.mjs` measures it at 320 px with every other view.
+- Version `2026-12-20`.
+
+## §111 The fiscal-year clock, Coming up, Every date, and dates of any kind (Brad, 20 Dec 2026: "What options do I have for showing the calendar? Give me some options for top notch displays"; then "I like the fiscal year clock"; then "I want to be able to add more than just SFWG and SFCB dates. I want the coming up, but need the list to be visible if someone wants it. Build on top")
+
+Item 212. Built on top of §110, in the same pull request, before §110 merged (his "Build on top").
+
+- **Dates of any kind.** A date is an SFWG, an SFCB or **Other**. An Other date carries a name of its own (`n`, up to 40
+  characters, spaces at its ends taken off): a deadline, a review, a data call. The form's *Kind* picker offers the three,
+  and its *Name* box shows when Other is chosen. An Other date with no name, or one over 40 characters, is refused by
+  name and nothing changes. The same kind on one day twice is refused as before; two Other dates on one day are refused only
+  under one name (case aside). A name is kept on an Other date alone: an Other date changed to an SFWG or SFCB loses it. The
+  door (`st_check`) refuses an Other date with no name or too long a name, and an SFWG or SFCB that carries one. *Import from
+  last version* tells dates apart the same way (day, kind and, for an Other date, its name), and says *dates* where it said
+  *meetings*. The buttons say *Add a date*, *Add the date*, *Save the date*.
+- **The fiscal-year clock** (mock-up D of the five he was shown). The dates card shows the fiscal year that holds today as a
+  dial: 1 October at the top, clockwise to 30 September, the twelve months marked. The part of the year gone is coloured in
+  Pop's blue to purple and an orange hand points to today. The middle gives the share of the year gone (`year.pct`: days
+  from 1 October to today over the year's days, 365 or 366), *of FY27 gone* and *Today · 20 Dec*. Each date of the year sits
+  on its own day (`pos`: days since 1 October). SFWGs are teal rings on the year's band, SFCBs magenta diamonds just inside it,
+  and Other dates blue squares just outside it. On three rings, two dates a week apart never cover each other (the mock-up's
+  14 Jan ring covered part of 21 Jan's diamond). Dates held are faded and the next one sits on a yellow ring. A date outside
+  the year is not drawn. Pointing at a mark shows its name, day and what it covers. The dial is an SVG with a `viewBox`, drawn
+  to its card's width (at most 380 px; 340 px under 900 px), sharp on a 2× screen. It is a picture (`role="img"`) whose
+  label says the year, the share gone, today and the next date; Coming up says every date in words.
+- **Coming up**, beside the dial (under it at 900 px and narrower): the last date held this fiscal year, then the next eight,
+  each with its day, its mark, its name (SFWG, SFCB or the Other date's own), what it covers, and *held* or the days to it.
+  The next one is lit, and the keeper's *Edit* is on each row. More than eight ahead are counted (*And 3 more later in FY27:
+  Every date lists them*).
+- **Every date** is a button under the clock, with the count of dates (*Every date (17)*). It is not pressed when the page
+  opens. Pressed (`aria-pressed`), it opens the whole list as §110 drew it, every year, with the dashed line at today and
+  each date's year beside its month. Pressed again, it closes. Whether it is open is not saved. A view-only copy has it too.
+- **The page's order** is the heading, then the message across the page's width (its lines held to a reading length),
+  then the dates card, then the contacts. §110 set the message and the dates side by side; the clock and Coming up need the
+  width. This **departs from §110 as built**, and the reason is the room the dial and the list need beside each other.
+- **Colours:** Other dates take Pop's blue, which is already on this page (§110's word for Pop). No colour is added to §82.
+- **Not built:** the SFCB read-ahead shading (his question (b) of item 212) was not answered. It is not drawn.
+- **Help:** Sustainment Pulse's section says the kinds, the clock, Coming up and Every date.
+- **Checks:** `pulse.test.mjs` (103 checks, 31 new). The store: an Other date's name refused when missing or too long, two
+  names on one day, the same name twice refused (case aside), a name dropped when the kind changes. The door refuses an Other
+  date with no name or too long a name, and an SFWG with one. Import takes an Other date. The year of 20 Dec 2026 (FY2027,
+  365 days, 80 gone, 22%), 1 October and 30 September, a 366-day year, and each date's place worked out in the test from its
+  own day, with no place for a date outside the year. The page: the form's Name box, an unnamed Other date refused there. The
+  clock is labelled and has twelve months from October. Each mark is at the angle its day gives and on its kind's ring, both
+  worked out in the test. The hand is at today, the next date on the yellow ring, held dates faded, another year's not drawn.
+  Coming up lists in order with *held* and the days, at most eight, and counts the rest. Every date is shut, then opened,
+  then counted. Thirteen planted mistakes each fail it: an unnamed Other date let through, the door letting an SFWG carry a
+  name, one name twice in two cases, the year a day late, a next year's date on the dial, an SFCB on the SFWG's ring, the dial
+  run backwards, the hand a day behind, Every date open from the start, Coming up without the last date held, Coming up
+  listing every date ahead, the Name box never shown, and an Other date named Other. The design check measures the page
+  with two Other dates (one with a 40-character name), the date form with Other chosen, and Every date open, at 1440, 1366,
+  1024 and 390 px; `phone.test.mjs` measures it at 320 px.
+- Version `2026-12-20.2`.

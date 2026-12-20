@@ -1,6 +1,37 @@
 ## Shipped
 
-### APEX 2026-12-19.2: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, every view fits 320 px -- items 206, 183 and 182, built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; not merged
+### APEX 2026-12-20.2: the fiscal-year clock, Coming up, Every date, and dates of any kind -- item 212, built on Brad's "Build on top" of 20 Dec 2026; not merged
+CONTRACT §111 is its record. Built on top of 2026-12-20 (item 211), in the same pull request; neither has merged.
+- **Dates of any kind:** besides an SFWG and an SFCB, an **Other** date with a name of its own (up to 40 characters), a
+  blue square. The form's Kind picker offers the three and shows a Name box for Other.
+- **The fiscal-year clock** (the mock-up he chose): the year from 1 October at the top, the part gone coloured, a hand at
+  today, the share of the year gone in the middle, and each date of the year on its day, SFWGs on the band, SFCBs inside
+  it, Other dates outside it, the next on a yellow ring and the ones held faded.
+- **Coming up** beside it: the last date held this year and the next eight, with the days to each. **Every date** opens
+  the whole list (every year) on a press and closes it on another.
+- **The message now spans the page** above the dates card, which needs the width for the clock and the list side by side
+  (a departure from §110's layout, said in §111).
+- **Not built:** the SFCB read-ahead shading (his question (b), not answered).
+- **How it was checked:** `pulse.test.mjs` (103 checks, 31 new; thirteen planted mistakes each fail it); the design check
+  measures the page with Other dates, the date form with Other chosen and Every date open at 1440, 1366, 1024 and 390 px;
+  `phone.test.mjs` at 320 px; the full run; photographs before and after at 1440, 1366, 390 and 320 px.
+
+### APEX 2026-12-20: Sustainment Pulse -- item 211, built on Brad's "Go on 211" of 20 Dec 2026; not merged
+CONTRACT §110 is its record. No figure, export or existing view changes.
+- **A new page, first under Briefing** (*Pulse* in the menu, his choice: the full name does not fit the menu at 1366 px),
+  in the keeper's page and in a view-only copy: the month's message (past months kept and
+  readable), the SFWG and SFCB dates on a timeline (today marked, the next lit and counted, past ones greyed), and the points of
+  contact by PMO and appropriation with a Budget office row (a list under each PMO on a phone). Kept by hand; never read from
+  the CCaR pull. No picker narrows the contacts: the page has no filter bar for a chip and Clear all.
+- **Saved in the plan file**, checked at the door, carried whole in a view-only copy (which only shows it), and taken by
+  Import from last version where this page lacks it.
+- **Drawn in Pop**, his choice, on the page's non-control parts only; every button and field is §82's.
+- **His open questions answered by default:** no pointer on the Overview, not printed, contacts are name, role and email.
+- **How it was checked:** `pulse.test.mjs` (72 checks, seven planted mistakes each fail it); the design check measures the page
+  filled and each form at 1440, 1366, 1024 and 390 px; `phone.test.mjs` at 320 px; photographs before and after at 1440, 1366,
+  390 and 320 px.
+
+### APEX 2026-12-19.2: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, every view fits 320 px -- items 206, 183 and 182, built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; merged on his "Merge" of 19 Dec 2026, 10:24 AM EST (PR #128, merge commit 4d1eb025)
 CONTRACT §109 is its record. No figure, file or export changes.
 - **206:** on a phone CR Cash Needs' *Appropriation and service* takes two lines inside its column; on one line it ran 16 px
   past it, under *Dec 2026*. His choice was to wrap it, not rename it.

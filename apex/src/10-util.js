@@ -60,6 +60,12 @@ SP.goalsDefault = () => JSON.parse(JSON.stringify(SP.GOALS_DEFAULT));
 SP.CAL_MONTHS = ut_freeze(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']);
 // a day as words: '2026-12-04' (or a time that starts with one, '2026-12-04T13:00Z') -> '4 Dec 2026'; anything else ''.
 // The one reading: it was written out six times, in the engine, Publish PDFs, the CR workbook and the screens.
+// §110 'YYYY-MM' -> 'December 2026', as Sustainment Pulse names a month's message; '' for anything else
+SP.MONTH_NAMES = ut_freeze(['January','February','March','April','May','June','July','August','September','October','November','December']);
+SP.monthWords = function monthWords(ym) {
+  const m = /^(\d{4})-(\d{2})$/.exec(typeof ym === 'string' ? ym : '');
+  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? SP.MONTH_NAMES[Number(m[2]) - 1] + ' ' + m[1] : '';
+};
 SP.dayWords = function dayWords(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof iso === 'string' ? iso : '');
   return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? Number(m[3]) + ' ' + SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : '';
