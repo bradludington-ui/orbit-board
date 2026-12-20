@@ -367,3 +367,16 @@
 {"id":"v224-160-box-dollars","status":"caught","by":"board","ms":2533251,"tried":16}
 {"id":"v224-160-header-dollars","status":"caught","by":"board","ms":1700189,"tried":1}
 {"id":"v224-160-row-total-dollars","status":"caught","by":"board","ms":1689384,"tried":1}
+{"id":"v224-160-edit-in-k","status":"caught","by":"board","ms":7408543,"tried":42}
+{"id":"v224-160-box-no-exact","status":"caught","by":"board","ms":4903070,"tried":41}
+{"id":"v224-160-pin-goal-dollars","status":"caught","by":"board","ms":2943093,"tried":1}
+{"id":"v224-160-tile-dollars","status":"caught","by":"board","ms":2907449,"tried":1}
+{"id":"v224-160-lane-goal-dollars","status":"caught","by":"board","ms":2916668,"tried":1}
+{"id":"v224-162-flyout-heading","status":"caught","by":"other","ms":91825,"tried":1}
+{"id":"v224-161-box-wording","status":"caught","by":"board","ms":2931954,"tried":1}
+{"id":"v224-161-status-wording","status":"caught","by":"board","ms":2928240,"tried":1}
+{"id":"v224-162-label-execution","status":"caught","by":"board","ms":2810993,"tried":9}
+{"id":"v224-162-flyout-item-back","status":"caught","by":"board","ms":2106165,"tried":2}
+{"id":"v224-162-help-execution-path","status":"caught","by":"board","ms":2224590,"tried":2}
+{"id":"v224-162-data-qpe-card","status":"caught","by":"board","ms":2133932,"tried":4}
+{"id":"v224-162-exdb-not-read","status":"caught","by":"import[153,154]","ms":6284,"tried":1}
