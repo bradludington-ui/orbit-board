@@ -4409,9 +4409,12 @@ await (async () => {
 // (v199-snapmatch-unescaped) to be marked equivalent, on the receipt that an appropriation's slug and the year never hold a
 // character a pattern reads specially. One year can: a locked cycle a file carries keeps its years as the file wrote them, and its
 // view puts that year on screen -- a hand-made file's cycle year '2027.5' opens and is viewed (measured on this build). History &
-// recovery's list of the folder's earlier copies is read for the year on screen, and only the escaping keeps its '.' a dot:
-// unescaped, another year's copy (202705, also a hand-made file's year) is listed as this year's. So the line keeps a check, not a
-// mark. Fails on v199-snapmatch-unescaped.
+// recovery's list of the folder's earlier copies is read for the year on screen, and only the escaping kept its '.' a dot:
+// unescaped, another year's copy (202705, also a hand-made file's year) was listed as this year's.
+// v2.27 (item 178) changed what this block holds: a year that is not whole never reaches the screen. The view reads the lock's
+// '2027.5' as FY27 (yearsMend), so the year on screen is 2027 and the list is 2027's own copy; v199-snapmatch-unescaped is marked
+// equivalent on that receipt (audit-board's v2.27 block asserts each part of it). This block now holds the mended view and the
+// list it reads.
 await (async () => {
   const name = 'v2.25 W4 — the folder’s earlier copies listed in a locked cycle’s view are that year’s, matched as written';
   try {
@@ -4435,9 +4438,9 @@ await (async () => {
         return Promise.resolve({getDirectoryHandle:function(n){ return n==='history'? Promise.resolve(H) : Promise.reject(Object.assign(new Error('none'), {name:'NotFoundError'})); }}); }; 'ok'`);
     const list = async () => JSON.parse(await w.eval(`(async function(){ await driveHistShow(); return JSON.stringify([MS.cur, _driveHist.map(function(x){ return x.name; })]); })()`));
     const v = JSON.parse(ev(`(function(){ var k=Object.keys(blStore())[0]; cycView(k); return JSON.stringify([k, CYCVIEW===k, MS.cur]); })()`));
-    chk(name, 'the file opened, its cycle viewed', 'CONTROL: the cycle opened from the file and is on screen, at the year the file wrote, 2027.5', J([v[1], v[2]]), J([true, 2027.5]));
-    chk(name, 'History & Recovery, the folder’s earlier copies, in the view', 'only 2027.5’s own O&M copy is listed -- not 202705’s, not 2027’s, not Full Fund’s',
-      J(await list()), J([2027.5, ['spmt-2027.5-om-20261201-120000.json']]));
+    chk(name, 'the file opened, its cycle viewed', 'v2.27: the cycle opened from the file is on screen, its year 2027.5 read as FY27', J([v[1], v[2]]), J([true, 2027]));
+    chk(name, 'History & Recovery, the folder’s earlier copies, in the view', 'only FY27’s own O&M copy is listed -- not 2027.5’s, not 202705’s, not Full Fund’s',
+      J(await list()), J([2027, ['spmt-2027-om-20261203-120000.json']]));
     ev(`cycLeave(); 'ok'`);
     chk(name, 'CONTROL · the same, out of the view', 'the working year 2027 lists its own copy alone: the folder stand-in is read',
       J(await list()), J([2027, ['spmt-2027-om-20261203-120000.json']]));

@@ -27,12 +27,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
+      # v7 of checkout and setup-node run on Node.js 24 (item 186: v4 was built for Node.js 20, and GitHub warned on every run)
       # the whole history: several tests build an earlier version of APEX from git to compare with
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm

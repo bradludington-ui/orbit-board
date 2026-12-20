@@ -189,7 +189,7 @@ for (const theme of ['harbor', '']) for (const h of [768, 657]) {
     await p.focus('#pmoSaveBtn'); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
     const s1 = await p.evaluate(() => ({ picked: window.__picked.slice(), writes: window.__disk.writes, state: document.getElementById('saveState').textContent,
       mode: (/<script type="application\/json" id="pubMode">([\s\S]*?)<\/script>/.exec(window.__disk.content) || [])[1] || null }));
-    const want = 'FY27 O&M Prioritization Board (Consolidated) — PMO COPY — PSM — ' + new Date(MODE.ts).toISOString().slice(0, 10) + '.html';
+    const want = 'FY27 O&M Prioritization Board (Consolidated) — PMO COPY — PSM — ' + (t => { const d = new Date(t), z = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); })(MODE.ts) + '.html';   // v2.27 (item 178): the local day
     chk('D · Enter on Save opens the picker once, on a new name with the office in it', J(s1.picked) === J([want]), J(s1.picked));
     chk('D · never the board’s file name, never the copy’s own', s1.picked.length === 1 && s1.picked[0] !== FNAME && s1.picked[0] !== 'FY27 O&M PMO COPY.html', J(s1.picked));
     chk('D · the file is written, carrying the copy’s mode as published, and the work reads Saved',

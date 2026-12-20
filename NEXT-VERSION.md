@@ -46,7 +46,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
 - **Proof:** no rule is lost: a list of every rule in today's `CLAUDE.md`, each marked kept (where), merged (into which) or
   history only (why), given to Brad with the change. Nothing in the board or the tools changes; no tool reads these files.
 
-#### 166. A release check sized to the change (tooling only)
+#### 166. A release check sized to the change (tooling only; built on Brad's "Let's do all except number three" of 20 Dec 2026 as `npm run tier`, with v2.27)
 - **Why:** every version runs the same check, about an hour of suites and browser checks before any mutation proof, whether
   it changes a word or the lane engine. Small requests wait half a day for it.
 - **What:** three tiers, chosen by what the change touches, and the tier named in the commit and the notes:
@@ -68,7 +68,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
   equivalent, 170 survived; none crashed and none failed to apply (`recovery/v225/sweep/results.jsonl`). The survivors are
   items 174-177, built in v2.25 (see `SHIPPED.md`).
 
-#### 169. Watch it used, and count what is used (the count stays on this computer)
+#### 169. Watch it used, and count what is used (the count stays on this computer; (b) the count built on Brad's "Let's do all except number three" of 20 Dec 2026 in v2.27; (a), watching it used, is not code)
 - **Why:** the Help guide is at its 70,000-character limit and many screens carry warnings and questions: signs the tool may be
   harder to learn than it needs to be. Nothing today says which actions anyone uses.
 - **What:** (a) Brad watches one programme office fill in and submit a PMO copy, and one leader read the Funding page, for 30
@@ -77,7 +77,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
   a Clear button, and reported by Save diagnostics only if he chooses. It counts actions, never figures or names.
 - **Use:** after a month of real use, anything opened rarely or never is a candidate to retire, as item 150 did.
 
-#### 170. A second person can run ORBIT (a runbook, no code)
+#### 170. A second person can run ORBIT (a runbook, no code; left out of the go of 20 Dec 2026, Brad: "all except number three")
 - **Why:** today ORBIT depends on Brad and these sessions. Nobody else could publish the PMO copies, take the submittals, lock a
   cycle or roll the year if he were away.
 - **What:** a two-page runbook for a named second person, in plain steps with the menu paths as the board shows them: open and
@@ -409,7 +409,7 @@ Evidence for each: `notes-W4.md` › Known gaps.
   so a mutation would be equivalent. A list walked by place because an element has no id is not stamped `rep` (`customMend` repairs
   those on opening). Evidence: `notes-RV-D.md` › Mutations, D2.
 
-#### 178. Found while building and reviewing v2.25, not built
+#### 178. Found while building and reviewing v2.25 (built on Brad's "Let's do all except number three" of 20 Dec 2026 in v2.27, but for the three named in SHIPPED.md)
 Each was found by a v2.25 builder or the lead, reproduced, and left: it is outside what v2.25 was asked to change. Each waits for
 Brad's go.
 - **A saved board loses the CUI line at the foot of the page** (W2). The page keeps its own source as it reads the main script
@@ -567,7 +567,7 @@ the build before it (`2026-12-09.5`) do the same. §88 changes how it shows, and
   or counts the row; the Plan vs Actual tests; the design check; photographs before and after at 1440, 1366 and 390 px (§82);
   `node apex/build.mjs --check`; the full run.
 
-#### 186. GitHub's run of the APEX tests carries a warning: two of its steps use actions built for Node.js 20 (found when PR #110 merged, 9 Dec 2026; not built)
+#### 186. GitHub's run of the APEX tests carries a warning: two of its steps use actions built for Node.js 20 (found when PR #110 merged, 9 Dec 2026; built on Brad's "Let's do all except number three" of 20 Dec 2026)
 Not a change to ORBIT or to APEX: one file, `.github/workflows/apex-tests.yml`, which runs APEX's tests on GitHub for each pull
 request (Brad, 5 Dec 2026: "Sure"). Found when Brad said to merge PR #110 after GitHub's run passed "if no errors": the run
 had no error, and one warning. It waits for Brad's go.
@@ -912,7 +912,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - And: *"In the bottom right tile, change Block to Appropriation"*: the expiring-money box's first heading reads
     *Appropriation*, not *Block*.
 
-#### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued, not built)
+#### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued; built on Brad's "Let's do all except number three" of 20 Dec 2026 as APEX 2026-12-20.3, CONTRACT §112)
 - **What was measured** (12 Dec 2026, Chromium, on the made-up pull and on copies of it 10 and 30 times as long; no real data):
   at the test pull's size (about 600 lines) APEX opens in 0.2 s, imports in 0.2 s and draws every view in under 0.1 s. At 30
   times (about 19,000 lines): import 1.6 s; Publish 0.66–0.74 s, SFWG mode 0.55–0.76 s, the Monthly Outlook 0.2–0.34 s, every
@@ -1346,7 +1346,7 @@ An ORBIT board change (`prioritization-board-grid.html`), not an APEX one. He pi
   that box for the first time and found ten under 2.5.8's minimum, as they were in v2.25). Not merged. Item 209 was found
   while building it.
 
-#### 209. ORBIT: a ▸ list can close as it opens while a toolbar menu is open (found 16 Dec 2026 while building v2.26)
+#### 209. ORBIT: a ▸ list can close as it opens while a toolbar menu is open (found 16 Dec 2026 while building v2.26; built on Brad's "Let's do all except number three" of 20 Dec 2026 in v2.27)
 An ORBIT board change, not asked for by Brad; logged, not built.
 - **What a person would see:** with one of the toolbar's menus open (Mode tools, for one), a press on Program Offices ▸,
   Audit ▸, History & Recovery ▸ or Setup ▸ opens its list, and the list closes again at once. Only in a browser that does
@@ -1507,7 +1507,7 @@ An ORBIT board change, not asked for by Brad; logged, not built.
 - **Built** on that answer as APEX 2026-12-20.2, CONTRACT §111. Merged on his "Merge" of 20 Dec 2026, 7:59 AM EST (PR #129).
 - **(b) answered** (20 Dec 2026, asked again with the next go): *"Skip the shading"*: use Pulse for a month first. Not built.
 
-#### 213. APEX: Pulse's points of contact kept by hand: rename a PMO, add and delete one, two names in a cell (Brad, 20 Dec 2026; queued, not built)
+#### 213. APEX: Pulse's points of contact kept by hand: rename a PMO, add and delete one, two names in a cell (Brad, 20 Dec 2026; built with his answers as APEX 2026-12-20.3, CONTRACT §113)
 Brad, 20 Dec 2026: *"I need to be able to update the points of contact section in Pulse. I need to be able to change PMO names
 and add/delete them. In some cases I need to be able to input two names"*.
 - **What he sees today** (APEX 2026-12-20.2): the contacts table has one row for the Budget office and one for each PMO the
@@ -1534,6 +1534,21 @@ and add/delete them. In some cases I need to be able to input two names"*.
   first and always there (recommended)? (b) Two contacts each with their own role and email (recommended), or two names
   sharing one role and one email? (c) Is two the most a cell holds, or should it take more? (d) Build it with the go of
   20 Dec 2026 now being built (items 178, 186, 196, 209, 166, 169), in the same pull request, or on its own after?
+- **His answers** (20 Dec 2026): (a) *"A row like the others"*: the Budget office can be renamed, moved and taken off
+  like any PMO; (b) each contact its own name, role and email; (c) two at most; (d) with this build, in the same pull request.
+- **Then** (20 Dec 2026, with a photograph of his office's one-page *Who supports you* slide, not kept here: it names real
+  people): *"Can we do a one time add for these names? I also have designations at the bottom for people and roles outside of
+  the PMO itself"*. The slide's table has its own columns (O&M Contract, O&M OGC, Full Funding: O&M is split in two, so the
+  four appropriations do not fit), each cell a primary and an alternate, one cell N/A; under it an *All PMOs* line naming a
+  primary and an alternate for Initial Spares and for OPN; then the office's roles, each a role and a name (one VACANT); and
+  a line *Takes effect* with a date. Asked: **(e)** lay the table out as the slide (recommended) or keep the appropriations;
+  **(f)** the names as a file made from the photo or typed by him. **His answers:** (e) *"Match the slide"*; (f) *"I'll type
+  them in"*: no names are copied from the photograph into any file.
+- **So the build is:** the keeper names the table's columns (up to six; a plan that had contacts keeps them, its columns
+  starting as the four appropriations); rows as above; each cell a primary and an alternate (each a name, a role and an email,
+  the role and email optional), or marked N/A; the *All PMOs* lines (a label and a primary and an alternate each); the
+  office's roles (a role and a name, the name may be VACANT), in his order; and one free line under the card (*Takes effect
+  1 January 2027*). Every part is added, renamed, moved and taken off by hand.
 
 ## Later
 

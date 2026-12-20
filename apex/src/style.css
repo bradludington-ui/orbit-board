@@ -1353,24 +1353,47 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl table.plpoc{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
 .pl table.plpoc th,.pl table.plpoc td{border:1px solid var(--sline);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .pl table.plpoc thead th{color:#fff;font-size:12px;border-color:transparent}
-.pl table.plpoc thead th.plpm,.pl table.plpoc thead th.plact{background:#263238}
+.pl table.plpoc thead th.plpm{background:#263238}
 .pl table.plpoc th.plpm{width:200px}
 .pl table.plpoc tbody th.plpm{background:var(--spanel2,#eef1f5);font-weight:700}
-.pl table.plpoc .plact{width:64px;text-align:center}
-.pl table.plpoc thead th.pa-om{background:var(--plBlue)}.pl table.plpoc thead th.pa-ff{background:var(--plGreen)}
-.pl table.plpoc thead th.pa-sp{background:var(--plOrange)}.pl table.plpoc thead th.pa-opn{background:var(--plPurple)}
-.pl table.plpoc tr.plbo th,.pl table.plpoc tr.plbo td{background:#fff6d6}
-.pl table.plpoc td:not(.plnone):not(.plact){position:relative;padding-left:46px}
+/* §113 a column's colour is its place: the first four the appropriations' as before, then teal and magenta */
+.pl{--pc0:var(--plBlue);--pc1:var(--plGreen);--pc2:var(--plOrange);--pc3:var(--plPurple);--pc4:var(--plTealD);--pc5:var(--plMag)}
+.pl table.plpoc thead th.pc0{background:var(--pc0)}.pl table.plpoc thead th.pc1{background:var(--pc1)}.pl table.plpoc thead th.pc2{background:var(--pc2)}
+.pl table.plpoc thead th.pc3{background:var(--pc3)}.pl table.plpoc thead th.pc4{background:var(--pc4)}.pl table.plpoc thead th.pc5{background:var(--pc5)}
+.pl table.plpoc td.plhas{position:relative;padding-left:46px}
 .pl .plav{position:absolute;left:9px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
-.pl td.pa-om .plav{background:var(--plBlue)}.pl td.pa-ff .plav{background:var(--plGreen)}.pl td.pa-sp .plav{background:var(--plOrange)}.pl td.pa-opn .plav{background:var(--plPurple)}
+.pl td.pc0 .plav{background:var(--pc0)}.pl td.pc1 .plav{background:var(--pc1)}.pl td.pc2 .plav{background:var(--pc2)}
+.pl td.pc3 .plav{background:var(--pc3)}.pl td.pc4 .plav{background:var(--pc4)}.pl td.pc5 .plav{background:var(--pc5)}
+.pl .plpri,.pl .plalt{display:block}
+.pl .plalt{margin-top:6px;padding-top:5px;border-top:1px dashed var(--sline)}
+.pl .plaltk{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+.pl .plalt .pln{display:inline;font-weight:600}
+.pl td.plna{color:var(--smut);font-weight:600}
+.pl .plvac{color:var(--plMag);font-weight:700;letter-spacing:.02em}
+.pl .plalll,.pl .plroles{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--sline);border-bottom:0}
+.pl .plalll li,.pl .plroles li{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
+.pl .plalll li > *,.pl .plroles li > *{padding:8px 10px}
+.pl .plalll li > b,.pl .plroles li > b{background:var(--spanel2,#eef1f5);border-right:1px solid var(--sline)}
+/* §113 the keeper changes a row, a line or a role by pressing its name: a quiet button (§82), the name in its own ink and
+   a pencil in the link's colour, where a column of Edit buttons down every row made the card read as a form */
+.pl button.plnm{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.pl button.plnm .plpen{flex:none;color:var(--slink)}
+.pl button.plnm:hover{background:none;color:var(--slink)}
+.pl button.plnm:hover span{text-decoration:underline}
+.pl .plhint{margin:0 0 8px;font-size:12px;color:var(--smut)}
+.pl .plnote{margin:2px 0 8px;font-size:12px;font-style:italic;color:var(--smut)}
+.pl .plcolf{margin:0 0 8px;padding:6px 10px 2px;border:1px solid var(--sline);border-radius:6px;background:#fff}
+.pl .plcolf legend{font-weight:700;padding:0 4px}
+.pl .plcolrow .plfld{flex:1 1 14em}
 .pl .pln{display:block;font-weight:700}
 .pl .plr{display:block;font-size:12px;color:var(--smut)}
 .pl .plmail{font-size:12px;color:var(--slink)}
+.pl .plalt .plmail{display:block;width:max-content;max-width:100%}
 .pl td.plnone{color:var(--smut)}
 .pl .plpocl{display:none}
 .pl .plpocl ul{list-style:none;margin:0 0 4px;padding:0}
 .pl .plpocl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
-.pl .plpocl b.pa-om{color:var(--plBlue)}.pl .plpocl b.pa-ff{color:var(--plGreen)}.pl .plpocl b.pa-sp{color:var(--plOrange)}.pl .plpocl b.pa-opn{color:var(--plPurple)}
+.pl .plpocl b.pc0{color:var(--pc0)}.pl .plpocl b.pc1{color:var(--pc1)}.pl .plpocl b.pc2{color:var(--pc2)}.pl .plpocl b.pc3{color:var(--pc3)}.pl .plpocl b.pc4{color:var(--pc4)}.pl .plpocl b.pc5{color:var(--pc5)}
 /* the keeper's forms */
 .pl .pled{margin:4px 0 10px;padding:10px 12px;border:1px solid var(--sline);border-radius:8px;background:#f7f9fc}
 .pl .plfrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 8px}
@@ -1380,7 +1403,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plfld textarea{width:100%;resize:vertical;line-height:1.45}
 .pl .plpocrow{align-items:flex-end}
 .pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
-.pl .plap.pa-om{color:var(--plBlue)}.pl .plap.pa-ff{color:var(--plGreen)}.pl .plap.pa-sp{color:var(--plOrange)}.pl .plap.pa-opn{color:var(--plPurple)}
 .pl .plmailf input{width:16em}
 /* §111 THE FISCAL-YEAR CLOCK (Brad, 20 Dec 2026: "I like the fiscal year clock"): the dial beside Coming up, and Every date a
    press away. The message has the page's width now, its lines held to a reading length; the dates card, the width the dial
@@ -1423,5 +1445,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .pltl::before{left:54px}
   .pl .plap{min-width:0;width:100%;padding:0}
   .pl .plmailf input,.pl .plfld{width:100%}
+  .pl .plalll,.pl .plroles{border:0}.pl .plalll li,.pl .plroles li{grid-template-columns:minmax(0,1fr)}
+  .pl .plalll li > b,.pl .plroles li > b{border-right:0;background:none;padding:8px 0 2px}.pl .plalll li > span,.pl .plroles li > span{padding:0 0 8px}
 }
 @media print{.pl .plnextm{outline:0}}

@@ -1,5 +1,49 @@
 ## Shipped
 
+### v2.27 (20 Dec 2026) and APEX 2026-12-20.3 -- built on Brad's "Let's do all except number three" of 20 Dec 2026 (items 178, 186, 209, 166, 169 (b), 196), with item 213 on his answers of the same day
+Not built from the go: item 170 (the runbook, "number three"), the Pulse read-ahead shading (Brad: "Skip the shading"). The
+older found-while-building lists (63, 71, 82, 84, 131, 135, 146, 147) were re-checked against today's board, as he chose
+("Re-check, then ask"); nothing was built from them and the results went to him.
+
+**ORBIT v2.27**
+- **Item 178, a saved board keeps the CUI line at its foot:** the line now sits above the main script, so every file the page
+  writes carries both lines; nothing on screen moves.
+- **Item 178, exports never write into the plan:** the Excel workbook reads every CLIN under `clinReadOnly`, and Two Spend
+  Plans reads the what-if dials without making an empty store.
+- **Item 178, a damaged lock can be viewed:** the view mends each year of its copy (`yearsMend`, `customMend`), and a view that
+  cannot open leaves the page as it was and says so.
+- **Item 178, files are named by the local date** (`localDay`), never the UTC one, at every one of the 26 places a day was cut
+  from a UTC time.
+- **Item 178, a year that is not a whole fiscal year:** the door refuses one by name; the opening mends one it finds and says so.
+- **Item 178, the reader's three unused lists** (`XLSX_LAST.names`, `.missing`, `.unreadable`) are gone.
+- **Not built from 178:** the second return entry on a board an ORBIT before U44 left with a repeated key, `destOf` read before
+  the list after a wholesale load (neither reaches a surface), and W1's question for Brad (a conversion to Split that moves no
+  dollar is still filed under step 4).
+- **Item 209, a ▸ list stays open while a toolbar menu is open:** the keyboard is handed to the list before the menu closes.
+  `npm run leftmenu` section I opens each ▸ list with View open; it passes here and fails on v2.26.
+- **Item 169 (b), a usage count** (Setup › Usage count…): off until it is turned on; counts each left-menu entry and each box
+  opened, in this browser only (`spmtUsage`, sealed in a PMO copy), never in the board file; shown in the box and, only if
+  ticked, in Save diagnostics; cleared after a question. Clear this computer removes it.
+- **Item 166, `npm run tier`:** reads the change against main and names its tier (1 words or a check, 2 one module or the
+  screen, 3 money, saving, storage or more than one module), with what to run for it; `--claim N` fails a version called
+  lower than its kind; `--proof` reads the shipped versions and finds none called lower.
+- **Item 186:** the GitHub workflow's checkout and setup-node steps run on actions built for Node 24 (v7).
+
+**APEX 2026-12-20.3**
+- **Item 196 (CONTRACT §112):** the publish figures are worked out once for what they read (`SP.publishData` keeps four answers
+  a plan model); tables are measured in one pass; the workbook reader skips decoding a cell with no `&`. Every figure is the
+  one a fresh model gives. The speed was not timed again after the change.
+- **Item 213 (CONTRACT §113), Pulse's points of contact laid out by hand:** rows and up to six columns of his own (renamed,
+  added, moved, taken off; the Budget office a row like the others); a primary and an alternate in each cell, or N/A; lines for
+  All PMOs; the office's other roles (VACANT allowed); one line under the card. A plan from before is shown in the new shape and
+  written only on its first change. Import from last version takes what the page lacks. No name from his slide is in any file.
+  Cleaned up on his "Let's make it look professional": a name with a pencil is the edit, not a column of Edit buttons; All
+  PMOs and the roles drawn as the table is; the line a small note; an alternate's email on its own line; no "(no PMO)" row.
+
+**How it was checked:** `npm run check`; every audit suite whole; the Chromium checks of CLAUDE.md §10; APEX's full run and the
+design check; mutations for every new line (ORBIT through `prove.py` and by hand, APEX planted by hand: 36 for 196 and 213);
+photographs before and after of Pulse at 1440, 1366, 390 and 320 px.
+
 ### APEX 2026-12-20.2: the fiscal-year clock, Coming up, Every date, and dates of any kind -- item 212, built on Brad's "Build on top" of 20 Dec 2026; merged on his "Merge" of 20 Dec 2026, 7:59 AM EST (PR #129, merge commit 646385b1; GitHub's test run passed on 44a612da)
 CONTRACT §111 is its record. Built on top of 2026-12-20 (item 211), in the same pull request; both merged together.
 - **Dates of any kind:** besides an SFWG and an SFCB, an **Other** date with a name of its own (up to 40 characters), a

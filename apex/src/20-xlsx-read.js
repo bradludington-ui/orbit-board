@@ -10,7 +10,9 @@
 // XML text back to characters. &amp; LAST: decoded first, the literal text "&lt;" would be turned into "&lt;" and then
 // into "<" by the following pass - one decode too many, and silent.
 function xr_unesc(t) {
-  return String(t == null ? '' : t)
+  const s = String(t == null ? '' : t);
+  if (s.indexOf('&') < 0) return s;   // §112 (item 196): nothing to decode -- most cells -- is the text as it is, not seven passes
+  return s
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#x([0-9A-Fa-f]+);/g, (_, h) => xr_fromCode(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => xr_fromCode(Number(d)))

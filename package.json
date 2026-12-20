@@ -4,6 +4,7 @@
   "description": "Tooling for the ORBIT prioritization board. The board itself has no dependencies; these are for checks only.",
   "scripts": {
     "check": "node tools/check.mjs prioritization-board-grid.html",
+    "tier": "node tools/tier.mjs",
     "audit:export": "node tools/export-audit/audit.mjs",
     "audit:other": "node tools/export-audit/audit-other.mjs",
     "audit": "npm run audit:suites --silent",

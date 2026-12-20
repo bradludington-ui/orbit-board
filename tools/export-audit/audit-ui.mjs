@@ -1293,6 +1293,67 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
 })();
 // ==== end v2.00 UI chunk 3 (S2, fix round) ====
 
+// ==== v2.27 (item 169 b): the usage count, kept in this browser only ====
+// Brad's item 169 (b): an optional count of how often each left-menu entry and each box is opened, kept in this browser only
+// (spmtUsage), never in the file, never sent, shown under Setup with a Clear button, reported by Save diagnostics only if chosen. It
+// counts by key, never a figure or a name. Held here: off counts nothing and writes nothing; on, it counts entries and boxes by key;
+// the board's unsaved state never moves; the saved file holds none of it; the diagnostics hold it only when ticked; a stored count
+// that is not one of ours is read as nothing; Clear this computer reaches it.
+await (async () => {   // a function, not a bare block: see settleBoards() in boot.mjs
+  const name = 'v2.27 (item 169 b) — the usage count: off counts nothing; on, it counts by key, in this browser only';
+  const __bm = bootMark();
+  try {
+    const X = open(), where = 'one board';
+    X.w.confirm = () => true;
+    const st = () => JSON.parse(X.ev(`JSON.stringify({key:localStorage.getItem(useKey()), dirty:DIRTY, unsaved:unsavedNow()})`));
+    const s0 = st();
+    X.ev(`uiGo('fund', document.getElementById('uiNav_fund')); toggleDiag(); dlgSync(); toggleDiag(); dlgSync(); 1`);
+    const s1 = st();
+    chk(name, where, 'CONTROL: the key is this browser\'s, spmt so Clear this computer reaches it', J([X.ev('useKey()'), X.ev(`CLR_PREFIX.test(useKey())`)]), J(['spmtUsage', true]));
+    chk(name, where, 'off (the way it starts): an entry and a box opened, nothing is written and nothing is counted', J([s0.key, s1.key, X.ev(`J=JSON.stringify(useRead()); J`)]),
+      J([null, null, J({ on: false, diag: false, since: '', n: {} })]));
+    X.ev(`toggleUse(); dlgSync(); useSet(true); 1`);
+    const on = JSON.parse(X.ev(`localStorage.getItem(useKey())`));
+    chk(name, where, 'turned on: it is kept, starting today (this computer\'s day)', J(on), J({ on: true, diag: false, since: X.ev('localDay(Date.now())'), n: {} }));
+    X.ev(`toggleUse(); dlgSync(); uiGo('fund', document.getElementById('uiNav_fund')); uiGo('fund', document.getElementById('uiNav_fund'));
+      uiGo('req', document.getElementById('uiNav_req')); toggleDiag(); dlgSync(); toggleDiag(); dlgSync(); 1`);
+    const n = JSON.parse(X.ev(`localStorage.getItem(useKey())`)).n;
+    chk(name, where, 'on: Funding twice, Requirements once, Save diagnostics once, by key (the usage box was opened before counting was on)',
+      J(n), J({ 'nav:fund': 2, 'nav:req': 1, 'box:diagPanel': 1 }));
+    const s2 = st();
+    chk(name, where, 'counting never marks the board unsaved', J([s0.dirty, s0.unsaved, s2.dirty, s2.unsaved]), J([s0.dirty, s0.unsaved, s0.dirty, s0.unsaved]));
+    X.ev(`toggleUse(); dlgSync(); 1`);
+    const rows = JSON.parse(X.ev(`JSON.stringify([].slice.call(document.querySelectorAll('#useBody tbody tr')).map(function(r){ return [].slice.call(r.cells).map(function(c){ return c.textContent; }); }))`));
+    chk(name, where, 'the box lists each, most opened first, named as the page names it', J(rows.slice(0, 2)), J([['Funding', 'Left menu', '2'], ['Requirements', 'Left menu', '1']]));
+    chk(name, where, 'the box names Save diagnostics by its heading', J(rows[2]), J(['SAVE DIAGNOSTICS', 'Box', '1']));
+    const plain = X.ev(`diagReport()`);
+    chk(name, where, 'Save diagnostics holds no usage count unless it is ticked', J(/USAGE COUNT/.test(plain)), J(false));
+    X.ev(`useDiagSet(true); 1`);
+    const withIt = X.ev(`diagReport()`);
+    chk(name, where, 'ticked, Save diagnostics holds the count, by the names on screen', J([/USAGE COUNT, THIS BROWSER, SINCE \d{4}-\d{2}-\d{2}/.test(withIt), /Left menu {7}2 {2}Funding/.test(withIt)]), J([true, true]));
+    const saved = X.ev(`buildSavedHtml()`);
+    const ps = (/<script type="application\/json" id="pubState">([\s\S]*?)<\/script>/.exec(saved) || [])[1] || '';
+    chk(name, where, 'CONTROL: the saved file has its state', J(ps.length > 100), J(true));
+    chk(name, where, 'the saved file holds none of the count', J([/nav:fund|box:diagPanel|spmtUsage/.test(ps)]), J([false]));
+    // a stored count that is not one of ours: a built-in name, a fraction, markup in a key, a negative; only the clean one is read
+    X.ev(`localStorage.setItem(useKey(), '{"on":true,"diag":"yes","since":"2027-1-1","n":{"__proto__":5,"nav:fund":1.5,"box:x":3,"nav:<b>":2,"nav:req":-1,"constructor":4}}'); USE=null; 1`);
+    chk(name, where, 'a stored count is read only where it is ours: one clean line, no tick, no start day', X.ev(`JSON.stringify(useRead())`),
+      J({ on: true, diag: false, since: '', n: { 'box:x': 3 } }));
+    chk(name, where, 'Clear this computer reaches it', J(X.ev(`clearComputerKeys().indexOf(useKey())>=0`)), J(true));
+    X.ev(`useClear(); 1`);
+    chk(name, where, 'Clear the count empties it and keeps counting on, from today', X.ev(`localStorage.getItem(useKey())`),
+      J({ on: true, diag: false, since: X.ev('localDay(Date.now())'), n: {} }));
+    X.ev(`useSet(false); uiGo('fund', document.getElementById('uiNav_fund')); 1`);
+    chk(name, where, 'turned off again: nothing more is counted', J(JSON.parse(X.ev(`localStorage.getItem(useKey())`)).n), J({}));
+    chk(name, where, 'no page errors', J(X.errors), J([]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' });
+  }
+  bootRelease(__bm, keepBoards());
+  await settleBoards();
+})();
+// ==== end v2.27 (item 169 b) ====
+
 {
   const src = _selfRead(_selfPath(import.meta.url), 'utf8');
   const named = [...src.matchAll(/^  const name = '([^']+)'/gm)].map(m => m[1]);   // a scenario's own line, never this one

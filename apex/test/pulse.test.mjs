@@ -41,7 +41,12 @@ try {
   {
     const t = fresh(), SP = t.SP;
     const st0 = J(SP.state);
-    C.eq('a new plan holds no Sustainment Pulse', J(SP.pulseOf()), J({ msg: {}, meet: [], poc: { bo: {}, pmo: {} } }));
+    // §113 a plan with no table: the four appropriations' columns, the Budget office then the program's PMOs by name, no contact
+    const pmo0 = SP.PMO_ORDER.slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+    C.eq('a new plan holds no Sustainment Pulse: no message, no date, and the table it starts with, empty', J(SP.pulseOf()),
+      J({ msg: {}, meet: [], poc: { v: 2, cols: [{ id: 'om', l: 'O&M' }, { id: 'ff', l: 'Full Fund' }, { id: 'sp', l: 'Initial Spares' }, { id: 'opn', l: 'OPN' }],
+        rows: ['Budget office'].concat(pmo0).map((l, i) => ({ id: 'r' + (i + 1), l, c: {} })), all: [], roles: [], note: '' } }));
+    C.chk('… and nothing is written for it', SP.state.pulse === undefined);
     // the message
     let r = SP.pulseSetMsg('2026-12', '', 'Text with no headline', NOW);
     C.chk('a message with no headline is refused, naming why, and nothing changes', !r.ok && r.why === 'a message needs a headline' && J(SP.state) === st0, J(r));
@@ -119,14 +124,16 @@ try {
     const s3 = J(SP.state);
     r = SP.pulseSetPoc('Air Vehicle (AV)', 'om', { n: 'Dana Reyes', r: 'Fin mgr', e: 'not an email' });
     C.chk('a contact with an email that is not one is refused, naming it', !r.ok && /“not an email” is not an email address/.test(r.why) && J(SP.state) === s3);
-    C.chk('an appropriation that is not one is refused', !SP.pulseSetPoc('Air Vehicle (AV)', 'xx', { n: 'A' }).ok && J(SP.state) === s3);
+    C.chk('a column that is not one is refused', !SP.pulseSetPoc('Air Vehicle (AV)', 'xx', { n: 'A' }).ok && J(SP.state) === s3);
     r = SP.pulseSetPocs('Air Vehicle (AV)', { om: { n: 'Dana Reyes', r: 'Fin mgr', e: 'd.reyes@example.mil' }, ff: { n: 'Dana Reyes', r: '', e: 'oops' } });
     C.chk('setting a PMO’s four at once checks every one first: a bad one leaves all as they were', !r.ok && /^Full Fund: /.test(r.why) && J(SP.state) === s3, J(r));
     r = SP.pulseSetPocs('Air Vehicle (AV)', { om: { n: 'Dana Reyes', r: 'Fin mgr', e: 'd.reyes@example.mil' }, ff: { n: 'Dana Reyes', r: '', e: '' }, sp: { n: '', r: '', e: '' } });
-    C.chk('… good ones are written, keyed by the PMO, its name as given', r.ok && r.changed
-      && J(SP.state.pulse.poc.pmo) === J({ 'air vehicle (av)': { l: 'Air Vehicle (AV)', ap: { om: { n: 'Dana Reyes', r: 'Fin mgr', e: 'd.reyes@example.mil' }, ff: { n: 'Dana Reyes', r: '', e: '' } } } }), J(SP.state.pulse.poc));
+    const rowOf = l => SP.state.pulse.poc.rows.find(x => x.l === l);
+    C.chk('… good ones are written as the row’s primary contacts, and the whole table with them, in §113’s shape', r.ok && r.changed && SP.state.pulse.poc.v === 2
+      && J(rowOf('Air Vehicle (AV)').c) === J({ om: { p: { n: 'Dana Reyes', r: 'Fin mgr', e: 'd.reyes@example.mil' } }, ff: { p: { n: 'Dana Reyes', r: '', e: '' } } })
+      && J(SP.state.pulse.poc.rows.map(x => x.l)) === J(['Budget office'].concat(pmo0)), J(SP.state.pulse.poc));
     SP.pulseSetPoc(null, 'opn', { n: 'Ana Cole', r: 'OPN analyst', e: 'a.cole@example.mil' });
-    C.eq('the Budget office’s contacts are their own', J(SP.state.pulse.poc.bo), J({ opn: { n: 'Ana Cole', r: 'OPN analyst', e: 'a.cole@example.mil' } }));
+    C.eq('the Budget office’s contacts are its own row’s', J(rowOf('Budget office').c), J({ opn: { p: { n: 'Ana Cole', r: 'OPN analyst', e: 'a.cole@example.mil' } } }));
     // the door
     const ok = J(SP.state.pulse);
     const door = p => { const s = JSON.parse(J(SP.state)); s.pulse = p; return t.ev('st_check')(s); };
@@ -136,8 +143,16 @@ try {
       ['a meeting on no real day', p => { p.meet[0].d = '2027-02-30'; }],
       ['a message for no real month', p => { p.msg['2026-13'] = p.msg['2026-12']; }],
       ['a message with no headline', p => { p.msg['2026-12'].h = ''; }],
-      ['a contact with a bad email', p => { p.poc.bo.opn.e = 'a b@c'; }],
-      ['a contact for no appropriation', p => { p.poc.bo.xx = p.poc.bo.opn; }],
+      ['a contact with a bad email', p => { p.poc.rows[0].c.opn.p.e = 'a b@c'; }],
+      ['a contact for no column', p => { p.poc.rows[0].c.xx = p.poc.rows[0].c.opn; }],
+      ['§113 a table with no column', p => { p.poc.cols = []; }],
+      ['§113 a table with seven columns', p => { for (let i = 0; i < 3; i++) p.poc.cols.push({ id: 'c' + (i + 9), l: 'Col ' + i }); }],
+      ['§113 two rows with one id', p => { p.poc.rows[1].id = p.poc.rows[0].id; }],
+      ['§113 a row with no name', p => { p.poc.rows[0].l = ''; }],
+      ['§113 a cell both N/A and named', p => { p.poc.rows[0].c.opn.na = true; }],
+      ['§113 a cell with nobody in it', p => { p.poc.rows[0].c.om = {}; }],
+      ['§113 a role with no one holding it', p => { p.poc.roles = [{ id: 'o1', r: 'Chief' }]; }],
+      ['§113 a table of another version', p => { p.poc.v = 3; }],
       ['a meeting list that is not a list', p => { p.meet = {}; }],
       ['two meetings with one id', p => { p.meet[1].id = p.meet[0].id; }],
       ['§111 an Other date with no name', p => { delete p.meet.find(m => m.k === 'other').n; }],
@@ -163,10 +178,11 @@ try {
     S2.pulseSetPoc('Air Vehicle (AV)', 'om', { n: 'Kim Patel', r: '', e: '' });
     r = S2.takeSettings(file, 'APEX last.html');
     const P2 = S2.pulseOf();
-    C.chk('Import from last version says what it took of Sustainment Pulse', r.ok && /Sustainment Pulse \(0 messages, 3 dates, 2 points of contact\)/.test(r.message), r.message);
+    C.chk('Import from last version says what it took of Sustainment Pulse', r.ok && /Sustainment Pulse \(0 messages, 3 dates, 2 parts of the points of contact\)/.test(r.message), r.message);
+    const row2 = l => P2.poc.rows.find(x => x.l === l);
     C.chk('… this page’s own message, meeting and contact are kept, not written over', P2.msg['2026-12'].h === 'This page’s own'
-      && P2.meet.find(m => m.d === '2027-01-14').w === 'This page’s own words' && P2.poc.pmo['air vehicle (av)'].ap.om.n === 'Kim Patel');
-    C.eq('… and the meetings and contacts it lacked are taken', J([P2.meet.map(m => m.d + m.k), Object.keys(P2.poc.pmo['air vehicle (av)'].ap).sort(), Object.keys(P2.poc.bo)]),
+      && P2.meet.find(m => m.d === '2027-01-14').w === 'This page’s own words' && row2('Air Vehicle (AV)').c.om.p.n === 'Kim Patel');
+    C.eq('… and the meetings and the empty cells it lacked are taken', J([P2.meet.map(m => m.d + m.k), Object.keys(row2('Air Vehicle (AV)').c).sort(), Object.keys(row2('Budget office').c)]),
       J([['2027-01-14sfwg', '2027-01-21sfcb', '2027-01-30other', '2027-02-11sfwg'], ['ff', 'om'], ['opn']]));
     const t3 = fresh(); t3.window.confirm = () => true;
     const r3 = t3.SP.takeSettings(file, 'APEX last.html');
@@ -174,6 +190,105 @@ try {
     C.chk('a blank page takes all of it', r3.ok && canon(t3.SP.state.pulse) === canon(JSON.parse(ok)), r3.message);
     C.eq('no script error in the store checks', [t.errors, t2.errors, t3.errors].flat(), []);
     t.close(); t2.close(); t3.close();
+  }
+
+  // ============================================================================================ 1b. §113 the table kept by hand
+  {
+    const t = fresh(), SP = t.SP, K = x => J(x);
+    // a plan saved before §113: its contacts in §110's shape, read in §113's, written only on the first change
+    const old = { msg: {}, meet: [], poc: { bo: { om: { n: 'Pat Lin', r: 'O&M analyst', e: 'p.lin@example.mil' } },
+      pmo: { 'zeta office (zo)': { l: 'Zeta Office (ZO)', ap: { ff: { n: 'Mo Silva', r: '', e: '' } } } } } };
+    SP.state.pulse = JSON.parse(K(old));
+    C.chk('§113 the door still takes a plan saved in §110’s shape', !t.ev('st_check')(JSON.parse(K(SP.state))), t.ev('st_check')(JSON.parse(K(SP.state))));
+    const V = SP.pulseOf().poc;
+    C.chk('§113 … shown in §113’s shape: the four columns, the Budget office first, the program’s PMOs and its own by name, every contact in place',
+      V.v === 2 && K(V.cols.map(c => c.id)) === K(['om', 'ff', 'sp', 'opn']) && V.rows[0].l === 'Budget office' && K(V.rows[0].c) === K({ om: { p: old.poc.bo.om } })
+      && K(V.rows.find(r => r.l === 'Zeta Office (ZO)').c) === K({ ff: { p: old.poc.pmo['zeta office (zo)'].ap.ff } })
+      && SP.PMO_ORDER.every(l => V.rows.some(r => r.l === l)) && K(V.rows.slice(1).map(r => r.l)) === K(V.rows.slice(1).map(r => r.l).slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))), K(V));
+    C.eq('§113 … and nothing is written until a contact changes', K(SP.state.pulse), K(old));
+    const zo = V.rows.find(r => r.l === 'Zeta Office (ZO)');
+    let r = SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { ff: { p: { n: 'Mo Silva', r: '', e: '' }, a: { n: 'Ana Cole', r: 'Backup', e: '' } } } });
+    C.chk('§113 the first change writes the whole table in §113’s shape, the old contacts kept', r.ok && r.changed && SP.state.pulse.poc.v === 2 && !SP.state.pulse.poc.bo
+      && K(SP.state.pulse.poc.rows[0].c) === K({ om: { p: old.poc.bo.om } }) && K(SP.state.pulse.poc.rows.find(x => x.id === zo.id).c.ff.a) === K({ n: 'Ana Cole', r: 'Backup', e: '' }));
+    const s0 = K(SP.state);
+    const no = [
+      ['a row with no name', () => SP.pulseSetRow(null, { l: '  ' }), /give the row a name/],
+      ['a row named like another, in other capitals', () => SP.pulseSetRow(null, { l: 'zeta office (zo)' }), /already a row named/],
+      ['a row’s name over 120 characters', () => SP.pulseSetRow(null, { l: 'x'.repeat(121) }), /at most 120 characters \(this one is 121\)/],
+      ['a row no longer in the table', () => SP.pulseSetRow('r999', { l: 'X' }), /no longer in the table/],
+      ['a cell for a column not in the table', () => SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { zz: { p: { n: 'A' } } } }), /column is no longer/],
+      ['an alternate with no primary', () => SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { om: { a: { n: 'A' } } } }), /^O&M: the alternate needs a primary/],
+      ['a bad email in an alternate, naming the column', () => SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { sp: { p: { n: 'A' }, a: { n: 'B', e: 'nope' } } } }), /^Initial Spares, alternate: “nope” is not an email/],
+      ['no column at all', () => SP.pulseSetCols([{ id: 'om', l: ' ' }]), /at least one column/],
+      ['seven columns', () => SP.pulseSetCols([...Array(7)].map((_, i) => ({ id: null, l: 'C' + i }))), /at most 6 columns/],
+      ['two columns of one name', () => SP.pulseSetCols([{ id: 'om', l: 'Same' }, { id: 'ff', l: 'same' }]), /same name/],
+      ['a column listed twice', () => SP.pulseSetCols([{ id: 'om', l: 'A' }, { id: 'om', l: 'B' }]), /listed twice/],
+      ['a column’s name over 40 characters', () => SP.pulseSetCols([{ id: 'om', l: 'x'.repeat(41) }]), /at most 40 characters/],
+      ['a line for all PMOs with no primary', () => SP.pulseSetAll(null, { l: 'Spares' }), /primary contact/],
+      ['a line for all PMOs with no label', () => SP.pulseSetAll(null, { l: '', p: { n: 'A' } }), /label/],
+      ['a role no one holds', () => SP.pulseSetRole(null, { r: 'Chief', n: '' }), /VACANT/],
+      ['a note over 150 characters', () => SP.pulseSetNote('x'.repeat(151)), /at most 150 characters/],
+      ['a move of a kind that is not one', () => SP.pulsePocMove('cols', 'om', 1), /not part of the table/],
+    ];
+    for (const [what, f, re] of no) { const x = f(); C.chk('§113 refused, naming why, nothing changed: ' + what, !x.ok && re.test(x.why) && K(SP.state) === s0, K(x)); }
+    // limits: 100 rows, 12 lines, 24 roles
+    const t5 = fresh(); for (let i = 0; t5.SP.pulseOf().poc.rows.length < 100; i++) t5.SP.pulseSetRow(null, { l: 'Row ' + i });
+    C.chk('§113 a hundredth row is the last', !t5.SP.pulseSetRow(null, { l: 'One more' }).ok && t5.SP.pulseOf().poc.rows.length === 100);
+    for (let i = 0; i < 12; i++) t5.SP.pulseSetAll(null, { l: 'Line ' + i, p: { n: 'A' } });
+    for (let i = 0; i < 24; i++) t5.SP.pulseSetRole(null, { r: 'Role ' + i, n: 'VACANT' });
+    C.chk('§113 twelve lines for all PMOs and twenty-four roles are the most', !t5.SP.pulseSetAll(null, { l: 'More', p: { n: 'A' } }).ok && !t5.SP.pulseSetRole(null, { r: 'More', n: 'A' }).ok);
+    C.chk('§113 the door takes the fullest table the setters can write', !t5.ev('st_check')(JSON.parse(K(t5.SP.state))));
+    t5.close();
+    // move: up and down, and already first
+    const ids = () => SP.pulseOf().poc.rows.map(x => x.id), first = ids()[0], second = ids()[1];
+    r = SP.pulsePocMove('rows', second, -1);
+    C.chk('§113 Move up swaps a row with the one above', r.ok && r.changed && ids()[0] === second && ids()[1] === first);
+    C.eq('§113 … and the first moved up again changes nothing', K(SP.pulsePocMove('rows', second, -1)), K({ ok: true, changed: false }));
+    // a column renamed keeps its contacts; one taken off takes them, and pulseColsLoss counts them first
+    const cols = SP.pulseOf().poc.cols;
+    C.eq('§113 pulseColsLoss counts the contacts a column’s going takes (a primary and an alternate are two)', SP.pulseColsLoss(cols.filter(c => c.id !== 'ff')), 2);
+    r = SP.pulseSetCols([{ id: 'om', l: 'Sustainment O&M' }, { id: 'sp', l: 'Initial Spares' }, { id: null, l: 'Support Equipment' }]);
+    const P3 = SP.pulseOf().poc;
+    C.chk('§113 columns set: renamed, kept, added, taken off with their cells', r.ok && K(P3.cols.map(c => c.l)) === K(['Sustainment O&M', 'Initial Spares', 'Support Equipment'])
+      && P3.rows[P3.rows.findIndex(x => x.l === 'Budget office')].c.om.p.n === 'Pat Lin' && !P3.rows.some(x => x.c.ff || x.c.opn), K(P3.cols));
+    // all PMOs, roles, the note, deletion
+    const a = SP.pulseSetAll(null, { l: 'Initial Spares', p: { n: 'Lee Tran', e: 'l.tran@example.mil' }, a: { n: 'Kim Patel' } });
+    const o1 = SP.pulseSetRole(null, { r: 'Branch Chief', n: 'Alex Moreau' }), o2 = SP.pulseSetRole(null, { r: 'Deputy', n: 'VACANT' });
+    SP.pulseSetNote('  Takes effect   1 January  ');
+    const P4 = SP.pulseOf().poc;
+    C.eq('§113 a line for all PMOs, two roles (one VACANT) and the note, spaces made plain', K([P4.all, P4.roles, P4.note]),
+      K([[{ id: a.id, l: 'Initial Spares', p: { n: 'Lee Tran', r: '', e: 'l.tran@example.mil' }, a: { n: 'Kim Patel', r: '', e: '' } }], [{ id: o1.id, r: 'Branch Chief', n: 'Alex Moreau' }, { id: o2.id, r: 'Deputy', n: 'VACANT' }], 'Takes effect 1 January']));
+    SP.pulsePocDel('roles', o1.id); SP.pulsePocDel('rows', zo.id);
+    C.chk('§113 a role and a row taken off', K(SP.pulseOf().poc.roles.map(x => x.r)) === K(['Deputy']) && !SP.pulseOf().poc.rows.some(x => x.id === zo.id));
+    // a view-only copy refuses every §113 setter
+    const vo = loadTool({ html: SP.viewOnlyHtml(NOW) }); vo.SP.storeInit(); const vs = K(vo.SP.state);
+    const ro = [vo.SP.pulseSetRow(null, { l: 'X' }), vo.SP.pulseSetCols([{ id: null, l: 'X' }]), vo.SP.pulseSetAll(null, { l: 'X', p: { n: 'X' } }), vo.SP.pulseSetRole(null, { r: 'X', n: 'X' }),
+      vo.SP.pulseSetNote('X'), vo.SP.pulsePocDel('rows', 'r1'), vo.SP.pulsePocMove('rows', 'r1', 1)];
+    C.chk('§113 a view-only copy refuses every one and changes nothing', ro.every(x => !x.ok && x.why === 'a view-only copy cannot be changed') && K(vo.SP.state) === vs, K(ro));
+    C.eq('§113 … and carries the table whole', K(vo.SP.state.pulse.poc), K(SP.state.pulse.poc));
+    vo.close();
+    // Import from last version, table to table: what this page lacks comes across; what it has stays
+    const seC = SP.pulseOf().poc.cols.find(c => c.l === 'Support Equipment').id, pp = SP.pulseOf().poc.rows.find(x => x.l === 'Propulsion (PP)');
+    SP.pulseSetRow(pp.id, { l: pp.l, c: { [seC]: { p: { n: 'Ray Diaz', r: 'SE lead', e: '' } } } });
+    const file = SP.savedHtml();
+    const t6 = fresh(), S6 = t6.SP; t6.window.confirm = () => true;
+    S6.pulseSetCols([{ id: 'om', l: 'SUSTAINMENT O&M' }, { id: 'ff', l: 'Full Fund' }]);
+    const bo6 = S6.pulseOf().poc.rows.find(x => x.l === 'Budget office');
+    S6.pulseSetRow(bo6.id, { l: 'Budget office', c: { om: { p: { n: 'Page Own', r: '', e: '' } } } });
+    S6.pulseSetRole(null, { r: 'Deputy', n: 'VACANT' }); S6.pulseSetNote('This page’s own line');
+    r = S6.takeSettings(file, 'APEX last.html');
+    const P6 = S6.pulseOf().poc;
+    C.chk('§113 Import from last version names how many parts it took', r.ok && /Sustainment Pulse \(0 messages, 0 dates, \d+ parts? of the points of contact\)/.test(r.message), r.message);
+    C.chk('§113 … a column matched by its name in other capitals, a column it lacked added with its cell (one with no contact in it is not), this page’s own cell, role and line kept',
+      K(P6.cols.map(c => c.l)) === K(['SUSTAINMENT O&M', 'Full Fund', 'Support Equipment']) && P6.rows.find(x => x.l === 'Propulsion (PP)').c[P6.cols[2].id].p.n === 'Ray Diaz' && P6.rows.find(x => x.l === 'Budget office').c.om.p.n === 'Page Own'
+      && P6.note === 'This page’s own line' && K(P6.roles.map(x => x.r + ':' + x.n)) === K(['Deputy:VACANT']) && K(P6.all.map(x => x.l)) === K(['Initial Spares']), K(P6));
+    const t7 = fresh(); t7.window.confirm = () => true;
+    for (let i = 0; i < 5; i++) t7.SP.pulseSetCols(t7.SP.pulseOf().poc.cols.concat([{ id: null, l: 'Extra ' + i }]).slice(0, 6));
+    const bo7 = t7.SP.pulseOf().poc.rows.find(x => x.l === 'Budget office');
+    const r7 = t7.SP.takeSettings(file, 'APEX last.html');
+    C.chk('§113 a page with six columns already leaves behind the cells of the two columns it does not have (Sustainment O&M and Support Equipment), and says how many', t7.SP.pulseOf().poc.cols.length === 6 && /2 contacts in columns past six left behind/.test(r7.message), r7.message);
+    C.eq('no script error in the §113 store checks', [t.errors, t6.errors, t7.errors].flat(), []);
+    t.close(); t6.close(); t7.close(); void bo7;
   }
 
   // ============================================================================================ 2. the page
@@ -194,10 +309,12 @@ try {
     const today = localToday();
     C.chk('an empty Pulse: its name and this month, no message, no dates, and the keeper’s ways to add each', $('h2.pltitle') && /^Sustainment Pulse · \w+ \d{4}$/.test($('h2.pltitle').textContent)
       && !!$('#uiPlNoMsg') && !!$('#uiPlNoMeet') && !$('#uiPlNext') && !!$('[data-act=pledmsg]') && !!$('[data-act=pledmeet]') && !main().querySelector('#uiFilters .filtbar'));
-    C.chk('… the contacts table lists the Budget office first, then the plan’s PMOs, each with an Edit', $$('#uiPlPoc tbody th').map(th => th.textContent)[0] === 'Budget office'
+    C.chk('… the contacts table lists the Budget office first, then the plan’s PMOs, each name a button that edits its row', !SP.state.pulse && $$('#uiPlPoc tbody th').map(th => th.textContent)[0] === 'Budget office'
       && $$('#uiPlPoc tbody th').some(th => th.textContent === 'Air Vehicle (AV)') && $$('#uiPlPoc tbody th').some(th => th.textContent === 'Propulsion (PP)')
-      && $$('#uiPlPoc [data-act=pledpoc]').length === $$('#uiPlPoc tbody tr').length);
-    C.eq('… with a column for each appropriation, in their order', $$('#uiPlPoc thead th').map(th => th.textContent), ['PMO', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Edit']);
+      && $$('#uiPlPoc [data-act=pledpoc]').length === $$('#uiPlPoc tbody tr').length
+      && $$('#uiPlPoc tbody tr').every(tr => (tr.querySelector('th [data-act=pledpoc]') || {}).textContent === tr.querySelector('th').textContent)
+      && !$$('#uiPlPoc tbody th').some(th => th.textContent === '(no PMO)') && !$('#uiPlPoc .plact'));
+    C.eq('… with a column for each appropriation, in their order', $$('#uiPlPoc thead th').map(th => th.textContent), ['PMO', 'O&M', 'Full Fund', 'Initial Spares', 'OPN']);
     // a message, written through the form
     await press('[data-act=pledmsg]');
     C.chk('Write a message opens the form on this month', !!$('#uiPlEd') && $('[data-f=ym]').value === today.slice(0, 7));
@@ -297,22 +414,85 @@ try {
       && (ahead <= 8 || $('#uiPlRh .plmore').textContent === 'And ' + (ahead - 8) + ' more later in FY' + String(fyOf(today)).slice(2) + ': Every date lists them.'), $$('#uiPlCu > li').length + ' listed, ' + ahead + ' ahead');
     for (const id of SP.pulseOf().meet.filter(m => /^Date \d+$/.test(m.n || '')).map(m => m.id)) SP.pulseDelMeet(id);
     click(doc.querySelector('#uiNav [data-v=pulse]')); await settle();
-    // contacts, through the form
+    // contacts, through the form (§113: a row's name, a primary and an alternate in each column, or N/A)
     const avAt = $$('#uiPlPoc tbody th').findIndex(th => th.textContent === 'Air Vehicle (AV)');
     click($$('#uiPlPoc [data-act=pledpoc]')[avAt]); await settle();
-    C.chk('a PMO’s Edit opens its four appropriations', $('#uiPlEd h4').textContent === 'Points of contact for Air Vehicle (AV)' && $$('#uiPlEd input').length === 12);
-    type('[data-f="om.n"]', 'Dana Reyes'); type('[data-f="om.r"]', 'Fin mgr'); type('[data-f="om.e"]', 'bad mail');
-    type('[data-f="opn.n"]', 'Lee Tran'); await press('[data-act=plsave]');
-    C.chk('a bad email is not saved, naming the appropriation, and nothing is written', /^Not saved: O&M: “bad mail” is not an email address/.test($('#uiPlErr').textContent) && !SP.pulseOf().poc.pmo['air vehicle (av)']);
-    type('[data-f="om.e"]', 'd.reyes@example.mil'); await press('[data-act=plsave]');
+    C.chk('a row’s Edit opens the row: its name, and a primary and an alternate under each column', $('#uiPlEd h4').textContent === 'The row Air Vehicle (AV)'
+      && $('[data-f=l]').value === 'Air Vehicle (AV)' && $$('#uiPlEd fieldset legend').map(x => x.textContent).join('|') === 'O&M|Full Fund|Initial Spares|OPN'
+      && $$('#uiPlEd input[type=text], #uiPlEd input[type=email]').length === 1 + 4 * 6 && $$('#uiPlEd input[type=checkbox]').length === 4);
+    type('[data-f="om.p.n"]', 'Dana Reyes'); type('[data-f="om.p.r"]', 'Fin mgr'); type('[data-f="om.p.e"]', 'bad mail');
+    type('[data-f="opn.p.n"]', 'Lee Tran'); await press('[data-act=plsave]');
+    C.chk('a bad email is not saved, naming the column, and nothing is written', /^Not saved: O&M, primary: “bad mail” is not an email address/.test($("#uiPlErr").textContent) && !SP.state.pulse.poc, ($('#uiPlErr') || {}).textContent + ' / ' + J(SP.state.pulse));
+    type('[data-f="om.p.e"]', 'd.reyes@example.mil'); type('[data-f="om.a.n"]', 'Jo Park'); type('[data-f="om.a.e"]', 'j.park@example.mil');
+    const na = $('[data-f="sp.na"]'); na.checked = true; na.dispatchEvent(new W.Event('change', { bubbles: true })); await settle();
+    C.chk('§113 N/A on a column takes its boxes away and keeps what was typed in the others', !$('[data-f="sp.p.n"]') && $('[data-f="om.a.n"]').value === 'Jo Park');
+    await press('[data-act=plsave]');
     const avRow = $$('#uiPlPoc tbody tr')[avAt];
-    C.chk('saved: the row shows each contact with initials, role and an email link', !$('#uiPlEd') && avRow.querySelector('td.pa-om .pln').textContent === 'Dana Reyes'
-      && avRow.querySelector('td.pa-om .plav').textContent === 'DR' && avRow.querySelector('td.pa-om a').getAttribute('href') === 'mailto:d.reyes@example.mil'
-      && avRow.querySelector('td.pa-opn .pln').textContent === 'Lee Tran' && !avRow.querySelector('td.pa-opn a'));
-    C.chk('… and the phone’s list says the same under the PMO', $$('#uiPlPocList h4').some(h => h.textContent === 'Air Vehicle (AV)')
-      && /Dana Reyes · Fin mgr/.test($$('#uiPlPocList h4').find(h => h.textContent === 'Air Vehicle (AV)').nextElementSibling.textContent));
+    C.chk('saved: the row shows each contact with initials, role and an email link', !$('#uiPlEd') && avRow.querySelector('td.pc0 .plpri .pln').textContent === 'Dana Reyes'
+      && avRow.querySelector('td.pc0 .plav').textContent === 'DR' && avRow.querySelector('td.pc0 .plpri a').getAttribute('href') === 'mailto:d.reyes@example.mil'
+      && avRow.querySelector('td.pc3 .pln').textContent === 'Lee Tran' && !avRow.querySelector('td.pc3 a'));
+    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('td.pc0 .plalt .plaltk') || {}).textContent === 'Alt'
+      && (avRow.querySelector('td.pc0 .plalt .pln') || {}).textContent === 'Jo Park' && (avRow.querySelector('td.pc2') || {}).textContent === 'N/A' && avRow.querySelector('td.pc2').className.includes('plna'));
+    C.eq('§113 … stored as a primary and an alternate, and N/A', J(SP.pulseOf().poc.rows.find(x => x.l === 'Air Vehicle (AV)').c),
+      J({ om: { p: { n: 'Dana Reyes', r: 'Fin mgr', e: 'd.reyes@example.mil' }, a: { n: 'Jo Park', r: '', e: 'j.park@example.mil' } }, sp: { na: true }, opn: { p: { n: 'Lee Tran', r: '', e: '' } } }));
+    C.chk('… and the phone’s list says the same under the row', $$('#uiPlPocList h4').some(h => h.textContent === 'Air Vehicle (AV)')
+      && /Dana Reyes\s*Fin mgr/.test($$('#uiPlPocList h4').find(h => h.textContent === 'Air Vehicle (AV)').nextElementSibling.textContent)
+      && /AltJo Park/.test($$('#uiPlPocList h4').find(h => h.textContent === 'Air Vehicle (AV)').nextElementSibling.textContent));
+    // §113 the row renamed, moved and a new one added; the columns renamed, one added, one taken off with its contacts
+    const rowsTxt = () => $$('#uiPlPoc tbody th').map(th => th.textContent);
+    click($$('#uiPlPoc [data-act=pledpoc]')[avAt]); await settle();
+    type('[data-f=l]', 'Air Vehicle Office'); await press('[data-act=plsave]');
+    C.chk('§113 a row renamed keeps its place and its contacts', rowsTxt()[avAt] === 'Air Vehicle Office' && /Dana Reyes/.test($$('#uiPlPoc tbody tr')[avAt].textContent));
+    click($$('#uiPlPoc [data-act=pledpoc]')[avAt]); await settle(); await press('[data-act=plmove][data-v="-1"]');
+    C.chk('§113 Move up moves it one place, the form staying open on it', rowsTxt()[avAt - 1] === 'Air Vehicle Office' && !!$('#uiPlEd') && /Moved up/.test(doc.getElementById('uiMsg') ? doc.getElementById('uiMsg').textContent : 'Moved up'));
+    await press('[data-act=plcancel]');
+    const nBefore = rowsTxt().length;
+    await press('[data-act=pladd][data-v=poc]');
+    type('[data-f=l]', 'Air Vehicle Office'); await press('[data-act=plsave]');
+    C.chk('§113 a second row of the same name is refused, naming it', /^Not saved: there is already a row named “Air Vehicle Office”/.test($('#uiPlErr').textContent));
+    type('[data-f=l]', 'Test Equipment (TE)'); type('[data-f="ff.p.n"]', 'Ivy Moss'); await press('[data-act=plsave]');
+    C.chk('§113 Add a row adds it at the end', rowsTxt().length === nBefore + 1 && rowsTxt().slice(-1)[0] === 'Test Equipment (TE)');
+    await press('[data-act=pladd][data-v=cols]');
+    C.chk('§113 Columns… lists the four and two empty boxes', $$('#uiPlEd [data-f^=c]').map(x => x.value).join('|') === 'O&M|Full Fund|Initial Spares|OPN||');
+    type('[data-f=c0]', 'Operations & Maintenance'); type('[data-f=c4]', 'Support Equipment'); type('[data-f=c3]', '');
+    let asked = ''; W.confirm = q => { asked = q; return false; };
+    await press('[data-act=plsave]');
+    C.chk('§113 emptying a column with contacts asks first, counting them; No changes nothing', /^Take off the contact in the column you emptied\?$/.test(asked) && !!$('#uiPlEd')
+      && J(SP.pulseOf().poc.cols.map(c => c.l)) === J(['O&M', 'Full Fund', 'Initial Spares', 'OPN']), asked);
+    W.confirm = () => true; await press('[data-act=plsave]');
+    const ids = SP.pulseOf().poc.cols.map(c => c.id);
+    C.chk('§113 … Yes: the renamed column keeps its id and contacts, the emptied one goes, the new one is added with an id of its own',
+      J($$('#uiPlPoc thead th').map(th => th.textContent)) === J(['PMO', 'Operations & Maintenance', 'Full Fund', 'Initial Spares', 'Support Equipment'])
+      && J(ids.slice(0, 3)) === J(['om', 'ff', 'sp']) && /^c\d+$/.test(ids[3]), J(ids));
+    C.chk('§113 … and the contact under the column taken off is gone with it', !/Lee Tran/.test($('#uiPlPoc').textContent) && /Dana Reyes/.test($('#uiPlPoc').textContent));
+    // §113 a line for all PMOs, roles, the note
+    await press('[data-act=pladd][data-v=all]');
+    type('[data-f=l]', 'Initial Spares'); type('[data-f="a.n"]', 'Kim Patel'); await press('[data-act=plsave]');
+    C.chk('§113 an alternate with no primary is refused', /^Not saved: the alternate needs a primary contact first/.test($('#uiPlErr').textContent));
+    type('[data-f="p.n"]', 'Lee Tran'); type('[data-f="p.e"]', 'l.tran@example.mil'); await press('[data-act=plsave]');
+    C.chk('§113 the line shows under All PMOs, the primary and the alternate', /^Initial SparesLee Tranl\.tran@example\.milAltKim Patel$/.test(($('#uiPlAllPmo li') || {}).textContent), $('#uiPlAllPmo') && $('#uiPlAllPmo').textContent);
+    await press('[data-act=pladd][data-v=role]'); type('[data-f=r]', 'Branch Chief'); type('[data-f=n]', 'Alex Moreau'); await press('[data-act=plsave]');
+    await press('[data-act=pladd][data-v=role]'); type('[data-f=r]', 'Deputy'); type('[data-f=n]', ''); await press('[data-act=plsave]');
+    C.chk('§113 a role with no one holding it is refused, saying to write VACANT', /VACANT when no one does/.test($('#uiPlErr').textContent));
+    type('[data-f=n]', 'VACANT'); await press('[data-act=plsave]');
+    C.chk('§113 the roles in the keeper’s order, VACANT marked', J($$('#uiPlRoles li b').map(b => b.textContent)) === J(['Branch Chief', 'Deputy']) && !!$('#uiPlRoles li:nth-child(2) .plvac'));
+    click($$('#uiPlRoles [data-act=pledrole]')[1]); await settle(); await press('[data-act=plmove][data-v="-1"]'); await press('[data-act=plcancel]');
+    C.eq('§113 a role moved up', $$('#uiPlRoles li b').map(b => b.textContent), ['Deputy', 'Branch Chief']);
+    click($$('#uiPlRoles [data-act=pledrole]')[0]); await settle();
+    asked = ''; W.confirm = q => { asked = q; return true; }; await press('[data-act=pldel]');
+    C.chk('§113 a role taken off, after asking', asked === 'Take the role “Deputy” off?' && J($$('#uiPlRoles li b').map(b => b.textContent)) === J(['Branch Chief']));
+    await press('[data-act=pladd][data-v=note]'); type('[data-f=t]', 'Takes effect 1 January'); await press('[data-act=plsave]');
+    C.chk('§113 the line under the contacts', ($('#uiPlNote') || {}).textContent === 'Takes effect 1 January');
+    // §113 a row taken off, after a question that counts its contacts
+    const avNow = rowsTxt().indexOf('Air Vehicle Office');
+    click($$('#uiPlPoc [data-act=pledpoc]')[avNow]); await settle();
+    asked = ''; W.confirm = q => { asked = q; return false; }; await press('[data-act=pldel]');
+    C.chk('§113 taking a row off asks first, counting its contacts; No keeps it', asked === 'Take the row “Air Vehicle Office” off the points of contact?\n\nIts 2 contacts go with it.' && rowsTxt().includes('Air Vehicle Office'), asked);
+    W.confirm = () => true; await press('[data-act=pldel]');
+    C.chk('§113 … Yes takes it off', !rowsTxt().includes('Air Vehicle Office') && !$('#uiPlEd'));
+    W.confirm = () => true;
     // no picker narrows the contacts: the page has no filter bar to carry a chip and Clear all (§78)
-    C.chk('the contacts have no picker: every PMO and every appropriation is shown', !$('#uiPlContacts select') && $$('#uiPlPoc thead th').length === 6)
+    C.chk('the contacts have no picker: every row and every column is shown', !$('#uiPlContacts select') && $$('#uiPlPoc thead th').length === 1 + SP.pulseOf().poc.cols.length)
     C.eq('no script error on the keeper’s page', tt.errors.filter(e => !/^Not implemented/.test(String(e))), []);
 
     // the copy shows it all and changes none of it
@@ -324,8 +504,9 @@ try {
     vm.querySelector('[data-act=plall]').dispatchEvent(new vo.window.MouseEvent('click', { bubbles: true })); await settle();
     C.eq('a view-only copy: Sustainment Pulse first under Briefing there too', [...vd.querySelectorAll('#uiNav .navg[aria-label=Briefing] button')].map(b => b.textContent)[0], 'Pulse');
     C.chk('… it shows the message, the dates and the contacts', vm.querySelector('#uiPlMsg h3.plhead').textContent === 'Confirm award dates <b>now</b>'
-      && vm.querySelectorAll('#uiPlTl li.plm').length === 3 && !!vm.querySelector('#uiPlClock') && /Dana Reyes/.test(vm.querySelector('#uiPlPoc').textContent));
-    C.chk('… and draws no button that writes, edits or adds', !vm.querySelector('[data-act=pledmsg], [data-act=pledmeet], [data-act=pledpoc], [data-act=plsave], [data-act=pldel], #uiPlEd')
+      && vm.querySelectorAll('#uiPlTl li.plm').length === 3 && !!vm.querySelector('#uiPlClock') && /Ivy Moss/.test(vm.querySelector('#uiPlPoc').textContent)
+      && /Lee Tran/.test((vm.querySelector('#uiPlAllPmo') || {}).textContent) && /Branch Chief/.test((vm.querySelector('#uiPlRoles') || {}).textContent) && (vm.querySelector('#uiPlNote') || {}).textContent === 'Takes effect 1 January');
+    C.chk('… and draws no button that writes, edits or adds', !vm.querySelector('[data-act=pledmsg], [data-act=pledmeet], [data-act=pledpoc], [data-act=pledall], [data-act=pledrole], [data-act=pladd], [data-act=plmove], [data-act=plsave], [data-act=pldel], #uiPlEd')
       && !vm.querySelector('#uiPlPoc th.plact, #uiPlPoc td.plact'));
     C.eq('no script error in the copy', vo.errors.filter(e => !/^Not implemented/.test(String(e))), []);
     vo.close();

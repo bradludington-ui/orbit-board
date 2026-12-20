@@ -7226,7 +7226,7 @@ await (async () => {
     const btl = ev(`document.title`).replace(/FY\d\d/, 'FY27') + ' — CYCLE COMPARISON — PB27 ⇄ WORKING — ';
     chk(name, 'title', 'the board’s own comparison: every sheet’s title opens with the board’s title, then CYCLE COMPARISON, A and B',
       J((BK.names || []).map(n => tl(BK, n).indexOf(btl))), J([0, 0, 0, 0]));
-    const CTS = 1790000000000, mark = '◨ PMO COPY (snapshot of ' + new Date(CTS).toISOString().slice(0, 10) + ', NOT the current plan)  —  ';
+    const CTS = 1790000000000, mark = '◨ PMO COPY (snapshot of ' + (t => { const d = new Date(t), z = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); })(CTS) + ', NOT the current plan)  —  ';
     const C = boot({ html: ev(`pmoCopyHtml({sandbox:true, by:'Board Tester', ts:${CTS}, fy:MS.cur, ap:APPN, base:pmoBaseline(), pv:PMO_PV, ord:{}})`), ls: { prio27pmo: 'PSM' } });
     C.ev(`cycCmpA='${KB}'; cycCmpB='working'; 'ok'`);
     const CB = cbr225Book(C.w, 'exportCycCompare');

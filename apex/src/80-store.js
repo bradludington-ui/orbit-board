@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-20.2';
+SP.VERSION = '2026-12-20.3';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -385,11 +385,83 @@ function st_checkPulse(P) {
     return no + 'a date is not an SFWG, an SFCB or a named date on a day, each once)';
   if (P.poc !== undefined) {
     const C = P.poc;
-    const ok = st_isObj(C) && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
+    const ok = st_isObj(C) && C.v === undefined && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
       && st_isObj(C.pmo[k]) && st_pulseTxt(C.pmo[k].l, ST_PULSE.l) && SP.normKey(C.pmo[k].l) === k && st_pulseApsOk(C.pmo[k].ap))));
-    if (!ok) return no + 'a point of contact is not a name, role and email for a PMO and an appropriation)';
+    if (!ok && !st_pocV2Ok(C)) return no + 'a point of contact is not a name, role and email for a row and a column)';
   }
   return '';
+}
+// §113 THE POINTS OF CONTACT AS THE KEEPER LAYS THEM OUT (Brad, 20 Dec 2026: "I need to be able to change PMO names and add/delete
+// them. In some cases I need to be able to input two names"; then, with his office's one-page slide of who supports whom, "Match
+// the slide"). Kept as {v: 2, cols, rows, all, roles, note}:
+//   cols  [{id, l}]                      the table's columns, one to six, named by him (a plan from before starts with the four
+//                                        appropriations, each column's id its appropriation's)
+//   rows  [{id, l, c: {colId: cell}}]    his rows, in his order (the Budget office is a row like the others); a cell is
+//                                        {p, a} (a primary and an alternate, each {n, r, e}: a name, a role, an email) or {na: true}
+//   all   [{id, l, p, a}]                the lines for every PMO at once (for example Initial Spares, OPN): a label and two contacts
+//   roles [{id, r, n}]                   the office's own roles, each a role and who holds it (VACANT is a name like any other)
+//   note  ''                             one line under the card (for example, Takes effect 1 January 2027)
+// The shape from §110 ({bo, pmo}) is still read, and is shown in this shape without being written until the keeper changes a
+// contact: its rows are the ones that page showed (the Budget office, then every PMO it listed, by name), every contact in place.
+// Nothing here is read by a figure, a filter or a requirement: a row's name is only its label.
+const ST_POC = Object.freeze({ cols: 6, rows: 100, all: 12, roles: 24, cl: 40, rl: 120, al: 60, note: 150 });
+const ST_POC_BO = 'Budget office';
+const st_pocId = x => typeof x === 'string' && /^[a-z0-9]{1,12}$/.test(x);
+const st_pocTwo = x => st_isObj(x) && (x.p === undefined || st_pulseCellOk(x.p)) && (x.a === undefined || st_pulseCellOk(x.a)) && (x.p !== undefined || x.a !== undefined);
+const st_pocCell = x => st_isObj(x) && (x.na === true ? x.p === undefined && x.a === undefined : x.na === undefined && st_pocTwo(x));
+function st_pocV2Ok(C) {
+  if (!st_isObj(C) || C.v !== 2) return false;
+  const lab = (x, max) => st_pulseTxt(x, max) && x !== '', uniq = L => new Set(L.map(x => x.id)).size === L.length;
+  const list = (L, max, f) => L === undefined || (Array.isArray(L) && L.length <= max && L.every(x => st_isObj(x) && st_pocId(x.id) && f(x)) && uniq(L));
+  if (!(Array.isArray(C.cols) && C.cols.length >= 1 && list(C.cols, ST_POC.cols, c => lab(c.l, ST_POC.cl)))) return false;
+  const ids = new Set(C.cols.map(c => c.id));
+  return list(C.rows, ST_POC.rows, r => lab(r.l, ST_POC.rl) && (r.c === undefined || (st_isObj(r.c) && Object.keys(r.c).every(k => ids.has(k) && st_pocCell(r.c[k])))))
+    && list(C.all, ST_POC.all, x => lab(x.l, ST_POC.al) && st_pocTwo(x))
+    && list(C.roles, ST_POC.roles, x => lab(x.r, ST_PULSE.r) && st_pulseTxt(x.n, ST_PULSE.n))
+    && (C.note === undefined || st_pulseTxt(C.note, ST_POC.note));
+}
+// the rows a plan with no table of its own shows: the Budget office, then each PMO the program names (SP.PMO_ORDER) and, on
+// the page, every other PMO the plan's records name (the page sets SP.pulsePocSeed to give them)
+function st_pocSeed() {
+  let L = null;
+  try { L = typeof SP.pulsePocSeed === 'function' ? SP.pulsePocSeed() : null; } catch (e) { L = null; }
+  return Array.isArray(L) ? L : SP.PMO_ORDER.slice();
+}
+// any points of contact a plan holds, in §113's shape (a copy; nothing is written)
+function st_pocV2(C, seed) {
+  if (st_isObj(C) && C.v === 2) return { v: 2, cols: st_clone(C.cols), rows: st_clone(C.rows || []), all: st_clone(C.all || []), roles: st_clone(C.roles || []), note: typeof C.note === 'string' ? C.note : '' };
+  const bo = st_isObj(C) && st_isObj(C.bo) ? C.bo : {}, pm = st_isObj(C) && st_isObj(C.pmo) ? C.pmo : {}, boK = SP.normKey(ST_POC_BO);
+  const labels = new Map();
+  for (const l0 of seed || []) { const l = typeof l0 === 'string' ? st_pulseLine(l0) : '', k = SP.normKey(l); if (k && k !== boK && l.length <= ST_POC.rl && !labels.has(k)) labels.set(k, l); }
+  for (const k of Object.keys(pm)) if (!labels.has(k)) labels.set(k, pm[k].l);
+  const cellsOf = A => { const o = {}; for (const ap of Object.keys(st_isObj(A) ? A : {})) o[ap] = { p: st_clone(A[ap]) }; return o; };
+  const order = [[null, ST_POC_BO]].concat([...labels].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' })));
+  const rows = order.map(([k, l], i) => ({ id: 'r' + (i + 1), l, c: k === null ? cellsOf(bo) : cellsOf(pm[k] && pm[k].ap) }));
+  for (let i = rows.length - 1; rows.length > ST_POC.rows && i >= 0; i--) if (!Object.keys(rows[i].c).length) rows.splice(i, 1);
+  return { v: 2, cols: SP.APS.map(a => ({ id: a.id, l: a.label })), rows, all: [], roles: [], note: '' };
+}
+// §113 another plan's table taken into this page's (both in §113's shape): -> {C, n: parts taken, left: contacts with no column}
+function st_pocMerge(have, inc) {
+  const C = st_clone(have), K = SP.normKey;
+  let n = 0, left = 0;
+  const colOf = new Map();   // the other plan's column id -> this page's
+  for (const c of inc.cols) {
+    const mine = C.cols.find(x => K(x.l) === K(c.l));
+    if (mine) colOf.set(c.id, mine.id);
+    else if (C.cols.length < ST_POC.cols && inc.rows.some(r => r.c && r.c[c.id])) { const id = st_pocNewId(C.cols, 'c'); C.cols.push({ id, l: c.l }); colOf.set(c.id, id); n++; }
+  }
+  for (const r of inc.rows) {
+    let mine = C.rows.find(x => K(x.l) === K(r.l));
+    const cells = Object.keys(r.c || {});
+    left += cells.filter(k => !colOf.has(k)).reduce((t, k) => t + (r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0)), 0);
+    if (!mine) { if (C.rows.length >= ST_POC.rows) continue; mine = { id: st_pocNewId(C.rows, 'r'), l: r.l, c: {} }; C.rows.push(mine); n++; }
+    if (!mine.c) mine.c = {};
+    for (const k of cells) if (colOf.has(k) && !mine.c[colOf.get(k)]) { mine.c[colOf.get(k)] = st_clone(r.c[k]); n++; }
+  }
+  for (const x of inc.all) if (C.all.length < ST_POC.all && !C.all.some(y => K(y.l) === K(x.l))) { C.all.push(Object.assign(st_clone(x), { id: st_pocNewId(C.all, 'a') })); n++; }
+  for (const x of inc.roles) if (C.roles.length < ST_POC.roles && !C.roles.some(y => K(y.r) === K(x.r) && K(y.n) === K(x.n))) { C.roles.push(Object.assign(st_clone(x), { id: st_pocNewId(C.roles, 'o') })); n++; }
+  if (!C.note && inc.note) { C.note = inc.note; n++; }
+  return { C, n, left };
 }
 // §84 the start of the year: {ap: {setAt}}, one an appropriation, its pull in pulls.yearStart. The record and the pull come
 // together (review, 9 Dec 2026): a record with no pull, or a pull with no record, is a start of the year half there, which
@@ -1332,13 +1404,13 @@ SP.takeSettings = function takeSettings(text, name) {
   const plIn = st_isObj(inc.pulse) && !st_checkPulse(inc.pulse) ? inc.pulse : null, plHave = SP.pulseOf();
   const plMsg = plIn && st_isObj(plIn.msg) ? Object.keys(plIn.msg).filter(ym => !st_own(plHave.msg, ym)) : [];
   const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => st_pulseSame(x, m))) : [];
-  const plPoc = [];
-  if (plIn && st_isObj(plIn.poc)) {
-    for (const ap of Object.keys(plIn.poc.bo || {})) if (!st_own(plHave.poc.bo, ap)) plPoc.push([null, null, ap, plIn.poc.bo[ap]]);
-    for (const k of Object.keys(plIn.poc.pmo || {})) for (const ap of Object.keys(plIn.poc.pmo[k].ap)) if (!(plHave.poc.pmo[k] && st_own(plHave.poc.pmo[k].ap, ap))) plPoc.push([k, plIn.poc.pmo[k].l, ap, plIn.poc.pmo[k].ap[ap]]);
-  }
-  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
-    + ', ' + plPoc.length + ' point' + (plPoc.length === 1 ? '' : 's') + ' of contact)');
+  // §113 the points of contact, both sides in §113's shape: a row, a line for all PMOs or a role this page does not name comes
+  // across whole; in a row both name, a cell this page leaves empty is filled; a column is matched by its name, and one this
+  // page lacks is added while there is room for it (six columns), its cells otherwise left behind and counted
+  const plM = plIn && st_isObj(plIn.poc) ? st_pocMerge(plHave.poc, st_pocV2(plIn.poc, [])) : { C: plHave.poc, n: 0, left: 0 };
+  const plPoc = plM.n;
+  if (plMsg.length || plMeet.length || plPoc) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
+    + ', ' + plPoc + ' part' + (plPoc === 1 ? '' : 's') + ' of the points of contact' + (plM.left ? '; ' + plM.left + ' contact' + (plM.left === 1 ? '' : 's') + ' in columns past six left behind' : '') + ')');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
@@ -1390,12 +1462,12 @@ SP.takeSettings = function takeSettings(text, name) {
     st.pulls = Object.assign({}, st.pulls, { yearStart: P });
     st.yearStart = R;
   }
-  if (plMsg.length || plMeet.length || plPoc.length) {
+  if (plMsg.length || plMeet.length || plPoc) {
     const P = st_pulseF();
     for (const ym of plMsg) P.msg[ym] = st_clone(plIn.msg[ym]);
     for (const m of plMeet) { let n = P.meet.length + 1, id = m.id; while (P.meet.some(x => x.id === id)) id = 'm' + (n++); P.meet.push(Object.assign(st_clone(m), { id })); }
     P.meet.sort(st_pulseOrd);
-    for (const [k, l, ap, c] of plPoc) { if (k === null) P.poc.bo[ap] = st_clone(c); else { if (!P.poc.pmo[k]) P.poc.pmo[k] = { l, ap: {} }; P.poc.pmo[k].ap[ap] = st_clone(c); } }
+    if (plPoc) P.poc = plM.C;
     st_pulsePut(P);
   }
   if (!ysTake.length && JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg, st.pulse]) === before)
@@ -1764,12 +1836,14 @@ SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
 // typed (spaces at its ends taken off), and answers {ok, changed} or {ok: false, why}; nothing is changed when it refuses.
 function st_pulseF() { const st = SP.state; const P = st_isObj(st.pulse) ? st_clone(st.pulse) : {};
   if (!st_isObj(P.msg)) P.msg = {}; if (!Array.isArray(P.meet)) P.meet = []; if (!st_isObj(P.poc)) P.poc = {};
-  if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; return P; }
+  if (P.poc.v !== 2) { if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; } return P; }
 function st_pulsePut(P) {
   const st = SP.state;
-  if (!Object.keys(P.poc.bo).length) delete P.poc.bo;
-  if (!Object.keys(P.poc.pmo).length) delete P.poc.pmo;
-  if (!Object.keys(P.poc).length) delete P.poc;
+  if (P.poc.v !== 2) {   // §110's shape, tidied as it was; §113's is the keeper's table and kept whole
+    if (!Object.keys(P.poc.bo).length) delete P.poc.bo;
+    if (!Object.keys(P.poc.pmo).length) delete P.poc.pmo;
+    if (!Object.keys(P.poc).length) delete P.poc;
+  }
   if (!Object.keys(P.msg).length) delete P.msg;
   if (!P.meet.length) delete P.meet;
   if (!Object.keys(P).length) delete st.pulse; else st.pulse = P;
@@ -1780,8 +1854,7 @@ const st_pulseLine = v => st_pulseIn(v).replace(/\s+/g, ' ');
 const ST_PULSE_RO = { ok: false, why: 'a view-only copy cannot be changed' };
 // -> a copy: {msg, meet, poc} (each there, maybe empty)
 SP.pulseOf = function pulseOf() { const P = SP.state && st_isObj(SP.state.pulse) ? SP.state.pulse : {};
-  return { msg: st_isObj(P.msg) ? st_clone(P.msg) : {}, meet: Array.isArray(P.meet) ? st_clone(P.meet) : [],
-    poc: { bo: st_isObj(P.poc) && st_isObj(P.poc.bo) ? st_clone(P.poc.bo) : {}, pmo: st_isObj(P.poc) && st_isObj(P.poc.pmo) ? st_clone(P.poc.pmo) : {} } }; };
+  return { msg: st_isObj(P.msg) ? st_clone(P.msg) : {}, meet: Array.isArray(P.meet) ? st_clone(P.meet) : [], poc: st_pocV2(P.poc, st_pocSeed()) }; };   // §113
 // a month's message: a headline and text; both blank takes the month's message off. from: the month it was written under, when
 // the keeper moves it to another month (the other month's own message is not written over)
 SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
@@ -1840,39 +1913,151 @@ function st_pulsePocWhy(c) {
   if (!st_pulseMail(e)) return '“' + e + '” is not an email address (one word with an @ in it, up to ' + ST_PULSE.e + ' characters)';
   return '';
 }
-// a point of contact: pmo is a PMO's name, or null for the budget office; c is {n, r, e}, all three blank to take it off
-SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) {
-  if (SP.isViewOnly()) return ST_PULSE_RO;
-  if (!SP.APS.some(a => a.id === ap)) return { ok: false, why: 'that is not an appropriation' };
-  const l = pmo === null ? '' : st_pulseLine(pmo), key = SP.normKey(l);
-  if (pmo !== null && !key) return { ok: false, why: 'a point of contact is for a PMO or the budget office' };
-  if (l.length > ST_PULSE.l) return { ok: false, why: 'that PMO’s name is longer than ' + ST_PULSE.l + ' characters' };
+// §113 a contact as typed: {n, r, e}, spaces at the ends taken off; null when all three are blank (any one of the three makes a
+// contact, as in §110).
+function st_pocContact(c, what) {
   const why = st_pulsePocWhy(c);
-  if (why) return { ok: false, why };
+  if (why) return { why: what + why };
   const n = st_pulseLine(c && c.n), r = st_pulseLine(c && c.r), e = st_pulseLine(c && c.e);
-  const P = st_pulseF(), C = pmo === null ? P.poc.bo : (P.poc.pmo[key] ? P.poc.pmo[key].ap : {});
-  const had = st_own(C, ap) ? JSON.stringify([C[ap].n, C[ap].r, C[ap].e]) : null, on = !!(n || r || e);
-  if (on ? had === JSON.stringify([n, r, e]) : had === null) return { ok: true, changed: false };
-  if (on) C[ap] = { n, r, e }; else delete C[ap];
-  if (pmo !== null) { if (Object.keys(C).length) P.poc.pmo[key] = { l: P.poc.pmo[key] ? P.poc.pmo[key].l : l, ap: C }; else delete P.poc.pmo[key]; }
+  if (!n && !r && !e) return { c: null };
+  return { c: { n, r, e } };
+}
+// every change to the table: the table as the page shows it, changed by fn, written only when it differs (an old plan's table
+// is written in §113's shape the first time a contact is changed, and not before). fn answers {why} to refuse, changing nothing.
+function st_pocEdit(fn) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  const P = st_pulseF(), C = st_pocV2(P.poc, st_pocSeed()), before = JSON.stringify(C);
+  const r = fn(C) || {};
+  if (r.why) return { ok: false, why: r.why };
+  if (JSON.stringify(C) === before) return Object.assign({}, r, { ok: true, changed: false });
+  P.poc = C;
   st_pulsePut(P);
-  return { ok: true, changed: true };
+  return Object.assign({}, r, { ok: true, changed: true });
+}
+const ST_POC_KIND = Object.freeze({ rows: { pre: 'r', max: ST_POC.rows, what: 'row' }, all: { pre: 'a', max: ST_POC.all, what: 'line for all PMOs' }, roles: { pre: 'o', max: ST_POC.roles, what: 'role' } });
+const st_pocNewId = (L, pre) => { let n = L.length + 1, id = pre + n; while (L.some(x => x.id === id)) id = pre + (++n); return id; };
+// a row added (id null) or changed: {l, c: {colId: {na, p, a}}}; a column the input leaves out keeps its cell
+SP.pulseSetRow = function pulseSetRow(id, x) {
+  return st_pocEdit(C => {
+    const l = st_pulseLine(x && x.l), at = id === null || id === undefined ? -1 : C.rows.findIndex(r => r.id === id);
+    if (id !== null && id !== undefined && at < 0) return { why: 'that row is no longer in the table' };
+    if (!l) return { why: 'give the row a name (for example, Air Vehicle (AV))' };
+    if (l.length > ST_POC.rl) return { why: 'a row’s name is at most ' + ST_POC.rl + ' characters (this one is ' + l.length + ')' };
+    if (C.rows.some((r, i) => i !== at && SP.normKey(r.l) === SP.normKey(l))) return { why: 'there is already a row named “' + l + '”' };
+    if (at < 0 && C.rows.length >= ST_POC.rows) return { why: 'the table holds at most ' + ST_POC.rows + ' rows' };
+    const inC = x && st_isObj(x.c) ? x.c : {}, cells = at < 0 ? {} : Object.assign({}, C.rows[at].c || {});
+    for (const k of Object.keys(inC)) if (!C.cols.some(c => c.id === k)) return { why: 'that column is no longer in the table' };
+    for (const col of C.cols) {
+      if (!st_own(inC, col.id)) continue;
+      const v = inC[col.id] || {};
+      if (v.na === true) { cells[col.id] = { na: true }; continue; }
+      const p = st_pocContact(v.p, col.l + ', primary: '), a = st_pocContact(v.a, col.l + ', alternate: ');
+      if (p.why) return { why: p.why };
+      if (a.why) return { why: a.why };
+      if (a.c && !p.c) return { why: col.l + ': the alternate needs a primary contact first' };
+      if (p.c) cells[col.id] = Object.assign({ p: p.c }, a.c ? { a: a.c } : {}); else delete cells[col.id];
+    }
+    if (at < 0) { const nid = st_pocNewId(C.rows, 'r'); C.rows.push({ id: nid, l, c: cells }); return { id: nid }; }
+    C.rows[at] = { id, l, c: cells };
+    return { id };
+  });
 };
-// a PMO's (or, pmo null, the budget office's) points of contact for every appropriation at once, {ap: {n, r, e}}: each checked
-// before any is written, so a bad email in one leaves all four as they were
+// a line for every PMO added or changed: {l, p, a}
+SP.pulseSetAll = function pulseSetAll(id, x) {
+  return st_pocEdit(C => {
+    const l = st_pulseLine(x && x.l), at = id === null || id === undefined ? -1 : C.all.findIndex(r => r.id === id);
+    if (id !== null && id !== undefined && at < 0) return { why: 'that line is no longer listed' };
+    if (!l) return { why: 'give the line a label (for example, Initial Spares)' };
+    if (l.length > ST_POC.al) return { why: 'a label is at most ' + ST_POC.al + ' characters (this one is ' + l.length + ')' };
+    if (C.all.some((r, i) => i !== at && SP.normKey(r.l) === SP.normKey(l))) return { why: 'there is already a line for “' + l + '”' };
+    if (at < 0 && C.all.length >= ST_POC.all) return { why: 'at most ' + ST_POC.all + ' lines are listed for all PMOs' };
+    const p = st_pocContact(x && x.p, 'primary: '), a = st_pocContact(x && x.a, 'alternate: ');
+    if (p.why) return { why: p.why };
+    if (a.why) return { why: a.why };
+    if (!p.c) return { why: a.c ? 'the alternate needs a primary contact first' : 'give the line a primary contact' };
+    const rec = Object.assign({ id: at < 0 ? st_pocNewId(C.all, 'a') : id, l, p: p.c }, a.c ? { a: a.c } : {});
+    if (at < 0) C.all.push(rec); else C.all[at] = rec;
+    return { id: rec.id };
+  });
+};
+// a role added or changed: {r, n}; who holds it may be VACANT, a name like any other
+SP.pulseSetRole = function pulseSetRole(id, x) {
+  return st_pocEdit(C => {
+    const r = st_pulseLine(x && x.r), n = st_pulseLine(x && x.n), at = id === null || id === undefined ? -1 : C.roles.findIndex(o => o.id === id);
+    if (id !== null && id !== undefined && at < 0) return { why: 'that role is no longer listed' };
+    if (!r) return { why: 'name the role (for example, Branch Chief)' };
+    if (r.length > ST_PULSE.r) return { why: 'a role is at most ' + ST_PULSE.r + ' characters (this one is ' + r.length + ')' };
+    if (!n) return { why: 'say who holds it (VACANT when no one does)' };
+    if (n.length > ST_PULSE.n) return { why: 'a name is at most ' + ST_PULSE.n + ' characters (this one is ' + n.length + ')' };
+    if (at < 0 && C.roles.length >= ST_POC.roles) return { why: 'at most ' + ST_POC.roles + ' roles are listed' };
+    const rec = { id: at < 0 ? st_pocNewId(C.roles, 'o') : id, r, n };
+    if (at < 0) C.roles.push(rec); else C.roles[at] = rec;
+    return { id: rec.id };
+  });
+};
+// a row, a line or a role taken off; moved one place up (-1) or down (+1)
+SP.pulsePocDel = function pulsePocDel(kind, id) {
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  return st_pocEdit(C => { const at = C[kind].findIndex(x => x.id === id); if (at >= 0) C[kind].splice(at, 1); });
+};
+SP.pulsePocMove = function pulsePocMove(kind, id, dir) {
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  return st_pocEdit(C => {
+    const L = C[kind], at = L.findIndex(x => x.id === id), to = at + (dir < 0 ? -1 : 1);
+    if (at < 0) return { why: 'that ' + ST_POC_KIND[kind].what + ' is no longer listed' };
+    if (to >= 0 && to < L.length) { const t = L[at]; L[at] = L[to]; L[to] = t; }
+  });
+};
+// the columns, all at once, in their order: [{id, l}] (id null for a new one). A column left out goes, with every cell under it:
+// pulseColsLoss says how many contacts that is, so the page can ask first.
+SP.pulseColsLoss = function pulseColsLoss(cols) {
+  const C = SP.pulseOf().poc, keep = new Set((Array.isArray(cols) ? cols : []).map(c => c && c.id).filter(Boolean));
+  let n = 0;
+  for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) n += r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0);
+  return n;
+};
+SP.pulseSetCols = function pulseSetCols(cols) {
+  return st_pocEdit(C => {
+    const L = (Array.isArray(cols) ? cols : []).map(c => ({ id: c && c.id ? c.id : null, l: st_pulseLine(c && c.l) })).filter(c => c.l);
+    if (!L.length) return { why: 'the table needs at least one column' };
+    if (L.length > ST_POC.cols) return { why: 'the table holds at most ' + ST_POC.cols + ' columns' };
+    for (const c of L) if (c.l.length > ST_POC.cl) return { why: 'a column’s name is at most ' + ST_POC.cl + ' characters (“' + c.l + '” is ' + c.l.length + ')' };
+    if (new Set(L.map(c => SP.normKey(c.l))).size !== L.length) return { why: 'two columns have the same name' };
+    for (const c of L) if (c.id !== null && !C.cols.some(x => x.id === c.id)) return { why: 'that column is no longer in the table' };
+    if (new Set(L.filter(c => c.id).map(c => c.id)).size !== L.filter(c => c.id).length) return { why: 'a column is listed twice' };
+    const next = [];
+    for (const c of L) next.push({ id: c.id || st_pocNewId(next.concat(C.cols), 'c'), l: c.l });
+    const keep = new Set(next.map(c => c.id));
+    for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) delete r.c[k];
+    C.cols = next;
+  });
+};
+SP.pulseSetNote = function pulseSetNote(text) {
+  return st_pocEdit(C => {
+    const t = st_pulseLine(text);
+    if (t.length > ST_POC.note) return { why: 'the line is at most ' + ST_POC.note + ' characters (this one is ' + t.length + ')' };
+    C.note = t;
+  });
+};
+// §110's setters, kept: pmo is a row's name (null for the Budget office row), ap a column's id (the four columns a plan
+// starts with are the appropriations'); c is the primary contact, all three blank to take the cell off. A row not in the table
+// is added at its end.
+SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) { return SP.pulseSetPocs(pmo, { [ap]: c }); };
 SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
-  const aps = st_isObj(cells) ? Object.keys(cells) : [];
-  if (!aps.length || !aps.every(ap => SP.APS.some(a => a.id === ap))) return { ok: false, why: 'that is not an appropriation' };
-  const order = SP.APS.map(a => a.id).filter(a => aps.includes(a));
-  for (const ap of order) { const why = st_pulsePocWhy(cells[ap]); if (why) return { ok: false, why: SP.apLabel(ap) + ': ' + why }; }
-  let changed = false;
-  for (const ap of order) {
-    const r = SP.pulseSetPoc(pmo, ap, cells[ap]);
-    if (!r.ok) return { ok: false, why: SP.apLabel(ap) + ': ' + r.why, changed };
-    changed = changed || r.changed;
+  const ks = st_isObj(cells) ? Object.keys(cells) : [], C = SP.pulseOf().poc;
+  if (!ks.length || !ks.every(k => C.cols.some(c => c.id === k))) return { ok: false, why: 'that is not a column of the table' };
+  const l = pmo === null ? ST_POC_BO : st_pulseLine(pmo);
+  if (!SP.normKey(l)) return { ok: false, why: 'a point of contact is for a row of the table' };
+  const row = C.rows.find(r => SP.normKey(r.l) === SP.normKey(l)), x = {};
+  for (const k of ks) {
+    const p = st_pocContact(cells[k], C.cols.find(c => c.id === k).l + ': ');
+    if (p.why) return { ok: false, why: p.why };
+    const had = row && row.c && row.c[k] && !row.c[k].na ? row.c[k] : null;
+    x[k] = p.c ? { p: p.c, a: had && had.a ? had.a : undefined } : { p: null, a: null };
   }
-  return { ok: true, changed };
+  if (!row && !ks.some(k => x[k].p)) return { ok: true, changed: false };
+  return SP.pulseSetRow(row ? row.id : null, { l: row ? row.l : l, c: x });
 };
 // -> what the page shows on a day ('YYYY-MM-DD'): the newest message and the months before it, newest first; every meeting
 // in date order, each past (before the day) or not, with the next one and the days to it
