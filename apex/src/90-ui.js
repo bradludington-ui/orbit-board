@@ -21,7 +21,7 @@ const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 // PMO, Calendar, and Charts section, let's move it to the bottom and find a section name for it"; the name he chose: Explore).
 // Explore sits under Tools and above Data checks and Set up, which stay last as the keeper's own part of the menu.
 const UI_NAV = [
-  { h: 'Briefing', items: [['overview', 'Overview'], ['outlook', 'Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
+  { h: 'Briefing', items: [['pulse', 'Pulse'], ['overview', 'Overview'], ['outlook', 'Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },   // §90 Monthly Outlook, the keeper's own
   // every word of a menu item starts with a capital letter (Brad, 22 Nov 2026, §56)
   // §84 Performance to Plan (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point"), named Plan vs
   // Actual here because the full name wraps in the menu. §86: it is the last item of Spend Plans, after the appropriations (Brad,
@@ -79,6 +79,7 @@ const ui = {
   rs: { on: false, ap: null, fy: null, moved: null },
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },   // §89 by: 'pmo' or 'rank' (Ranked 1–N), not saved; moved: the line just moved   // §70 SFWG mode: its tab, appropriation and year, order, Show, what is open, and the view it came from
   sfM: null,   // §70 its Discretionary-only model and requirements, for the model on screen
+  pl: { ed: null, read: null },   // §110 Sustainment Pulse: the keeper's open form and the earlier month being read; never saved
   ufrEd: null,   // §69 the Add or Edit form on the Unfunded page, while it is open   // §68 Rack & Stack: on, its appropriation and year, and the line just moved
   cr: { start: '', end: '', tab: '', pmo: null },   // §75 the CR's dates (remembered in this browser) and the tab shown; §106 its PMO (null: All PMOs), kept while the page is open, never saved
   srrb: { pmo: null, ap: null, fy: null, q: '', ob: null },   // the SRRB view's pickers, its Find box (§44) and Show: every line, or Unobligated only ('unob', §76)   // the Unfunded (UFR) view's pickers, its Find box and the line opened (§37)
@@ -4036,6 +4037,17 @@ function ui_vHelpAll() {
       + 'added together. To roll another CCaR number up, add it under Settings, Special CCaRs. Its number opens every part of it on Find a requirement.',
       'A requirement’s name in either opens it on Find a requirement.',
     ])
+    // §110 Sustainment Pulse
+    + '<h3 class="sub">Sustainment Pulse</h3>' + li([
+      '<strong>Sustainment Pulse</strong> (<strong>Pulse</strong> in the menu, first under Briefing) is the page to send people to each month. It has three parts: this month’s message, the SFWG and SFCB dates, and the points of contact.',
+      '<strong>The message.</strong> One message a month, with a headline and its text; a blank line in the text starts a new paragraph. The newest message is shown, and the months before it are listed under it: press one to read it. '
+      + 'The person who keeps the plan writes it with <strong>Write a message</strong> and changes it with <strong>Edit this message</strong>. Emptying both boxes and saving removes that month’s message.',
+      '<strong>SFWG and SFCB dates.</strong> Each meeting has a day, a kind (SFWG, a teal ring; SFCB, a magenta diamond) and, if you like, a line saying what it covers. The dashed line is today; the next meeting is lit and the box at the top counts the days to it. '
+      + 'Meetings already held are greyed. Add one with <strong>Add a meeting</strong>; change or remove one with its <strong>Edit</strong>. The same kind cannot be listed twice on one day.',
+      '<strong>Points of contact.</strong> One row for the Budget office and one for each PMO, with a name, a role and an email for each appropriation. They are typed here by hand and never read from the CCaR pull. '
+      + 'An email opens your mail program. A row’s <strong>Edit</strong> changes its four appropriations at once; leave an appropriation’s three boxes empty when it has no contact. On a phone the contacts are a list under each PMO.',
+      'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, meetings and contacts this page does not have yet.',
+    ])
     // §90 the Monthly Outlook
     + '<h3 class="sub">The Outlook: Month and Annual</h3>' + li([
       '<strong>Outlook</strong>, under Briefing, has <strong>Month</strong> and <strong>Annual</strong> at its top. It opens on Month, the Monthly Outlook: one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
@@ -4737,6 +4749,158 @@ function ui_offWords(M) {
   const parts = (ln.length ? [ui_andW(ln) + (ln.length === 1 ? ' is' : ' are') + ' not counted'] : []).concat(sv.length ? [ui_andW(sv) + (sv.length === 1 ? ' is' : ' are') + ' left out'] : []);
   return parts.length ? 'This browser keeps the filter bar’s switches from an earlier visit: ' + parts.join(', and ') + '. Clear all, in the bar at the top of the view, counts it all again.' : '';
 }
+// ---------------------------------------------------------------------------------------------------------------
+// §110 SUSTAINMENT PULSE (Brad, 20 Dec 2026: "I like a Sustainment Message section but I need a cooler name like Sustainment
+// Highlights or something. In here I can have my monthly message, POCs by PMO and appropriation, and have a timeline for SFWGs
+// and SFCBs"; then "Go with Pop and Sustainment Pulse"; then "Go on 211"). One page, first under Briefing, in the keeper's page
+// and in a view-only copy: the month's message, the SFWG and SFCB dates on a timeline with the next one lit and the days to it,
+// and who to contact by PMO and appropriation. The keeper writes all three here (SP.pulseSet…); a copy only shows them. It moves
+// no figure and has no filter bar. Its colours are Pop's (Brad's choice of three drawn for him): a heading band, a colour atop
+// each card, one per appropriation in the contacts, SFWG teal and SFCB magenta. They are this page's alone, on what is not a
+// control: every button and field on it is one of §82's kinds.
+// ---------------------------------------------------------------------------------------------------------------
+const UI_PL_KIND = { sfwg: ['SFWG', 'Sustainment Financial Working Group'], sfcb: ['SFCB', 'Sustainment Financial Control Board'] };
+function ui_plCan() { return !ui_vo() && typeof SP.pulseSetMsg === 'function'; }
+function ui_plDays(n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 1 ? 'in ' + n + ' days' : n === -1 ? 'yesterday' : -n + ' days ago'; }
+function ui_plDay(d) { const w = SP.dayWords(d); return w ? w.replace(/ \d{4}$/, '') : ''; }   // '14 Jan'
+// the message's text: a blank line starts a paragraph, a single line break stays one
+function ui_plText(t) { return String(t || '').split(/\n\s*\n/).filter(x => x.trim()).map(p => '<p>' + ui_e(p.trim()).replace(/\n/g, '<br>') + '</p>').join(''); }
+// the contacts' rows: the budget office, then every PMO the program names (SP.PMO_ORDER), any other the plan has, and any other
+// the keeper gave a contact, by name; a row is [key or null, name]
+function ui_plRows(M, P) {
+  const rows = new Map();
+  for (const l of SP.PMO_ORDER) rows.set(SP.normKey(l), l);
+  if (M) for (const r of ui_reqs(M)) if (r.pmo && SP.normKey(r.pmo) && !rows.has(SP.normKey(r.pmo))) rows.set(SP.normKey(r.pmo), r.pmo);
+  for (const k of Object.keys(P.poc.pmo)) if (!rows.has(k)) rows.set(k, P.poc.pmo[k].l);
+  return [[null, 'Budget office']].concat([...rows].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' })));
+}
+const ui_plCells = (P, key) => (key === null ? P.poc.bo : P.poc.pmo[key] ? P.poc.pmo[key].ap : {}) || {};
+function ui_plInitials(n) { const w = String(n || '').split(/\s+/).filter(Boolean); return ((w[0] || '')[0] || '') + (w.length > 1 ? w[w.length - 1][0] : ''); }
+function ui_plMail(e, vo) { return e ? '<a class="plmail" href="mailto:' + ui_e(e) + '">' + ui_e(e) + '</a>' : ''; }
+
+// the keeper's form, while it is open: {kind: 'msg' | 'meet' | 'poc', …, err}
+function ui_plOpen(kind, x) {
+  const today = ui_today();
+  if (kind === 'msg') { const P = SP.pulseOf(), ym = x || today.slice(0, 7), m = P.msg[ym];
+    ui.pl.ed = { kind, ym, from: m ? ym : null, h: m ? m.h : '', t: m ? m.t : '', err: '' }; }
+  if (kind === 'meet') { const m = x ? SP.pulseOf().meet.find(z => z.id === x) : null;
+    ui.pl.ed = { kind, id: m ? m.id : null, d: m ? m.d : '', k: m ? m.k : 'sfwg', w: m ? m.w : '', err: '' }; }
+  if (kind === 'poc') { const P = SP.pulseOf(), C = ui_plCells(P, x[0]);
+    ui.pl.ed = { kind, key: x[0], l: x[1], c: Object.fromEntries(SP.APS.map(a => [a.id, Object.assign({ n: '', r: '', e: '' }, C[a.id] || {})])), err: '' }; }
+}
+function ui_plRead() {
+  const F = ui.pl.ed, root = ui.els.main && ui.els.main.querySelector('#uiPlEd');
+  if (!F || !root) return F;
+  const v = n => { const x = root.querySelector('[data-f="' + n + '"]'); return x ? x.value : undefined; };
+  if (F.kind === 'msg') for (const n of ['ym', 'h', 't']) { const x = v(n); if (x !== undefined) F[n] = x; }
+  if (F.kind === 'meet') for (const n of ['d', 'k', 'w']) { const x = v(n); if (x !== undefined) F[n] = x; }
+  if (F.kind === 'poc') for (const a of SP.APS) for (const n of ['n', 'r', 'e']) { const x = v(a.id + '.' + n); if (x !== undefined) F.c[a.id][n] = x; }
+  return F;
+}
+function ui_plFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiPlEd'); if (!r) return; const f = r.querySelector('input, textarea, select'); if (r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) { /* jsdom */ } }
+// where the keyboard goes when a form closes: the button that opened it, else the one beside it
+function ui_plBack(F) {
+  if (!F) return null;
+  if (F.kind === 'msg') return ['pledmsg:' + F.ym, 'pledmsg:new'];
+  if (F.kind === 'meet') return F.id ? ['pledmeet:' + F.id, 'pledmeet:new'] : ['pledmeet:new'];
+  return ['pledpoc:' + (F.key === null ? '#bo' : F.key), 'pledpocl:' + (F.key === null ? '#bo' : F.key)];
+}
+function ui_plSave(del) {
+  const F = ui_plRead();
+  if (!F) return;
+  let r, said;
+  if (F.kind === 'msg') {
+    r = del ? SP.pulseSetMsg(F.from || F.ym, '', '') : SP.pulseSetMsg(F.ym, F.h, F.t, undefined, F.from);
+    said = del ? 'The message for ' + SP.monthWords(F.from || F.ym) + ' is taken off.' : 'The message for ' + SP.monthWords(F.ym) + ' is saved.';
+    if (r && r.ok && !del) ui.pl.read = null;
+  } else if (F.kind === 'meet') {
+    r = del ? SP.pulseDelMeet(F.id) : SP.pulseSetMeet(F.id, { d: F.d, k: F.k, w: F.w });
+    const nm = (UI_PL_KIND[F.k] || ['A meeting'])[0] + ' on ' + (SP.dayWords(F.d) || 'that day');
+    said = del ? 'The ' + nm + ' is taken off the timeline.' : F.id ? 'The ' + nm + ' is saved.' : 'The ' + nm + ' is added to the timeline.';
+  } else {
+    r = SP.pulseSetPocs(F.key, del ? Object.fromEntries(SP.APS.map(a => [a.id, { n: '', r: '', e: '' }])) : F.c);
+    said = del ? 'The points of contact for ' + F.l + ' are cleared.' : 'The points of contact for ' + F.l + ' are saved.';
+  }
+  if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
+  ui.focusTo = ui_plBack(F);
+  ui.pl.ed = null;
+  ui_say(r.changed ? said + ' Save to keep it in this page’s file.' : 'Nothing changed.', 'ok');
+  ui_render();
+}
+function ui_plFormHtml(kind) {
+  const F = ui.pl.ed;
+  if (!F || F.kind !== kind) return '';
+  const fld = (label, inner, cls) => '<label class="plfld' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span>' + inner + '</label>';
+  const txt = (n, val, max, extra) => '<input type="text" data-act="plf" data-f="' + n + '" maxlength="' + max + '" value="' + ui_e(val) + '" data-fkey="plf:' + n + '"' + (extra || '') + '>';
+  const err = F.err ? '<p class="uerr" role="alert" id="uiPlErr">' + ui_e(F.err) + '</p>' : '';
+  const acts = (save, del) => '<div class="acts"><button type="button" class="primary" data-act="plsave" data-fkey="pl:save">' + save + '</button>'
+    + '<button type="button" data-act="plcancel" data-fkey="pl:cancel">Cancel</button>' + (del ? '<button type="button" data-act="pldel" data-fkey="pl:del">' + del + '</button>' : '') + '</div>';
+  if (kind === 'msg') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.from ? 'Edit the message' : 'Write a message') + '">'
+    + '<div class="plfrow">' + fld('Month', '<input type="month" data-act="plf" data-f="ym" data-fkey="plf:ym" value="' + ui_e(F.ym) + '">') + fld('Headline', txt('h', F.h, 150), 'plwide') + '</div>'
+    + fld('Message', '<textarea data-act="plf" data-f="t" data-fkey="plf:t" rows="7" maxlength="4000">' + ui_e(F.t) + '</textarea>', 'plwide plblock')
+    + '<p class="cardnote">A blank line starts a new paragraph. Each month keeps its own message; the newest month’s is the one shown, and the months before it are listed under it.</p>'
+    + err + acts(F.from ? 'Save the message' : 'Add the message', F.from ? 'Take this message off' : '') + '</div>';
+  if (kind === 'meet') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the meeting' : 'Add a meeting') + '"><div class="plfrow">'
+    + fld('Day', '<input type="date" data-act="plf" data-f="d" data-fkey="plf:d" value="' + ui_e(F.d) + '">')
+    + fld('Meeting', '<select data-act="plf" data-f="k" data-fkey="plf:k">' + Object.keys(UI_PL_KIND).map(k => '<option value="' + k + '"' + (F.k === k ? ' selected' : '') + '>' + UI_PL_KIND[k][0] + '</option>').join('') + '</select>')
+    + fld('What it covers (optional)', txt('w', F.w, 150), 'plwide') + '</div>' + err + acts(F.id ? 'Save the meeting' : 'Add the meeting', F.id ? 'Take it off' : '') + '</div>';
+  // poc: the PMO's four appropriations, a name, a role and an email each
+  return '<div class="pled" id="uiPlEd" role="group" aria-label="Points of contact for ' + ui_e(F.l) + '"><h4 class="sub">Points of contact for ' + ui_e(F.l) + '</h4>'
+    + SP.APS.map(a => '<div class="plfrow plpocrow"><span class="plap pa-' + a.id + '">' + ui_e(a.label) + '</span>'
+      + fld('Name', txt(a.id + '.n', F.c[a.id].n, 80, ' aria-label="' + ui_e(a.label) + ': name"'))
+      + fld('Role', txt(a.id + '.r', F.c[a.id].r, 80, ' aria-label="' + ui_e(a.label) + ': role"'))
+      + fld('Email', '<input type="email" data-act="plf" data-f="' + a.id + '.e" maxlength="120" value="' + ui_e(F.c[a.id].e) + '" data-fkey="plf:' + a.id + '.e" aria-label="' + ui_e(a.label) + ': email">', 'plmailf') + '</div>').join('')
+    + '<p class="cardnote">Leave an appropriation’s three boxes empty when the PMO has no contact for it.</p>' + err + acts('Save the contacts', 'Clear all four') + '</div>';
+}
+function ui_vPulse(M) {
+  const can = ui_plCan(), V = SP.pulseView(ui_today()), P = SP.pulseOf(), U = ui.pl;
+  const msgYm = U.read && P.msg[U.read] ? U.read : V.msg ? V.msg.ym : null, msg = msgYm ? Object.assign({ ym: msgYm }, P.msg[msgYm]) : null;
+  // the heading: the page's name, the month of the message shown (this month when there is none), and the next meeting
+  const nx = V.next ? '<div class="plnext" id="uiPlNext"><b>Next: ' + UI_PL_KIND[V.next.k][0] + ', ' + ui_e(ui_plDay(V.next.d)) + '</b><span>' + ui_e(ui_plDays(V.next.days))
+    + (V.after ? ' · then ' + UI_PL_KIND[V.after.k][0] + ', ' + ui_e(ui_plDay(V.after.d)) : '') + '</span></div>' : '';
+  const head = '<div class="plmast"><h2 class="pltitle">Sustainment Pulse <span>· ' + ui_e(SP.monthWords(msg ? msg.ym : V.today.slice(0, 7))) + '</span></h2>' + nx + '</div>';
+  // the message
+  const others = Object.keys(P.msg).sort().reverse().filter(ym => ym !== (msg && msg.ym));
+  const past = others.length ? '<p class="plpast">' + (U.read ? 'Other messages: ' : 'Past messages: ') + others.map(ym => '<button type="button" class="tg pllink" data-act="plread" data-v="' + ym + '" data-fkey="plread:' + ym + '">' + ui_e(SP.monthWords(ym)) + '</button>').join(' · ')
+    + '</p>' : '';
+  const editing = U.ed && U.ed.kind === 'msg';
+  const msgBody = editing ? ui_plFormHtml('msg')
+    : msg ? '<span class="plkk">' + ui_e(SP.monthWords(msg.ym)) + ' message' + (V.msg && msg.ym !== V.msg.ym ? ' · an earlier month' : '') + '</span><h3 class="plhead">' + ui_e(msg.h) + '</h3><div class="pltext">' + ui_plText(msg.t) + '</div>' + past
+      + (can ? '<div class="acts"><button type="button" data-act="pledmsg" data-v="' + msg.ym + '" data-fkey="pledmsg:' + msg.ym + '">Edit this message</button>'
+        + '<button type="button" data-act="pledmsg" data-v="" data-fkey="pledmsg:new">Write a message</button>' + (U.read && V.msg && U.read !== V.msg.ym ? '<button type="button" data-act="plread" data-v="" data-fkey="plread:back">Back to the newest</button>' : '') + '</div>'
+        : U.read && V.msg && U.read !== V.msg.ym ? '<div class="acts"><button type="button" data-act="plread" data-v="" data-fkey="plread:back">Back to the newest</button></div>' : '')
+    : '<span class="plkk">Monthly message</span><p class="none" id="uiPlNoMsg">No message yet.</p>' + (can ? '<div class="acts"><button type="button" class="primary" data-act="pledmsg" data-v="" data-fkey="pledmsg:new">Write a message</button></div>' : '');
+  const msgCard = '<section class="plcard plmsg" id="uiPlMsg" aria-label="Monthly message">' + msgBody + '</section>';
+  // the timeline
+  const tl = V.meet.length ? '<ol class="pltl" id="uiPlTl">' + V.meet.map((m, i) => {
+    const today = i > 0 && V.meet[i - 1].past && !m.past || (i === 0 && !m.past && V.meet.some(x => x.past));
+    const line = (V.meet.some(x => x.past) && V.meet.some(x => !x.past) && today) ? '<li class="pltoday" aria-hidden="true"><span>Today · ' + ui_e(ui_plDay(V.today)) + '</span></li>' : '';
+    const nm = UI_PL_KIND[m.k], next = V.next && V.next.id === m.id;
+    return line + '<li class="plm pl-' + m.k + (m.past ? ' plpastm' : '') + (next ? ' plnextm' : '') + '"><span class="pld">' + ui_e(String(+m.d.slice(8, 10))) + '<small>' + ui_e(SP.CAL_MONTHS[+m.d.slice(5, 7) - 1]) + '</small></span>'
+      + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(nm[1]) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + (m.past ? ', past' : ', ' + ui_plDays(m.days)) + '</span></span>'
+      + '<span class="plc">' + nm[0] + (next ? ' · ' + ui_e(ui_plDays(m.days)) : '') + '</span>'
+      + (can ? '<button type="button" data-act="pledmeet" data-v="' + ui_e(m.id) + '" data-fkey="pledmeet:' + ui_e(m.id) + '" aria-label="Edit the ' + nm[0] + ' on ' + ui_e(SP.dayWords(m.d)) + '">Edit</button>' : '') + '</li>';
+  }).join('') + '</ol><p class="pllg"><span class="pl-sfwg"><span class="plk" aria-hidden="true"></span>SFWG</span><span class="pl-sfcb"><span class="plk" aria-hidden="true"></span>SFCB</span></p>'
+    : '<p class="none" id="uiPlNoMeet">No SFWG or SFCB dates yet.</p>';
+  const rhCard = '<section class="plcard plrh" id="uiPlRh" aria-label="SFWG and SFCB dates"><span class="plkk">Battle rhythm</span><h3 class="plhead">SFWG and SFCB dates</h3>'
+    + ui_plFormHtml('meet') + tl + (can && !(U.ed && U.ed.kind === 'meet') ? '<div class="acts"><button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a meeting</button></div>' : '') + '</section>';
+  // the contacts: a table on a computer, a list under each PMO on a phone (CSS shows one)
+  const rows = ui_plRows(M, P), has = rows.some(([k]) => Object.keys(ui_plCells(P, k)).length);
+  // every row and every appropriation: no picker narrows them, as the page has no filter bar for a chip and Clear all (§78)
+  const shown = rows, aps = SP.APS;
+  ui.reg.plRows = shown;
+  const cell = (c, ap) => c ? '<td class="pa-' + ap + '"><span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(c.n)) + '</span><span class="pln">' + ui_e(c.n || '—') + '</span>' + (c.r ? '<span class="plr">' + ui_e(c.r) + '</span>' : '') + ui_plMail(c.e) + '</td>' : '<td class="plnone">—</td>';
+  const tbl = '<table class="plpoc" id="uiPlPoc"><thead><tr><th scope="col" class="plpm">PMO</th>' + aps.map(a => '<th scope="col" class="pa-' + a.id + '">' + ui_e(a.label) + '</th>').join('') + (can ? '<th scope="col" class="plact"><span class="plsr">Edit</span></th>' : '') + '</tr></thead><tbody>'
+    + shown.map(([k, l], i) => { const C = ui_plCells(P, k);
+      return '<tr' + (k === null ? ' class="plbo"' : '') + '><th scope="row" class="plpm">' + ui_e(l) + '</th>' + aps.map(a => cell(C[a.id], a.id)).join('')
+        + (can ? '<td class="plact"><button type="button" data-act="pledpoc" data-i="' + i + '" data-fkey="pledpoc:' + ui_e(k === null ? '#bo' : k) + '" aria-label="Edit the contacts for ' + ui_e(l) + '">Edit</button></td>' : '') + '</tr>'; }).join('') + '</tbody></table>';
+  const list = '<div class="plpocl" id="uiPlPocList">' + shown.map(([k, l], i) => { const C = ui_plCells(P, k), got = aps.filter(a => C[a.id]);
+    return '<h4 class="sub">' + ui_e(l) + '</h4>' + (got.length ? '<ul>' + got.map(a => '<li><b class="pa-' + a.id + '">' + ui_e(a.label) + '</b><span>' + ui_e(C[a.id].n || '—') + (C[a.id].r ? ' · ' + ui_e(C[a.id].r) : '') + (C[a.id].e ? ' · ' + ui_plMail(C[a.id].e) : '') + '</span></li>').join('') + '</ul>' : '<p class="none">No contact listed.</p>')
+      + (can ? '<div class="acts"><button type="button" data-act="pledpoc" data-i="' + i + '" data-fkey="pledpocl:' + ui_e(k === null ? '#bo' : k) + '" aria-label="Edit the contacts for ' + ui_e(l) + '">Edit</button></div>' : ''); }).join('') + '</div>';
+  const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">By PMO and appropriation</h3>'
+    + ui_plFormHtml('poc') + (has || can ? tbl + list : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + '</section>';
+  return '<div class="pl" id="uiPulse">' + head + '<div class="plrow">' + msgCard + rhCard + '</div>' + pocCard + '</div>';
+}
 function ui_drawMain(M) {
   const v = ui.view;
   if (v === 'help') return ui_vHelp();
@@ -4747,6 +4911,7 @@ function ui_drawMain(M) {
   if (v === 'mypmo') return ui_vMyPmo(M);
   if (v === 'cal') return ui_vCal(M);
   if (v === 'charts') return ui_vCharts(M);
+  if (v === 'pulse') return ui_vPulse(M);   // §110
   if (v === 'overview') return ui_vOverview(M);
   if (v === 'outlook') return ui_olCan() ? ui_vOutlook(M) : ui_vOverview(M);   // §95 in a view-only copy too (§90 kept it out)
   if (v === 'ptp') return ui_vPtp(M);
@@ -4794,7 +4959,7 @@ function ui_render() {
   ui_drawTop(M);
   ui_drawNav(has);
   // §81 Help has no filter bar: nothing on it is narrowed by one (Brad, 5 Dec 2026: "Go")
-  ui_drawFilters(ui.view === 'help' ? null : M);
+  ui_drawFilters(ui.view === 'help' || ui.view === 'pulse' ? null : M);
   let html;
   try { html = ui_drawMain(M); }
   catch (e) { html = '<p class="err">This view could not be drawn: ' + ui_e((e && e.message) || e) + '</p>'; }
@@ -4848,7 +5013,7 @@ function ui_renderBars() {
   const has = ui_hasData(), M = has ? ui_model() : null;
   ui_drawTop(M);
   ui_drawNav(has);
-  ui_drawFilters(ui.view === 'help' ? null : M);   // §81 none on Help
+  ui_drawFilters(ui.view === 'help' || ui.view === 'pulse' ? null : M);   // §81 none on Help
   ui_layout();
   if (fk) {
     const el = [...ui.els.app.querySelectorAll('[data-fkey]')].find(x => x.getAttribute('data-fkey') === fk && !x.disabled && !x.hidden);
@@ -5419,6 +5584,14 @@ function ui_onClick(ev) {
       ui_render(); break;
     }
     // §69 the keeper's own lines
+    // §110 Sustainment Pulse
+    case 'pledmsg': { if (!ui_plCan()) break; ui_plOpen('msg', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }   // '' : this month's (written, or a new one)
+    case 'pledmeet': { if (!ui_plCan()) break; ui_plOpen('meet', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
+    case 'pledpoc': { const r = ui.reg.plRows && ui.reg.plRows[Number(t.getAttribute('data-i'))]; if (!ui_plCan() || !r) break; ui_plOpen('poc', r); ui_render(); ui_plFocus(); break; }
+    case 'plsave': { ui_plSave(false); if (ui.pl.ed) ui_plFocus(); break; }
+    case 'pldel': { ui_plSave(true); break; }
+    case 'plcancel': { ui.focusTo = ui_plBack(ui.pl.ed); ui.pl.ed = null; ui_render(); break; }
+    case 'plread': { const v = t.getAttribute('data-v'); ui.pl.read = v || null; ui.pl.ed = null; ui_render(); break; }
     case 'ufradd': { ui_edOpen(null, t.getAttribute('data-v') === 'rs' ? 'rs' : 'list'); ui_render(); ui_edFocus(); break; }
     case 'ufredit': { const e = ui.reg.ufrEd && ui.reg.ufrEd[Number(t.getAttribute('data-i'))]; if (e) { ui_edOpen(e, ui_rsLive() ? 'rs' : 'list'); ui_render(); ui_edFocus(); } break; }
     case 'ufredsave': { ui_edSave(); ui_edFocus(); break; }
@@ -5605,6 +5778,7 @@ function ui_onChange(ev) {
       return;
     }
     case 'ufredf': { ui_edRead(); return; }
+    case 'plf': { ui_plRead(); return; }   // §110
     case 'sffy': { ui.sfwg.fy = t.value || null; ui.rs.moved = null; ui.sfwg.moved = null; ui.sfwg.open = new Set(); ui_render(); return; }
     case 'sfrank': { const e = ui.reg.sfr && ui.reg.sfr[Number(t.getAttribute('data-i'))]; if (e && ui_sfRankCan()) ui_sfRank(e, t.value, true); return; }   // §89
     case 'sfsort': { ui.sfwg.sort = UI_SF_SORT.some(x => x[0] === t.value) ? t.value : 'big'; ui_render(); return; }

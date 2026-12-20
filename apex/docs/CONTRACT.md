@@ -4401,3 +4401,53 @@ Three layout items found while photographing earlier work (items 206, 183 and 18
   its rule taken out (four planted mistakes: the note back to one line on a wide screen fails 48 checks, the bar's among them
   at both widths; each of the other three fails its own check).
 - Version `2026-12-19.2`.
+
+## §110 Sustainment Pulse: the month's message, the SFWG and SFCB dates, and the points of contact (Brad, 19 Dec 2026: "If I were to add a banner or section for needs from the PMOs or some kind of Sustainment Messaging that I wanted to push out each month, how would I do that?"; 20 Dec 2026: "I like a Sustainment Message section but I need a cooler name like Sustainment Highlights or something. In here I can have my monthly message, POCs by PMO and appropriation, and have a timeline for SFWGs and SFCBs."; then "Go with Pop and Sustainment Pulse"; then "Go on 211")
+A new page, **Sustainment Pulse**, first under Briefing, in the keeper's page and in a view-only copy (item 211). No figure,
+export or existing view changes; the page still opens on the Overview (§99).
+- **In the menu it is *Pulse*** (Brad, 20 Dec 2026, choosing *"Pulse"* when asked): at 1366 px, where the menu shows a
+  scrollbar, *Sustainment Pulse* needs about 100 px and the menu's entry has 91; the menu stays 128 px so the CCaR trees keep
+  their full width (review UX-1), and §82 lets no name wrap or shrink. The page's heading, Help and this section say
+  *Sustainment Pulse*.
+- **The heading:** *Sustainment Pulse · December 2026* (the month of the message shown, else this month), and the next meeting
+  in a box: *Next: SFWG, 14 Jan*, *in 27 days · then SFCB, 21 Jan* (the next of the other kind, else the one after).
+- **The message:** one a month, a headline (up to 150 characters) and its text (up to 4,000); a blank line starts a paragraph.
+  The newest month's is shown; the months before it are listed under it and each opens on a press (*Back to the newest*
+  returns). The keeper writes it with *Write a message* (this month) or *Edit this message*; its month can be changed, but not
+  onto a month that has one. Both boxes empty takes the month's message off; text with no headline is refused.
+- **SFWG and SFCB dates:** each a day, a kind and an optional line of what it covers (up to 150). In date order on a line, SFWG
+  a teal ring, SFCB a magenta diamond (a legend says which); a dashed line marks today between the meetings held and those to
+  come; the next is lit and counted (*today*, *tomorrow*, *in n days*); those held are greyed. A screen reader hears each
+  one's day and *past* or the days to it. The same kind twice on one day is refused by name.
+- **Points of contact:** a row for the Budget office, then one for each PMO (the program's PMOs, any other the plan has, any
+  other given a contact), a column for each appropriation: a name, a role and an email (a mail link), each person's
+  initials in a badge. Typed by hand, never read from the CCaR pull, so a pull never changes them. A row's *Edit* changes its
+  four appropriations at once, each checked before any is written. On a phone (640 px and narrower) the table is a list under
+  each PMO. **Departs from the build as first drawn:** a PMO and an Appropriation picker over the table were taken out before
+  it shipped. The page has no filter bar (its Services and Lanes switches would change nothing here), and §78 holds that
+  whatever narrows a screen carries a chip in that bar and is put back by Clear all; every PMO and appropriation is shown.
+- **Saved and carried:** in the plan file as `st.pulse` (`msg` by month, `meet`, `poc`), checked at the door (`st_check`
+  refuses a file whose Pulse is out of shape, naming *Sustainment Pulse*). A view-only copy carries it whole and only shows it:
+  every setter refuses there and no button that writes is drawn. *Import from last version* takes the months, meetings (by day
+  and kind) and contacts (by PMO and appropriation) this page lacks and never writes over what it has; its message names
+  *Sustainment Pulse* and how many of each it took.
+- **The Pop colours are this page's alone.** §82 holds that adding a token colour is a change to the rule and needs Brad's
+  word: his choice of the Pop mock-up (*"Go with Pop"*) is that word, for this page only. The colours are scoped to `.pl` and
+  are on things that are not controls: the heading band (blue to purple), each card's top edge (message purple, dates teal,
+  contacts orange), the meeting marks, the appropriations' headings (O&M blue, Full Fund green, Initial Spares burnt orange, OPN
+  purple) and the initials badges. Every button, field and picker on the page is §82's own. White words only on colours that
+  clear 4.5:1.
+- **His open questions, as logged, answered by default** (he has not said otherwise): no pointer to it on the Overview; not
+  printed; a contact is a name, a role and an email (no phone).
+- **Help** has a section, *Sustainment Pulse*, in the keeper's page and in a copy.
+- **A text box's floor:** §82 had set every text box's least height to 0, and no view drew one where the design check
+  looked until this page's message box. It now has the field's 30 px floor, as every field; its height is still its rows, so
+  SFWG mode's note box looks as it did.
+- **Checks:** `pulse.test.mjs` (72 checks): the setters, each refusal and that it changes nothing, the door, a saved file and a
+  copy carrying it, the copy refusing every setter, Import from last version taking only what is lacking; the page drawn and
+  written through its own forms (message, meetings, contacts, the phone list), and a copy drawing no button that
+  writes. Seven planted mistakes each fail it (the same-day refusal, *past* on the day itself, the door's kinds, the import
+  writing over, the copy's buttons, the message's text unescaped, the four contacts checked before writing). The design check
+  measures the page filled in and each of its three forms at 1440, 1366, 1024 and 390 px, and the copy's filled page;
+  `phone.test.mjs` measures it at 320 px with every other view.
+- Version `2026-12-20`.

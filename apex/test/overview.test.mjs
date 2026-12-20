@@ -92,7 +92,7 @@ try {
     let m = T.main();
     const nav = [...T.doc.querySelectorAll('#uiNav button')];
     C.eq('the menu lists every view, grouped by what a reader is looking for', nav.map(b => b.textContent),
-      ['Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs', 'PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual', 'Unfunded', 'CR Cash Needs', 'SRRB', 'Requirements', 'My PMO', 'Calendar', 'Charts', 'SFWG', 'Unobligated', 'Import Report', 'What Changed', 'Settings']   /* §83 Briefing first, Explore under Tools; §86 Plan vs Actual after OPN */);
+      ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs', 'PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual', 'Unfunded', 'CR Cash Needs', 'SRRB', 'Requirements', 'My PMO', 'Calendar', 'Charts', 'SFWG', 'Unobligated', 'Import Report', 'What Changed', 'Settings']   /* §83 Briefing first, Explore under Tools; §86 Plan vs Actual after OPN */);
     C.chk('§99 the page opens on the Overview, a view on the dark frame', T.opened === 'overview' && T.doc.querySelector('#uiNav [data-v=overview]').getAttribute('aria-pressed') === 'true' && m.className === 'ov');
     C.chk('§99 the Summary’s table comes first, its title above it, then By fiscal year', [...m.children].filter(e => e.id !== 'uiFilters')[0].classList.contains('ovsum')
       && m.querySelector('.ovsum h2.title').textContent.startsWith('F-35 Sustainment Financial Execution - Top-Line Snapshot') && !!m.querySelector('.ovsum table.top')

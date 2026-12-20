@@ -317,6 +317,21 @@ try {
     await measure(p, who + ' Outlook Annual, one office', phone);
     await p.evaluate(() => { const b = document.querySelector('[data-act=olmode][data-m=month]'); if (b) b.click(); }); await p.waitForTimeout(250);
   };
+  // §110 Sustainment Pulse filled in through the page's own setters, once a page; made-up words throughout
+  const pulse = p => p.evaluate(() => {
+    if (SP.pulseOf().meet.length) return true;
+    const t = new Date(), day = n => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const r = [SP.pulseSetMsg(day(0).slice(0, 7), 'Year-end push: confirm the next award dates in your record',
+      'Award packages for the next quarter go to contracting soon. Check every award date in your record: a line with no date is not counted in the CR window.\n\nBring your unfunded ranking up to date before the next SFWG.'),
+      SP.pulseSetMsg(day(-35).slice(0, 7) === day(0).slice(0, 7) ? day(-60).slice(0, 7) : day(-35).slice(0, 7), 'An earlier month', 'Earlier words.'),
+      SP.pulseSetMeet(null, { d: day(-8), k: 'sfwg', w: 'Funded list review' }), SP.pulseSetMeet(null, { d: day(9), k: 'sfwg', w: 'Unfunded ranking for the read-ahead' }),
+      SP.pulseSetMeet(null, { d: day(16), k: 'sfcb', w: 'Quarter decisions · read-ahead due a week before' }), SP.pulseSetMeet(null, { d: day(44), k: 'sfwg', w: '' }),
+      SP.pulseSetMeet(null, { d: day(72), k: 'sfcb', w: 'Mid-year review' }),
+      SP.pulseSetPocs(null, { om: { n: 'Pat Lin', r: 'O&M analyst', e: 'p.lin@example.mil' }, ff: { n: 'Mo Silva', r: 'Procurement analyst', e: 'm.silva@example.mil' },
+        sp: { n: 'Mo Silva', r: 'Procurement analyst', e: 'm.silva@example.mil' }, opn: { n: 'Ana Cole', r: 'OPN analyst', e: 'a.cole@example.mil' } }),
+      SP.pulseSetPocs('Air Vehicle (AV)', { om: { n: 'Dana Reyes', r: 'Financial manager', e: 'dana.reyes.longer.address@example.mil' }, sp: { n: 'Sam Okafor', r: 'Spares lead', e: 's.okafor@example.mil' } })];
+    return r.every(x => x.ok);
+  });
   let copyHtml = null;
   for (const [width, phone] of [[1440, false], [1366, false], [1024, false], [390, true]]) {
     const { p, errs, cx } = await open(width, PAGE, phone);
@@ -346,6 +361,17 @@ try {
     C.chk('at ' + width + ' px: SFWG mode’s Ranked 1–N opens, and a line moves', sr && sm);
     await measure(p, 'keeper ' + width + ' SFWG, Ranked 1–N', phone);
     await p.evaluate(() => { const b = document.querySelector('[data-act=sfwg][data-v=off]'); if (b) b.click(); }); await p.waitForTimeout(250);
+    // §110 Sustainment Pulse filled in (made-up words, the meetings around the page's own today) and each of its three forms
+    // open, at every width, a phone's too; the copy below is made with it filled, so the copy's Pulse is measured filled
+    const filled = await pulse(p);
+    C.chk('at ' + width + ' px: Sustainment Pulse is filled in: a message, five meetings, contacts', filled);
+    await go(p, 'pulse'); await measure(p, 'keeper ' + width + ' Sustainment Pulse, filled', phone);
+    for (const [act, what] of [['pledmsg', 'the message form'], ['pledmeet', 'the meeting form'], ['pledpoc', 'the contacts form']]) {
+      const ok = await p.evaluate(a => { const b = document.querySelector('#uiMain [data-act=' + a + ']'); if (b) b.click(); return !!b; }, act); await p.waitForTimeout(250);
+      C.chk('at ' + width + ' px: Sustainment Pulse, ' + what + ' opens', ok && await p.evaluate(() => !!document.getElementById('uiPlEd')));
+      await measure(p, 'keeper ' + width + ' Sustainment Pulse, ' + what, phone);
+      await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plcancel]'); if (b) b.click(); }); await p.waitForTimeout(200);
+    }
     // §101 the Outlook's Annual: before a start of the year is set (it says so), then with one set (O&M and Full Fund, from
     // the plan as imported), for All PMOs and for one office (its scorecard by IPT); the copy below is made with it set
     await annual(p, 'keeper ' + width, phone, true);
