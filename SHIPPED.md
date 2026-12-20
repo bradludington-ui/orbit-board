@@ -1,7 +1,7 @@
 ## Shipped
 
-### APEX 2026-12-20.2: the fiscal-year clock, Coming up, Every date, and dates of any kind -- item 212, built on Brad's "Build on top" of 20 Dec 2026; not merged
-CONTRACT §111 is its record. Built on top of 2026-12-20 (item 211), in the same pull request; neither has merged.
+### APEX 2026-12-20.2: the fiscal-year clock, Coming up, Every date, and dates of any kind -- item 212, built on Brad's "Build on top" of 20 Dec 2026; merged on his "Merge" of 20 Dec 2026, 7:59 AM EST (PR #129, merge commit 646385b1; GitHub's test run passed on 44a612da)
+CONTRACT §111 is its record. Built on top of 2026-12-20 (item 211), in the same pull request; both merged together.
 - **Dates of any kind:** besides an SFWG and an SFCB, an **Other** date with a name of its own (up to 40 characters), a
   blue square. The form's Kind picker offers the three and shows a Name box for Other.
 - **The fiscal-year clock** (the mock-up he chose): the year from 1 October at the top, the part gone coloured, a hand at
@@ -16,7 +16,7 @@ CONTRACT §111 is its record. Built on top of 2026-12-20 (item 211), in the same
   measures the page with Other dates, the date form with Other chosen and Every date open at 1440, 1366, 1024 and 390 px;
   `phone.test.mjs` at 320 px; the full run; photographs before and after at 1440, 1366, 390 and 320 px.
 
-### APEX 2026-12-20: Sustainment Pulse -- item 211, built on Brad's "Go on 211" of 20 Dec 2026; not merged
+### APEX 2026-12-20: Sustainment Pulse -- item 211, built on Brad's "Go on 211" of 20 Dec 2026; merged on his "Merge" of 20 Dec 2026, 7:59 AM EST (PR #129, merge commit 646385b1; GitHub's test run passed on 44a612da), with 2026-12-20.2
 CONTRACT §110 is its record. No figure, export or existing view changes.
 - **A new page, first under Briefing** (*Pulse* in the menu, his choice: the full name does not fit the menu at 1366 px),
   in the keeper's page and in a view-only copy: the month's message (past months kept and
