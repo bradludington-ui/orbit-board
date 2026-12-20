@@ -327,6 +327,8 @@ try {
       SP.pulseSetMeet(null, { d: day(-8), k: 'sfwg', w: 'Funded list review' }), SP.pulseSetMeet(null, { d: day(9), k: 'sfwg', w: 'Unfunded ranking for the read-ahead' }),
       SP.pulseSetMeet(null, { d: day(16), k: 'sfcb', w: 'Quarter decisions · read-ahead due a week before' }), SP.pulseSetMeet(null, { d: day(44), k: 'sfwg', w: '' }),
       SP.pulseSetMeet(null, { d: day(72), k: 'sfcb', w: 'Mid-year review' }),
+      // §111 Other dates, named by the keeper, one with the longest name a date may have (40 characters)
+      SP.pulseSetMeet(null, { d: day(12), k: 'other', n: 'Spend plans due', w: 'Every PMO, in CCaR' }), SP.pulseSetMeet(null, { d: day(30), k: 'other', n: 'Mid-year data call for every office, all', w: 'The longest name a date may have' }),
       SP.pulseSetPocs(null, { om: { n: 'Pat Lin', r: 'O&M analyst', e: 'p.lin@example.mil' }, ff: { n: 'Mo Silva', r: 'Procurement analyst', e: 'm.silva@example.mil' },
         sp: { n: 'Mo Silva', r: 'Procurement analyst', e: 'm.silva@example.mil' }, opn: { n: 'Ana Cole', r: 'OPN analyst', e: 'a.cole@example.mil' } }),
       SP.pulseSetPocs('Air Vehicle (AV)', { om: { n: 'Dana Reyes', r: 'Financial manager', e: 'dana.reyes.longer.address@example.mil' }, sp: { n: 'Sam Okafor', r: 'Spares lead', e: 's.okafor@example.mil' } })];
@@ -364,14 +366,23 @@ try {
     // §110 Sustainment Pulse filled in (made-up words, the meetings around the page's own today) and each of its three forms
     // open, at every width, a phone's too; the copy below is made with it filled, so the copy's Pulse is measured filled
     const filled = await pulse(p);
-    C.chk('at ' + width + ' px: Sustainment Pulse is filled in: a message, five meetings, contacts', filled);
+    C.chk('at ' + width + ' px: Sustainment Pulse is filled in: a message, five meetings, two other dates, contacts', filled);
     await go(p, 'pulse'); await measure(p, 'keeper ' + width + ' Sustainment Pulse, filled', phone);
-    for (const [act, what] of [['pledmsg', 'the message form'], ['pledmeet', 'the meeting form'], ['pledpoc', 'the contacts form']]) {
+    for (const [act, what] of [['pledmsg', 'the message form'], ['pledmeet', 'the date form'], ['pledpoc', 'the contacts form']]) {
       const ok = await p.evaluate(a => { const b = document.querySelector('#uiMain [data-act=' + a + ']'); if (b) b.click(); return !!b; }, act); await p.waitForTimeout(250);
       C.chk('at ' + width + ' px: Sustainment Pulse, ' + what + ' opens', ok && await p.evaluate(() => !!document.getElementById('uiPlEd')));
       await measure(p, 'keeper ' + width + ' Sustainment Pulse, ' + what, phone);
       await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plcancel]'); if (b) b.click(); }); await p.waitForTimeout(200);
     }
+    // §111 the date form with Other chosen (its Name box shown), and Every date open
+    const oth = await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=pledmeet][data-v=""]'); if (!b) return false; b.click(); const k = document.querySelector('#uiMain [data-f=k]'); k.value = 'other'; k.dispatchEvent(new Event('change', { bubbles: true })); return true; }); await p.waitForTimeout(250);
+    C.chk('at ' + width + ' px: Sustainment Pulse, the date form with Other chosen shows its Name box', oth && await p.evaluate(() => !!document.querySelector('#uiPlEd [data-f=n]')));
+    await measure(p, 'keeper ' + width + ' Sustainment Pulse, the date form, Other', phone);
+    await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plcancel]'); if (b) b.click(); }); await p.waitForTimeout(200);
+    const ev = await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plall]'); if (b) b.click(); return !!b; }); await p.waitForTimeout(250);
+    C.chk('at ' + width + ' px: Sustainment Pulse, Every date opens', ev && await p.evaluate(() => !!document.getElementById('uiPlAll')));
+    await measure(p, 'keeper ' + width + ' Sustainment Pulse, Every date', phone);
+    await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plall]'); if (b) b.click(); }); await p.waitForTimeout(200);
     // §101 the Outlook's Annual: before a start of the year is set (it says so), then with one set (O&M and Full Fund, from
     // the plan as imported), for All PMOs and for one office (its scorecard by IPT); the copy below is made with it set
     await annual(p, 'keeper ' + width, phone, true);

@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-20';
+SP.VERSION = '2026-12-20.2';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -357,12 +357,15 @@ function st_checkMonthRecord(R) {
 // timeline for SFWGs and SFCBs"; the name and the colours his: "Go with Pop and Sustainment Pulse"). The keeper's own words,
 // saved in the file and carried in a view-only copy, which only shows them:
 //   msg:  {'YYYY-MM': {h, t, at}}                        one message a month: its headline and text
-//   meet: [{id, d: 'YYYY-MM-DD', k: 'sfwg'|'sfcb', w, at}]  the SFWG and SFCB dates, each with a line of what it covers
+//   meet: [{id, d: 'YYYY-MM-DD', k: 'sfwg'|'sfcb'|'other', n, w, at}]  the dates: an SFWG, an SFCB or another date the
+//         keeper names (§111: n, its name, on an Other date alone), each with a line of what it covers
 //   poc:  {bo: {ap: {n, r, e}}, pmo: {key: {l, ap: {ap: {n, r, e}}}}}   who to contact: the budget office and each PMO, by
 //         appropriation (key: the PMO's SP.normKey, l: its name as shown), each a name, a role and an email
 // Every part is text, held to ST_PULSE's lengths; nothing in it is read by a figure.
-const ST_PULSE = Object.freeze({ h: 150, t: 4000, w: 150, n: 80, r: 80, e: 120, l: 120, id: 40 });
-const ST_PULSE_KINDS = Object.freeze(['sfwg', 'sfcb']);
+const ST_PULSE = Object.freeze({ h: 150, t: 4000, w: 150, n: 80, r: 80, e: 120, l: 120, id: 40, dn: 40 });
+// §111 (Brad, 20 Dec 2026: "I want to be able to add more than just SFWG and SFCB dates"): an Other date carries its own name
+const ST_PULSE_KINDS = Object.freeze(['sfwg', 'sfcb', 'other']);
+const st_pulseDn = m => m.k === 'other' ? st_pulseTxt(m.n, ST_PULSE.dn) && m.n !== '' : m.n === undefined;
 const st_pulseTxt = (v, max) => typeof v === 'string' && v.length <= max;
 const st_pulseDay = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof d === 'string' ? d : ''); if (!m) return false;
   const x = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return x.getUTCFullYear() === +m[1] && x.getUTCMonth() === +m[2] - 1 && x.getUTCDate() === +m[3]; };
@@ -377,9 +380,9 @@ function st_checkPulse(P) {
   if (P.msg !== undefined && !(st_isObj(P.msg) && Object.keys(P.msg).every(ym => st_pulseYm(ym) && st_isObj(P.msg[ym]) && st_pulseTxt(P.msg[ym].h, ST_PULSE.h) && P.msg[ym].h !== ''
     && st_pulseTxt(P.msg[ym].t, ST_PULSE.t) && (P.msg[ym].at === undefined || typeof P.msg[ym].at === 'string'))))
     return no + 'a message is not a month with a headline of up to ' + ST_PULSE.h + ' characters and text of up to ' + ST_PULSE.t + ')';
-  if (P.meet !== undefined && !(Array.isArray(P.meet) && P.meet.every(m => st_isObj(m) && st_pulseTxt(m.id, ST_PULSE.id) && m.id !== '' && st_pulseDay(m.d) && ST_PULSE_KINDS.includes(m.k)
+  if (P.meet !== undefined && !(Array.isArray(P.meet) && P.meet.every(m => st_isObj(m) && st_pulseTxt(m.id, ST_PULSE.id) && m.id !== '' && st_pulseDay(m.d) && ST_PULSE_KINDS.includes(m.k) && st_pulseDn(m)
     && st_pulseTxt(m.w, ST_PULSE.w) && (m.at === undefined || typeof m.at === 'string')) && new Set(P.meet.map(m => m.id)).size === P.meet.length))
-    return no + 'a meeting is not an SFWG or SFCB on a day, each once)';
+    return no + 'a date is not an SFWG, an SFCB or a named date on a day, each once)';
   if (P.poc !== undefined) {
     const C = P.poc;
     const ok = st_isObj(C) && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
@@ -1328,13 +1331,13 @@ SP.takeSettings = function takeSettings(text, name) {
   // §110 Sustainment Pulse: a month's message, a meeting or a point of contact this page does not hold comes across; one it holds is kept
   const plIn = st_isObj(inc.pulse) && !st_checkPulse(inc.pulse) ? inc.pulse : null, plHave = SP.pulseOf();
   const plMsg = plIn && st_isObj(plIn.msg) ? Object.keys(plIn.msg).filter(ym => !st_own(plHave.msg, ym)) : [];
-  const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => x.d === m.d && x.k === m.k)) : [];
+  const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => st_pulseSame(x, m))) : [];
   const plPoc = [];
   if (plIn && st_isObj(plIn.poc)) {
     for (const ap of Object.keys(plIn.poc.bo || {})) if (!st_own(plHave.poc.bo, ap)) plPoc.push([null, null, ap, plIn.poc.bo[ap]]);
     for (const k of Object.keys(plIn.poc.pmo || {})) for (const ap of Object.keys(plIn.poc.pmo[k].ap)) if (!(plHave.poc.pmo[k] && st_own(plHave.poc.pmo[k].ap, ap))) plPoc.push([k, plIn.poc.pmo[k].l, ap, plIn.poc.pmo[k].ap[ap]]);
   }
-  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' meeting' + (plMeet.length === 1 ? '' : 's')
+  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
     + ', ' + plPoc.length + ' point' + (plPoc.length === 1 ? '' : 's') + ' of contact)');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
@@ -1391,7 +1394,7 @@ SP.takeSettings = function takeSettings(text, name) {
     const P = st_pulseF();
     for (const ym of plMsg) P.msg[ym] = st_clone(plIn.msg[ym]);
     for (const m of plMeet) { let n = P.meet.length + 1, id = m.id; while (P.meet.some(x => x.id === id)) id = 'm' + (n++); P.meet.push(Object.assign(st_clone(m), { id })); }
-    P.meet.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+    P.meet.sort(st_pulseOrd);
     for (const [k, l, ap, c] of plPoc) { if (k === null) P.poc.bo[ap] = st_clone(c); else { if (!P.poc.pmo[k]) P.poc.pmo[k] = { l, ap: {} }; P.poc.pmo[k].ap[ap] = st_clone(c); } }
     st_pulsePut(P);
   }
@@ -1797,22 +1800,28 @@ SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
   st_pulsePut(P);
   return { ok: true, changed: true };
 };
-// a meeting added (id null) or changed (its id): {d, k, w}. The same kind on the same day twice is refused.
+// a date added (id null) or changed (its id): {d, k, n, w}; n, its name, on an Other date alone (§111), and taken off any
+// other. The same kind on the same day twice is refused; two Other dates on one day, only under one name (case aside).
+// one date is another when its day and kind are the same, and, for an Other date, its name (case aside)
+const st_pulseSame = (x, m) => x.d === m.d && x.k === m.k && (m.k !== 'other' || String(x.n).toLowerCase() === String(m.n).toLowerCase());
+const st_pulseOrd = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : (a.n || '') < (b.n || '') ? -1 : (a.n || '') > (b.n || '') ? 1 : 0);
 SP.pulseSetMeet = function pulseSetMeet(id, m, nowIso) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
-  const d = st_pulseLine(m && m.d), k = String(m && m.k || ''), w = st_pulseLine(m && m.w);
-  if (!st_pulseDay(d)) return { ok: false, why: 'pick the day of the meeting' };
-  if (!ST_PULSE_KINDS.includes(k)) return { ok: false, why: 'say whether it is an SFWG or an SFCB' };
+  const d = st_pulseLine(m && m.d), k = String(m && m.k || ''), w = st_pulseLine(m && m.w), n = k === 'other' ? st_pulseLine(m && m.n) : undefined;
+  if (!st_pulseDay(d)) return { ok: false, why: 'pick the day' };
+  if (!ST_PULSE_KINDS.includes(k)) return { ok: false, why: 'say whether it is an SFWG, an SFCB or another date' };
+  if (k === 'other' && !n) return { ok: false, why: 'give the date a name (for example, Spend plans due)' };
+  if (k === 'other' && n.length > ST_PULSE.dn) return { ok: false, why: 'a name is at most ' + ST_PULSE.dn + ' characters (this one is ' + n.length + ')' };
   if (w.length > ST_PULSE.w) return { ok: false, why: 'what it covers is at most ' + ST_PULSE.w + ' characters (this is ' + w.length + ')' };
   const P = st_pulseF(), at = id === null || id === undefined ? -1 : P.meet.findIndex(x => x.id === id);
-  if (id !== null && id !== undefined && at < 0) return { ok: false, why: 'that meeting is no longer listed' };
-  if (P.meet.some((x, i) => i !== at && x.d === d && x.k === k)) return { ok: false, why: 'an ' + k.toUpperCase() + ' on ' + SP.dayWords(d) + ' is already listed' };
-  if (at >= 0 && P.meet[at].d === d && P.meet[at].k === k && P.meet[at].w === w) return { ok: true, changed: false, id };
-  const now = nowIso || new Date().toISOString();
+  if (id !== null && id !== undefined && at < 0) return { ok: false, why: 'that date is no longer listed' };
+  if (P.meet.some((x, i) => i !== at && st_pulseSame(x, { d, k, n }))) return { ok: false, why: (k === 'other' ? '“' + n + '”' : 'an ' + k.toUpperCase()) + ' on ' + SP.dayWords(d) + ' is already listed' };
+  if (at >= 0 && P.meet[at].d === d && P.meet[at].k === k && P.meet[at].n === n && P.meet[at].w === w) return { ok: true, changed: false, id };
+  const now = nowIso || new Date().toISOString(), rec = nid0 => Object.assign({ id: nid0, d, k }, n === undefined ? {} : { n }, { w, at: now });
   let nid = id;
-  if (at < 0) { let n = P.meet.length + 1; nid = 'm' + n; while (P.meet.some(x => x.id === nid)) nid = 'm' + (++n); P.meet.push({ id: nid, d, k, w, at: now }); }
-  else P.meet[at] = { id, d, k, w, at: now };
-  P.meet.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+  if (at < 0) { let c = P.meet.length + 1; nid = 'm' + c; while (P.meet.some(x => x.id === nid)) nid = 'm' + (++c); P.meet.push(rec(nid)); }
+  else P.meet[at] = rec(id);
+  P.meet.sort(st_pulseOrd);
   st_pulsePut(P);
   return { ok: true, changed: true, id: nid };
 };
@@ -1870,12 +1879,17 @@ SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
 SP.pulseView = function pulseView(today) {
   const P = SP.pulseOf(), ms = Object.keys(P.msg).sort().reverse(), day = st_pulseDay(today) ? today : SP.localDay(new Date());
   const t0 = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
-  const meet = P.meet.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0)).map(m => {
+  const meet = P.meet.slice().sort(st_pulseOrd).map(m => {
     const days = Math.round((Date.UTC(+m.d.slice(0, 4), +m.d.slice(5, 7) - 1, +m.d.slice(8, 10)) - t0) / 864e5);
     return Object.assign({}, m, { days, past: days < 0 });
   });
   const ni = meet.findIndex(m => !m.past);
-  return { today: day, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
+  // §111 the fiscal year that holds the day, for the clock: 1 Oct to 30 Sep, its length in days, how many are gone (the day
+  // itself counted as begun, so 1 Oct is 0 gone) and each date's place in it (pos: days since 1 Oct; null outside the year)
+  const fy = SP.fyOfMonth(+day.slice(0, 4), +day.slice(5, 7)), f0 = Date.UTC(fy - 1, 9, 1), f1 = Date.UTC(fy, 9, 1);
+  const len = Math.round((f1 - f0) / 864e5), gone = Math.round((t0 - f0) / 864e5);
+  for (const m of meet) { const pos = m.days + gone; m.pos = pos >= 0 && pos < len ? pos : null; }
+  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
     meet, next: ni < 0 ? null : meet[ni], after: ni < 0 ? null : meet.slice(ni + 1).find(m => m.k !== meet[ni].k) || meet[ni + 1] || null, poc: P.poc };
 };
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and CARRYING ONLY

@@ -1030,7 +1030,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .pltitle span{font-weight:400;opacity:.9}
 .pl .plnext{background:var(--plYellow);color:#1a1a1a;border-radius:10px;padding:8px 14px;font-size:13px;line-height:1.35;box-shadow:0 3px 0 #c9a227}
 .pl .plnext b{display:block;font-size:17px}
-.pl .plrow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
 .pl .plcard{min-width:0;background:#fff;border-radius:10px;padding:14px 20px;box-shadow:0 2px 10px rgba(15,30,60,.12);border-top:5px solid var(--plBlue)}
 .pl .plmsg{border-top-color:var(--plPurple)}
 .pl .plrh{border-top-color:var(--plTeal)}
@@ -1095,12 +1094,40 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
 .pl .plap.pa-om{color:var(--plBlue)}.pl .plap.pa-ff{color:var(--plGreen)}.pl .plap.pa-sp{color:var(--plOrange)}.pl .plap.pa-opn{color:var(--plPurple)}
 .pl .plmailf input{width:16em}
-@media (max-width:1100px){.pl .plrow{grid-template-columns:minmax(0,1fr)}}
+.pl .pltext{max-width:82ch}
+.pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
+.pl .plclockw{min-width:0}
+.pl svg.plclock{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.pl .plclock .plmon{font:700 15px Calibri,Carlito,sans-serif;fill:#4a5565}
+.pl .plclock .plpct{font:800 38px Calibri,Carlito,sans-serif;fill:var(--plNavy)}
+.pl .plclock .plsub{font:600 15px Calibri,Carlito,sans-serif;fill:#4a5565}
+.pl .plclock .pltod{font:700 14px Calibri,Carlito,sans-serif;fill:var(--plOrange)}
+.pl .plcuw .sub{margin:2px 0 6px}
+.pl ol.plcul{list-style:none;margin:0;padding:0}
+.pl .plcu{grid-template-columns:44px 22px minmax(0,1fr) auto auto;padding:6px 6px 6px 0;border-bottom:1px solid var(--sline);border-radius:0}
+.pl .plcu.plnextm{border-radius:8px;border-bottom-color:transparent}
+.pl .plcu .pldue{background:#eef1f5;color:#2d3746}
+.pl .plcu.pl-sfwg .pldue{background:#d7f2f4;color:var(--plTealD)}
+.pl .plcu.pl-sfcb .pldue{background:#fbe1ec;color:#a3124b}
+.pl .plcu.pl-other .pldue{background:#e3ebfa;color:var(--plBlue)}
+.pl .plmore{margin:6px 0 0;font-size:12px;color:var(--smut)}
+.pl .pl-other .plk{border-radius:2px;background:var(--plBlue);border-color:var(--plBlue)}
+.pl .pl-other .plc{background:#e3ebfa;color:var(--plBlue)}
+.pl .pllg{flex-wrap:wrap;justify-content:center}
+.pl .plhand{display:inline-block;width:16px;height:0;border-top:4px solid var(--plOrange);border-radius:2px}
+.pl .pltodaylg{color:var(--plOrange);font-weight:700}
+.pl .plall{margin-top:10px;padding-top:8px;border-top:1px solid var(--sline)}
+.pl .plname input{width:14em}
+@media (max-width:900px){.pl .plclockrow{grid-template-columns:minmax(0,1fr)}.pl svg.plclock{max-width:340px}}
 @media (max-width:640px){
   .pl .plmast{padding:12px 14px}.pl .pltitle{font-size:21px}
   .pl .plcard{padding:12px 12px}
   .pl table.plpoc{display:none}.pl .plpocl{display:block}
   .pl .plc{display:none}
+  .pl .plcu{grid-template-columns:44px 20px minmax(0,1fr) auto}
+  .pl .plcu .pldue{display:inline-block;grid-column:3;grid-row:2;justify-self:start;margin-top:2px}
+  .pl .plcu > button{grid-column:4;grid-row:1}
+  .pl .plname input{width:100%}
   .pl .plm{grid-template-columns:44px 20px minmax(0,1fr) auto}
   .pl .pltl::before{left:54px}
   .pl .plap{min-width:0;width:100%;padding:0}
@@ -8905,7 +8932,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-20';
+SP.VERSION = '2026-12-20.2';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -9150,8 +9177,9 @@ function st_checkMonthRecord(R) {
     && st_isObj(R[ap][ym]) && typeof R[ap][ym].at === 'string' && st_isObj(R[ap][ym].totals) && Object.keys(R[ap][ym].totals).every(fy => /^\d{4}$/.test(fy) && fig(R[ap][ym].totals[fy])) && pm(R[ap][ym].pmo)));
   return ok ? '' : 'its record of the year month by month is not in the shape this page reads';
 }
-const ST_PULSE = Object.freeze({ h: 150, t: 4000, w: 150, n: 80, r: 80, e: 120, l: 120, id: 40 });
-const ST_PULSE_KINDS = Object.freeze(['sfwg', 'sfcb']);
+const ST_PULSE = Object.freeze({ h: 150, t: 4000, w: 150, n: 80, r: 80, e: 120, l: 120, id: 40, dn: 40 });
+const ST_PULSE_KINDS = Object.freeze(['sfwg', 'sfcb', 'other']);
+const st_pulseDn = m => m.k === 'other' ? st_pulseTxt(m.n, ST_PULSE.dn) && m.n !== '' : m.n === undefined;
 const st_pulseTxt = (v, max) => typeof v === 'string' && v.length <= max;
 const st_pulseDay = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof d === 'string' ? d : ''); if (!m) return false;
   const x = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return x.getUTCFullYear() === +m[1] && x.getUTCMonth() === +m[2] - 1 && x.getUTCDate() === +m[3]; };
@@ -9166,9 +9194,9 @@ function st_checkPulse(P) {
   if (P.msg !== undefined && !(st_isObj(P.msg) && Object.keys(P.msg).every(ym => st_pulseYm(ym) && st_isObj(P.msg[ym]) && st_pulseTxt(P.msg[ym].h, ST_PULSE.h) && P.msg[ym].h !== ''
     && st_pulseTxt(P.msg[ym].t, ST_PULSE.t) && (P.msg[ym].at === undefined || typeof P.msg[ym].at === 'string'))))
     return no + 'a message is not a month with a headline of up to ' + ST_PULSE.h + ' characters and text of up to ' + ST_PULSE.t + ')';
-  if (P.meet !== undefined && !(Array.isArray(P.meet) && P.meet.every(m => st_isObj(m) && st_pulseTxt(m.id, ST_PULSE.id) && m.id !== '' && st_pulseDay(m.d) && ST_PULSE_KINDS.includes(m.k)
+  if (P.meet !== undefined && !(Array.isArray(P.meet) && P.meet.every(m => st_isObj(m) && st_pulseTxt(m.id, ST_PULSE.id) && m.id !== '' && st_pulseDay(m.d) && ST_PULSE_KINDS.includes(m.k) && st_pulseDn(m)
     && st_pulseTxt(m.w, ST_PULSE.w) && (m.at === undefined || typeof m.at === 'string')) && new Set(P.meet.map(m => m.id)).size === P.meet.length))
-    return no + 'a meeting is not an SFWG or SFCB on a day, each once)';
+    return no + 'a date is not an SFWG, an SFCB or a named date on a day, each once)';
   if (P.poc !== undefined) {
     const C = P.poc;
     const ok = st_isObj(C) && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
@@ -9950,13 +9978,13 @@ SP.takeSettings = function takeSettings(text, name) {
       + (nr ? ', the funded ranking of ' + nr + ' appropriation' + (nr === 1 ? '' : 's') + ' and year' + (nr === 1 ? '' : 's') : '') + ')'); }
   const plIn = st_isObj(inc.pulse) && !st_checkPulse(inc.pulse) ? inc.pulse : null, plHave = SP.pulseOf();
   const plMsg = plIn && st_isObj(plIn.msg) ? Object.keys(plIn.msg).filter(ym => !st_own(plHave.msg, ym)) : [];
-  const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => x.d === m.d && x.k === m.k)) : [];
+  const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => st_pulseSame(x, m))) : [];
   const plPoc = [];
   if (plIn && st_isObj(plIn.poc)) {
     for (const ap of Object.keys(plIn.poc.bo || {})) if (!st_own(plHave.poc.bo, ap)) plPoc.push([null, null, ap, plIn.poc.bo[ap]]);
     for (const k of Object.keys(plIn.poc.pmo || {})) for (const ap of Object.keys(plIn.poc.pmo[k].ap)) if (!(plHave.poc.pmo[k] && st_own(plHave.poc.pmo[k].ap, ap))) plPoc.push([k, plIn.poc.pmo[k].l, ap, plIn.poc.pmo[k].ap[ap]]);
   }
-  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' meeting' + (plMeet.length === 1 ? '' : 's')
+  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
     + ', ' + plPoc.length + ' point' + (plPoc.length === 1 ? '' : 's') + ' of contact)');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
@@ -10008,7 +10036,7 @@ SP.takeSettings = function takeSettings(text, name) {
     const P = st_pulseF();
     for (const ym of plMsg) P.msg[ym] = st_clone(plIn.msg[ym]);
     for (const m of plMeet) { let n = P.meet.length + 1, id = m.id; while (P.meet.some(x => x.id === id)) id = 'm' + (n++); P.meet.push(Object.assign(st_clone(m), { id })); }
-    P.meet.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+    P.meet.sort(st_pulseOrd);
     for (const [k, l, ap, c] of plPoc) { if (k === null) P.poc.bo[ap] = st_clone(c); else { if (!P.poc.pmo[k]) P.poc.pmo[k] = { l, ap: {} }; P.poc.pmo[k].ap[ap] = st_clone(c); } }
     st_pulsePut(P);
   }
@@ -10359,21 +10387,25 @@ SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
   st_pulsePut(P);
   return { ok: true, changed: true };
 };
+const st_pulseSame = (x, m) => x.d === m.d && x.k === m.k && (m.k !== 'other' || String(x.n).toLowerCase() === String(m.n).toLowerCase());
+const st_pulseOrd = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : (a.n || '') < (b.n || '') ? -1 : (a.n || '') > (b.n || '') ? 1 : 0);
 SP.pulseSetMeet = function pulseSetMeet(id, m, nowIso) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
-  const d = st_pulseLine(m && m.d), k = String(m && m.k || ''), w = st_pulseLine(m && m.w);
-  if (!st_pulseDay(d)) return { ok: false, why: 'pick the day of the meeting' };
-  if (!ST_PULSE_KINDS.includes(k)) return { ok: false, why: 'say whether it is an SFWG or an SFCB' };
+  const d = st_pulseLine(m && m.d), k = String(m && m.k || ''), w = st_pulseLine(m && m.w), n = k === 'other' ? st_pulseLine(m && m.n) : undefined;
+  if (!st_pulseDay(d)) return { ok: false, why: 'pick the day' };
+  if (!ST_PULSE_KINDS.includes(k)) return { ok: false, why: 'say whether it is an SFWG, an SFCB or another date' };
+  if (k === 'other' && !n) return { ok: false, why: 'give the date a name (for example, Spend plans due)' };
+  if (k === 'other' && n.length > ST_PULSE.dn) return { ok: false, why: 'a name is at most ' + ST_PULSE.dn + ' characters (this one is ' + n.length + ')' };
   if (w.length > ST_PULSE.w) return { ok: false, why: 'what it covers is at most ' + ST_PULSE.w + ' characters (this is ' + w.length + ')' };
   const P = st_pulseF(), at = id === null || id === undefined ? -1 : P.meet.findIndex(x => x.id === id);
-  if (id !== null && id !== undefined && at < 0) return { ok: false, why: 'that meeting is no longer listed' };
-  if (P.meet.some((x, i) => i !== at && x.d === d && x.k === k)) return { ok: false, why: 'an ' + k.toUpperCase() + ' on ' + SP.dayWords(d) + ' is already listed' };
-  if (at >= 0 && P.meet[at].d === d && P.meet[at].k === k && P.meet[at].w === w) return { ok: true, changed: false, id };
-  const now = nowIso || new Date().toISOString();
+  if (id !== null && id !== undefined && at < 0) return { ok: false, why: 'that date is no longer listed' };
+  if (P.meet.some((x, i) => i !== at && st_pulseSame(x, { d, k, n }))) return { ok: false, why: (k === 'other' ? '“' + n + '”' : 'an ' + k.toUpperCase()) + ' on ' + SP.dayWords(d) + ' is already listed' };
+  if (at >= 0 && P.meet[at].d === d && P.meet[at].k === k && P.meet[at].n === n && P.meet[at].w === w) return { ok: true, changed: false, id };
+  const now = nowIso || new Date().toISOString(), rec = nid0 => Object.assign({ id: nid0, d, k }, n === undefined ? {} : { n }, { w, at: now });
   let nid = id;
-  if (at < 0) { let n = P.meet.length + 1; nid = 'm' + n; while (P.meet.some(x => x.id === nid)) nid = 'm' + (++n); P.meet.push({ id: nid, d, k, w, at: now }); }
-  else P.meet[at] = { id, d, k, w, at: now };
-  P.meet.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+  if (at < 0) { let c = P.meet.length + 1; nid = 'm' + c; while (P.meet.some(x => x.id === nid)) nid = 'm' + (++c); P.meet.push(rec(nid)); }
+  else P.meet[at] = rec(id);
+  P.meet.sort(st_pulseOrd);
   st_pulsePut(P);
   return { ok: true, changed: true, id: nid };
 };
@@ -10426,12 +10458,15 @@ SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
 SP.pulseView = function pulseView(today) {
   const P = SP.pulseOf(), ms = Object.keys(P.msg).sort().reverse(), day = st_pulseDay(today) ? today : SP.localDay(new Date());
   const t0 = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
-  const meet = P.meet.slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0)).map(m => {
+  const meet = P.meet.slice().sort(st_pulseOrd).map(m => {
     const days = Math.round((Date.UTC(+m.d.slice(0, 4), +m.d.slice(5, 7) - 1, +m.d.slice(8, 10)) - t0) / 864e5);
     return Object.assign({}, m, { days, past: days < 0 });
   });
   const ni = meet.findIndex(m => !m.past);
-  return { today: day, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
+  const fy = SP.fyOfMonth(+day.slice(0, 4), +day.slice(5, 7)), f0 = Date.UTC(fy - 1, 9, 1), f1 = Date.UTC(fy, 9, 1);
+  const len = Math.round((f1 - f0) / 864e5), gone = Math.round((t0 - f0) / 864e5);
+  for (const m of meet) { const pos = m.days + gone; m.pos = pos >= 0 && pos < len ? pos : null; }
+  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
     meet, next: ni < 0 ? null : meet[ni], after: ni < 0 ? null : meet.slice(ni + 1).find(m => m.k !== meet[ni].k) || meet[ni + 1] || null, poc: P.poc };
 };
 SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
@@ -11000,7 +11035,7 @@ const ui = {
   rs: { on: false, ap: null, fy: null, moved: null },
   sfwg: { tab: 'funded', ap: null, fy: null, sort: 'big', show: '', open: new Set(), closed: new Set(), back: UI_HOME, by: 'pmo', moved: null },
   sfM: null,
-  pl: { ed: null, read: null },
+  pl: { ed: null, read: null, all: false },
   ufrEd: null,
   cr: { start: '', end: '', tab: '', pmo: null },
   srrb: { pmo: null, ap: null, fy: null, q: '', ob: null },
@@ -14307,14 +14342,17 @@ function ui_vHelpAll() {
       'A requirement’s name in either opens it on Find a requirement.',
     ])
     + '<h3 class="sub">Sustainment Pulse</h3>' + li([
-      '<strong>Sustainment Pulse</strong> (<strong>Pulse</strong> in the menu, first under Briefing) is the page to send people to each month. It has three parts: this month’s message, the SFWG and SFCB dates, and the points of contact.',
+      '<strong>Sustainment Pulse</strong> (<strong>Pulse</strong> in the menu, first under Briefing) is the page to send people to each month. It has three parts: this month’s message, the dates (SFWG, SFCB and any other you name), and the points of contact.',
       '<strong>The message.</strong> One message a month, with a headline and its text; a blank line in the text starts a new paragraph. The newest message is shown, and the months before it are listed under it: press one to read it. '
       + 'The person who keeps the plan writes it with <strong>Write a message</strong> and changes it with <strong>Edit this message</strong>. Emptying both boxes and saving removes that month’s message.',
-      '<strong>SFWG and SFCB dates.</strong> Each meeting has a day, a kind (SFWG, a teal ring; SFCB, a magenta diamond) and, if you like, a line saying what it covers. The dashed line is today; the next meeting is lit and the box at the top counts the days to it. '
-      + 'Meetings already held are greyed. Add one with <strong>Add a meeting</strong>; change or remove one with its <strong>Edit</strong>. The same kind cannot be listed twice on one day.',
+      '<strong>The dates.</strong> Each date has a day, a kind and, if you like, a line saying what it covers. The kind is an SFWG (a teal ring), an SFCB (a magenta diamond) or <strong>Other</strong> (a blue square), which takes a name of its own, up to 40 characters: a deadline, a review, a data call. '
+      + 'Add one with <strong>Add a date</strong>; change or remove one with its <strong>Edit</strong>. The same kind cannot be listed twice on one day, nor two Other dates of one name.',
+      '<strong>The fiscal-year clock.</strong> The year as a dial: 1 October at the top, running clockwise to 30 September. The part of the year gone is coloured, the orange hand is today, and the middle says how much of the year has gone. '
+      + 'Each date of the year sits on its day: SFWGs on the coloured band, SFCBs just inside it, Other dates just outside it, so two dates a week apart do not cover each other. Dates held are faded; the next one sits on a yellow ring. Point at a mark to see its name and day.',
+      '<strong>Coming up</strong>, beside the clock, lists the last date held this fiscal year and the next eight, each with the days to it. <strong>Every date</strong> opens the whole list, every year, with a dashed line at today; press it again to close it.',
       '<strong>Points of contact.</strong> One row for the Budget office and one for each PMO, with a name, a role and an email for each appropriation. They are typed here by hand and never read from the CCaR pull. '
       + 'An email opens your mail program. A row’s <strong>Edit</strong> changes its four appropriations at once; leave an appropriation’s three boxes empty when it has no contact. On a phone the contacts are a list under each PMO.',
-      'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, meetings and contacts this page does not have yet.',
+      'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates and contacts this page does not have yet.',
     ])
     + '<h3 class="sub">The Outlook: Month and Annual</h3>' + li([
       '<strong>Outlook</strong>, under Briefing, has <strong>Month</strong> and <strong>Annual</strong> at its top. It opens on Month, the Monthly Outlook: one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
@@ -14876,7 +14914,9 @@ function ui_offWords(M) {
   const parts = (ln.length ? [ui_andW(ln) + (ln.length === 1 ? ' is' : ' are') + ' not counted'] : []).concat(sv.length ? [ui_andW(sv) + (sv.length === 1 ? ' is' : ' are') + ' left out'] : []);
   return parts.length ? 'This browser keeps the filter bar’s switches from an earlier visit: ' + parts.join(', and ') + '. Clear all, in the bar at the top of the view, counts it all again.' : '';
 }
-const UI_PL_KIND = { sfwg: ['SFWG', 'Sustainment Financial Working Group'], sfcb: ['SFCB', 'Sustainment Financial Control Board'] };
+const UI_PL_KIND = { sfwg: ['SFWG', 'Sustainment Financial Working Group'], sfcb: ['SFCB', 'Sustainment Financial Control Board'], other: ['Other', 'Another date'] };
+function ui_plNm(m) { return m.k === 'other' ? String(m.n || 'Other') : (UI_PL_KIND[m.k] || ['A date'])[0]; }
+function ui_plLong(m) { return m.k === 'other' ? String(m.n || 'Other') : (UI_PL_KIND[m.k] || ['', 'A date'])[1]; }
 function ui_plCan() { return !ui_vo() && typeof SP.pulseSetMsg === 'function'; }
 function ui_plDays(n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 1 ? 'in ' + n + ' days' : n === -1 ? 'yesterday' : -n + ' days ago'; }
 function ui_plDay(d) { const w = SP.dayWords(d); return w ? w.replace(/ \d{4}$/, '') : ''; }
@@ -14897,7 +14937,7 @@ function ui_plOpen(kind, x) {
   if (kind === 'msg') { const P = SP.pulseOf(), ym = x || today.slice(0, 7), m = P.msg[ym];
     ui.pl.ed = { kind, ym, from: m ? ym : null, h: m ? m.h : '', t: m ? m.t : '', err: '' }; }
   if (kind === 'meet') { const m = x ? SP.pulseOf().meet.find(z => z.id === x) : null;
-    ui.pl.ed = { kind, id: m ? m.id : null, d: m ? m.d : '', k: m ? m.k : 'sfwg', w: m ? m.w : '', err: '' }; }
+    ui.pl.ed = { kind, id: m ? m.id : null, d: m ? m.d : '', k: m ? m.k : 'sfwg', n: m && m.n ? m.n : '', w: m ? m.w : '', err: '' }; }
   if (kind === 'poc') { const P = SP.pulseOf(), C = ui_plCells(P, x[0]);
     ui.pl.ed = { kind, key: x[0], l: x[1], c: Object.fromEntries(SP.APS.map(a => [a.id, Object.assign({ n: '', r: '', e: '' }, C[a.id] || {})])), err: '' }; }
 }
@@ -14906,7 +14946,7 @@ function ui_plRead() {
   if (!F || !root) return F;
   const v = n => { const x = root.querySelector('[data-f="' + n + '"]'); return x ? x.value : undefined; };
   if (F.kind === 'msg') for (const n of ['ym', 'h', 't']) { const x = v(n); if (x !== undefined) F[n] = x; }
-  if (F.kind === 'meet') for (const n of ['d', 'k', 'w']) { const x = v(n); if (x !== undefined) F[n] = x; }
+  if (F.kind === 'meet') for (const n of ['d', 'k', 'n', 'w']) { const x = v(n); if (x !== undefined) F[n] = x; }
   if (F.kind === 'poc') for (const a of SP.APS) for (const n of ['n', 'r', 'e']) { const x = v(a.id + '.' + n); if (x !== undefined) F.c[a.id][n] = x; }
   return F;
 }
@@ -14914,7 +14954,7 @@ function ui_plFocus() { try { const r = ui.els.main && ui.els.main.querySelector
 function ui_plBack(F) {
   if (!F) return null;
   if (F.kind === 'msg') return ['pledmsg:' + F.ym, 'pledmsg:new'];
-  if (F.kind === 'meet') return F.id ? ['pledmeet:' + F.id, 'pledmeet:new'] : ['pledmeet:new'];
+  if (F.kind === 'meet') return F.id ? ['pledmeetc:' + F.id, 'pledmeet:' + F.id, 'pledmeet:new'] : ['pledmeet:new'];
   return ['pledpoc:' + (F.key === null ? '#bo' : F.key), 'pledpocl:' + (F.key === null ? '#bo' : F.key)];
 }
 function ui_plSave(del) {
@@ -14926,9 +14966,9 @@ function ui_plSave(del) {
     said = del ? 'The message for ' + SP.monthWords(F.from || F.ym) + ' is taken off.' : 'The message for ' + SP.monthWords(F.ym) + ' is saved.';
     if (r && r.ok && !del) ui.pl.read = null;
   } else if (F.kind === 'meet') {
-    r = del ? SP.pulseDelMeet(F.id) : SP.pulseSetMeet(F.id, { d: F.d, k: F.k, w: F.w });
-    const nm = (UI_PL_KIND[F.k] || ['A meeting'])[0] + ' on ' + (SP.dayWords(F.d) || 'that day');
-    said = del ? 'The ' + nm + ' is taken off the timeline.' : F.id ? 'The ' + nm + ' is saved.' : 'The ' + nm + ' is added to the timeline.';
+    r = del ? SP.pulseDelMeet(F.id) : SP.pulseSetMeet(F.id, { d: F.d, k: F.k, n: F.n, w: F.w });
+    const nm = (F.k === 'other' ? '“' + (String(F.n || '').trim() || 'Other') + '”' : (UI_PL_KIND[F.k] || ['date'])[0]) + ' on ' + (SP.dayWords(F.d) || 'that day');
+    said = del ? 'The ' + nm + ' is taken off the dates.' : F.id ? 'The ' + nm + ' is saved.' : 'The ' + nm + ' is added to the dates.';
   } else {
     r = SP.pulseSetPocs(F.key, del ? Object.fromEntries(SP.APS.map(a => [a.id, { n: '', r: '', e: '' }])) : F.c);
     said = del ? 'The points of contact for ' + F.l + ' are cleared.' : 'The points of contact for ' + F.l + ' are saved.';
@@ -14952,10 +14992,11 @@ function ui_plFormHtml(kind) {
     + fld('Message', '<textarea data-act="plf" data-f="t" data-fkey="plf:t" rows="7" maxlength="4000">' + ui_e(F.t) + '</textarea>', 'plwide plblock')
     + '<p class="cardnote">A blank line starts a new paragraph. Each month keeps its own message; the newest month’s is the one shown, and the months before it are listed under it.</p>'
     + err + acts(F.from ? 'Save the message' : 'Add the message', F.from ? 'Take this message off' : '') + '</div>';
-  if (kind === 'meet') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the meeting' : 'Add a meeting') + '"><div class="plfrow">'
+  if (kind === 'meet') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the date' : 'Add a date') + '"><div class="plfrow">'
     + fld('Day', '<input type="date" data-act="plf" data-f="d" data-fkey="plf:d" value="' + ui_e(F.d) + '">')
-    + fld('Meeting', '<select data-act="plf" data-f="k" data-fkey="plf:k">' + Object.keys(UI_PL_KIND).map(k => '<option value="' + k + '"' + (F.k === k ? ' selected' : '') + '>' + UI_PL_KIND[k][0] + '</option>').join('') + '</select>')
-    + fld('What it covers (optional)', txt('w', F.w, 150), 'plwide') + '</div>' + err + acts(F.id ? 'Save the meeting' : 'Add the meeting', F.id ? 'Take it off' : '') + '</div>';
+    + fld('Kind', '<select data-act="plf" data-f="k" data-fkey="plf:k">' + Object.keys(UI_PL_KIND).map(k => '<option value="' + k + '"' + (F.k === k ? ' selected' : '') + '>' + (k === 'other' ? 'Other (name it)' : UI_PL_KIND[k][0]) + '</option>').join('') + '</select>')
+    + (F.k === 'other' ? fld('Name', txt('n', F.n, 40, ' placeholder="For example, Spend plans due"'), 'plname') : '')
+    + fld('What it covers (optional)', txt('w', F.w, 150), 'plwide') + '</div>' + err + acts(F.id ? 'Save the date' : 'Add the date', F.id ? 'Take it off' : '') + '</div>';
   return '<div class="pled" id="uiPlEd" role="group" aria-label="Points of contact for ' + ui_e(F.l) + '"><h4 class="sub">Points of contact for ' + ui_e(F.l) + '</h4>'
     + SP.APS.map(a => '<div class="plfrow plpocrow"><span class="plap pa-' + a.id + '">' + ui_e(a.label) + '</span>'
       + fld('Name', txt(a.id + '.n', F.c[a.id].n, 80, ' aria-label="' + ui_e(a.label) + ': name"'))
@@ -14963,11 +15004,40 @@ function ui_plFormHtml(kind) {
       + fld('Email', '<input type="email" data-act="plf" data-f="' + a.id + '.e" maxlength="120" value="' + ui_e(F.c[a.id].e) + '" data-fkey="plf:' + a.id + '.e" aria-label="' + ui_e(a.label) + ': email">', 'plmailf') + '</div>').join('')
     + '<p class="cardnote">Leave an appropriation’s three boxes empty when the PMO has no contact for it.</p>' + err + acts('Save the contacts', 'Clear all four') + '</div>';
 }
+const UI_PL_R = { sfwg: 132, sfcb: 102, other: 162 };
+function ui_plClock(V) {
+  const Y = V.year, c = 200, f = n => Math.round(n * 100) / 100;
+  const ang = pos => (-90 + 360 * pos / Y.len) * Math.PI / 180, pt = (pos, r) => [f(c + r * Math.cos(ang(pos))), f(c + r * Math.sin(ang(pos)))];
+  const day0 = Date.UTC(Y.fy - 1, 9, 1), mpos = i => Math.round((Date.UTC(Y.fy - 1, 9 + i, 1) - day0) / 864e5);
+  let g = '<defs><linearGradient id="uiPlGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1546a8"/><stop offset="1" stop-color="#7b1fa2"/></linearGradient></defs>'
+    + '<circle cx="' + c + '" cy="' + c + '" r="132" fill="none" stroke="#e6e9f0" stroke-width="20"/>';
+  if (Y.gone > 0) { const [x0, y0] = pt(0, 132), [x1, y1] = pt(Y.gone, 132);
+    g += '<path class="plgone" d="M' + x0 + ' ' + y0 + ' A132 132 0 ' + (Y.gone > Y.len / 2 ? 1 : 0) + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="url(#uiPlGrad)" stroke-width="20"/>'; }
+  for (let i = 0; i < 12; i++) { const [a, b] = pt(mpos(i), 121), [x, y] = pt(mpos(i), 143), [tx, ty] = pt((mpos(i) + mpos(i + 1)) / 2, 186);
+    g += '<line x1="' + a + '" y1="' + b + '" x2="' + x + '" y2="' + y + '" stroke="#fff" stroke-width="3"/>'
+      + '<text class="plmon" x="' + tx + '" y="' + f(ty + 5) + '" text-anchor="middle">' + SP.CAL_MONTHS[(9 + i) % 12] + '</text>'; }
+  for (const m of V.meet) { if (m.pos === null) continue;
+    const r = UI_PL_R[m.k] || 162, [x, y] = pt(m.pos, r), next = V.next && V.next.id === m.id;
+    const tip = '<title>' + ui_e(ui_plNm(m) + ' · ' + SP.dayWords(m.d) + (m.w ? ' · ' + m.w : '')) + '</title>';
+    const mk = m.k === 'sfwg' ? '<circle cx="' + x + '" cy="' + y + '" r="8" fill="#fff" stroke="#00838f" stroke-width="4"/>'
+      : m.k === 'sfcb' ? '<rect x="' + f(x - 7) + '" y="' + f(y - 7) + '" width="14" height="14" fill="#c2185b" transform="rotate(45 ' + x + ' ' + y + ')"/>'
+      : '<rect x="' + f(x - 7) + '" y="' + f(y - 7) + '" width="14" height="14" rx="2" fill="#1546a8"/>';
+    g += '<g class="plmk plmk-' + m.k + (m.past ? ' plmkpast' : '') + (next ? ' plmknext' : '') + '" data-id="' + ui_e(m.id) + '"' + (m.past ? ' opacity="0.4"' : '') + '>' + tip
+      + (next ? '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#ffd54f"/>' : '') + mk + '</g>'; }
+  const [h0x, h0y] = pt(Y.gone, 74), [h1x, h1y] = pt(Y.gone, 150);
+  g += '<g class="plhandg"><line x1="' + h0x + '" y1="' + h0y + '" x2="' + h1x + '" y2="' + h1y + '" stroke="#bf360c" stroke-width="4" stroke-linecap="round"/><circle cx="' + h0x + '" cy="' + h0y + '" r="5" fill="#bf360c"/></g>'
+    + '<text class="plpct" x="' + c + '" y="' + (c + 4) + '" text-anchor="middle">' + Y.pct + '%</text>'
+    + '<text class="plsub" x="' + c + '" y="' + (c + 26) + '" text-anchor="middle">of ' + ui_e(SP.fyText(Y.fy)) + ' gone</text>'
+    + '<text class="pltod" x="' + c + '" y="' + (c + 48) + '" text-anchor="middle">Today · ' + ui_e(ui_plDay(V.today)) + '</text>';
+  const say = SP.fyText(Y.fy) + ' as a clock, 1 October to 30 September: ' + Y.pct + '% of the year gone, today ' + SP.dayWords(V.today) + '.'
+    + (V.next ? ' Next: ' + ui_plNm(V.next) + ', ' + SP.dayWords(V.next.d) + ', ' + ui_plDays(V.next.days) + '.' : ' No date ahead.') + ' Coming up lists the dates in words.';
+  return '<svg class="plclock" id="uiPlClock" viewBox="0 0 400 400" role="img" aria-label="' + ui_e(say) + '">' + g + '</svg>';
+}
 function ui_vPulse(M) {
   const can = ui_plCan(), V = SP.pulseView(ui_today()), P = SP.pulseOf(), U = ui.pl;
   const msgYm = U.read && P.msg[U.read] ? U.read : V.msg ? V.msg.ym : null, msg = msgYm ? Object.assign({ ym: msgYm }, P.msg[msgYm]) : null;
-  const nx = V.next ? '<div class="plnext" id="uiPlNext"><b>Next: ' + UI_PL_KIND[V.next.k][0] + ', ' + ui_e(ui_plDay(V.next.d)) + '</b><span>' + ui_e(ui_plDays(V.next.days))
-    + (V.after ? ' · then ' + UI_PL_KIND[V.after.k][0] + ', ' + ui_e(ui_plDay(V.after.d)) : '') + '</span></div>' : '';
+  const nx = V.next ? '<div class="plnext" id="uiPlNext"><b>Next: ' + ui_e(ui_plNm(V.next)) + ', ' + ui_e(ui_plDay(V.next.d)) + '</b><span>' + ui_e(ui_plDays(V.next.days))
+    + (V.after ? ' · then ' + ui_e(ui_plNm(V.after)) + ', ' + ui_e(ui_plDay(V.after.d)) : '') + '</span></div>' : '';
   const head = '<div class="plmast"><h2 class="pltitle">Sustainment Pulse <span>· ' + ui_e(SP.monthWords(msg ? msg.ym : V.today.slice(0, 7))) + '</span></h2>' + nx + '</div>';
   const others = Object.keys(P.msg).sort().reverse().filter(ym => ym !== (msg && msg.ym));
   const past = others.length ? '<p class="plpast">' + (U.read ? 'Other messages: ' : 'Past messages: ') + others.map(ym => '<button type="button" class="tg pllink" data-act="plread" data-v="' + ym + '" data-fkey="plread:' + ym + '">' + ui_e(SP.monthWords(ym)) + '</button>').join(' · ')
@@ -14980,18 +15050,33 @@ function ui_vPulse(M) {
         : U.read && V.msg && U.read !== V.msg.ym ? '<div class="acts"><button type="button" data-act="plread" data-v="" data-fkey="plread:back">Back to the newest</button></div>' : '')
     : '<span class="plkk">Monthly message</span><p class="none" id="uiPlNoMsg">No message yet.</p>' + (can ? '<div class="acts"><button type="button" class="primary" data-act="pledmsg" data-v="" data-fkey="pledmsg:new">Write a message</button></div>' : '');
   const msgCard = '<section class="plcard plmsg" id="uiPlMsg" aria-label="Monthly message">' + msgBody + '</section>';
+  const nm = m => ui_plNm(m);
+  const pill = m => m.past ? 'held' : ui_plDays(m.days);
+  const edit = (m, fk) => can ? '<button type="button" data-act="pledmeet" data-v="' + ui_e(m.id) + '" data-fkey="' + fk + ':' + ui_e(m.id) + '" aria-label="Edit the ' + ui_e(nm(m)) + ' on ' + ui_e(SP.dayWords(m.d)) + '">Edit</button>' : '';
+  const inYr = V.meet.filter(m => m.pos !== null), lastHeld = inYr.filter(m => m.past).slice(-1), ahead = inYr.filter(m => !m.past);
+  const CU_MAX = 8, cu = lastHeld.concat(ahead.slice(0, CU_MAX)), more = ahead.length - Math.min(ahead.length, CU_MAX);
+  const fyW = SP.fyText(V.year.fy);
+  const cuList = cu.length ? '<ol class="plcul" id="uiPlCu">' + cu.map(m => { const next = V.next && V.next.id === m.id;
+    return '<li class="plm plcu pl-' + m.k + (m.past ? ' plpastm' : '') + (next ? ' plnextm' : '') + '"><span class="pld">' + ui_e(String(+m.d.slice(8, 10))) + '<small>' + ui_e(SP.CAL_MONTHS[+m.d.slice(5, 7) - 1]) + '</small></span>'
+      + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(nm(m)) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + '</span></span>'
+      + '<span class="plc pldue">' + ui_e(pill(m)) + '</span>' + edit(m, 'pledmeetc') + '</li>'; }).join('') + '</ol>'
+      + (more ? '<p class="plmore">And ' + more + ' more later in ' + ui_e(fyW) + ': Every date lists them.</p>' : ahead.length ? '' : '<p class="plmore">No more dates in ' + ui_e(fyW) + '.</p>')
+    : '<p class="none" id="uiPlNoMeet">' + (V.meet.length ? 'No dates in ' + ui_e(fyW) + ' yet.' : 'No dates yet.') + '</p>';
   const tl = V.meet.length ? '<ol class="pltl" id="uiPlTl">' + V.meet.map((m, i) => {
     const today = i > 0 && V.meet[i - 1].past && !m.past || (i === 0 && !m.past && V.meet.some(x => x.past));
     const line = (V.meet.some(x => x.past) && V.meet.some(x => !x.past) && today) ? '<li class="pltoday" aria-hidden="true"><span>Today · ' + ui_e(ui_plDay(V.today)) + '</span></li>' : '';
-    const nm = UI_PL_KIND[m.k], next = V.next && V.next.id === m.id;
-    return line + '<li class="plm pl-' + m.k + (m.past ? ' plpastm' : '') + (next ? ' plnextm' : '') + '"><span class="pld">' + ui_e(String(+m.d.slice(8, 10))) + '<small>' + ui_e(SP.CAL_MONTHS[+m.d.slice(5, 7) - 1]) + '</small></span>'
-      + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(nm[1]) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + (m.past ? ', past' : ', ' + ui_plDays(m.days)) + '</span></span>'
-      + '<span class="plc">' + nm[0] + (next ? ' · ' + ui_e(ui_plDays(m.days)) : '') + '</span>'
-      + (can ? '<button type="button" data-act="pledmeet" data-v="' + ui_e(m.id) + '" data-fkey="pledmeet:' + ui_e(m.id) + '" aria-label="Edit the ' + nm[0] + ' on ' + ui_e(SP.dayWords(m.d)) + '">Edit</button>' : '') + '</li>';
-  }).join('') + '</ol><p class="pllg"><span class="pl-sfwg"><span class="plk" aria-hidden="true"></span>SFWG</span><span class="pl-sfcb"><span class="plk" aria-hidden="true"></span>SFCB</span></p>'
-    : '<p class="none" id="uiPlNoMeet">No SFWG or SFCB dates yet.</p>';
-  const rhCard = '<section class="plcard plrh" id="uiPlRh" aria-label="SFWG and SFCB dates"><span class="plkk">Battle rhythm</span><h3 class="plhead">SFWG and SFCB dates</h3>'
-    + ui_plFormHtml('meet') + tl + (can && !(U.ed && U.ed.kind === 'meet') ? '<div class="acts"><button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a meeting</button></div>' : '') + '</section>';
+    const next = V.next && V.next.id === m.id;
+    return line + '<li class="plm pl-' + m.k + (m.past ? ' plpastm' : '') + (next ? ' plnextm' : '') + '"><span class="pld">' + ui_e(String(+m.d.slice(8, 10))) + '<small>' + ui_e(SP.CAL_MONTHS[+m.d.slice(5, 7) - 1]) + ' ' + ui_e(m.d.slice(2, 4)) + '</small></span>'
+      + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(ui_plLong(m)) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + (m.past ? ', past' : ', ' + ui_plDays(m.days)) + '</span></span>'
+      + '<span class="plc">' + ui_e(m.k === 'other' ? 'Other' : nm(m)) + (next ? ' · ' + ui_e(ui_plDays(m.days)) : '') + '</span>' + edit(m, 'pledmeet') + '</li>';
+  }).join('') + '</ol>' : '<p class="none">No dates yet.</p>';
+  const lg = '<p class="pllg"><span class="pl-sfwg"><span class="plk" aria-hidden="true"></span>SFWG</span><span class="pl-sfcb"><span class="plk" aria-hidden="true"></span>SFCB</span><span class="pl-other"><span class="plk" aria-hidden="true"></span>Other</span><span class="pltodaylg"><span class="plhand" aria-hidden="true"></span>Today</span></p>';
+  const allBtn = V.meet.length ? '<button type="button" data-act="plall" data-fkey="plall" aria-pressed="' + (U.all ? 'true' : 'false') + '" aria-controls="uiPlAll">Every date (' + V.meet.length + ')</button>' : '';
+  const rhCard = '<section class="plcard plrh" id="uiPlRh" aria-label="Key dates"><span class="plkk">Battle rhythm · ' + ui_e(fyW) + '</span><h3 class="plhead">SFWG, SFCB and other dates</h3>'
+    + ui_plFormHtml('meet')
+    + '<div class="plclockrow"><div class="plclockw">' + ui_plClock(V) + lg + '</div><div class="plcuw"><h4 class="sub">Coming up</h4>' + cuList + '</div></div>'
+    + (can && !(U.ed && U.ed.kind === 'meet') || allBtn ? '<div class="acts">' + (can && !(U.ed && U.ed.kind === 'meet') ? '<button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a date</button>' : '') + allBtn + '</div>' : '')
+    + (U.all && V.meet.length ? '<div class="plall" id="uiPlAll"><h4 class="sub">Every date, every year</h4>' + tl + '</div>' : '') + '</section>';
   const rows = ui_plRows(M, P), has = rows.some(([k]) => Object.keys(ui_plCells(P, k)).length);
   const shown = rows, aps = SP.APS;
   ui.reg.plRows = shown;
@@ -15005,7 +15090,7 @@ function ui_vPulse(M) {
       + (can ? '<div class="acts"><button type="button" data-act="pledpoc" data-i="' + i + '" data-fkey="pledpocl:' + ui_e(k === null ? '#bo' : k) + '" aria-label="Edit the contacts for ' + ui_e(l) + '">Edit</button></div>' : ''); }).join('') + '</div>';
   const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">By PMO and appropriation</h3>'
     + ui_plFormHtml('poc') + (has || can ? tbl + list : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + '</section>';
-  return '<div class="pl" id="uiPulse">' + head + '<div class="plrow">' + msgCard + rhCard + '</div>' + pocCard + '</div>';
+  return '<div class="pl" id="uiPulse">' + head + msgCard + rhCard + pocCard + '</div>';
 }
 function ui_drawMain(M) {
   const v = ui.view;
@@ -15599,6 +15684,7 @@ function ui_onClick(ev) {
     case 'plsave': { ui_plSave(false); if (ui.pl.ed) ui_plFocus(); break; }
     case 'pldel': { ui_plSave(true); break; }
     case 'plcancel': { ui.focusTo = ui_plBack(ui.pl.ed); ui.pl.ed = null; ui_render(); break; }
+    case 'plall': { ui.pl.all = !ui.pl.all; ui_render(); break; }
     case 'plread': { const v = t.getAttribute('data-v'); ui.pl.read = v || null; ui.pl.ed = null; ui_render(); break; }
     case 'ufradd': { ui_edOpen(null, t.getAttribute('data-v') === 'rs' ? 'rs' : 'list'); ui_render(); ui_edFocus(); break; }
     case 'ufredit': { const e = ui.reg.ufrEd && ui.reg.ufrEd[Number(t.getAttribute('data-i'))]; if (e) { ui_edOpen(e, ui_rsLive() ? 'rs' : 'list'); ui_render(); ui_edFocus(); } break; }
@@ -15774,7 +15860,7 @@ function ui_onChange(ev) {
       return;
     }
     case 'ufredf': { ui_edRead(); return; }
-    case 'plf': { ui_plRead(); return; }
+    case 'plf': { ui_plRead(); if (t.getAttribute('data-f') === 'k') ui_render(); return; }
     case 'sffy': { ui.sfwg.fy = t.value || null; ui.rs.moved = null; ui.sfwg.moved = null; ui.sfwg.open = new Set(); ui_render(); return; }
     case 'sfrank': { const e = ui.reg.sfr && ui.reg.sfr[Number(t.getAttribute('data-i'))]; if (e && ui_sfRankCan()) ui_sfRank(e, t.value, true); return; }
     case 'sfsort': { ui.sfwg.sort = UI_SF_SORT.some(x => x[0] === t.value) ? t.value : 'big'; ui_render(); return; }

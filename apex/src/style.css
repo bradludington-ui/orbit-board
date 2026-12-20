@@ -1315,7 +1315,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .pltitle span{font-weight:400;opacity:.9}
 .pl .plnext{background:var(--plYellow);color:#1a1a1a;border-radius:10px;padding:8px 14px;font-size:13px;line-height:1.35;box-shadow:0 3px 0 #c9a227}
 .pl .plnext b{display:block;font-size:17px}
-.pl .plrow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
 .pl .plcard{min-width:0;background:#fff;border-radius:10px;padding:14px 20px;box-shadow:0 2px 10px rgba(15,30,60,.12);border-top:5px solid var(--plBlue)}
 .pl .plmsg{border-top-color:var(--plPurple)}
 .pl .plrh{border-top-color:var(--plTeal)}
@@ -1383,12 +1382,43 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
 .pl .plap.pa-om{color:var(--plBlue)}.pl .plap.pa-ff{color:var(--plGreen)}.pl .plap.pa-sp{color:var(--plOrange)}.pl .plap.pa-opn{color:var(--plPurple)}
 .pl .plmailf input{width:16em}
-@media (max-width:1100px){.pl .plrow{grid-template-columns:minmax(0,1fr)}}
+/* §111 THE FISCAL-YEAR CLOCK (Brad, 20 Dec 2026: "I like the fiscal year clock"): the dial beside Coming up, and Every date a
+   press away. The message has the page's width now, its lines held to a reading length; the dates card, the width the dial
+   and the list need side by side. The dial is a picture (role img, its label in words), drawn by its viewBox at any width. */
+.pl .pltext{max-width:82ch}
+.pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
+.pl .plclockw{min-width:0}
+.pl svg.plclock{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.pl .plclock .plmon{font:700 15px Calibri,Carlito,sans-serif;fill:#4a5565}
+.pl .plclock .plpct{font:800 38px Calibri,Carlito,sans-serif;fill:var(--plNavy)}
+.pl .plclock .plsub{font:600 15px Calibri,Carlito,sans-serif;fill:#4a5565}
+.pl .plclock .pltod{font:700 14px Calibri,Carlito,sans-serif;fill:var(--plOrange)}
+.pl .plcuw .sub{margin:2px 0 6px}
+.pl ol.plcul{list-style:none;margin:0;padding:0}
+.pl .plcu{grid-template-columns:44px 22px minmax(0,1fr) auto auto;padding:6px 6px 6px 0;border-bottom:1px solid var(--sline);border-radius:0}
+.pl .plcu.plnextm{border-radius:8px;border-bottom-color:transparent}
+.pl .plcu .pldue{background:#eef1f5;color:#2d3746}
+.pl .plcu.pl-sfwg .pldue{background:#d7f2f4;color:var(--plTealD)}
+.pl .plcu.pl-sfcb .pldue{background:#fbe1ec;color:#a3124b}
+.pl .plcu.pl-other .pldue{background:#e3ebfa;color:var(--plBlue)}
+.pl .plmore{margin:6px 0 0;font-size:12px;color:var(--smut)}
+.pl .pl-other .plk{border-radius:2px;background:var(--plBlue);border-color:var(--plBlue)}
+.pl .pl-other .plc{background:#e3ebfa;color:var(--plBlue)}
+.pl .pllg{flex-wrap:wrap;justify-content:center}
+.pl .plhand{display:inline-block;width:16px;height:0;border-top:4px solid var(--plOrange);border-radius:2px}
+.pl .pltodaylg{color:var(--plOrange);font-weight:700}
+.pl .plall{margin-top:10px;padding-top:8px;border-top:1px solid var(--sline)}
+.pl .plname input{width:14em}
+@media (max-width:900px){.pl .plclockrow{grid-template-columns:minmax(0,1fr)}.pl svg.plclock{max-width:340px}}
 @media (max-width:640px){
   .pl .plmast{padding:12px 14px}.pl .pltitle{font-size:21px}
   .pl .plcard{padding:12px 12px}
   .pl table.plpoc{display:none}.pl .plpocl{display:block}
   .pl .plc{display:none}
+  .pl .plcu{grid-template-columns:44px 20px minmax(0,1fr) auto}
+  .pl .plcu .pldue{display:inline-block;grid-column:3;grid-row:2;justify-self:start;margin-top:2px}
+  .pl .plcu > button{grid-column:4;grid-row:1}
+  .pl .plname input{width:100%}
   .pl .plm{grid-template-columns:44px 20px minmax(0,1fr) auto}
   .pl .pltl::before{left:54px}
   .pl .plap{min-width:0;width:100%;padding:0}

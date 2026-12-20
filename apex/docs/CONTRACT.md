@@ -4451,3 +4451,54 @@ export or existing view changes; the page still opens on the Overview (§99).
   measures the page filled in and each of its three forms at 1440, 1366, 1024 and 390 px, and the copy's filled page;
   `phone.test.mjs` measures it at 320 px with every other view.
 - Version `2026-12-20`.
+
+## §111 The fiscal-year clock, Coming up, Every date, and dates of any kind (Brad, 20 Dec 2026: "What options do I have for showing the calendar? Give me some options for top notch displays"; then "I like the fiscal year clock"; then "I want to be able to add more than just SFWG and SFCB dates. I want the coming up, but need the list to be visible if someone wants it. Build on top")
+
+Item 212. Built on top of §110, in the same pull request, before §110 merged (his "Build on top").
+
+- **Dates of any kind.** A date is an SFWG, an SFCB or **Other**. An Other date carries a name of its own (`n`, up to 40
+  characters, spaces at its ends taken off): a deadline, a review, a data call. The form's *Kind* picker offers the three,
+  and its *Name* box shows when Other is chosen. An Other date with no name, or one over 40 characters, is refused by
+  name and nothing changes. The same kind on one day twice is refused as before; two Other dates on one day are refused only
+  under one name (case aside). A name is kept on an Other date alone: an Other date changed to an SFWG or SFCB loses it. The
+  door (`st_check`) refuses an Other date with no name or too long a name, and an SFWG or SFCB that carries one. *Import from
+  last version* tells dates apart the same way (day, kind and, for an Other date, its name), and says *dates* where it said
+  *meetings*. The buttons say *Add a date*, *Add the date*, *Save the date*.
+- **The fiscal-year clock** (mock-up D of the five he was shown). The dates card shows the fiscal year that holds today as a
+  dial: 1 October at the top, clockwise to 30 September, the twelve months marked. The part of the year gone is coloured in
+  Pop's blue to purple and an orange hand points to today. The middle gives the share of the year gone (`year.pct`: days
+  from 1 October to today over the year's days, 365 or 366), *of FY27 gone* and *Today · 20 Dec*. Each date of the year sits
+  on its own day (`pos`: days since 1 October). SFWGs are teal rings on the year's band, SFCBs magenta diamonds just inside it,
+  and Other dates blue squares just outside it. On three rings, two dates a week apart never cover each other (the mock-up's
+  14 Jan ring covered part of 21 Jan's diamond). Dates held are faded and the next one sits on a yellow ring. A date outside
+  the year is not drawn. Pointing at a mark shows its name, day and what it covers. The dial is an SVG with a `viewBox`, drawn
+  to its card's width (at most 380 px; 340 px under 900 px), sharp on a 2× screen. It is a picture (`role="img"`) whose
+  label says the year, the share gone, today and the next date; Coming up says every date in words.
+- **Coming up**, beside the dial (under it at 900 px and narrower): the last date held this fiscal year, then the next eight,
+  each with its day, its mark, its name (SFWG, SFCB or the Other date's own), what it covers, and *held* or the days to it.
+  The next one is lit, and the keeper's *Edit* is on each row. More than eight ahead are counted (*And 3 more later in FY27:
+  Every date lists them*).
+- **Every date** is a button under the clock, with the count of dates (*Every date (17)*). It is not pressed when the page
+  opens. Pressed (`aria-pressed`), it opens the whole list as §110 drew it, every year, with the dashed line at today and
+  each date's year beside its month. Pressed again, it closes. Whether it is open is not saved. A view-only copy has it too.
+- **The page's order** is the heading, then the message across the page's width (its lines held to a reading length),
+  then the dates card, then the contacts. §110 set the message and the dates side by side; the clock and Coming up need the
+  width. This **departs from §110 as built**, and the reason is the room the dial and the list need beside each other.
+- **Colours:** Other dates take Pop's blue, which is already on this page (§110's word for Pop). No colour is added to §82.
+- **Not built:** the SFCB read-ahead shading (his question (b) of item 212) was not answered. It is not drawn.
+- **Help:** Sustainment Pulse's section says the kinds, the clock, Coming up and Every date.
+- **Checks:** `pulse.test.mjs` (103 checks, 31 new). The store: an Other date's name refused when missing or too long, two
+  names on one day, the same name twice refused (case aside), a name dropped when the kind changes. The door refuses an Other
+  date with no name or too long a name, and an SFWG with one. Import takes an Other date. The year of 20 Dec 2026 (FY2027,
+  365 days, 80 gone, 22%), 1 October and 30 September, a 366-day year, and each date's place worked out in the test from its
+  own day, with no place for a date outside the year. The page: the form's Name box, an unnamed Other date refused there. The
+  clock is labelled and has twelve months from October. Each mark is at the angle its day gives and on its kind's ring, both
+  worked out in the test. The hand is at today, the next date on the yellow ring, held dates faded, another year's not drawn.
+  Coming up lists in order with *held* and the days, at most eight, and counts the rest. Every date is shut, then opened,
+  then counted. Thirteen planted mistakes each fail it: an unnamed Other date let through, the door letting an SFWG carry a
+  name, one name twice in two cases, the year a day late, a next year's date on the dial, an SFCB on the SFWG's ring, the dial
+  run backwards, the hand a day behind, Every date open from the start, Coming up without the last date held, Coming up
+  listing every date ahead, the Name box never shown, and an Other date named Other. The design check measures the page
+  with two Other dates (one with a 40-character name), the date form with Other chosen, and Every date open, at 1440, 1366,
+  1024 and 390 px; `phone.test.mjs` measures it at 320 px.
+- Version `2026-12-20.2`.
