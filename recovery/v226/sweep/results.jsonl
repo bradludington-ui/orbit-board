@@ -1062,3 +1062,16 @@
 {"id":"v200-regtext-count-normalized","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":127605,"tried":3}
 {"id":"v200-regtext-spaces-collapsed","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":92698,"tried":2}
 {"id":"v200-regtext-empty-refused","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":111370,"tried":3}
+{"id":"v200-regtext-file-title-shown-cut","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":66281,"tried":2}
+{"id":"v200-regtext-long-title-retyped","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":121615,"tried":3}
+{"id":"v200-regtext-refusal-left-standing","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":74618,"tried":2}
+{"id":"v200-u14-read-writes-marks","status":"caught","by":"board","ms":1829660,"tried":2}
+{"id":"v200-regtext-kept-unsaved","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":1915632,"tried":4}
+{"id":"v200-u41-derived-guess","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":37625,"tried":2}
+{"id":"v200-regtext-clears-any-message","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":2362976,"tried":5}
+{"id":"v200-regtext-formula-cells","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":3454604,"tried":16}
+{"id":"v200-u41-unlisted","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":37722,"tried":2}
+{"id":"v200-u41-listed-off-om","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":43252,"tried":2}
+{"id":"v200-u41-no-field","status":"caught","by":"recon[35,36,37,38,39,40,41,42]","ms":45568,"tried":2}
+{"id":"v200-u41-dropped-on-opening","status":"caught","by":"board","ms":3888002,"tried":2}
+{"id":"v200-u41-capitals","status":"caught","by":"board","ms":3900003,"tried":2}
