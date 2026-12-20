@@ -485,3 +485,11 @@
 {"id":"v225-w2-whatif-kept","status":"caught","by":"board","ms":3825651,"tried":1}
 {"id":"v225-w2-clin-written","status":"caught","by":"board","ms":3744495,"tried":1}
 {"id":"v225-w2-years-in-place","status":"caught","by":"board","ms":3734932,"tried":1}
+{"id":"v225-w2-years-current-only","status":"caught","by":"board","ms":3724137,"tried":4}
+{"id":"v225-w2-others-unnamed","status":"caught","by":"board","ms":3666067,"tried":5}
+{"id":"v225-w2-view-not-refused","status":"caught","by":"board","ms":3612851,"tried":2}
+{"id":"v225-w2-box-in-view","status":"caught","by":"board","ms":3642876,"tried":1}
+{"id":"v225-w2-print-everything","status":"caught","by":"board","ms":3647939,"tried":1}
+{"id":"v225-w2-file-unmarked","status":"caught","by":"board","ms":3633963,"tried":1}
+{"id":"v225-w2-title-unmarked","status":"caught","by":"board","ms":3688346,"tried":1}
+{"id":"v225-rv168-settle-rankings","status":"caught","by":"board","ms":3635756,"tried":1}
