@@ -470,3 +470,10 @@
 {"id":"v225-rv157-cents-pots-kept","status":"caught","by":"board","ms":4104701,"tried":2}
 {"id":"v225-rv157-cents-always-copied","status":"caught","by":"board","ms":4108993,"tried":2}
 {"id":"v225-w2-lanes-ask-blind","status":"caught","by":"board","ms":2980029,"tried":1}
+{"id":"v225-w2-reopen-blind","status":"caught","by":"board","ms":5087755,"tried":23}
+{"id":"v225-w2-lanes-basis-blind","status":"caught","by":"board","ms":3994225,"tried":1}
+{"id":"v225-w2-budget-blind","status":"caught","by":"board","ms":3986508,"tried":1}
+{"id":"v225-w2-close-blind","status":"caught","by":"board","ms":3959395,"tried":20}
+{"id":"v225-w2-rollup-counted","status":"caught","by":"board","ms":3928199,"tried":4}
+{"id":"v225-w2-breakout-blind","status":"caught","by":"board","ms":3897797,"tried":7}
+{"id":"v225-w2-agree-blind","status":"caught","by":"board","ms":3991426,"tried":6}
