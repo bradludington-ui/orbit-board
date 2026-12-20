@@ -1247,3 +1247,14 @@
 {"id":"v200-cycreg-say-every-reads","status":"caught","by":"recon[52]","ms":454767,"tried":9}
 {"id":"v200-cycreg-at-empty-matches","status":"caught","by":"recon[52]","ms":4666321,"tried":37}
 {"id":"v200-cycreg-say-cycle-parenthesis","status":"caught","by":"recon[52]","ms":34627,"tried":2}
+{"id":"v200-cycreg-say-kept-unsaid","status":"caught","by":"recon[52]","ms":2757523,"tried":13}
+{"id":"v200-cycreg-advice-any-board","status":"caught","by":"recon[52]","ms":3592431,"tried":8}
+{"id":"v200-cycreg-cycle-reads-numbers","status":"caught","by":"recon[52]","ms":72996,"tried":2}
+{"id":"v200-cycreg-cycle-list-trimmed","status":"caught","by":"recon[52]","ms":3103793,"tried":11}
+{"id":"v200-cycreg-odd-plain-object","status":"caught","by":"recon[52]","ms":5186951,"tried":57}
+{"id":"v200-cycreg-tail-old-for-now","status":"caught","by":"recon[52]","ms":716088,"tried":11}
+{"id":"v200-cycreg-tail-plan-for-cycle","status":"caught","by":"recon[52]","ms":399797,"tried":6}
+{"id":"v200-cycreg-tail-full-for-any","status":"caught","by":"recon[52]","ms":573999,"tried":9}
+{"id":"v200-cycreg-tail-unstamped-old","status":"caught","by":"recon[52]","ms":749022,"tried":11}
+{"id":"v200-cycreg-tail-text-unkept","status":"caught","by":"recon[52]","ms":3053209,"tried":10}
+{"id":"v200-cycreg-tail-cycle-too-unsaid","status":"caught","by":"recon[52]","ms":424028,"tried":7}
