@@ -1504,7 +1504,36 @@ An ORBIT board change, not asked for by Brad; logged, not built.
   need the list to be visible if someone wants it. Build on top"*: (a) the clock with Coming up beside it, and the whole
   list a press away (*Every date*); (c) on top of 211, in PR #129. Added: an **Other** date with a name of its own. (b) not
   answered: no read-ahead shading.
-- **Built** on that answer as APEX 2026-12-20.2, CONTRACT §111. Not merged.
+- **Built** on that answer as APEX 2026-12-20.2, CONTRACT §111. Merged on his "Merge" of 20 Dec 2026, 7:59 AM EST (PR #129).
+- **(b) answered** (20 Dec 2026, asked again with the next go): *"Skip the shading"*: use Pulse for a month first. Not built.
+
+#### 213. APEX: Pulse's points of contact kept by hand: rename a PMO, add and delete one, two names in a cell (Brad, 20 Dec 2026; queued, not built)
+Brad, 20 Dec 2026: *"I need to be able to update the points of contact section in Pulse. I need to be able to change PMO names
+and add/delete them. In some cases I need to be able to input two names"*.
+- **What he sees today** (APEX 2026-12-20.2): the contacts table has one row for the Budget office and one for each PMO the
+  program names (`SP.PMO_ORDER`), plus any other PMO the plan's records name. The rows are drawn from those lists, so a row
+  cannot be renamed, none can be taken off, and one can be added only by a record naming a new PMO. Each appropriation's
+  cell holds one name, one role and one email (`st.pulse.poc`, `SP.pulseSetPoc`, CONTRACT §110).
+- **What testing showed:** read from the code (`ui_plRows`, `SP.pulseSetPoc`, the door check `st_checkPulse`); nothing run.
+- **Proposed fix:**
+  1. The contacts become the keeper's own list of rows, in the order he puts them: each row a name (up to 60 characters,
+     any words: "Air Vehicle (AV)", "AV and MxS"), and per appropriation its contacts. The first time a plan opens on this
+     version the list is filled from the rows shown today, with every contact already typed kept in place, so nothing on
+     screen changes until he edits it.
+  2. *Add a PMO* under the table; on each row's Edit form, the name is a box, and *Take it off* removes the row (asking
+     first, and naming how many contacts go with it). The row's name is only a label: no requirement, figure or filter
+     reads it, so renaming one moves nothing else.
+  3. A cell holds one or two contacts, each its own name, role and email; *Add a second name* on the form, and the table
+     prints both, one under the other.
+  4. The door check reads the new shape and an old one; a view-only copy shows it; Import from last version takes a row the
+     page lacks, never writing over one it has. An older APEX opening a plan saved by this one would refuse its contacts by
+     name rather than drop them (the door check already does this for a shape it does not know).
+  5. Tests, planted mistakes, a CONTRACT section, the design check, the full run, photographs before and after at 1440,
+     1366, 390 and 320 px.
+- **Questions for Brad:** (a) Is the Budget office a row like the others (renamed or taken off the same way), or always
+  first and always there (recommended)? (b) Two contacts each with their own role and email (recommended), or two names
+  sharing one role and one email? (c) Is two the most a cell holds, or should it take more? (d) Build it with the go of
+  20 Dec 2026 now being built (items 178, 186, 196, 209, 166, 169), in the same pull request, or on its own after?
 
 ## Later
 
