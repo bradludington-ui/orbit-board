@@ -1427,7 +1427,7 @@ An ORBIT board change, not asked for by Brad; logged, not built.
 - **Then** (19 Dec 2026, of the screen): *"On the dashboard, the line is too long. Reduce by 25%"*; asked what a title longer
   than that does, *"End in …"*. A record title on the screen holds 30em, about 68 characters; a longer one ends in "…" and
   shows whole on hover (and in Find, the workbook and the pictures). The pictures keep their 85.
-#### 211. APEX: a monthly Sustainment section: the message, points of contact, and the SFWG and SFCB dates (Brad, 19 Dec 2026: "If I were to add a banner or section for needs from the PMOs or some kind of Sustainment Messaging that I wanted to push out each month, how would I do that?"; then "Give me a mock up of what it would look like"; then "Dig deep and come up with really cool options. Provide at least four variantions"; then, 20 Dec 2026: "I like a Sustainment Message section but I need a cooler name like Sustainment Highlights or something. In here I can have my monthly message, POCs by PMO and appropriation, and have a timeline for SFWGs and SFCBs.")
+#### 211. APEX: Sustainment Pulse, a monthly section: the message, points of contact, and the SFWG and SFCB dates (Brad, 19 Dec 2026: "If I were to add a banner or section for needs from the PMOs or some kind of Sustainment Messaging that I wanted to push out each month, how would I do that?"; then "Give me a mock up of what it would look like"; then "Dig deep and come up with really cool options. Provide at least four variantions"; then, 20 Dec 2026: "I like a Sustainment Message section but I need a cooler name like Sustainment Highlights or something. In here I can have my monthly message, POCs by PMO and appropriation, and have a timeline for SFWGs and SFCBs.")
 - **What he sees today:** APEX has no place for a message to the PMOs. The SFWG and SFCB dates are kept nowhere
   (Calendar is the award calendar; SFWG mode is the meeting's working view, and only in the keeper's copy). The CCaR pull
   carries three name columns on each line (Contracting POC, Material Lead, PM/TPOC), which no screen reads (§81); there is no
@@ -1455,6 +1455,14 @@ An ORBIT board change, not asked for by Brad; logged, not built.
   Highlights*, *Battle Rhythm*, *Sustainment Brief*, *Sustainment Sitrep*, *The Sustainment Desk*. (b) Should the
   Overview show a one-line pointer to it when a new month's message is in? (c) Should the message and the dates print,
   on the Monthly Outlook or as a Slide Block? (d) Points of contact: name, role and email enough, or a phone number too?
+- **Colours** (20 Dec 2026): three versions were mocked up: *Calm* (APEX's own navy), *Pop* (a blue-to-purple heading with
+  the next meeting in a yellow box; each card topped in its own colour; SFWG a teal ring, SFCB a magenta diamond; each
+  appropriation its own heading colour, O&M blue, Full Fund green, Initial Spares burnt orange, OPN purple, with each
+  person's initials in a badge of that colour) and *Dark* (dark navy with gold and cyan). White text only on colours dark
+  enough to read it. The colours are this section's alone; no other page changes.
+- **His answer** (20 Dec 2026): *"Go with Pop and Sustainment Pulse"*: the section is named **Sustainment Pulse** and
+  drawn in **Pop**. (b) to (d) not yet answered; unless he says otherwise: (b) no pointer on the Overview, (c) not printed,
+  (d) name, role and email.
 - Nothing is built until he says go.
 ## Later
 
