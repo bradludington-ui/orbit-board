@@ -470,7 +470,7 @@ const MUTATIONS = [
     find: "  return SANDBOX? ('\u25e8 PMO COPY (snapshot of '+expStamp()",
     repl: "  return false? ('\u25e8 PMO COPY (snapshot of '+expStamp()" },
   { id: 'export-mark-undated', area: 'expStamp', what: 'the mark does not say WHEN the copy was published, so staleness cannot be judged',
-    find: "function expStamp(){ return (PMODE && PMODE.ts)? new Date(PMODE.ts).toISOString().slice(0,10) : ''; }",
+    find: "function expStamp(){ return (PMODE && PMODE.ts)? localDay(PMODE.ts) : ''; }",
     repl: "function expStamp(){ return ''; }" },
   { id: 'export-mark-buried', area: 'expTitle', what: 'the caveat is appended, so it lands mid-line and reads as part of the sheet name',
     find: "+', NOT the current plan)  \u2014  '+t) : t;",
@@ -3402,6 +3402,7 @@ const MUTATIONS = [
   // its years as written, and its view puts a year such as 2027.5 on screen. Caught by audit-other.mjs's "v2.25 W4 — the folder’s
   // earlier copies listed in a locked cycle’s view are that year’s, matched as written". The line stays, as Brad decided.
   { id: "v199-snapmatch-unescaped", area: "snapMatch", what: "a year's '.' matches any character, so in a locked cycle's view another year's earlier copies in the folder are listed as its own",
+    equivalent: "v2.27 (item 178): no year that is not four digits reaches the screen -- the door refuses one (v227-178-door-part-year), the opening mends one (v227-178-mend-none, v227-178-mend-drops) and a locked cycle's view reads its years mended (v227-178-lock-unmended, v227-178-held-whole), all asserted in audit-board's v2.27 block; an appropriation's slug is letters (APPN_SLUGS). snapMatch's escaping can no longer meet a character a pattern reads specially; audit-other's v2.25 W4 block now asserts the mended view",
     find: "const q=function(x){ return String(x).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); };",
     repl: "const q=function(x){ return String(x); };" },
   { id: "v199-mat-clinown-silent", area: "matBody", what: "the Classify grid does not say a prime's CLINs carry their own RCN / EEIC",
@@ -4888,8 +4889,8 @@ const MUTATIONS = [
     repl: "    cmp], null, xlsxHouse('Two Spend Plans'));\n" },
   // v2.04 (item 112): retargeted to the five-year workbook's new code -- the same defect, where it now lives
   { id: 'v200-u37-guard-exportfydpplan', area: "exportFydpPlan", what: "the refused writer’s null is not checked: exportFydpPlan goes on to a Blob, a download and its own word after the refusal",
-    find: "printed:new Date().toISOString().slice(0,10)});\n    if(!bytes) return;\n",
-    repl: "printed:new Date().toISOString().slice(0,10)});\n" },
+    find: "printed:localDay()});\n    if(!bytes) return;\n",
+    repl: "printed:localDay()});\n" },
   { id: "v200-u37-guard-exportcyccompare", area: "exportCycCompare", what: "the refused writer’s null is not checked: exportCycCompare goes on to a Blob, a download and its own word after the refusal",
     find: "  const bytes=buildXlsx(sheets, null, xlsxHouse('Cycle Comparison'));\n  if(!bytes) return;\n  const a=document.createElement('a');\n  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));\n  a.download=expName('ORBIT Cycle Comparison — '",
     repl: "  const bytes=buildXlsx(sheets, null, xlsxHouse('Cycle Comparison'));\n  const a=document.createElement('a');\n  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));\n  a.download=expName('ORBIT Cycle Comparison — '" },
@@ -6744,7 +6745,7 @@ const MUTATIONS = [
   { id: 'v207-121-review-no-pid', area: "pmoFmtVal", what: "the review never shows a proposal's PID",
     find: "    if(v.pid) parts.push(FL('pid')+' '+v.pid);", repl: "" },
   { id: 'v207-bae-register-bad-date', area: "budRegBody", what: "a BAE file entry with no readable date stops every redraw while the BAE register is open",
-    find: "esc(isFinite(new Date(x && x.ts))? new Date(x.ts).toISOString().slice(0,10) : '—')", repl: "esc(new Date(x.ts).toISOString().slice(0,10))" },
+    find: "esc(isFinite(new Date(x && x.ts))? localDay(x.ts) : '—')", repl: "esc(localDay(x.ts))" },
   // v207-spruills-estimate-no-totals: retired as obsolete in v2.19 -- spBodyDraw went with item 150 (an estimate whose appropriations carry no totals stops every redraw while the Spruills is open)
   // ==== end v2.07 item 121 -- what the test agents found ====
   // ==== v2.07 item 121 -- the adversarial review (checks in audit-other and audit-import, each proved against its fix reverted) ====
@@ -11472,8 +11473,8 @@ const MUTATIONS = [
   { id: 'v225-w2-print-everything', area: 'certPrint', what: "Print or save as PDF prints the whole page, not the certificate alone",
     find: "  d.classList.add('certPrint');", repl: "" },
   { id: 'v225-w2-file-unmarked', area: 'exportCert', what: "the certificate's file name does not go through expName: a PMO copy's carries no mark",
-    find: "a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');",
-    repl: "a.download=('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');" },
+    find: "a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+localDay(R.at)+'.xlsx');",
+    repl: "a.download=('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+localDay(R.at)+'.xlsx');" },
   { id: 'v225-w2-title-unmarked', area: 'exportCert', what: "the certificate workbook's title row is not the board's title: a PMO copy's carries no mark",
     find: "const rows=[[{v:expTitle()+'  —  ORBIT board certificate', s:TI}], []];", repl: "const rows=[[{v:'ORBIT board certificate', s:TI}], []];" },
   // ==== end v2.25 W2 ====
@@ -11550,6 +11551,45 @@ const MUTATIONS = [
   { id: 'v225-int-157-deltas-count', area: 'jrnlWhoBy', what: "the cycle deltas stop saying how many earlier lines named a requirement",
     find: "    w.n++; if(t>=w.t){", repl: "    if(t>=w.t){" },
   // ==== end v2.25 integration (the lead) ====
+  // ==== v2.27 (items 178, 169 b, 209) ====
+  { id: 'v227-178-cui-gone', area: 'saveFile', what: "the CUI line at the foot is not in the saved file (it was after the script, which the save cuts off)",
+    find: "<div class=\"cui cui-bottom\" role=\"note\">CUI//REL TO US DoW</div>\n<script type=\"application/json\" id=\"pubState\">", repl: "<script type=\"application/json\" id=\"pubState\">" },
+  { id: 'v227-178-excel-writes', area: 'exportExcel', what: "the Excel workbook reads its CLINs through clinList, which makes the entries it reads: exporting changes the plan",
+    find: "function exportExcel(){ return clinReadOnly((S.order||[]).filter(function(id){ return clinApplies(id); }), exportExcelRead); }",
+    repl: "function exportExcel(){ return exportExcelRead(); }" },
+  { id: 'v227-178-lock-unmended', area: 'cycView', what: "a lock's years are shown as they were taken: a damaged list of added requirements throws, a part year is shown",
+    find: "  yearsMend(V.years, null);                             // v2.27 (item 178): a year that is not whole is not shown\n  Object.keys(V.years).forEach(function(y){ customMend(V.years[y], y, true); });",
+    repl: "" },
+  { id: 'v227-178-wipct-writes', area: 'twoPlans', what: "Two Spend Plans reads a what-if through wiCfg, which makes the store it reads",
+    find: "  const W=(S.whatif && typeof S.whatif==='object')? S.whatif[plan==='a'?'a':'b'] : null;\n  const v=(W && typeof W==='object' && Object.prototype.hasOwnProperty.call(W, id))? W[id] : undefined;",
+    repl: "  const v=wiCfg()[plan==='a'?'a':'b'][id];" },
+  { id: 'v227-178-day-utc', area: 'expName', what: "a file's day is the UTC day: an export made in the evening is dated tomorrow",
+    find: "function localDay(t){ const d=(t===undefined)? new Date() : new Date(t), z=function(v){ return (v<10? '0' : '')+v; };\n  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }",
+    repl: "function localDay(t){ return ((t===undefined)? new Date() : new Date(t)).toISOString().slice(0,10); }" },
+  { id: 'v227-178-held-whole', area: 'cycHeld', what: "a lock whose only year is a part year says it holds no plan, where its view would mend the year",
+    find: "const Y={}; Object.keys(c.years||{}).forEach(function(k){ Y[k]=1; }); yearsMend(Y, null);", repl: "const Y={}; Object.keys(c.years||{}).filter(fyWhole).forEach(function(k){ Y[k]=1; });" },
+  { id: 'v227-178-door-part-year', area: 'inShapeWhy', what: "the door takes a year that is not a whole fiscal year",
+    find: "    for(const fy of Object.keys(o.years)) if(!fyWhole(fy)) return 'the year '+inShow(fy)+' at '+path+'.years is not a whole fiscal year';",
+    repl: "" },
+  { id: 'v227-178-mend-drops', area: 'normalizeStore', what: "a part year whose whole year is held is dropped on opening, not set aside",
+    find: "    else { if(aside) aside[k]=v; done.push({k:k, to:null}); }", repl: "    else { done.push({k:k, to:null}); }" },
+  { id: 'v227-178-mend-none', area: 'normalizeStore', what: "a part year is left as it is on opening: the plan does not open on it",
+    find: "    if(fyWhole(k)) return;\n    const v=Y[k], n=Math.trunc(Number(k)); delete Y[k];", repl: "    return;\n    const v=Y[k], n=Math.trunc(Number(k)); delete Y[k];" },
+  { id: 'v227-169-off-counts', area: 'usage', what: "the usage count counts while it is off",
+    find: "  const U=useRead(); if(!U.on || CYCVIEW) return;", repl: "  const U=useRead(); if(CYCVIEW) return;" },
+  { id: 'v227-169-diag-always', area: 'usage', what: "Save diagnostics holds the usage count whether or not it is ticked",
+    find: "  try{ const U=useRead(); if(U.diag){ const R=useRows(U);", repl: "  try{ const U=useRead(); if(true){ const R=useRows(U);" },
+  { id: 'v227-169-read-any', area: 'usage', what: "a stored count is read whatever its keys and values",
+    find: "      if(/^(nav|box):[A-Za-z][\\w-]{0,40}$/.test(k) && Number.isInteger(v) && v>0) n[k]=v; });", repl: "      n[k]=v; });" },
+  { id: 'v227-169-box-uncounted', area: 'usage', what: "a box that opens is not counted",
+    find: "    DLG.stack.push(rec); fresh.push(rec); useCount('box', bg.id); });", repl: "    DLG.stack.push(rec); fresh.push(rec); });" },
+  { id: 'v227-169-nav-uncounted', area: 'usage', what: "a left-menu entry is not counted",
+    find: "  useCount('nav', k);   // v2.27 (item 169 b): counted only while the usage count is on\n", repl: "" },
+  { id: 'v227-169-clear-keeps', area: 'usage', what: "Clear the count keeps the count",
+    find: "  U.n=Object.create(null); U.since=U.on? localDay(Date.now()) : '';", repl: "  U.since=U.on? localDay(Date.now()) : '';" },
+  { id: 'v227-209-list-closes', area: 'uiFly', what: "a ▸ list opened while a toolbar menu is open closes as it opens (the toolbar redraws it under the keyboard)",
+    find: "  if(t && t.nodeType===1 && !document.documentElement.contains(t)){", repl: "  if(false){" },
+  // ==== end v2.27 (items 178, 169 b, 209) ====
 
 ];
 

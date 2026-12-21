@@ -3130,6 +3130,18 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
   </div>
 </div>
 
+<!-- v2.27 (item 169 b): the usage count. Off until it is turned on; kept in this browser only (spmtUsage), never in the file, never
+     sent. It counts which left-menu entries and which boxes are opened, by their names on screen, never a figure, a title or a name. -->
+<div class="modal-bg" id="usePanel" onclick="if(event.target===this)toggleUse()">
+  <div class="modal" style="width:560px;max-width:96vw;max-height:88vh">
+    <h3 id="useH">USAGE COUNT <button class="x" onclick="toggleUse()">✕ Close</button></h3>
+    <p style="margin:0 0 8px;font-size:12px;line-height:1.5">How often each entry of the left menu and each box is opened <b>on this
+      computer</b>. It is kept in this browser only: never in the board file, never sent anywhere. It counts what is opened, never a figure,
+      a title or a name. Clear this computer removes it too.</p>
+    <div id="useBody"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="rcnPanel" onclick="if(event.target===this)toggleRcn()">
   <div class="modal" style="width:1080px;max-width:96vw">
     <h3>🗂 RCN / EEIC <button class="x" onclick="toggleRcn()">✕ Close</button></h3>
@@ -3350,6 +3362,9 @@ html[data-theme="parchment"],html[data-theme="blueprint"],html[data-theme="harbo
         aria-label="Close the record panel" onclick="drawerClose()"></button>
 
 
+<!-- v2.27 (item 178): the bottom CUI line sits above the main script, beside the rest of the page. After it, it was not yet in
+     the page when the script kept its own source (SRC0), so every board file the page wrote carried the top line only. -->
+<div class="cui cui-bottom" role="note">CUI//REL TO US DoW</div>
 <script type="application/json" id="pubState">null</script>
 <!-- A PMO COPY carries a mode here. It is baked in when the copy is published and is
      never written by the app at runtime, so a sandbox cannot quietly promote itself. -->
@@ -4351,7 +4366,7 @@ if(DATA.buys){
 }
 const BASE_ITEMS = DATA.items.slice();
 const BASE_ASK = {}; BASE_ITEMS.forEach(i=>BASE_ASK[i.id]=i.ask.slice());
-const BUILD='v2.26 (16 Dec 2026)';
+const BUILD='v2.27 (20 Dec 2026)';
 function dataPackOf(){
   // complete data payload so a SHELL template can rehydrate from any saved board
   return JSON.parse(JSON.stringify({
@@ -5541,7 +5556,7 @@ function exportRlgPlan(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([wb],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download=expName('ORBIT Funding Plan \u2014 '+(rlgLabel||'new requirement').replace(/[^A-Za-z0-9 ]+/g,' ').trim()
-    +' '+new Date().toISOString().slice(0,10)+'.xlsx');
+    +' '+localDay()+'.xlsx');
   a.click();
   setStat('\u2b07 Exported the funding plan \u2014 '+rows.length+' line'+(rows.length===1?'':'s')
     +', '+fM2(tot)+'.');
@@ -7095,6 +7110,7 @@ let MS;                                   // {base, cur, ts, years:{'2027':state
 // v2.14 RV1-D (oldfiles, also noticed): what opening mended in a year's list of added requirements (customMend), said once it is
 // open. Declared here because applyStore() runs at top level while the script is still being read (the BANDS_STD rule).
 let _customMended=[];
+let _yearMended=[];              // v2.27 (item 178): years whose key was not a whole fiscal year, mended on opening
 // v2.06 (item 117): the "from another year" picker -- the year chosen and what is ticked. Read while the board draws (once by the
 // strip's syncNaGrp() at boot, which v2.07 retired with the strip), so declared here (the BANDS_STD rule).
 let naFromFy=0, naFromSel={}, naFromFor=null;
@@ -7247,8 +7263,33 @@ function retiredDrop(raw){
     Object.keys(raw.years||{}).forEach(function(y){ const st=raw.years[y]; if(st && typeof st==='object' && Object.prototype.hasOwnProperty.call(st, 'aceMap')) delete st.aceMap; });
   }catch(e){}
 }
+// v2.27 (item 178): A YEAR IS A WHOLE FISCAL YEAR. Nothing checked a year key a file or this browser carried: a plan whose only year
+// was "2027.5" did not open (cur became 2027, which the years did not hold), and a locked cycle's "2027.5" was put on screen. No
+// ORBIT writes such a key. The doors refuse one (inShapeWhy); on opening each is mended, never dropped: a key whose whole part no
+// other year holds becomes that year, and any other is set aside, as found, in the store's yearsAside, where nothing reads it.
+function fyWhole(k){ return /^\d{4}$/.test(String(k)); }
+function yearsMend(Y, aside){
+  const done=[];
+  if(!Y || typeof Y!=='object' || Array.isArray(Y)) return done;
+  Object.keys(Y).forEach(function(k){
+    if(fyWhole(k)) return;
+    const v=Y[k], n=Math.trunc(Number(k)); delete Y[k];
+    if(isFinite(n) && fyWhole(String(n)) && !Object.prototype.hasOwnProperty.call(Y, String(n))){ Y[String(n)]=v; done.push({k:k, to:String(n)}); }
+    else { if(aside) aside[k]=v; done.push({k:k, to:null}); }
+  });
+  return done;
+}
+function yearMendSay(L){
+  if(!L || !L.length) return '';
+  return '\ud83d\udd27 <b>A year that was not a whole fiscal year was mended</b> \u2014 '+L.map(function(r){
+    return esc(r.k)+(r.to? ' is read as FY'+(+r.to%100) : ' was set aside in the file, where nothing reads it (that year is already held)'); }).join('; ')
+    +'. No ORBIT writes such a year; \ud83d\udcbe Save keeps the mended plan.';
+}
 function normalizeStore(raw){
   if(raw && raw.years && typeof raw.years==='object'){
+    { const ya=(raw.yearsAside && typeof raw.yearsAside==='object' && !Array.isArray(raw.yearsAside))? raw.yearsAside : {};
+      const d=yearsMend(raw.years, ya); if(Object.keys(ya).length) raw.yearsAside=ya;
+      if(d.length) try{ _yearMended.push.apply(_yearMended, d); }catch(e){} }
     raw.base=wholeOr(raw.base, 0);     // v2.00 (item 99): numbers from here on, whatever the file held
     raw.cur=wholeOr(raw.cur, 0);
     if(!raw.base) raw.base=BASE_FY_DEFAULT;
@@ -7287,6 +7328,7 @@ function applyStore(raw){
   let m0=0; try{ m0=_customMended.length; }catch(e){}
   try{ Object.keys(MS.years||{}).forEach(function(y){ customMend(MS.years[y], y); }); }catch(e){}
   try{ if(BOARD_OPENED && _customMended.length>m0){ _statQuiet=false; statKeep(customMendSay(_customMended.splice(m0), true)); } }catch(e){}
+  try{ if(BOARD_OPENED && _yearMended.length){ _statQuiet=false; statKeep(yearMendSay(_yearMended.splice(0))); } }catch(e){}   // v2.27 (item 178)
   // v2.09 (item 127): THE BOARD HOLDS NO OFFICE'S MARK. pmoFor says which office a PMO copy's work was saved for; a board that
   // kept one (a copy's state taken by a way no door watches) would bake it into every copy it published, and the copy every
   // office opens would read as one office's own file -- adopted by everyone, and saved over by that office.
@@ -8927,7 +8969,7 @@ function keptSaveFile(){
   const k=keptCopy();
   if(!k){ _keptMeta=null; setStat('Nothing is kept aside in this browser.'); render(); return; }
   let st=null; try{ st=JSON.parse(k.raw); }catch(e){ st=null; }
-  const stamp=new Date(k.meta.t||Date.now()).toISOString().slice(0,10);
+  const stamp=localDay(k.meta.t||Date.now());
   const a=document.createElement('a');
   if(st){
     const html=savedHtmlOf(pubsFor(st), {ts:CYCDB.ts||0, byAp:cycByAp()});
@@ -9131,7 +9173,7 @@ function fhLegacyRelease(h){ try{ _pfhGet(FNAME, function(old){ try{ if(old && h
   Promise.resolve(old.isSameEntry(h)).then(function(same){ if(same) _pfhPut(FNAME, null); }, function(){}); }catch(e){} }); }catch(e){} }
 // The file this page was opened from, by name (what the first Save suggests), and a new name beside it, dated.
 function fhOwnName(){ try{ const n=decodeURIComponent(String(location.pathname||'').split('/').pop()||''); return /\.html?$/i.test(n)? n : FNAME; }catch(e){ return FNAME; } }
-function fhNewName(){ return fhOwnName().replace(/\.html?$/i, '')+' — '+new Date().toISOString().slice(0,10)+'.html'; }
+function fhNewName(){ return fhOwnName().replace(/\.html?$/i, '')+' — '+localDay()+'.html'; }
 // SAVE AS A NEW FILE (the Save window, a new name): written as a Save is, and not remembered under this page (contract C25): later
 // Saves in this page write the new file, as a Save As does; this file, opened again, asks which file to save to.
 function fhSaveNew(){ if(sandboxBlock('Saving to a file')||cycBlock('Saving to a file')||impMixedBlock('Saving to the board file')) return;
@@ -9439,7 +9481,7 @@ function publishPmoCopy(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   a.download=expName(document.title.replace(/FY\d\d/,FYL())+' \u2014 PMO COPY \u2014 '
-    + new Date().toISOString().slice(0,10) + '.html');
+    + localDay() + '.html');
   a.click();
   setStat('\u{1F4E4} PMO copy published \u2014 upload it to Teams or the shared folder. '
     + 'It is read-only outward: offices can work in it, and send back a submittal you review.');
@@ -10003,7 +10045,7 @@ function pmoSubmit(){
   a.href=URL.createObjectURL(new Blob([JSON.stringify(pkg)],{type:'application/json'}));
   a.download=expName('ORBIT SUBMITTAL - '+pmo.replace(/[^A-Za-z0-9 _-]/g,'')+' - '
     + who.replace(/[^A-Za-z0-9 _-]/g,'')+' - '
-    + new Date().toISOString().slice(0,10)+'.json');
+    + localDay()+'.json');
   a.click();
   const nNew=secs.reduce(function(a, s){ return a+s.added.length; }, 0);
   const yrs=secs.filter(function(s){ return Object.keys(s.items).length || s.added.length || s.rank; }).map(function(s){ return s.fy; });
@@ -10373,7 +10415,7 @@ function pmoReport(){
   a.download=expName('ORBIT SUBMITTAL REVIEW - '
     + (PMOSUBS.length===1? String(subFrom(PMOSUBS[0])).replace(/[^A-Za-z0-9 _-]/g,'')
                          : PMOSUBS.length+' offices')+' - '
-    + new Date().toISOString().slice(0,10)+'.xlsx');
+    + localDay()+'.xlsx');
   a.click();
   setStat('\u{1F4C4} Change report exported \u2014 '+rows.length+' proposed change'+(rows.length===1?'':'s')
     + '. Nothing has been applied.');
@@ -11196,7 +11238,7 @@ function subBanner(){
 // Both marks go through ONE function each rather than onto each export. There are a dozen export
 // paths and twenty-four places a file gets its name; on a list that long the one that got missed
 // would be the one that mattered.
-function expStamp(){ return (PMODE && PMODE.ts)? new Date(PMODE.ts).toISOString().slice(0,10) : ''; }
+function expStamp(){ return (PMODE && PMODE.ts)? localDay(PMODE.ts) : ''; }
 // The title row -- or title slide -- of every exported artefact.
 function expTitle(){
   const t=document.title.replace(/FY\d\d/,FYL());
@@ -11205,6 +11247,10 @@ function expTitle(){
   return SANDBOX? ('◨ PMO COPY (snapshot of '+expStamp()+', NOT the current plan)  —  '+t) : t;
 }
 // The name the file lands under, so it is marked in the mail that forwards it as well as inside.
+// v2.27 (item 178): THE DAY A FILE IS NAMED FOR, AND PRINTED ON, IS THE LOCAL DAY. Every name took the UTC date, so an export made
+// after 7 pm Eastern was named for the next day. One helper, read by every file name, title row and printed line that states a day.
+function localDay(t){ const d=(t===undefined)? new Date() : new Date(t), z=function(v){ return (v<10? '0' : '')+v; };
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
 function expName(n){
   let s=String(n);
   if(CYCVIEW && !/LOCKED\]/.test(s)){ const j=s.lastIndexOf('.'); s=(j>0? s.slice(0,j) : s)+' ['+cycApTxt(CYCVIEW)+' LOCKED]'+(j>0? s.slice(j) : ''); }   // v2.05 (item 116): which appropriation's lock
@@ -12457,7 +12503,7 @@ function pkgIssue(ap, quiet){
   const savedOk=save()!==false;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(pkg)],{type:'application/json'}));
-  a.download=expName('ORBIT PACKAGE - '+(PKG_NAMES[ap]||ap)+' - issue '+seq+' - '+new Date().toISOString().slice(0,10)+'.json');
+  a.download=expName('ORBIT PACKAGE - '+(PKG_NAMES[ap]||ap)+' - issue '+seq+' - '+localDay()+'.json');
   a.click();
   // The staleness guard stands on this ledger entry, and save() only reaches browser storage.
   // Close the board without writing the file and the guard quietly stops protecting this
@@ -12567,7 +12613,7 @@ function pkgSendBack(ap){
              ts:Date.now(), by:whoAmI()||'', baseSig:'', via:'consolidated', ms:body};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(pkg)],{type:'application/json'}));
-  a.download=expName('ORBIT PACKAGE - '+nm+' - sent back - '+new Date().toISOString().slice(0,10)+'.json');
+  a.download=expName('ORBIT PACKAGE - '+nm+' - sent back - '+localDay()+'.json');
   a.click();
   setStat('\u2b06 '+esc(nm)+' saved as a return package. Send it to whoever sent you this file: on their board it '
     +'replaces '+esc(nm)+' and nothing else, after showing them every change. Nothing on this board changed.');
@@ -12589,7 +12635,7 @@ function pkgReturn(){
              baseSig:src? src.baseSig : '', ms:body};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(pkg)],{type:'application/json'}));
-  a.download=expName('ORBIT PACKAGE - '+(PKG_NAMES[ap]||ap)+' - return '+pkg.seq+' - '+new Date().toISOString().slice(0,10)+'.json');
+  a.download=expName('ORBIT PACKAGE - '+(PKG_NAMES[ap]||ap)+' - return '+pkg.seq+' - '+localDay()+'.json');
   a.click();
   // Record that it went, so the panel can say so and the board is not silent about work already
   // handed back. Nothing else here changes state, so this is the only reason to save.
@@ -13468,6 +13514,9 @@ function inShapeWhy(o, path, asPlan){
   // start only on an order list, and the board rebuilds a missing order when it loads the year - so a plan that
   // left it out skipped every id and award check and its ids reached the page. Each entry under a store's years
   // is checked as a plan here (asPlan); one that has its order is checked anyway when the walk reaches it.
+  // v2.27 (item 178): a store's or a lock's years are whole fiscal years, keyed by four digits
+  if(!asPlan && o.years && typeof o.years==='object' && !Array.isArray(o.years) && (/^(the saved state|the file)(\.appns\.[^.]+)?$/.test(path) || /\.cycles\.[^.]+$/.test(path)))
+    for(const fy of Object.keys(o.years)) if(!fyWhole(fy)) return 'the year '+inShow(fy)+' at '+path+'.years is not a whole fiscal year';
   if(!asPlan && o.years && typeof o.years==='object')
     for(const fy of Object.keys(o.years)){ const y=o.years[fy];
       if(y && typeof y==='object' && !Array.isArray(y) && !Array.isArray(y.order)
@@ -15109,7 +15158,7 @@ function exportOneAppn(){
       if(!html){ alert(_SLUGMAP[k].t+' could not be found on this board. Nothing was exported.'); return; }
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-      a.download=expName('ORBIT — '+_SLUGMAP[k].t+' only — '+new Date().toISOString().slice(0,10)+'.html');
+      a.download=expName('ORBIT — '+_SLUGMAP[k].t+' only — '+localDay()+'.html');
       a.click();
       // v2.00 (U32, U33): a file the door refuses -- a locked cycle's list that breaks the rule stays as it was locked -- is not told to
       // come back by Import one appropriation, which refuses it: it is told why, and what works for it (inRcnTail)
@@ -16564,7 +16613,7 @@ function crExport(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName('FY'+fy+' CRA APN OMN Oct-Mar - '+new Date().toISOString().slice(0,10)+'.xlsx');
+  a.download=expName('FY'+fy+' CRA APN OMN Oct-Mar - '+localDay()+'.xlsx');
   a.click();
   // v2.00 (U41): a code from a file the board does not recognize is a blank cell too, and is counted apart from no SI code
   const rawSi=rows.filter(function(e){ return itemById(e.id) && siRawOf(e.id)!==undefined; }).length;
@@ -16621,9 +16670,9 @@ function crGo(id){ if(crOpen) toggleCr(); attGo('oblig', id); }
 //      the XLSX reader; Spend Plan Source, QPE, ACE and the BAE budget registry
 // ==============================================================================================================
 // ---------- minimal XLSX reader (native browser decompression, no libraries) ----------
-// What the last workbook read actually contained. Populated by xlsxRead so the import can report
-// on a file it could not make sense of, instead of leaving the user to infer it from a blank chart.
-let XLSX_LAST={names:[], missing:[], unreadable:[], esc:{dec:0, kept:0}};
+// What the last workbook read did with OOXML's escapes (esc), which the import reports. v2.27 (item 178): the sheet names, missing
+// and unreadable sheets it also listed were read by nothing, and went.
+let XLSX_LAST={esc:{dec:0, kept:0}};
 // XML text back to characters. &amp; LAST: decoded first, the literal text "&lt;" would be turned
 // into "&lt;" and then into "<" by the following pass - one decode too many, and silent.
 function _xunesc(t){
@@ -16747,7 +16796,7 @@ async function xlsxRead(buf){
   // is a sheet. v2.25 (item 176): the sheet's own row numbers (rowNo) went: the cost estimate import that named rows by them
   // went with item 150, and nothing has read them since.
   const sheets=Object.create(null);
-  XLSX_LAST={names:[], missing:[], unreadable:[], esc:esc};
+  XLSX_LAST={esc:esc};
   // <sheet\b keeps this off <sheets> and <sheetPr>. Attributes are read individually so their
   // order does not matter, a closing tag is tolerated, and the relationship id is accepted under
   // any namespace prefix — none of which the old single regex allowed.
@@ -16757,12 +16806,11 @@ async function xlsxRead(buf){
     if(nameRaw===undefined) continue;
     const rid=(at.match(/\b[A-Za-z0-9_.-]*:?id="([^"]*)"/)||[])[1];
     const nm=txt(nameRaw);
-    XLSX_LAST.names.push(nm);
     const part=rid? rmap[rid] : null;
-    if(!part){ XLSX_LAST.missing.push(nm); continue; }
+    if(!part) continue;
     const xml=await get(part);
     // a part named in the rels but absent from the zip is a broken workbook, not a quiet skip
-    if(!xml){ XLSX_LAST.unreadable.push(nm+' ('+part+')'); continue; }
+    if(!xml) continue;
     const rows=[];
     for(const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)){
       const cells={};
@@ -19767,7 +19815,7 @@ function exportSrc(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName('Spend Plan Source - '+new Date().toISOString().slice(0,10)+'.xlsx');
+  a.download=expName('Spend Plan Source - '+localDay()+'.xlsx');
   a.click();
   setStat('⬇ Exported '+n+' row'+(n===1?'':'s')+' across '+sheets.length+' tab'
     +(sheets.length===1?'':'s')+' in the Spend Plan Source layout — '
@@ -20375,8 +20423,12 @@ function wiCfg(){
   return S.whatif;
 }
 // null = not dialled, so the requirement behaves exactly as it does outside the what-if.
+// v2.27 (item 178): read without making the store. Through wiCfg() a read made an empty what-if store the next save wrote, so
+// Two Spend Plans on an O&M board with a prime changed the plan it was reading (§4: a read never writes). The id is a value from
+// a file: read by hasOwnProperty, never through the prototype.
 function wiPct(plan, id){
-  const v=wiCfg()[plan==='a'?'a':'b'][id];
+  const W=(S.whatif && typeof S.whatif==='object')? S.whatif[plan==='a'?'a':'b'] : null;
+  const v=(W && typeof W==='object' && Object.prototype.hasOwnProperty.call(W, id))? W[id] : undefined;
   return (typeof v==='number' && isFinite(v))? v : null;
 }
 function wiSet(plan, id, v){
@@ -20906,7 +20958,7 @@ function exportPlans(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName(document.title.replace(/FY\d\d/,FYL())+' \u2014 Two Spend Plans '+new Date().toISOString().slice(0,10)+'.xlsx');
+  a.download=expName(document.title.replace(/FY\d\d/,FYL())+' \u2014 Two Spend Plans '+localDay()+'.xlsx');
   a.click();
   setStat('⬇ Both spend plans exported — Plan A, Plan B, and what the mandatory top line changes.');
 }
@@ -21014,7 +21066,7 @@ function exportProposedOrder(){
   const csv='\ufeff'+out.map(r=>r.map(csvCell).join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download=expName('Proposed 1-N order '+FYL()+' '+new Date().toISOString().slice(0,10)+'.csv');
+  a.download=expName('Proposed 1-N order '+FYL()+' '+localDay()+'.csv');
   a.click();
   setStat('\u2b07 Proposed order exported \u2014 nothing on the board was changed.');
 }
@@ -22463,7 +22515,7 @@ function fydpBookSheets(B){
   const D=B.D, Y=B.years, NUM=XF_EXTRA0, NUMB=XF_EXTRA0+1, DASH=XF_EXTRA0+2;
   const fyl=function(y){ return 'FY'+(y%100); }, span=fyl(Y[0])+'–'+fyl(Y[Y.length-1]);
   const M$=function(v){ return v/1e6; };
-  const plan=fydpPlanLbl(D), printed=new Date().toISOString().slice(0,10);
+  const plan=fydpPlanLbl(D), printed=localDay();
   const cpy=function(s){ return SANDBOX? '◨ PMO COPY (snapshot of '+expStamp()+', NOT the current plan)  —  '+s : s; };
   const sub=function(scope, more){ return plan+'  ·  '+span+'  ·  $ in millions  ·  '+scope+'  ·  printed '+printed+(more? '  ·  '+more : ''); };
   const cols=[14,42].concat(Y.map(function(){ return [13,13]; }).flat()).concat([15,15]);
@@ -22589,11 +22641,11 @@ function exportFydpPlan(src){
   if(!Y.some(function(y){ return D.held.indexOf(y)>=0; })){ alert('No year of '+D.label+' from '+fyl(Y[0])+' to '+fyl(Y[4])+' holds a plan, so there is nothing to print.'); return; }
   const finish=function(A){
     const B=fydpBookModel(D, A), sheets=fydpBookSheets(B);
-    const bytes=buildXlsx(sheets, FYDP_XTRA, {house:true, title:'ORBIT FYDP Spend Plan — '+fydpPlanLbl(D), printed:new Date().toISOString().slice(0,10)});
+    const bytes=buildXlsx(sheets, FYDP_XTRA, {house:true, title:'ORBIT FYDP Spend Plan — '+fydpPlanLbl(D), printed:localDay()});
     if(!bytes) return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    a.download=expName('ORBIT FYDP Spend Plan — '+(D.src==='working'? 'working plan' : blLblTxt(D.src))+' — '+span+' '+new Date().toISOString().slice(0,10)+'.xlsx');
+    a.download=expName('ORBIT FYDP Spend Plan — '+(D.src==='working'? 'working plan' : blLblTxt(D.src))+' — '+span+' '+localDay()+'.xlsx');
     a.click();
     const miss=B.apps.filter(function(p){ return !p.M && !p.skip && !p.none; });
     setStat('📊 FYDP spend plan exported — '+esc(fydpPlanLbl(D))+', '+span+': '+B.got.length+' appropriation'+(B.got.length===1?'':'s')+', '
@@ -23050,7 +23102,7 @@ function exportCycCompare(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName('ORBIT Cycle Comparison — '+la+' vs '+lb+' — '+span+' '+new Date().toISOString().slice(0,10)+'.xlsx');
+  a.download=expName('ORBIT Cycle Comparison — '+la+' vs '+lb+' — '+span+' '+localDay()+'.xlsx');
   a.click();
   setStat('⇄ Cycle comparison exported — '+esc(la)+' ⇄ '+esc(lb)+', '+D.years.length+' year'+(D.years.length===1?'':'s')+' compared.');
 }
@@ -23420,7 +23472,10 @@ function cycChgBody(){
 // this machine dressed as the board.
 // CYCVIEW, _cycStash and _cycRefusedAt are declared beside MS, because save(), persist(),
 // setStat() and applyStore() read them and applyStore() runs at top level before this line.
-function cycHeld(key){ const c=blGet(key); return c? Object.keys(c.years||{}).map(Number).sort(function(a,b){ return a-b; }) : []; }
+// v2.27 (item 178): the years the view will show, read as the view's copy mends them (yearsMend: 2027.5 is FY27 unless 2027 is
+// held too), so a lock whose only year is a part year is viewed, mended, and not called a plan it does not hold
+function cycHeld(key){ const c=blGet(key); if(!c) return []; const Y={}; Object.keys(c.years||{}).forEach(function(k){ Y[k]=1; }); yearsMend(Y, null);
+  return Object.keys(Y).map(Number).sort(function(a,b){ return a-b; }); }
 function cycView(key){
   const c=blGet(key); if(!c) return;
   if(typeof avLeave==='function' && !avLeave('Viewing a locked cycle')) return;   // v2.23 W3 (item 159)
@@ -23436,11 +23491,20 @@ function cycView(key){
   _cycStash={MS:MS, S:S, dirty:DIRTY, title:document.title};
   CYCVIEW=key;
   const kept=cycRcnOf(c);
-  cycSwapIn(c);                                         // v2.02 (item 89): the board-wide lists it kept, on the page for the view
-  MS=cycCopy(c);                                        // v2.00 (U10): made in one place, and made again by a refusal
-  const y= MS.years[_cycStash.MS.cur]? +_cycStash.MS.cur : held[0];
-  MS.cur=y; FYMON=fyMonths(y); applyState(MS.years[y]); MS.years[y]=S;
-  baLiveAll();          // v2.12 (item 134): the lock's own position (c.pos), on the view's throwaway copy only
+  // v2.27 (item 178): a view that throws while it opens is left, whole: CYCVIEW set with the view never on screen read as in a
+  // view the page did not show, refusing every write. cycLeave puts the working plan back as it does on leaving.
+  try{
+    cycSwapIn(c);                                       // v2.02 (item 89): the board-wide lists it kept, on the page for the view
+    MS=cycCopy(c);                                      // v2.00 (U10): made in one place, and made again by a refusal
+    const y= MS.years[_cycStash.MS.cur]? +_cycStash.MS.cur : held[0];
+    MS.cur=y; FYMON=fyMonths(y); applyState(MS.years[y]); MS.years[y]=S;
+    baLiveAll();        // v2.12 (item 134): the lock's own position (c.pos), on the view's throwaway copy only
+  }catch(e){
+    cycLeave(true); render();
+    statKeep('⚠ <b>'+blLbl(key)+'</b> could not be shown: its plan is not in a shape this page reads ('+esc(String((e && e.message) || e))
+      +'). Nothing on the board was changed; it can still be compared.');
+    return;
+  }
   document.title=_cycStash.title+' — '+cycApTxt(key)+' LOCKED VIEW';
   cycSyncTags();
   render();
@@ -23458,6 +23522,11 @@ function cycView(key){
 function cycCopy(c){
   const V=JSON.parse(JSON.stringify(_cycStash.MS));     // a throwaway copy: MS-level edits die with it
   V.years=JSON.parse(JSON.stringify(c.years));
+  // v2.27 (item 178): a lock keeps its years as they were taken, so one an older ORBIT took over a damaged list of added
+  // requirements keeps the damage (a null there threw in applyState, "it.ask" of null). The opening mends every working year;
+  // the view mends its own copy the same way, quietly: the lock itself is never written.
+  yearsMend(V.years, null);                             // v2.27 (item 178): a year that is not whole is not shown
+  Object.keys(V.years).forEach(function(y){ customMend(V.years[y], y, true); });
   if(c.base) V.base=wholeOr(c.base, V.base);
   // v1.99 (item 88): the RCN / EEIC list it was locked with, when it kept one. A cycle locked before v1.99 kept none:
   // its pointers are read against today's list, and the view, the cycle's line and the RCN-EEIC tab say so.
@@ -24963,7 +25032,7 @@ function exportFcView(){
   const vl=view? view.label : 'Whole portfolio';
   const sheet={name:FYL()+' Forecast'+(view? ' '+view.label : ''), cols:[40,...FYMON.map(_=>12),13,14], rows:[
     [{v:expTitle()+' \u2014 '+FYL()+' Projected Spend Plan Forecast \u2014 '+vl+' \u2014 OCT '+(MS.cur-1)+' \u2013 SEP '+MS.cur
-      +(scenOn()? ' \u2014 \u25e8 '+SCEN_TAG : '')+' \u2014 exported '+new Date().toISOString().slice(0,10),s:TI}],
+      +(scenOn()? ' \u2014 \u25e8 '+SCEN_TAG : '')+' \u2014 exported '+localDay(),s:TI}],
     ['Dollars. Funded = discretionary + mandatory drawn'+(view && view.pmo? ', this office\u2019s share of each requirement' : '')+(view && view.svc!==undefined? ', '+view.label+' alone' : '')
       +'. An award is the whole award: discretionary fills the awards forward from the first, mandatory backward from the last; UNSCHEDULED is what the awards do not cover.'],
     [],
@@ -28638,7 +28707,7 @@ function _houseDrawingXml(ch){
 }
 // THE REPORTS THAT ASK FOR IT (item 113): buildXlsx(sheets, extra, xlsxHouse('Funds Flow')). The Spend Plan Source and the
 // 1A9A never do: CCaR and the comptroller read them in, so their layout and look are the format.
-function xlsxHouse(name){ return {house:true, title:'ORBIT '+name, printed:new Date().toISOString().slice(0,10)}; }
+function xlsxHouse(name){ return {house:true, title:'ORBIT '+name, printed:localDay()}; }
 // Header and footer codes: & starts a code, so a literal one is doubled.
 function _houseHf(s){ return String(s).replace(/&/g,'&&'); }
 function buildXlsx(sheets, extra, opts){
@@ -28774,7 +28843,7 @@ function buildXlsx(sheets, extra, opts){
       // one page wide when it still reads: a sheet wider than about two landscape pages prints across pages instead
       const wide=(s.cols||[]).reduce(function(a,b){ return a+(+b||10); },0) > 260;
       const pre='<sheetPr><tabColor rgb="FF'+tab+'"/>'+(wide? '' : '<pageSetUpPr fitToPage="1"/>')+'</sheetPr>';
-      const foot='&L&8'+_houseHf((opts.title||'ORBIT')+' — '+s.name)+'&R&8Page &P of &N  ·  printed '+_houseHf(opts.printed||new Date().toISOString().slice(0,10));
+      const foot='&L&8'+_houseHf((opts.title||'ORBIT')+' — '+s.name)+'&R&8Page &P of &N  ·  printed '+_houseHf(opts.printed||localDay());
       let post='<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
         +'<pageSetup orientation="landscape"'+(wide? '' : ' fitToWidth="1" fitToHeight="0"')+'/><headerFooter><oddFooter>'+_xesc(foot)+'</oddFooter></headerFooter>';
       if(s.chart){ charts.push({sheet:i+1, ch:s.chart, name:s.name}); post+='<drawing r:id="rId1"/>'; }
@@ -29851,6 +29920,7 @@ function syncBtns(){
     diag: mi('🩺 Save diagnostics…',"mRun(toggleDiag)",false,'a small text file for support \u2014 no figures, titles or names'),
     // v2.04 (item 106): everything ORBIT keeps in this browser, removed in one action; the board FILE is not touched
     clr: mi('🧹 Clear this computer…',"mRun(clearComputer)",false,'remove everything ORBIT keeps in this browser',' warn'),
+    use: mi('Usage count…',"mRun(toggleUse)",false,'how often each entry and box is opened \u2014 this browser only'),
     // the mode tools' own items, for the folded menu below 1100px
     add: mi('＋ Add Requirement…',"mRun(toggleAdd)",addOpen,'the whole record, in one box'),
     bm: mi('💰 Budget Management…',"mRun(toggleBm)",bmOpen,'budget authority · funding sources'),
@@ -29933,7 +30003,7 @@ function syncBtns(){
                   'mRun(function(){themeSetIdx('+i+')})', t.k===themeGet(), t.d); }).join('')
       +sep+DENS.map(function(d){
         return mi('Density: '+d[1],"mRun(function(){uiSetDensity("+jsa(d[0])+")})",uiDensity===d[0],d[2]); }).join(''),
-      esc((th? th.n : '')+(dn? ' \u00b7 '+dn[1] : '')))+sep+I.live+I.diag+I.clr); }
+      esc((th? th.n : '')+(dn? ' \u00b7 '+dn[1] : '')))+sep+I.live+I.diag+I.use+I.clr); }
   document.getElementById('dd_basis').innerHTML=lbl('Spend plan basis')+I.scenD+I.scenDM;
   { const bb=document.getElementById('b_basis');
     if(bb) bb.textContent='Spend plan basis: '+(scenView==='disc'? 'Disc only' : 'Disc + Mand')+' ▾'; }
@@ -31388,7 +31458,7 @@ function budRegBody(){
     files.forEach(function(x){
       h+='<tr><td style="text-align:left"><b>'+esc(x.dept)+'</b></td>'
         +'<td style="text-align:left">'+esc(x.file)+'</td><td>'+esc(x.n)+'</td>'
-        +'<td>'+esc(isFinite(new Date(x && x.ts))? new Date(x.ts).toISOString().slice(0,10) : '—')+'</td></tr>';
+        +'<td>'+esc(isFinite(new Date(x && x.ts))? localDay(x.ts) : '—')+'</td></tr>';
     });
     h+='</table>';
   } else {
@@ -31738,6 +31808,12 @@ function diagReport(){
     add('  '+diagStamp(e.t).slice(11)+'  '+(e.kind==='error'? 'ERROR  ' : 'warning')+'  '+diagClean(e.text, true)+(e.at? '  ['+e.at+']' : ''));
   });
   add('');
+  // v2.27 (item 169 b): the usage count, only when it is chosen in Setup > Usage count (names on screen and counts, nothing else)
+  try{ const U=useRead(); if(U.diag){ const R=useRows(U);
+    add('USAGE COUNT, THIS BROWSER'+(U.since? ', SINCE '+U.since : '')+(U.on? '' : ' (counting is off)'));
+    if(!R.length) add('  nothing counted');
+    R.forEach(function(r){ add('  '+(r.kind==='nav'? 'Left menu  ' : 'Box        ')+String(r.n).padStart(6)+'  '+r.name); });
+    add(''); } }catch(e){}
   add('End of file.');
   return L.join('\r\n');
 }
@@ -31766,6 +31842,83 @@ function diagSave(){
 }
 // Esc is Cancel here: it writes nothing
 // v1.93 (item 39): Esc in Save diagnostics is the box controller's (dlgInit), like every other box.
+
+// ============ THE USAGE COUNT (v2.27, item 169 b) ============
+// Brad's item 169: which actions anyone uses, so that what is opened rarely or never can be considered for retiring. OFF until it is
+// turned on. Kept in this browser only, under spmtUsage (spmt, so Clear this computer reaches it; sealed with SIDE_SFX in a PMO copy,
+// so the team's browser keeps one count per copy), written as this page's own setting (lsSet own: never folded into an import being
+// prepared, never a list the file carries). Never in the file, never sent; Save diagnostics reports it only when that is ticked here.
+// It counts by KEY ONLY: a left-menu entry's key (uiGo) or a box's id (dlgSync, when a box opens). The names shown are read off the
+// page when the box is drawn, so nothing typed into the board can be in it.
+// var, not let: dlgSync and uiGo can run while the script is still being read (render() runs during the opening).
+var USE=null, useOpen=false;
+function useKey(){ return 'spmtUsage'+SIDE_SFX; }
+function useRead(){
+  if(USE) return USE;
+  let o=null; try{ o=JSON.parse(localStorage.getItem(useKey())||'null'); }catch(e){ o=null; }
+  const n=Object.create(null);
+  if(o && typeof o==='object' && o.n && typeof o.n==='object' && !Array.isArray(o.n))
+    Object.keys(o.n).forEach(function(k){ const v=o.n[k];
+      if(/^(nav|box):[A-Za-z][\w-]{0,40}$/.test(k) && Number.isInteger(v) && v>0) n[k]=v; });
+  USE={on: !!(o && o.on===true), diag: !!(o && o.diag===true), since: (o && typeof o.since==='string' && /^\d{4}-\d{2}-\d{2}$/.test(o.since))? o.since : '', n:n};
+  return USE;
+}
+function useWrite(){
+  const U=useRead(), n={}; Object.keys(U.n).forEach(function(k){ n[k]=U.n[k]; });
+  return lsSet(useKey(), JSON.stringify({on:U.on, diag:U.diag, since:U.since, n:n}), 'The usage count', {own:true});
+}
+function useCount(kind, id){
+  const U=useRead(); if(!U.on || CYCVIEW) return;
+  const k=kind+':'+String(id||'');
+  if(!/^(nav|box):[A-Za-z][\w-]{0,40}$/.test(k)) return;
+  U.n[k]=(U.n[k]||0)+1; useWrite();
+}
+// What it holds, most opened first, named as the page names it now (a key the page no longer has is shown as its key).
+function useRows(U){
+  return Object.keys(U.n).map(function(k){
+    const kind=k.slice(0,3), id=k.slice(4);
+    let name='';
+    try{ if(kind==='nav'){ const b=document.getElementById('uiNav_'+id); name=b? b.textContent.replace(/[\u25b8\u25be]/g,'').replace(/\s+/g,' ').trim() : ''; }
+         else { const bg=document.getElementById(id); name=(bg && bg.classList.contains('modal-bg'))? dlgName(bg).replace(/\s*\u2715\s*Close$/,'').replace(/^[^\p{L}\p{N}]+/u,'') : ''; } }catch(e){}
+    return {kind:kind, id:id, n:U.n[k], name: name || id};
+  }).sort(function(a,b){ return b.n-a.n || a.name.localeCompare(b.name); });
+}
+function useDraw(){
+  const el=document.getElementById('useBody'); if(!el) return;
+  const U=useRead(), R=useRows(U), tot=R.reduce(function(t,r){ return t+r.n; }, 0);
+  el.innerHTML=
+    '<p style="margin:0 0 6px"><label><input type="checkbox" id="useOn" onchange="useSet(this.checked)"'+(U.on? ' checked' : '')+'> Count what is opened on this computer</label></p>'
+   +'<p style="margin:0 0 10px"><label><input type="checkbox" id="useDiag" onchange="useDiagSet(this.checked)"'+(U.diag? ' checked' : '')+'> Include the count in Save diagnostics</label></p>'
+   +(R.length
+      ? '<p style="margin:0 0 6px;font-size:12px">'+esc(tot.toLocaleString())+' opened'+(U.since? ' since '+esc(U.since) : '')+(U.on? '' : ' (counting is off)')+'.</p>'
+       +'<div style="max-height:46vh;overflow:auto"><table class="fctab" style="width:100%"><thead><tr><th style="width:62%;text-align:left">Opened</th><th style="width:22%;text-align:left">Where</th><th style="width:16%">Times</th></tr></thead><tbody>'
+       +R.map(function(r){ return '<tr><td style="text-align:left">'+esc(r.name)+'</td><td style="text-align:left">'+(r.kind==='nav'? 'Left menu' : 'Box')+'</td><td>'+esc(r.n.toLocaleString())+'</td></tr>'; }).join('')
+       +'</tbody></table></div>'
+      : '<p style="margin:0;font-size:12px">'+(U.on? 'Nothing counted yet.' : 'Counting is off. Tick the first box to start.')+'</p>')
+   +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">'
+   +'<button type="button" class="btn" id="useClr" onclick="useClear()"'+(R.length? '' : ' disabled')+'>Clear the count</button>'
+   +'<button type="button" class="btn on" onclick="toggleUse()">Close</button></div>';
+}
+function toggleUse(){
+  useOpen=!useOpen;
+  const pn=document.getElementById('usePanel'); if(!pn) return;
+  if(useOpen){ useDraw(); pn.className='modal-bg open'; try{ document.getElementById('useOn').focus(); }catch(e){} }
+  else pn.className='modal-bg';
+}
+function useSet(on){
+  const U=useRead(); U.on=!!on; if(U.on && !U.since) U.since=localDay(Date.now());
+  const ok=useWrite(); useDraw();
+  setStat(ok? (U.on? 'Counting what is opened on this computer. It stays in this browser.' : 'Counting is off. What was counted is kept until you clear it.')
+            : '\u26a0 Browser storage refused the usage count; it is kept on this page only.');
+}
+function useDiagSet(on){ const U=useRead(); U.diag=!!on; useWrite(); useDraw(); }
+function useClear(){
+  const U=useRead();
+  if(!confirm('Clear the usage count on this computer? Nothing on the board changes.')) return;
+  U.n=Object.create(null); U.since=U.on? localDay(Date.now()) : '';
+  useWrite(); useDraw(); try{ const b=document.getElementById('useOn'); if(b) b.focus(); }catch(e){}
+  setStat('The usage count on this computer was cleared. Nothing on the board changed.');
+}
 
 
 // ============ COMPANION TOOLS ============
@@ -33716,7 +33869,7 @@ function exportCSV(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName((_AP.exp+' ')+new Date().toISOString().slice(0,10)+'.xlsx');
+  a.download=expName((_AP.exp+' ')+localDay()+'.xlsx');
   a.click();
   setStat('⬇ Priority drill exported — funded by band, for the whole order and for each PMO.');
 }
@@ -33786,7 +33939,11 @@ function clearComputer(){
   return R;
 }
 // ===================== ACE TIE-OUT WORKBOOK =====================
-function exportExcel(){
+// v2.27 (item 178): THE WORKBOOK IS A READ. Its month sheets, its PMO Matrix and its Office share vs CLIN sheet read each prime's CLINs
+// through clinList and clinVec, which make the entries they read; the next save wrote them, so exporting changed the plan it
+// exported (§4: a read never writes). Certify put them back; the menu's export did not. Every prime is read under clinReadOnly.
+function exportExcel(){ return clinReadOnly((S.order||[]).filter(function(id){ return clinApplies(id); }), exportExcelRead); }
+function exportExcelRead(){
   const T=tiers(), MR=masterRanks();
   const H=2,B=1,N=3,NB=4,NR=5,SEC=6,TI=7;   // style ids
   const ceOf=id=> DATA.costElems? ((S.costElem||{})[id]||'— Unassigned —') : '';
@@ -34370,6 +34527,8 @@ function exportExcel(){
         // no share to split by: that money stays whole on the requirement's own combination, as before.
         let parts=null; const lines=[];
         const isPrime=!!(O.clinOf && typeof clinApplies==='function' && clinApplies(id));
+        // v2.27 (item 178): clinList and clinVec make the CLIN entries they read; this sheet is read only inside exportExcel,
+        // which reads every CLIN requirement under clinReadOnly, so nothing made here is kept (§4: a read never writes).
         if(isPrime){
           const cl=clinList(id)||[];
           if(cl.length && clinSplit(id, si, 0).length){
@@ -35043,7 +35202,7 @@ function exportExcel(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName(scenFile(document.title.replace(/FY\d\d/,FYL())+' — Breakouts')+' '+new Date().toISOString().slice(0,10)+'.xlsx');
+  a.download=expName(scenFile(document.title.replace(/FY\d\d/,FYL())+' — Breakouts')+' '+localDay()+'.xlsx');
   a.click();
 }
 document.getElementById('appnSel').innerHTML = Object.keys(APPNS).map(a=>'<option '+(a===APPN?'selected':'')+'>'+a+'</option>').join('');
@@ -35833,7 +35992,7 @@ function dlgSync(){
     // the opener: the last place the keyboard was outside this box
     let op=null; for(let i=DLG.hist.length-1; i>=0; i--){ if(!bg.contains(DLG.hist[i].el)){ op=DLG.hist[i]; break; } }
     const rec={bg:bg, opener:op, snap:dlgSnap(bg), last:null};
-    DLG.stack.push(rec); fresh.push(rec); });
+    DLG.stack.push(rec); fresh.push(rec); useCount('box', bg.id); });
   if(!closed.length && !fresh.length){
     // nothing opened or closed, but a box that draws its body after it is shown (the journal, the live view) can
     // have redrawn the very control the keyboard was on: it goes back into the box, never onto the page
@@ -36201,6 +36360,7 @@ function loadShared(cb){
 try{ const ow=destOwnSay(); if(ow){ const de=document.getElementById('shareStat'); _statQuiet=false; setStat((de && de.innerHTML? de.innerHTML+' ' : '')+ow); } }catch(e){}
 // v2.14 RV1-D (oldfiles, also noticed): what opening mended in a list of added requirements, after the line the opening chose -- kept unread
 try{ const cm=customMendSay(); if(cm){ const de=document.getElementById('shareStat'); _statQuiet=false; statKeep((de && de.innerHTML? de.innerHTML+' ' : '')+cm); } }catch(e){}
+try{ const ym=yearMendSay(_yearMended.splice(0)); if(ym){ const de=document.getElementById('shareStat'); _statQuiet=false; statKeep((de && de.innerHTML? de.innerHTML+' ' : '')+ym); } }catch(e){}   // v2.27 (item 178)
 // v2.14 (item 141): A PAGE HELD BY AN IMPORT'S NOTE SAYS SO, after whatever the opening said -- kept unread.
 try{ if(impHandOf()){ const de=document.getElementById('shareStat'); _statQuiet=false; statKeep((de && de.innerHTML? de.innerHTML+' ' : '')+impHandMsg('')); } }catch(e){}
 // v2.14 RV1-A (w2-own-file-report-swallowed): THE IMPORT'S OWN FILE ALWAYS SAYS SO, after whichever opening line won. Its report
@@ -36621,6 +36781,7 @@ function uiMenuFit(){
 }
 try{ fitMenus=(function(own){ return function(){ own.apply(this, arguments); try{ uiMenuFit(); }catch(e){} try{ uiFlyFit(); }catch(e){} }; })(fitMenus); }catch(e){}
 function uiGo(k, btn){
+  useCount('nav', k);   // v2.27 (item 169 b): counted only while the usage count is on
   uiPopsClose();
   if(UI_FLY.indexOf(k)>=0){ if(UI2.fly===k) uiFlyClose(); else uiFlyOpen(k, btn); return; }
   uiFlyClose();
@@ -36685,9 +36846,20 @@ function uiPanelRun(e){
 }
 // v2.00 (menu, 19 Oct): A FLYOUT CLOSES WHEN THE KEYBOARD LEAVES IT, as a toolbar menu does when Tab takes the keyboard out
 // of it (v1.92, item 36): anywhere but the flyout and the entry that opened it
+// v2.27 (item 209): AN ITEM NO LONGER ON THE PAGE IS NOT THE KEYBOARD LEAVING. With a toolbar menu open, opening a ▸ list gave
+// the keyboard to its first item; the toolbar's watcher, on the same focusin, closed its menu and syncBtns() drew the list's items
+// afresh, taking that item away; this watcher then read the detached item as outside the list and closed it as it opened (Safari,
+// and Firefox on a Mac, where a click does not move the keyboard first). A detached target is passed over, and the keyboard is
+// handed to the list's first item as drawn now.
 function uiFlyFocus(e){
   if(!UI2.fly) return;
-  const t=e.target; if(!t || !t.closest || t.closest('#uiFly') || t.id==='uiNav_'+UI2.fly) return;
+  const t=e.target;
+  if(t && t.nodeType===1 && !document.documentElement.contains(t)){
+    setTimeout(function(){ const a=document.activeElement, f=document.querySelector('#uiFly button');
+      if(UI2.fly && f && (!a || a===document.body || !document.documentElement.contains(a))) try{ f.focus({preventScroll:true}); }catch(e2){} }, 0);
+    return;
+  }
+  if(!t || !t.closest || t.closest('#uiFly') || t.id==='uiNav_'+UI2.fly) return;
   uiFlyClose();
 }
 // a section's own items: each is the menu item's own call, run the way the menu runs it (mRun). Program offices, Audit,
@@ -40917,7 +41089,7 @@ function exportCert(){
   if(!bytes) return;
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+new Date(R.at).toISOString().slice(0, 10)+'.xlsx');
+  a.download=expName('ORBIT Board Certificate — '+appnName(mySlug())+' '+certFy(R.fy)+' — '+localDay(R.at)+'.xlsx');
   a.click();
   setStat('⬇ Board certificate downloaded — '+esc(certSumTxt(R))+'.');
 }
@@ -40930,6 +41102,5 @@ function exportCert(){
 // ==== end v2.25 integration (the lead) ====
 uiBoot();
 </script>
-<div class="cui cui-bottom" role="note">CUI//REL TO US DoW</div>
 </body>
 </html>

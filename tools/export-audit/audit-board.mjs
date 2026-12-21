@@ -3596,7 +3596,8 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     // Data 5 -- the Annual Cost Estimate card's three went with it
     // v2.24 (item 162): Data 3 -- the Execution — CCaR QPE card's import and WBS from execution data went with the pull
     // v2.25 W2: Reports & exports 10 -- Certify This Board, Working Documents' first item (item 168)
-    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['10', '6', '2', '9', '3', '4', '4', '3', '5']));
+    // v2.27 (item 169b): Setup 7 -- Usage count…, kept in this browser only, beside Save diagnostics
+    J(['reports', 'setup', 'view', 'fy', 'data', 'offices', 'audit', 'save', 'boards'].map(shown)), J(['10', '7', '2', '9', '3', '4', '4', '3', '5']));
   const heads = k => JSON.parse(ev(`(function(){ openMenu=${J(k)}; syncBtns();
       return JSON.stringify([].slice.call(document.querySelectorAll('#dd_'+${J(k)}+' .gh')).map(function(h){
         return h.querySelector('span:nth-child(2)').textContent; })); })()`));
@@ -3669,7 +3670,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     J([callsIn('#dd_offices .mi'), callsIn('#dd_audit .mi'), callsIn('#dd_boards .mi'), callsIn('#dd_save .mi'), callsIn('#dd_setup > .mi')]),
     J([['publishPmoCopy', 'subOpenReview', "uiPmoLoad('one')", "uiPmoLoad('all')"], ['toggleJrnl', 'showLog', 'takePen', 'whoAmI'],
        // v2.15 W3: Save’s ▾ holds Save as a new file… and Choose another file… too (item 146)
-       ['fullFile', 'stateFile', 'multiFile', 'exportOneAppn', 'togglePkg'], ['publishState', 'fhSaveNew', 'fhRepick'], ['toggleLive', 'toggleDiag', 'clearComputer']]));
+       ['fullFile', 'stateFile', 'multiFile', 'exportOneAppn', 'togglePkg'], ['publishState', 'fhSaveNew', 'fhRepick'], ['toggleLive', 'toggleDiag', 'toggleUse', 'clearComputer']]));   // v2.27 (item 169b): Usage count… under Setup
   chk(name, 'contents', 'Setup: Who and where; Appearance holds the five themes and three densities',
     J([calls('setup', 'who'), calls('setup', 'look').length]), J([['toggleSvcPanel', 'togglePmo', 'toggleEnt', 'linkSet'], 8]));   // v2.05 (item 114): Linked tool…
   // ONE HOME FOR EACH ACTION: on v1.95 Set base year and Reset were on two menus, realignment and WBS under Setup. Every list a
@@ -13217,7 +13218,7 @@ await (async () => {
       return JSON.stringify({sheets:got&&got.s.map(function(x){ return x.name; }), house:!!(got&&got.o&&got.o.house), title:got&&v(got.s[0].rows[0][0]),
         rows:got&&got.s[0].rows.map(function(r){ return (r||[]).map(v); })}); })()`));
     const W2 = JSON.parse(ev(W2UNWATCH));
-    const today = ev(`new Date(CERT_LAST.at).toISOString().slice(0, 10)`);   // the run's own day, as every export dates its file
+    const today = (t => { const d = new Date(t), z = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); })(+ev(`String(CERT_LAST.at)`));   // the run's own day, as every export dates its file (v2.27, item 178: the local day)
     chk(name, 'download', 'Download the certificate writes one sheet, Certificate, in the house style', J([dl.sheets, dl.house]), J([['Certificate'], true]));
     chk(name, 'download', 'its title row is the board’s title and the certificate’s name', dl.title, ev('expTitle()') + '  —  ORBIT board certificate');
     chk(name, 'download', 'it carries each check with whether it holds, and the one line', J(W2IDS.map(id => dl.rows.some(r => r[0] === ev(`CERT_WHAT[${J(id)}]`) && r[1] === 'holds ✓')).concat([dl.rows.some(r => r[0] === 'Every check holds')])),
@@ -13878,6 +13879,102 @@ await (async () => {
   await _v223Settle();
 })();
 // ==== end v2.25 integration (the lead) ====
+
+// ==== v2.27 (item 178) ====
+const { bootMark: _v227Mark, bootRelease: _v227Release, settleBoards: _v227Settle } = await import('./boot.mjs');
+// the local day, worked out here and not asked of the board
+const _v227Day = t => { const d = new Date(t), z = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+const _v227Sc = () => ({ services: ['USAF', 'ANG'], items: [it('P', 'AV', [100, 50]), it('Q', 'PSM', [40, 0])], disc: [150, 80], mand: [30, 0], order: ['P', 'Q'] });
+const _v227RE = /(<script type="application\/json" id="pubState">)([\s\S]*?)(<\/script>)/;
+const _v227Tx = (t, fn) => t.replace(_v227RE, (m, a, s, c) => { const J = JSON.parse(s); fn(J.appns ? J.appns.om : J); return a + JSON.stringify(J).replace(/</g, '\\u003c') + c; });
+await (async () => {
+  const __bm = _v227Mark();
+  const name = 'v2.27 — a saved board keeps both CUI lines; exports read without writing; a damaged lock opens; a year is a whole year (item 178)';
+  try {
+    const J = JSON.stringify;
+    const B = boot(), ev = B.ev;
+    seed(ev, _v227Sc());
+    ev(`BASE_ITEMS.length=0; DATA.items.forEach(function(i){ BASE_ITEMS.push(i); BASE_ASK[i.id]=i.ask.slice(); }); applyState(S); save(); DIRTY=false; render(); 'ok'`);
+    chk(name, 'fixture', 'CONTROL: an O&M board on FY27, two requirements', J([ev(`apLabel()`), ev(`String(MS.cur)`), ev(`String(S.order.length)`)]), J(['O&M', '2027', '2']));
+    // 1. the CUI lines: the page as it ships holds both; every file it writes must too
+    const cuiOf = html => (html.match(/<div class="cui cui-(top|bottom)" role="note">CUI\/\/REL TO US DoW<\/div>/g) || []).map(s => /cui-(top|bottom)/.exec(s)[1]);
+    chk(name, 'CUI', 'CONTROL: the page on screen has the top and the bottom line', J(JSON.parse(ev(`JSON.stringify([].map.call(document.querySelectorAll('body > .cui'), function(e){ return e.className; }))`))), J(['cui cui-top', 'cui cui-bottom']));
+    const saved = ev(`buildSavedHtml()`);
+    chk(name, 'CUI', 'the saved board file carries the top and the bottom CUI line, once each', J(cuiOf(saved)), J(['top', 'bottom']));
+    const B2 = boot({ html: saved });
+    chk(name, 'CUI', 'reopened, the saved board shows both lines', J(JSON.parse(B2.ev(`JSON.stringify([].map.call(document.querySelectorAll('body > .cui'), function(e){ return e.className; }))`))), J(['cui cui-top', 'cui cui-bottom']));
+    chk(name, 'CUI', 'and saved again, it still carries both', J(cuiOf(B2.ev(`buildSavedHtml()`))), J(['top', 'bottom']));
+    // 2. the Excel workbook's month sheets read a prime's CLINs and write nothing
+    ev(`(function(){ DATA.clins=DATA.clins||{}; DATA.clins.P=[{clin:'0002', desc:'First', ask:[60,0]}, {clin:'0008', desc:'Second', ask:[40,50]}]; S.ptype={P:'PRIME'};
+      delete S.clinMeta; delete S.clinNew; delete S.clinRm; delete S.clinAlloc; delete S.whatif; save(); DIRTY=false; return 'ok'; })()`);
+    chk(name, 'workbook', 'CONTROL: a bare CLIN read makes entries (so the export path can change the plan)', ev(`(function(){ var w=JSON.stringify([S.clinMeta||null, S.clinNew||null, S.clinRm||null]); clinReadOnly(['P'], function(){}); clinList('P'); var n=JSON.stringify([S.clinMeta||null, S.clinNew||null, S.clinRm||null]); delete S.clinMeta; delete S.clinNew; delete S.clinRm; delete S.clinAlloc; return String(w!==n); })()`), 'true');
+    const before = ev(`JSON.stringify(S)`);
+    const sheets = JSON.parse(capture(ev));
+    chk(name, 'workbook', 'CONTROL: the workbook was built, with the sheet that reads the prime’s CLINs', String((sheets || []).some(s => s && s.name === 'Office share vs CLIN')), 'true');
+    chk(name, 'workbook', 'exporting the workbook leaves the plan exactly as it was (no CLIN entries made)', ev(`JSON.stringify(S)`) === before, true);
+    chk(name, 'workbook', 'and nothing is waiting to be saved', ev(`String(!!DIRTY)`), 'false');
+    // 3. Two Spend Plans on an O&M board with a prime reads the what-if dials without making them
+    chk(name, 'two plans', 'CONTROL: the what-if applies (O&M, a prime) and the plan has no what-if store', J([ev(`String(wiApplies())`), ev(`String(S.whatif===undefined)`)]), J(['true', 'true']));
+    const tp = ev(`(function(){ var was=buildXlsx, got=null; buildXlsx=function(sh){ got=sh; return null; }; try{ exportPlans(); } finally { buildXlsx=was; } return String(!!got); })()`);
+    chk(name, 'two plans', 'CONTROL: the Two Spend Plans workbook was built', tp, 'true');
+    chk(name, 'two plans', 'and the plan is exactly as it was: no what-if store made', ev(`JSON.stringify(S)`) === before, true);
+    // 4. the day a file is named for is the local day
+    try {
+      const tz0 = process.env.TZ;
+      try {
+        process.env.TZ = 'America/New_York';
+        const t = Date.UTC(2027, 0, 15, 2, 30, 0);   // 9:30 pm Eastern on 14 Jan
+        chk(name, 'local day', 'CONTROL: here, 02:30 UTC on 15 Jan is the 14th', _v227Day(t), '2027-01-14');
+        chk(name, 'local day', 'the board names a file made then for the 14th', ev(`localDay(${t})`), '2027-01-14');
+      } finally { if (tz0 === undefined) delete process.env.TZ; else process.env.TZ = tz0; }
+      chk(name, 'local day', 'no day in the board is taken from the UTC date', String(/toISOString\(\)\.slice\(0, ?10\)/.test(ev(`SRC0`))), 'false');
+    } catch (e) { failures.push({ scenario: name, where: 'local day', what: 'this section threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' }); }
+    // 5. a lock that holds an empty entry in its year's added list opens
+    try {
+      ev(`blCyc='PB'; blYr=MS.cur; cycLock(); 'ok'`);
+      chk(name, 'lock', 'CONTROL: PB is locked, holding FY27', ev(`JSON.stringify(cycHeld('PB|'+MS.cur))`), '[2027]');
+      ev(`(function(){ var c=blGet('PB|'+MS.cur); c.years[MS.cur].custom=[null]; c.years['2027.5']=JSON.parse(JSON.stringify(c.years[MS.cur])); return 'ok'; })()`);
+      const view = ev(`(function(){ try{ cycView('PB|'+MS.cur); }catch(e){ return 'threw: '+e.message; } return CYCVIEW; })()`);
+      chk(name, 'lock', 'viewing the lock opens it, read only', view, 'PB|2027');
+      chk(name, 'lock', 'its years are FY27 alone: a year that is not whole is not shown', ev(`JSON.stringify(Object.keys(MS.years))`), '["2027"]');
+      chk(name, 'lock', 'the lock itself is left as it was (its empty entry and its odd year)', ev(`(function(){ var c=blGet('PB|2027'); return JSON.stringify([c.years['2027'].custom, !!c.years['2027.5']]); })()`), '[[null],true]');
+      ev(`cycLeave(true); render(); 'ok'`);
+      // and a view that throws while it opens is left whole, on the working plan
+      const back = ev(`(function(){ var was=applyState, n=0; applyState=function(st){ if(!n++) throw new Error('made to fail'); return was(st); };
+        try{ cycView('PB|'+MS.cur); } finally { applyState=was; } return JSON.stringify([CYCVIEW, MS.years[MS.cur]===S, S.order.join(','), !!_cycStash]); })()`);
+      chk(name, 'lock', 'a view that fails as it opens leaves the page on the working plan: no view, nothing set aside', back, J(['', true, 'P,Q', false]));
+      chk(name, 'lock', 'and says why, in the messages that stay', String(/could not be shown/.test(ev(`document.getElementById('shareStat').textContent`))), 'true');
+      // a lock whose ONLY year is a part year (found at the gate: cycHeld counted whole years alone, so the view said the lock
+      // "holds no plan to show" when its copy would have mended the year to FY27): it is viewed, at FY27
+      ev(`(function(){ var c=blGet('PB|'+MS.cur); c.years['2027.5']=c.years['2027']; delete c.years['2027']; return 'ok'; })()`);
+      chk(name, 'lock', 'CONTROL: the lock now holds 2027.5 and no 2027', ev(`JSON.stringify(Object.keys(blGet('PB|2027').years))`), '["2027.5"]');
+      chk(name, 'lock', 'its years are read as the view mends them: FY27', ev(`JSON.stringify(cycHeld('PB|2027'))`), '[2027]');
+      const only = ev(`(function(){ try{ cycView('PB|2027'); }catch(e){ return 'threw: '+e.message; } return JSON.stringify([CYCVIEW, String(MS.cur), Object.keys(MS.years)]); })()`);
+      chk(name, 'lock', 'viewing it opens the view on FY27, not “holds no plan to show”', only, J(['PB|2027', '2027', ['2027']]));
+      ev(`cycLeave(true); render(); 'ok'`);
+    } catch (e) { failures.push({ scenario: name, where: 'lock', what: 'this section threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' }); }
+    // 6. a year that is not a whole fiscal year: refused at the door, mended on opening
+    try {
+      const odd = _v227Tx(saved, P => { P.years['2027.5'] = P.years['2027']; delete P.years['2027']; P.cur = 2027; });
+      chk(name, 'door', 'a file whose year is 2027.5 is refused, by name', String(/the year .2027\.5. at .* is not a whole fiscal year/.test(ev(`inboundCheck(${J(odd)})`))), 'true');
+      chk(name, 'door', 'CONTROL: the same file with its year whole is let in', ev(`inboundCheck(${J(saved)})`), '');
+      const B3 = boot({ html: odd });
+      chk(name, 'opening', 'opened from its own file, it reads that year as FY27 and opens on it', J([B3.ev(`String(MS.cur)`), B3.ev(`JSON.stringify(Object.keys(MS.years))`), B3.ev(`S.order.join(',')`)]), J(['2027', '["2027"]', 'P,Q']));
+      chk(name, 'opening', 'and says it mended it', String(/2027\.5 is read as FY27/.test(B3.ev(`document.getElementById('shareStat').textContent`))), 'true');
+      const both = _v227Tx(saved, P => { P.years['2027.5'] = JSON.parse(JSON.stringify(P.years['2027'])); P.years['2027.5'].order = ['Q']; });
+      const B4 = boot({ html: both });
+      chk(name, 'opening', 'where FY27 is already held, the odd year is set aside whole, not dropped', J([B4.ev(`JSON.stringify(Object.keys(MS.years))`), B4.ev(`JSON.stringify(MS.yearsAside && MS.yearsAside['2027.5'] && MS.yearsAside['2027.5'].order)`)]), J(['["2027"]', '["Q"]']));
+      chk(name, 'opening', 'no page error on either opening', J([B3.errors.length, B4.errors.length]), J([0, 0]));
+    chk(name, 'opening', 'and is kept by the next save', String(/"yearsAside":\{"2027\.5"/.test(B4.ev(`buildSavedHtml()`))), 'true');
+    } catch (e) { failures.push({ scenario: name, where: 'door', what: 'this section threw: ' + String((e && e.message) || e).slice(0, 160), got: 'threw', want: 'ran' }); }
+    chk(name, 'errors', 'no page error', J([B.errors, B2.errors].map(e => e.length)), J([0, 0]));
+  } catch (e) {
+    failures.push({ scenario: name, where: 'harness', what: 'the block threw: ' + String((e && e.message) || e).slice(0, 200), got: 'threw', want: 'ran' });
+  }
+  _v227Release(__bm, []);
+  await _v227Settle();
+})();
+// ==== end v2.27 (item 178) ====
 
 {
   const src = _selfRead(_selfPath(import.meta.url), 'utf8');

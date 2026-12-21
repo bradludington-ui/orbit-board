@@ -79,6 +79,7 @@ const WANT = {
   'themeSetIdx(0)': 1, 'themeSetIdx(1)': 1, 'themeSetIdx(2)': 1, 'themeSetIdx(3)': 1, 'themeSetIdx(4)': 1,
   'uiSetDensity("compact")': 1, 'uiSetDensity("comfortable")': 1, 'uiSetDensity("presentation")': 1,
   toggleDiag: 1,
+  toggleUse: 1,           // v2.27 (item 169b): Setup › Usage count…, kept in this browser only
   clearComputer: 1,       // v2.04 (item 106): Setup › Clear this computer…
   // Data
   '#ccarFile': 1, '#budFile': 1, toggleBudReg: 1,
@@ -536,6 +537,36 @@ process.on('exit', () => { try { rmSync(dir, { recursive: true, force: true }); 
   chk('G · no item on the left menu starts with an icon', icons.size === 0, J([...icons].slice(0, 8)) + (icons.size > 8 ? ' … ' + icons.size + ' in all' : ''));
 }
 function tag0(f, w) { return f + ' ' + w; }
+
+// ── I. A ▸ LIST OPENED WHILE A TOOLBAR MENU IS OPEN STAYS OPEN (v2.27, item 209) ─────────────────────────────────────
+// In a browser whose click does not move the keyboard (Safari; Firefox on a Mac) a toolbar menu is still open when a ▸ entry is
+// pressed. The list gave the keyboard to its first item, the toolbar's watcher closed its menu and drew the list afresh, and the
+// list read its own vanished item as the keyboard leaving: it closed as it opened. Pressed here from script, which moves no
+// keyboard, as those browsers do.
+{
+  const { p, ctx, errs } = await open(FILE);
+  try {
+    const got = {};
+    for (const k of ['pmo', 'aud', 'hist', 'setup']) {
+      await shut(p);
+      const r = await p.evaluate(async k => {
+        const nav = document.getElementById('uiNav_' + k); if (!nav || nav.offsetParent === null) return 'not shown';
+        toggleMenu('view');
+        const was = openMenu;
+        nav.click();
+        await new Promise(r => setTimeout(r, 250));
+        const f = document.getElementById('uiFly');
+        return [was, UI2.fly, !!(f && f.classList.contains('open')), f ? f.querySelectorAll('button').length > 0 : false, openMenu].join(' ');
+      }, k);
+      got[k] = r;
+    }
+    chk('I · CONTROL: each list was pressed with the Filter menu open', Object.values(got).every(v => /^view /.test(v)), J(got));
+    chk('I · with a toolbar menu open, Program Offices, Audit, History & Recovery and Setup each open their list, with its items, and it stays open',
+      J(got) === J({ pmo: 'view pmo true true ', aud: 'view aud true true ', hist: 'view hist true true ', setup: 'view setup true true ' }), J(got));
+    chk('I · nothing threw', errs.length === 0, errs.slice(0, 2).join(' | '));
+  } catch (e) { chk('I · the section ran on this board', false, String(e.message || e).split('\n')[0].slice(0, 160)); }
+  await ctx.close();
+}
 
 await b.close();
 console.log(bad ? `\n${bad} left-menu check(s) failed\n` : '\nEvery action has one home -- the left menu, or Save in the header -- it works from the keyboard, and the top bar keeps only what it should\n');

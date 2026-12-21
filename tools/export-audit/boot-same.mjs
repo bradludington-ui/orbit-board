@@ -3,7 +3,7 @@
 // faster). This proves, on both builds, for a board as shipped, seeded and rendered, reopened from
 // its own save, and as a published PMO copy, that the two ways give the same page, the same source
 // the program records for every save (SRC0), the same saved file (the clock held still, since a save
-// stamps it) and the same errors. audit:suites runs it first; BOOT_PARSE=1 is the ordinary parse.
+// stamps it) and the same errors. audit:suites runs it first; BOOT_PARSE=1 is the ordinary parse, BOOT_PARSE=0 the fast one.
 //   node tools/export-audit/boot-same.mjs
 import { boot, seed } from './boot.mjs';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ let bad = 0;
 const both = (label, opts, after) => {
   const r = {};
   for (const mode of ['parse', 'fast']) {
-    process.env.BOOT_PARSE = mode === 'parse' ? '1' : '';
+    process.env.BOOT_PARSE = mode === 'parse' ? '1' : '0';   // v2.27: the fast path is asked for by name (boot.mjs)
     const t0 = performance.now();
     const B = boot(opts);
     const ms = performance.now() - t0;

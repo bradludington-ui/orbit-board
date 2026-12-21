@@ -4,7 +4,7 @@ Changes are logged here as they come up and built together as ONE version when B
 Nothing on this list touches the board until then. On go: build every open item, run the full
 math gate once, bump the version once, push once, and move the items to `SHIPPED.md` under the version.
 
-Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST (PR #125, merge commit 2e30ed14)); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-20.2** (item 212: the fiscal-year clock, Coming up, Every date and dates of any kind, CONTRACT §111; built on Brad's "Build on top" of 20 Dec 2026, on top of item 211 in the same pull request; not merged, PR #129); before it **2026-12-20** (item 211: Sustainment Pulse, CONTRACT §110; built on Brad's "Go on 211" of 20 Dec 2026; not merged, PR #129); before it **2026-12-19.2** (items 206, 183 and 182: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, and every view fits 320 px, CONTRACT §109; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; merged on his "Merge" of 19 Dec 2026, 10:24 AM EST, PR #128, merge commit 4d1eb025; GitHub's test run passed on 3a12164c); before it **2026-12-19** (item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first): every record title on one line, every picture one size, CONTRACT §108; built on Brad's "Go on 208" of 18 Dec 2026; merged 19 Dec 2026, 8:50 AM EST, PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919); before it **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
+Current version: **v2.26** (item 208: ORBIT's left menu kept consistent with APEX's, option B; built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST (PR #125, merge commit 2e30ed14)); item 209, found while building it, is logged (a ▸ list can close as it opens while a toolbar menu is open, on a browser that does not move the keyboard to a pressed button); before it **v2.25** (items 157, 168 and 171–177: the change bridge, Certify this board, Help's wording, the Spend Plan Source's active year, the Allocate sheet's lines, and the full sweep's survivors given checks with the code v2.19 left behind removed; merged 6 Dec 2026, PR #106); item 178 holds what was found while building v2.25; items 165–167, 169 and 170 (the outside critique, 26 Nov) are logged; items 100 and 107 are withdrawn (no hosting: ORBIT runs locally). APEX is at **2026-12-20.2** (item 212: the fiscal-year clock, Coming up, Every date and dates of any kind, CONTRACT §111; built on Brad's "Build on top" of 20 Dec 2026, on top of item 211 in the same pull request; merged on his "Merge" of 20 Dec 2026, 7:59 AM EST, PR #129, merge commit 646385b1; GitHub's test run passed on 44a612da); before it **2026-12-20** (item 211: Sustainment Pulse, CONTRACT §110; built on Brad's "Go on 211" of 20 Dec 2026; merged with 2026-12-20.2, PR #129); before it **2026-12-19.2** (items 206, 183 and 182: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, and every view fits 320 px, CONTRACT §109; built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; merged on his "Merge" of 19 Dec 2026, 10:24 AM EST, PR #128, merge commit 4d1eb025; GitHub's test run passed on 3a12164c); before it **2026-12-19** (item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first): every record title on one line, every picture one size, CONTRACT §108; built on Brad's "Go on 208" of 18 Dec 2026; merged 19 Dec 2026, 8:50 AM EST, PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919); before it **2026-12-16** (item 207's first part: the four unused `.ovstatus` styles deleted, CONTRACT §107; built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)); before it **2026-12-15** (item 205: CR Cash Needs for one PMO, and a By PMO summary, CONTRACT §106; built on Brad's "Go on 205" of 15 Dec 2026; merged 15 Dec 2026, PR #123); item 206, found while photographing it, is logged (on a phone the CR Summary's first heading runs into the next); before it **2026-12-14.2** (item 204: Plan vs Actual for one PMO, CONTRACT §105; built on Brad's "Go on 204 with your recommendations" of 14 Dec 2026; merged 14 Dec 2026, PR #122); before it **2026-12-14** (item 203: the Overview's Approved by appropriation names its columns and closes on a Total, CONTRACT §104; built on Brad's "Go on 203" of 14 Dec 2026; merged 14 Dec 2026, PR #121); before it **2026-12-13.4** (items 184 and 185, and the math test kept as `apex/test/math.test.mjs`, CONTRACT §103; built on Brad's "Go on the permanent math test, 184 and 185" of 13 Dec 2026; merged 14 Dec 2026, PR #120); 2026-12-13.1 to .3 are in SHIPPED.md; before them 2026-12-11.2 (item 189: the Monthly Outlook laid out again, CONTRACT §91; built on Brad's "Go on 189" of 11 Dec 2026; merged 11 Dec 2026, PR #113); before it 2026-12-11 (item 188: the Monthly Outlook, 30, 60 and 90 days on one printed page, CONTRACT §90; merged 11 Dec 2026, PR #112); before that 2026-12-10 (item 187: SFWG mode ranks the funded requirements 1 to N, CONTRACT §89; merged 10 Dec 2026, PR #111); 2026-12-09.6 (on Plan vs Actual every figure follows the Services and Lanes switches, *Why it differs* with the rest, on Brad's words of 9 Dec 2026, CONTRACT §88, no queue item; merged 9 Dec 2026, PR #110); 2026-12-09.5 (item 181: on a phone the Data uploaded mark takes a second line, and the design check sees a page wider than the screen, CONTRACT §87; with 2026-12-09.4: in the menu, Plan vs Actual moved to the end of Spend Plans, on Brad's words of 9 Dec 2026, CONTRACT §86, no queue item) merged 9 Dec 2026 (PR #109); items 182 and 183, found while building item 181, are logged (two views past a screen narrower than 360 px; the top bar's second row beside the long line); items 184 and 185, found while making Plan vs Actual follow the switches (9 Dec 2026), are logged (FY2025 O&M OBBBA funding that only the BAE report marks is counted there; a *Service not identified* switch left off hides start-of-year rows there); item 186, found when PR #110 merged, is logged (GitHub's run of the APEX tests passes with one warning: two of its steps use actions built for Node.js 20); item 188, Brad's of 11 Dec 2026, is built and merged (above). Earlier: APEX 2026-12-09.3 (items 179 and 180: the start of the year with Performance to Plan, and an older APEX file refusing such a plan) merged 9 Dec 2026 (PR #108); v2.24 (items 160–164) merged 26 Nov 2026 (PR #86); v2.23 (items 156, 158, 159) merged 26 Nov 2026 (PR #85); v2.22 (item 155, with 154 and 149.18–149.53) merged 25 Nov 2026 (PR #81); v2.21 (items 152 and 153) merged 25 Nov 2026 (PR #80); v2.20 (item 151) merged 24 Nov 2026 (PR #79); v2.19 (item 150, the scope-down) merged 24 Nov 2026 (PR #78). Item 133 is withdrawn.
 
 ## Open
 
@@ -46,7 +46,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
 - **Proof:** no rule is lost: a list of every rule in today's `CLAUDE.md`, each marked kept (where), merged (into which) or
   history only (why), given to Brad with the change. Nothing in the board or the tools changes; no tool reads these files.
 
-#### 166. A release check sized to the change (tooling only)
+#### 166. A release check sized to the change (tooling only; built on Brad's "Let's do all except number three" of 20 Dec 2026 as `npm run tier`, with v2.27)
 - **Why:** every version runs the same check, about an hour of suites and browser checks before any mutation proof, whether
   it changes a word or the lane engine. Small requests wait half a day for it.
 - **What:** three tiers, chosen by what the change touches, and the tier named in the commit and the notes:
@@ -74,7 +74,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
   lines`). The third, `v200-u44-end-picker-every` (the Which awards to picker names the wrong destination when the list holds
   one key twice; on screen only), was a false catch on 5 Dec; it becomes an item only on Brad's word.
 
-#### 169. Watch it used, and count what is used (the count stays on this computer)
+#### 169. Watch it used, and count what is used (the count stays on this computer; (b) the count built on Brad's "Let's do all except number three" of 20 Dec 2026 in v2.27; (a), watching it used, is not code)
 - **Why:** the Help guide is at its 70,000-character limit and many screens carry warnings and questions: signs the tool may be
   harder to learn than it needs to be. Nothing today says which actions anyone uses.
 - **What:** (a) Brad watches one programme office fill in and submit a PMO copy, and one leader read the Funding page, for 30
@@ -83,7 +83,7 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
   a Clear button, and reported by Save diagnostics only if he chooses. It counts actions, never figures or names.
 - **Use:** after a month of real use, anything opened rarely or never is a candidate to retire, as item 150 did.
 
-#### 170. A second person can run ORBIT (a runbook, no code)
+#### 170. A second person can run ORBIT (a runbook, no code; left out of the go of 20 Dec 2026, Brad: "all except number three")
 - **Why:** today ORBIT depends on Brad and these sessions. Nobody else could publish the PMO copies, take the submittals, lock a
   cycle or roll the year if he were away.
 - **What:** a two-page runbook for a named second person, in plain steps with the menu paths as the board shows them: open and
@@ -415,7 +415,7 @@ Evidence for each: `notes-W4.md` › Known gaps.
   so a mutation would be equivalent. A list walked by place because an element has no id is not stamped `rep` (`customMend` repairs
   those on opening). Evidence: `notes-RV-D.md` › Mutations, D2.
 
-#### 178. Found while building and reviewing v2.25, not built
+#### 178. Found while building and reviewing v2.25 (built on Brad's "Let's do all except number three" of 20 Dec 2026 in v2.27, but for the three named in SHIPPED.md)
 Each was found by a v2.25 builder or the lead, reproduced, and left: it is outside what v2.25 was asked to change. Each waits for
 Brad's go.
 - **A saved board loses the CUI line at the foot of the page** (W2). The page keeps its own source as it reads the main script
@@ -573,7 +573,7 @@ the build before it (`2026-12-09.5`) do the same. §88 changes how it shows, and
   or counts the row; the Plan vs Actual tests; the design check; photographs before and after at 1440, 1366 and 390 px (§82);
   `node apex/build.mjs --check`; the full run.
 
-#### 186. GitHub's run of the APEX tests carries a warning: two of its steps use actions built for Node.js 20 (found when PR #110 merged, 9 Dec 2026; not built)
+#### 186. GitHub's run of the APEX tests carries a warning: two of its steps use actions built for Node.js 20 (found when PR #110 merged, 9 Dec 2026; built on Brad's "Let's do all except number three" of 20 Dec 2026)
 Not a change to ORBIT or to APEX: one file, `.github/workflows/apex-tests.yml`, which runs APEX's tests on GitHub for each pull
 request (Brad, 5 Dec 2026: "Sure"). Found when Brad said to merge PR #110 after GitHub's run passed "if no errors": the run
 had no error, and one warning. It waits for Brad's go.
@@ -918,7 +918,7 @@ pull as a Sustainment Portfolio."* APEX only. It waits for his go.
   - And: *"In the bottom right tile, change Block to Appropriation"*: the expiring-money box's first heading reads
     *Appropriation*, not *Block*.
 
-#### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued, not built)
+#### 196. APEX: make the slowest views and the import faster (Brad, 12 Dec 2026: "Optimize code"; measured, queued; built on Brad's "Let's do all except number three" of 20 Dec 2026 as APEX 2026-12-20.3, CONTRACT §112)
 - **What was measured** (12 Dec 2026, Chromium, on the made-up pull and on copies of it 10 and 30 times as long; no real data):
   at the test pull's size (about 600 lines) APEX opens in 0.2 s, imports in 0.2 s and draws every view in under 0.1 s. At 30
   times (about 19,000 lines): import 1.6 s; Publish 0.66–0.74 s, SFWG mode 0.55–0.76 s, the Monthly Outlook 0.2–0.34 s, every
@@ -1352,7 +1352,7 @@ An ORBIT board change (`prioritization-board-grid.html`), not an APEX one. He pi
   that box for the first time and found ten under 2.5.8's minimum, as they were in v2.25). Not merged. Item 209 was found
   while building it.
 
-#### 209. ORBIT: a ▸ list can close as it opens while a toolbar menu is open (found 16 Dec 2026 while building v2.26)
+#### 209. ORBIT: a ▸ list can close as it opens while a toolbar menu is open (found 16 Dec 2026 while building v2.26; built on Brad's "Let's do all except number three" of 20 Dec 2026 in v2.27)
 An ORBIT board change, not asked for by Brad; logged, not built.
 - **What a person would see:** with one of the toolbar's menus open (Mode tools, for one), a press on Program Offices ▸,
   Audit ▸, History & Recovery ▸ or Setup ▸ opens its list, and the list closes again at once. Only in a browser that does
@@ -1510,7 +1510,65 @@ An ORBIT board change, not asked for by Brad; logged, not built.
   need the list to be visible if someone wants it. Build on top"*: (a) the clock with Coming up beside it, and the whole
   list a press away (*Every date*); (c) on top of 211, in PR #129. Added: an **Other** date with a name of its own. (b) not
   answered: no read-ahead shading.
-- **Built** on that answer as APEX 2026-12-20.2, CONTRACT §111. Not merged.
+- **Built** on that answer as APEX 2026-12-20.2, CONTRACT §111. Merged on his "Merge" of 20 Dec 2026, 7:59 AM EST (PR #129).
+- **(b) answered** (20 Dec 2026, asked again with the next go): *"Skip the shading"*: use Pulse for a month first. Not built.
+
+#### 213. APEX: Pulse's points of contact kept by hand: rename a PMO, add and delete one, two names in a cell (Brad, 20 Dec 2026; built with his answers as APEX 2026-12-20.3, CONTRACT §113)
+Brad, 20 Dec 2026: *"I need to be able to update the points of contact section in Pulse. I need to be able to change PMO names
+and add/delete them. In some cases I need to be able to input two names"*.
+- **What he sees today** (APEX 2026-12-20.2): the contacts table has one row for the Budget office and one for each PMO the
+  program names (`SP.PMO_ORDER`), plus any other PMO the plan's records name. The rows are drawn from those lists, so a row
+  cannot be renamed, none can be taken off, and one can be added only by a record naming a new PMO. Each appropriation's
+  cell holds one name, one role and one email (`st.pulse.poc`, `SP.pulseSetPoc`, CONTRACT §110).
+- **What testing showed:** read from the code (`ui_plRows`, `SP.pulseSetPoc`, the door check `st_checkPulse`); nothing run.
+- **Proposed fix:**
+  1. The contacts become the keeper's own list of rows, in the order he puts them: each row a name (up to 60 characters,
+     any words: "Air Vehicle (AV)", "AV and MxS"), and per appropriation its contacts. The first time a plan opens on this
+     version the list is filled from the rows shown today, with every contact already typed kept in place, so nothing on
+     screen changes until he edits it.
+  2. *Add a PMO* under the table; on each row's Edit form, the name is a box, and *Take it off* removes the row (asking
+     first, and naming how many contacts go with it). The row's name is only a label: no requirement, figure or filter
+     reads it, so renaming one moves nothing else.
+  3. A cell holds one or two contacts, each its own name, role and email; *Add a second name* on the form, and the table
+     prints both, one under the other.
+  4. The door check reads the new shape and an old one; a view-only copy shows it; Import from last version takes a row the
+     page lacks, never writing over one it has. An older APEX opening a plan saved by this one would refuse its contacts by
+     name rather than drop them (the door check already does this for a shape it does not know).
+  5. Tests, planted mistakes, a CONTRACT section, the design check, the full run, photographs before and after at 1440,
+     1366, 390 and 320 px.
+- **Questions for Brad:** (a) Is the Budget office a row like the others (renamed or taken off the same way), or always
+  first and always there (recommended)? (b) Two contacts each with their own role and email (recommended), or two names
+  sharing one role and one email? (c) Is two the most a cell holds, or should it take more? (d) Build it with the go of
+  20 Dec 2026 now being built (items 178, 186, 196, 209, 166, 169), in the same pull request, or on its own after?
+- **His answers** (20 Dec 2026): (a) *"A row like the others"*: the Budget office can be renamed, moved and taken off
+  like any PMO; (b) each contact its own name, role and email; (c) two at most; (d) with this build, in the same pull request.
+- **Then** (20 Dec 2026, with a photograph of his office's one-page *Who supports you* slide, not kept here: it names real
+  people): *"Can we do a one time add for these names? I also have designations at the bottom for people and roles outside of
+  the PMO itself"*. The slide's table has its own columns (O&M Contract, O&M OGC, Full Funding: O&M is split in two, so the
+  four appropriations do not fit), each cell a primary and an alternate, one cell N/A; under it an *All PMOs* line naming a
+  primary and an alternate for Initial Spares and for OPN; then the office's roles, each a role and a name (one VACANT); and
+  a line *Takes effect* with a date. Asked: **(e)** lay the table out as the slide (recommended) or keep the appropriations;
+  **(f)** the names as a file made from the photo or typed by him. **His answers:** (e) *"Match the slide"*; (f) *"I'll type
+  them in"*: no names are copied from the photograph into any file.
+- **So the build is:** the keeper names the table's columns (up to six; a plan that had contacts keeps them, its columns
+  starting as the four appropriations); rows as above; each cell a primary and an alternate (each a name, a role and an email,
+  the role and email optional), or marked N/A; the *All PMOs* lines (a label and a primary and an alternate each); the
+  office's roles (a role and a name, the name may be VACANT), in his order; and one free line under the card (*Takes effect
+  1 January 2027*). Every part is added, renamed, moved and taken off by hand.
+
+#### 214. The suites' fast boot: off since the bottom CUI line, and too heavy for 8 GB when it came back (found at v2.27's gate, 20 Dec 2026; not built)
+- **What testing showed:** `boot.mjs` has two ways to open a board in jsdom: the ordinary parse, and v1.86's fast one, which
+  sets the program in whole (about 250 ms a boot against 1,000). The fast one is taken only when nothing but `</body></html>`
+  follows the program. Since the bottom CUI line was put after the program, no board was that shape: every suite booted by the
+  ordinary parse, and `boot-same.mjs`, which is to prove the two ways the same, compared the ordinary parse with itself.
+  v2.27 (item 178) moved the line above the program, so the fast way came back on its own, and audit-board then ran out of the
+  nightly's 8 GB at about 690 s (main's own suite on the v2.27 board too; it passes with `BOOT_PARSE=1`, and with 12 GB).
+- **What v2.27 did:** the ordinary parse is the default again (as every suite was measured), the fast one is asked for with
+  `BOOT_PARSE=0`, and `boot-same` asks for it by name, so it compares the two for real (it does, and they are the same).
+- **Needed:** why the fast way holds more memory across audit-board (a small run of twelve boards shows no difference), and
+  whether to turn it back on: it would cut most of the suites' boot time.
+- **Proposed:** measure audit-board's heap block by block under each way, fix what holds it, then make the fast way the default
+  with a check in `boot-same` that a board really takes it.
 
 ## Later
 

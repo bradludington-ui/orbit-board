@@ -13898,7 +13898,7 @@ await (async () => {   // a function, not a bare block: see settleBoards() in bo
     chk(name, 'copy', 'the office’s work builds a submittal before any save (a CONTROL)', !!(pkg0 && pkg0.items && pkg0.items.A && pkg0.added.length === 1 && pkg0.rank), true);
     const f1 = i127disk('a new file.html'); i127picker(P.w, f1, P.picks);
     await i127save(P);
-    const want = 'FY27 O&M Prioritization Board (Consolidated) — PMO COPY — PSM — ' + new Date(M0.ts).toISOString().slice(0, 10) + '.html';
+    const want = 'FY27 O&M Prioritization Board (Consolidated) — PMO COPY — PSM — ' + (t => { const d = new Date(t), z = v => String(v).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); })(M0.ts) + '.html';   // v2.27 (item 178): the local day
     chk(name, 'save', 'the first Save opens the picker once, on a new name with the office in it', i127J(P.picks), i127J([want]));
     chk(name, 'save', 'never the board’s file name, never the copy’s own', i127J([P.picks.length, P.picks[0] === I127FNAME, /— PMO COPY — \d{4}-\d\d-\d\d\.html$/.test(P.picks[0] || '')]), i127J([1, false, false]));
     chk(name, 'save', 'the file is written once', f1.writes, 1);

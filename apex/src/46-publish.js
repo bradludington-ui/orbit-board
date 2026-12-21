@@ -233,7 +233,7 @@ function pb_pmoShort(text, keys, labels) {
   }
   return hit.length === 1 ? hit[0] : undefined;
 }
-SP.publishData = function publishData(M, ufr, pub, opts) {
+function pb_publishWork(M, ufr, pub, opts) {
   const special = new Set(Array.isArray(M.special) ? M.special : []);
   const NODATE = SP.COL_IDS.indexOf('nodate');
   const desc = pub && pub.desc && typeof pub.desc === 'object' ? pub.desc : {};
@@ -473,6 +473,27 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
   }
   const records = [...recs.values()].sort((x, y) => pb_cmp(SP.normKey(x.title), SP.normKey(y.title)) || pb_cmp(x.key, y.key));
   return { fys, allFys, docs, records, flags, ufrSkipped, ufrLines: ufrKept.length };
+}
+// §112 (item 196): THE PUBLISH FIGURES ARE WORKED OUT ONCE FOR WHAT THEY READ. Publish, SFWG mode, the outlook's unfunded
+// lists, the Unfunded view and Settings each asked for them on every draw, about 230 ms each with a pull 30 times the test
+// pull's length, though nothing they read had moved. The answer is kept beside the model it was worked out from (a model is
+// built afresh whenever the plan, a pull or a switch changes, and never changed after) and under everything else it reads,
+// as text: the unfunded lists, the publishing settings, the years asked for and the settings. Any of them different is a
+// different answer, worked out again; a wrong figure kept would be worse than a slow one, so nothing else decides. The last
+// four answers are kept per model. The answer is read, never written, by every caller.
+const PB_MEMO = new WeakMap();
+SP.publishData = function publishData(M, ufr, pub, opts) {
+  if (!M || typeof M !== 'object') return pb_publishWork(M, ufr, pub, opts);
+  let key;
+  try { key = JSON.stringify([ufr === undefined ? null : ufr, pub === undefined ? null : pub, opts && opts.fys !== undefined ? opts.fys : null, opts && opts.settings !== undefined ? opts.settings : null]); }
+  catch (e) { return pb_publishWork(M, ufr, pub, opts); }
+  let m = PB_MEMO.get(M);
+  if (!m) { m = new Map(); PB_MEMO.set(M, m); }
+  if (m.has(key)) return m.get(key);
+  const D = pb_publishWork(M, ufr, pub, opts);
+  if (m.size >= 4) m.delete(m.keys().next().value);
+  m.set(key, D);
+  return D;
 };
 
 // ---------------------------------------------------------------------------------------------------------------
