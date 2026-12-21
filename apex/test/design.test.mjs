@@ -382,8 +382,25 @@ try {
     C.chk('at ' + width + ' px: Sustainment Pulse is filled in: a message, five meetings, two other dates, contacts', filled);
     await go(p, 'pulse'); await measure(p, 'keeper ' + width + ' Sustainment Pulse, filled', phone);
     // §113 the plan holds requirements with no PMO: the engine's "(no PMO)" is not an office, and is never a row of contacts
-    const noPmo = await p.evaluate(() => [0, [...document.querySelectorAll('#uiPlPoc tbody th')].map(th => th.textContent)]);
+    const noPmo = await p.evaluate(() => [0, [...document.querySelectorAll('#uiPlPoc > section.plo:not(.ploall) .ploh')].map(h => h.textContent)]);
     C.chk('at ' + width + ' px: Sustainment Pulse lists no “(no PMO)” row of contacts', noPmo[1].length > 3 && !noPmo[1].includes('(no PMO)'), J(noPmo[1]));
+    // §116 a card for each office (Brad, 21 Dec 2026: "Go with the cards by office"): one height in a row, nothing cut off,
+    // four to a row at 1440 and 1366 px, two or three at 1024, one on a phone; All PMOs the last card
+    const crd = await p.evaluate(() => {
+      const L = [...document.querySelectorAll('#uiPlPoc > section.plo')].filter(x => x.offsetParent !== null), rows = new Map();
+      for (const c of L) { const r = c.getBoundingClientRect(), t = Math.round(r.top); if (!rows.has(t)) rows.set(t, []); rows.get(t).push(Math.round(r.height)); }
+      return { n: L.length, all: document.querySelectorAll('#uiPlPoc > section.plo').length, rows: [...rows.values()], cut: L.filter(c => c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1).map(c => c.getAttribute('aria-label')),
+        last: L.length ? L[L.length - 1].id : '', empty: L.filter(c => c.classList.contains('ploempty')).length };
+    });
+    C.chk('at ' + width + ' px: Sustainment Pulse, the contacts are a card for each office, one height in a row, none cut off, '
+      + (phone ? 'one' : width >= 1366 ? 'four' : 'two or three') + ' to a row, All PMOs last', crd.n === crd.all && crd.n === noPmo[1].length + 1 && crd.empty > 0 && !crd.cut.length && crd.last === 'uiPlAllPmo'
+      && crd.rows.every(r => r.every(x => x === r[0])) && crd.rows.length >= 2
+      && (phone ? crd.rows.every(r => r.length === 1) : crd.rows.slice(0, -1).every(r => width >= 1366 ? r.length === 4 : r.length === 2 || r.length === 3)), J(crd));
+    const addAt = await p.evaluate(() => { const b = [...document.querySelectorAll('#uiPlPoc .ploempty button.ploadd')].find(x => x.offsetParent !== null); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2, b.closest('section').getAttribute('aria-label')]; });
+    if (addAt) await p.mouse.click(addAt[0], addAt[1]); await p.waitForTimeout(250);
+    C.chk('at ' + width + ' px: Sustainment Pulse, Add a contact on an empty card, pressed with a real pointer, opens that office’s row', !!addAt && await p.evaluate(n => { const e = document.getElementById('uiPlEd'); return !!e && (e.querySelector('[data-f=l]') || {}).value === n; }, addAt && addAt[2]), J(addAt));
+    await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plcancel]'); if (b) b.click(); }); await p.waitForTimeout(200);
     // §113 an alternate with no role: the email is a line of its own under the name, never run into it
     const altM = await p.evaluate(() => [...document.querySelectorAll('#uiMain .plalt')].filter(x => x.offsetParent !== null && x.querySelector('.plmail')).map(x => {
       const n = x.querySelector('.pln').getBoundingClientRect(), m = x.querySelector('.plmail').getBoundingClientRect(); return [x.textContent, Math.round(m.top - n.bottom)]; }));

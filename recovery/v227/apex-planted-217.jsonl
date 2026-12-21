@@ -1,0 +1,9 @@
+{"id": "217-roles-after", "test": "pulse", "result": "CAUGHT", "by": "✗ §116 the key leadership and roles first, then the cards, then the note — 119,3,127"}
+{"id": "217-cols-reversed", "test": "pulse", "result": "CAUGHT", "by": "✗ §116 … the card lists only the columns that hold someone or N/A, in the columns’ order, each under a tag of its column’s colour — got [\"pc3:OPN\",\"pc2:Initial "}
+{"id": "217-one-colour", "test": "pulse", "result": "CAUGHT", "by": "✗ saved: the card shows each contact with initials, role and an email link"}
+{"id": "217-no-add", "test": "pulse", "result": "CAUGHT", "by": "✗ §116 … with no one named, every card is the quiet one: it says so, with Add a contact opening that card’s row"}
+{"id": "217-copy-add", "test": "pulse", "result": "CAUGHT", "by": "✗ … and draws no button that writes, edits or adds"}
+{"id": "217-all-first", "test": "pulse", "result": "CAUGHT", "by": "✗ §116 … All PMOs is the last card, after every row’s, its line’s subject a tag that edits it"}
+{"id": "217-na-bare", "test": "pulse", "result": "CAUGHT", "by": "✗ §113 … the alternate under the primary, marked Alt, and N/A where it was ticked"}
+{"id": "217-wide-cards", "test": "design", "result": "CAUGHT", "by": "✗ at 1440 px: Sustainment Pulse, the contacts are a card for each office, one height in a row, none cut off, four to a row, All PMOs last — {\"n\":11,\"all\":11,\"ro"}
+{"id": "217-ragged", "test": "design", "result": "CAUGHT", "by": "✗ at 1440 px: Sustainment Pulse, the contacts are a card for each office, one height in a row, none cut off, four to a row, All PMOs last — {\"n\":11,\"all\":11,\"ro"}

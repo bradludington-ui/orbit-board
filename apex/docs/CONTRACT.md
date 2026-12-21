@@ -4597,3 +4597,34 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
   corner, away from its words, opens that role's form. Four planted mistakes (the old heading, a pencil in the copy, a list
   instead of boxes, only the words pressable) each fail one.
 - Version `2026-12-21`.
+
+## §116 Points of contact as cards by office (Brad, 21 Dec 2026, with a photograph of the contacts card: "I'm not 100% in love with this design. Give me some options"; of four drawn — cards by office, a directory, a compact grid, an organization chart — "Go with the cards by office")
+
+- **What was there:** §113's table, one row per PMO and one coloured column per appropriation, every empty cell a dash; under
+  it the lines for All PMOs, then §115's boxes. On a phone the table gave way to a list under each row. With a few people
+  named, most of the table was dashes and the people named were hard to find.
+- **Now:** **Key leadership and roles** first, as §115's row of boxes. Under them a card for each row, in the keeper's order,
+  in a grid that wraps (each card at least 240 px: four to a row at 1440 and 1366 px, two or three at 1024, one on a phone);
+  cards in one row are one height. A card names its office and lists only the columns that hold someone or are marked N/A, in
+  the columns' order, each under a small tag in its column's colour (the colour is still the column's place, §113): the
+  primary with their initials, role and email, the alternate under them marked Alt, or N/A. An office with no one named is a
+  quieter card, dashed and pale, saying *No one named yet*. The lines for All PMOs are the last card, each line's subject a
+  grey tag over its primary and alternate. The keeper's note is under the cards. The table and the phone's list are gone: one
+  drawing serves every width.
+- **Kept by the keeper as before:** a card's name is the quiet button with its pencil and opens that row's form; on an empty
+  card *Add a contact* opens the same form; a line's subject opens the line; a box opens its role (§115). Add a row, Columns…,
+  Add a line for all PMOs, Add a role and the note stay at the foot. The hint reads *Press a card's name, a line or a box to
+  change it.* A view-only copy draws the same cards and boxes with names as plain words and nothing to press; an empty card
+  there says only *No one named yet*.
+- **Nothing stored changes:** `poc` is §113's, so a saved plan opens with every person in their card, and Import from last
+  version, the door and the copy are as §113 states them.
+- **Help:** Sustainment Pulse's points of contact describe the roles first, then a card for each office, Add a contact, the
+  coloured tags, and All PMOs as the last card.
+- **Checks:** `pulse.test.mjs` (174 checks): a card for each row in order with its name editing its row; on an empty plan
+  every card the quiet one with Add a contact opening its own row; a saved card listing only the columns that hold someone or
+  N/A, in order, each tag in its column's place; the other cards still quiet; a renamed column's tag; All PMOs the last card;
+  the roles, then the cards, then the note; the copy's cards with nothing to press. The design check (137 checks) at 1440,
+  1366, 1024 and 390 px: a card for each office, one height in a row, none cut off, four to a row at 1440 and 1366, two or
+  three at 1024, one on a phone, All PMOs last, and Add a contact pressed with a real pointer opening that office's row. Nine
+  planted mistakes each fail one (recovery/v227/apex-planted-217.jsonl).
+- Version `2026-12-21.2`.

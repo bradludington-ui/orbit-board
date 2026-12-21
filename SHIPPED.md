@@ -1,5 +1,22 @@
 ## Shipped
 
+### APEX 2026-12-21.2: Pulse's points of contact as cards by office -- item 217, built on Brad's "Go on 217" of 21 Dec 2026
+- **Item 217 (CONTRACT §116):** of four layouts drawn with made-up names (cards by office, a directory, a compact grid, an
+  organization chart), he chose the cards ("Go with the cards by office"). *Key leadership and roles* comes first, as boxes.
+  Under them is a card for each office, four to a row at 1440 and 1366 px and one on a phone. A card lists only the
+  appropriations that have someone (or N/A), each under a tag in its column's colour, with the primary's initials, role and
+  email and the alternate marked Alt. An office with no one named is a quieter dashed card saying *No one named yet*, with
+  *Add a contact* for the keeper. All PMOs is the last card and the note stays under them. The table of dashes and the
+  phone's separate list are gone. Nothing stored changes, so a saved plan opens with every person in their card. A view-only
+  copy draws the same cards with nothing to press. Help says the same.
+- **Checks:** `pulse.test` 174 and the design check 137, with new checks for the cards (one per office in order, only the
+  columns that hold someone, each tag in its column's place, the quiet empty card and its Add a contact, All PMOs last, the
+  roles, cards and note in that order, one height in a row, none cut off, how many to a row at each width, Add a contact
+  pressed with a real pointer, the copy's cards with nothing to press). Nine planted mistakes, each caught
+  (recovery/v227/apex-planted-217.jsonl); two were first caught by a crash, and those checks now read the page safely
+  and fail by name. The full APEX run: all 94 test files passed. Photographs before and after at 1440, 1366 and 390 px, the
+  keeper's page and a view-only copy.
+
 ### APEX 2026-12-21: Plan vs Actual under Tools; key leadership and roles as a row of boxes -- items 215 and 216, built on Brad's "Go on 215 and 216" of 21 Dec 2026
 - **Item 215 (CONTRACT §114):** Plan vs Actual is the last item of Tools, after SRRB; Spend Plans ends at OPN again. This
   replaces §86's place, on his word ("Let's move Plan vs Actual to tools"). The message when a start of the year is set, the
@@ -14,6 +31,7 @@
   plain boxes); the menu's order in `ptp-review`, `srrb`, `find`, `overview` and `view-only`. Eight planted mistakes, each
   caught (recovery/v227/apex-planted-215-216.jsonl). Photographs before and after at 1440, 1366 and 390 px, the keeper's
   page and a view-only copy.
+- **Merged** on his "Merge" of 21 Dec 2026, 8:19 AM EST (PR #131, merge commit 993353eb); GitHub's test run passed on 89c6aebb.
 
 ### v2.27 (20 Dec 2026) and APEX 2026-12-20.3 -- built on Brad's "Let's do all except number three" of 20 Dec 2026 (items 178, 186, 209, 166, 169 (b), 196), with item 213 on his answers of the same day
 Not built from the go: item 170 (the runbook, "number three"), the Pulse read-ahead shading (Brad: "Skip the shading"). The
