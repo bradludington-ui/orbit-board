@@ -4628,3 +4628,54 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
   three at 1024, one on a phone, All PMOs last, and Add a contact pressed with a real pointer opening that office's row. Nine
   planted mistakes each fail one (recovery/v227/apex-planted-217.jsonl).
 - Version `2026-12-21.2`.
+
+## §117 Pulse tidied, and printed as a one-page bulletin (Brad, 21 Dec 2026: "Give me some layout options for printing Pulse. Let's clean up the code as a result of the updates to pulse"; of four layouts drawn — a one-page bulletin, a two-page newsletter, landscape briefing slides, an email picture — and the cleanup logged as item 218, "Go on 218 and the one-page bulletin")
+
+- **A lost message, fixed.** The keeper opens a month's message, changes its Month to a month that already has a message,
+  empties both boxes and saves. The month it came from is taken off and the other month's message is kept whole. Before, both
+  were deleted and the save reported success.
+- **A silent import, fixed.** Import from last version says how many contacts it left behind in columns this page has no room
+  for, even when it takes nothing else. Before, if nothing else came across, it said nothing about them.
+- **Words.** The keeper's refusals say *the points of contact* (for example *the points of contact hold at most 100 rows*),
+  not *the table*, which §116 took away. The stored shape is §113's, unchanged.
+- **One rule each.**
+  - How many contacts a cell holds is one store function, `SP.pulseCellN`. It is read by the question before a row or a
+    column is taken off, and by the import's count.
+  - The form boxes' limits are the store's, `SP.PULSE_MAX`.
+  - The page reads the store once per draw: `SP.pulseView` gives every month's message (`msgs`) and the points of contact.
+  - The forms share one row of buttons, and every Edit and Add press goes through one handler.
+  - Dead code went: a parameter nobody passed, a focus key nothing drew, two fields nobody read, an always-true guard, two
+    tests that could not fail, and three repeated style rules.
+  - `SP.pulseSetPoc` and `SP.pulseSetPocs` stay, only for the tests to set up contacts, and their comment says so.
+- **Print.** A **Print** button in Pulse's band, for the keeper and in a view-only copy, opens the browser's print window.
+  - **The sheet.** Pulse prints on one upright Letter sheet; every other page still prints landscape (§33.4). The CUI marking
+    is once at its top and once at its foot (§92).
+  - **The heading.** *F-35 Sustainment Portfolio* over *Sustainment Pulse · <month>* under an orange rule, and the day it was
+    printed.
+  - **Top to bottom.** The month's message, with a purple rule down its side. The clock beside Coming up, each date on one
+    line. Key leadership and roles, four to a row. A card for each office, three to a row, each contact one line (name,
+    role, email; the alternate after it, marked Alt). All PMOs last, then the keeper's note.
+  - **Not printed:** no button, form, hint, list of past messages, *Every date lists them*, or the printed line of figures
+    (Pulse holds no figure). A name that is a button on screen is printed as plain words, without its pencil.
+  - **When it is long.** A very long message or contact list can run onto a second sheet. Help says so.
+- **Help:** Pulse's list gains Print.
+- **Checks:**
+  - `pulse.test.mjs` (180 checks):
+    - the move onto a month with its own message keeps that month whole, and onto an empty month writes nothing;
+    - an import that takes nothing still says what it left behind, and changes no contact;
+    - the refusals' new words.
+  - `pulse-print.test.mjs` (19 checks, Chromium), with Pulse at its fullest (a long message, a full Coming up, eight roles,
+    every office with a card, most with two or three contacts, two lines for All PMOs):
+    - one upright Letter sheet;
+    - CUI once at the top and once at the foot;
+    - the heading and the day printed;
+    - every office, contact, role, the whole message and the note on the sheet, read from the PDF;
+    - no button or hint words;
+    - at the sheet's width, nothing past its side, offices three to a row and roles four;
+    - the Outlook still landscape;
+    - Print opens the print window, in the keeper's page and in a copy, and the copy prints the same one sheet.
+  - The design check (137 checks) measures the new button at every width.
+  - Thirteen planted mistakes: twelve fail a check by name. One, making every page upright, changes nothing Chromium prints
+    (the Overview, Find, Calendar, Settings and Outlook stayed landscape when it was planted), and is recorded as equivalent
+    (recovery/v227/apex-planted-218-219.jsonl).
+- Version `2026-12-21.3`.

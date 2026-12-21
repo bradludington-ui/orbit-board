@@ -1662,7 +1662,51 @@ and add/delete them. In some cases I need to be able to input two names"*.
 - **Checks.** pulse.test and design.test pass, with the new checks for the two faults. Each fault fix gets a planted mistake,
   and the full run must pass. Nothing the person sees changes except the corrected wording and the import's note. There is a
   CONTRACT section for the two faults, the version is raised, and the change is built.
-- Nothing is built until he says go.
+- Built on his "Go on 218" (21 Dec 2026).
+
+#### 219. APEX: Pulse printed as a one-page bulletin (Brad, 21 Dec 2026: "Give me some layout options for printing Pulse"; of four drawn (A a one-page bulletin, B a two-page newsletter, C landscape briefing slides, D an email picture), "Go on 218 and the one-page bulletin")
+- **What he sees.** Pulse has no Print button. Printed from the browser's own menu, it runs to four landscape pages: the dates
+  card breaks across a page, and the keeper's Edit and Add buttons print too.
+- **The fix (layout A, as drawn).**
+  - A Print button on Pulse, for the keeper and in a view-only copy.
+  - The page prints on one Letter sheet, upright, with the CUI marking at its top and its foot.
+  - The heading is "F-35 Sustainment Portfolio" over "Sustainment Pulse · <month>", with the day it was printed.
+  - Then the month's message, then the clock beside Coming up, then the key leadership and roles, then a card for each office,
+    with All PMOs last and the keeper's note.
+  - No button, form, hint or list of past messages is printed. Every name is printed as plain words.
+  - Only Pulse prints upright; every other page still prints landscape.
+- **Checks.** In Chromium, a plan at its fullest (eight roles, every office with a card, several with two contacts, a full
+  Coming up list, a long message) prints as one sheet, upright. The PDF's text says CUI once at the top and once at the foot,
+  and has the heading and no button words. Nothing runs off the sheet. The design check covers the new button. Each check has
+  a planted mistake. There are photographs on screen and on paper.
+- Built on his "Go on 218 and the one-page bulletin" (21 Dec 2026): APEX 2026-12-21.3, CONTRACT §117.
+
+#### 220. APEX: Pulse's contact cards mark the primary in words, with no initials circle (Brad, 21 Dec 2026, from a photo of his own Pulse: "Can we remove the bold initials in a color circle? No need for those, just mark as Primary like we did for alternates.")
+- **What he sees.** In each office's card, the primary contact has a coloured circle with bold initials beside the name
+  (§116). The alternate below has a small grey *Alt* tag and no circle.
+- **What is needed.** No circle. The primary has a *Primary* tag that looks just like the alternate's *Alt*: the same size,
+  grey fill and place before the name. The two lines start at the same left edge.
+- **The proposed fix.**
+  - The card stops drawing the circle (`.plav`, `ui_plInitials` in `ui_vPulse`'s `ppl`). Its style rules and the
+    print rule that hides it go too, and so does `ui_plInitials` if nothing else reads it.
+  - `who()` puts a *Primary* tag in front of the primary's name, in the same class as *Alt*. The Alt tag keeps its words.
+  - The indent the circle made room for goes, so the name, role and email start at the card's edge.
+  - A cell that has only an alternate still shows only *Alt*.
+  - The printed bulletin (item 219) gets the same tag. Nothing stored changes.
+- **Checks.** In pulse.test, each card's primary has the Primary tag and no circle, and the Alt tag is unchanged. The design
+  check runs at every width and in a view-only copy. The print test checks *Primary* on paper and that it still fits one
+  page. Each check gets a planted mistake. There are photographs before and after at 1440, 1366 and 390 px.
+
+#### 221. APEX: Pulse's monthly message fills its box (Brad, 21 Dec 2026, from a photo of his own Pulse at a wide window: "My message is consolidated into a left side of the box. Seems odd. Let's fix")
+- **What he sees.** The message card spans the whole page, but its words sit in a narrow column at the left (about half
+  the card on a wide screen), with empty space to the right.
+- **What testing showed.** The message text has `max-width:82ch` (`.pl .pltext` in style.css), a reading-width cap from
+  §110. The card has no cap, so on a wide window the text stops at about 82 characters and leaves the rest empty.
+- **The proposed fix.** Take the cap off, so the message (and its buttons) runs the full width of its card at every size.
+  On a phone nothing changes, since the card was already narrower than the cap. The printed bulletin (item 219) already
+  prints it full width.
+- **Checks.** A design check at 1440 and 1366 px that the message text is as wide as its card (less the padding), with a
+  planted mistake that puts the cap back. There are photographs before and after at 1440, 1366 and 390 px.
 
 ## Later
 
