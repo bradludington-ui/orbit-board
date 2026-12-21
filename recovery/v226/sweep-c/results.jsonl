@@ -798,3 +798,4 @@
 {"id":"v218-149-custom-field-internal","status":"caught","by":"board","ms":2074471,"tried":1}
 {"id":"v218-149-jrnl-not-narrowed","status":"caught","by":"board","ms":2161911,"tried":1}
 {"id":"v218-149-jrnl-redraws-box","status":"caught","by":"board","ms":2212744,"tried":1}
+{"id":"v218-149-bud-every-line","status":"caught","by":"board","ms":6823514,"tried":50}
