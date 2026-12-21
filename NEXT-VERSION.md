@@ -1629,6 +1629,41 @@ and add/delete them. In some cases I need to be able to input two names"*.
     the keeper's and the copy's.
 - Built on his "Go on 217" (APEX 2026-12-21.2).
 
+#### 218. APEX: tidy Pulse's code after the cards (Brad, 21 Dec 2026: "Let's clean up the code as a result of the updates to pulse")
+- **What a read of the code found.** Two real faults, and leftovers from the table that §116 replaced. Each one below was
+  checked against the source. The bug was reproduced in a scratch script outside the tree.
+- **Fault 1, a lost message (data loss).** Open one month's message, change its Month to a month that already has a message,
+  empty both boxes and press Save. Both months' messages are deleted, and the save reports success. In `SP.pulseSetMsg` a move
+  with a blank headline deletes the month it came from and then the month it went to. **Fix:** when a move has a blank headline,
+  take off only the month it came from, and keep the other month's message. Add a check that both months survive in the right
+  form.
+- **Fault 2, a silent loss on import.** In Import from last version, if every incoming contact is in a column past six and
+  nothing else in Pulse comes across, the import says nothing about the contacts it left behind. **Fix:** name the contacts left
+  behind even when nothing was taken.
+- **Wording that still says "the table".** About ten of the refusals the keeper sees say "the table" (for example "the table
+  holds at most 100 rows"). Several store comments, the form comment (it lists three kinds and there are eight) and two dated
+  comments say the same. **Fix:** say "the points of contact" or "the offices". Update the two checks that match the old words
+  in the same commit. The stored shape does not change.
+- **Dead code.**
+  - `ui_plMail`'s unused second parameter.
+  - The `pledpocl:` focus key, left from the phone list.
+  - `pulseView`'s `past` and `poc` fields, which nothing reads.
+  - `ui_plCan`'s always-true `typeof` guard.
+  - Two checks that `.plact` is absent, which cannot fail now that nothing draws it. The check that no table is drawn still
+    guards this.
+  - CSS: `.pllg` declared twice, and two declarations that repeat a rule they always appear with.
+- **The same thing done twice.**
+  - The page reads the whole Pulse store two or three times per draw. Each read copies it and rebuilds the office rows from
+    every requirement. The fix is to read it once.
+  - "How many contacts a cell holds" is written in three places. The fix is one helper.
+  - The form's two button rows, and its five open-a-form handlers, become one each.
+  - The form limits (six columns and the `maxlength` figures) restate the store's limits. The fix is to read them from the store.
+- **Kept on purpose.** `SP.pulseSetPoc`/`pulseSetPocs` are used only by tests, as fixtures. They stay, and their comment says so.
+- **Checks.** pulse.test and design.test pass, with the new checks for the two faults. Each fault fix gets a planted mistake,
+  and the full run must pass. Nothing the person sees changes except the corrected wording and the import's note. There is a
+  CONTRACT section for the two faults, the version is raised, and the change is built.
+- Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
