@@ -13,7 +13,7 @@
 //   - with a BAE report loaded (CONTRACT §14.3, rule 6), every picture is the CCaR plan's: each cell of each block is the
 //     one it is with no report, but for the Obligation % label's word ('CCaR plan' where the report covers the block),
 //     and the band's Total column is the oracle's plan headline (test/fixture/oracle.py, bae-all);
-//   - with no report, every PNG is the one the code before the report drew (commit 0c71592, on main), byte for byte.
+//   - with no report, every PNG is the one the code before the report drew (commit 0c71592, on main), byte for byte (that code given §96's and §108's rewrites: fy96Source, fy108Source).
 //
 //   node apex/test/pictures.test.mjs
 import { chromium } from 'playwright-core';
@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { pageHtml, checks, scratchDir, fy96Source } from './harness.mjs';
+import { pageHtml, checks, scratchDir, fy96Source, fy108Source } from './harness.mjs';
 const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -63,7 +63,7 @@ async function pageBefore(dir) {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy96Source(f, r.stdout));   // §96
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy108Source(f, fy96Source(f, r.stdout), readFileSync(join(REPO, 'apex/src/70-pictures.js'), 'utf8')));   // §96, §108
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble({ modules: MODS });

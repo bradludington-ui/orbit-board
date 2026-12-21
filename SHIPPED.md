@@ -1,5 +1,74 @@
 ## Shipped
 
+### APEX 2026-12-20.2: the fiscal-year clock, Coming up, Every date, and dates of any kind -- item 212, built on Brad's "Build on top" of 20 Dec 2026; not merged
+CONTRACT §111 is its record. Built on top of 2026-12-20 (item 211), in the same pull request; neither has merged.
+- **Dates of any kind:** besides an SFWG and an SFCB, an **Other** date with a name of its own (up to 40 characters), a
+  blue square. The form's Kind picker offers the three and shows a Name box for Other.
+- **The fiscal-year clock** (the mock-up he chose): the year from 1 October at the top, the part gone coloured, a hand at
+  today, the share of the year gone in the middle, and each date of the year on its day, SFWGs on the band, SFCBs inside
+  it, Other dates outside it, the next on a yellow ring and the ones held faded.
+- **Coming up** beside it: the last date held this year and the next eight, with the days to each. **Every date** opens
+  the whole list (every year) on a press and closes it on another.
+- **The message now spans the page** above the dates card, which needs the width for the clock and the list side by side
+  (a departure from §110's layout, said in §111).
+- **Not built:** the SFCB read-ahead shading (his question (b), not answered).
+- **How it was checked:** `pulse.test.mjs` (103 checks, 31 new; thirteen planted mistakes each fail it); the design check
+  measures the page with Other dates, the date form with Other chosen and Every date open at 1440, 1366, 1024 and 390 px;
+  `phone.test.mjs` at 320 px; the full run; photographs before and after at 1440, 1366, 390 and 320 px.
+
+### APEX 2026-12-20: Sustainment Pulse -- item 211, built on Brad's "Go on 211" of 20 Dec 2026; not merged
+CONTRACT §110 is its record. No figure, export or existing view changes.
+- **A new page, first under Briefing** (*Pulse* in the menu, his choice: the full name does not fit the menu at 1366 px),
+  in the keeper's page and in a view-only copy: the month's message (past months kept and
+  readable), the SFWG and SFCB dates on a timeline (today marked, the next lit and counted, past ones greyed), and the points of
+  contact by PMO and appropriation with a Budget office row (a list under each PMO on a phone). Kept by hand; never read from
+  the CCaR pull. No picker narrows the contacts: the page has no filter bar for a chip and Clear all.
+- **Saved in the plan file**, checked at the door, carried whole in a view-only copy (which only shows it), and taken by
+  Import from last version where this page lacks it.
+- **Drawn in Pop**, his choice, on the page's non-control parts only; every button and field is §82's.
+- **His open questions answered by default:** no pointer on the Overview, not printed, contacts are name, role and email.
+- **How it was checked:** `pulse.test.mjs` (72 checks, seven planted mistakes each fail it); the design check measures the page
+  filled and each form at 1440, 1366, 1024 and 390 px; `phone.test.mjs` at 320 px; photographs before and after at 1440, 1366,
+  390 and 320 px.
+
+### APEX 2026-12-19.2: a long heading wraps on a phone, the Data uploaded note is a second line on every screen, every view fits 320 px -- items 206, 183 and 182, built on Brad's "Go on 206, 183 and 182, wrap the heading" of 19 Dec 2026; merged on his "Merge" of 19 Dec 2026, 10:24 AM EST (PR #128, merge commit 4d1eb025)
+CONTRACT §109 is its record. No figure, file or export changes.
+- **206:** on a phone CR Cash Needs' *Appropriation and service* takes two lines inside its column; on one line it ran 16 px
+  past it, under *Dec 2026*. His choice was to wrap it, not rename it.
+- **183:** where the pulls came in on different days, the note about the oldest pull is the mark's second line at every width
+  (it was so on a phone since item 181). At 1440 and 1366 px the top bar is one row (60 px tall) where it was two (84 px).
+- **182:** APEX is held to a 320 px screen. SFWG's tabs and the Monthly Outlook's expiring-money headings wrap on a phone where
+  they do not fit; at 320 px the two views could be dragged sideways by 11 and 12 px. **Departs from the item:** the Overview it
+  named fits at 320 px without a change since item 193's *FY25*; the Outlook came after it was logged.
+- **How it was checked:** `phone.test.mjs` measures every view at 320 px as well as 390 and 360, and every CR Cash Needs heading
+  against its column; `upload-line.test.mjs` holds two lines on a wide screen and the top bar one row at 1440 and 1366 px, in
+  both wordings, keeper and copy. Four planted mistakes, one per rule, each turn their test red.
+  The full run passed (all 92 test files) and the design check (73 checks). Photographed before and after on every state the
+  design check draws (169): 127 are identical; the top bar with the long line changes at 1440, 1366 and 1024 px as above; the
+  rest differ only in an import time, the version number or a pixel of text rendering.
+
+### APEX 2026-12-19: every record title on one line, every picture one size -- item 210 (numbered 208 while it was built; renumbered 210 on merging, since ORBIT's v2.26 had taken 208 and 209 first), built on Brad's "Go on 208" of 18 Dec 2026; merged on his "Merge" of 19 Dec 2026, 8:50 AM EST (PR #126, merge commit f1edb9bd; GitHub's test run passed on 28e0b919)
+CONTRACT §108 is its record.
+- **What he asked:** *"In the spend plans, let's make sure that the record titles can be viewed on one line each without
+  wrapping"*; then *"Options A, but let's find a way to make all the charts the same size. I can't have them varying so let's
+  find a way to maximize the line but have it fit in a slide deck. Possibly shrink the font a little for extra long titles"*;
+  then *"For now let's do ..."*; then *"Go on 208"*.
+- **What changed:** the slide pictures share one grid (`PIC_G`, `pic_grid`): the title column 542 units (about 85 characters at full size, his "add 10 characters"), every figure
+  column 78, so one scale and text size on every picture, the table at the top of its region. A requirement title is one
+  line; too long, it is drawn half a pixel smaller at a time to four fifths of its size, then ends in "…" (`pic_oneLine`).
+  On the screen (PMO Spend Plan and the four appropriation plans) every record title is one line, held to about 68
+  characters (his "Reduce by 25%"); a longer one ends in "…" and shows whole on hover (his "End in …"); a page's trees are one
+  width; a tree wider than its box scrolls sideways inside it with its first column pinned. A phone is as before. No figure
+  moves; the workbook and PDFs are not changed.
+- **Departs from the proposal:** the PMO names, plan events and CCaR still wrap (on one line they took every tree opened to
+  CCaR past its box at 1366 px with no long title, against UX-1); no screen title is a size smaller (the tree scrolls).
+- **How it was checked:** `one-line.test.mjs`, 44 checks in Chromium on the made-up plan with titles of about 90 and 155
+  characters; nine planted mistakes each turn it red. `pictures.test.mjs` holds the old code, given the same grid
+  (`fy108Source`), to every other pixel. The first full run found the one-line rule and the equal widths taking trees past
+  their box at 1366 px (UX-1, and screens' S6); both were fixed and the full run passed. The title's own span (his "Reduce by
+  25%") changed the markup three older comparisons hold to an older build (obbba, obbba-om, screens-bae); each now gives
+  that old code the same span (`fy108Tree`), and they pass.
+
 ### v2.26 — 16 Dec 2026: the left menu kept consistent with APEX's, option B (item 208) -- built on Brad's "Go" of 16 Dec 2026; merged 16 Dec 2026, 9:16 PM EST (PR #125, merge commit 2e30ed14)
 
 ##### 208. The left menu, as APEX's
@@ -60,7 +129,7 @@
 - **Photographs** before and after at 1440, 1366 and 390px, and the PPBE box's buttons before and after
   (`recovery/v226/shots-208/`).
 
-### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)
+### APEX 2026-12-16: the unused styles are taken out -- item 207 (1), built on Brad's "Go on 207, delete the unused styles" of 16 Dec 2026; merged on his "Merge" of 16 Dec 2026, 1:45 PM EST (PR #124, merge commit 01282420; GitHub's test run passed on ff0d09f7)
 CONTRACT §107 is its record.
 - **What he asked:** *"Perform a code review to identify dead code and to optimize performance"*; then *"Go on 207, delete the
   unused styles"*.

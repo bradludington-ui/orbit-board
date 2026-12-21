@@ -50,6 +50,12 @@ header.top{position:sticky;top:var(--cuiH);z-index:30;background:var(--sbg2);col
 .upd[hidden]{display:none}
 .upd-aging{background:#f3e6cf;border-color:var(--ochre);color:#5c3706}
 .upd-old{background:var(--wine);border-color:var(--wine);color:#fff}
+/* §87, §109 the note about the oldest pull is the mark's second line at every width (item 183; item 181 made it so on a phone,
+   where one line ran past the screen): on one line, 422 px wide, it pushed Manage data (1440 px) and Help (1366 px) onto a
+   second row of the top bar. Neither line breaks mid-phrase (.upd keeps its white-space:nowrap), the mark is as wide as its
+   longer line, and on two lines its corners are 10 px, the round end one line has */
+header.top .upd .updm{display:block}
+header.top .upd.upd2{border-radius:10px}
 .bar1 .fld{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
 .bar1 input{font:inherit}
 .bar1 input[type=number]{width:5.2em}
@@ -173,7 +179,7 @@ main button:disabled,main button:disabled:hover{background:var(--spanel2);border
   font-weight:400;min-height:var(--ctlH);padding:3px 8px;border:1px solid var(--sedge);border-radius:var(--ctlR);background:#fff;color:var(--sink);max-width:100%}
 main .fddb{padding:4px 10px;cursor:pointer}
 main .fddb:hover{background:var(--soft);color:var(--sink)}
-main textarea{min-height:0}
+main textarea{min-height:var(--ctlH)}   /* §110 a field's floor, as every field; its height is its rows */
 .bar1 input:disabled,main input:disabled,main select:disabled{background:var(--spanel2);color:var(--smut)}
 main table button,main table select,main table input:where(:not([type=checkbox],[type=radio])),.msgx{min-height:var(--ctlHc);padding:2px 8px;font-size:12px;border-radius:var(--ctlRc)}
 input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
@@ -200,6 +206,23 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 .tw.treew.fit table.tree thead th{position:sticky;top:var(--topH, 140px);z-index:5}
 .tw.treew.box{max-height:calc(100vh - var(--topH, 140px) - var(--cuiH) - 12px);overflow:auto;scroll-padding-top:3em}
 .tw.treew.box table.tree thead th{position:sticky;top:0;z-index:5}
+/* §108 (Brad, 18 Dec 2026: "let's make sure that the record titles can be viewed on one line each without wrapping";
+   option A): on a window wider than a phone every record title (the tree's second level) is one line, whole. The PMO
+   above it and the plan events and CCaR below it wrap as before: on one line, a long office name at its larger size and
+   the plan events, often as long as a title, took every tree past its box at 1366 px, titles short or long (CONTRACT
+   §108, UX-1). A tree wider than its box scrolls sideways
+   inside it, and its first column stays put, as on a phone (§38), so the line a figure belongs to stays on screen. A phone
+   keeps its narrow, wrapping first column (below). */
+@media (min-width:641px){
+  table.tree th.lab.lv2{white-space:nowrap;max-width:none;overflow-wrap:normal}
+  /* Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"; a longer title "End in …". A record title holds 30em
+     (about 68 characters at 12 px, a quarter less than the made-up pull's 90-character title took); a longer one ends in
+     "…", whole on hover (ui_layout), in Find, the workbook and the pictures. On a phone it wraps whole, as before. */
+  table.tree span.rtitle{display:inline-block;max-width:30em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+  .tw.treew.box table.tree th.lab{position:sticky;left:0;z-index:3;box-shadow:1px 0 0 var(--sedge)}
+  .tw.treew.box table.tree thead th.lab{z-index:6}
+  .tw.treew.box table.tree tr[class*="lv"] > th.lab,.tw.treew.box table.tree tr.band > th.lab{background:var(--cell)}
+}
 /* the long lists (Requirements, My PMO, Unfunded, SRRB) keep their column headings on screen too, where the table fits its
    box, as the Calendar's do (§25; review I35): ui_layout marks such a box .fit, and it then scrolls with the page. A list
    wider than its box (a narrow window) keeps its sideways box and its headings at the top of the table, as before; a phone
@@ -845,11 +868,14 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   header.top .bar1 > #uiFs{display:none !important}
   header.top .asof,header.top .upd{order:10;font-size:12px}
   header.top .upd{padding:1px 8px}
-  /* §87 the note about the oldest pull is the mark's second line (item 181): as one line the mark was wider than a phone's
-     screen. Neither line breaks mid-phrase (.upd keeps its white-space:nowrap), the mark is as wide as its longer line, and
-     on two lines its corners are 10 px, the round end one line has */
-  header.top .upd .updm{display:block}
-  header.top .upd.upd2{border-radius:10px}
+  /* §109 (item 182) a heading or a pair of buttons wraps where a phone narrower than 360 px has no room for it on one line;
+     a figure never does. At 320 px the SFWG tabs ended at 331 px (Unfunded · Rack & Stack) and the Monthly Outlook's
+     expiring-money table at 332 (Not planned): each view could be dragged sideways. From 344 px up neither wraps. */
+  .sfbar .seg{flex-wrap:wrap}
+  table.olli.olexpt th.n{white-space:normal}
+  /* §109 (item 206) CR Cash Needs' first heading wraps on a phone, as its total row's label does: on one line,
+     "Appropriation and service" ran 16 px past its column, under the next heading ("Appropriation and serviDec 2026") */
+  table.crt thead tr.hd th.lab{white-space:normal}
   header.top.moreopen > .bar1 > button:not(.morebtn){order:20;min-height:36px;padding:4px 12px}
   /* the strip of a table that scrolls in its own box stays on the screen, two tiles to a row */
   table.grid.rst tr.rsstripr > td > .rsstrip{position:sticky;left:0;width:calc(100vw - 48px);box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1275,3 +1301,127 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   main.ann .anchk,main.ann .anbr{font-size:8.5px;margin:1px 0 3px}
   main.ann .answ,main.ann .anb{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* §110 SUSTAINMENT PULSE, in Pop (Brad, 20 Dec 2026: "Go with Pop and Sustainment Pulse"): a heading band from blue to purple
+   with the next meeting in a yellow box, a colour atop each card, SFWG a teal ring and SFCB a magenta diamond, each
+   appropriation its own colour in the contacts. These colours are this page's alone and are never a control's: every button
+   and field on it is one of §82's kinds. White words sit only on colours that hold 4.5:1 or more (the orange is a burnt
+   orange for that reason). */
+.pl{--plBlue:#1546a8;--plNavy:#0b2e6b;--plPurple:#7b1fa2;--plTeal:#00838f;--plTealD:#00646d;--plMag:#c2185b;--plOrange:#bf360c;
+  --plGreen:#2e7d32;--plYellow:#ffd54f;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:6px 0 4px}
+.pl .plmast{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:16px 22px;border-radius:10px;
+  background:linear-gradient(115deg,var(--plNavy) 0%,var(--plBlue) 45%,var(--plPurple) 100%);color:#fff;box-shadow:0 6px 18px rgba(21,70,168,.28)}
+.pl .pltitle{margin:0;font-size:26px;font-weight:800;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.pl .pltitle span{font-weight:400;opacity:.9}
+.pl .plnext{background:var(--plYellow);color:#1a1a1a;border-radius:10px;padding:8px 14px;font-size:13px;line-height:1.35;box-shadow:0 3px 0 #c9a227}
+.pl .plnext b{display:block;font-size:17px}
+.pl .plcard{min-width:0;background:#fff;border-radius:10px;padding:14px 20px;box-shadow:0 2px 10px rgba(15,30,60,.12);border-top:5px solid var(--plBlue)}
+.pl .plmsg{border-top-color:var(--plPurple)}
+.pl .plrh{border-top-color:var(--plTeal)}
+.pl .plpocc{border-top-color:var(--plOrange)}
+.pl .plkk{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--plBlue)}
+.pl .plmsg .plkk{color:var(--plPurple)}
+.pl .plrh .plkk{color:var(--plTealD)}
+.pl .plpocc .plkk{color:var(--plOrange)}
+.pl .plhead{margin:4px 0 8px;font-size:19px;line-height:1.25;color:var(--sink)}
+.pl .pltext p{margin:0 0 9px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.pl .pltext p:first-child::first-letter{font-size:32px;font-weight:800;float:left;line-height:1;margin:2px 6px 0 0;color:var(--plPurple)}
+.pl .plpast{margin:6px 0;font-size:12px;color:var(--smut)}
+.pl .pllink{color:var(--slink);text-decoration:underline;min-height:24px}
+.pl .plsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the timeline: a line down the dates, a mark on it for each meeting */
+.pl .pltl{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.pl .pltl::before{content:'';position:absolute;left:58px;top:8px;bottom:8px;border-left:2px solid var(--sline)}
+.pl .plm{position:relative;display:grid;grid-template-columns:48px 22px minmax(0,1fr) auto auto;gap:0 8px;align-items:center;padding:5px 6px 5px 0;border-radius:8px}
+.pl .pld{text-align:right;font-weight:800;font-size:15px;line-height:1.1;color:var(--plNavy)}
+.pl .pld small{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--smut)}
+.pl .plk{display:inline-block;width:14px;height:14px;margin-left:3px;border-radius:50%;background:#fff;border:3px solid var(--plTeal);position:relative;z-index:1;box-sizing:border-box}
+.pl .pl-sfcb .plk{border-radius:2px;transform:rotate(45deg);background:var(--plMag);border-color:var(--plMag)}
+.pl .plw{font-size:13px;min-width:0}
+.pl .plw b{display:block;font-weight:700}
+.pl .plw > span:not(.plsr){display:block;font-size:12px;color:var(--smut)}
+.pl .plc{font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;background:#d7f2f4;color:var(--plTealD)}
+.pl .pl-sfcb .plc{background:var(--plMag);color:#fff}
+.pl .plnextm{background:linear-gradient(90deg,#fff3c4,#fffaf0);outline:2px solid #f2b400}
+.pl .plpastm > :not(button){opacity:.55}   /* a past meeting greyed, its Edit as every button (§82) */
+.pl .pltoday{position:relative;height:14px;margin:2px 0;border-top:2px dashed var(--wine);list-style:none;top:7px}
+.pl .pltoday span{position:absolute;right:0;top:-10px;background:#fff;color:var(--wine);font-size:11px;font-weight:700;padding:0 6px}
+.pl .pllg{display:flex;gap:16px;margin:8px 0 0;font-size:12px;color:var(--smut)}
+.pl .pllg > span{display:inline-flex;align-items:center;gap:6px}
+.pl .pllg .plk{margin:0;width:12px;height:12px}
+/* the contacts */
+.pl table.plpoc{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
+.pl table.plpoc th,.pl table.plpoc td{border:1px solid var(--sline);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.pl table.plpoc thead th{color:#fff;font-size:12px;border-color:transparent}
+.pl table.plpoc thead th.plpm,.pl table.plpoc thead th.plact{background:#263238}
+.pl table.plpoc th.plpm{width:200px}
+.pl table.plpoc tbody th.plpm{background:var(--spanel2,#eef1f5);font-weight:700}
+.pl table.plpoc .plact{width:64px;text-align:center}
+.pl table.plpoc thead th.pa-om{background:var(--plBlue)}.pl table.plpoc thead th.pa-ff{background:var(--plGreen)}
+.pl table.plpoc thead th.pa-sp{background:var(--plOrange)}.pl table.plpoc thead th.pa-opn{background:var(--plPurple)}
+.pl table.plpoc tr.plbo th,.pl table.plpoc tr.plbo td{background:#fff6d6}
+.pl table.plpoc td:not(.plnone):not(.plact){position:relative;padding-left:46px}
+.pl .plav{position:absolute;left:9px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+.pl td.pa-om .plav{background:var(--plBlue)}.pl td.pa-ff .plav{background:var(--plGreen)}.pl td.pa-sp .plav{background:var(--plOrange)}.pl td.pa-opn .plav{background:var(--plPurple)}
+.pl .pln{display:block;font-weight:700}
+.pl .plr{display:block;font-size:12px;color:var(--smut)}
+.pl .plmail{font-size:12px;color:var(--slink)}
+.pl td.plnone{color:var(--smut)}
+.pl .plpocl{display:none}
+.pl .plpocl ul{list-style:none;margin:0 0 4px;padding:0}
+.pl .plpocl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
+.pl .plpocl b.pa-om{color:var(--plBlue)}.pl .plpocl b.pa-ff{color:var(--plGreen)}.pl .plpocl b.pa-sp{color:var(--plOrange)}.pl .plpocl b.pa-opn{color:var(--plPurple)}
+/* the keeper's forms */
+.pl .pled{margin:4px 0 10px;padding:10px 12px;border:1px solid var(--sline);border-radius:8px;background:#f7f9fc}
+.pl .plfrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 8px}
+.pl .plfld{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:13px;font-weight:600;color:#3b4553}
+.pl .plfld.plwide{flex:1 1 16em}
+.pl .plfld.plblock{display:flex;margin:0 0 6px}
+.pl .plfld textarea{width:100%;resize:vertical;line-height:1.45}
+.pl .plpocrow{align-items:flex-end}
+.pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
+.pl .plap.pa-om{color:var(--plBlue)}.pl .plap.pa-ff{color:var(--plGreen)}.pl .plap.pa-sp{color:var(--plOrange)}.pl .plap.pa-opn{color:var(--plPurple)}
+.pl .plmailf input{width:16em}
+/* §111 THE FISCAL-YEAR CLOCK (Brad, 20 Dec 2026: "I like the fiscal year clock"): the dial beside Coming up, and Every date a
+   press away. The message has the page's width now, its lines held to a reading length; the dates card, the width the dial
+   and the list need side by side. The dial is a picture (role img, its label in words), drawn by its viewBox at any width. */
+.pl .pltext{max-width:82ch}
+.pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
+.pl .plclockw{min-width:0}
+.pl svg.plclock{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.pl .plclock .plmon{font:700 15px Calibri,Carlito,sans-serif;fill:#4a5565}
+.pl .plclock .plpct{font:800 38px Calibri,Carlito,sans-serif;fill:var(--plNavy)}
+.pl .plclock .plsub{font:600 15px Calibri,Carlito,sans-serif;fill:#4a5565}
+.pl .plclock .pltod{font:700 14px Calibri,Carlito,sans-serif;fill:var(--plOrange)}
+.pl .plcuw .sub{margin:2px 0 6px}
+.pl ol.plcul{list-style:none;margin:0;padding:0}
+.pl .plcu{grid-template-columns:44px 22px minmax(0,1fr) auto auto;padding:6px 6px 6px 0;border-bottom:1px solid var(--sline);border-radius:0}
+.pl .plcu.plnextm{border-radius:8px;border-bottom-color:transparent}
+.pl .plcu .pldue{background:#eef1f5;color:#2d3746}
+.pl .plcu.pl-sfwg .pldue{background:#d7f2f4;color:var(--plTealD)}
+.pl .plcu.pl-sfcb .pldue{background:#fbe1ec;color:#a3124b}
+.pl .plcu.pl-other .pldue{background:#e3ebfa;color:var(--plBlue)}
+.pl .plmore{margin:6px 0 0;font-size:12px;color:var(--smut)}
+.pl .pl-other .plk{border-radius:2px;background:var(--plBlue);border-color:var(--plBlue)}
+.pl .pl-other .plc{background:#e3ebfa;color:var(--plBlue)}
+.pl .pllg{flex-wrap:wrap;justify-content:center}
+.pl .plhand{display:inline-block;width:16px;height:0;border-top:4px solid var(--plOrange);border-radius:2px}
+.pl .pltodaylg{color:var(--plOrange);font-weight:700}
+.pl .plall{margin-top:10px;padding-top:8px;border-top:1px solid var(--sline)}
+.pl .plname input{width:14em}
+@media (max-width:900px){.pl .plclockrow{grid-template-columns:minmax(0,1fr)}.pl svg.plclock{max-width:340px}}
+@media (max-width:640px){
+  .pl .plmast{padding:12px 14px}.pl .pltitle{font-size:21px}
+  .pl .plcard{padding:12px 12px}
+  .pl table.plpoc{display:none}.pl .plpocl{display:block}
+  .pl .plc{display:none}
+  .pl .plcu{grid-template-columns:44px 20px minmax(0,1fr) auto}
+  .pl .plcu .pldue{display:inline-block;grid-column:3;grid-row:2;justify-self:start;margin-top:2px}
+  .pl .plcu > button{grid-column:4;grid-row:1}
+  .pl .plname input{width:100%}
+  .pl .plm{grid-template-columns:44px 20px minmax(0,1fr) auto}
+  .pl .pltl::before{left:54px}
+  .pl .plap{min-width:0;width:100%;padding:0}
+  .pl .plmailf input,.pl .plfld{width:100%}
+}
+@media print{.pl .plnextm{outline:0}}

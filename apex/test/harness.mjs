@@ -158,3 +158,38 @@ export function fy96Source(name, text) {
     + "SP.fyCell = function fyCell(fy) { return typeof fy === 'number' && Number.isInteger(fy) && fy >= 1000 && fy <= 9999 ? fy % 100 : fy; };\n";
   return s;
 }
+
+// §108: the pictures are laid out on one grid (every column one width, each requirement title one line, the table at the
+// region's top). A test that holds a picture to the code before a change (pictures.test.mjs, against 0c71592) gives that
+// old code the same grid: `cur` is today's 70-pictures.js, from which the grid's own lines are taken whole, so the two
+// draw alike exactly where nothing but the grid moved. Every rewrite must find its place, or this throws.
+export function fy108Source(name, text, cur) {
+  if (!/70-pictures\.js$/.test(name)) return text;
+  let s = String(text);
+  const one = (re, to, what) => { if (!re.test(s)) throw new Error('fy108Source: ' + what + ' not found'); s = s.replace(re, to); };
+  const g = String(cur).match(/\/\/ §108 ONE GRID FOR EVERY PICTURE \(Brad[\s\S]*?\n(?=\/\/ -{20,}\n\/\/ LAYOUT)/);
+  if (!g) throw new Error('fy108Source: the grid is not in the current source');
+  one(/(?=\/\/ -{20,}\n\/\/ LAYOUT)/, () => g[0], 'the LAYOUT banner');
+  one(/  \/\/ widths: each column as wide as its widest text[\s\S]*?\n  const title = ([^\n]*);\n[\s\S]*?covers the table\n/,
+    (m, t) => '  const title0 = ' + t + ';\n  const { widths, natW, title, titleFont } = pic_grid(ctx, rows, nNum, title0);\n', 'the widths block');
+  one(/oy = region\.y \+ \(region\.h - natH \* scale\) \/ 2;/, 'oy = region.y;', 'the centred top');
+  one(/return \{ title, rows,/, 'return { title, titleFont, rows,', 'the layout\'s return');
+  one(/ctx\.font = pic_font\(T\.fTitle, true\);( ctx\.textAlign = 'left'; ctx\.textBaseline = 'middle';\s*\n\s*ctx\.fillText\(L\.title,)/, 'ctx.font = L.titleFont || pic_font(T.fTitle, true);$1', 'the title bar\'s font');
+  return s;
+}
+
+// §108 (Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"): a record title (a tree's second level)
+// is drawn in its own span, so a long one can end in "…". A test that holds a view's markup to the code before a change gives
+// that old code the same span (fy108Tree), so the two draw alike exactly where nothing but the span moved. It must find both
+// places, or it throws.
+export function fy108Tree(name, text) {
+  if (!/90-ui\.js$/.test(name)) return text;
+  let s = String(text);
+  const W = "(n.level === 2 ? '<span class=\"rtitle\">' + ui_e(n.label) + '</span>' : ui_e(n.label))";
+  for (const [a, b] of [["+ ui_e(n.label) + '</button>';", '+ ' + W + " + '</button>';"],
+    ["lab = '<span class=\"leaf\">' + ui_e(n.label) + '</span>';", "lab = '<span class=\"leaf\">' + " + W + " + '</span>';"]]) {
+    if (s.split(a).length !== 2) throw new Error('fy108Tree: ' + a + ' is not in the old tree once');
+    s = s.replace(a, b);
+  }
+  return s;
+}

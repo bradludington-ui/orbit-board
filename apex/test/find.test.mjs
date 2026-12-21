@@ -89,7 +89,7 @@ try {
     // is first under Explore (§83: Briefing is first in the menu)
     C.eq('the page opens on the Overview, the Summary’s table at its top', [T.pressed(), T.main().className, !!T.main().querySelector('.ovsum table.top')], ['overview', 'ov', true]);
     await T.view('find');
-    C.eq('Find a requirement is one click away, first under Explore', [T.pressed(), T.main().className, !!T.doc.getElementById('uiFindQ'), (T.doc.querySelector('#uiNav .navg[aria-label="Explore"] button') || {}).getAttribute?.('data-v'), T.doc.querySelector('#uiNav button').getAttribute('data-v')], ['find', 'ov', true, 'find', 'overview']);
+    C.eq('Find a requirement is one click away, first under Explore', [T.pressed(), T.main().className, !!T.doc.getElementById('uiFindQ'), (T.doc.querySelector('#uiNav .navg[aria-label="Explore"] button') || {}).getAttribute?.('data-v'), T.doc.querySelector('#uiNav button').getAttribute('data-v')], ['find', 'ov', true, 'find', 'pulse']);   // §110 Sustainment Pulse is the menu's first entry
     // ---------------------------------------------------------------- §30 when the data was uploaded, at the top
     { const U = T.SP.uploadAge, pick = x => x && [x.newest, x.oldest, x.age, x.ageOldest, x.level, x.text, x.more];
       C.eq('uploaded today', pick(U(['2026-11-16'], '2026-11-16')), ['2026-11-16', '2026-11-16', 0, 0, 'fresh', 'Data uploaded 16 Nov 2026 · today', '']);
@@ -223,7 +223,7 @@ try {
       && T.doc.getElementById('uiManageBtn').getAttribute('aria-expanded') === 'true' && T.doc.getElementById('uiAsOf').value === '2026-10'
       && /O&M imported/.test(T.doc.getElementById('uiPulls').textContent) && !T.doc.getElementById('uiSave').hidden);
     C.eq('the menu’s groups', [...T.doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', g.querySelectorAll('button').length]),
-      [['Briefing', 4], ['Spend Plans', 6], ['Tools', 3], ['Explore', 5], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans, §90 the Monthly Outlook */);
+      [['Briefing', 5], ['Spend Plans', 6], ['Tools', 3], ['Explore', 5], ['Data checks', 3], ['Set up', 1]]   /* §76 Tools, §83 the order and Explore, §84 Performance to Plan, §86 last under Spend Plans, §90 the Monthly Outlook, §110 Sustainment Pulse */);
     // §78 every view's own pickers move into the bar; nothing narrowing is left in the view below it
     const picks = () => [...T.doc.querySelectorAll('#uiPicks select')].map(x => (x.getAttribute('data-act') + ':' + (x.getAttribute('data-f') || '')));
     const PICKS = { find: ['findf:pmo', 'findf:ap', 'findf:fy'], mypmo: ['pmof:pmo', 'pmof:fy'], cal: ['calf:pmo', 'calf:ap', 'calf:fy'],

@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-16';
+SP.VERSION = '2026-12-20.2';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -290,7 +290,7 @@ function st_check(st) {
   if (st.viewOnly !== undefined && typeof st.viewOnly !== 'boolean') return 'its view-only mark is not yes or no';
   const ub = st_checkUfr(st.ufr) || st_checkPublish(st.publish) || st_checkUfrRank(st.ufrRank);
   if (st.ufrMand !== undefined && typeof st.ufrMand !== 'boolean') return 'its Mandatory-as-unfunded switch is not yes or no';
-  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart) || st_checkMonthRecord(st.monthRecord);
+  const mb = st_checkUfrMandSet(st.ufrMandSet) || st_checkUfrPairs(st.ufrPairs) || st_checkUfrEdits(st.ufrEdits) || st_checkSfwg(st.sfwg) || st_checkHold(st.hold) || st_checkYearStart(st.yearStart, st.pulls.yearStart) || st_checkMonthRecord(st.monthRecord) || st_checkPulse(st.pulse);
   if (mb) return mb;
   if (ub) return ub;
   return '';
@@ -352,6 +352,44 @@ function st_checkMonthRecord(R) {
   const ok = st_isObj(R) && Object.keys(R).every(ap => SP.APS.some(a => a.id === ap) && st_isObj(R[ap]) && Object.keys(R[ap]).every(ym => /^\d{4}-\d{2}$/.test(ym)
     && st_isObj(R[ap][ym]) && typeof R[ap][ym].at === 'string' && st_isObj(R[ap][ym].totals) && Object.keys(R[ap][ym].totals).every(fy => /^\d{4}$/.test(fy) && fig(R[ap][ym].totals[fy])) && pm(R[ap][ym].pmo)));
   return ok ? '' : 'its record of the year month by month is not in the shape this page reads';
+}
+// §110 SUSTAINMENT PULSE (Brad, 20 Dec 2026: "In here I can have my monthly message, POCs by PMO and appropriation, and have a
+// timeline for SFWGs and SFCBs"; the name and the colours his: "Go with Pop and Sustainment Pulse"). The keeper's own words,
+// saved in the file and carried in a view-only copy, which only shows them:
+//   msg:  {'YYYY-MM': {h, t, at}}                        one message a month: its headline and text
+//   meet: [{id, d: 'YYYY-MM-DD', k: 'sfwg'|'sfcb'|'other', n, w, at}]  the dates: an SFWG, an SFCB or another date the
+//         keeper names (§111: n, its name, on an Other date alone), each with a line of what it covers
+//   poc:  {bo: {ap: {n, r, e}}, pmo: {key: {l, ap: {ap: {n, r, e}}}}}   who to contact: the budget office and each PMO, by
+//         appropriation (key: the PMO's SP.normKey, l: its name as shown), each a name, a role and an email
+// Every part is text, held to ST_PULSE's lengths; nothing in it is read by a figure.
+const ST_PULSE = Object.freeze({ h: 150, t: 4000, w: 150, n: 80, r: 80, e: 120, l: 120, id: 40, dn: 40 });
+// §111 (Brad, 20 Dec 2026: "I want to be able to add more than just SFWG and SFCB dates"): an Other date carries its own name
+const ST_PULSE_KINDS = Object.freeze(['sfwg', 'sfcb', 'other']);
+const st_pulseDn = m => m.k === 'other' ? st_pulseTxt(m.n, ST_PULSE.dn) && m.n !== '' : m.n === undefined;
+const st_pulseTxt = (v, max) => typeof v === 'string' && v.length <= max;
+const st_pulseDay = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof d === 'string' ? d : ''); if (!m) return false;
+  const x = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return x.getUTCFullYear() === +m[1] && x.getUTCMonth() === +m[2] - 1 && x.getUTCDate() === +m[3]; };
+const st_pulseYm = ym => /^\d{4}-(0[1-9]|1[0-2])$/.test(typeof ym === 'string' ? ym : '');
+const st_pulseMail = e => e === '' || (/^[^\s@<>"']+@[^\s@<>"']+$/.test(e) && e.length <= ST_PULSE.e);
+function st_pulseCellOk(c) { return st_isObj(c) && st_pulseTxt(c.n, ST_PULSE.n) && st_pulseTxt(c.r, ST_PULSE.r) && typeof c.e === 'string' && st_pulseMail(c.e) && !!(c.n || c.r || c.e); }
+function st_pulseApsOk(A) { return st_isObj(A) && Object.keys(A).every(a => SP.APS.some(x => x.id === a) && st_pulseCellOk(A[a])); }
+function st_checkPulse(P) {
+  if (P === undefined || P === null) return '';
+  const no = 'its Sustainment Pulse is not in the shape this page reads (';
+  if (!st_isObj(P)) return no + 'not a table)';
+  if (P.msg !== undefined && !(st_isObj(P.msg) && Object.keys(P.msg).every(ym => st_pulseYm(ym) && st_isObj(P.msg[ym]) && st_pulseTxt(P.msg[ym].h, ST_PULSE.h) && P.msg[ym].h !== ''
+    && st_pulseTxt(P.msg[ym].t, ST_PULSE.t) && (P.msg[ym].at === undefined || typeof P.msg[ym].at === 'string'))))
+    return no + 'a message is not a month with a headline of up to ' + ST_PULSE.h + ' characters and text of up to ' + ST_PULSE.t + ')';
+  if (P.meet !== undefined && !(Array.isArray(P.meet) && P.meet.every(m => st_isObj(m) && st_pulseTxt(m.id, ST_PULSE.id) && m.id !== '' && st_pulseDay(m.d) && ST_PULSE_KINDS.includes(m.k) && st_pulseDn(m)
+    && st_pulseTxt(m.w, ST_PULSE.w) && (m.at === undefined || typeof m.at === 'string')) && new Set(P.meet.map(m => m.id)).size === P.meet.length))
+    return no + 'a date is not an SFWG, an SFCB or a named date on a day, each once)';
+  if (P.poc !== undefined) {
+    const C = P.poc;
+    const ok = st_isObj(C) && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
+      && st_isObj(C.pmo[k]) && st_pulseTxt(C.pmo[k].l, ST_PULSE.l) && SP.normKey(C.pmo[k].l) === k && st_pulseApsOk(C.pmo[k].ap))));
+    if (!ok) return no + 'a point of contact is not a name, role and email for a PMO and an appropriation)';
+  }
+  return '';
 }
 // §84 the start of the year: {ap: {setAt}}, one an appropriation, its pull in pulls.yearStart. The record and the pull come
 // together (review, 9 Dec 2026): a record with no pull, or a pull with no record, is a start of the year half there, which
@@ -1274,7 +1312,7 @@ SP.takeSettings = function takeSettings(text, name) {
   const ysTake = ysIn.filter(a => !SP.yearStartOf(a.id));
   const ysKeep = ysIn.filter(a => SP.yearStartOf(a.id) && JSON.stringify(st.pulls.yearStart[a.id]) !== JSON.stringify(inc.pulls.yearStart[a.id]));
   const ysSay = ysKeep.length ? ' This page keeps its own start of the year for ' + st_list(ysKeep.map(a => a.label)) + ' (“' + fname + '” has another): clear it first to take the file’s.' : '';
-  if (!hasSet && !hasPub && !hasUfr && !ysIn.length) return { ok: false, message: 'Nothing was taken: “' + fname + '” holds no settings, descriptions, unfunded list or start of the year.' };
+  if (!hasSet && !hasPub && !hasUfr && !ysIn.length && !(st_isObj(inc.pulse) && !st_checkPulse(inc.pulse))) return { ok: false, message: 'Nothing was taken: “' + fname + '” holds no settings, descriptions, unfunded list, start of the year or Sustainment Pulse.' };
   const hasPull = ST_PULL_KEYS.some(k => st_isObj(st.pulls.current[k]));
   const next = hasSet ? st_clone(inc.settings) : null;
   if (next && hasPull && st_isObj(st.settings) && typeof st.settings.asOf === 'string') next.asOf = st.settings.asOf;
@@ -1290,6 +1328,17 @@ SP.takeSettings = function takeSettings(text, name) {
   if (st_isObj(inc.sfwg) && !st_checkSfwg(inc.sfwg)) { const nt = n(inc.sfwg.done), nn = n(inc.sfwg.note), nr = n(inc.sfwg.rank);   // §70, §89
     if (nt || nn || nr) brings.push('the SFWG’s marks (' + nt + ' Discussed tick' + (nt === 1 ? '' : 's') + ', ' + nn + ' note' + (nn === 1 ? '' : 's')
       + (nr ? ', the funded ranking of ' + nr + ' appropriation' + (nr === 1 ? '' : 's') + ' and year' + (nr === 1 ? '' : 's') : '') + ')'); }
+  // §110 Sustainment Pulse: a month's message, a meeting or a point of contact this page does not hold comes across; one it holds is kept
+  const plIn = st_isObj(inc.pulse) && !st_checkPulse(inc.pulse) ? inc.pulse : null, plHave = SP.pulseOf();
+  const plMsg = plIn && st_isObj(plIn.msg) ? Object.keys(plIn.msg).filter(ym => !st_own(plHave.msg, ym)) : [];
+  const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => st_pulseSame(x, m))) : [];
+  const plPoc = [];
+  if (plIn && st_isObj(plIn.poc)) {
+    for (const ap of Object.keys(plIn.poc.bo || {})) if (!st_own(plHave.poc.bo, ap)) plPoc.push([null, null, ap, plIn.poc.bo[ap]]);
+    for (const k of Object.keys(plIn.poc.pmo || {})) for (const ap of Object.keys(plIn.poc.pmo[k].ap)) if (!(plHave.poc.pmo[k] && st_own(plHave.poc.pmo[k].ap, ap))) plPoc.push([k, plIn.poc.pmo[k].l, ap, plIn.poc.pmo[k].ap[ap]]);
+  }
+  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
+    + ', ' + plPoc.length + ' point' + (plPoc.length === 1 ? '' : 's') + ' of contact)');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
@@ -1302,7 +1351,7 @@ SP.takeSettings = function takeSettings(text, name) {
     try { yes = typeof window.confirm === 'function' && !!window.confirm(q); } catch (e) { yes = false; }
     if (!yes) return { ok: false, message: 'Nothing was taken: you chose to keep this page’s settings, and “' + fname + '” was not read into it.' };
   }
-  const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]);
+  const before = JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg, st.pulse]);
   if (next) st.settings = next;
   if (hasPub) st.publish = st_clone(inc.publish);
   // §35 lists out of a view-only copy come without its Edited marks (st_unmarkCopy)
@@ -1341,7 +1390,15 @@ SP.takeSettings = function takeSettings(text, name) {
     st.pulls = Object.assign({}, st.pulls, { yearStart: P });
     st.yearStart = R;
   }
-  if (!ysTake.length && JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg]) === before)
+  if (plMsg.length || plMeet.length || plPoc.length) {
+    const P = st_pulseF();
+    for (const ym of plMsg) P.msg[ym] = st_clone(plIn.msg[ym]);
+    for (const m of plMeet) { let n = P.meet.length + 1, id = m.id; while (P.meet.some(x => x.id === id)) id = 'm' + (n++); P.meet.push(Object.assign(st_clone(m), { id })); }
+    P.meet.sort(st_pulseOrd);
+    for (const [k, l, ap, c] of plPoc) { if (k === null) P.poc.bo[ap] = st_clone(c); else { if (!P.poc.pmo[k]) P.poc.pmo[k] = { l, ap: {} }; P.poc.pmo[k].ap[ap] = st_clone(c); } }
+    st_pulsePut(P);
+  }
+  if (!ysTake.length && JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg, st.pulse]) === before)
     return { ok: true, message: 'Nothing changed: this page already holds what “' + fname + '” has' + (brings.length ? ' (' + brings.join('; ') + ')' : '') + '.' + ysSay };
   st_changed(false);
   // §35 a view-only copy says so, and what it lacks, as when a whole plan is taken out of one (review A6)
@@ -1702,6 +1759,138 @@ SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
   else { if (had === JSON.stringify(keys)) return false; F.rank[gk] = keys.slice(); }
   st_sfwgPut(F);
   return true;
+};
+// §110 SUSTAINMENT PULSE: what the page reads and the keeper's setters. Each is refused in a view-only copy, takes text as
+// typed (spaces at its ends taken off), and answers {ok, changed} or {ok: false, why}; nothing is changed when it refuses.
+function st_pulseF() { const st = SP.state; const P = st_isObj(st.pulse) ? st_clone(st.pulse) : {};
+  if (!st_isObj(P.msg)) P.msg = {}; if (!Array.isArray(P.meet)) P.meet = []; if (!st_isObj(P.poc)) P.poc = {};
+  if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; return P; }
+function st_pulsePut(P) {
+  const st = SP.state;
+  if (!Object.keys(P.poc.bo).length) delete P.poc.bo;
+  if (!Object.keys(P.poc.pmo).length) delete P.poc.pmo;
+  if (!Object.keys(P.poc).length) delete P.poc;
+  if (!Object.keys(P.msg).length) delete P.msg;
+  if (!P.meet.length) delete P.meet;
+  if (!Object.keys(P).length) delete st.pulse; else st.pulse = P;
+  st_changed(false);
+}
+const st_pulseIn = v => String(v === undefined || v === null ? '' : v).replace(/\r\n?/g, '\n').trim();
+const st_pulseLine = v => st_pulseIn(v).replace(/\s+/g, ' ');
+const ST_PULSE_RO = { ok: false, why: 'a view-only copy cannot be changed' };
+// -> a copy: {msg, meet, poc} (each there, maybe empty)
+SP.pulseOf = function pulseOf() { const P = SP.state && st_isObj(SP.state.pulse) ? SP.state.pulse : {};
+  return { msg: st_isObj(P.msg) ? st_clone(P.msg) : {}, meet: Array.isArray(P.meet) ? st_clone(P.meet) : [],
+    poc: { bo: st_isObj(P.poc) && st_isObj(P.poc.bo) ? st_clone(P.poc.bo) : {}, pmo: st_isObj(P.poc) && st_isObj(P.poc.pmo) ? st_clone(P.poc.pmo) : {} } }; };
+// a month's message: a headline and text; both blank takes the month's message off. from: the month it was written under, when
+// the keeper moves it to another month (the other month's own message is not written over)
+SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  if (!st_pulseYm(ym)) return { ok: false, why: 'pick the month the message is for' };
+  const h = st_pulseLine(head), t = st_pulseIn(text);
+  if (h.length > ST_PULSE.h) return { ok: false, why: 'a headline is at most ' + ST_PULSE.h + ' characters (this one is ' + h.length + ')' };
+  if (t.length > ST_PULSE.t) return { ok: false, why: 'a message is at most ' + ST_PULSE.t + ' characters (this one is ' + t.length + ')' };
+  if (!h && t) return { ok: false, why: 'a message needs a headline' };
+  const P = st_pulseF(), moved = st_pulseYm(from) && from !== ym;
+  if (moved && h && st_own(P.msg, ym)) return { ok: false, why: SP.monthWords(ym) + ' already has a message: open it to change it' };
+  const had = st_own(P.msg, ym) ? JSON.stringify([P.msg[ym].h, P.msg[ym].t]) : null;
+  if (!moved && (h ? had === JSON.stringify([h, t]) : had === null)) return { ok: true, changed: false };
+  if (moved) delete P.msg[from];
+  if (h) P.msg[ym] = { h, t, at: nowIso || new Date().toISOString() }; else delete P.msg[ym];
+  st_pulsePut(P);
+  return { ok: true, changed: true };
+};
+// a date added (id null) or changed (its id): {d, k, n, w}; n, its name, on an Other date alone (§111), and taken off any
+// other. The same kind on the same day twice is refused; two Other dates on one day, only under one name (case aside).
+// one date is another when its day and kind are the same, and, for an Other date, its name (case aside)
+const st_pulseSame = (x, m) => x.d === m.d && x.k === m.k && (m.k !== 'other' || String(x.n).toLowerCase() === String(m.n).toLowerCase());
+const st_pulseOrd = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : (a.n || '') < (b.n || '') ? -1 : (a.n || '') > (b.n || '') ? 1 : 0);
+SP.pulseSetMeet = function pulseSetMeet(id, m, nowIso) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  const d = st_pulseLine(m && m.d), k = String(m && m.k || ''), w = st_pulseLine(m && m.w), n = k === 'other' ? st_pulseLine(m && m.n) : undefined;
+  if (!st_pulseDay(d)) return { ok: false, why: 'pick the day' };
+  if (!ST_PULSE_KINDS.includes(k)) return { ok: false, why: 'say whether it is an SFWG, an SFCB or another date' };
+  if (k === 'other' && !n) return { ok: false, why: 'give the date a name (for example, Spend plans due)' };
+  if (k === 'other' && n.length > ST_PULSE.dn) return { ok: false, why: 'a name is at most ' + ST_PULSE.dn + ' characters (this one is ' + n.length + ')' };
+  if (w.length > ST_PULSE.w) return { ok: false, why: 'what it covers is at most ' + ST_PULSE.w + ' characters (this is ' + w.length + ')' };
+  const P = st_pulseF(), at = id === null || id === undefined ? -1 : P.meet.findIndex(x => x.id === id);
+  if (id !== null && id !== undefined && at < 0) return { ok: false, why: 'that date is no longer listed' };
+  if (P.meet.some((x, i) => i !== at && st_pulseSame(x, { d, k, n }))) return { ok: false, why: (k === 'other' ? '“' + n + '”' : 'an ' + k.toUpperCase()) + ' on ' + SP.dayWords(d) + ' is already listed' };
+  if (at >= 0 && P.meet[at].d === d && P.meet[at].k === k && P.meet[at].n === n && P.meet[at].w === w) return { ok: true, changed: false, id };
+  const now = nowIso || new Date().toISOString(), rec = nid0 => Object.assign({ id: nid0, d, k }, n === undefined ? {} : { n }, { w, at: now });
+  let nid = id;
+  if (at < 0) { let c = P.meet.length + 1; nid = 'm' + c; while (P.meet.some(x => x.id === nid)) nid = 'm' + (++c); P.meet.push(rec(nid)); }
+  else P.meet[at] = rec(id);
+  P.meet.sort(st_pulseOrd);
+  st_pulsePut(P);
+  return { ok: true, changed: true, id: nid };
+};
+SP.pulseDelMeet = function pulseDelMeet(id) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  const P = st_pulseF(), at = P.meet.findIndex(x => x.id === id);
+  if (at < 0) return { ok: true, changed: false };
+  P.meet.splice(at, 1);
+  st_pulsePut(P);
+  return { ok: true, changed: true };
+};
+function st_pulsePocWhy(c) {
+  const n = st_pulseLine(c && c.n), r = st_pulseLine(c && c.r), e = st_pulseLine(c && c.e);
+  if (n.length > ST_PULSE.n) return 'a name is at most ' + ST_PULSE.n + ' characters';
+  if (r.length > ST_PULSE.r) return 'a role is at most ' + ST_PULSE.r + ' characters';
+  if (!st_pulseMail(e)) return '“' + e + '” is not an email address (one word with an @ in it, up to ' + ST_PULSE.e + ' characters)';
+  return '';
+}
+// a point of contact: pmo is a PMO's name, or null for the budget office; c is {n, r, e}, all three blank to take it off
+SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  if (!SP.APS.some(a => a.id === ap)) return { ok: false, why: 'that is not an appropriation' };
+  const l = pmo === null ? '' : st_pulseLine(pmo), key = SP.normKey(l);
+  if (pmo !== null && !key) return { ok: false, why: 'a point of contact is for a PMO or the budget office' };
+  if (l.length > ST_PULSE.l) return { ok: false, why: 'that PMO’s name is longer than ' + ST_PULSE.l + ' characters' };
+  const why = st_pulsePocWhy(c);
+  if (why) return { ok: false, why };
+  const n = st_pulseLine(c && c.n), r = st_pulseLine(c && c.r), e = st_pulseLine(c && c.e);
+  const P = st_pulseF(), C = pmo === null ? P.poc.bo : (P.poc.pmo[key] ? P.poc.pmo[key].ap : {});
+  const had = st_own(C, ap) ? JSON.stringify([C[ap].n, C[ap].r, C[ap].e]) : null, on = !!(n || r || e);
+  if (on ? had === JSON.stringify([n, r, e]) : had === null) return { ok: true, changed: false };
+  if (on) C[ap] = { n, r, e }; else delete C[ap];
+  if (pmo !== null) { if (Object.keys(C).length) P.poc.pmo[key] = { l: P.poc.pmo[key] ? P.poc.pmo[key].l : l, ap: C }; else delete P.poc.pmo[key]; }
+  st_pulsePut(P);
+  return { ok: true, changed: true };
+};
+// a PMO's (or, pmo null, the budget office's) points of contact for every appropriation at once, {ap: {n, r, e}}: each checked
+// before any is written, so a bad email in one leaves all four as they were
+SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  const aps = st_isObj(cells) ? Object.keys(cells) : [];
+  if (!aps.length || !aps.every(ap => SP.APS.some(a => a.id === ap))) return { ok: false, why: 'that is not an appropriation' };
+  const order = SP.APS.map(a => a.id).filter(a => aps.includes(a));
+  for (const ap of order) { const why = st_pulsePocWhy(cells[ap]); if (why) return { ok: false, why: SP.apLabel(ap) + ': ' + why }; }
+  let changed = false;
+  for (const ap of order) {
+    const r = SP.pulseSetPoc(pmo, ap, cells[ap]);
+    if (!r.ok) return { ok: false, why: SP.apLabel(ap) + ': ' + r.why, changed };
+    changed = changed || r.changed;
+  }
+  return { ok: true, changed };
+};
+// -> what the page shows on a day ('YYYY-MM-DD'): the newest message and the months before it, newest first; every meeting
+// in date order, each past (before the day) or not, with the next one and the days to it
+SP.pulseView = function pulseView(today) {
+  const P = SP.pulseOf(), ms = Object.keys(P.msg).sort().reverse(), day = st_pulseDay(today) ? today : SP.localDay(new Date());
+  const t0 = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
+  const meet = P.meet.slice().sort(st_pulseOrd).map(m => {
+    const days = Math.round((Date.UTC(+m.d.slice(0, 4), +m.d.slice(5, 7) - 1, +m.d.slice(8, 10)) - t0) / 864e5);
+    return Object.assign({}, m, { days, past: days < 0 });
+  });
+  const ni = meet.findIndex(m => !m.past);
+  // §111 the fiscal year that holds the day, for the clock: 1 Oct to 30 Sep, its length in days, how many are gone (the day
+  // itself counted as begun, so 1 Oct is 0 gone) and each date's place in it (pos: days since 1 Oct; null outside the year)
+  const fy = SP.fyOfMonth(+day.slice(0, 4), +day.slice(5, 7)), f0 = Date.UTC(fy - 1, 9, 1), f1 = Date.UTC(fy, 9, 1);
+  const len = Math.round((f1 - f0) / 864e5), gone = Math.round((t0 - f0) / 864e5);
+  for (const m of meet) { const pos = m.days + gone; m.pos = pos >= 0 && pos < len ? pos : null; }
+  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
+    meet, next: ni < 0 ? null : meet[ni], after: ni < 0 ? null : meet.slice(ni + 1).find(m => m.k !== meet[ni].k) || meet[ni + 1] || null, poc: P.poc };
 };
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and CARRYING ONLY
 // WHAT ITS SCREENS SHOW (Brad, 5 Dec 2026, on the readiness review: the copy carries no deleted Unfunded lines, no tracker
