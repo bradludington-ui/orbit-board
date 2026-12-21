@@ -1420,3 +1420,4 @@
 {"id":"v225-int-157-deltas-own-reading","status":"caught","by":"board","ms":2123188,"tried":1}
 {"id":"v219-150-over-no-vs","status":"caught","by":"board","ms":8365144,"tried":52}
 {"id":"v225-int-173-row-rule","status":"caught","by":"board","ms":5258970,"tried":36}
+{"id":"v225-int-157-deltas-count","status":"caught","by":"board","ms":3549104,"tried":1}
