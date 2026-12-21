@@ -1,0 +1,7 @@
+{"id":"v227-169-off-counts","verdict":"CAUGHT","tool":"audit-ui (whole), run by hand","fails":"43 FAILING","threw":0}
+{"id":"v227-169-diag-always","verdict":"CAUGHT","tool":"audit-ui (whole)","fails":"1 FAILING","threw":0}
+{"id":"v227-169-read-any","verdict":"CAUGHT","tool":"audit-ui (whole)","fails":"1 FAILING","threw":0}
+{"id":"v227-169-box-uncounted","verdict":"CAUGHT","tool":"audit-ui (whole)","fails":"2 FAILING","threw":0}
+{"id":"v227-169-nav-uncounted","verdict":"CAUGHT","tool":"audit-ui (whole)","fails":"4 FAILING","threw":0}
+{"id":"v227-169-clear-keeps","verdict":"CAUGHT","tool":"audit-ui (whole)","fails":"2 FAILING","threw":0}
+{"id":"v227-209-list-closes","verdict":"CAUGHT","tool":"left-menu.mjs --board","fails":2,"failsInI":1}

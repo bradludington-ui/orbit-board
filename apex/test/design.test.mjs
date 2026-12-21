@@ -332,6 +332,15 @@ try {
       SP.pulseSetPocs(null, { om: { n: 'Pat Lin', r: 'O&M analyst', e: 'p.lin@example.mil' }, ff: { n: 'Mo Silva', r: 'Procurement analyst', e: 'm.silva@example.mil' },
         sp: { n: 'Mo Silva', r: 'Procurement analyst', e: 'm.silva@example.mil' }, opn: { n: 'Ana Cole', r: 'OPN analyst', e: 'a.cole@example.mil' } }),
       SP.pulseSetPocs('Air Vehicle (AV)', { om: { n: 'Dana Reyes', r: 'Financial manager', e: 'dana.reyes.longer.address@example.mil' }, sp: { n: 'Sam Okafor', r: 'Spares lead', e: 's.okafor@example.mil' } })];
+    // §113 two names in a cell, a cell marked N/A, a fifth column, a row of the keeper's own, a line for all PMOs, roles (one
+    // VACANT) and the line under the card
+    const C0 = SP.pulseOf().poc, av = C0.rows.find(x => x.l === 'Air Vehicle (AV)');
+    r.push(SP.pulseSetCols(C0.cols.concat([{ id: null, l: 'Support Equipment' }])));
+    const se = SP.pulseOf().poc.cols[4].id;
+    r.push(SP.pulseSetRow(av.id, { l: av.l, c: { om: { p: { n: 'Dana Reyes', r: 'Financial manager', e: 'dana.reyes.longer.address@example.mil' }, a: { n: 'Jo Park', r: 'Deputy', e: 'j.park@example.mil' } }, opn: { na: true }, [se]: { p: { n: 'Ray Diaz', r: 'SE lead', e: '' } } } }));
+    r.push(SP.pulseSetRow(null, { l: 'Logistics Integration (LI)', c: { ff: { p: { n: 'Ivy Moss', r: '', e: 'i.moss@example.mil' } } } }));
+    r.push(SP.pulseSetAll(null, { l: 'Initial Spares', p: { n: 'Lee Tran', r: 'Spares analyst', e: 'l.tran@example.mil' }, a: { n: 'Kim Patel', r: '', e: 'k.patel@example.mil' } }));
+    r.push(SP.pulseSetRole(null, { r: 'Branch Chief', n: 'Alex Moreau' }), SP.pulseSetRole(null, { r: 'Deputy Branch Chief', n: 'VACANT' }), SP.pulseSetNote('Takes effect 1 January'));
     return r.every(x => x.ok);
   });
   let copyHtml = null;
@@ -368,8 +377,16 @@ try {
     const filled = await pulse(p);
     C.chk('at ' + width + ' px: Sustainment Pulse is filled in: a message, five meetings, two other dates, contacts', filled);
     await go(p, 'pulse'); await measure(p, 'keeper ' + width + ' Sustainment Pulse, filled', phone);
-    for (const [act, what] of [['pledmsg', 'the message form'], ['pledmeet', 'the date form'], ['pledpoc', 'the contacts form']]) {
-      const ok = await p.evaluate(a => { const b = document.querySelector('#uiMain [data-act=' + a + ']'); if (b) b.click(); return !!b; }, act); await p.waitForTimeout(250);
+    // §113 the plan holds requirements with no PMO: the engine's "(no PMO)" is not an office, and is never a row of contacts
+    const noPmo = await p.evaluate(() => [0, [...document.querySelectorAll('#uiPlPoc tbody th')].map(th => th.textContent)]);
+    C.chk('at ' + width + ' px: Sustainment Pulse lists no “(no PMO)” row of contacts', noPmo[1].length > 3 && !noPmo[1].includes('(no PMO)'), J(noPmo[1]));
+    // §113 an alternate with no role: the email is a line of its own under the name, never run into it
+    const altM = await p.evaluate(() => [...document.querySelectorAll('#uiMain .plalt')].filter(x => x.offsetParent !== null && x.querySelector('.plmail')).map(x => {
+      const n = x.querySelector('.pln').getBoundingClientRect(), m = x.querySelector('.plmail').getBoundingClientRect(); return [x.textContent, Math.round(m.top - n.bottom)]; }));
+    C.chk('at ' + width + ' px: Sustainment Pulse, an alternate’s email is under the name, never beside it', altM.length >= 2 && altM.every(x => x[1] >= -1), J(altM));
+    for (const [act, what] of [['pledmsg', 'the message form'], ['pledmeet', 'the date form'], ['pledpoc', 'the contacts form'],
+      ['pladd][data-v=cols', 'the columns form (§113)'], ['pledall', 'the line for all PMOs (§113)'], ['pledrole', 'the role form (§113)'], ['pladd][data-v=note', 'the line under the contacts (§113)']]) {
+      const ok = await p.evaluate(a => { const b = [...document.querySelectorAll('#uiMain [data-act=' + a + ']')].find(x => x.offsetParent !== null); if (b) b.click(); return !!b; }, act); await p.waitForTimeout(250);
       C.chk('at ' + width + ' px: Sustainment Pulse, ' + what + ' opens', ok && await p.evaluate(() => !!document.getElementById('uiPlEd')));
       await measure(p, 'keeper ' + width + ' Sustainment Pulse, ' + what, phone);
       await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plcancel]'); if (b) b.click(); }); await p.waitForTimeout(200);

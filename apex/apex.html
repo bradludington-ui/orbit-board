@@ -1066,24 +1066,44 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl table.plpoc{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
 .pl table.plpoc th,.pl table.plpoc td{border:1px solid var(--sline);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .pl table.plpoc thead th{color:#fff;font-size:12px;border-color:transparent}
-.pl table.plpoc thead th.plpm,.pl table.plpoc thead th.plact{background:#263238}
+.pl table.plpoc thead th.plpm{background:#263238}
 .pl table.plpoc th.plpm{width:200px}
 .pl table.plpoc tbody th.plpm{background:var(--spanel2,#eef1f5);font-weight:700}
-.pl table.plpoc .plact{width:64px;text-align:center}
-.pl table.plpoc thead th.pa-om{background:var(--plBlue)}.pl table.plpoc thead th.pa-ff{background:var(--plGreen)}
-.pl table.plpoc thead th.pa-sp{background:var(--plOrange)}.pl table.plpoc thead th.pa-opn{background:var(--plPurple)}
-.pl table.plpoc tr.plbo th,.pl table.plpoc tr.plbo td{background:#fff6d6}
-.pl table.plpoc td:not(.plnone):not(.plact){position:relative;padding-left:46px}
+.pl{--pc0:var(--plBlue);--pc1:var(--plGreen);--pc2:var(--plOrange);--pc3:var(--plPurple);--pc4:var(--plTealD);--pc5:var(--plMag)}
+.pl table.plpoc thead th.pc0{background:var(--pc0)}.pl table.plpoc thead th.pc1{background:var(--pc1)}.pl table.plpoc thead th.pc2{background:var(--pc2)}
+.pl table.plpoc thead th.pc3{background:var(--pc3)}.pl table.plpoc thead th.pc4{background:var(--pc4)}.pl table.plpoc thead th.pc5{background:var(--pc5)}
+.pl table.plpoc td.plhas{position:relative;padding-left:46px}
 .pl .plav{position:absolute;left:9px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
-.pl td.pa-om .plav{background:var(--plBlue)}.pl td.pa-ff .plav{background:var(--plGreen)}.pl td.pa-sp .plav{background:var(--plOrange)}.pl td.pa-opn .plav{background:var(--plPurple)}
+.pl td.pc0 .plav{background:var(--pc0)}.pl td.pc1 .plav{background:var(--pc1)}.pl td.pc2 .plav{background:var(--pc2)}
+.pl td.pc3 .plav{background:var(--pc3)}.pl td.pc4 .plav{background:var(--pc4)}.pl td.pc5 .plav{background:var(--pc5)}
+.pl .plpri,.pl .plalt{display:block}
+.pl .plalt{margin-top:6px;padding-top:5px;border-top:1px dashed var(--sline)}
+.pl .plaltk{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+.pl .plalt .pln{display:inline;font-weight:600}
+.pl td.plna{color:var(--smut);font-weight:600}
+.pl .plvac{color:var(--plMag);font-weight:700;letter-spacing:.02em}
+.pl .plalll,.pl .plroles{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--sline);border-bottom:0}
+.pl .plalll li,.pl .plroles li{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
+.pl .plalll li > *,.pl .plroles li > *{padding:8px 10px}
+.pl .plalll li > b,.pl .plroles li > b{background:var(--spanel2,#eef1f5);border-right:1px solid var(--sline)}
+.pl button.plnm{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.pl button.plnm .plpen{flex:none;color:var(--slink)}
+.pl button.plnm:hover{background:none;color:var(--slink)}
+.pl button.plnm:hover span{text-decoration:underline}
+.pl .plhint{margin:0 0 8px;font-size:12px;color:var(--smut)}
+.pl .plnote{margin:2px 0 8px;font-size:12px;font-style:italic;color:var(--smut)}
+.pl .plcolf{margin:0 0 8px;padding:6px 10px 2px;border:1px solid var(--sline);border-radius:6px;background:#fff}
+.pl .plcolf legend{font-weight:700;padding:0 4px}
+.pl .plcolrow .plfld{flex:1 1 14em}
 .pl .pln{display:block;font-weight:700}
 .pl .plr{display:block;font-size:12px;color:var(--smut)}
 .pl .plmail{font-size:12px;color:var(--slink)}
+.pl .plalt .plmail{display:block;width:max-content;max-width:100%}
 .pl td.plnone{color:var(--smut)}
 .pl .plpocl{display:none}
 .pl .plpocl ul{list-style:none;margin:0 0 4px;padding:0}
 .pl .plpocl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
-.pl .plpocl b.pa-om{color:var(--plBlue)}.pl .plpocl b.pa-ff{color:var(--plGreen)}.pl .plpocl b.pa-sp{color:var(--plOrange)}.pl .plpocl b.pa-opn{color:var(--plPurple)}
+.pl .plpocl b.pc0{color:var(--pc0)}.pl .plpocl b.pc1{color:var(--pc1)}.pl .plpocl b.pc2{color:var(--pc2)}.pl .plpocl b.pc3{color:var(--pc3)}.pl .plpocl b.pc4{color:var(--pc4)}.pl .plpocl b.pc5{color:var(--pc5)}
 .pl .pled{margin:4px 0 10px;padding:10px 12px;border:1px solid var(--sline);border-radius:8px;background:#f7f9fc}
 .pl .plfrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 8px}
 .pl .plfld{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:13px;font-weight:600;color:#3b4553}
@@ -1092,7 +1112,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plfld textarea{width:100%;resize:vertical;line-height:1.45}
 .pl .plpocrow{align-items:flex-end}
 .pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
-.pl .plap.pa-om{color:var(--plBlue)}.pl .plap.pa-ff{color:var(--plGreen)}.pl .plap.pa-sp{color:var(--plOrange)}.pl .plap.pa-opn{color:var(--plPurple)}
 .pl .plmailf input{width:16em}
 .pl .pltext{max-width:82ch}
 .pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
@@ -1132,6 +1151,8 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .pltl::before{left:54px}
   .pl .plap{min-width:0;width:100%;padding:0}
   .pl .plmailf input,.pl .plfld{width:100%}
+  .pl .plalll,.pl .plroles{border:0}.pl .plalll li,.pl .plroles li{grid-template-columns:minmax(0,1fr)}
+  .pl .plalll li > b,.pl .plroles li > b{border-right:0;background:none;padding:8px 0 2px}.pl .plalll li > span,.pl .plroles li > span{padding:0 0 8px}
 }
 @media print{.pl .plnextm{outline:0}}
 </style>
@@ -1417,7 +1438,9 @@ SP.download = function download(name, bytesOrBlob, mime) {
 // ===== 20-xlsx-read.js =====
 
 function xr_unesc(t) {
-  return String(t == null ? '' : t)
+  const s = String(t == null ? '' : t);
+  if (s.indexOf('&') < 0) return s;
+  return s
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#x([0-9A-Fa-f]+);/g, (_, h) => xr_fromCode(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => xr_fromCode(Number(d)))
@@ -5268,7 +5291,7 @@ function pb_pmoShort(text, keys, labels) {
   }
   return hit.length === 1 ? hit[0] : undefined;
 }
-SP.publishData = function publishData(M, ufr, pub, opts) {
+function pb_publishWork(M, ufr, pub, opts) {
   const special = new Set(Array.isArray(M.special) ? M.special : []);
   const NODATE = SP.COL_IDS.indexOf('nodate');
   const desc = pub && pub.desc && typeof pub.desc === 'object' ? pub.desc : {};
@@ -5480,6 +5503,20 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
   }
   const records = [...recs.values()].sort((x, y) => pb_cmp(SP.normKey(x.title), SP.normKey(y.title)) || pb_cmp(x.key, y.key));
   return { fys, allFys, docs, records, flags, ufrSkipped, ufrLines: ufrKept.length };
+}
+const PB_MEMO = new WeakMap();
+SP.publishData = function publishData(M, ufr, pub, opts) {
+  if (!M || typeof M !== 'object') return pb_publishWork(M, ufr, pub, opts);
+  let key;
+  try { key = JSON.stringify([ufr === undefined ? null : ufr, pub === undefined ? null : pub, opts && opts.fys !== undefined ? opts.fys : null, opts && opts.settings !== undefined ? opts.settings : null]); }
+  catch (e) { return pb_publishWork(M, ufr, pub, opts); }
+  let m = PB_MEMO.get(M);
+  if (!m) { m = new Map(); PB_MEMO.set(M, m); }
+  if (m.has(key)) return m.get(key);
+  const D = pb_publishWork(M, ufr, pub, opts);
+  if (m.size >= 4) m.delete(m.keys().next().value);
+  m.set(key, D);
+  return D;
 };
 
 const PB = Object.freeze({ W: 792, H: 612, L: 18, R: 774, bodyEnd: 592, rowH: 9.5,
@@ -8932,7 +8969,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-20.2';
+SP.VERSION = '2026-12-20.3';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -9199,11 +9236,66 @@ function st_checkPulse(P) {
     return no + 'a date is not an SFWG, an SFCB or a named date on a day, each once)';
   if (P.poc !== undefined) {
     const C = P.poc;
-    const ok = st_isObj(C) && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
+    const ok = st_isObj(C) && C.v === undefined && (C.bo === undefined || st_pulseApsOk(C.bo)) && (C.pmo === undefined || (st_isObj(C.pmo) && Object.keys(C.pmo).every(k => k !== '' && k === SP.normKey(k)
       && st_isObj(C.pmo[k]) && st_pulseTxt(C.pmo[k].l, ST_PULSE.l) && SP.normKey(C.pmo[k].l) === k && st_pulseApsOk(C.pmo[k].ap))));
-    if (!ok) return no + 'a point of contact is not a name, role and email for a PMO and an appropriation)';
+    if (!ok && !st_pocV2Ok(C)) return no + 'a point of contact is not a name, role and email for a row and a column)';
   }
   return '';
+}
+const ST_POC = Object.freeze({ cols: 6, rows: 100, all: 12, roles: 24, cl: 40, rl: 120, al: 60, note: 150 });
+const ST_POC_BO = 'Budget office';
+const st_pocId = x => typeof x === 'string' && /^[a-z0-9]{1,12}$/.test(x);
+const st_pocTwo = x => st_isObj(x) && (x.p === undefined || st_pulseCellOk(x.p)) && (x.a === undefined || st_pulseCellOk(x.a)) && (x.p !== undefined || x.a !== undefined);
+const st_pocCell = x => st_isObj(x) && (x.na === true ? x.p === undefined && x.a === undefined : x.na === undefined && st_pocTwo(x));
+function st_pocV2Ok(C) {
+  if (!st_isObj(C) || C.v !== 2) return false;
+  const lab = (x, max) => st_pulseTxt(x, max) && x !== '', uniq = L => new Set(L.map(x => x.id)).size === L.length;
+  const list = (L, max, f) => L === undefined || (Array.isArray(L) && L.length <= max && L.every(x => st_isObj(x) && st_pocId(x.id) && f(x)) && uniq(L));
+  if (!(Array.isArray(C.cols) && C.cols.length >= 1 && list(C.cols, ST_POC.cols, c => lab(c.l, ST_POC.cl)))) return false;
+  const ids = new Set(C.cols.map(c => c.id));
+  return list(C.rows, ST_POC.rows, r => lab(r.l, ST_POC.rl) && (r.c === undefined || (st_isObj(r.c) && Object.keys(r.c).every(k => ids.has(k) && st_pocCell(r.c[k])))))
+    && list(C.all, ST_POC.all, x => lab(x.l, ST_POC.al) && st_pocTwo(x))
+    && list(C.roles, ST_POC.roles, x => lab(x.r, ST_PULSE.r) && st_pulseTxt(x.n, ST_PULSE.n))
+    && (C.note === undefined || st_pulseTxt(C.note, ST_POC.note));
+}
+function st_pocSeed() {
+  let L = null;
+  try { L = typeof SP.pulsePocSeed === 'function' ? SP.pulsePocSeed() : null; } catch (e) { L = null; }
+  return Array.isArray(L) ? L : SP.PMO_ORDER.slice();
+}
+function st_pocV2(C, seed) {
+  if (st_isObj(C) && C.v === 2) return { v: 2, cols: st_clone(C.cols), rows: st_clone(C.rows || []), all: st_clone(C.all || []), roles: st_clone(C.roles || []), note: typeof C.note === 'string' ? C.note : '' };
+  const bo = st_isObj(C) && st_isObj(C.bo) ? C.bo : {}, pm = st_isObj(C) && st_isObj(C.pmo) ? C.pmo : {}, boK = SP.normKey(ST_POC_BO);
+  const labels = new Map();
+  for (const l0 of seed || []) { const l = typeof l0 === 'string' ? st_pulseLine(l0) : '', k = SP.normKey(l); if (k && k !== boK && l.length <= ST_POC.rl && !labels.has(k)) labels.set(k, l); }
+  for (const k of Object.keys(pm)) if (!labels.has(k)) labels.set(k, pm[k].l);
+  const cellsOf = A => { const o = {}; for (const ap of Object.keys(st_isObj(A) ? A : {})) o[ap] = { p: st_clone(A[ap]) }; return o; };
+  const order = [[null, ST_POC_BO]].concat([...labels].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' })));
+  const rows = order.map(([k, l], i) => ({ id: 'r' + (i + 1), l, c: k === null ? cellsOf(bo) : cellsOf(pm[k] && pm[k].ap) }));
+  for (let i = rows.length - 1; rows.length > ST_POC.rows && i >= 0; i--) if (!Object.keys(rows[i].c).length) rows.splice(i, 1);
+  return { v: 2, cols: SP.APS.map(a => ({ id: a.id, l: a.label })), rows, all: [], roles: [], note: '' };
+}
+function st_pocMerge(have, inc) {
+  const C = st_clone(have), K = SP.normKey;
+  let n = 0, left = 0;
+  const colOf = new Map();
+  for (const c of inc.cols) {
+    const mine = C.cols.find(x => K(x.l) === K(c.l));
+    if (mine) colOf.set(c.id, mine.id);
+    else if (C.cols.length < ST_POC.cols && inc.rows.some(r => r.c && r.c[c.id])) { const id = st_pocNewId(C.cols, 'c'); C.cols.push({ id, l: c.l }); colOf.set(c.id, id); n++; }
+  }
+  for (const r of inc.rows) {
+    let mine = C.rows.find(x => K(x.l) === K(r.l));
+    const cells = Object.keys(r.c || {});
+    left += cells.filter(k => !colOf.has(k)).reduce((t, k) => t + (r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0)), 0);
+    if (!mine) { if (C.rows.length >= ST_POC.rows) continue; mine = { id: st_pocNewId(C.rows, 'r'), l: r.l, c: {} }; C.rows.push(mine); n++; }
+    if (!mine.c) mine.c = {};
+    for (const k of cells) if (colOf.has(k) && !mine.c[colOf.get(k)]) { mine.c[colOf.get(k)] = st_clone(r.c[k]); n++; }
+  }
+  for (const x of inc.all) if (C.all.length < ST_POC.all && !C.all.some(y => K(y.l) === K(x.l))) { C.all.push(Object.assign(st_clone(x), { id: st_pocNewId(C.all, 'a') })); n++; }
+  for (const x of inc.roles) if (C.roles.length < ST_POC.roles && !C.roles.some(y => K(y.r) === K(x.r) && K(y.n) === K(x.n))) { C.roles.push(Object.assign(st_clone(x), { id: st_pocNewId(C.roles, 'o') })); n++; }
+  if (!C.note && inc.note) { C.note = inc.note; n++; }
+  return { C, n, left };
 }
 function st_checkYearStart(Y, P) {
   if (Y !== undefined && Y !== null) {
@@ -9979,13 +10071,10 @@ SP.takeSettings = function takeSettings(text, name) {
   const plIn = st_isObj(inc.pulse) && !st_checkPulse(inc.pulse) ? inc.pulse : null, plHave = SP.pulseOf();
   const plMsg = plIn && st_isObj(plIn.msg) ? Object.keys(plIn.msg).filter(ym => !st_own(plHave.msg, ym)) : [];
   const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => st_pulseSame(x, m))) : [];
-  const plPoc = [];
-  if (plIn && st_isObj(plIn.poc)) {
-    for (const ap of Object.keys(plIn.poc.bo || {})) if (!st_own(plHave.poc.bo, ap)) plPoc.push([null, null, ap, plIn.poc.bo[ap]]);
-    for (const k of Object.keys(plIn.poc.pmo || {})) for (const ap of Object.keys(plIn.poc.pmo[k].ap)) if (!(plHave.poc.pmo[k] && st_own(plHave.poc.pmo[k].ap, ap))) plPoc.push([k, plIn.poc.pmo[k].l, ap, plIn.poc.pmo[k].ap[ap]]);
-  }
-  if (plMsg.length || plMeet.length || plPoc.length) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
-    + ', ' + plPoc.length + ' point' + (plPoc.length === 1 ? '' : 's') + ' of contact)');
+  const plM = plIn && st_isObj(plIn.poc) ? st_pocMerge(plHave.poc, st_pocV2(plIn.poc, [])) : { C: plHave.poc, n: 0, left: 0 };
+  const plPoc = plM.n;
+  if (plMsg.length || plMeet.length || plPoc) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
+    + ', ' + plPoc + ' part' + (plPoc === 1 ? '' : 's') + ' of the points of contact' + (plM.left ? '; ' + plM.left + ' contact' + (plM.left === 1 ? '' : 's') + ' in columns past six left behind' : '') + ')');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
   const minePub = st_isObj(st.publish) && hasPub && JSON.stringify(st.publish) !== JSON.stringify(inc.publish);
@@ -10032,12 +10121,12 @@ SP.takeSettings = function takeSettings(text, name) {
     st.pulls = Object.assign({}, st.pulls, { yearStart: P });
     st.yearStart = R;
   }
-  if (plMsg.length || plMeet.length || plPoc.length) {
+  if (plMsg.length || plMeet.length || plPoc) {
     const P = st_pulseF();
     for (const ym of plMsg) P.msg[ym] = st_clone(plIn.msg[ym]);
     for (const m of plMeet) { let n = P.meet.length + 1, id = m.id; while (P.meet.some(x => x.id === id)) id = 'm' + (n++); P.meet.push(Object.assign(st_clone(m), { id })); }
     P.meet.sort(st_pulseOrd);
-    for (const [k, l, ap, c] of plPoc) { if (k === null) P.poc.bo[ap] = st_clone(c); else { if (!P.poc.pmo[k]) P.poc.pmo[k] = { l, ap: {} }; P.poc.pmo[k].ap[ap] = st_clone(c); } }
+    if (plPoc) P.poc = plM.C;
     st_pulsePut(P);
   }
   if (!ysTake.length && JSON.stringify([st.settings, st.publish, st.ufr, st.ufrRank, st.ufrMand, st.ufrMandSet, st.ufrPairs, st.ufrEdits, st.sfwg, st.pulse]) === before)
@@ -10354,12 +10443,14 @@ SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
 };
 function st_pulseF() { const st = SP.state; const P = st_isObj(st.pulse) ? st_clone(st.pulse) : {};
   if (!st_isObj(P.msg)) P.msg = {}; if (!Array.isArray(P.meet)) P.meet = []; if (!st_isObj(P.poc)) P.poc = {};
-  if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; return P; }
+  if (P.poc.v !== 2) { if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; } return P; }
 function st_pulsePut(P) {
   const st = SP.state;
-  if (!Object.keys(P.poc.bo).length) delete P.poc.bo;
-  if (!Object.keys(P.poc.pmo).length) delete P.poc.pmo;
-  if (!Object.keys(P.poc).length) delete P.poc;
+  if (P.poc.v !== 2) {
+    if (!Object.keys(P.poc.bo).length) delete P.poc.bo;
+    if (!Object.keys(P.poc.pmo).length) delete P.poc.pmo;
+    if (!Object.keys(P.poc).length) delete P.poc;
+  }
   if (!Object.keys(P.msg).length) delete P.msg;
   if (!P.meet.length) delete P.meet;
   if (!Object.keys(P).length) delete st.pulse; else st.pulse = P;
@@ -10369,8 +10460,7 @@ const st_pulseIn = v => String(v === undefined || v === null ? '' : v).replace(/
 const st_pulseLine = v => st_pulseIn(v).replace(/\s+/g, ' ');
 const ST_PULSE_RO = { ok: false, why: 'a view-only copy cannot be changed' };
 SP.pulseOf = function pulseOf() { const P = SP.state && st_isObj(SP.state.pulse) ? SP.state.pulse : {};
-  return { msg: st_isObj(P.msg) ? st_clone(P.msg) : {}, meet: Array.isArray(P.meet) ? st_clone(P.meet) : [],
-    poc: { bo: st_isObj(P.poc) && st_isObj(P.poc.bo) ? st_clone(P.poc.bo) : {}, pmo: st_isObj(P.poc) && st_isObj(P.poc.pmo) ? st_clone(P.poc.pmo) : {} } }; };
+  return { msg: st_isObj(P.msg) ? st_clone(P.msg) : {}, meet: Array.isArray(P.meet) ? st_clone(P.meet) : [], poc: st_pocV2(P.poc, st_pocSeed()) }; };
 SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
   if (!st_pulseYm(ym)) return { ok: false, why: 'pick the month the message is for' };
@@ -10424,36 +10514,138 @@ function st_pulsePocWhy(c) {
   if (!st_pulseMail(e)) return '“' + e + '” is not an email address (one word with an @ in it, up to ' + ST_PULSE.e + ' characters)';
   return '';
 }
-SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) {
-  if (SP.isViewOnly()) return ST_PULSE_RO;
-  if (!SP.APS.some(a => a.id === ap)) return { ok: false, why: 'that is not an appropriation' };
-  const l = pmo === null ? '' : st_pulseLine(pmo), key = SP.normKey(l);
-  if (pmo !== null && !key) return { ok: false, why: 'a point of contact is for a PMO or the budget office' };
-  if (l.length > ST_PULSE.l) return { ok: false, why: 'that PMO’s name is longer than ' + ST_PULSE.l + ' characters' };
+function st_pocContact(c, what) {
   const why = st_pulsePocWhy(c);
-  if (why) return { ok: false, why };
+  if (why) return { why: what + why };
   const n = st_pulseLine(c && c.n), r = st_pulseLine(c && c.r), e = st_pulseLine(c && c.e);
-  const P = st_pulseF(), C = pmo === null ? P.poc.bo : (P.poc.pmo[key] ? P.poc.pmo[key].ap : {});
-  const had = st_own(C, ap) ? JSON.stringify([C[ap].n, C[ap].r, C[ap].e]) : null, on = !!(n || r || e);
-  if (on ? had === JSON.stringify([n, r, e]) : had === null) return { ok: true, changed: false };
-  if (on) C[ap] = { n, r, e }; else delete C[ap];
-  if (pmo !== null) { if (Object.keys(C).length) P.poc.pmo[key] = { l: P.poc.pmo[key] ? P.poc.pmo[key].l : l, ap: C }; else delete P.poc.pmo[key]; }
+  if (!n && !r && !e) return { c: null };
+  return { c: { n, r, e } };
+}
+function st_pocEdit(fn) {
+  if (SP.isViewOnly()) return ST_PULSE_RO;
+  const P = st_pulseF(), C = st_pocV2(P.poc, st_pocSeed()), before = JSON.stringify(C);
+  const r = fn(C) || {};
+  if (r.why) return { ok: false, why: r.why };
+  if (JSON.stringify(C) === before) return Object.assign({}, r, { ok: true, changed: false });
+  P.poc = C;
   st_pulsePut(P);
-  return { ok: true, changed: true };
+  return Object.assign({}, r, { ok: true, changed: true });
+}
+const ST_POC_KIND = Object.freeze({ rows: { pre: 'r', max: ST_POC.rows, what: 'row' }, all: { pre: 'a', max: ST_POC.all, what: 'line for all PMOs' }, roles: { pre: 'o', max: ST_POC.roles, what: 'role' } });
+const st_pocNewId = (L, pre) => { let n = L.length + 1, id = pre + n; while (L.some(x => x.id === id)) id = pre + (++n); return id; };
+SP.pulseSetRow = function pulseSetRow(id, x) {
+  return st_pocEdit(C => {
+    const l = st_pulseLine(x && x.l), at = id === null || id === undefined ? -1 : C.rows.findIndex(r => r.id === id);
+    if (id !== null && id !== undefined && at < 0) return { why: 'that row is no longer in the table' };
+    if (!l) return { why: 'give the row a name (for example, Air Vehicle (AV))' };
+    if (l.length > ST_POC.rl) return { why: 'a row’s name is at most ' + ST_POC.rl + ' characters (this one is ' + l.length + ')' };
+    if (C.rows.some((r, i) => i !== at && SP.normKey(r.l) === SP.normKey(l))) return { why: 'there is already a row named “' + l + '”' };
+    if (at < 0 && C.rows.length >= ST_POC.rows) return { why: 'the table holds at most ' + ST_POC.rows + ' rows' };
+    const inC = x && st_isObj(x.c) ? x.c : {}, cells = at < 0 ? {} : Object.assign({}, C.rows[at].c || {});
+    for (const k of Object.keys(inC)) if (!C.cols.some(c => c.id === k)) return { why: 'that column is no longer in the table' };
+    for (const col of C.cols) {
+      if (!st_own(inC, col.id)) continue;
+      const v = inC[col.id] || {};
+      if (v.na === true) { cells[col.id] = { na: true }; continue; }
+      const p = st_pocContact(v.p, col.l + ', primary: '), a = st_pocContact(v.a, col.l + ', alternate: ');
+      if (p.why) return { why: p.why };
+      if (a.why) return { why: a.why };
+      if (a.c && !p.c) return { why: col.l + ': the alternate needs a primary contact first' };
+      if (p.c) cells[col.id] = Object.assign({ p: p.c }, a.c ? { a: a.c } : {}); else delete cells[col.id];
+    }
+    if (at < 0) { const nid = st_pocNewId(C.rows, 'r'); C.rows.push({ id: nid, l, c: cells }); return { id: nid }; }
+    C.rows[at] = { id, l, c: cells };
+    return { id };
+  });
 };
+SP.pulseSetAll = function pulseSetAll(id, x) {
+  return st_pocEdit(C => {
+    const l = st_pulseLine(x && x.l), at = id === null || id === undefined ? -1 : C.all.findIndex(r => r.id === id);
+    if (id !== null && id !== undefined && at < 0) return { why: 'that line is no longer listed' };
+    if (!l) return { why: 'give the line a label (for example, Initial Spares)' };
+    if (l.length > ST_POC.al) return { why: 'a label is at most ' + ST_POC.al + ' characters (this one is ' + l.length + ')' };
+    if (C.all.some((r, i) => i !== at && SP.normKey(r.l) === SP.normKey(l))) return { why: 'there is already a line for “' + l + '”' };
+    if (at < 0 && C.all.length >= ST_POC.all) return { why: 'at most ' + ST_POC.all + ' lines are listed for all PMOs' };
+    const p = st_pocContact(x && x.p, 'primary: '), a = st_pocContact(x && x.a, 'alternate: ');
+    if (p.why) return { why: p.why };
+    if (a.why) return { why: a.why };
+    if (!p.c) return { why: a.c ? 'the alternate needs a primary contact first' : 'give the line a primary contact' };
+    const rec = Object.assign({ id: at < 0 ? st_pocNewId(C.all, 'a') : id, l, p: p.c }, a.c ? { a: a.c } : {});
+    if (at < 0) C.all.push(rec); else C.all[at] = rec;
+    return { id: rec.id };
+  });
+};
+SP.pulseSetRole = function pulseSetRole(id, x) {
+  return st_pocEdit(C => {
+    const r = st_pulseLine(x && x.r), n = st_pulseLine(x && x.n), at = id === null || id === undefined ? -1 : C.roles.findIndex(o => o.id === id);
+    if (id !== null && id !== undefined && at < 0) return { why: 'that role is no longer listed' };
+    if (!r) return { why: 'name the role (for example, Branch Chief)' };
+    if (r.length > ST_PULSE.r) return { why: 'a role is at most ' + ST_PULSE.r + ' characters (this one is ' + r.length + ')' };
+    if (!n) return { why: 'say who holds it (VACANT when no one does)' };
+    if (n.length > ST_PULSE.n) return { why: 'a name is at most ' + ST_PULSE.n + ' characters (this one is ' + n.length + ')' };
+    if (at < 0 && C.roles.length >= ST_POC.roles) return { why: 'at most ' + ST_POC.roles + ' roles are listed' };
+    const rec = { id: at < 0 ? st_pocNewId(C.roles, 'o') : id, r, n };
+    if (at < 0) C.roles.push(rec); else C.roles[at] = rec;
+    return { id: rec.id };
+  });
+};
+SP.pulsePocDel = function pulsePocDel(kind, id) {
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  return st_pocEdit(C => { const at = C[kind].findIndex(x => x.id === id); if (at >= 0) C[kind].splice(at, 1); });
+};
+SP.pulsePocMove = function pulsePocMove(kind, id, dir) {
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  return st_pocEdit(C => {
+    const L = C[kind], at = L.findIndex(x => x.id === id), to = at + (dir < 0 ? -1 : 1);
+    if (at < 0) return { why: 'that ' + ST_POC_KIND[kind].what + ' is no longer listed' };
+    if (to >= 0 && to < L.length) { const t = L[at]; L[at] = L[to]; L[to] = t; }
+  });
+};
+SP.pulseColsLoss = function pulseColsLoss(cols) {
+  const C = SP.pulseOf().poc, keep = new Set((Array.isArray(cols) ? cols : []).map(c => c && c.id).filter(Boolean));
+  let n = 0;
+  for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) n += r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0);
+  return n;
+};
+SP.pulseSetCols = function pulseSetCols(cols) {
+  return st_pocEdit(C => {
+    const L = (Array.isArray(cols) ? cols : []).map(c => ({ id: c && c.id ? c.id : null, l: st_pulseLine(c && c.l) })).filter(c => c.l);
+    if (!L.length) return { why: 'the table needs at least one column' };
+    if (L.length > ST_POC.cols) return { why: 'the table holds at most ' + ST_POC.cols + ' columns' };
+    for (const c of L) if (c.l.length > ST_POC.cl) return { why: 'a column’s name is at most ' + ST_POC.cl + ' characters (“' + c.l + '” is ' + c.l.length + ')' };
+    if (new Set(L.map(c => SP.normKey(c.l))).size !== L.length) return { why: 'two columns have the same name' };
+    for (const c of L) if (c.id !== null && !C.cols.some(x => x.id === c.id)) return { why: 'that column is no longer in the table' };
+    if (new Set(L.filter(c => c.id).map(c => c.id)).size !== L.filter(c => c.id).length) return { why: 'a column is listed twice' };
+    const next = [];
+    for (const c of L) next.push({ id: c.id || st_pocNewId(next.concat(C.cols), 'c'), l: c.l });
+    const keep = new Set(next.map(c => c.id));
+    for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) delete r.c[k];
+    C.cols = next;
+  });
+};
+SP.pulseSetNote = function pulseSetNote(text) {
+  return st_pocEdit(C => {
+    const t = st_pulseLine(text);
+    if (t.length > ST_POC.note) return { why: 'the line is at most ' + ST_POC.note + ' characters (this one is ' + t.length + ')' };
+    C.note = t;
+  });
+};
+SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) { return SP.pulseSetPocs(pmo, { [ap]: c }); };
 SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
-  const aps = st_isObj(cells) ? Object.keys(cells) : [];
-  if (!aps.length || !aps.every(ap => SP.APS.some(a => a.id === ap))) return { ok: false, why: 'that is not an appropriation' };
-  const order = SP.APS.map(a => a.id).filter(a => aps.includes(a));
-  for (const ap of order) { const why = st_pulsePocWhy(cells[ap]); if (why) return { ok: false, why: SP.apLabel(ap) + ': ' + why }; }
-  let changed = false;
-  for (const ap of order) {
-    const r = SP.pulseSetPoc(pmo, ap, cells[ap]);
-    if (!r.ok) return { ok: false, why: SP.apLabel(ap) + ': ' + r.why, changed };
-    changed = changed || r.changed;
+  const ks = st_isObj(cells) ? Object.keys(cells) : [], C = SP.pulseOf().poc;
+  if (!ks.length || !ks.every(k => C.cols.some(c => c.id === k))) return { ok: false, why: 'that is not a column of the table' };
+  const l = pmo === null ? ST_POC_BO : st_pulseLine(pmo);
+  if (!SP.normKey(l)) return { ok: false, why: 'a point of contact is for a row of the table' };
+  const row = C.rows.find(r => SP.normKey(r.l) === SP.normKey(l)), x = {};
+  for (const k of ks) {
+    const p = st_pocContact(cells[k], C.cols.find(c => c.id === k).l + ': ');
+    if (p.why) return { ok: false, why: p.why };
+    const had = row && row.c && row.c[k] && !row.c[k].na ? row.c[k] : null;
+    x[k] = p.c ? { p: p.c, a: had && had.a ? had.a : undefined } : { p: null, a: null };
   }
-  return { ok: true, changed };
+  if (!row && !ks.some(k => x[k].p)) return { ok: true, changed: false };
+  return SP.pulseSetRow(row ? row.id : null, { l: row ? row.l : l, c: x });
 };
 SP.pulseView = function pulseView(today) {
   const P = SP.pulseOf(), ms = Object.keys(P.msg).sort().reverse(), day = st_pulseDay(today) ? today : SP.localDay(new Date());
@@ -14350,9 +14542,11 @@ function ui_vHelpAll() {
       '<strong>The fiscal-year clock.</strong> The year as a dial: 1 October at the top, running clockwise to 30 September. The part of the year gone is coloured, the orange hand is today, and the middle says how much of the year has gone. '
       + 'Each date of the year sits on its day: SFWGs on the coloured band, SFCBs just inside it, Other dates just outside it, so two dates a week apart do not cover each other. Dates held are faded; the next one sits on a yellow ring. Point at a mark to see its name and day.',
       '<strong>Coming up</strong>, beside the clock, lists the last date held this fiscal year and the next eight, each with the days to it. <strong>Every date</strong> opens the whole list, every year, with a dashed line at today; press it again to close it.',
-      '<strong>Points of contact.</strong> One row for the Budget office and one for each PMO, with a name, a role and an email for each appropriation. They are typed here by hand and never read from the CCaR pull. '
-      + 'An email opens your mail program. A row’s <strong>Edit</strong> changes its four appropriations at once; leave an appropriation’s three boxes empty when it has no contact. On a phone the contacts are a list under each PMO.',
-      'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates and contacts this page does not have yet.',
+      '<strong>Points of contact.</strong> A table you lay out: its rows (the Budget office and each PMO to start with) and its columns (the four appropriations to start with, up to six) are yours to rename, add, move and take off. '
+      + 'Each cell holds a primary contact and an alternate, each with a name, a role and an email (the role and email may be left out), or is marked N/A. Press a row’s name (it has a pencil beside it) to change the whole row; <strong>Columns…</strong> names the columns. '
+      + 'Under the table: the lines for <strong>All PMOs</strong> (one subject, its primary and alternate), the office’s <strong>Other roles</strong> (a role and who holds it, VACANT when no one does), and a note of your own, one line, such as when the list takes effect. Press a line or a role to change it. '
+      + 'All of it is typed here by hand and never read from the CCaR pull. An email opens your mail program. On a phone the table is a list under each row.',
+      'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates, rows, lines, roles and empty cells this page does not have yet.',
     ])
     + '<h3 class="sub">The Outlook: Month and Annual</h3>' + li([
       '<strong>Outlook</strong>, under Briefing, has <strong>Month</strong> and <strong>Annual</strong> at its top. It opens on Month, the Monthly Outlook: one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
@@ -14596,21 +14790,17 @@ function ui_layout() {
     }
     const rts = [...E.main.querySelectorAll('.tw.treew span.rtitle')], cut = rts.map(s => s.scrollWidth > s.clientWidth + 1);
     rts.forEach((s, i) => { if (cut[i]) s.title = s.textContent; else s.removeAttribute('title'); });
+    const fits = [];
     for (const tw of E.main.querySelectorAll('.tw.treew')) {
       const t = tw.querySelector('table');
-      if (!t) continue;
-      const fit = t.offsetWidth <= tw.clientWidth + 1;
-      tw.classList.toggle('fit', fit);
-      tw.classList.toggle('box', !fit);
-      if (fit && !headH) { const h = t.querySelector('thead'); headH = h ? Math.ceil(h.offsetHeight) : 0; }
+      if (t) fits.push({ tw, t, fit: t.offsetWidth <= tw.clientWidth + 1, tree: true });
     }
     for (const tw of E.main.querySelectorAll('.fsheet.tw')) {
       const t = tw.querySelector('table');
-      if (!t) continue;
-      const fit = pinned && t.offsetWidth <= tw.clientWidth + 1;
-      tw.classList.toggle('fit', fit);
-      if (fit && !headH) { const h = t.querySelector('thead'); headH = h ? Math.ceil(h.offsetHeight) : 0; }
+      if (t) fits.push({ tw, t, fit: pinned && t.offsetWidth <= tw.clientWidth + 1, tree: false });
     }
+    for (const f of fits) if (f.fit && !headH) { const h = f.t.querySelector('thead'); headH = h ? Math.ceil(h.offsetHeight) : 0; }
+    for (const f of fits) { f.tw.classList.toggle('fit', f.fit); if (f.tree) f.tw.classList.toggle('box', !f.fit); }
     for (const tw of E.main.querySelectorAll('.rstw')) {
       const t = tw.querySelector('table.rst'), hd = t && t.querySelector('thead tr.hd'), nm = hd && hd.querySelector('th.lab');
       if (!t || !nm || !t.offsetWidth) continue;
@@ -14921,14 +15111,15 @@ function ui_plCan() { return !ui_vo() && typeof SP.pulseSetMsg === 'function'; }
 function ui_plDays(n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 1 ? 'in ' + n + ' days' : n === -1 ? 'yesterday' : -n + ' days ago'; }
 function ui_plDay(d) { const w = SP.dayWords(d); return w ? w.replace(/ \d{4}$/, '') : ''; }
 function ui_plText(t) { return String(t || '').split(/\n\s*\n/).filter(x => x.trim()).map(p => '<p>' + ui_e(p.trim()).replace(/\n/g, '<br>') + '</p>').join(''); }
-function ui_plRows(M, P) {
-  const rows = new Map();
+SP.pulsePocSeed = function pulsePocSeed() {
+  const rows = new Map(), M = ui_hasData() ? ui_model() : null;
   for (const l of SP.PMO_ORDER) rows.set(SP.normKey(l), l);
-  if (M) for (const r of ui_reqs(M)) if (r.pmo && SP.normKey(r.pmo) && !rows.has(SP.normKey(r.pmo))) rows.set(SP.normKey(r.pmo), r.pmo);
-  for (const k of Object.keys(P.poc.pmo)) if (!rows.has(k)) rows.set(k, P.poc.pmo[k].l);
-  return [[null, 'Budget office']].concat([...rows].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' })));
-}
-const ui_plCells = (P, key) => (key === null ? P.poc.bo : P.poc.pmo[key] ? P.poc.pmo[key].ap : {}) || {};
+  if (M) for (const r of ui_reqs(M)) if (r.pmo && r.pmo !== ENG_BLANK.pmo && SP.normKey(r.pmo) && !rows.has(SP.normKey(r.pmo))) rows.set(SP.normKey(r.pmo), r.pmo);
+  return [...rows.values()];
+};
+const UI_PL_COLS = 6;
+const ui_plNoC = () => ({ n: '', r: '', e: '' });
+const ui_plHas = C => C.rows.some(r => Object.keys(r.c || {}).length) || C.all.length || C.roles.length || !!C.note;
 function ui_plInitials(n) { const w = String(n || '').split(/\s+/).filter(Boolean); return ((w[0] || '')[0] || '') + (w.length > 1 ? w[w.length - 1][0] : ''); }
 function ui_plMail(e, vo) { return e ? '<a class="plmail" href="mailto:' + ui_e(e) + '">' + ui_e(e) + '</a>' : ''; }
 
@@ -14938,8 +15129,17 @@ function ui_plOpen(kind, x) {
     ui.pl.ed = { kind, ym, from: m ? ym : null, h: m ? m.h : '', t: m ? m.t : '', err: '' }; }
   if (kind === 'meet') { const m = x ? SP.pulseOf().meet.find(z => z.id === x) : null;
     ui.pl.ed = { kind, id: m ? m.id : null, d: m ? m.d : '', k: m ? m.k : 'sfwg', n: m && m.n ? m.n : '', w: m ? m.w : '', err: '' }; }
-  if (kind === 'poc') { const P = SP.pulseOf(), C = ui_plCells(P, x[0]);
-    ui.pl.ed = { kind, key: x[0], l: x[1], c: Object.fromEntries(SP.APS.map(a => [a.id, Object.assign({ n: '', r: '', e: '' }, C[a.id] || {})])), err: '' }; }
+  if (kind === 'poc') { const C = SP.pulseOf().poc, r = x ? C.rows.find(z => z.id === x) : null;
+    ui.pl.ed = { kind, id: r ? r.id : null, l: r ? r.l : '', c: Object.fromEntries(C.cols.map(c => { const v = r && r.c && r.c[c.id] || {};
+      return [c.id, { na: v.na === true, p: Object.assign(ui_plNoC(), v.p || {}), a: Object.assign(ui_plNoC(), v.a || {}) }]; })), err: '' }; }
+  if (kind === 'cols') { const C = SP.pulseOf().poc; const L = C.cols.map(c => ({ id: c.id, l: c.l }));
+    while (L.length < UI_PL_COLS) L.push({ id: null, l: '' });
+    ui.pl.ed = { kind, cols: L, err: '' }; }
+  if (kind === 'all') { const r = x ? SP.pulseOf().poc.all.find(z => z.id === x) : null;
+    ui.pl.ed = { kind, id: r ? r.id : null, l: r ? r.l : '', p: Object.assign(ui_plNoC(), r && r.p || {}), a: Object.assign(ui_plNoC(), r && r.a || {}), err: '' }; }
+  if (kind === 'role') { const r = x ? SP.pulseOf().poc.roles.find(z => z.id === x) : null;
+    ui.pl.ed = { kind, id: r ? r.id : null, r: r ? r.r : '', n: r ? r.n : '', err: '' }; }
+  if (kind === 'note') ui.pl.ed = { kind, t: SP.pulseOf().poc.note, err: '' };
 }
 function ui_plRead() {
   const F = ui.pl.ed, root = ui.els.main && ui.els.main.querySelector('#uiPlEd');
@@ -14947,7 +15147,13 @@ function ui_plRead() {
   const v = n => { const x = root.querySelector('[data-f="' + n + '"]'); return x ? x.value : undefined; };
   if (F.kind === 'msg') for (const n of ['ym', 'h', 't']) { const x = v(n); if (x !== undefined) F[n] = x; }
   if (F.kind === 'meet') for (const n of ['d', 'k', 'n', 'w']) { const x = v(n); if (x !== undefined) F[n] = x; }
-  if (F.kind === 'poc') for (const a of SP.APS) for (const n of ['n', 'r', 'e']) { const x = v(a.id + '.' + n); if (x !== undefined) F.c[a.id][n] = x; }
+  if (F.kind === 'poc') { const x = v('l'); if (x !== undefined) F.l = x;
+    for (const k of Object.keys(F.c)) { const na = root.querySelector('[data-f="' + k + '.na"]'); if (na) F.c[k].na = !!na.checked;
+      for (const w of ['p', 'a']) for (const n of ['n', 'r', 'e']) { const y = v(k + '.' + w + '.' + n); if (y !== undefined) F.c[k][w][n] = y; } } }
+  if (F.kind === 'cols') F.cols.forEach((c, i) => { const x = v('c' + i); if (x !== undefined) c.l = x; });
+  if (F.kind === 'all') { const x = v('l'); if (x !== undefined) F.l = x; for (const w of ['p', 'a']) for (const n of ['n', 'r', 'e']) { const y = v(w + '.' + n); if (y !== undefined) F[w][n] = y; } }
+  if (F.kind === 'role') for (const n of ['r', 'n']) { const x = v(n); if (x !== undefined) F[n] = x; }
+  if (F.kind === 'note') { const x = v('t'); if (x !== undefined) F.t = x; }
   return F;
 }
 function ui_plFocus() { try { const r = ui.els.main && ui.els.main.querySelector('#uiPlEd'); if (!r) return; const f = r.querySelector('input, textarea, select'); if (r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); if (f) f.focus(); } catch (e) {   } }
@@ -14955,7 +15161,27 @@ function ui_plBack(F) {
   if (!F) return null;
   if (F.kind === 'msg') return ['pledmsg:' + F.ym, 'pledmsg:new'];
   if (F.kind === 'meet') return F.id ? ['pledmeetc:' + F.id, 'pledmeet:' + F.id, 'pledmeet:new'] : ['pledmeet:new'];
-  return ['pledpoc:' + (F.key === null ? '#bo' : F.key), 'pledpocl:' + (F.key === null ? '#bo' : F.key)];
+  if (F.kind === 'poc') return F.id ? ['pledpoc:' + F.id, 'pledpocl:' + F.id, 'pladd:poc'] : ['pladd:poc'];
+  if (F.kind === 'all') return F.id ? ['pledall:' + F.id, 'pladd:all'] : ['pladd:all'];
+  if (F.kind === 'role') return F.id ? ['pledrole:' + F.id, 'pladd:role'] : ['pladd:role'];
+  return ['pladd:' + F.kind];
+}
+const ui_plRowN = r => Object.values(r && r.c || {}).reduce((t, v) => t + (v.na ? 0 : (v.p ? 1 : 0) + (v.a ? 1 : 0)), 0);
+const ui_plAsk = q => { try { return !!window.confirm(q); } catch (e) { return false; } };
+function ui_plMove(dir) {
+  const F = ui_plRead(), kind = F && { poc: 'rows', all: 'all', role: 'roles' }[F.kind];
+  if (!kind || !F.id) return;
+  const r = SP.pulsePocMove(kind, F.id, dir);
+  if (!r.ok) { F.err = 'Not moved: ' + r.why + '.'; ui_render(); return; }
+  ui.focusTo = ['pl:' + (dir < 0 ? 'up' : 'down'), 'pl:' + (dir < 0 ? 'down' : 'up'), 'pl:save'];
+  ui_say(r.changed ? 'Moved ' + (dir < 0 ? 'up' : 'down') + '. Save to keep it in this page’s file.' : 'It is already ' + (dir < 0 ? 'first' : 'last') + '.', 'ok');
+  ui_render();
+}
+function ui_plColMove(i, dir) {
+  const F = ui_plRead(); if (!F || F.kind !== 'cols') return;
+  const j = i + (dir < 0 ? -1 : 1); if (j < 0 || j >= F.cols.length) return;
+  const t = F.cols[i]; F.cols[i] = F.cols[j]; F.cols[j] = t;
+  ui.focusTo = ['plcm:' + j + ':' + (dir < 0 ? 'u' : 'd'), 'plf:c' + j]; ui_render();
 }
 function ui_plSave(del) {
   const F = ui_plRead();
@@ -14969,9 +15195,29 @@ function ui_plSave(del) {
     r = del ? SP.pulseDelMeet(F.id) : SP.pulseSetMeet(F.id, { d: F.d, k: F.k, n: F.n, w: F.w });
     const nm = (F.k === 'other' ? '“' + (String(F.n || '').trim() || 'Other') + '”' : (UI_PL_KIND[F.k] || ['date'])[0]) + ' on ' + (SP.dayWords(F.d) || 'that day');
     said = del ? 'The ' + nm + ' is taken off the dates.' : F.id ? 'The ' + nm + ' is saved.' : 'The ' + nm + ' is added to the dates.';
+  } else if (F.kind === 'poc') {
+    const C = SP.pulseOf().poc, was = F.id ? C.rows.find(x => x.id === F.id) : null, nm = '“' + (was ? was.l : String(F.l).trim()) + '”';
+    if (del) { const n = ui_plRowN(was);
+      if (!ui_plAsk('Take the row ' + nm + ' off the points of contact?' + (n ? '\n\nIts ' + n + ' contact' + (n === 1 ? '' : 's') + ' go with it.' : ''))) return;
+      r = SP.pulsePocDel('rows', F.id); said = 'The row ' + nm + ' is taken off.'; }
+    else { r = SP.pulseSetRow(F.id, { l: F.l, c: F.c }); said = F.id ? 'The row ' + nm + ' is saved.' : 'The row ' + nm + ' is added.'; }
+  } else if (F.kind === 'cols') {
+    const lose = SP.pulseColsLoss(F.cols.filter(c => String(c.l).trim()));
+    if (lose && !ui_plAsk('Take off ' + (lose === 1 ? 'the contact' : 'the ' + lose + ' contacts') + ' in the column' + (F.cols.filter(c => c.id && !String(c.l).trim()).length === 1 ? '' : 's') + ' you emptied?')) return;
+    r = SP.pulseSetCols(F.cols); said = 'The columns are saved.';
+  } else if (F.kind === 'all') {
+    const nm = '“' + String(F.l).trim() + '”';
+    if (del && !ui_plAsk('Take the line ' + nm + ' off All PMOs?')) return;
+    r = del ? SP.pulsePocDel('all', F.id) : SP.pulseSetAll(F.id, { l: F.l, p: F.p, a: F.a });
+    said = del ? 'The line ' + nm + ' is taken off.' : F.id ? 'The line ' + nm + ' is saved.' : 'The line ' + nm + ' is added.';
+  } else if (F.kind === 'role') {
+    const nm = '“' + String(F.r).trim() + '”';
+    if (del && !ui_plAsk('Take the role ' + nm + ' off?')) return;
+    r = del ? SP.pulsePocDel('roles', F.id) : SP.pulseSetRole(F.id, { r: F.r, n: F.n });
+    said = del ? 'The role ' + nm + ' is taken off.' : F.id ? 'The role ' + nm + ' is saved.' : 'The role ' + nm + ' is added.';
   } else {
-    r = SP.pulseSetPocs(F.key, del ? Object.fromEntries(SP.APS.map(a => [a.id, { n: '', r: '', e: '' }])) : F.c);
-    said = del ? 'The points of contact for ' + F.l + ' are cleared.' : 'The points of contact for ' + F.l + ' are saved.';
+    r = SP.pulseSetNote(del ? '' : F.t);
+    said = del || !String(F.t).trim() ? 'The note under the contacts is taken off.' : 'The note under the contacts is saved.';
   }
   if (!r || !r.ok) { F.err = 'Not saved: ' + ((r && r.why) || 'the change was refused') + '.'; ui_render(); return; }
   ui.focusTo = ui_plBack(F);
@@ -14997,12 +15243,35 @@ function ui_plFormHtml(kind) {
     + fld('Kind', '<select data-act="plf" data-f="k" data-fkey="plf:k">' + Object.keys(UI_PL_KIND).map(k => '<option value="' + k + '"' + (F.k === k ? ' selected' : '') + '>' + (k === 'other' ? 'Other (name it)' : UI_PL_KIND[k][0]) + '</option>').join('') + '</select>')
     + (F.k === 'other' ? fld('Name', txt('n', F.n, 40, ' placeholder="For example, Spend plans due"'), 'plname') : '')
     + fld('What it covers (optional)', txt('w', F.w, 150), 'plwide') + '</div>' + err + acts(F.id ? 'Save the date' : 'Add the date', F.id ? 'Take it off' : '') + '</div>';
-  return '<div class="pled" id="uiPlEd" role="group" aria-label="Points of contact for ' + ui_e(F.l) + '"><h4 class="sub">Points of contact for ' + ui_e(F.l) + '</h4>'
-    + SP.APS.map(a => '<div class="plfrow plpocrow"><span class="plap pa-' + a.id + '">' + ui_e(a.label) + '</span>'
-      + fld('Name', txt(a.id + '.n', F.c[a.id].n, 80, ' aria-label="' + ui_e(a.label) + ': name"'))
-      + fld('Role', txt(a.id + '.r', F.c[a.id].r, 80, ' aria-label="' + ui_e(a.label) + ': role"'))
-      + fld('Email', '<input type="email" data-act="plf" data-f="' + a.id + '.e" maxlength="120" value="' + ui_e(F.c[a.id].e) + '" data-fkey="plf:' + a.id + '.e" aria-label="' + ui_e(a.label) + ': email">', 'plmailf') + '</div>').join('')
-    + '<p class="cardnote">Leave an appropriation’s three boxes empty when the PMO has no contact for it.</p>' + err + acts('Save the contacts', 'Clear all four') + '</div>';
+  const mail = (n, val, lab) => '<input type="email" data-act="plf" data-f="' + n + '" maxlength="120" value="' + ui_e(val) + '" data-fkey="plf:' + n + '" aria-label="' + ui_e(lab) + '">';
+  const two = (pre, V, lab) => ['p', 'a'].map(w => { const L = lab + (w === 'p' ? ', primary' : ', alternate');
+    return '<div class="plfrow plpocrow"><span class="plap">' + (w === 'p' ? 'Primary' : 'Alternate') + '</span>'
+      + fld('Name', txt(pre + w + '.n', V[w].n, 80, ' aria-label="' + ui_e(L) + ': name"'))
+      + fld('Role', txt(pre + w + '.r', V[w].r, 80, ' aria-label="' + ui_e(L) + ': role"'))
+      + fld('Email', mail(pre + w + '.e', V[w].e, L + ': email'), 'plmailf') + '</div>'; }).join('');
+  const moves = F.id ? '<button type="button" data-act="plmove" data-v="-1" data-fkey="pl:up">Move up</button><button type="button" data-act="plmove" data-v="1" data-fkey="pl:down">Move down</button>' : '';
+  const acts2 = (save, del) => '<div class="acts"><button type="button" class="primary" data-act="plsave" data-fkey="pl:save">' + save + '</button>'
+    + '<button type="button" data-act="plcancel" data-fkey="pl:cancel">Cancel</button>' + moves + (del ? '<button type="button" data-act="pldel" data-fkey="pl:del">' + del + '</button>' : '') + '</div>';
+  if (kind === 'poc') { const C = SP.pulseOf().poc, h = F.id ? 'The row ' + (C.rows.find(x => x.id === F.id) || F).l : 'A new row';
+    return '<div class="pled" id="uiPlEd" role="group" aria-label="' + ui_e(h) + '"><h4 class="sub">' + ui_e(h) + '</h4>'
+      + '<div class="plfrow">' + fld('Name of the row', txt('l', F.l, 120, ' placeholder="For example, Air Vehicle (AV)"'), 'plwide') + '</div>'
+      + C.cols.map(c => { const V = F.c[c.id];
+        return '<fieldset class="plcolf"><legend>' + ui_e(c.l) + '</legend><label class="chk plnachk"><input type="checkbox" data-act="plf" data-f="' + ui_e(c.id) + '.na" data-fkey="plf:' + ui_e(c.id) + '.na"' + (V.na ? ' checked' : '') + '> N/A: this column does not apply to the row</label>'
+          + (V.na ? '' : two(c.id + '.', V, c.l)) + '</fieldset>'; }).join('')
+      + '<p class="cardnote">Leave a column’s boxes empty when the row has no contact for it. The alternate needs a primary.</p>' + err + acts2(F.id ? 'Save the row' : 'Add the row', F.id ? 'Take this row off' : '') + '</div>'; }
+  if (kind === 'cols') return '<div class="pled" id="uiPlEd" role="group" aria-label="The columns"><h4 class="sub">The columns</h4>'
+    + F.cols.map((c, i) => '<div class="plfrow plcolrow">' + fld('Column ' + (i + 1), txt('c' + i, c.l, 40, c.id ? '' : ' placeholder="Empty: no column"'), 'plwide')
+      + '<button type="button" data-act="plcolmove" data-i="' + i + '" data-v="-1" data-fkey="plcm:' + i + ':u"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move column ' + (i + 1) + ' left">Move left</button>'
+      + '<button type="button" data-act="plcolmove" data-i="' + i + '" data-v="1" data-fkey="plcm:' + i + ':d"' + (i === F.cols.length - 1 ? ' disabled' : '') + ' aria-label="Move column ' + (i + 1) + ' right">Move right</button></div>').join('')
+    + '<p class="cardnote">Up to six columns, in this order. Renaming a column keeps its contacts; emptying its box takes it off, with its contacts (you are asked first).</p>' + err + acts('Save the columns', '') + '</div>';
+  if (kind === 'all') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the line for all PMOs' : 'Add a line for all PMOs') + '"><h4 class="sub">' + (F.id ? 'A line for all PMOs' : 'A new line for all PMOs') + '</h4>'
+    + '<div class="plfrow">' + fld('What it covers', txt('l', F.l, 60, ' placeholder="For example, Initial Spares"'), 'plwide') + '</div>' + two('', F, 'All PMOs')
+    + err + acts2(F.id ? 'Save the line' : 'Add the line', F.id ? 'Take this line off' : '') + '</div>';
+  if (kind === 'role') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the role' : 'Add a role') + '"><div class="plfrow">'
+    + fld('Role', txt('r', F.r, 80, ' placeholder="For example, Branch Chief"'), 'plwide') + fld('Who holds it', txt('n', F.n, 80, ' placeholder="A name, or VACANT"'), 'plwide') + '</div>'
+    + err + acts2(F.id ? 'Save the role' : 'Add the role', F.id ? 'Take this role off' : '') + '</div>';
+  return '<div class="pled" id="uiPlEd" role="group" aria-label="The note under the contacts"><div class="plfrow">' + fld('Note under the contacts (one line)', txt('t', F.t, 150, ' placeholder="For example, Takes effect 1 January"'), 'plwide') + '</div>'
+    + err + acts('Save the line', F.t ? 'Take it off' : '') + '</div>';
 }
 const UI_PL_R = { sfwg: 132, sfcb: 102, other: 162 };
 function ui_plClock(V) {
@@ -15077,19 +15346,25 @@ function ui_vPulse(M) {
     + '<div class="plclockrow"><div class="plclockw">' + ui_plClock(V) + lg + '</div><div class="plcuw"><h4 class="sub">Coming up</h4>' + cuList + '</div></div>'
     + (can && !(U.ed && U.ed.kind === 'meet') || allBtn ? '<div class="acts">' + (can && !(U.ed && U.ed.kind === 'meet') ? '<button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a date</button>' : '') + allBtn + '</div>' : '')
     + (U.all && V.meet.length ? '<div class="plall" id="uiPlAll"><h4 class="sub">Every date, every year</h4>' + tl + '</div>' : '') + '</section>';
-  const rows = ui_plRows(M, P), has = rows.some(([k]) => Object.keys(ui_plCells(P, k)).length);
-  const shown = rows, aps = SP.APS;
-  ui.reg.plRows = shown;
-  const cell = (c, ap) => c ? '<td class="pa-' + ap + '"><span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(c.n)) + '</span><span class="pln">' + ui_e(c.n || '—') + '</span>' + (c.r ? '<span class="plr">' + ui_e(c.r) + '</span>' : '') + ui_plMail(c.e) + '</td>' : '<td class="plnone">—</td>';
-  const tbl = '<table class="plpoc" id="uiPlPoc"><thead><tr><th scope="col" class="plpm">PMO</th>' + aps.map(a => '<th scope="col" class="pa-' + a.id + '">' + ui_e(a.label) + '</th>').join('') + (can ? '<th scope="col" class="plact"><span class="plsr">Edit</span></th>' : '') + '</tr></thead><tbody>'
-    + shown.map(([k, l], i) => { const C = ui_plCells(P, k);
-      return '<tr' + (k === null ? ' class="plbo"' : '') + '><th scope="row" class="plpm">' + ui_e(l) + '</th>' + aps.map(a => cell(C[a.id], a.id)).join('')
-        + (can ? '<td class="plact"><button type="button" data-act="pledpoc" data-i="' + i + '" data-fkey="pledpoc:' + ui_e(k === null ? '#bo' : k) + '" aria-label="Edit the contacts for ' + ui_e(l) + '">Edit</button></td>' : '') + '</tr>'; }).join('') + '</tbody></table>';
-  const list = '<div class="plpocl" id="uiPlPocList">' + shown.map(([k, l], i) => { const C = ui_plCells(P, k), got = aps.filter(a => C[a.id]);
-    return '<h4 class="sub">' + ui_e(l) + '</h4>' + (got.length ? '<ul>' + got.map(a => '<li><b class="pa-' + a.id + '">' + ui_e(a.label) + '</b><span>' + ui_e(C[a.id].n || '—') + (C[a.id].r ? ' · ' + ui_e(C[a.id].r) : '') + (C[a.id].e ? ' · ' + ui_plMail(C[a.id].e) : '') + '</span></li>').join('') + '</ul>' : '<p class="none">No contact listed.</p>')
-      + (can ? '<div class="acts"><button type="button" data-act="pledpoc" data-i="' + i + '" data-fkey="pledpocl:' + ui_e(k === null ? '#bo' : k) + '" aria-label="Edit the contacts for ' + ui_e(l) + '">Edit</button></div>' : ''); }).join('') + '</div>';
-  const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">By PMO and appropriation</h3>'
-    + ui_plFormHtml('poc') + (has || can ? tbl + list : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + '</section>';
+  const PC = P.poc, cols = PC.cols, has = ui_plHas(PC), ed = U.ed && ['poc', 'cols', 'all', 'role', 'note'].includes(U.ed.kind) ? U.ed.kind : '';
+  const pc = i => ' pc' + (i % UI_PL_COLS);
+  const who = (c, alt) => c ? '<span class="' + (alt ? 'plalt' : 'plpri') + '">' + (alt ? '<span class="plaltk">Alt</span>' : '') + '<span class="pln' + (/^vacant$/i.test(c.n) ? ' plvac' : '') + '">' + ui_e(c.n || '—') + '</span>'
+    + (c.r ? '<span class="plr">' + ui_e(c.r) + '</span>' : '') + ui_plMail(c.e) + '</span>' : '';
+  const cell = (v, i) => !v ? '<td class="plnone' + pc(i) + '">—</td>' : v.na ? '<td class="plna' + pc(i) + '">N/A</td>'
+    : '<td class="plhas' + pc(i) + '"><span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(v.p ? v.p.n : v.a.n)) + '</span>' + who(v.p, false) + who(v.a, true) + '</td>';
+  const pen = '<svg class="plpen" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11.2 2.3l2.5 2.5L5.4 13.1 2.3 13.7l.6-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const nmB = (act, id, fk, lab, txt) => can ? '<button type="button" class="plnm" data-act="' + act + '" data-v="' + ui_e(id) + '" data-fkey="' + fk + ':' + ui_e(id) + '" aria-label="' + ui_e(lab) + '"><span>' + ui_e(txt) + '</span>' + pen + '</button>' : ui_e(txt);
+  const tbl = '<table class="plpoc" id="uiPlPoc"><thead><tr><th scope="col" class="plpm">PMO</th>' + cols.map((c, i) => '<th scope="col" class="' + pc(i).trim() + '">' + ui_e(c.l) + '</th>').join('') + '</tr></thead><tbody>'
+    + PC.rows.map(r => '<tr><th scope="row" class="plpm">' + nmB('pledpoc', r.id, 'pledpoc', 'Edit the row ' + r.l, r.l) + '</th>' + cols.map((c, i) => cell(r.c && r.c[c.id], i)).join('') + '</tr>').join('') + '</tbody></table>';
+  const list = '<div class="plpocl" id="uiPlPocList">' + PC.rows.map(r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
+    return '<h4 class="sub">' + nmB('pledpoc', r.id, 'pledpocl', 'Edit the row ' + r.l, r.l) + '</h4>' + (got.length ? '<ul>' + got.map(([c, i, v]) => '<li><b class="' + pc(i).trim() + '">' + ui_e(c.l) + '</b><span>' + (v.na ? 'N/A' : who(v.p, false) + who(v.a, true)) + '</span></li>').join('') + '</ul>' : '<p class="none">No contact listed.</p>'); }).join('') + '</div>';
+  const allL = PC.all.length ? '<h4 class="sub">All PMOs</h4><ul class="plalll" id="uiPlAllPmo">' + PC.all.map(x => '<li><b>' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</b><span>' + who(x.p, false) + who(x.a, true) + '</span></li>').join('') + '</ul>' : '';
+  const roleL = PC.roles.length ? '<h4 class="sub">Other roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
+  const note = PC.note ? '<p class="plnote" id="uiPlNote">' + ui_e(PC.note) + '</p>' : '';
+  const add = (k, lab) => '<button type="button" data-act="pladd" data-v="' + k + '" data-fkey="pladd:' + k + '">' + lab + '</button>';
+  const keep = can && !ed ? '<div class="acts" id="uiPlPocActs">' + add('poc', 'Add a row') + add('cols', 'Columns…') + add('all', 'Add a line for all PMOs') + add('role', 'Add a role') + add('note', PC.note ? 'Edit the note' : 'Add a note') + '</div>' : '';
+  const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">Who supports you</h3>'
+    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a row’s name, a line or a role to change it.</p>' : '') + (has || can ? (PC.rows.length ? tbl + list : '') + allL + roleL + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
   return '<div class="pl" id="uiPulse">' + head + msgCard + rhCard + pocCard + '</div>';
 }
 function ui_drawMain(M) {
@@ -15680,7 +15955,12 @@ function ui_onClick(ev) {
     }
     case 'pledmsg': { if (!ui_plCan()) break; ui_plOpen('msg', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
     case 'pledmeet': { if (!ui_plCan()) break; ui_plOpen('meet', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
-    case 'pledpoc': { const r = ui.reg.plRows && ui.reg.plRows[Number(t.getAttribute('data-i'))]; if (!ui_plCan() || !r) break; ui_plOpen('poc', r); ui_render(); ui_plFocus(); break; }
+    case 'pledpoc': { if (!ui_plCan()) break; ui_plOpen('poc', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
+    case 'pledall': { if (!ui_plCan()) break; ui_plOpen('all', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
+    case 'pledrole': { if (!ui_plCan()) break; ui_plOpen('role', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
+    case 'pladd': { const k = t.getAttribute('data-v'); if (!ui_plCan() || !['poc', 'cols', 'all', 'role', 'note'].includes(k)) break; ui_plOpen(k, null); ui_render(); ui_plFocus(); break; }
+    case 'plmove': { ui_plMove(Number(t.getAttribute('data-v'))); break; }
+    case 'plcolmove': { ui_plColMove(Number(t.getAttribute('data-i')), Number(t.getAttribute('data-v'))); break; }
     case 'plsave': { ui_plSave(false); if (ui.pl.ed) ui_plFocus(); break; }
     case 'pldel': { ui_plSave(true); break; }
     case 'plcancel': { ui.focusTo = ui_plBack(ui.pl.ed); ui.pl.ed = null; ui_render(); break; }
@@ -15860,7 +16140,7 @@ function ui_onChange(ev) {
       return;
     }
     case 'ufredf': { ui_edRead(); return; }
-    case 'plf': { ui_plRead(); if (t.getAttribute('data-f') === 'k') ui_render(); return; }
+    case 'plf': { ui_plRead(); if (t.getAttribute('data-f') === 'k' || /\.na$/.test(t.getAttribute('data-f') || '')) ui_render(); return; }
     case 'sffy': { ui.sfwg.fy = t.value || null; ui.rs.moved = null; ui.sfwg.moved = null; ui.sfwg.open = new Set(); ui_render(); return; }
     case 'sfrank': { const e = ui.reg.sfr && ui.reg.sfr[Number(t.getAttribute('data-i'))]; if (e && ui_sfRankCan()) ui_sfRank(e, t.value, true); return; }
     case 'sfsort': { ui.sfwg.sort = UI_SF_SORT.some(x => x[0] === t.value) ? t.value : 'big'; ui_render(); return; }

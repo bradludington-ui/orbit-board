@@ -4502,3 +4502,61 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
   with two Other dates (one with a 40-character name), the date form with Other chosen, and Every date open, at 1440, 1366,
   1024 and 390 px; `phone.test.mjs` measures it at 320 px.
 - Version `2026-12-20.2`.
+
+## §112 The publish figures are worked out once, and a table is laid out in one pass (Brad, 20 Dec 2026: "Let's do all except number three", item 196 among them)
+
+- **What was slow:** Publish, SFWG mode, the outlook's unfunded list and the slide pictures each asked `SP.publishData` for
+  the same figures, and each asking walked every line again. The tables' fit (one line a title, §108) was measured row by
+  row, each class written between two measurements, so the browser laid the page out again for every row.
+- **What changed:** `SP.publishData` keeps its last four answers for each plan model, keyed by everything it reads (the
+  unfunded list, the publishing choices, the years and the settings). The same question gives the kept answer; any input
+  that differs, or a new model (a new pull or any change to the plan makes one), works it out afresh. The tables measure
+  every row first, then write every class. The workbook reader skips its seven decoding passes for a cell with no `&`.
+- **Nothing a person sees changes:** every figure is the one a fresh model gives. `publish-memo.test.mjs` (35 checks) holds
+  that, for each of the inputs on its own, and the cap of four; seven planted mistakes each fail it (an input left out of
+  the key four times, one memory for every model, no cap, the decoding skipped wrongly).
+- **Not measured again:** the speed itself was not timed after the change on a full plan; what is held is that the answers
+  are the same.
+
+## §113 The points of contact as the keeper lays them out (Brad, 20 Dec 2026: "I need to be able to update the points of contact section in Pulse. I need to be able to change PMO names and add/delete them. In some cases I need to be able to input two names"; then, of a one-page list of who supports whom, "Match the slide" and "I'll type them in")
+
+- **His answers:** the Budget office is *a row like the others*; each of two names has *its own role and email*; *two* at most
+  in a cell; *with this build*. No name from the slide he showed is in any file: he types them in.
+- **The table:** its rows and its columns are his. A row has a name (up to 120 characters) and is renamed, added, moved up or
+  down and taken off. Up to six columns, each named (up to 40 characters), renamed, added, moved and taken off in one form,
+  **Columns…**. Renaming keeps a column's contacts; emptying its box takes it off with them, and the page asks first, counting
+  them. A column's colour is its place: the first four keep the appropriations' colours, then teal and magenta (Pop's own).
+- **A cell** holds a primary and an alternate (marked *Alt*, under the primary), each a name, a role and an email (any one of
+  the three makes a contact, as in §110), or is marked **N/A**. An alternate needs a primary. The row's form shows each column
+  with its N/A box; ticking it hides that column's boxes.
+- **Under the table:** the lines for **All PMOs** (a label, up to 60 characters, a primary and an alternate; up to twelve),
+  the office's **Other roles** (a role and who holds it, up to twenty-four, in his order; *VACANT* is written like a name and
+  shown in magenta), and **one line** of his own (up to 150 characters, for example when the list takes effect). Each is
+  added, changed, moved and taken off by hand; taking one off asks first.
+- **A plan from before:** its contacts (§110's shape, `{bo, pmo}`) are shown in this shape without being written: the four
+  appropriations as columns, the Budget office first, then every PMO that page listed, by name, every contact in place as a
+  primary. The first change writes the whole table, and from then on the rows are his list, not the program's: a PMO added to
+  the program later is not added to it. This **departs from §110**, whose rows followed the program's PMOs and the plan's
+  records, and the reason is his word: the rows are his to rename and take off.
+- **Saved and carried:** `st.pulse.poc` is `{v: 2, cols, rows, all, roles, note}`; the door takes either shape and refuses a
+  table with no column or more than six, two rows or columns of one id, a nameless row, a cell both N/A and named or with no
+  one in it, a role with no one holding it, and any other version. A view-only copy carries it and draws no button that
+  changes it. **Import from last version** takes the rows, lines and roles this page lacks (by name, capitals aside), fills
+  the cells this page leaves empty, matches columns by name and adds one this page lacks while it has fewer than six (a column
+  with no contact in it is not added), counts the contacts it had to leave behind, and takes the line only when this page has
+  none. It never writes over what this page holds.
+- **How it looks** (Brad, 20 Dec 2026, on the first photographs: *"Let's clean it up. Let's make it look professional"*): a
+  row, a line or a role is changed by pressing its **name**, a quiet button (§82) with a pencil beside it, where there had
+  been a column of Edit buttons down every row; a one-line hint above the table says so, for the keeper only. The lines for
+  All PMOs and the roles are drawn as the table is: the name on the same shaded column, 200 px wide, the same rules between
+  lines. The keeper's line is a note in small italic under the card (*Add a note*, *Edit the note*). An alternate's email is
+  a line of its own under the name, never run into it. The engine's *(no PMO)* (requirements no office takes) is not an
+  office and is never offered as a row. On a phone each row, line and role is a heading with its pencil and its contacts
+  under it.
+- **Help:** Sustainment Pulse's section says how the table is laid out and kept.
+- **Checks:** `pulse.test.mjs` (168 checks, 65 new or changed): a §110 plan read and written on its first change; every
+  setter's refusals, each changing nothing; the limits; moving; columns renamed, added and taken off; the import, both ways;
+  the copy; and the page's forms, questions, Alt, N/A, roles, VACANT and the line. Twenty-six planted mistakes each fail it; three more for how it looks (the name is the button, no *(no PMO)* row, the alternate's email on its own line) fail it or the design check.
+  The design check measures the filled table (a fifth column, two names, N/A, a line for all PMOs, two roles, the line) and
+  each new form at 1440, 1366, 1024 and 390 px.
+- Version `2026-12-20.3`.

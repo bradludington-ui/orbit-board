@@ -1,0 +1,7 @@
+{"id": "196-key-no-fys", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 the years asked for: changed, the figures move \u2014 the years asked for"}
+{"id": "196-key-no-pub", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 a description: changed, the figures move \u2014 a description"}
+{"id": "196-key-no-settings", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 the settings (FY2027 O&M left out): changed, the figures move \u2014 the settings (FY2027 O&M left out)"}
+{"id": "196-key-no-ufr", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 an unfunded line's amount: changed, the figures move \u2014 an unfunded line's amount"}
+{"id": "196-no-cap", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 four more answers for one model: the first kept is worked out again (four kept at most), to the same figures"}
+{"id": "196-one-memo", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 a description: CONTROL: the first answer is kept"}
+{"id": "196-unesc-start", "verdict": "CAUGHT", "test": "apex/test/publish-memo.test.mjs", "first": "  \u2717 the workbook reader: plain text as it is; escaped text decoded once, &amp; last; an escape at the very start \u2014 got \"[\\\"plain text\\\",\\\"A &lt; B &amp; AB \\\\\\\""}
