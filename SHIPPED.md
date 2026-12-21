@@ -1,5 +1,45 @@
 ## Shipped
 
+### APEX 2026-12-21.5: Pulse on page 1 of every spend plan PDF -- item 222, built on Brad's "Go on 222" and "Go with option C" of 21 Dec 2026
+- **Item 222 (CONTRACT §119):** page 1 of each spend plan PDF keeps everything it had. It adds, under the header, a strip
+  with the month's message and the next five dates. At the foot of the page is *Who supports you*, with every role on every
+  PDF and the document's own points of contact. An appropriation's PDF has that appropriation's contacts for every office;
+  a PMO's has that office's alone. The tables tighten only as far as they must to fit on page 1. With Pulse empty, page 1
+  is as it was.
+- **Checks:** the new pulse-pdf.test (102, Chromium, reads every PDF's page 1); twelve planted mistakes, each caught.
+  The full APEX run: all 96 test files passed.
+
+### APEX 2026-12-21.4: Pulse marks the primary in words, and the message fills its card -- items 220 and 221, built on Brad's "Go on 220 and 221" of 21 Dec 2026
+- **Item 220 (CONTRACT §118):** the coloured circle of initials beside each primary contact is gone. The primary has a
+  *Primary* tag in front of the name, drawn as *Alt* is, in each office's card, in All PMOs and on the printed bulletin.
+- **Item 221 (CONTRACT §118):** the month's message runs the full width of its card. Before, it was capped at about 82
+  characters, leaving the right half of a wide card empty. The large first letter stays in the first paragraph.
+- **Checks:** `pulse.test` 180 and `pulse-print.test` 29: the Primary tag on every primary, the two tags drawn alike from one
+  left edge, no circle, the message as wide as its card at 1440 and 1366 px, the second paragraph not pushed in, and Primary
+  on paper with the sheet still one page. Seven planted mistakes, each caught by name
+  (recovery/v227/apex-planted-220-221.jsonl). The full APEX run: all 95 test files passed. Photographs before and after at 1440, 1366 and 390 px, the
+  keeper's page, a view-only copy and on paper.
+
+### APEX 2026-12-21.3: Pulse tidied, and printed as a one-page bulletin -- items 218 and 219, built on Brad's "Go on 218 and the one-page bulletin" of 21 Dec 2026
+- **Item 218 (CONTRACT §117):** two faults fixed. First, moving a month's message onto a month that has its own message and
+  emptying it no longer deletes both: the month it came from goes and the other month's message is kept. Second, Import from
+  last version now says how many contacts it left behind in columns this page has no room for, even when it takes nothing
+  else. The refusals say *the points of contact*, not *the table*. Each rule is in one place: a cell's count is
+  `SP.pulseCellN`, the form limits are `SP.PULSE_MAX`, there is one store read per draw, one row of form buttons and one
+  Edit/Add handler. The dead code went, including two tests that could not fail and three repeated style rules.
+- **Item 219 (CONTRACT §117):** a Print button on Pulse, for the keeper and in a view-only copy. Pulse prints on one upright
+  Letter sheet (layout A): CUI at its top and foot, *F-35 Sustainment Portfolio* over *Sustainment Pulse · month* and the
+  day printed, then the message, the clock beside Coming up, the roles four to a row, the office cards three to a row, All
+  PMOs and the note. No button, form or hint is printed. Every other page still prints landscape. Before this, Pulse printed
+  as four landscape pages with the buttons on them.
+- **Checks:** `pulse.test` 180 and the new `pulse-print.test` 19, which prints Pulse at its fullest in Chromium and reads the
+  PDF: one 612×792 sheet, CUI twice, the heading, every name, role and the note, no button words, nothing past the side, the
+  Outlook still landscape, and the copy printing the same sheet. The design check is 137. There were thirteen planted
+  mistakes: twelve were caught by name. One, making every page upright, changes nothing Chromium prints and is recorded as
+  equivalent with its measurement (recovery/v227/apex-planted-218-219.jsonl). The full APEX run: all 95 test files passed.
+  There are photographs before and after at 1440, 1366 and 390 px, on screen and on paper, for the keeper's page and a
+  view-only copy.
+
 ### APEX 2026-12-21.2: Pulse's points of contact as cards by office -- item 217, built on Brad's "Go on 217" of 21 Dec 2026
 - **Item 217 (CONTRACT §116):** of four layouts drawn with made-up names (cards by office, a directory, a compact grid, an
   organization chart), he chose the cards ("Go with the cards by office"). *Key leadership and roles* comes first, as boxes.
@@ -16,6 +56,7 @@
   (recovery/v227/apex-planted-217.jsonl); two were first caught by a crash, and those checks now read the page safely
   and fail by name. The full APEX run: all 94 test files passed. Photographs before and after at 1440, 1366 and 390 px, the
   keeper's page and a view-only copy.
+- Merged on Brad's word at 9:26 AM EST (PR #132, merge commit fa8d39ed); GitHub's test run passed on d0e5bb37.
 
 ### APEX 2026-12-21: Plan vs Actual under Tools; key leadership and roles as a row of boxes -- items 215 and 216, built on Brad's "Go on 215 and 216" of 21 Dec 2026
 - **Item 215 (CONTRACT §114):** Plan vs Actual is the last item of Tools, after SRRB; Spend Plans ends at OPN again. This

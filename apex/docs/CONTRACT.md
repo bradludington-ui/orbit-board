@@ -4628,3 +4628,109 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
   three at 1024, one on a phone, All PMOs last, and Add a contact pressed with a real pointer opening that office's row. Nine
   planted mistakes each fail one (recovery/v227/apex-planted-217.jsonl).
 - Version `2026-12-21.2`.
+
+## §117 Pulse tidied, and printed as a one-page bulletin (Brad, 21 Dec 2026: "Give me some layout options for printing Pulse. Let's clean up the code as a result of the updates to pulse"; of four layouts drawn — a one-page bulletin, a two-page newsletter, landscape briefing slides, an email picture — and the cleanup logged as item 218, "Go on 218 and the one-page bulletin")
+
+- **A lost message, fixed.** The keeper opens a month's message, changes its Month to a month that already has a message,
+  empties both boxes and saves. The month it came from is taken off and the other month's message is kept whole. Before, both
+  were deleted and the save reported success.
+- **A silent import, fixed.** Import from last version says how many contacts it left behind in columns this page has no room
+  for, even when it takes nothing else. Before, if nothing else came across, it said nothing about them.
+- **Words.** The keeper's refusals say *the points of contact* (for example *the points of contact hold at most 100 rows*),
+  not *the table*, which §116 took away. The stored shape is §113's, unchanged.
+- **One rule each.**
+  - How many contacts a cell holds is one store function, `SP.pulseCellN`. It is read by the question before a row or a
+    column is taken off, and by the import's count.
+  - The form boxes' limits are the store's, `SP.PULSE_MAX`.
+  - The page reads the store once per draw: `SP.pulseView` gives every month's message (`msgs`) and the points of contact.
+  - The forms share one row of buttons, and every Edit and Add press goes through one handler.
+  - Dead code went: a parameter nobody passed, a focus key nothing drew, two fields nobody read, an always-true guard, two
+    tests that could not fail, and three repeated style rules.
+  - `SP.pulseSetPoc` and `SP.pulseSetPocs` stay, only for the tests to set up contacts, and their comment says so.
+- **Print.** A **Print** button in Pulse's band, for the keeper and in a view-only copy, opens the browser's print window.
+  - **The sheet.** Pulse prints on one upright Letter sheet; every other page still prints landscape (§33.4). The CUI marking
+    is once at its top and once at its foot (§92).
+  - **The heading.** *F-35 Sustainment Portfolio* over *Sustainment Pulse · <month>* under an orange rule, and the day it was
+    printed.
+  - **Top to bottom.** The month's message, with a purple rule down its side. The clock beside Coming up, each date on one
+    line. Key leadership and roles, four to a row. A card for each office, three to a row, each contact one line (name,
+    role, email; the alternate after it, marked Alt). All PMOs last, then the keeper's note.
+  - **Not printed:** no button, form, hint, list of past messages, *Every date lists them*, or the printed line of figures
+    (Pulse holds no figure). A name that is a button on screen is printed as plain words, without its pencil.
+  - **When it is long.** A very long message or contact list can run onto a second sheet. Help says so.
+- **Help:** Pulse's list gains Print.
+- **Checks:**
+  - `pulse.test.mjs` (180 checks):
+    - the move onto a month with its own message keeps that month whole, and onto an empty month writes nothing;
+    - an import that takes nothing still says what it left behind, and changes no contact;
+    - the refusals' new words.
+  - `pulse-print.test.mjs` (19 checks, Chromium), with Pulse at its fullest (a long message, a full Coming up, eight roles,
+    every office with a card, most with two or three contacts, two lines for All PMOs):
+    - one upright Letter sheet;
+    - CUI once at the top and once at the foot;
+    - the heading and the day printed;
+    - every office, contact, role, the whole message and the note on the sheet, read from the PDF;
+    - no button or hint words;
+    - at the sheet's width, nothing past its side, offices three to a row and roles four;
+    - the Outlook still landscape;
+    - Print opens the print window, in the keeper's page and in a copy, and the copy prints the same one sheet.
+  - The design check (137 checks) measures the new button at every width.
+  - Thirteen planted mistakes: twelve fail a check by name. One, making every page upright, changes nothing Chromium prints
+    (the Overview, Find, Calendar, Settings and Outlook stayed landscape when it was planted), and is recorded as equivalent
+    (recovery/v227/apex-planted-218-219.jsonl).
+- Version `2026-12-21.3`.
+
+## §118 Pulse: the primary marked Primary, and the message the card's width (Brad, 21 Dec 2026, from photos of his own Pulse: "Can we remove the bold initials in a color circle? No need for those, just mark as Primary like we did for alternates." and "My message is consolidated into a left side of the box. Seems odd. Let's fix"; then "Go on 220 and 221")
+
+- **Primary, in words.** In each office's card and in All PMOs, the primary contact has a *Primary* tag in front of the
+  name, drawn as the alternate's *Alt* tag is: the same grey, size, weight and left edge. The coloured circle of initials
+  that §116 put beside the primary is gone, and so is the space it took, so the primary and the alternate start at the
+  same left edge. The printed bulletin (§117) carries the same tags. Nothing stored changes.
+- **The message fills its card.** The month's message ran in a column of about 82 characters at the card's left (§110's
+  reading width), leaving the right of a wide card empty. It now runs the card's whole width. A phone already filled it.
+  The first paragraph holds its large first letter, so a one-line first paragraph no longer pushes the next one in.
+- **Checks:**
+  - `pulse.test.mjs` (180): every primary is marked Primary in front of the name, the alternate Alt, there is no circle,
+    and All PMOs' line reads *Primary … Alt …*.
+  - `pulse-print.test.mjs` (29, Chromium):
+    - at 1440 and 1366 px the message is as wide as its card;
+    - the two tags are drawn alike from the same left edge, and there is no circle;
+    - a one-line first paragraph keeps its large letter, and the second starts at the left;
+    - the primaries are marked Primary on paper, which is still one upright sheet.
+  - Seven planted mistakes, each caught by name (recovery/v227/apex-planted-220-221.jsonl).
+- Version `2026-12-21.4`.
+
+## §119 Pulse on page 1 of every spend plan PDF (Brad, 21 Dec 2026: "Let's also add the pulse to the first page of each of the spend plan PDFs and include the POCs chart as well. Only show the PMO specific ones on the PMO specific spend plans except add the roles for the ones I added individually. Show me a mock-up of the first page. Keep the original contents of the first page as well. I need all this to fit on the first page"; of three layouts drawn for him, "Go with option C"; on an appropriation's PDF, "That appropriation's")
+
+- **Everything page 1 had stays**, in its order: the header, the execution status tables and the notes.
+- **A strip under the header.** The newest month's message on the left: its heading and its text, cut at a whole line
+  after three lines when it is longer, then *The whole message is on Pulse in APEX.* **Coming up** on the right: the next
+  five dates not past, one line each (the day, the name, what it covers, and the days to it).
+- **Who supports you, at the foot of page 1.**
+  - *Key leadership and roles*: every role, eight boxes to a row and at most two rows. VACANT is printed in red. Past
+    sixteen roles, the last box says how many more are on Pulse. The roles are on every PDF.
+  - The points of contact that are the document's own:
+    - An appropriation's PDF lists every office (one not applicable there is left off) with that appropriation's
+      primary and alternate, three columns, one line each, then the All PMOs lines named for that appropriation.
+    - A PMO's PDF lists that office alone, each appropriation under its coloured tag, with the primary (name, role, email)
+      and the alternate.
+    - The primary is marked *Primary* and the alternate *Alt* (§118).
+    - A role or email too long for its place is left off whole. An office name too long keeps its short name in brackets
+      ("Business Oper... (BOP)").
+- **It fits on page 1.** While Pulse is on the page, the tables stop above the foot. The rows and notes tighten in steps
+  (rows from 11 points to 8.5, notes from 7-point type to 6) only as far as they must to fit.
+- **With nothing in Pulse, page 1 is as it was.** The tagged PDF reads the strip after the header and the foot after the
+  notes. Nothing stored changes, and no figure moves.
+- **Checks: `pulse-pdf.test.mjs`** (102, Chromium, reads every PDF's page 1 with pdftotext):
+  - Pulse empty: nothing from it is printed, and the layout is as before.
+  - Pulse full:
+    - every word page 1 had is still there, with as many pages;
+    - the message, the five dates and every role are present, and no past date;
+    - each PDF has its own contacts and no other's;
+    - every office is named;
+    - All PMOs appears only on the appropriation it names;
+    - nothing runs off the page or into the CUI line, and no two lines overlap;
+    - the rows tighten no further than needed.
+  - Fuller (17 roles, every office named): still one page 1.
+  - Twelve planted mistakes, each caught by name (recovery/v227/apex-planted-222.jsonl).
+- Version `2026-12-21.5`.

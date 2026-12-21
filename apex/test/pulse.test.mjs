@@ -64,6 +64,18 @@ try {
     C.chk('moving a message to an empty month moves it', r.ok && J(Object.keys(SP.state.pulse.msg).sort()) === J(['2026-10', '2026-12']));
     r = SP.pulseSetMsg('2026-10', '', '', NOW);
     C.chk('both boxes blank takes the month’s message off', r.ok && r.changed && J(Object.keys(SP.state.pulse.msg)) === J(['2026-12']));
+    // §117 a message opened, its Month changed to a month that has its own, both boxes emptied: the one it came from goes, the
+    // other month's stays whole (it once took both, and said it worked)
+    SP.pulseSetMsg('2026-09', 'September words', 'Kept', NOW);
+    const msgs = () => (SP.state.pulse || {}).msg || {};   // read null-safely: a mistake that empties the store fails here by name
+    const dec = J(msgs()['2026-12']);
+    C.chk('(December holds its message, and September one of its own)', typeof dec === 'string' && !!msgs()['2026-09'], J(msgs()));
+    r = SP.pulseSetMsg('2026-12', '', '', NOW, '2026-09');
+    C.chk('§117 emptied and moved onto a month with its own message: the month it came from is taken off, the other is kept whole', r.ok && r.changed
+      && J(Object.keys(msgs())) === J(['2026-12']) && J(msgs()['2026-12']) === dec, J(msgs()));
+    SP.pulseSetMsg('2026-09', 'September words', 'Kept', NOW);
+    r = SP.pulseSetMsg('2026-08', '', '', NOW, '2026-09');
+    C.chk('§117 … and moved onto an empty month, the same: the month it came from is taken off, nothing is written', r.ok && r.changed && J(Object.keys(msgs())) === J(['2026-12']), J(msgs()));
     // meetings
     const ma = SP.pulseSetMeet(null, { d: '2027-01-14', k: 'sfwg', w: ' Unfunded  ranking ' }, NOW);
     const mb = SP.pulseSetMeet(null, { d: '2026-12-10', k: 'sfwg', w: '' }, NOW);
@@ -215,7 +227,7 @@ try {
       ['a row with no name', () => SP.pulseSetRow(null, { l: '  ' }), /give the row a name/],
       ['a row named like another, in other capitals', () => SP.pulseSetRow(null, { l: 'zeta office (zo)' }), /already a row named/],
       ['a row’s name over 120 characters', () => SP.pulseSetRow(null, { l: 'x'.repeat(121) }), /at most 120 characters \(this one is 121\)/],
-      ['a row no longer in the table', () => SP.pulseSetRow('r999', { l: 'X' }), /no longer in the table/],
+      ['a row no longer in the table', () => SP.pulseSetRow('r999', { l: 'X' }), /no longer in the points of contact/],
       ['a cell for a column not in the table', () => SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { zz: { p: { n: 'A' } } } }), /column is no longer/],
       ['an alternate with no primary', () => SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { om: { a: { n: 'A' } } } }), /^O&M: the alternate needs a primary/],
       ['a bad email in an alternate, naming the column', () => SP.pulseSetRow(zo.id, { l: 'Zeta Office (ZO)', c: { sp: { p: { n: 'A' }, a: { n: 'B', e: 'nope' } } } }), /^Initial Spares, alternate: “nope” is not an email/],
@@ -228,7 +240,7 @@ try {
       ['a line for all PMOs with no label', () => SP.pulseSetAll(null, { l: '', p: { n: 'A' } }), /label/],
       ['a role no one holds', () => SP.pulseSetRole(null, { r: 'Chief', n: '' }), /VACANT/],
       ['a note over 150 characters', () => SP.pulseSetNote('x'.repeat(151)), /at most 150 characters/],
-      ['a move of a kind that is not one', () => SP.pulsePocMove('cols', 'om', 1), /not part of the table/],
+      ['a move of a kind that is not one', () => SP.pulsePocMove('cols', 'om', 1), /not part of the points of contact/],
     ];
     for (const [what, f, re] of no) { const x = f(); C.chk('§113 refused, naming why, nothing changed: ' + what, !x.ok && re.test(x.why) && K(SP.state) === s0, K(x)); }
     // limits: 100 rows, 12 lines, 24 roles
@@ -287,8 +299,21 @@ try {
     const bo7 = t7.SP.pulseOf().poc.rows.find(x => x.l === 'Budget office');
     const r7 = t7.SP.takeSettings(file, 'APEX last.html');
     C.chk('§113 a page with six columns already leaves behind the cells of the two columns it does not have (Sustainment O&M and Support Equipment), and says how many', t7.SP.pulseOf().poc.cols.length === 6 && /2 contacts in columns past six left behind/.test(r7.message), r7.message);
-    C.eq('no script error in the §113 store checks', [t.errors, t6.errors, t7.errors].flat(), []);
-    t.close(); t6.close(); t7.close(); void bo7;
+    // §117 the same page with nothing else to take: no message, no date, no row, line or role it does not hold, only the
+    // contacts in its two missing columns. The import once said nothing about them, since it took nothing
+    const s8 = fresh(); s8.window.confirm = () => true;
+    s8.SP.pulseSetCols([{ id: null, l: 'Support Equipment' }, { id: null, l: 'Test Equipment' }]);
+    const c8 = s8.SP.pulseOf().poc.cols, bo8 = s8.SP.pulseOf().poc.rows.find(x => x.l === 'Budget office');
+    s8.SP.pulseSetRow(bo8.id, { l: 'Budget office', c: { [c8[0].id]: { p: { n: 'Ana Cole', r: '', e: '' } }, [c8[1].id]: { p: { n: 'Ray Diaz', r: '', e: '' } } } });
+    const t8 = fresh(); t8.window.confirm = () => true;
+    for (let i = 0; i < 5; i++) t8.SP.pulseSetCols(t8.SP.pulseOf().poc.cols.concat([{ id: null, l: 'Extra ' + i }]).slice(0, 6));
+    const before8 = K(t8.SP.pulseOf().poc);
+    C.chk('(the page taking it has six columns, neither of the two)', t8.SP.pulseOf().poc.cols.length === 6 && !t8.SP.pulseOf().poc.cols.some(c => /Equipment/.test(c.l)));
+    const r8 = t8.SP.takeSettings(s8.SP.savedHtml(), 'APEX last.html');
+    C.chk('§117 an import that takes nothing still says what it left behind', r8.ok && /Sustainment Pulse \(0 messages, 0 dates, 0 parts of the points of contact; 2 contacts in columns past six left behind\)/.test(r8.message), r8.message);
+    C.eq('§117 … and changes none of its contacts', K(t8.SP.pulseOf().poc), before8);
+    C.eq('no script error in the §113 store checks', [t.errors, t6.errors, t7.errors, s8.errors, t8.errors].flat(), []);
+    t.close(); t6.close(); t7.close(); s8.close(); t8.close(); void bo7;
   }
 
   // ============================================================================================ 2. the page
@@ -317,7 +342,7 @@ try {
     C.chk('§116 the contacts are a card for each row, the Budget office first, then the plan’s PMOs, each card’s name a button that edits its row', !SP.state.pulse && !$('#uiPlContacts table') && rowsTxt()[0] === 'Budget office'
       && rowsTxt().includes('Air Vehicle (AV)') && rowsTxt().includes('Propulsion (PP)') && cards().length === SP.pulseOf().poc.rows.length
       && cards().every((c, i) => c.querySelectorAll('.ploh [data-act=pledpoc]').length === 1 && editOf(i).textContent === rowsTxt()[i] && editOf(i).getAttribute('data-v') === SP.pulseOf().poc.rows[i].id)
-      && !rowsTxt().includes('(no PMO)') && !$('#uiPlPoc .plact'), J(rowsTxt()));
+      && !rowsTxt().includes('(no PMO)'), J(rowsTxt()));
     C.chk('§116 … with no one named, every card is the quiet one: it says so, with Add a contact opening that card’s row', cards().every((c, i) => c.classList.contains('ploempty') && !c.querySelector('.plol')
       && /^No one named yet · Add a contact$/.test((c.querySelector('.plonone') || {}).textContent) && (c.querySelector('.plonone button.ploadd[data-act=pledpoc]') || {}).getAttribute('data-v') === SP.pulseOf().poc.rows[i].id));
     // a message, written through the form
@@ -433,11 +458,12 @@ try {
     C.chk('§113 N/A on a column takes its boxes away and keeps what was typed in the others', !$('[data-f="sp.p.n"]') && $('[data-f="om.a.n"]').value === 'Jo Park');
     await press('[data-act=plsave]');
     const avRow = cards()[avAt];
-    C.chk('saved: the card shows each contact with initials, role and an email link', !$('#uiPlEd') && !avRow.classList.contains('ploempty') && !avRow.querySelector('.plonone')
+    C.chk('saved: the card shows each contact with role and an email link, the primary marked Primary (§118)', !$('#uiPlEd') && !avRow.classList.contains('ploempty') && !avRow.querySelector('.plonone')
       && (avRow.querySelector('li.pc0 .plpri .pln') || {}).textContent === 'Dana Reyes'
-      && (avRow.querySelector('li.pc0 .plav') || {}).textContent === 'DR' && (avRow.querySelector('li.pc0 .plpri a') || { getAttribute: () => '' }).getAttribute('href') === 'mailto:d.reyes@example.mil'
+      && (avRow.querySelector('li.pc0 .plpri > .plkey:first-child') || {}).textContent === 'Primary' && (avRow.querySelector('li.pc3 .plpri > .plkey:first-child') || {}).textContent === 'Primary'
+      && !$('#uiPulse .plav') && (avRow.querySelector('li.pc0 .plpri a') || { getAttribute: () => '' }).getAttribute('href') === 'mailto:d.reyes@example.mil'
       && (avRow.querySelector('li.pc3 .pln') || {}).textContent === 'Lee Tran' && !avRow.querySelector('li.pc3 a'));
-    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('li.pc0 .plalt .plaltk') || {}).textContent === 'Alt'
+    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('li.pc0 .plalt > .plkey:first-child') || {}).textContent === 'Alt' && avRow.querySelectorAll('li.pc0 .plkey').length === 2
       && (avRow.querySelector('li.pc0 .plalt .pln') || {}).textContent === 'Jo Park' && (avRow.querySelector('li.pc2 .plnav') || {}).textContent === 'N/A' && !avRow.querySelector('li.pc2 .plp'));
     C.eq('§116 … the card lists only the columns that hold someone or N/A, in the columns’ order, each under a tag of its column’s colour', tagsOf(avRow),
       ['pc0:O&M', 'pc2:Initial Spares', 'pc3:OPN']);
@@ -477,7 +503,7 @@ try {
     type('[data-f=l]', 'Initial Spares'); type('[data-f="a.n"]', 'Kim Patel'); await press('[data-act=plsave]');
     C.chk('§113 an alternate with no primary is refused', /^Not saved: the alternate needs a primary contact first/.test($('#uiPlErr').textContent));
     type('[data-f="p.n"]', 'Lee Tran'); type('[data-f="p.e"]', 'l.tran@example.mil'); await press('[data-act=plsave]');
-    C.chk('§113 the line shows under All PMOs, the primary and the alternate', /^Initial SparesLee Tranl\.tran@example\.milAltKim Patel$/.test(($('#uiPlAllPmo li') || {}).textContent), $('#uiPlAllPmo') && $('#uiPlAllPmo').textContent);
+    C.chk('§113 the line shows under All PMOs, the primary and the alternate', /^Initial SparesPrimaryLee Tranl\.tran@example\.milAltKim Patel$/.test(($('#uiPlAllPmo li') || {}).textContent), $('#uiPlAllPmo') && $('#uiPlAllPmo').textContent);
     C.chk('§116 … All PMOs is the last card, after every row’s, its line’s subject a tag that edits it', ($('#uiPlPoc') || {}).lastElementChild === $('#uiPlAllPmo') && ($('#uiPlAllPmo .ploh') || {}).textContent === 'All PMOs'
       && !!$('#uiPlAllPmo li > .pltag.pltagn > button[data-act=pledall]') && $$('#uiPlPoc > section.plo').length === cards().length + 1);
     await press('[data-act=pladd][data-v=role]'); type('[data-f=r]', 'Branch Chief'); type('[data-f=n]', 'Alex Moreau'); await press('[data-act=plsave]');
@@ -524,8 +550,7 @@ try {
     C.chk('… it shows the message, the dates and the contacts', vm.querySelector('#uiPlMsg h3.plhead').textContent === 'Confirm award dates <b>now</b>'
       && vm.querySelectorAll('#uiPlTl li.plm').length === 3 && !!vm.querySelector('#uiPlClock') && /Ivy Moss/.test(vm.querySelector('#uiPlPoc').textContent)
       && /Lee Tran/.test((vm.querySelector('#uiPlAllPmo') || {}).textContent) && /Branch Chief/.test((vm.querySelector('#uiPlRoles') || {}).textContent) && (vm.querySelector('#uiPlNote') || {}).textContent === 'Takes effect 1 January');
-    C.chk('… and draws no button that writes, edits or adds', !vm.querySelector('[data-act=pledmsg], [data-act=pledmeet], [data-act=pledpoc], [data-act=pledall], [data-act=pledrole], [data-act=pladd], [data-act=plmove], [data-act=plsave], [data-act=pldel], #uiPlEd')
-      && !vm.querySelector('#uiPlPoc th.plact, #uiPlPoc td.plact'));
+    C.chk('… and draws no button that writes, edits or adds', !vm.querySelector('[data-act=pledmsg], [data-act=pledmeet], [data-act=pledpoc], [data-act=pledall], [data-act=pledrole], [data-act=pladd], [data-act=plmove], [data-act=plsave], [data-act=pldel], #uiPlEd'));
     C.chk('§116 … its cards are the same, a card’s name plain words, an empty card saying so with nothing to press',
       [...vm.querySelectorAll('#uiPlPoc > section.plo:not(.ploall) .ploh')].map(h => h.innerHTML).join('|') === SP.pulseOf().poc.rows.map(r => r.l).join('|')
       && [...vm.querySelectorAll('#uiPlPoc .ploempty')].length > 0 && [...vm.querySelectorAll('#uiPlPoc .ploempty .plonone')].every(x => x.innerHTML === 'No one named yet')

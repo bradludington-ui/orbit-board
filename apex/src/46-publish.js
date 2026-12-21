@@ -536,6 +536,47 @@ SP.publishEventNames = function publishEventNames(events) {
   if (!list.length || t.some(x => !x) || t.some(x => x[0] !== t[0][0])) return list;
   return t.map(x => x[1]);
 };
+// §119 PULSE ON PAGE 1 OF EVERY SPEND PLAN PDF (Brad, 21 Dec 2026: "Let's also add the pulse to the first page of each of the
+// spend plan PDFs and include the POCs chart as well. Only show the PMO specific ones on the PMO specific spend plans except add
+// the roles for the ones I added individually ... Keep the original contents of the first page as well. I need all this to fit
+// on the first page"; of three layouts drawn for him, "Go with option C"; on an appropriation's PDF, "That appropriation's").
+// What one document prints from Pulse (ctx.pulse, ui_pubPulse's): the newest message and the next five dates, every role (on
+// every PDF), and the contacts that are the document's own. An appropriation's PDF: that appropriation's column (its id, or a
+// column named as the appropriation is) for every office, then its All PMOs lines. A PMO's PDF: that office's row alone (by its
+// name, or the short name in its brackets), every column. Null when it has nothing to print: page 1 is then as it was.
+const PB_PULSE_INK = Object.freeze(['#1546A8', '#2E7D32', '#BF360C', '#7B1FA2', '#00646D', '#C2185B']);
+SP.publishPulseFor = function publishPulseFor(doc, pulse) {
+  if (!pulse || typeof pulse !== 'object' || !doc) return null;
+  const K = SP.normKey, A = v => (Array.isArray(v) ? v : []);
+  const pk = c => (c && (pb_txt(c.n) || pb_txt(c.r) || pb_txt(c.e)) ? { n: pb_txt(c.n), r: pb_txt(c.r), e: pb_txt(c.e) } : null);
+  const cols = A(pulse.cols), rows = A(pulse.rows);
+  let pocs = null;
+  if (doc.kind === 'ap') {
+    const apL = K(SP.apLabel(doc.ap)), apLong = K(PB_AP_LONG[doc.ap] || SP.apLabel(doc.ap));
+    let at = cols.findIndex(c => c && c.id === doc.ap);
+    if (at < 0) at = cols.findIndex(c => c && (K(c.l) === apL || K(c.l) === apLong));
+    const lines = [];
+    if (at >= 0) for (const r of rows) {
+      const c = r && r.c ? r.c[cols[at].id] : null;
+      if (!r || (c && c.na)) continue;
+      lines.push({ o: pb_txt(r.l), p: pk(c && c.p), a: pk(c && c.a) });
+    }
+    for (const x of A(pulse.all)) if (x && (K(x.l) === apL || K(x.l) === apLong)) { const p = pk(x.p), a = pk(x.a); if (p || a) lines.push({ o: 'All PMOs', p, a }); }
+    if (lines.some(l => l.p || l.a)) pocs = { kind: 'ap', title: doc.label + ' points of contact, by PMO', lines };
+  } else if (doc.kind === 'pmo') {
+    const row = rows.find(r => r && K(r.l) === K(doc.label)) || (doc.code ? rows.find(r => r && /\(/.test(r.l) && K(SP.pmoCode(r.l)) === K(doc.code)) : null);
+    if (row) {
+      const cs = cols.map((c, i) => { const v = row.c ? row.c[c.id] : null; return v && v.na ? null : { l: pb_txt(c.l), ink: PB_PULSE_INK[i % PB_PULSE_INK.length], p: pk(v && v.p), a: pk(v && v.a) }; }).filter(Boolean);
+      if (cs.some(c => c.p || c.a)) pocs = { kind: 'pmo', title: doc.label + ' points of contact', cols: cs };
+    }
+  }
+  const m = pulse.msg;
+  const msg = m && pb_txt(m.h) ? { ym: typeof m.ym === 'string' ? m.ym : '', h: pb_txt(m.h), t: typeof m.t === 'string' ? m.t : '' } : null;
+  const dates = A(pulse.dates).filter(d => d && d.day).slice(0, 5).map(d => ({ day: pb_txt(d.day), nm: pb_txt(d.nm), w: pb_txt(d.w), when: pb_txt(d.when) }));
+  const roles = A(pulse.roles).filter(o => o && (pb_txt(o.r) || pb_txt(o.n))).map(o => ({ r: pb_txt(o.r), n: pb_txt(o.n) }));
+  if (!msg && !dates.length && !roles.length && !pocs) return null;
+  return { month: pb_txt(pulse.month), msg, dates, roles, pocs };
+};
 SP.publishPages = function publishPages(doc, ctx) {
   const C = ctx || {};
   const pages = [];
@@ -604,7 +645,140 @@ SP.publishPages = function publishPages(doc, ctx) {
   newPage();
   header((prog ? prog + ' - ' : '') + 'Spend Plan', docLine, 'Execution status' + (doc.sections.length ? ' - ' + [...new Set(doc.sections.map(s => SP.fyText(s.fy)))].join(', ') : ''), PB.R,
     whoText(doc.kind === 'ap' ? [doc.ap] : SP.APS.map(a => a.id).filter(ap => doc.sections.some(x => x.ap === ap))), 'H1');
-  const need = h => { if (y + h > PB.bodyEnd) { newPage(); into(null, () => T(mini(), 36, docLine + ' - execution status (continued)', { size: 9, bold: true })); y = 46; } };
+  // §119 with Pulse on page 1 the tables stop above its foot there (LIM1), and the rows and notes may be set smaller (RH, RS,
+  // NS, NH) so that they fit; with nothing from Pulse every one of these is what it always was, and so is the page
+  const PU = SP.publishPulseFor(doc, C.pulse);
+  let LIM1 = PB.bodyEnd, RH = 11, RS = 7, NS = 7, NH = 9;
+  const lim = () => (pages.length === 1 ? LIM1 : PB.bodyEnd);
+  const PUL = { bg: '#F7F5FB', edge: '#B7C2D0', pur: '#7B1FA2', blue: '#1546A8', org: '#BF360C', navy: '#1F3A68', vac: '#C2185B', box: '#EEF1F6', tag: '#E4E8EE' };
+  // a run of pieces on one line from x, each cut short (...) where the room ends, the rest then left off; a tag is a word on a grey ground
+  const run = (x, base, xEnd, parts) => {
+    for (const q of parts) {
+      if (!q || !q.s) continue;
+      const size = q.size || 7, room = xEnd - x - (q.tag ? 5 : 0);
+      if (room < 8) break;
+      // a piece marked whole (a role, an email) is printed whole or left off: an email cut short is no address
+      if (q.whole && SP.pdfTextWidth(q.s, size, !!q.bold) > room) continue;
+      const s0 = SP.pdfWrap(q.s, size, !!q.bold, room, 1)[0] || '', w = SP.pdfTextWidth(s0, size, !!q.bold);
+      if (q.tag) { Rc(x, base - size + 0.5, w + 5, size + 2.5, { fill: q.fill || PUL.tag }); T(x + 2.5, base, s0, { size, bold: !!q.bold, color: q.color || PB.mut }); x += w + 5 + 3; }
+      else { T(x, base, s0, { size, bold: !!q.bold, color: q.color || PB.ink }); x += w + (q.gap === undefined ? 3 : q.gap); }
+      if (s0 !== q.s) break;
+    }
+    return x;
+  };
+  const who2 = (c, alt) => [{ s: alt ? 'Alt' : 'Primary', tag: true, size: 6, bold: true }, { s: c.n || 'No name given', bold: true }];
+  if (PU && (PU.msg || PU.dates.length)) {
+    // the strip under the header: the month's message on the left, Coming up on the right (the whole width when it is alone)
+    const y0 = y + 2, xm = PB.L + 9, xr = PB.R - 7, split = PU.msg && PU.dates.length ? PB.L + Math.round((PB.R - PB.L) * 0.58) : xr;
+    let ml = [], cut = false;
+    if (PU.msg) {
+      for (const para of PU.msg.t.split(/\n\s*\n/)) { const ls = SP.pdfWrap(para, 7, false, split - xm); ls.forEach((s0, i) => ml.push({ s: s0, gap: i === 0 && ml.length ? 2 : 0 })); }
+      if (ml.length > 4) { ml = ml.slice(0, 3); cut = true; }
+    }
+    const leftH = PU.msg ? 25 + ml.reduce((a, l) => a + 8.5 + l.gap, 0) + (cut ? 8.5 : 0) : 0, rightH = PU.dates.length ? 19 + PU.dates.length * 8.5 : 0;
+    const h = Math.max(leftH, rightH) + 3;
+    Rc(PB.L, y0, PB.R - PB.L, h, { fill: PUL.bg, stroke: PUL.edge, lw: 0.6 });
+    Rc(PB.L, y0, 3, h, { fill: PUL.pur });
+    if (PU.msg) {
+      const mw = SP.monthWords(PU.msg.ym);
+      into(nd('H2'), () => { T(xm, y0 + 9, (mw ? mw.toUpperCase() + ' ' : '') + 'MESSAGE', { size: 6, bold: true, color: PUL.pur }); T(xm, y0 + 18.5, SP.pdfWrap(PU.msg.h, 8, true, split - xm, 1)[0], { size: 8, bold: true }); });
+      let yy = y0 + 25;
+      into(nd('P'), () => {
+        for (const l of ml) { yy += l.gap; T(xm, yy + 6, l.s, { size: 7 }); yy += 8.5; }
+        if (cut) T(xm, yy + 6, 'The whole message is on Pulse in APEX.', { size: 6.5, color: PB.mut });
+      });
+    }
+    if (PU.dates.length) {
+      const dx = PU.msg ? split + 12 : xm;
+      into(nd('H2'), () => T(dx, y0 + 10, 'Coming up', { size: 7.5, bold: true, color: PUL.blue }));
+      Ln(dx, y0 + 13, xr, y0 + 13, { stroke: PUL.edge, lw: 0.5 });
+      let yy = y0 + 21;
+      for (const d of PU.dates) {
+        into(nd('P'), () => {
+          T(dx, yy, d.day, { size: 7, bold: true });
+          const ww = d.when ? SP.pdfTextWidth(d.when, 7, true) : 0;
+          if (d.when) T(xr, yy, d.when, { size: 7, bold: true, color: PUL.blue, align: 'r' });
+          run(dx + 34, yy, xr - ww - 8, [{ s: d.nm, bold: true, gap: 4 }, { s: d.w, color: PB.mut }]);
+        });
+        yy += 8.5;
+      }
+    }
+    y = y0 + h + 6;
+  }
+  // the foot: who supports you, laid out once to be measured (draw false) and once on page 1 after the notes
+  const foot = (top, draw) => {
+    const W = PB.R - PB.L;
+    let yy = top;
+    const D = fn => { if (draw) fn(); };
+    D(() => { Ln(PB.L, top, PB.R, top, { stroke: PUL.org, lw: 1.5 }); into(nd('H2'), () => T(PB.L, top + 10, 'WHO SUPPORTS YOU' + (PU.month ? ' · ' + PU.month.toUpperCase() : ''), { size: 7.5, bold: true, color: PUL.org })); });
+    yy += 14;
+    const sub = t => { D(() => { into(nd('H3'), () => T(PB.L, yy + 8, t, { size: 7, bold: true, color: PUL.navy })); Ln(PB.L, yy + 10.5, PB.R, yy + 10.5, { stroke: PUL.edge, lw: 0.5 }); }); yy += 13; };
+    if (PU.roles.length) {
+      sub('Key leadership and roles');
+      const per = 8, gap = 4, bw = (W - gap * (per - 1)) / per, n = PU.roles.length, show = n > per * 2 ? per * 2 - 1 : n;
+      const rows = Math.ceil(Math.min(n, per * 2) / per);
+      D(() => {
+        for (let i = 0; i < Math.min(n, per * 2); i++) {
+          const bx = PB.L + (i % per) * (bw + gap), by = yy + Math.floor(i / per) * 22;
+          Rc(bx, by, bw, 19, { fill: PUL.box, stroke: PUL.edge, lw: 0.5 });
+          into(nd('P'), () => {
+            if (i < show) {
+              const o = PU.roles[i];
+              T(bx + 3.5, by + 7, SP.pdfWrap(o.r, 5.8, false, bw - 7, 1)[0] || '', { size: 5.8, color: PB.mut });
+              T(bx + 3.5, by + 15.5, SP.pdfWrap(o.n, 7, true, bw - 7, 1)[0] || '', { size: 7, bold: true, color: /^vacant$/i.test(o.n) ? PUL.vac : PB.ink });
+            } else T(bx + 3.5, by + 11.5, SP.pdfWrap('and ' + (n - show) + ' more on Pulse in APEX', 6, false, bw - 7, 1)[0], { size: 6, color: PB.mut });
+          });
+        }
+      });
+      yy += rows * 22;
+    }
+    const P0 = PU.pocs;
+    if (P0 && P0.kind === 'ap') {
+      sub(P0.title);
+      const nc = 3, gap = 12, cw = (W - gap * (nc - 1)) / nc, maxR = 4, n = P0.lines.length, show = n > nc * maxR ? nc * maxR - 1 : n;
+      const rows = Math.ceil(Math.min(n, nc * maxR) / nc);
+      D(() => {
+        for (let i = 0; i < Math.min(n, nc * maxR); i++) {
+          const cx = PB.L + Math.floor(i / rows) * (cw + gap), by = yy + (i % rows) * 9.5;
+          Ln(cx, by + 9.5, cx + cw, by + 9.5, { stroke: PUL.edge, lw: 0.3 });
+          into(nd('P'), () => {
+            if (i >= show) { T(cx, by + 7, 'and ' + (n - show) + ' more on Pulse in APEX', { size: 6.5, color: PB.mut }); return; }
+            const l = P0.lines[i], ox = cx + Math.round(cw * 0.36);
+            // an office's name too long for its place keeps its short name in brackets: "Business Oper... (BOP)"
+            const room = ox - 4 - cx, br = /^(.*\S)\s*(\([^()]*\))$/.exec(l.o);
+            let o = l.o;
+            if (br && SP.pdfTextWidth(o, 7, true) > room) { const tail = ' ' + br[2], left = room - SP.pdfTextWidth(tail, 7, true); if (left > 20) o = SP.pdfWrap(br[1], 7, true, left, 1)[0] + tail; }
+            run(cx, by + 7, ox - 4, [{ s: o, bold: true }]);
+            if (!l.p && !l.a) { T(ox, by + 7, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
+            const parts = [];
+            if (l.p) parts.push(...who2(l.p, false));
+            if (l.p && l.a) parts.push({ s: '·', color: PB.mut });
+            if (l.a) parts.push(...who2(l.a, true));
+            run(ox, by + 7, cx + cw, parts);
+          });
+        }
+      });
+      yy += rows * 9.5 + 1;
+    } else if (P0 && P0.kind === 'pmo') {
+      sub(P0.title);
+      const n = P0.cols.length, gap = 10, cw = (W - gap * (n - 1)) / n;
+      D(() => P0.cols.forEach((c, i) => {
+        const cx = PB.L + i * (cw + gap);
+        into(nd('P'), () => {
+          run(cx, yy + 7, cx + cw, [{ s: c.l, tag: true, fill: c.ink, color: '#FFFFFF', size: 6.5, bold: true }]);
+          if (!c.p && !c.a) { T(cx + 2, yy + 16.5, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
+          const line = (v, alt, by) => run(cx + 2, by, cx + cw, who2(v, alt).concat([v.r ? { s: '· ' + v.r, color: PB.mut, whole: true } : null, v.e ? { s: '· ' + v.e, color: PUL.blue, whole: true } : null]));
+          if (c.p) line(c.p, false, yy + 16.5);
+          if (c.a) line(c.a, true, yy + (c.p ? 25.5 : 16.5));
+        });
+      }));
+      yy += 28;
+    }
+    return yy - top;
+  };
+  const FOOT = PU && (PU.roles.length || PU.pocs) ? foot(0, false) : 0;
+  if (FOOT) LIM1 = PB.bodyEnd - FOOT - 6;
+  const need = h => { if (y + h > lim()) { newPage(); into(null, () => T(mini(), 36, docLine + ' - execution status (continued)', { size: 9, bold: true })); y = 46; } };
   const stopTable = (title, cols, rows) => {
     need(30);
     into(nd('H2'), () => T(PB.L, y + 8, title, { size: 8, bold: true })); y += 12;
@@ -618,7 +792,7 @@ SP.publishPages = function publishPages(doc, ctx) {
     };
     headRow(true);
     for (const r of rows) {
-      if (y + 11 > PB.bodyEnd) { need(1e9); headRow(false); }
+      if (y + RH > lim()) { need(1e9); headRow(false); }
       let x = PB.L;
       const tr = nd('TR', tab);
       for (const c of cols) {
@@ -626,16 +800,16 @@ SP.publishPages = function publishPages(doc, ctx) {
         const v = c.v(r);
         if (c.status) {
           const st = r.status;
-          Rc(x, y, c.w, 11, { fill: st && PB.status[st] ? PB.status[st] : (r.total ? PB.soft : null), stroke: PB.rule, lw: 0.4 });
-          if (st && PB.status[st]) T(x + c.w / 2, y + 8, SP.statusWord(st), { size: 7, bold: true, align: 'c', color: PB.statusInk[st] });
+          Rc(x, y, c.w, RH, { fill: st && PB.status[st] ? PB.status[st] : (r.total ? PB.soft : null), stroke: PB.rule, lw: 0.4 });
+          if (st && PB.status[st]) T(x + c.w / 2, y + RH - 3, SP.statusWord(st), { size: RS, bold: true, align: 'c', color: PB.statusInk[st] });
         } else {
-          Rc(x, y, c.w, 11, { fill: r.total ? PB.soft : null, stroke: PB.rule, lw: 0.4 });
-          if (c.left) T(x + 4, y + 8, v, { size: 7, bold: true }); else T(x + c.w - 4, y + 8, v, { size: 7, bold: !!r.total, align: 'r' });
+          Rc(x, y, c.w, RH, { fill: r.total ? PB.soft : null, stroke: PB.rule, lw: 0.4 });
+          if (c.left) T(x + 4, y + RH - 3, v, { size: RS, bold: true }); else T(x + c.w - 4, y + RH - 3, v, { size: RS, bold: !!r.total, align: 'r' });
         }
         x += c.w;
       }
       cur = null;
-      y += 11;
+      y += RH;
     }
     y += 10;
   };
@@ -650,15 +824,17 @@ SP.publishPages = function publishPages(doc, ctx) {
     { h: 'Status', w: 64, status: true, v: () => '' }];
   const S = doc.stoplight;
   const totalRow = Object.assign({ total: true, fyText: 'Total', apLabel: 'Total', pmoLabel: 'Total' }, S.total);
-  if (!S.rows.length) { cur = nd('P'); T(PB.L, y + 8, 'No plan event in the spend plan is under this ' + (doc.kind === 'pmo' ? 'PMO' : 'appropriation') + ': there is no execution status to show.', { size: 8 }); cur = null; y += 20; }
+  const tabs = [];
+  if (!S.rows.length) { /* the line below says so */ }
   else if (doc.kind === 'ap') {
-    stopTable(doc.label + ' by fiscal year', [{ h: 'FY', w: 60, left: true, v: r => (r.total ? 'Total' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow]));
-    if (S.pmoRows.length) stopTable('Each PMO in ' + doc.label, [{ h: 'PMO', w: 170, left: true, v: r => r.pmoLabel }, { h: 'FY', w: 40, left: true, v: r => SP.fyText(r.fy) }]
-      .concat(figCols.filter(c => c.h !== 'Authorized ($M)' && c.h !== 'Unobligated ($M)')), S.pmoRows);
+    tabs.push([doc.label + ' by fiscal year', [{ h: 'FY', w: 60, left: true, v: r => (r.total ? 'Total' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow])]);
+    if (S.pmoRows.length) tabs.push(['Each PMO in ' + doc.label, [{ h: 'PMO', w: 170, left: true, v: r => r.pmoLabel }, { h: 'FY', w: 40, left: true, v: r => SP.fyText(r.fy) }]
+      .concat(figCols.filter(c => c.h !== 'Authorized ($M)' && c.h !== 'Unobligated ($M)')), S.pmoRows]);
   } else {
-    stopTable(doc.label + ' by appropriation and fiscal year', [{ h: 'Appropriation', w: 90, left: true, v: r => (r.total ? 'Total' : r.apLabel) },
-      { h: 'FY', w: 40, left: true, v: r => (r.total ? '' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow]));
+    tabs.push([doc.label + ' by appropriation and fiscal year', [{ h: 'Appropriation', w: 90, left: true, v: r => (r.total ? 'Total' : r.apLabel) },
+      { h: 'FY', w: 40, left: true, v: r => (r.total ? '' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow])]);
   }
+  const notesOf = () => {
   const noteLines = [];
   if (C.mandOff) noteLines.push('Discretionary: Approved, Obligated and Remaining in this PDF are the Discretionary money alone. Every Mandatory plan event of the CCaR pull is unfunded here: it is in its CCaR record’s Required and Delta, and listed on the unfunded list at the end.');
   noteLines.push(SP.STATUS_LEGEND_TEXT);
@@ -670,7 +846,24 @@ SP.publishPages = function publishPages(doc, ctx) {
   noteLines.push('Figures on the spend plan pages are whole dollars, each rounded from its exact cents, so a total can differ by a dollar from the figures above it.');
   noteLines.push((C.ufrFiles && C.ufrFiles.length ? 'Unfunded list: ' + C.ufrFiles.map(f => SP.fyText(f.fy) + ' loaded ' + pb_isoWords(f.day) + (f.name ? ' (' + f.name + ')' : '')).join('; ') + '.'
     : 'No unfunded list is loaded: Required equals Approved on every line.'));
-  for (const n of noteLines) { const np = nd('P'); for (const l of SP.pdfWrap(n, 7, false, PB.R - PB.L)) { need(10); into(np, () => T(PB.L, y + 7, l, { size: 7, color: PB.mut })); y += 9; } }
+  return noteLines;
+  };
+  if (FOOT || y > 98) {
+    // §119 the largest rows and notes that fit above the foot: a dry pass over the cells first, as the marks († ‡ §) they set
+    // decide how many notes there are
+    for (const t of tabs) for (const r of t[2]) for (const c of t[1]) c.v(r);
+    const nl = notesOf(), W = PB.R - PB.L;
+    for (const [rh, rs, ns, nh] of [[11, 7, 7, 9], [10, 7, 6.5, 8], [9.5, 7, 6.5, 8], [9, 6.5, 6.5, 8], [8.5, 6, 6, 7.2]]) {
+      [RH, RS, NS, NH] = [rh, rs, ns, nh];
+      const tot = tabs.reduce((a, t) => a + 34 + t[2].length * rh, 0) + (tabs.length ? 0 : 20) + nl.reduce((a, n) => a + SP.pdfWrap(n, ns, false, W).length * nh, 0) + 1;
+      if (y + tot <= LIM1) break;
+    }
+  }
+  if (!S.rows.length) { cur = nd('P'); T(PB.L, y + 8, 'No plan event in the spend plan is under this ' + (doc.kind === 'pmo' ? 'PMO' : 'appropriation') + ': there is no execution status to show.', { size: 8 }); cur = null; y += 20; }
+  for (const t of tabs) stopTable(t[0], t[1], t[2]);
+  for (const n of notesOf()) { const np = nd('P'); for (const l of SP.pdfWrap(n, NS, false, PB.R - PB.L)) { need(NH + 1); into(np, () => T(PB.L, y + NH - 2, l, { size: NS, color: PB.mut })); y += NH; } }
+  // §119 the foot, on page 1 whatever the tables did, drawn after the notes so the tagged PDF reads it there
+  if (FOOT) { const was = pg; pg = pages[0]; foot(PB.bodyEnd - FOOT, true); pg = was; }
 
   // ---- the spend plan sections ----
   const X = [18, 76, 204, 338, 424, 484, 542, 600, 658, 716, 774];

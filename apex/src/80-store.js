@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-21.2';
+SP.VERSION = '2026-12-21.5';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -394,7 +394,7 @@ function st_checkPulse(P) {
 // §113 THE POINTS OF CONTACT AS THE KEEPER LAYS THEM OUT (Brad, 20 Dec 2026: "I need to be able to change PMO names and add/delete
 // them. In some cases I need to be able to input two names"; then, with his office's one-page slide of who supports whom, "Match
 // the slide"). Kept as {v: 2, cols, rows, all, roles, note}:
-//   cols  [{id, l}]                      the table's columns, one to six, named by him (a plan from before starts with the four
+//   cols  [{id, l}]                      the contacts' columns, one to six, named by him (a plan from before starts with the four
 //                                        appropriations, each column's id its appropriation's)
 //   rows  [{id, l, c: {colId: cell}}]    his rows, in his order (the Budget office is a row like the others); a cell is
 //                                        {p, a} (a primary and an alternate, each {n, r, e}: a name, a role, an email) or {na: true}
@@ -405,6 +405,9 @@ function st_checkPulse(P) {
 // contact: its rows are the ones that page showed (the Budget office, then every PMO it listed, by name), every contact in place.
 // Nothing here is read by a figure, a filter or a requirement: a row's name is only its label.
 const ST_POC = Object.freeze({ cols: 6, rows: 100, all: 12, roles: 24, cl: 40, rl: 120, al: 60, note: 150 });
+// §117 the limits the keeper's forms give their boxes, read from here so the two cannot drift apart
+SP.PULSE_MAX = Object.freeze({ h: ST_PULSE.h, t: ST_PULSE.t, w: ST_PULSE.w, dn: ST_PULSE.dn, n: ST_PULSE.n, r: ST_PULSE.r, e: ST_PULSE.e,
+  cols: ST_POC.cols, cl: ST_POC.cl, rl: ST_POC.rl, al: ST_POC.al, note: ST_POC.note });
 const ST_POC_BO = 'Budget office';
 const st_pocId = x => typeof x === 'string' && /^[a-z0-9]{1,12}$/.test(x);
 const st_pocTwo = x => st_isObj(x) && (x.p === undefined || st_pulseCellOk(x.p)) && (x.a === undefined || st_pulseCellOk(x.a)) && (x.p !== undefined || x.a !== undefined);
@@ -420,7 +423,7 @@ function st_pocV2Ok(C) {
     && list(C.roles, ST_POC.roles, x => lab(x.r, ST_PULSE.r) && st_pulseTxt(x.n, ST_PULSE.n))
     && (C.note === undefined || st_pulseTxt(C.note, ST_POC.note));
 }
-// the rows a plan with no table of its own shows: the Budget office, then each PMO the program names (SP.PMO_ORDER) and, on
+// the rows a plan with no points of contact of its own shows: the Budget office, then each PMO the program names (SP.PMO_ORDER) and, on
 // the page, every other PMO the plan's records name (the page sets SP.pulsePocSeed to give them)
 function st_pocSeed() {
   let L = null;
@@ -440,7 +443,7 @@ function st_pocV2(C, seed) {
   for (let i = rows.length - 1; rows.length > ST_POC.rows && i >= 0; i--) if (!Object.keys(rows[i].c).length) rows.splice(i, 1);
   return { v: 2, cols: SP.APS.map(a => ({ id: a.id, l: a.label })), rows, all: [], roles: [], note: '' };
 }
-// §113 another plan's table taken into this page's (both in §113's shape): -> {C, n: parts taken, left: contacts with no column}
+// §113 another plan's points of contact taken into this page's (both in §113's shape): -> {C, n: parts taken, left: contacts with no column}
 function st_pocMerge(have, inc) {
   const C = st_clone(have), K = SP.normKey;
   let n = 0, left = 0;
@@ -453,7 +456,7 @@ function st_pocMerge(have, inc) {
   for (const r of inc.rows) {
     let mine = C.rows.find(x => K(x.l) === K(r.l));
     const cells = Object.keys(r.c || {});
-    left += cells.filter(k => !colOf.has(k)).reduce((t, k) => t + (r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0)), 0);
+    left += cells.filter(k => !colOf.has(k)).reduce((t, k) => t + st_pocCellN(r.c[k]), 0);
     if (!mine) { if (C.rows.length >= ST_POC.rows) continue; mine = { id: st_pocNewId(C.rows, 'r'), l: r.l, c: {} }; C.rows.push(mine); n++; }
     if (!mine.c) mine.c = {};
     for (const k of cells) if (colOf.has(k) && !mine.c[colOf.get(k)]) { mine.c[colOf.get(k)] = st_clone(r.c[k]); n++; }
@@ -1409,7 +1412,8 @@ SP.takeSettings = function takeSettings(text, name) {
   // page lacks is added while there is room for it (six columns), its cells otherwise left behind and counted
   const plM = plIn && st_isObj(plIn.poc) ? st_pocMerge(plHave.poc, st_pocV2(plIn.poc, [])) : { C: plHave.poc, n: 0, left: 0 };
   const plPoc = plM.n;
-  if (plMsg.length || plMeet.length || plPoc) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
+  // §117 said even when nothing else came across: contacts all in columns this page had no room for once went unsaid
+  if (plMsg.length || plMeet.length || plPoc || plM.left) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
     + ', ' + plPoc + ' part' + (plPoc === 1 ? '' : 's') + ' of the points of contact' + (plM.left ? '; ' + plM.left + ' contact' + (plM.left === 1 ? '' : 's') + ' in columns past six left behind' : '') + ')');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
@@ -1834,12 +1838,16 @@ SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
 };
 // §110 SUSTAINMENT PULSE: what the page reads and the keeper's setters. Each is refused in a view-only copy, takes text as
 // typed (spaces at its ends taken off), and answers {ok, changed} or {ok: false, why}; nothing is changed when it refuses.
+// §117 how many contacts a cell holds: none for N/A, else its primary and its alternate. One rule, read by the question before
+// a row or a column is taken off and by the import's count of what it left behind (it was written three times)
+function st_pocCellN(v) { return !v || v.na ? 0 : (v.p ? 1 : 0) + (v.a ? 1 : 0); }
+SP.pulseCellN = st_pocCellN;
 function st_pulseF() { const st = SP.state; const P = st_isObj(st.pulse) ? st_clone(st.pulse) : {};
   if (!st_isObj(P.msg)) P.msg = {}; if (!Array.isArray(P.meet)) P.meet = []; if (!st_isObj(P.poc)) P.poc = {};
   if (P.poc.v !== 2) { if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; } return P; }
 function st_pulsePut(P) {
   const st = SP.state;
-  if (P.poc.v !== 2) {   // §110's shape, tidied as it was; §113's is the keeper's table and kept whole
+  if (P.poc.v !== 2) {   // §110's shape, tidied as it was; §113's is the keeper's own and kept whole
     if (!Object.keys(P.poc.bo).length) delete P.poc.bo;
     if (!Object.keys(P.poc.pmo).length) delete P.poc.pmo;
     if (!Object.keys(P.poc).length) delete P.poc;
@@ -1869,7 +1877,9 @@ SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
   const had = st_own(P.msg, ym) ? JSON.stringify([P.msg[ym].h, P.msg[ym].t]) : null;
   if (!moved && (h ? had === JSON.stringify([h, t]) : had === null)) return { ok: true, changed: false };
   if (moved) delete P.msg[from];
-  if (h) P.msg[ym] = { h, t, at: nowIso || new Date().toISOString() }; else delete P.msg[ym];
+  // §117 a move with both boxes empty takes off the month it came from, and only that: it once took the month it was moved to
+  // as well, so the other month's message went with it and the save said it worked
+  if (h) P.msg[ym] = { h, t, at: nowIso || new Date().toISOString() }; else if (!moved) delete P.msg[ym];
   st_pulsePut(P);
   return { ok: true, changed: true };
 };
@@ -1922,8 +1932,8 @@ function st_pocContact(c, what) {
   if (!n && !r && !e) return { c: null };
   return { c: { n, r, e } };
 }
-// every change to the table: the table as the page shows it, changed by fn, written only when it differs (an old plan's table
-// is written in §113's shape the first time a contact is changed, and not before). fn answers {why} to refuse, changing nothing.
+// every change to the points of contact: read as the page shows them, changed by fn, written only when they differ (an old
+// plan's are written in §113's shape the first time a contact is changed, and not before). fn answers {why} to refuse, changing nothing.
 function st_pocEdit(fn) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
   const P = st_pulseF(), C = st_pocV2(P.poc, st_pocSeed()), before = JSON.stringify(C);
@@ -1940,13 +1950,13 @@ const st_pocNewId = (L, pre) => { let n = L.length + 1, id = pre + n; while (L.s
 SP.pulseSetRow = function pulseSetRow(id, x) {
   return st_pocEdit(C => {
     const l = st_pulseLine(x && x.l), at = id === null || id === undefined ? -1 : C.rows.findIndex(r => r.id === id);
-    if (id !== null && id !== undefined && at < 0) return { why: 'that row is no longer in the table' };
+    if (id !== null && id !== undefined && at < 0) return { why: 'that row is no longer in the points of contact' };
     if (!l) return { why: 'give the row a name (for example, Air Vehicle (AV))' };
     if (l.length > ST_POC.rl) return { why: 'a row’s name is at most ' + ST_POC.rl + ' characters (this one is ' + l.length + ')' };
     if (C.rows.some((r, i) => i !== at && SP.normKey(r.l) === SP.normKey(l))) return { why: 'there is already a row named “' + l + '”' };
-    if (at < 0 && C.rows.length >= ST_POC.rows) return { why: 'the table holds at most ' + ST_POC.rows + ' rows' };
+    if (at < 0 && C.rows.length >= ST_POC.rows) return { why: 'the points of contact hold at most ' + ST_POC.rows + ' rows' };
     const inC = x && st_isObj(x.c) ? x.c : {}, cells = at < 0 ? {} : Object.assign({}, C.rows[at].c || {});
-    for (const k of Object.keys(inC)) if (!C.cols.some(c => c.id === k)) return { why: 'that column is no longer in the table' };
+    for (const k of Object.keys(inC)) if (!C.cols.some(c => c.id === k)) return { why: 'that column is no longer in the points of contact' };
     for (const col of C.cols) {
       if (!st_own(inC, col.id)) continue;
       const v = inC[col.id] || {};
@@ -1997,11 +2007,11 @@ SP.pulseSetRole = function pulseSetRole(id, x) {
 };
 // a row, a line or a role taken off; moved one place up (-1) or down (+1)
 SP.pulsePocDel = function pulsePocDel(kind, id) {
-  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the points of contact' };
   return st_pocEdit(C => { const at = C[kind].findIndex(x => x.id === id); if (at >= 0) C[kind].splice(at, 1); });
 };
 SP.pulsePocMove = function pulsePocMove(kind, id, dir) {
-  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the points of contact' };
   return st_pocEdit(C => {
     const L = C[kind], at = L.findIndex(x => x.id === id), to = at + (dir < 0 ? -1 : 1);
     if (at < 0) return { why: 'that ' + ST_POC_KIND[kind].what + ' is no longer listed' };
@@ -2013,17 +2023,17 @@ SP.pulsePocMove = function pulsePocMove(kind, id, dir) {
 SP.pulseColsLoss = function pulseColsLoss(cols) {
   const C = SP.pulseOf().poc, keep = new Set((Array.isArray(cols) ? cols : []).map(c => c && c.id).filter(Boolean));
   let n = 0;
-  for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) n += r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0);
+  for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) n += st_pocCellN(r.c[k]);
   return n;
 };
 SP.pulseSetCols = function pulseSetCols(cols) {
   return st_pocEdit(C => {
     const L = (Array.isArray(cols) ? cols : []).map(c => ({ id: c && c.id ? c.id : null, l: st_pulseLine(c && c.l) })).filter(c => c.l);
-    if (!L.length) return { why: 'the table needs at least one column' };
-    if (L.length > ST_POC.cols) return { why: 'the table holds at most ' + ST_POC.cols + ' columns' };
+    if (!L.length) return { why: 'the points of contact need at least one column' };
+    if (L.length > ST_POC.cols) return { why: 'the points of contact hold at most ' + ST_POC.cols + ' columns' };
     for (const c of L) if (c.l.length > ST_POC.cl) return { why: 'a column’s name is at most ' + ST_POC.cl + ' characters (“' + c.l + '” is ' + c.l.length + ')' };
     if (new Set(L.map(c => SP.normKey(c.l))).size !== L.length) return { why: 'two columns have the same name' };
-    for (const c of L) if (c.id !== null && !C.cols.some(x => x.id === c.id)) return { why: 'that column is no longer in the table' };
+    for (const c of L) if (c.id !== null && !C.cols.some(x => x.id === c.id)) return { why: 'that column is no longer in the points of contact' };
     if (new Set(L.filter(c => c.id).map(c => c.id)).size !== L.filter(c => c.id).length) return { why: 'a column is listed twice' };
     const next = [];
     for (const c of L) next.push({ id: c.id || st_pocNewId(next.concat(C.cols), 'c'), l: c.l });
@@ -2040,15 +2050,15 @@ SP.pulseSetNote = function pulseSetNote(text) {
   });
 };
 // §110's setters, kept: pmo is a row's name (null for the Budget office row), ap a column's id (the four columns a plan
-// starts with are the appropriations'); c is the primary contact, all three blank to take the cell off. A row not in the table
-// is added at its end.
+// starts with are the appropriations'); c is the primary contact, all three blank to take the cell off. A row not yet there
+// is added at its end. §117: nothing on the page calls them; the tests use them to set up contacts in one line.
 SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) { return SP.pulseSetPocs(pmo, { [ap]: c }); };
 SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
   const ks = st_isObj(cells) ? Object.keys(cells) : [], C = SP.pulseOf().poc;
-  if (!ks.length || !ks.every(k => C.cols.some(c => c.id === k))) return { ok: false, why: 'that is not a column of the table' };
+  if (!ks.length || !ks.every(k => C.cols.some(c => c.id === k))) return { ok: false, why: 'that is not one of the columns' };
   const l = pmo === null ? ST_POC_BO : st_pulseLine(pmo);
-  if (!SP.normKey(l)) return { ok: false, why: 'a point of contact is for a row of the table' };
+  if (!SP.normKey(l)) return { ok: false, why: 'a point of contact is for one of the rows' };
   const row = C.rows.find(r => SP.normKey(r.l) === SP.normKey(l)), x = {};
   for (const k of ks) {
     const p = st_pocContact(cells[k], C.cols.find(c => c.id === k).l + ': ');
@@ -2059,8 +2069,9 @@ SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
   if (!row && !ks.some(k => x[k].p)) return { ok: true, changed: false };
   return SP.pulseSetRow(row ? row.id : null, { l: row ? row.l : l, c: x });
 };
-// -> what the page shows on a day ('YYYY-MM-DD'): the newest message and the months before it, newest first; every meeting
-// in date order, each past (before the day) or not, with the next one and the days to it
+// -> what the page shows on a day ('YYYY-MM-DD'): the newest message, and every month's (msgs, by month); every meeting
+// in date order, each past (before the day) or not, with the next one and the days to it; the points of contact. §117: one
+// read of the store for the whole page (it read it two or three times a draw, each read a copy with the rows rebuilt)
 SP.pulseView = function pulseView(today) {
   const P = SP.pulseOf(), ms = Object.keys(P.msg).sort().reverse(), day = st_pulseDay(today) ? today : SP.localDay(new Date());
   const t0 = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
@@ -2074,7 +2085,7 @@ SP.pulseView = function pulseView(today) {
   const fy = SP.fyOfMonth(+day.slice(0, 4), +day.slice(5, 7)), f0 = Date.UTC(fy - 1, 9, 1), f1 = Date.UTC(fy, 9, 1);
   const len = Math.round((f1 - f0) / 864e5), gone = Math.round((t0 - f0) / 864e5);
   for (const m of meet) { const pos = m.days + gone; m.pos = pos >= 0 && pos < len ? pos : null; }
-  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
+  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, msgs: P.msg,
     meet, next: ni < 0 ? null : meet[ni], after: ni < 0 ? null : meet.slice(ni + 1).find(m => m.k !== meet[ni].k) || meet[ni + 1] || null, poc: P.poc };
 };
 // §35 the page as a view-only copy: this page's plan as it is on screen (saved or not), marked view-only, and CARRYING ONLY

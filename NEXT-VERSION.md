@@ -1629,6 +1629,118 @@ and add/delete them. In some cases I need to be able to input two names"*.
     the keeper's and the copy's.
 - Built on his "Go on 217" (APEX 2026-12-21.2).
 
+#### 218. APEX: tidy Pulse's code after the cards (Brad, 21 Dec 2026: "Let's clean up the code as a result of the updates to pulse")
+- **What a read of the code found.** Two real faults, and leftovers from the table that §116 replaced. Each one below was
+  checked against the source. The bug was reproduced in a scratch script outside the tree.
+- **Fault 1, a lost message (data loss).** Open one month's message, change its Month to a month that already has a message,
+  empty both boxes and press Save. Both months' messages are deleted, and the save reports success. In `SP.pulseSetMsg` a move
+  with a blank headline deletes the month it came from and then the month it went to. **Fix:** when a move has a blank headline,
+  take off only the month it came from, and keep the other month's message. Add a check that both months survive in the right
+  form.
+- **Fault 2, a silent loss on import.** In Import from last version, if every incoming contact is in a column past six and
+  nothing else in Pulse comes across, the import says nothing about the contacts it left behind. **Fix:** name the contacts left
+  behind even when nothing was taken.
+- **Wording that still says "the table".** About ten of the refusals the keeper sees say "the table" (for example "the table
+  holds at most 100 rows"). Several store comments, the form comment (it lists three kinds and there are eight) and two dated
+  comments say the same. **Fix:** say "the points of contact" or "the offices". Update the two checks that match the old words
+  in the same commit. The stored shape does not change.
+- **Dead code.**
+  - `ui_plMail`'s unused second parameter.
+  - The `pledpocl:` focus key, left from the phone list.
+  - `pulseView`'s `past` and `poc` fields, which nothing reads.
+  - `ui_plCan`'s always-true `typeof` guard.
+  - Two checks that `.plact` is absent, which cannot fail now that nothing draws it. The check that no table is drawn still
+    guards this.
+  - CSS: `.pllg` declared twice, and two declarations that repeat a rule they always appear with.
+- **The same thing done twice.**
+  - The page reads the whole Pulse store two or three times per draw. Each read copies it and rebuilds the office rows from
+    every requirement. The fix is to read it once.
+  - "How many contacts a cell holds" is written in three places. The fix is one helper.
+  - The form's two button rows, and its five open-a-form handlers, become one each.
+  - The form limits (six columns and the `maxlength` figures) restate the store's limits. The fix is to read them from the store.
+- **Kept on purpose.** `SP.pulseSetPoc`/`pulseSetPocs` are used only by tests, as fixtures. They stay, and their comment says so.
+- **Checks.** pulse.test and design.test pass, with the new checks for the two faults. Each fault fix gets a planted mistake,
+  and the full run must pass. Nothing the person sees changes except the corrected wording and the import's note. There is a
+  CONTRACT section for the two faults, the version is raised, and the change is built.
+- Built on his "Go on 218" (21 Dec 2026).
+
+#### 219. APEX: Pulse printed as a one-page bulletin (Brad, 21 Dec 2026: "Give me some layout options for printing Pulse"; of four drawn (A a one-page bulletin, B a two-page newsletter, C landscape briefing slides, D an email picture), "Go on 218 and the one-page bulletin")
+- **What he sees.** Pulse has no Print button. Printed from the browser's own menu, it runs to four landscape pages: the dates
+  card breaks across a page, and the keeper's Edit and Add buttons print too.
+- **The fix (layout A, as drawn).**
+  - A Print button on Pulse, for the keeper and in a view-only copy.
+  - The page prints on one Letter sheet, upright, with the CUI marking at its top and its foot.
+  - The heading is "F-35 Sustainment Portfolio" over "Sustainment Pulse · <month>", with the day it was printed.
+  - Then the month's message, then the clock beside Coming up, then the key leadership and roles, then a card for each office,
+    with All PMOs last and the keeper's note.
+  - No button, form, hint or list of past messages is printed. Every name is printed as plain words.
+  - Only Pulse prints upright; every other page still prints landscape.
+- **Checks.** In Chromium, a plan at its fullest (eight roles, every office with a card, several with two contacts, a full
+  Coming up list, a long message) prints as one sheet, upright. The PDF's text says CUI once at the top and once at the foot,
+  and has the heading and no button words. Nothing runs off the sheet. The design check covers the new button. Each check has
+  a planted mistake. There are photographs on screen and on paper.
+- Built on his "Go on 218 and the one-page bulletin" (21 Dec 2026): APEX 2026-12-21.3, CONTRACT §117.
+
+#### 220. APEX: Pulse's contact cards mark the primary in words, with no initials circle (Brad, 21 Dec 2026, from a photo of his own Pulse: "Can we remove the bold initials in a color circle? No need for those, just mark as Primary like we did for alternates.")
+- **What he sees.** In each office's card, the primary contact has a coloured circle with bold initials beside the name
+  (§116). The alternate below has a small grey *Alt* tag and no circle.
+- **What is needed.** No circle. The primary has a *Primary* tag that looks just like the alternate's *Alt*: the same size,
+  grey fill and place before the name. The two lines start at the same left edge.
+- **The proposed fix.**
+  - The card stops drawing the circle (`.plav`, `ui_plInitials` in `ui_vPulse`'s `ppl`). Its style rules and the
+    print rule that hides it go too, and so does `ui_plInitials` if nothing else reads it.
+  - `who()` puts a *Primary* tag in front of the primary's name, in the same class as *Alt*. The Alt tag keeps its words.
+  - The indent the circle made room for goes, so the name, role and email start at the card's edge.
+  - A cell that has only an alternate still shows only *Alt*.
+  - The printed bulletin (item 219) gets the same tag. Nothing stored changes.
+- **Checks.** In pulse.test, each card's primary has the Primary tag and no circle, and the Alt tag is unchanged. The design
+  check runs at every width and in a view-only copy. The print test checks *Primary* on paper and that it still fits one
+  page. Each check gets a planted mistake. There are photographs before and after at 1440, 1366 and 390 px.
+- Built on his "Go on 220 and 221" (21 Dec 2026).
+
+#### 221. APEX: Pulse's monthly message fills its box (Brad, 21 Dec 2026, from a photo of his own Pulse at a wide window: "My message is consolidated into a left side of the box. Seems odd. Let's fix")
+- **What he sees.** The message card spans the whole page, but its words sit in a narrow column at the left (about half
+  the card on a wide screen), with empty space to the right.
+- **What testing showed.** The message text has `max-width:82ch` (`.pl .pltext` in style.css), a reading-width cap from
+  §110. The card has no cap, so on a wide window the text stops at about 82 characters and leaves the rest empty.
+- **The proposed fix.** Take the cap off, so the message (and its buttons) runs the full width of its card at every size.
+  On a phone nothing changes, since the card was already narrower than the cap. The printed bulletin (item 219) already
+  prints it full width.
+- **Checks.** A design check at 1440 and 1366 px that the message text is as wide as its card (less the padding), with a
+  planted mistake that puts the cap back. There are photographs before and after at 1440, 1366 and 390 px.
+- Built on his "Go on 220 and 221" (21 Dec 2026).
+
+#### 222. APEX: Pulse on the first page of every spend plan PDF (Brad, 21 Dec 2026: "Let's also add the pulse to the first page of each of the spend plan PDFs and include the POCs chart as well. Only show the PMO specific ones on the PMO specific spend plans except add the roles for the ones I added individually. Show me a mock-up of the first page. Keep the original contents of the first page as well. I need all this to fit on the first page")
+- **What he sees.** Page 1 of each spend plan PDF (Spend Plan PDFs) has the header, the execution status tables and the
+  notes. It says nothing from Pulse.
+- **What testing showed.** Page 1 is landscape Letter. The appropriation PDFs are its fullest case: O&M on the made-up plan
+  has a fiscal-year table and a table with a row for each PMO and year (16 rows). The tables and notes fill down to about
+  three quarters of the page, but across most of its width.
+- **The proposed fix: layout C** (Brad, 21 Dec 2026, choosing from three mockups: "Go with option C"; and, on an
+  appropriation's PDF: "That appropriation's").
+  - Everything now on page 1 stays, in its order: the header, the tables and the notes, across the page's full width.
+  - **A strip under the header**: the month's message on the left (its heading and text, cut at a whole line when long,
+    then "The whole message is on Pulse in APEX."), and **Coming up** on the right: the next five dates, one line each,
+    with the days to each.
+  - **Who supports you, at the foot of the page**: *Key leadership and roles* (every role, in boxes across the page,
+    VACANT in red) on every PDF; then the points of contact.
+  - **Points of contact.** An appropriation's PDF lists every office with that appropriation's primary and alternate, one
+    line each, in three columns, and the All PMOs lines for that appropriation last. A PMO's PDF has that office's
+    contacts alone, each appropriation under its coloured tag, primary (name, role, email) and alternate. The primary is
+    marked Primary and the alternate Alt (item 220).
+  - **It fits on page 1.** The table rows and notes tighten while Pulse is on the page. A list too long for its room ends
+    with "and N more on Pulse in APEX".
+  - With nothing in Pulse, page 1 is as it is today, byte for byte.
+  - The tagged PDF reads the strip after the header, and the foot after the notes.
+- **Built on his "Go on 222" and "Go with option C" (21 Dec 2026).**
+- **Checks.** A test that reads page 1's text from every PDF of the made-up plan, with Pulse at its fullest:
+  - everything page 1 has today is still there, and the page count is unchanged;
+  - the message, dates and roles are present;
+  - on a PMO's PDF, only that office's contacts; on an appropriation's PDF, that appropriation's alone;
+  - nothing past the page's edge or into the CUI line;
+  - an empty Pulse leaves the PDF as it was.
+  Each check has a planted mistake. There are pictures of page 1 before and after, for an appropriation and for a PMO.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

@@ -1040,6 +1040,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plpocc .plkk{color:var(--plOrange)}
 .pl .plhead{margin:4px 0 8px;font-size:19px;line-height:1.25;color:var(--sink)}
 .pl .pltext p{margin:0 0 9px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.pl .pltext p:first-child{display:flow-root}
 .pl .pltext p:first-child::first-letter{font-size:32px;font-weight:800;float:left;line-height:1;margin:2px 6px 0 0;color:var(--plPurple)}
 .pl .plpast{margin:6px 0;font-size:12px;color:var(--smut)}
 .pl .pllink{color:var(--slink);text-decoration:underline;min-height:24px}
@@ -1060,7 +1061,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plpastm > :not(button){opacity:.55}
 .pl .pltoday{position:relative;height:14px;margin:2px 0;border-top:2px dashed var(--wine);list-style:none;top:7px}
 .pl .pltoday span{position:absolute;right:0;top:-10px;background:#fff;color:var(--wine);font-size:11px;font-weight:700;padding:0 6px}
-.pl .pllg{display:flex;gap:16px;margin:8px 0 0;font-size:12px;color:var(--smut)}
+.pl .pllg{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:8px 0 0;font-size:12px;color:var(--smut)}
 .pl .pllg > span{display:inline-flex;align-items:center;gap:6px}
 .pl .pllg .plk{margin:0;width:12px;height:12px}
 .pl{--pc0:var(--plBlue);--pc1:var(--plGreen);--pc2:var(--plOrange);--pc3:var(--plPurple);--pc4:var(--plTealD);--pc5:var(--plMag)}
@@ -1076,17 +1077,13 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl li.pc3 .pltag{background:var(--pc3)}.pl li.pc4 .pltag{background:var(--pc4)}.pl li.pc5 .pltag{background:var(--pc5)}
 .pl .pltag.pltagn{background:#e6e9f0;color:#2d3746}
 .pl .pltag.pltagn button.plnm{min-height:18px;font-weight:700}
-.pl .plp{position:relative;padding-left:38px;min-height:30px}
-.pl .plp.plnoav{padding-left:0;min-height:0}
-.pl .plav{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
-.pl li.pc0 .plav{background:var(--pc0)}.pl li.pc1 .plav{background:var(--pc1)}.pl li.pc2 .plav{background:var(--pc2)}
-.pl li.pc3 .plav{background:var(--pc3)}.pl li.pc4 .plav{background:var(--pc4)}.pl li.pc5 .plav{background:var(--pc5)}
 .pl .plnav{display:block;color:var(--smut);font-weight:600}
 .pl .plonone{margin:0;font-size:12px;font-style:italic;color:var(--smut)}
 .pl .plonone button.ploadd{font-style:normal;font-weight:600;color:var(--slink)}
 .pl .plpri,.pl .plalt{display:block}
 .pl .plalt{margin-top:6px;padding-top:5px;border-top:1px dashed var(--sline)}
-.pl .plaltk{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+.pl .plkey{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+.pl .plpri .pln{display:inline}
 .pl .plalt .pln{display:inline;font-weight:600}
 .pl .plvac{color:var(--plMag);font-weight:700;letter-spacing:.02em}
 .pl .plroles{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
@@ -1114,12 +1111,10 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plfrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 8px}
 .pl .plfld{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:13px;font-weight:600;color:#3b4553}
 .pl .plfld.plwide{flex:1 1 16em}
-.pl .plfld.plblock{display:flex;margin:0 0 6px}
+.pl .plfld.plblock{margin:0 0 6px}
 .pl .plfld textarea{width:100%;resize:vertical;line-height:1.45}
-.pl .plpocrow{align-items:flex-end}
 .pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
 .pl .plmailf input{width:16em}
-.pl .pltext{max-width:82ch}
 .pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
 .pl .plclockw{min-width:0}
 .pl svg.plclock{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
@@ -1138,7 +1133,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plmore{margin:6px 0 0;font-size:12px;color:var(--smut)}
 .pl .pl-other .plk{border-radius:2px;background:var(--plBlue);border-color:var(--plBlue)}
 .pl .pl-other .plc{background:#e3ebfa;color:var(--plBlue)}
-.pl .pllg{flex-wrap:wrap;justify-content:center}
 .pl .plhand{display:inline-block;width:16px;height:0;border-top:4px solid var(--plOrange);border-radius:2px}
 .pl .pltodaylg{color:var(--plOrange);font-weight:700}
 .pl .plall{margin-top:10px;padding-top:8px;border-top:1px solid var(--sline)}
@@ -1159,7 +1153,72 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .plroles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pl .plcards{grid-template-columns:minmax(0,1fr)}
 }
-@media print{.pl .plnextm{outline:0}}
+.pl .plmastr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pl .plport,.pl .plprinted{display:none}
+@page pulse{size:letter portrait}
+@media print{
+  body:has(#uiPulse){page:pulse}
+  body:has(#uiPulse) .printhead{display:none}
+  main:has(#uiPulse){padding:0;background:#fff}
+  .pl{gap:7px;margin:0;font-size:10px}
+  .pl button:not(.plnm),.pl .ploadds,.pl .plpen,.pl .acts,.pl .plhint,.pl .plpast,.pl .plall,.pl .plmoreb,.pl .pled,.pl .plnext,.pl .plsr{display:none!important}
+  .pl button.plnm{min-height:0;font-weight:inherit;color:inherit;cursor:default}
+  .pl .plmast{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:0 0 5px;border-radius:0;background:none;box-shadow:none;
+    color:var(--plNavy);border-bottom:3px solid var(--plOrange)}
+  .pl .plport{display:block;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--plOrange)}
+  .pl .pltitle{font-size:20px;color:var(--plNavy)}
+  .pl .pltitle span{font-weight:800;opacity:1}
+  .pl .plprinted{display:block;font-size:10px;color:#4a5565}
+  .pl .plmastr{display:none}
+  .pl .plcard{padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+  .pl .plmsg,.pl .plrh{break-inside:avoid}
+  .pl .plkk{font-size:8.5px;letter-spacing:.1em}
+  .pl .plhead{margin:1px 0 3px;font-size:13px}
+  .pl .plmsg{padding-left:9px;border-left:3px solid var(--plPurple)}
+  .pl .pltext p{margin:0 0 4px;font-size:10px;line-height:1.4}
+  .pl .pltext p:first-child::first-letter{font-size:inherit;font-weight:inherit;float:none;margin:0;color:inherit}
+  .pl .plclockrow{grid-template-columns:1.85in minmax(0,1fr);gap:4px 18px;margin:0}
+  .pl svg.plclock{max-width:1.85in}
+  .pl .pllg{gap:8px;margin:2px 0 0;font-size:8px}
+  .pl .pllg .plk{width:9px;height:9px}
+  .pl .plcuw .sub{margin:0 0 2px;font-size:10px}
+  .pl .plcu{grid-template-columns:44px 14px minmax(0,1fr) auto;padding:1px 4px 1px 0}
+  .pl .plcu .pld{display:flex;justify-content:flex-end;align-items:baseline;gap:3px}
+  .pl .plcu .plw b,.pl .plcu .plw > span:not(.plsr){display:inline}
+  .pl .plcu .plw > span:not(.plsr)::before{content:' · '}
+  .pl .pld{font-size:10px}.pl .pld small{display:inline;font-size:7.5px}
+  .pl .plk{width:10px;height:10px;border-width:2px}
+  .pl .plw{font-size:9.5px}.pl .plw > span:not(.plsr){font-size:9px}
+  .pl .plc{font-size:8.5px;padding:0 6px}
+  .pl .plmore{margin:2px 0 0;font-size:9px}
+  .pl .plpocc .plhead{margin-bottom:4px}
+  .pl .plpocc h4.sub{margin:2px 0 3px;font-size:10px}
+  .pl .plroles{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 6px}
+  .pl .plroles li{padding:3px 7px 4px;gap:0;border-radius:4px;background:#eef1f5}
+  .pl .plroles li > b{font-size:8.5px}
+  .pl .plroles li > .pln{font-size:10.5px}
+  .pl .plcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 4px}
+  .pl .plo{padding:3px 6px 4px;border-radius:5px;font-size:8.5px;line-height:1.3;break-inside:avoid}
+  .pl .plo.ploempty{background:#fff}
+  .pl .ploh{margin:0 0 1px;font-size:10px}
+  .pl .plol li{margin:0 0 1px}
+  .pl .pltag{margin:0 5px 0 0;padding:0 5px;font-size:8px;line-height:13px;vertical-align:1px}
+  .pl .plp{display:inline}
+  .pl .plpri,.pl .plalt{display:inline}
+  .pl .plpri .pln,.pl .plalt .pln{display:inline;font-weight:700}
+  .pl .plr{display:inline;font-size:8.5px}
+  .pl .plr::before,.pl .plmail::before{content:' · '}
+  .pl .plmail{font-size:8.5px;color:#4a5565;text-decoration:none}
+  .pl .plalt .plmail{display:inline;width:auto}
+  .pl .plalt{margin:0;padding:0;border:0}
+  .pl .plalt::before{content:' · '}
+  .pl .plkey{margin-right:3px;padding:0 3px;font-size:7.5px;line-height:12px}
+  .pl .plnav{display:inline;font-size:9px}
+  .pl .plonone{font-size:9px}
+  .pl .plnote{margin:0;font-size:9px}
+  .pl .plnextm{outline:0}
+  .pl,.pl *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -5548,6 +5607,39 @@ SP.publishEventNames = function publishEventNames(events) {
   if (!list.length || t.some(x => !x) || t.some(x => x[0] !== t[0][0])) return list;
   return t.map(x => x[1]);
 };
+const PB_PULSE_INK = Object.freeze(['#1546A8', '#2E7D32', '#BF360C', '#7B1FA2', '#00646D', '#C2185B']);
+SP.publishPulseFor = function publishPulseFor(doc, pulse) {
+  if (!pulse || typeof pulse !== 'object' || !doc) return null;
+  const K = SP.normKey, A = v => (Array.isArray(v) ? v : []);
+  const pk = c => (c && (pb_txt(c.n) || pb_txt(c.r) || pb_txt(c.e)) ? { n: pb_txt(c.n), r: pb_txt(c.r), e: pb_txt(c.e) } : null);
+  const cols = A(pulse.cols), rows = A(pulse.rows);
+  let pocs = null;
+  if (doc.kind === 'ap') {
+    const apL = K(SP.apLabel(doc.ap)), apLong = K(PB_AP_LONG[doc.ap] || SP.apLabel(doc.ap));
+    let at = cols.findIndex(c => c && c.id === doc.ap);
+    if (at < 0) at = cols.findIndex(c => c && (K(c.l) === apL || K(c.l) === apLong));
+    const lines = [];
+    if (at >= 0) for (const r of rows) {
+      const c = r && r.c ? r.c[cols[at].id] : null;
+      if (!r || (c && c.na)) continue;
+      lines.push({ o: pb_txt(r.l), p: pk(c && c.p), a: pk(c && c.a) });
+    }
+    for (const x of A(pulse.all)) if (x && (K(x.l) === apL || K(x.l) === apLong)) { const p = pk(x.p), a = pk(x.a); if (p || a) lines.push({ o: 'All PMOs', p, a }); }
+    if (lines.some(l => l.p || l.a)) pocs = { kind: 'ap', title: doc.label + ' points of contact, by PMO', lines };
+  } else if (doc.kind === 'pmo') {
+    const row = rows.find(r => r && K(r.l) === K(doc.label)) || (doc.code ? rows.find(r => r && /\(/.test(r.l) && K(SP.pmoCode(r.l)) === K(doc.code)) : null);
+    if (row) {
+      const cs = cols.map((c, i) => { const v = row.c ? row.c[c.id] : null; return v && v.na ? null : { l: pb_txt(c.l), ink: PB_PULSE_INK[i % PB_PULSE_INK.length], p: pk(v && v.p), a: pk(v && v.a) }; }).filter(Boolean);
+      if (cs.some(c => c.p || c.a)) pocs = { kind: 'pmo', title: doc.label + ' points of contact', cols: cs };
+    }
+  }
+  const m = pulse.msg;
+  const msg = m && pb_txt(m.h) ? { ym: typeof m.ym === 'string' ? m.ym : '', h: pb_txt(m.h), t: typeof m.t === 'string' ? m.t : '' } : null;
+  const dates = A(pulse.dates).filter(d => d && d.day).slice(0, 5).map(d => ({ day: pb_txt(d.day), nm: pb_txt(d.nm), w: pb_txt(d.w), when: pb_txt(d.when) }));
+  const roles = A(pulse.roles).filter(o => o && (pb_txt(o.r) || pb_txt(o.n))).map(o => ({ r: pb_txt(o.r), n: pb_txt(o.n) }));
+  if (!msg && !dates.length && !roles.length && !pocs) return null;
+  return { month: pb_txt(pulse.month), msg, dates, roles, pocs };
+};
 SP.publishPages = function publishPages(doc, ctx) {
   const C = ctx || {};
   const pages = [];
@@ -5599,7 +5691,133 @@ SP.publishPages = function publishPages(doc, ctx) {
   newPage();
   header((prog ? prog + ' - ' : '') + 'Spend Plan', docLine, 'Execution status' + (doc.sections.length ? ' - ' + [...new Set(doc.sections.map(s => SP.fyText(s.fy)))].join(', ') : ''), PB.R,
     whoText(doc.kind === 'ap' ? [doc.ap] : SP.APS.map(a => a.id).filter(ap => doc.sections.some(x => x.ap === ap))), 'H1');
-  const need = h => { if (y + h > PB.bodyEnd) { newPage(); into(null, () => T(mini(), 36, docLine + ' - execution status (continued)', { size: 9, bold: true })); y = 46; } };
+  const PU = SP.publishPulseFor(doc, C.pulse);
+  let LIM1 = PB.bodyEnd, RH = 11, RS = 7, NS = 7, NH = 9;
+  const lim = () => (pages.length === 1 ? LIM1 : PB.bodyEnd);
+  const PUL = { bg: '#F7F5FB', edge: '#B7C2D0', pur: '#7B1FA2', blue: '#1546A8', org: '#BF360C', navy: '#1F3A68', vac: '#C2185B', box: '#EEF1F6', tag: '#E4E8EE' };
+  const run = (x, base, xEnd, parts) => {
+    for (const q of parts) {
+      if (!q || !q.s) continue;
+      const size = q.size || 7, room = xEnd - x - (q.tag ? 5 : 0);
+      if (room < 8) break;
+      if (q.whole && SP.pdfTextWidth(q.s, size, !!q.bold) > room) continue;
+      const s0 = SP.pdfWrap(q.s, size, !!q.bold, room, 1)[0] || '', w = SP.pdfTextWidth(s0, size, !!q.bold);
+      if (q.tag) { Rc(x, base - size + 0.5, w + 5, size + 2.5, { fill: q.fill || PUL.tag }); T(x + 2.5, base, s0, { size, bold: !!q.bold, color: q.color || PB.mut }); x += w + 5 + 3; }
+      else { T(x, base, s0, { size, bold: !!q.bold, color: q.color || PB.ink }); x += w + (q.gap === undefined ? 3 : q.gap); }
+      if (s0 !== q.s) break;
+    }
+    return x;
+  };
+  const who2 = (c, alt) => [{ s: alt ? 'Alt' : 'Primary', tag: true, size: 6, bold: true }, { s: c.n || 'No name given', bold: true }];
+  if (PU && (PU.msg || PU.dates.length)) {
+    const y0 = y + 2, xm = PB.L + 9, xr = PB.R - 7, split = PU.msg && PU.dates.length ? PB.L + Math.round((PB.R - PB.L) * 0.58) : xr;
+    let ml = [], cut = false;
+    if (PU.msg) {
+      for (const para of PU.msg.t.split(/\n\s*\n/)) { const ls = SP.pdfWrap(para, 7, false, split - xm); ls.forEach((s0, i) => ml.push({ s: s0, gap: i === 0 && ml.length ? 2 : 0 })); }
+      if (ml.length > 4) { ml = ml.slice(0, 3); cut = true; }
+    }
+    const leftH = PU.msg ? 25 + ml.reduce((a, l) => a + 8.5 + l.gap, 0) + (cut ? 8.5 : 0) : 0, rightH = PU.dates.length ? 19 + PU.dates.length * 8.5 : 0;
+    const h = Math.max(leftH, rightH) + 3;
+    Rc(PB.L, y0, PB.R - PB.L, h, { fill: PUL.bg, stroke: PUL.edge, lw: 0.6 });
+    Rc(PB.L, y0, 3, h, { fill: PUL.pur });
+    if (PU.msg) {
+      const mw = SP.monthWords(PU.msg.ym);
+      into(nd('H2'), () => { T(xm, y0 + 9, (mw ? mw.toUpperCase() + ' ' : '') + 'MESSAGE', { size: 6, bold: true, color: PUL.pur }); T(xm, y0 + 18.5, SP.pdfWrap(PU.msg.h, 8, true, split - xm, 1)[0], { size: 8, bold: true }); });
+      let yy = y0 + 25;
+      into(nd('P'), () => {
+        for (const l of ml) { yy += l.gap; T(xm, yy + 6, l.s, { size: 7 }); yy += 8.5; }
+        if (cut) T(xm, yy + 6, 'The whole message is on Pulse in APEX.', { size: 6.5, color: PB.mut });
+      });
+    }
+    if (PU.dates.length) {
+      const dx = PU.msg ? split + 12 : xm;
+      into(nd('H2'), () => T(dx, y0 + 10, 'Coming up', { size: 7.5, bold: true, color: PUL.blue }));
+      Ln(dx, y0 + 13, xr, y0 + 13, { stroke: PUL.edge, lw: 0.5 });
+      let yy = y0 + 21;
+      for (const d of PU.dates) {
+        into(nd('P'), () => {
+          T(dx, yy, d.day, { size: 7, bold: true });
+          const ww = d.when ? SP.pdfTextWidth(d.when, 7, true) : 0;
+          if (d.when) T(xr, yy, d.when, { size: 7, bold: true, color: PUL.blue, align: 'r' });
+          run(dx + 34, yy, xr - ww - 8, [{ s: d.nm, bold: true, gap: 4 }, { s: d.w, color: PB.mut }]);
+        });
+        yy += 8.5;
+      }
+    }
+    y = y0 + h + 6;
+  }
+  const foot = (top, draw) => {
+    const W = PB.R - PB.L;
+    let yy = top;
+    const D = fn => { if (draw) fn(); };
+    D(() => { Ln(PB.L, top, PB.R, top, { stroke: PUL.org, lw: 1.5 }); into(nd('H2'), () => T(PB.L, top + 10, 'WHO SUPPORTS YOU' + (PU.month ? ' · ' + PU.month.toUpperCase() : ''), { size: 7.5, bold: true, color: PUL.org })); });
+    yy += 14;
+    const sub = t => { D(() => { into(nd('H3'), () => T(PB.L, yy + 8, t, { size: 7, bold: true, color: PUL.navy })); Ln(PB.L, yy + 10.5, PB.R, yy + 10.5, { stroke: PUL.edge, lw: 0.5 }); }); yy += 13; };
+    if (PU.roles.length) {
+      sub('Key leadership and roles');
+      const per = 8, gap = 4, bw = (W - gap * (per - 1)) / per, n = PU.roles.length, show = n > per * 2 ? per * 2 - 1 : n;
+      const rows = Math.ceil(Math.min(n, per * 2) / per);
+      D(() => {
+        for (let i = 0; i < Math.min(n, per * 2); i++) {
+          const bx = PB.L + (i % per) * (bw + gap), by = yy + Math.floor(i / per) * 22;
+          Rc(bx, by, bw, 19, { fill: PUL.box, stroke: PUL.edge, lw: 0.5 });
+          into(nd('P'), () => {
+            if (i < show) {
+              const o = PU.roles[i];
+              T(bx + 3.5, by + 7, SP.pdfWrap(o.r, 5.8, false, bw - 7, 1)[0] || '', { size: 5.8, color: PB.mut });
+              T(bx + 3.5, by + 15.5, SP.pdfWrap(o.n, 7, true, bw - 7, 1)[0] || '', { size: 7, bold: true, color: /^vacant$/i.test(o.n) ? PUL.vac : PB.ink });
+            } else T(bx + 3.5, by + 11.5, SP.pdfWrap('and ' + (n - show) + ' more on Pulse in APEX', 6, false, bw - 7, 1)[0], { size: 6, color: PB.mut });
+          });
+        }
+      });
+      yy += rows * 22;
+    }
+    const P0 = PU.pocs;
+    if (P0 && P0.kind === 'ap') {
+      sub(P0.title);
+      const nc = 3, gap = 12, cw = (W - gap * (nc - 1)) / nc, maxR = 4, n = P0.lines.length, show = n > nc * maxR ? nc * maxR - 1 : n;
+      const rows = Math.ceil(Math.min(n, nc * maxR) / nc);
+      D(() => {
+        for (let i = 0; i < Math.min(n, nc * maxR); i++) {
+          const cx = PB.L + Math.floor(i / rows) * (cw + gap), by = yy + (i % rows) * 9.5;
+          Ln(cx, by + 9.5, cx + cw, by + 9.5, { stroke: PUL.edge, lw: 0.3 });
+          into(nd('P'), () => {
+            if (i >= show) { T(cx, by + 7, 'and ' + (n - show) + ' more on Pulse in APEX', { size: 6.5, color: PB.mut }); return; }
+            const l = P0.lines[i], ox = cx + Math.round(cw * 0.36);
+            const room = ox - 4 - cx, br = /^(.*\S)\s*(\([^()]*\))$/.exec(l.o);
+            let o = l.o;
+            if (br && SP.pdfTextWidth(o, 7, true) > room) { const tail = ' ' + br[2], left = room - SP.pdfTextWidth(tail, 7, true); if (left > 20) o = SP.pdfWrap(br[1], 7, true, left, 1)[0] + tail; }
+            run(cx, by + 7, ox - 4, [{ s: o, bold: true }]);
+            if (!l.p && !l.a) { T(ox, by + 7, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
+            const parts = [];
+            if (l.p) parts.push(...who2(l.p, false));
+            if (l.p && l.a) parts.push({ s: '·', color: PB.mut });
+            if (l.a) parts.push(...who2(l.a, true));
+            run(ox, by + 7, cx + cw, parts);
+          });
+        }
+      });
+      yy += rows * 9.5 + 1;
+    } else if (P0 && P0.kind === 'pmo') {
+      sub(P0.title);
+      const n = P0.cols.length, gap = 10, cw = (W - gap * (n - 1)) / n;
+      D(() => P0.cols.forEach((c, i) => {
+        const cx = PB.L + i * (cw + gap);
+        into(nd('P'), () => {
+          run(cx, yy + 7, cx + cw, [{ s: c.l, tag: true, fill: c.ink, color: '#FFFFFF', size: 6.5, bold: true }]);
+          if (!c.p && !c.a) { T(cx + 2, yy + 16.5, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
+          const line = (v, alt, by) => run(cx + 2, by, cx + cw, who2(v, alt).concat([v.r ? { s: '· ' + v.r, color: PB.mut, whole: true } : null, v.e ? { s: '· ' + v.e, color: PUL.blue, whole: true } : null]));
+          if (c.p) line(c.p, false, yy + 16.5);
+          if (c.a) line(c.a, true, yy + (c.p ? 25.5 : 16.5));
+        });
+      }));
+      yy += 28;
+    }
+    return yy - top;
+  };
+  const FOOT = PU && (PU.roles.length || PU.pocs) ? foot(0, false) : 0;
+  if (FOOT) LIM1 = PB.bodyEnd - FOOT - 6;
+  const need = h => { if (y + h > lim()) { newPage(); into(null, () => T(mini(), 36, docLine + ' - execution status (continued)', { size: 9, bold: true })); y = 46; } };
   const stopTable = (title, cols, rows) => {
     need(30);
     into(nd('H2'), () => T(PB.L, y + 8, title, { size: 8, bold: true })); y += 12;
@@ -5612,7 +5830,7 @@ SP.publishPages = function publishPages(doc, ctx) {
     };
     headRow(true);
     for (const r of rows) {
-      if (y + 11 > PB.bodyEnd) { need(1e9); headRow(false); }
+      if (y + RH > lim()) { need(1e9); headRow(false); }
       let x = PB.L;
       const tr = nd('TR', tab);
       for (const c of cols) {
@@ -5620,16 +5838,16 @@ SP.publishPages = function publishPages(doc, ctx) {
         const v = c.v(r);
         if (c.status) {
           const st = r.status;
-          Rc(x, y, c.w, 11, { fill: st && PB.status[st] ? PB.status[st] : (r.total ? PB.soft : null), stroke: PB.rule, lw: 0.4 });
-          if (st && PB.status[st]) T(x + c.w / 2, y + 8, SP.statusWord(st), { size: 7, bold: true, align: 'c', color: PB.statusInk[st] });
+          Rc(x, y, c.w, RH, { fill: st && PB.status[st] ? PB.status[st] : (r.total ? PB.soft : null), stroke: PB.rule, lw: 0.4 });
+          if (st && PB.status[st]) T(x + c.w / 2, y + RH - 3, SP.statusWord(st), { size: RS, bold: true, align: 'c', color: PB.statusInk[st] });
         } else {
-          Rc(x, y, c.w, 11, { fill: r.total ? PB.soft : null, stroke: PB.rule, lw: 0.4 });
-          if (c.left) T(x + 4, y + 8, v, { size: 7, bold: true }); else T(x + c.w - 4, y + 8, v, { size: 7, bold: !!r.total, align: 'r' });
+          Rc(x, y, c.w, RH, { fill: r.total ? PB.soft : null, stroke: PB.rule, lw: 0.4 });
+          if (c.left) T(x + 4, y + RH - 3, v, { size: RS, bold: true }); else T(x + c.w - 4, y + RH - 3, v, { size: RS, bold: !!r.total, align: 'r' });
         }
         x += c.w;
       }
       cur = null;
-      y += 11;
+      y += RH;
     }
     y += 10;
   };
@@ -5644,15 +5862,17 @@ SP.publishPages = function publishPages(doc, ctx) {
     { h: 'Status', w: 64, status: true, v: () => '' }];
   const S = doc.stoplight;
   const totalRow = Object.assign({ total: true, fyText: 'Total', apLabel: 'Total', pmoLabel: 'Total' }, S.total);
-  if (!S.rows.length) { cur = nd('P'); T(PB.L, y + 8, 'No plan event in the spend plan is under this ' + (doc.kind === 'pmo' ? 'PMO' : 'appropriation') + ': there is no execution status to show.', { size: 8 }); cur = null; y += 20; }
+  const tabs = [];
+  if (!S.rows.length) {   }
   else if (doc.kind === 'ap') {
-    stopTable(doc.label + ' by fiscal year', [{ h: 'FY', w: 60, left: true, v: r => (r.total ? 'Total' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow]));
-    if (S.pmoRows.length) stopTable('Each PMO in ' + doc.label, [{ h: 'PMO', w: 170, left: true, v: r => r.pmoLabel }, { h: 'FY', w: 40, left: true, v: r => SP.fyText(r.fy) }]
-      .concat(figCols.filter(c => c.h !== 'Authorized ($M)' && c.h !== 'Unobligated ($M)')), S.pmoRows);
+    tabs.push([doc.label + ' by fiscal year', [{ h: 'FY', w: 60, left: true, v: r => (r.total ? 'Total' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow])]);
+    if (S.pmoRows.length) tabs.push(['Each PMO in ' + doc.label, [{ h: 'PMO', w: 170, left: true, v: r => r.pmoLabel }, { h: 'FY', w: 40, left: true, v: r => SP.fyText(r.fy) }]
+      .concat(figCols.filter(c => c.h !== 'Authorized ($M)' && c.h !== 'Unobligated ($M)')), S.pmoRows]);
   } else {
-    stopTable(doc.label + ' by appropriation and fiscal year', [{ h: 'Appropriation', w: 90, left: true, v: r => (r.total ? 'Total' : r.apLabel) },
-      { h: 'FY', w: 40, left: true, v: r => (r.total ? '' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow]));
+    tabs.push([doc.label + ' by appropriation and fiscal year', [{ h: 'Appropriation', w: 90, left: true, v: r => (r.total ? 'Total' : r.apLabel) },
+      { h: 'FY', w: 40, left: true, v: r => (r.total ? '' : SP.fyText(r.fy)) }].concat(figCols), S.rows.concat([totalRow])]);
   }
+  const notesOf = () => {
   const noteLines = [];
   if (C.mandOff) noteLines.push('Discretionary: Approved, Obligated and Remaining in this PDF are the Discretionary money alone. Every Mandatory plan event of the CCaR pull is unfunded here: it is in its CCaR record’s Required and Delta, and listed on the unfunded list at the end.');
   noteLines.push(SP.STATUS_LEGEND_TEXT);
@@ -5664,7 +5884,21 @@ SP.publishPages = function publishPages(doc, ctx) {
   noteLines.push('Figures on the spend plan pages are whole dollars, each rounded from its exact cents, so a total can differ by a dollar from the figures above it.');
   noteLines.push((C.ufrFiles && C.ufrFiles.length ? 'Unfunded list: ' + C.ufrFiles.map(f => SP.fyText(f.fy) + ' loaded ' + pb_isoWords(f.day) + (f.name ? ' (' + f.name + ')' : '')).join('; ') + '.'
     : 'No unfunded list is loaded: Required equals Approved on every line.'));
-  for (const n of noteLines) { const np = nd('P'); for (const l of SP.pdfWrap(n, 7, false, PB.R - PB.L)) { need(10); into(np, () => T(PB.L, y + 7, l, { size: 7, color: PB.mut })); y += 9; } }
+  return noteLines;
+  };
+  if (FOOT || y > 98) {
+    for (const t of tabs) for (const r of t[2]) for (const c of t[1]) c.v(r);
+    const nl = notesOf(), W = PB.R - PB.L;
+    for (const [rh, rs, ns, nh] of [[11, 7, 7, 9], [10, 7, 6.5, 8], [9.5, 7, 6.5, 8], [9, 6.5, 6.5, 8], [8.5, 6, 6, 7.2]]) {
+      [RH, RS, NS, NH] = [rh, rs, ns, nh];
+      const tot = tabs.reduce((a, t) => a + 34 + t[2].length * rh, 0) + (tabs.length ? 0 : 20) + nl.reduce((a, n) => a + SP.pdfWrap(n, ns, false, W).length * nh, 0) + 1;
+      if (y + tot <= LIM1) break;
+    }
+  }
+  if (!S.rows.length) { cur = nd('P'); T(PB.L, y + 8, 'No plan event in the spend plan is under this ' + (doc.kind === 'pmo' ? 'PMO' : 'appropriation') + ': there is no execution status to show.', { size: 8 }); cur = null; y += 20; }
+  for (const t of tabs) stopTable(t[0], t[1], t[2]);
+  for (const n of notesOf()) { const np = nd('P'); for (const l of SP.pdfWrap(n, NS, false, PB.R - PB.L)) { need(NH + 1); into(np, () => T(PB.L, y + NH - 2, l, { size: NS, color: PB.mut })); y += NH; } }
+  if (FOOT) { const was = pg; pg = pages[0]; foot(PB.bodyEnd - FOOT, true); pg = was; }
 
   const X = [18, 76, 204, 338, 424, 484, 542, 600, 658, 716, 774];
   let tab = null;
@@ -8974,7 +9208,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-21.2';
+SP.VERSION = '2026-12-21.5';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -9248,6 +9482,8 @@ function st_checkPulse(P) {
   return '';
 }
 const ST_POC = Object.freeze({ cols: 6, rows: 100, all: 12, roles: 24, cl: 40, rl: 120, al: 60, note: 150 });
+SP.PULSE_MAX = Object.freeze({ h: ST_PULSE.h, t: ST_PULSE.t, w: ST_PULSE.w, dn: ST_PULSE.dn, n: ST_PULSE.n, r: ST_PULSE.r, e: ST_PULSE.e,
+  cols: ST_POC.cols, cl: ST_POC.cl, rl: ST_POC.rl, al: ST_POC.al, note: ST_POC.note });
 const ST_POC_BO = 'Budget office';
 const st_pocId = x => typeof x === 'string' && /^[a-z0-9]{1,12}$/.test(x);
 const st_pocTwo = x => st_isObj(x) && (x.p === undefined || st_pulseCellOk(x.p)) && (x.a === undefined || st_pulseCellOk(x.a)) && (x.p !== undefined || x.a !== undefined);
@@ -9292,7 +9528,7 @@ function st_pocMerge(have, inc) {
   for (const r of inc.rows) {
     let mine = C.rows.find(x => K(x.l) === K(r.l));
     const cells = Object.keys(r.c || {});
-    left += cells.filter(k => !colOf.has(k)).reduce((t, k) => t + (r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0)), 0);
+    left += cells.filter(k => !colOf.has(k)).reduce((t, k) => t + st_pocCellN(r.c[k]), 0);
     if (!mine) { if (C.rows.length >= ST_POC.rows) continue; mine = { id: st_pocNewId(C.rows, 'r'), l: r.l, c: {} }; C.rows.push(mine); n++; }
     if (!mine.c) mine.c = {};
     for (const k of cells) if (colOf.has(k) && !mine.c[colOf.get(k)]) { mine.c[colOf.get(k)] = st_clone(r.c[k]); n++; }
@@ -10078,7 +10314,7 @@ SP.takeSettings = function takeSettings(text, name) {
   const plMeet = plIn && Array.isArray(plIn.meet) ? plIn.meet.filter(m => !plHave.meet.some(x => st_pulseSame(x, m))) : [];
   const plM = plIn && st_isObj(plIn.poc) ? st_pocMerge(plHave.poc, st_pocV2(plIn.poc, [])) : { C: plHave.poc, n: 0, left: 0 };
   const plPoc = plM.n;
-  if (plMsg.length || plMeet.length || plPoc) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
+  if (plMsg.length || plMeet.length || plPoc || plM.left) brings.push('Sustainment Pulse (' + plMsg.length + ' message' + (plMsg.length === 1 ? '' : 's') + ', ' + plMeet.length + ' date' + (plMeet.length === 1 ? '' : 's')
     + ', ' + plPoc + ' part' + (plPoc === 1 ? '' : 's') + ' of the points of contact' + (plM.left ? '; ' + plM.left + ' contact' + (plM.left === 1 ? '' : 's') + ' in columns past six left behind' : '') + ')');
   if (ysTake.length) brings.push('the start of the year for ' + st_list(ysTake.map(a => { const t = inc.pulls.yearStart[a.id].importedAt; return a.label + ' (the pull of ' + (typeof t === 'string' && t ? st_when(t) : 'an earlier date') + ')'; })));
   const mineSet = st_isObj(st.settings) && (!next || st_setJson(st.settings) !== st_setJson(next));
@@ -10446,6 +10682,8 @@ SP.sfwgSetRank = function sfwgSetRank(gk, keys) {
   st_sfwgPut(F);
   return true;
 };
+function st_pocCellN(v) { return !v || v.na ? 0 : (v.p ? 1 : 0) + (v.a ? 1 : 0); }
+SP.pulseCellN = st_pocCellN;
 function st_pulseF() { const st = SP.state; const P = st_isObj(st.pulse) ? st_clone(st.pulse) : {};
   if (!st_isObj(P.msg)) P.msg = {}; if (!Array.isArray(P.meet)) P.meet = []; if (!st_isObj(P.poc)) P.poc = {};
   if (P.poc.v !== 2) { if (!st_isObj(P.poc.bo)) P.poc.bo = {}; if (!st_isObj(P.poc.pmo)) P.poc.pmo = {}; } return P; }
@@ -10478,7 +10716,7 @@ SP.pulseSetMsg = function pulseSetMsg(ym, head, text, nowIso, from) {
   const had = st_own(P.msg, ym) ? JSON.stringify([P.msg[ym].h, P.msg[ym].t]) : null;
   if (!moved && (h ? had === JSON.stringify([h, t]) : had === null)) return { ok: true, changed: false };
   if (moved) delete P.msg[from];
-  if (h) P.msg[ym] = { h, t, at: nowIso || new Date().toISOString() }; else delete P.msg[ym];
+  if (h) P.msg[ym] = { h, t, at: nowIso || new Date().toISOString() }; else if (!moved) delete P.msg[ym];
   st_pulsePut(P);
   return { ok: true, changed: true };
 };
@@ -10541,13 +10779,13 @@ const st_pocNewId = (L, pre) => { let n = L.length + 1, id = pre + n; while (L.s
 SP.pulseSetRow = function pulseSetRow(id, x) {
   return st_pocEdit(C => {
     const l = st_pulseLine(x && x.l), at = id === null || id === undefined ? -1 : C.rows.findIndex(r => r.id === id);
-    if (id !== null && id !== undefined && at < 0) return { why: 'that row is no longer in the table' };
+    if (id !== null && id !== undefined && at < 0) return { why: 'that row is no longer in the points of contact' };
     if (!l) return { why: 'give the row a name (for example, Air Vehicle (AV))' };
     if (l.length > ST_POC.rl) return { why: 'a row’s name is at most ' + ST_POC.rl + ' characters (this one is ' + l.length + ')' };
     if (C.rows.some((r, i) => i !== at && SP.normKey(r.l) === SP.normKey(l))) return { why: 'there is already a row named “' + l + '”' };
-    if (at < 0 && C.rows.length >= ST_POC.rows) return { why: 'the table holds at most ' + ST_POC.rows + ' rows' };
+    if (at < 0 && C.rows.length >= ST_POC.rows) return { why: 'the points of contact hold at most ' + ST_POC.rows + ' rows' };
     const inC = x && st_isObj(x.c) ? x.c : {}, cells = at < 0 ? {} : Object.assign({}, C.rows[at].c || {});
-    for (const k of Object.keys(inC)) if (!C.cols.some(c => c.id === k)) return { why: 'that column is no longer in the table' };
+    for (const k of Object.keys(inC)) if (!C.cols.some(c => c.id === k)) return { why: 'that column is no longer in the points of contact' };
     for (const col of C.cols) {
       if (!st_own(inC, col.id)) continue;
       const v = inC[col.id] || {};
@@ -10595,11 +10833,11 @@ SP.pulseSetRole = function pulseSetRole(id, x) {
   });
 };
 SP.pulsePocDel = function pulsePocDel(kind, id) {
-  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the points of contact' };
   return st_pocEdit(C => { const at = C[kind].findIndex(x => x.id === id); if (at >= 0) C[kind].splice(at, 1); });
 };
 SP.pulsePocMove = function pulsePocMove(kind, id, dir) {
-  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the table' };
+  if (!ST_POC_KIND[kind]) return { ok: false, why: 'that is not part of the points of contact' };
   return st_pocEdit(C => {
     const L = C[kind], at = L.findIndex(x => x.id === id), to = at + (dir < 0 ? -1 : 1);
     if (at < 0) return { why: 'that ' + ST_POC_KIND[kind].what + ' is no longer listed' };
@@ -10609,17 +10847,17 @@ SP.pulsePocMove = function pulsePocMove(kind, id, dir) {
 SP.pulseColsLoss = function pulseColsLoss(cols) {
   const C = SP.pulseOf().poc, keep = new Set((Array.isArray(cols) ? cols : []).map(c => c && c.id).filter(Boolean));
   let n = 0;
-  for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) n += r.c[k].na ? 0 : (r.c[k].p ? 1 : 0) + (r.c[k].a ? 1 : 0);
+  for (const r of C.rows) for (const k of Object.keys(r.c || {})) if (!keep.has(k)) n += st_pocCellN(r.c[k]);
   return n;
 };
 SP.pulseSetCols = function pulseSetCols(cols) {
   return st_pocEdit(C => {
     const L = (Array.isArray(cols) ? cols : []).map(c => ({ id: c && c.id ? c.id : null, l: st_pulseLine(c && c.l) })).filter(c => c.l);
-    if (!L.length) return { why: 'the table needs at least one column' };
-    if (L.length > ST_POC.cols) return { why: 'the table holds at most ' + ST_POC.cols + ' columns' };
+    if (!L.length) return { why: 'the points of contact need at least one column' };
+    if (L.length > ST_POC.cols) return { why: 'the points of contact hold at most ' + ST_POC.cols + ' columns' };
     for (const c of L) if (c.l.length > ST_POC.cl) return { why: 'a column’s name is at most ' + ST_POC.cl + ' characters (“' + c.l + '” is ' + c.l.length + ')' };
     if (new Set(L.map(c => SP.normKey(c.l))).size !== L.length) return { why: 'two columns have the same name' };
-    for (const c of L) if (c.id !== null && !C.cols.some(x => x.id === c.id)) return { why: 'that column is no longer in the table' };
+    for (const c of L) if (c.id !== null && !C.cols.some(x => x.id === c.id)) return { why: 'that column is no longer in the points of contact' };
     if (new Set(L.filter(c => c.id).map(c => c.id)).size !== L.filter(c => c.id).length) return { why: 'a column is listed twice' };
     const next = [];
     for (const c of L) next.push({ id: c.id || st_pocNewId(next.concat(C.cols), 'c'), l: c.l });
@@ -10639,9 +10877,9 @@ SP.pulseSetPoc = function pulseSetPoc(pmo, ap, c) { return SP.pulseSetPocs(pmo, 
 SP.pulseSetPocs = function pulseSetPocs(pmo, cells) {
   if (SP.isViewOnly()) return ST_PULSE_RO;
   const ks = st_isObj(cells) ? Object.keys(cells) : [], C = SP.pulseOf().poc;
-  if (!ks.length || !ks.every(k => C.cols.some(c => c.id === k))) return { ok: false, why: 'that is not a column of the table' };
+  if (!ks.length || !ks.every(k => C.cols.some(c => c.id === k))) return { ok: false, why: 'that is not one of the columns' };
   const l = pmo === null ? ST_POC_BO : st_pulseLine(pmo);
-  if (!SP.normKey(l)) return { ok: false, why: 'a point of contact is for a row of the table' };
+  if (!SP.normKey(l)) return { ok: false, why: 'a point of contact is for one of the rows' };
   const row = C.rows.find(r => SP.normKey(r.l) === SP.normKey(l)), x = {};
   for (const k of ks) {
     const p = st_pocContact(cells[k], C.cols.find(c => c.id === k).l + ': ');
@@ -10663,7 +10901,7 @@ SP.pulseView = function pulseView(today) {
   const fy = SP.fyOfMonth(+day.slice(0, 4), +day.slice(5, 7)), f0 = Date.UTC(fy - 1, 9, 1), f1 = Date.UTC(fy, 9, 1);
   const len = Math.round((f1 - f0) / 864e5), gone = Math.round((t0 - f0) / 864e5);
   for (const m of meet) { const pos = m.days + gone; m.pos = pos >= 0 && pos < len ? pos : null; }
-  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, past: ms.slice(1).map(ym => Object.assign({ ym }, P.msg[ym])),
+  return { today: day, year: { fy, start: (fy - 1) + '-10-01', end: fy + '-09-30', len, gone, pct: Math.round(100 * gone / len) }, msg: ms.length ? Object.assign({ ym: ms[0] }, P.msg[ms[0]]) : null, msgs: P.msg,
     meet, next: ni < 0 ? null : meet[ni], after: ni < 0 ? null : meet.slice(ni + 1).find(m => m.k !== meet[ni].k) || meet[ni + 1] || null, poc: P.poc };
 };
 SP.viewOnlyHtml = function viewOnlyHtml(nowIso) {
@@ -13589,7 +13827,13 @@ function ui_pubCtx(Mp, P) {
   }
   return { program: typeof P.pub.program === 'string' ? P.pub.program : UI_PUB_PROGRAM, fm: P.pub.fm && typeof P.pub.fm === 'object' ? P.pub.fm : {}, asOfLabel: Mp.asOfLabel, today: ui_today(), dataDay: up ? up.oldest : '',
     uploaded: up ? up.text + (up.more ? ' (' + up.more + ')' : '') + '.' : '', emblem, model: Mp, bae: ui_rep(Mp), mandOff: !!(Mp.shown && Array.isArray(Mp.shown.lanes) && !Mp.shown.lanes.includes('mand')),
-    ufrFiles: Object.keys(P.ufr).sort().map(k => ({ fy: P.ufr[k].fy, name: P.ufr[k].name || '', day: ui_day(P.ufr[k].importedAt) })) };
+    ufrFiles: Object.keys(P.ufr).sort().map(k => ({ fy: P.ufr[k].fy, name: P.ufr[k].name || '', day: ui_day(P.ufr[k].importedAt) })), pulse: ui_pubPulse() };
+}
+function ui_pubPulse() {
+  const V = SP.pulseView(ui_today()), C = V.poc || {};
+  return { month: SP.monthWords(V.today.slice(0, 7)), msg: V.msg ? { ym: V.msg.ym, h: V.msg.h, t: V.msg.t || '' } : null,
+    dates: V.meet.filter(m => !m.past).slice(0, 5).map(m => ({ day: ui_plDay(m.d), nm: ui_plNm(m), w: m.w || '', when: ui_plDays(m.days) })),
+    roles: (C.roles || []).map(o => ({ r: o.r, n: o.n })), cols: C.cols || [], rows: C.rows || [], all: C.all || [] };
 }
 function ui_vPublish(M) {
   const { Mp, P, D } = ui_pubData(M), vo = ui_vo(), Rd = ui_pubData(M, 'd');
@@ -14552,6 +14796,7 @@ function ui_vHelpAll() {
       + 'An office with no one named says so, with <strong>Add a contact</strong>. <strong>Columns…</strong> names the appropriations (the four to start with, up to six). The lines for <strong>All PMOs</strong> (one subject, its primary and alternate) are the last card, and a note of your own, one line, such as when the list takes effect, is under them. '
       + 'Press a card’s name (it has a pencil beside it) to change the whole office, or a line or a box to change it. All of it is typed here by hand and never read from the CCaR pull. An email opens your mail program.',
       'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates, rows, lines, roles and empty cells this page does not have yet.',
+      '<strong>Print</strong>, in the band at the top, prints the page as a one-page bulletin on an upright Letter sheet, with the CUI marking at its top and its foot: the portfolio’s name, the message, the clock beside Coming up, the roles and a card for each office. No button is printed. A very long message or contact list can run onto a second sheet.',
     ])
     + '<h3 class="sub">The Outlook: Month and Annual</h3>' + li([
       '<strong>Outlook</strong>, under Briefing, has <strong>Month</strong> and <strong>Annual</strong> at its top. It opens on Month, the Monthly Outlook: one page for the month, headed F-35 Sustainment Portfolio: 30 days is the month after Data through, 60 the one after it, 90 the third. It is '
@@ -15112,7 +15357,7 @@ function ui_offWords(M) {
 const UI_PL_KIND = { sfwg: ['SFWG', 'Sustainment Financial Working Group'], sfcb: ['SFCB', 'Sustainment Financial Control Board'], other: ['Other', 'Another date'] };
 function ui_plNm(m) { return m.k === 'other' ? String(m.n || 'Other') : (UI_PL_KIND[m.k] || ['A date'])[0]; }
 function ui_plLong(m) { return m.k === 'other' ? String(m.n || 'Other') : (UI_PL_KIND[m.k] || ['', 'A date'])[1]; }
-function ui_plCan() { return !ui_vo() && typeof SP.pulseSetMsg === 'function'; }
+function ui_plCan() { return !ui_vo(); }
 function ui_plDays(n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n > 1 ? 'in ' + n + ' days' : n === -1 ? 'yesterday' : -n + ' days ago'; }
 function ui_plDay(d) { const w = SP.dayWords(d); return w ? w.replace(/ \d{4}$/, '') : ''; }
 function ui_plText(t) { return String(t || '').split(/\n\s*\n/).filter(x => x.trim()).map(p => '<p>' + ui_e(p.trim()).replace(/\n/g, '<br>') + '</p>').join(''); }
@@ -15122,11 +15367,13 @@ SP.pulsePocSeed = function pulsePocSeed() {
   if (M) for (const r of ui_reqs(M)) if (r.pmo && r.pmo !== ENG_BLANK.pmo && SP.normKey(r.pmo) && !rows.has(SP.normKey(r.pmo))) rows.set(SP.normKey(r.pmo), r.pmo);
   return [...rows.values()];
 };
-const UI_PL_COLS = 6;
+const UI_PL_POCF = ['poc', 'cols', 'all', 'role', 'note'];
+const UI_PL_ED = { pledmsg: 'msg', pledmeet: 'meet', pledpoc: 'poc', pledall: 'all', pledrole: 'role' };
+const UI_PL_COLS = SP.PULSE_MAX.cols;
 const ui_plNoC = () => ({ n: '', r: '', e: '' });
+const ui_plVac = n => /^vacant$/i.test(n) ? ' plvac' : '';
 const ui_plHas = C => C.rows.some(r => Object.keys(r.c || {}).length) || C.all.length || C.roles.length || !!C.note;
-function ui_plInitials(n) { const w = String(n || '').split(/\s+/).filter(Boolean); return ((w[0] || '')[0] || '') + (w.length > 1 ? w[w.length - 1][0] : ''); }
-function ui_plMail(e, vo) { return e ? '<a class="plmail" href="mailto:' + ui_e(e) + '">' + ui_e(e) + '</a>' : ''; }
+function ui_plMail(e) { return e ? '<a class="plmail" href="mailto:' + ui_e(e) + '">' + ui_e(e) + '</a>' : ''; }
 
 function ui_plOpen(kind, x) {
   const today = ui_today();
@@ -15166,12 +15413,12 @@ function ui_plBack(F) {
   if (!F) return null;
   if (F.kind === 'msg') return ['pledmsg:' + F.ym, 'pledmsg:new'];
   if (F.kind === 'meet') return F.id ? ['pledmeetc:' + F.id, 'pledmeet:' + F.id, 'pledmeet:new'] : ['pledmeet:new'];
-  if (F.kind === 'poc') return F.id ? ['pledpoc:' + F.id, 'pledpocl:' + F.id, 'pladd:poc'] : ['pladd:poc'];
+  if (F.kind === 'poc') return F.id ? ['pledpoc:' + F.id, 'pledpocadd:' + F.id, 'pladd:poc'] : ['pladd:poc'];
   if (F.kind === 'all') return F.id ? ['pledall:' + F.id, 'pladd:all'] : ['pladd:all'];
   if (F.kind === 'role') return F.id ? ['pledrole:' + F.id, 'pladd:role'] : ['pladd:role'];
   return ['pladd:' + F.kind];
 }
-const ui_plRowN = r => Object.values(r && r.c || {}).reduce((t, v) => t + (v.na ? 0 : (v.p ? 1 : 0) + (v.a ? 1 : 0)), 0);
+const ui_plRowN = r => Object.values(r && r.c || {}).reduce((t, v) => t + SP.pulseCellN(v), 0);
 const ui_plAsk = q => { try { return !!window.confirm(q); } catch (e) { return false; } };
 function ui_plMove(dir) {
   const F = ui_plRead(), kind = F && { poc: 'rows', all: 'all', role: 'roles' }[F.kind];
@@ -15230,52 +15477,51 @@ function ui_plSave(del) {
   ui_say(r.changed ? said + ' Save to keep it in this page’s file.' : 'Nothing changed.', 'ok');
   ui_render();
 }
-function ui_plFormHtml(kind) {
-  const F = ui.pl.ed;
+function ui_plFormHtml(kind, PC) {
+  const F = ui.pl.ed, X = SP.PULSE_MAX;
   if (!F || F.kind !== kind) return '';
   const fld = (label, inner, cls) => '<label class="plfld' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span>' + inner + '</label>';
   const txt = (n, val, max, extra) => '<input type="text" data-act="plf" data-f="' + n + '" maxlength="' + max + '" value="' + ui_e(val) + '" data-fkey="plf:' + n + '"' + (extra || '') + '>';
   const err = F.err ? '<p class="uerr" role="alert" id="uiPlErr">' + ui_e(F.err) + '</p>' : '';
-  const acts = (save, del) => '<div class="acts"><button type="button" class="primary" data-act="plsave" data-fkey="pl:save">' + save + '</button>'
-    + '<button type="button" data-act="plcancel" data-fkey="pl:cancel">Cancel</button>' + (del ? '<button type="button" data-act="pldel" data-fkey="pl:del">' + del + '</button>' : '') + '</div>';
+  const acts = (save, del, mv) => '<div class="acts"><button type="button" class="primary" data-act="plsave" data-fkey="pl:save">' + save + '</button>'
+    + '<button type="button" data-act="plcancel" data-fkey="pl:cancel">Cancel</button>'
+    + (mv && F.id ? '<button type="button" data-act="plmove" data-v="-1" data-fkey="pl:up">Move up</button><button type="button" data-act="plmove" data-v="1" data-fkey="pl:down">Move down</button>' : '')
+    + (del ? '<button type="button" data-act="pldel" data-fkey="pl:del">' + del + '</button>' : '') + '</div>';
   if (kind === 'msg') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.from ? 'Edit the message' : 'Write a message') + '">'
-    + '<div class="plfrow">' + fld('Month', '<input type="month" data-act="plf" data-f="ym" data-fkey="plf:ym" value="' + ui_e(F.ym) + '">') + fld('Headline', txt('h', F.h, 150), 'plwide') + '</div>'
-    + fld('Message', '<textarea data-act="plf" data-f="t" data-fkey="plf:t" rows="7" maxlength="4000">' + ui_e(F.t) + '</textarea>', 'plwide plblock')
+    + '<div class="plfrow">' + fld('Month', '<input type="month" data-act="plf" data-f="ym" data-fkey="plf:ym" value="' + ui_e(F.ym) + '">') + fld('Headline', txt('h', F.h, X.h), 'plwide') + '</div>'
+    + fld('Message', '<textarea data-act="plf" data-f="t" data-fkey="plf:t" rows="7" maxlength="' + X.t + '">' + ui_e(F.t) + '</textarea>', 'plwide plblock')
     + '<p class="cardnote">A blank line starts a new paragraph. Each month keeps its own message; the newest month’s is the one shown, and the months before it are listed under it.</p>'
     + err + acts(F.from ? 'Save the message' : 'Add the message', F.from ? 'Take this message off' : '') + '</div>';
   if (kind === 'meet') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the date' : 'Add a date') + '"><div class="plfrow">'
     + fld('Day', '<input type="date" data-act="plf" data-f="d" data-fkey="plf:d" value="' + ui_e(F.d) + '">')
     + fld('Kind', '<select data-act="plf" data-f="k" data-fkey="plf:k">' + Object.keys(UI_PL_KIND).map(k => '<option value="' + k + '"' + (F.k === k ? ' selected' : '') + '>' + (k === 'other' ? 'Other (name it)' : UI_PL_KIND[k][0]) + '</option>').join('') + '</select>')
-    + (F.k === 'other' ? fld('Name', txt('n', F.n, 40, ' placeholder="For example, Spend plans due"'), 'plname') : '')
-    + fld('What it covers (optional)', txt('w', F.w, 150), 'plwide') + '</div>' + err + acts(F.id ? 'Save the date' : 'Add the date', F.id ? 'Take it off' : '') + '</div>';
-  const mail = (n, val, lab) => '<input type="email" data-act="plf" data-f="' + n + '" maxlength="120" value="' + ui_e(val) + '" data-fkey="plf:' + n + '" aria-label="' + ui_e(lab) + '">';
+    + (F.k === 'other' ? fld('Name', txt('n', F.n, X.dn, ' placeholder="For example, Spend plans due"'), 'plname') : '')
+    + fld('What it covers (optional)', txt('w', F.w, X.w), 'plwide') + '</div>' + err + acts(F.id ? 'Save the date' : 'Add the date', F.id ? 'Take it off' : '') + '</div>';
+  const mail = (n, val, lab) => '<input type="email" data-act="plf" data-f="' + n + '" maxlength="' + X.e + '" value="' + ui_e(val) + '" data-fkey="plf:' + n + '" aria-label="' + ui_e(lab) + '">';
   const two = (pre, V, lab) => ['p', 'a'].map(w => { const L = lab + (w === 'p' ? ', primary' : ', alternate');
     return '<div class="plfrow plpocrow"><span class="plap">' + (w === 'p' ? 'Primary' : 'Alternate') + '</span>'
-      + fld('Name', txt(pre + w + '.n', V[w].n, 80, ' aria-label="' + ui_e(L) + ': name"'))
-      + fld('Role', txt(pre + w + '.r', V[w].r, 80, ' aria-label="' + ui_e(L) + ': role"'))
+      + fld('Name', txt(pre + w + '.n', V[w].n, X.n, ' aria-label="' + ui_e(L) + ': name"'))
+      + fld('Role', txt(pre + w + '.r', V[w].r, X.r, ' aria-label="' + ui_e(L) + ': role"'))
       + fld('Email', mail(pre + w + '.e', V[w].e, L + ': email'), 'plmailf') + '</div>'; }).join('');
-  const moves = F.id ? '<button type="button" data-act="plmove" data-v="-1" data-fkey="pl:up">Move up</button><button type="button" data-act="plmove" data-v="1" data-fkey="pl:down">Move down</button>' : '';
-  const acts2 = (save, del) => '<div class="acts"><button type="button" class="primary" data-act="plsave" data-fkey="pl:save">' + save + '</button>'
-    + '<button type="button" data-act="plcancel" data-fkey="pl:cancel">Cancel</button>' + moves + (del ? '<button type="button" data-act="pldel" data-fkey="pl:del">' + del + '</button>' : '') + '</div>';
-  if (kind === 'poc') { const C = SP.pulseOf().poc, h = F.id ? 'The row ' + (C.rows.find(x => x.id === F.id) || F).l : 'A new row';
+  if (kind === 'poc') { const C = PC, h = F.id ? 'The row ' + (C.rows.find(x => x.id === F.id) || F).l : 'A new row';
     return '<div class="pled" id="uiPlEd" role="group" aria-label="' + ui_e(h) + '"><h4 class="sub">' + ui_e(h) + '</h4>'
-      + '<div class="plfrow">' + fld('Name of the row', txt('l', F.l, 120, ' placeholder="For example, Air Vehicle (AV)"'), 'plwide') + '</div>'
+      + '<div class="plfrow">' + fld('Name of the row', txt('l', F.l, X.rl, ' placeholder="For example, Air Vehicle (AV)"'), 'plwide') + '</div>'
       + C.cols.map(c => { const V = F.c[c.id];
         return '<fieldset class="plcolf"><legend>' + ui_e(c.l) + '</legend><label class="chk plnachk"><input type="checkbox" data-act="plf" data-f="' + ui_e(c.id) + '.na" data-fkey="plf:' + ui_e(c.id) + '.na"' + (V.na ? ' checked' : '') + '> N/A: this column does not apply to the row</label>'
           + (V.na ? '' : two(c.id + '.', V, c.l)) + '</fieldset>'; }).join('')
-      + '<p class="cardnote">Leave a column’s boxes empty when the row has no contact for it. The alternate needs a primary.</p>' + err + acts2(F.id ? 'Save the row' : 'Add the row', F.id ? 'Take this row off' : '') + '</div>'; }
+      + '<p class="cardnote">Leave a column’s boxes empty when the row has no contact for it. The alternate needs a primary.</p>' + err + acts(F.id ? 'Save the row' : 'Add the row', F.id ? 'Take this row off' : '', true) + '</div>'; }
   if (kind === 'cols') return '<div class="pled" id="uiPlEd" role="group" aria-label="The columns"><h4 class="sub">The columns</h4>'
-    + F.cols.map((c, i) => '<div class="plfrow plcolrow">' + fld('Column ' + (i + 1), txt('c' + i, c.l, 40, c.id ? '' : ' placeholder="Empty: no column"'), 'plwide')
+    + F.cols.map((c, i) => '<div class="plfrow plcolrow">' + fld('Column ' + (i + 1), txt('c' + i, c.l, X.cl, c.id ? '' : ' placeholder="Empty: no column"'), 'plwide')
       + '<button type="button" data-act="plcolmove" data-i="' + i + '" data-v="-1" data-fkey="plcm:' + i + ':u"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move column ' + (i + 1) + ' left">Move left</button>'
       + '<button type="button" data-act="plcolmove" data-i="' + i + '" data-v="1" data-fkey="plcm:' + i + ':d"' + (i === F.cols.length - 1 ? ' disabled' : '') + ' aria-label="Move column ' + (i + 1) + ' right">Move right</button></div>').join('')
-    + '<p class="cardnote">Up to six columns, in this order. Renaming a column keeps its contacts; emptying its box takes it off, with its contacts (you are asked first).</p>' + err + acts('Save the columns', '') + '</div>';
+    + '<p class="cardnote">Up to ' + X.cols + ' columns, in this order. Renaming a column keeps its contacts; emptying its box takes it off, with its contacts (you are asked first).</p>' + err + acts('Save the columns', '') + '</div>';
   if (kind === 'all') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the line for all PMOs' : 'Add a line for all PMOs') + '"><h4 class="sub">' + (F.id ? 'A line for all PMOs' : 'A new line for all PMOs') + '</h4>'
-    + '<div class="plfrow">' + fld('What it covers', txt('l', F.l, 60, ' placeholder="For example, Initial Spares"'), 'plwide') + '</div>' + two('', F, 'All PMOs')
-    + err + acts2(F.id ? 'Save the line' : 'Add the line', F.id ? 'Take this line off' : '') + '</div>';
+    + '<div class="plfrow">' + fld('What it covers', txt('l', F.l, X.al, ' placeholder="For example, Initial Spares"'), 'plwide') + '</div>' + two('', F, 'All PMOs')
+    + err + acts(F.id ? 'Save the line' : 'Add the line', F.id ? 'Take this line off' : '', true) + '</div>';
   if (kind === 'role') return '<div class="pled" id="uiPlEd" role="group" aria-label="' + (F.id ? 'Edit the role' : 'Add a role') + '"><div class="plfrow">'
-    + fld('Role', txt('r', F.r, 80, ' placeholder="For example, Branch Chief"'), 'plwide') + fld('Who holds it', txt('n', F.n, 80, ' placeholder="A name, or VACANT"'), 'plwide') + '</div>'
-    + err + acts2(F.id ? 'Save the role' : 'Add the role', F.id ? 'Take this role off' : '') + '</div>';
-  return '<div class="pled" id="uiPlEd" role="group" aria-label="The note under the contacts"><div class="plfrow">' + fld('Note under the contacts (one line)', txt('t', F.t, 150, ' placeholder="For example, Takes effect 1 January"'), 'plwide') + '</div>'
+    + fld('Role', txt('r', F.r, X.r, ' placeholder="For example, Branch Chief"'), 'plwide') + fld('Who holds it', txt('n', F.n, X.n, ' placeholder="A name, or VACANT"'), 'plwide') + '</div>'
+    + err + acts(F.id ? 'Save the role' : 'Add the role', F.id ? 'Take this role off' : '', true) + '</div>';
+  return '<div class="pled" id="uiPlEd" role="group" aria-label="The note under the contacts"><div class="plfrow">' + fld('Note under the contacts (one line)', txt('t', F.t, X.note, ' placeholder="For example, Takes effect 1 January"'), 'plwide') + '</div>'
     + err + acts('Save the line', F.t ? 'Take it off' : '') + '</div>';
 }
 const UI_PL_R = { sfwg: 132, sfcb: 102, other: 162 };
@@ -15308,33 +15554,34 @@ function ui_plClock(V) {
   return '<svg class="plclock" id="uiPlClock" viewBox="0 0 400 400" role="img" aria-label="' + ui_e(say) + '">' + g + '</svg>';
 }
 function ui_vPulse(M) {
-  const can = ui_plCan(), V = SP.pulseView(ui_today()), P = SP.pulseOf(), U = ui.pl;
-  const msgYm = U.read && P.msg[U.read] ? U.read : V.msg ? V.msg.ym : null, msg = msgYm ? Object.assign({ ym: msgYm }, P.msg[msgYm]) : null;
+  const can = ui_plCan(), V = SP.pulseView(ui_today()), MS = V.msgs, PC = V.poc, U = ui.pl;
+  const msgYm = U.read && MS[U.read] ? U.read : V.msg ? V.msg.ym : null, msg = msgYm ? Object.assign({ ym: msgYm }, MS[msgYm]) : null;
   const nx = V.next ? '<div class="plnext" id="uiPlNext"><b>Next: ' + ui_e(ui_plNm(V.next)) + ', ' + ui_e(ui_plDay(V.next.d)) + '</b><span>' + ui_e(ui_plDays(V.next.days))
     + (V.after ? ' · then ' + ui_e(ui_plNm(V.after)) + ', ' + ui_e(ui_plDay(V.after.d)) : '') + '</span></div>' : '';
-  const head = '<div class="plmast"><h2 class="pltitle">Sustainment Pulse <span>· ' + ui_e(SP.monthWords(msg ? msg.ym : V.today.slice(0, 7))) + '</span></h2>' + nx + '</div>';
-  const others = Object.keys(P.msg).sort().reverse().filter(ym => ym !== (msg && msg.ym));
+  const pr = '<button type="button" data-act="plprint" data-fkey="plprint" id="uiPlPrint">Print</button>';
+  const head = '<div class="plmast"><div class="plmastt"><span class="plport">' + ui_e(UI_OL_PORTFOLIO) + '</span><h2 class="pltitle">Sustainment Pulse <span>· ' + ui_e(SP.monthWords(msg ? msg.ym : V.today.slice(0, 7))) + '</span></h2></div>'
+    + '<span class="plprinted">Printed ' + ui_e(SP.dayWords(V.today)) + '</span><div class="plmastr">' + nx + pr + '</div></div>';
+  const others = Object.keys(MS).sort().reverse().filter(ym => ym !== (msg && msg.ym));
   const past = others.length ? '<p class="plpast">' + (U.read ? 'Other messages: ' : 'Past messages: ') + others.map(ym => '<button type="button" class="tg pllink" data-act="plread" data-v="' + ym + '" data-fkey="plread:' + ym + '">' + ui_e(SP.monthWords(ym)) + '</button>').join(' · ')
     + '</p>' : '';
   const editing = U.ed && U.ed.kind === 'msg';
-  const msgBody = editing ? ui_plFormHtml('msg')
+  const msgBody = editing ? ui_plFormHtml('msg', PC)
     : msg ? '<span class="plkk">' + ui_e(SP.monthWords(msg.ym)) + ' message' + (V.msg && msg.ym !== V.msg.ym ? ' · an earlier month' : '') + '</span><h3 class="plhead">' + ui_e(msg.h) + '</h3><div class="pltext">' + ui_plText(msg.t) + '</div>' + past
       + (can ? '<div class="acts"><button type="button" data-act="pledmsg" data-v="' + msg.ym + '" data-fkey="pledmsg:' + msg.ym + '">Edit this message</button>'
         + '<button type="button" data-act="pledmsg" data-v="" data-fkey="pledmsg:new">Write a message</button>' + (U.read && V.msg && U.read !== V.msg.ym ? '<button type="button" data-act="plread" data-v="" data-fkey="plread:back">Back to the newest</button>' : '') + '</div>'
         : U.read && V.msg && U.read !== V.msg.ym ? '<div class="acts"><button type="button" data-act="plread" data-v="" data-fkey="plread:back">Back to the newest</button></div>' : '')
     : '<span class="plkk">Monthly message</span><p class="none" id="uiPlNoMsg">No message yet.</p>' + (can ? '<div class="acts"><button type="button" class="primary" data-act="pledmsg" data-v="" data-fkey="pledmsg:new">Write a message</button></div>' : '');
   const msgCard = '<section class="plcard plmsg" id="uiPlMsg" aria-label="Monthly message">' + msgBody + '</section>';
-  const nm = m => ui_plNm(m);
   const pill = m => m.past ? 'held' : ui_plDays(m.days);
-  const edit = (m, fk) => can ? '<button type="button" data-act="pledmeet" data-v="' + ui_e(m.id) + '" data-fkey="' + fk + ':' + ui_e(m.id) + '" aria-label="Edit the ' + ui_e(nm(m)) + ' on ' + ui_e(SP.dayWords(m.d)) + '">Edit</button>' : '';
+  const edit = (m, fk) => can ? '<button type="button" data-act="pledmeet" data-v="' + ui_e(m.id) + '" data-fkey="' + fk + ':' + ui_e(m.id) + '" aria-label="Edit the ' + ui_e(ui_plNm(m)) + ' on ' + ui_e(SP.dayWords(m.d)) + '">Edit</button>' : '';
   const inYr = V.meet.filter(m => m.pos !== null), lastHeld = inYr.filter(m => m.past).slice(-1), ahead = inYr.filter(m => !m.past);
   const CU_MAX = 8, cu = lastHeld.concat(ahead.slice(0, CU_MAX)), more = ahead.length - Math.min(ahead.length, CU_MAX);
   const fyW = SP.fyText(V.year.fy);
   const cuList = cu.length ? '<ol class="plcul" id="uiPlCu">' + cu.map(m => { const next = V.next && V.next.id === m.id;
     return '<li class="plm plcu pl-' + m.k + (m.past ? ' plpastm' : '') + (next ? ' plnextm' : '') + '"><span class="pld">' + ui_e(String(+m.d.slice(8, 10))) + '<small>' + ui_e(SP.CAL_MONTHS[+m.d.slice(5, 7) - 1]) + '</small></span>'
-      + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(nm(m)) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + '</span></span>'
+      + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(ui_plNm(m)) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + '</span></span>'
       + '<span class="plc pldue">' + ui_e(pill(m)) + '</span>' + edit(m, 'pledmeetc') + '</li>'; }).join('') + '</ol>'
-      + (more ? '<p class="plmore">And ' + more + ' more later in ' + ui_e(fyW) + ': Every date lists them.</p>' : ahead.length ? '' : '<p class="plmore">No more dates in ' + ui_e(fyW) + '.</p>')
+      + (more ? '<p class="plmore">And ' + more + ' more later in ' + ui_e(fyW) + '<span class="plmoreb">: Every date lists them</span>.</p>' : ahead.length ? '' : '<p class="plmore">No more dates in ' + ui_e(fyW) + '.</p>')
     : '<p class="none" id="uiPlNoMeet">' + (V.meet.length ? 'No dates in ' + ui_e(fyW) + ' yet.' : 'No dates yet.') + '</p>';
   const tl = V.meet.length ? '<ol class="pltl" id="uiPlTl">' + V.meet.map((m, i) => {
     const today = i > 0 && V.meet[i - 1].past && !m.past || (i === 0 && !m.past && V.meet.some(x => x.past));
@@ -15342,35 +15589,36 @@ function ui_vPulse(M) {
     const next = V.next && V.next.id === m.id;
     return line + '<li class="plm pl-' + m.k + (m.past ? ' plpastm' : '') + (next ? ' plnextm' : '') + '"><span class="pld">' + ui_e(String(+m.d.slice(8, 10))) + '<small>' + ui_e(SP.CAL_MONTHS[+m.d.slice(5, 7) - 1]) + ' ' + ui_e(m.d.slice(2, 4)) + '</small></span>'
       + '<span class="plk" aria-hidden="true"></span><span class="plw"><b>' + ui_e(ui_plLong(m)) + '</b>' + (m.w ? '<span>' + ui_e(m.w) + '</span>' : '') + '<span class="plsr">' + ui_e(SP.dayWords(m.d)) + (m.past ? ', past' : ', ' + ui_plDays(m.days)) + '</span></span>'
-      + '<span class="plc">' + ui_e(m.k === 'other' ? 'Other' : nm(m)) + (next ? ' · ' + ui_e(ui_plDays(m.days)) : '') + '</span>' + edit(m, 'pledmeet') + '</li>';
+      + '<span class="plc">' + ui_e(m.k === 'other' ? 'Other' : ui_plNm(m)) + (next ? ' · ' + ui_e(ui_plDays(m.days)) : '') + '</span>' + edit(m, 'pledmeet') + '</li>';
   }).join('') + '</ol>' : '<p class="none">No dates yet.</p>';
   const lg = '<p class="pllg"><span class="pl-sfwg"><span class="plk" aria-hidden="true"></span>SFWG</span><span class="pl-sfcb"><span class="plk" aria-hidden="true"></span>SFCB</span><span class="pl-other"><span class="plk" aria-hidden="true"></span>Other</span><span class="pltodaylg"><span class="plhand" aria-hidden="true"></span>Today</span></p>';
   const allBtn = V.meet.length ? '<button type="button" data-act="plall" data-fkey="plall" aria-pressed="' + (U.all ? 'true' : 'false') + '" aria-controls="uiPlAll">Every date (' + V.meet.length + ')</button>' : '';
+  const addD = can && !(U.ed && U.ed.kind === 'meet');
   const rhCard = '<section class="plcard plrh" id="uiPlRh" aria-label="Key dates"><span class="plkk">Battle rhythm · ' + ui_e(fyW) + '</span><h3 class="plhead">SFWG, SFCB and other dates</h3>'
-    + ui_plFormHtml('meet')
+    + ui_plFormHtml('meet', PC)
     + '<div class="plclockrow"><div class="plclockw">' + ui_plClock(V) + lg + '</div><div class="plcuw"><h4 class="sub">Coming up</h4>' + cuList + '</div></div>'
-    + (can && !(U.ed && U.ed.kind === 'meet') || allBtn ? '<div class="acts">' + (can && !(U.ed && U.ed.kind === 'meet') ? '<button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a date</button>' : '') + allBtn + '</div>' : '')
+    + (addD || allBtn ? '<div class="acts">' + (addD ? '<button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a date</button>' : '') + allBtn + '</div>' : '')
     + (U.all && V.meet.length ? '<div class="plall" id="uiPlAll"><h4 class="sub">Every date, every year</h4>' + tl + '</div>' : '') + '</section>';
-  const PC = P.poc, cols = PC.cols, has = ui_plHas(PC), ed = U.ed && ['poc', 'cols', 'all', 'role', 'note'].includes(U.ed.kind) ? U.ed.kind : '';
+  const cols = PC.cols, has = ui_plHas(PC), ed = U.ed && UI_PL_POCF.includes(U.ed.kind) ? U.ed.kind : '';
   const pc = i => ' pc' + (i % UI_PL_COLS);
-  const who = (c, alt) => c ? '<span class="' + (alt ? 'plalt' : 'plpri') + '">' + (alt ? '<span class="plaltk">Alt</span>' : '') + '<span class="pln' + (/^vacant$/i.test(c.n) ? ' plvac' : '') + '">' + ui_e(c.n || '—') + '</span>'
+  const who = (c, alt) => c ? '<span class="' + (alt ? 'plalt' : 'plpri') + '"><span class="plkey">' + (alt ? 'Alt' : 'Primary') + '</span><span class="pln' + ui_plVac(c.n) + '">' + ui_e(c.n || '—') + '</span>'
     + (c.r ? '<span class="plr">' + ui_e(c.r) + '</span>' : '') + ui_plMail(c.e) + '</span>' : '';
-  const ppl = (v, av) => '<div class="plp' + (av ? '' : ' plnoav') + '">' + (av ? '<span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(v.p ? v.p.n : v.a.n)) + '</span>' : '') + who(v.p, false) + who(v.a, true) + '</div>';
+  const ppl = v => '<div class="plp">' + who(v.p, false) + who(v.a, true) + '</div>';
   const pen = '<svg class="plpen" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11.2 2.3l2.5 2.5L5.4 13.1 2.3 13.7l.6-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const nmB = (act, id, fk, lab, txt) => can ? '<button type="button" class="plnm" data-act="' + act + '" data-v="' + ui_e(id) + '" data-fkey="' + fk + ':' + ui_e(id) + '" aria-label="' + ui_e(lab) + '"><span>' + ui_e(txt) + '</span>' + pen + '</button>' : ui_e(txt);
   const card = r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
     return '<section class="plo' + (got.length ? '' : ' ploempty') + '" aria-label="' + ui_e(r.l) + '"><h4 class="ploh">' + nmB('pledpoc', r.id, 'pledpoc', 'Edit the row ' + r.l, r.l) + '</h4>'
-      + (got.length ? '<ul class="plol">' + got.map(([c, i, v]) => '<li class="' + pc(i).trim() + '"><span class="pltag">' + ui_e(c.l) + '</span>' + (v.na ? '<span class="plnav">N/A</span>' : ppl(v, true)) + '</li>').join('') + '</ul>'
-        : '<p class="plonone">No one named yet' + (can ? ' · <button type="button" class="plnm ploadd" data-act="pledpoc" data-v="' + ui_e(r.id) + '" data-fkey="pledpocadd:' + ui_e(r.id) + '" aria-label="Add a contact to ' + ui_e(r.l) + '"><span>Add a contact</span></button>' : '') + '</p>') + '</section>'; };
+      + (got.length ? '<ul class="plol">' + got.map(([c, i, v]) => '<li class="' + pc(i).trim() + '"><span class="pltag">' + ui_e(c.l) + '</span>' + (v.na ? '<span class="plnav">N/A</span>' : ppl(v)) + '</li>').join('') + '</ul>'
+        : '<p class="plonone">No one named yet' + (can ? '<span class="ploadds"> · <button type="button" class="plnm ploadd" data-act="pledpoc" data-v="' + ui_e(r.id) + '" data-fkey="pledpocadd:' + ui_e(r.id) + '" aria-label="Add a contact to ' + ui_e(r.l) + '"><span>Add a contact</span></button></span>' : '') + '</p>') + '</section>'; };
   const allC = PC.all.length ? '<section class="plo ploall" id="uiPlAllPmo" aria-label="All PMOs"><h4 class="ploh">All PMOs</h4><ul class="plol">'
-    + PC.all.map(x => '<li><span class="pltag pltagn">' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</span>' + ppl(x, false) + '</li>').join('') + '</ul></section>' : '';
+    + PC.all.map(x => '<li><span class="pltag pltagn">' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</span>' + ppl(x) + '</li>').join('') + '</ul></section>' : '';
   const cards = PC.rows.length || PC.all.length ? '<div class="plcards" id="uiPlPoc">' + PC.rows.map(card).join('') + allC + '</div>' : '';
-  const roleL = PC.roles.length ? '<h4 class="sub">Key leadership and roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
+  const roleL = PC.roles.length ? '<h4 class="sub">Key leadership and roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + ui_plVac(x.n) + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
   const note = PC.note ? '<p class="plnote" id="uiPlNote">' + ui_e(PC.note) + '</p>' : '';
   const add = (k, lab) => '<button type="button" data-act="pladd" data-v="' + k + '" data-fkey="pladd:' + k + '">' + lab + '</button>';
   const keep = can && !ed ? '<div class="acts" id="uiPlPocActs">' + add('poc', 'Add a row') + add('cols', 'Columns…') + add('all', 'Add a line for all PMOs') + add('role', 'Add a role') + add('note', PC.note ? 'Edit the note' : 'Add a note') + '</div>' : '';
   const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">Who supports you</h3>'
-    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a card’s name, a line or a box to change it.</p>' : '') + (has || can ? roleL + cards + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
+    + (ed ? ui_plFormHtml(ed, PC) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a card’s name, a line or a box to change it.</p>' : '') + (has || can ? roleL + cards + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
   return '<div class="pl" id="uiPulse">' + head + msgCard + rhCard + pocCard + '</div>';
 }
 function ui_drawMain(M) {
@@ -15855,7 +16103,8 @@ function ui_onClick(ev) {
       ui_render();
       break;
     }
-    case 'olprint': {
+    case 'olprint':
+    case 'plprint': {
       try { window.print(); } catch (e) { ui_say('This browser could not open its print window.', 'warn'); }
       break;
     }
@@ -15959,12 +16208,10 @@ function ui_onClick(ev) {
       if (ui_fn('setUfrRank') && SP.setUfrRank(gk, null)) ui_say('That list is back in the tracker’s ranks; your ranking of it was taken off.', 'ok');
       ui_render(); break;
     }
-    case 'pledmsg': { if (!ui_plCan()) break; ui_plOpen('msg', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
-    case 'pledmeet': { if (!ui_plCan()) break; ui_plOpen('meet', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
-    case 'pledpoc': { if (!ui_plCan()) break; ui_plOpen('poc', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
-    case 'pledall': { if (!ui_plCan()) break; ui_plOpen('all', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
-    case 'pledrole': { if (!ui_plCan()) break; ui_plOpen('role', t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
-    case 'pladd': { const k = t.getAttribute('data-v'); if (!ui_plCan() || !['poc', 'cols', 'all', 'role', 'note'].includes(k)) break; ui_plOpen(k, null); ui_render(); ui_plFocus(); break; }
+    case 'pledmsg': case 'pledmeet': case 'pledpoc': case 'pledall': case 'pledrole':
+    case 'pladd': { const k = act === 'pladd' ? t.getAttribute('data-v') : UI_PL_ED[act];
+      if (!ui_plCan() || (act === 'pladd' && !UI_PL_POCF.includes(k))) break;
+      ui_plOpen(k, act === 'pladd' ? null : t.getAttribute('data-v') || null); ui_render(); ui_plFocus(); break; }
     case 'plmove': { ui_plMove(Number(t.getAttribute('data-v'))); break; }
     case 'plcolmove': { ui_plColMove(Number(t.getAttribute('data-i')), Number(t.getAttribute('data-v'))); break; }
     case 'plsave': { ui_plSave(false); if (ui.pl.ed) ui_plFocus(); break; }

@@ -1,0 +1,13 @@
+{"id": "218-msg-both", "test": "pulse", "result": "CAUGHT", "by": "✗ §117 emptied and moved onto a month with its own message: the month it came from is taken off, the other is kept whole — {}"}
+{"id": "218-import-silent", "test": "pulse", "result": "CAUGHT", "by": "✗ §117 an import that takes nothing still says what it left behind — Nothing changed: this page already holds what “APEX last.html” has."}
+{"id": "218-cellN-alt", "test": "pulse", "result": "CAUGHT", "by": "✗ §113 pulseColsLoss counts the contacts a column’s going takes (a primary and an alternate are two) — got 1, want 2"}
+{"id": "218-table-words", "test": "pulse", "result": "CAUGHT", "by": "✗ §113 refused, naming why, nothing changed: a row no longer in the table — {\"ok\":false,\"why\":\"that row is no longer in the table\"}"}
+{"id": "219-no-print-btn", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 Pulse has a Print button — got null, want \"Print\""}
+{"id": "219-landscape", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 printed, Pulse at its fullest is one sheet — got 2, want 1"}
+{"id": "219-buttons-print", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 printed, Pulse at its fullest is one sheet — got 2, want 1"}
+{"id": "219-two-pages", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 printed, Pulse at its fullest is one sheet — got 2, want 1"}
+{"id": "219-all-upright", "test": "pulse-print", "result": "EQUIVALENT", "by": "body{page:pulse} (and body:has(#uiMain)) planted: Chromium still printed the Overview, Find, Calendar, Settings and Outlook landscape (measured from their PDFs), so the scoping changes nothing a reader sees; the Outlook check holds the outcome"}
+{"id": "219-figures-line", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 printed, Pulse at its fullest is one sheet — got 2, want 1"}
+{"id": "219-no-portfolio", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 … headed with the portfolio, the page and its month, and the day printed — CUI//REL TO US DoW | Sustainment Pulse · December 2026 | Printed 15 Dec 2026 |"}
+{"id": "219-cards-two", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 … the offices three to a row and the roles four — got \"[2,4]\", want \"[3,4]\""}
+{"id": "219-more-line", "test": "pulse-print", "result": "CAUGHT", "by": "✗ §117 … and no button, hint, list of past messages or line of figures — got \"[\\\"Every date\\\"]\", want \"[]\""}

@@ -1325,6 +1325,8 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plpocc .plkk{color:var(--plOrange)}
 .pl .plhead{margin:4px 0 8px;font-size:19px;line-height:1.25;color:var(--sink)}
 .pl .pltext p{margin:0 0 9px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+/* §118 the first paragraph holds its own large letter: with the message the card's width, a one-line paragraph let it push the next in */
+.pl .pltext p:first-child{display:flow-root}
 .pl .pltext p:first-child::first-letter{font-size:32px;font-weight:800;float:left;line-height:1;margin:2px 6px 0 0;color:var(--plPurple)}
 .pl .plpast{margin:6px 0;font-size:12px;color:var(--smut)}
 .pl .pllink{color:var(--slink);text-decoration:underline;min-height:24px}
@@ -1346,7 +1348,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plpastm > :not(button){opacity:.55}   /* a past meeting greyed, its Edit as every button (§82) */
 .pl .pltoday{position:relative;height:14px;margin:2px 0;border-top:2px dashed var(--wine);list-style:none;top:7px}
 .pl .pltoday span{position:absolute;right:0;top:-10px;background:#fff;color:var(--wine);font-size:11px;font-weight:700;padding:0 6px}
-.pl .pllg{display:flex;gap:16px;margin:8px 0 0;font-size:12px;color:var(--smut)}
+.pl .pllg{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:8px 0 0;font-size:12px;color:var(--smut)}
 .pl .pllg > span{display:inline-flex;align-items:center;gap:6px}
 .pl .pllg .plk{margin:0;width:12px;height:12px}
 /* the contacts */
@@ -1366,17 +1368,14 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl li.pc3 .pltag{background:var(--pc3)}.pl li.pc4 .pltag{background:var(--pc4)}.pl li.pc5 .pltag{background:var(--pc5)}
 .pl .pltag.pltagn{background:#e6e9f0;color:#2d3746}
 .pl .pltag.pltagn button.plnm{min-height:18px;font-weight:700}
-.pl .plp{position:relative;padding-left:38px;min-height:30px}
-.pl .plp.plnoav{padding-left:0;min-height:0}
-.pl .plav{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
-.pl li.pc0 .plav{background:var(--pc0)}.pl li.pc1 .plav{background:var(--pc1)}.pl li.pc2 .plav{background:var(--pc2)}
-.pl li.pc3 .plav{background:var(--pc3)}.pl li.pc4 .plav{background:var(--pc4)}.pl li.pc5 .plav{background:var(--pc5)}
 .pl .plnav{display:block;color:var(--smut);font-weight:600}
 .pl .plonone{margin:0;font-size:12px;font-style:italic;color:var(--smut)}
 .pl .plonone button.ploadd{font-style:normal;font-weight:600;color:var(--slink)}
 .pl .plpri,.pl .plalt{display:block}
 .pl .plalt{margin-top:6px;padding-top:5px;border-top:1px dashed var(--sline)}
-.pl .plaltk{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+/* §118 Primary and Alt are one kind of tag, in front of the name */
+.pl .plkey{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+.pl .plpri .pln{display:inline}
 .pl .plalt .pln{display:inline;font-weight:600}
 .pl .plvac{color:var(--plMag);font-weight:700;letter-spacing:.02em}
 /* §115 key leadership and roles: a box each, in a row that wraps, as on Brad's slide; the position small on top, who holds it in bold */
@@ -1408,15 +1407,13 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plfrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 8px}
 .pl .plfld{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:13px;font-weight:600;color:#3b4553}
 .pl .plfld.plwide{flex:1 1 16em}
-.pl .plfld.plblock{display:flex;margin:0 0 6px}
+.pl .plfld.plblock{margin:0 0 6px}
 .pl .plfld textarea{width:100%;resize:vertical;line-height:1.45}
-.pl .plpocrow{align-items:flex-end}
 .pl .plap{min-width:7.5em;font-weight:700;padding-bottom:6px}
 .pl .plmailf input{width:16em}
 /* §111 THE FISCAL-YEAR CLOCK (Brad, 20 Dec 2026: "I like the fiscal year clock"): the dial beside Coming up, and Every date a
    press away. The message has the page's width now, its lines held to a reading length; the dates card, the width the dial
    and the list need side by side. The dial is a picture (role img, its label in words), drawn by its viewBox at any width. */
-.pl .pltext{max-width:82ch}
 .pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
 .pl .plclockw{min-width:0}
 .pl svg.plclock{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
@@ -1435,7 +1432,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plmore{margin:6px 0 0;font-size:12px;color:var(--smut)}
 .pl .pl-other .plk{border-radius:2px;background:var(--plBlue);border-color:var(--plBlue)}
 .pl .pl-other .plc{background:#e3ebfa;color:var(--plBlue)}
-.pl .pllg{flex-wrap:wrap;justify-content:center}
 .pl .plhand{display:inline-block;width:16px;height:0;border-top:4px solid var(--plOrange);border-radius:2px}
 .pl .pltodaylg{color:var(--plOrange);font-weight:700}
 .pl .plall{margin-top:10px;padding-top:8px;border-top:1px solid var(--sline)}
@@ -1456,4 +1452,76 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .plroles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pl .plcards{grid-template-columns:minmax(0,1fr)}
 }
-@media print{.pl .plnextm{outline:0}}
+/* §117 Print, beside the next date in the band; the portfolio's name and the day printed are paper's alone */
+.pl .plmastr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pl .plport,.pl .plprinted{display:none}
+/* §117 PRINTED: the one-page bulletin (Brad, 21 Dec 2026, of four layouts drawn: "the one-page bulletin"). Pulse alone is
+   upright (every other page prints landscape, §33.4); the band is a heading in ink with an orange rule under it; the message
+   with a purple rule down its side; the clock beside Coming up; the roles four to a row; a card for each office three to a
+   row, each contact one line. No button, form, hint or list of past messages is printed, and a name that is a button on
+   screen is plain words. The printed line of figures (Data through, the pulls) is not printed: Pulse holds no figure. */
+@page pulse{size:letter portrait}
+@media print{
+  body:has(#uiPulse){page:pulse}
+  body:has(#uiPulse) .printhead{display:none}
+  main:has(#uiPulse){padding:0;background:#fff}
+  .pl{gap:7px;margin:0;font-size:10px}
+  .pl button:not(.plnm),.pl .ploadds,.pl .plpen,.pl .acts,.pl .plhint,.pl .plpast,.pl .plall,.pl .plmoreb,.pl .pled,.pl .plnext,.pl .plsr{display:none!important}
+  .pl button.plnm{min-height:0;font-weight:inherit;color:inherit;cursor:default}
+  .pl .plmast{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:0 0 5px;border-radius:0;background:none;box-shadow:none;
+    color:var(--plNavy);border-bottom:3px solid var(--plOrange)}
+  .pl .plport{display:block;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--plOrange)}
+  .pl .pltitle{font-size:20px;color:var(--plNavy)}
+  .pl .pltitle span{font-weight:800;opacity:1}
+  .pl .plprinted{display:block;font-size:10px;color:#4a5565}
+  .pl .plmastr{display:none}
+  .pl .plcard{padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+  .pl .plmsg,.pl .plrh{break-inside:avoid}
+  .pl .plkk{font-size:8.5px;letter-spacing:.1em}
+  .pl .plhead{margin:1px 0 3px;font-size:13px}
+  .pl .plmsg{padding-left:9px;border-left:3px solid var(--plPurple)}
+  .pl .pltext p{margin:0 0 4px;font-size:10px;line-height:1.4}
+  .pl .pltext p:first-child::first-letter{font-size:inherit;font-weight:inherit;float:none;margin:0;color:inherit}
+  .pl .plclockrow{grid-template-columns:1.85in minmax(0,1fr);gap:4px 18px;margin:0}
+  .pl svg.plclock{max-width:1.85in}
+  .pl .pllg{gap:8px;margin:2px 0 0;font-size:8px}
+  .pl .pllg .plk{width:9px;height:9px}
+  .pl .plcuw .sub{margin:0 0 2px;font-size:10px}
+  /* a date on one line: the day, its mark, its name and what it covers, the days to it */
+  .pl .plcu{grid-template-columns:44px 14px minmax(0,1fr) auto;padding:1px 4px 1px 0}
+  .pl .plcu .pld{display:flex;justify-content:flex-end;align-items:baseline;gap:3px}
+  .pl .plcu .plw b,.pl .plcu .plw > span:not(.plsr){display:inline}
+  .pl .plcu .plw > span:not(.plsr)::before{content:' · '}
+  .pl .pld{font-size:10px}.pl .pld small{display:inline;font-size:7.5px}
+  .pl .plk{width:10px;height:10px;border-width:2px}
+  .pl .plw{font-size:9.5px}.pl .plw > span:not(.plsr){font-size:9px}
+  .pl .plc{font-size:8.5px;padding:0 6px}
+  .pl .plmore{margin:2px 0 0;font-size:9px}
+  .pl .plpocc .plhead{margin-bottom:4px}
+  .pl .plpocc h4.sub{margin:2px 0 3px;font-size:10px}
+  .pl .plroles{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 6px}
+  .pl .plroles li{padding:3px 7px 4px;gap:0;border-radius:4px;background:#eef1f5}
+  .pl .plroles li > b{font-size:8.5px}
+  .pl .plroles li > .pln{font-size:10.5px}
+  .pl .plcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 4px}
+  .pl .plo{padding:3px 6px 4px;border-radius:5px;font-size:8.5px;line-height:1.3;break-inside:avoid}
+  .pl .plo.ploempty{background:#fff}
+  .pl .ploh{margin:0 0 1px;font-size:10px}
+  .pl .plol li{margin:0 0 1px}
+  .pl .pltag{margin:0 5px 0 0;padding:0 5px;font-size:8px;line-height:13px;vertical-align:1px}
+  .pl .plp{display:inline}
+  .pl .plpri,.pl .plalt{display:inline}
+  .pl .plpri .pln,.pl .plalt .pln{display:inline;font-weight:700}
+  .pl .plr{display:inline;font-size:8.5px}
+  .pl .plr::before,.pl .plmail::before{content:' · '}
+  .pl .plmail{font-size:8.5px;color:#4a5565;text-decoration:none}
+  .pl .plalt .plmail{display:inline;width:auto}
+  .pl .plalt{margin:0;padding:0;border:0}
+  .pl .plalt::before{content:' · '}
+  .pl .plkey{margin-right:3px;padding:0 3px;font-size:7.5px;line-height:12px}
+  .pl .plnav{display:inline;font-size:9px}
+  .pl .plonone{font-size:9px}
+  .pl .plnote{margin:0;font-size:9px}
+  .pl .plnextm{outline:0}
+  .pl,.pl *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
