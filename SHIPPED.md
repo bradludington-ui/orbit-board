@@ -32,7 +32,12 @@ older found-while-building lists (63, 71, 82, 84, 131, 135, 146, 147) were re-ch
 **APEX 2026-12-20.3**
 - **Item 196 (CONTRACT §112):** the publish figures are worked out once for what they read (`SP.publishData` keeps four answers
   a plan model); tables are measured in one pass; the workbook reader skips decoding a cell with no `&`. Every figure is the
-  one a fresh model gives. The speed was not timed again after the change.
+  one a fresh model gives. Timed after merging (21 Dec 2026, Chromium, made-up pull copied 10 and 30 times: 6,102 and
+  18,302 lines; the draw and its layout, median of four, before = APEX 2026-12-20.2): at 10× SFWG mode 203 → 117 ms first,
+  129 → 72 ms again; Publish 175 → 138 and 122 → 70; Unfunded 37 → 6; Settings 44 → 21; the Outlook again 47 → 19; the
+  import unchanged (about 0.5 s). At 30× Publish 533 → 465 first, 298 → 210 again; SFWG mode 479 → 361 and 307 → 178; the
+  import 1.36 → 1.20 s. The first draw gains less than item 196 expected (about 0.7 s → 0.3 s at 30×), since it still
+  works the figures out once; every other view is within the measurement's noise.
 - **Item 213 (CONTRACT §113), Pulse's points of contact laid out by hand:** rows and up to six columns of his own (renamed,
   added, moved, taken off; the Budget office a row like the others); a primary and an alternate in each cell, or N/A; lines for
   All PMOs; the office's other roles (VACANT allowed); one line under the card. A plan from before is shown in the new shape and

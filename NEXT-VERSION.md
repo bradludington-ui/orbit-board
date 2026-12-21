@@ -1564,6 +1564,19 @@ and add/delete them. In some cases I need to be able to input two names"*.
 - **Proposed:** measure audit-board's heap block by block under each way, fix what holds it, then make the fast way the default
   with a check in `boot-same` that a board really takes it.
 
+#### 215. APEX: Plan vs Actual moved from Spend Plans to Tools (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools"; queued, not built)
+- **What he sees:** Plan vs Actual is the last entry under Spend Plans, after OPN (CONTRACT §86, his word of 9 Dec 2026). He
+  wants it under Tools, beside Unfunded, CR Cash Needs and SRRB.
+- **What is needed:** one change to the menu (`UI_NAV` in `90-ui.js`), and the three sentences that tell a reader where it is
+  say Tools instead of Spend Plans: the message when a start of the year is set (`80-store.js`), the note above the
+  start-of-year rows, and Help. `test/ptp-review` reads the group off the drawn menu and holds those sentences to it, so it
+  follows on its own; the tests that walk the menu in order (view-only, srrb, ptp-buttons, find) are read again for the new
+  order.
+- **Proposed:** Plan vs Actual last under Tools, after SRRB: Unfunded, CR Cash Needs, SRRB, Plan vs Actual. Spend Plans ends at
+  OPN again. Nothing changes but the menu and the three sentences. A CONTRACT section saying it replaces §86's place; the full
+  run, the design check, and photographs of the menu before and after at 1440, 1366 and 390 px.
+- Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
