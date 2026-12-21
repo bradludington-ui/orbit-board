@@ -4049,10 +4049,10 @@ function ui_vHelpAll() {
       '<strong>The fiscal-year clock.</strong> The year as a dial: 1 October at the top, running clockwise to 30 September. The part of the year gone is coloured, the orange hand is today, and the middle says how much of the year has gone. '
       + 'Each date of the year sits on its day: SFWGs on the coloured band, SFCBs just inside it, Other dates just outside it, so two dates a week apart do not cover each other. Dates held are faded; the next one sits on a yellow ring. Point at a mark to see its name and day.',
       '<strong>Coming up</strong>, beside the clock, lists the last date held this fiscal year and the next eight, each with the days to it. <strong>Every date</strong> opens the whole list, every year, with a dashed line at today; press it again to close it.',
-      '<strong>Points of contact.</strong> A table you lay out: its rows (the Budget office and each PMO to start with) and its columns (the four appropriations to start with, up to six) are yours to rename, add, move and take off. '
-      + 'Each cell holds a primary contact and an alternate, each with a name, a role and an email (the role and email may be left out), or is marked N/A. Press a row’s name (it has a pencil beside it) to change the whole row; <strong>Columns…</strong> names the columns. '
-      + 'Under the table: the lines for <strong>All PMOs</strong> (one subject, its primary and alternate), <strong>Key leadership and roles</strong> (a box for each position, with who holds it, VACANT when no one does; <strong>Add a role</strong> adds one, and Move up and Move down set their order), and a note of your own, one line, such as when the list takes effect. Press a line or a box to change it. '
-      + 'All of it is typed here by hand and never read from the CCaR pull. An email opens your mail program. On a phone the table is a list under each row.',
+      '<strong>Points of contact.</strong> First <strong>Key leadership and roles</strong>: a box for each position, with who holds it, VACANT when no one does; <strong>Add a role</strong> adds one, and Move up and Move down set their order. '
+      + 'Then a card for each office (the Budget office and each PMO to start with), in your order; <strong>Add a row</strong> adds one, and each can be renamed, moved and taken off. In a card each appropriation that has someone shows under its coloured tag: a primary contact and an alternate, each with a name, a role and an email (the role and email may be left out), or N/A. '
+      + 'An office with no one named says so, with <strong>Add a contact</strong>. <strong>Columns…</strong> names the appropriations (the four to start with, up to six). The lines for <strong>All PMOs</strong> (one subject, its primary and alternate) are the last card, and a note of your own, one line, such as when the list takes effect, is under them. '
+      + 'Press a card’s name (it has a pencil beside it) to change the whole office, or a line or a box to change it. All of it is typed here by hand and never read from the CCaR pull. An email opens your mail program.',
       'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates, rows, lines, roles and empty cells this page does not have yet.',
     ])
     // §90 the Monthly Outlook
@@ -5029,30 +5029,34 @@ function ui_vPulse(M) {
     + '<div class="plclockrow"><div class="plclockw">' + ui_plClock(V) + lg + '</div><div class="plcuw"><h4 class="sub">Coming up</h4>' + cuList + '</div></div>'
     + (can && !(U.ed && U.ed.kind === 'meet') || allBtn ? '<div class="acts">' + (can && !(U.ed && U.ed.kind === 'meet') ? '<button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a date</button>' : '') + allBtn + '</div>' : '')
     + (U.all && V.meet.length ? '<div class="plall" id="uiPlAll"><h4 class="sub">Every date, every year</h4>' + tl + '</div>' : '') + '</section>';
-  // §113 the contacts as the keeper lays them out: a table on a computer, a list under each row on a phone (CSS shows one);
-  // under it the lines for all PMOs, the key leadership and roles as a row of boxes (§115, as on Brad's slide: the position
-  // small on top, who holds it under it; for the keeper the whole box presses through its role's button), and the keeper's
-  // one line. Every row and column is shown: no
-  // picker narrows them, as the page has no filter bar for a chip and Clear all (§78). A column's colour is its place.
+  // §113 the contacts as the keeper lays them out. §116 (Brad, 21 Dec 2026: "I'm not 100% in love with this design"; of four
+  // drawn, "Go with the cards by office"): the key leadership and roles first, as a row of boxes (§115, as on his slide: the
+  // position small on top, who holds it under it; for the keeper the whole box presses through its role's button); then a
+  // card for each row, in the keeper's order, listing only the columns that hold someone or N/A, each under a tag in its
+  // column's colour; a row with no one is a quieter card that says so; the lines for all PMOs are the last card; the
+  // keeper's one line under them. The table of dashes went: with a few people named, most of it was empty cells. One drawing
+  // serves every width, where the table and a phone's list were two. Every row is shown: no picker narrows them, as the
+  // page has no filter bar for a chip and Clear all (§78). A column's colour is its place.
   const PC = P.poc, cols = PC.cols, has = ui_plHas(PC), ed = U.ed && ['poc', 'cols', 'all', 'role', 'note'].includes(U.ed.kind) ? U.ed.kind : '';
   const pc = i => ' pc' + (i % UI_PL_COLS);
   const who = (c, alt) => c ? '<span class="' + (alt ? 'plalt' : 'plpri') + '">' + (alt ? '<span class="plaltk">Alt</span>' : '') + '<span class="pln' + (/^vacant$/i.test(c.n) ? ' plvac' : '') + '">' + ui_e(c.n || '—') + '</span>'
     + (c.r ? '<span class="plr">' + ui_e(c.r) + '</span>' : '') + ui_plMail(c.e) + '</span>' : '';
-  const cell = (v, i) => !v ? '<td class="plnone' + pc(i) + '">—</td>' : v.na ? '<td class="plna' + pc(i) + '">N/A</td>'
-    : '<td class="plhas' + pc(i) + '"><span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(v.p ? v.p.n : v.a.n)) + '</span>' + who(v.p, false) + who(v.a, true) + '</td>';
+  const ppl = (v, av) => '<div class="plp' + (av ? '' : ' plnoav') + '">' + (av ? '<span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(v.p ? v.p.n : v.a.n)) + '</span>' : '') + who(v.p, false) + who(v.a, true) + '</div>';
   const pen = '<svg class="plpen" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11.2 2.3l2.5 2.5L5.4 13.1 2.3 13.7l.6-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const nmB = (act, id, fk, lab, txt) => can ? '<button type="button" class="plnm" data-act="' + act + '" data-v="' + ui_e(id) + '" data-fkey="' + fk + ':' + ui_e(id) + '" aria-label="' + ui_e(lab) + '"><span>' + ui_e(txt) + '</span>' + pen + '</button>' : ui_e(txt);
-  const tbl = '<table class="plpoc" id="uiPlPoc"><thead><tr><th scope="col" class="plpm">PMO</th>' + cols.map((c, i) => '<th scope="col" class="' + pc(i).trim() + '">' + ui_e(c.l) + '</th>').join('') + '</tr></thead><tbody>'
-    + PC.rows.map(r => '<tr><th scope="row" class="plpm">' + nmB('pledpoc', r.id, 'pledpoc', 'Edit the row ' + r.l, r.l) + '</th>' + cols.map((c, i) => cell(r.c && r.c[c.id], i)).join('') + '</tr>').join('') + '</tbody></table>';
-  const list = '<div class="plpocl" id="uiPlPocList">' + PC.rows.map(r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
-    return '<h4 class="sub">' + nmB('pledpoc', r.id, 'pledpocl', 'Edit the row ' + r.l, r.l) + '</h4>' + (got.length ? '<ul>' + got.map(([c, i, v]) => '<li><b class="' + pc(i).trim() + '">' + ui_e(c.l) + '</b><span>' + (v.na ? 'N/A' : who(v.p, false) + who(v.a, true)) + '</span></li>').join('') + '</ul>' : '<p class="none">No contact listed.</p>'); }).join('') + '</div>';
-  const allL = PC.all.length ? '<h4 class="sub">All PMOs</h4><ul class="plalll" id="uiPlAllPmo">' + PC.all.map(x => '<li><b>' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</b><span>' + who(x.p, false) + who(x.a, true) + '</span></li>').join('') + '</ul>' : '';
+  const card = r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
+    return '<section class="plo' + (got.length ? '' : ' ploempty') + '" aria-label="' + ui_e(r.l) + '"><h4 class="ploh">' + nmB('pledpoc', r.id, 'pledpoc', 'Edit the row ' + r.l, r.l) + '</h4>'
+      + (got.length ? '<ul class="plol">' + got.map(([c, i, v]) => '<li class="' + pc(i).trim() + '"><span class="pltag">' + ui_e(c.l) + '</span>' + (v.na ? '<span class="plnav">N/A</span>' : ppl(v, true)) + '</li>').join('') + '</ul>'
+        : '<p class="plonone">No one named yet' + (can ? ' · <button type="button" class="plnm ploadd" data-act="pledpoc" data-v="' + ui_e(r.id) + '" data-fkey="pledpocadd:' + ui_e(r.id) + '" aria-label="Add a contact to ' + ui_e(r.l) + '"><span>Add a contact</span></button>' : '') + '</p>') + '</section>'; };
+  const allC = PC.all.length ? '<section class="plo ploall" id="uiPlAllPmo" aria-label="All PMOs"><h4 class="ploh">All PMOs</h4><ul class="plol">'
+    + PC.all.map(x => '<li><span class="pltag pltagn">' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</span>' + ppl(x, false) + '</li>').join('') + '</ul></section>' : '';
+  const cards = PC.rows.length || PC.all.length ? '<div class="plcards" id="uiPlPoc">' + PC.rows.map(card).join('') + allC + '</div>' : '';
   const roleL = PC.roles.length ? '<h4 class="sub">Key leadership and roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
   const note = PC.note ? '<p class="plnote" id="uiPlNote">' + ui_e(PC.note) + '</p>' : '';
   const add = (k, lab) => '<button type="button" data-act="pladd" data-v="' + k + '" data-fkey="pladd:' + k + '">' + lab + '</button>';
   const keep = can && !ed ? '<div class="acts" id="uiPlPocActs">' + add('poc', 'Add a row') + add('cols', 'Columns…') + add('all', 'Add a line for all PMOs') + add('role', 'Add a role') + add('note', PC.note ? 'Edit the note' : 'Add a note') + '</div>' : '';
   const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">Who supports you</h3>'
-    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a row’s name, a line or a box to change it.</p>' : '') + (has || can ? (PC.rows.length ? tbl + list : '') + allL + roleL + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
+    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a card’s name, a line or a box to change it.</p>' : '') + (has || can ? roleL + cards + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
   return '<div class="pl" id="uiPulse">' + head + msgCard + rhCard + pocCard + '</div>';
 }
 function ui_drawMain(M) {

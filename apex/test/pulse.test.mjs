@@ -309,12 +309,17 @@ try {
     const today = localToday();
     C.chk('an empty Pulse: its name and this month, no message, no dates, and the keeper’s ways to add each', $('h2.pltitle') && /^Sustainment Pulse · \w+ \d{4}$/.test($('h2.pltitle').textContent)
       && !!$('#uiPlNoMsg') && !!$('#uiPlNoMeet') && !$('#uiPlNext') && !!$('[data-act=pledmsg]') && !!$('[data-act=pledmeet]') && !main().querySelector('#uiFilters .filtbar'));
-    C.chk('… the contacts table lists the Budget office first, then the plan’s PMOs, each name a button that edits its row', !SP.state.pulse && $$('#uiPlPoc tbody th').map(th => th.textContent)[0] === 'Budget office'
-      && $$('#uiPlPoc tbody th').some(th => th.textContent === 'Air Vehicle (AV)') && $$('#uiPlPoc tbody th').some(th => th.textContent === 'Propulsion (PP)')
-      && $$('#uiPlPoc [data-act=pledpoc]').length === $$('#uiPlPoc tbody tr').length
-      && $$('#uiPlPoc tbody tr').every(tr => (tr.querySelector('th [data-act=pledpoc]') || {}).textContent === tr.querySelector('th').textContent)
-      && !$$('#uiPlPoc tbody th').some(th => th.textContent === '(no PMO)') && !$('#uiPlPoc .plact'));
-    C.eq('… with a column for each appropriation, in their order', $$('#uiPlPoc thead th').map(th => th.textContent), ['PMO', 'O&M', 'Full Fund', 'Initial Spares', 'OPN']);
+    // §116 (Brad, 21 Dec 2026: "Go with the cards by office"): a card for each row, the lines for all PMOs the last card
+    const cards = () => $$('#uiPlPoc > section.plo:not(.ploall)');
+    const rowsTxt = () => cards().map(c => (c.querySelector('.ploh') || {}).textContent);
+    const editOf = i => cards()[i].querySelector('.ploh [data-act=pledpoc]');
+    const tagsOf = c => [...c.querySelectorAll('.plol > li')].map(li => li.className + ':' + (li.querySelector('.pltag') || {}).textContent);
+    C.chk('§116 the contacts are a card for each row, the Budget office first, then the plan’s PMOs, each card’s name a button that edits its row', !SP.state.pulse && !$('#uiPlContacts table') && rowsTxt()[0] === 'Budget office'
+      && rowsTxt().includes('Air Vehicle (AV)') && rowsTxt().includes('Propulsion (PP)') && cards().length === SP.pulseOf().poc.rows.length
+      && cards().every((c, i) => c.querySelectorAll('.ploh [data-act=pledpoc]').length === 1 && editOf(i).textContent === rowsTxt()[i] && editOf(i).getAttribute('data-v') === SP.pulseOf().poc.rows[i].id)
+      && !rowsTxt().includes('(no PMO)') && !$('#uiPlPoc .plact'), J(rowsTxt()));
+    C.chk('§116 … with no one named, every card is the quiet one: it says so, with Add a contact opening that card’s row', cards().every((c, i) => c.classList.contains('ploempty') && !c.querySelector('.plol')
+      && /^No one named yet · Add a contact$/.test((c.querySelector('.plonone') || {}).textContent) && (c.querySelector('.plonone button.ploadd[data-act=pledpoc]') || {}).getAttribute('data-v') === SP.pulseOf().poc.rows[i].id));
     // a message, written through the form
     await press('[data-act=pledmsg]');
     C.chk('Write a message opens the form on this month', !!$('#uiPlEd') && $('[data-f=ym]').value === today.slice(0, 7));
@@ -415,9 +420,9 @@ try {
     for (const id of SP.pulseOf().meet.filter(m => /^Date \d+$/.test(m.n || '')).map(m => m.id)) SP.pulseDelMeet(id);
     click(doc.querySelector('#uiNav [data-v=pulse]')); await settle();
     // contacts, through the form (§113: a row's name, a primary and an alternate in each column, or N/A)
-    const avAt = $$('#uiPlPoc tbody th').findIndex(th => th.textContent === 'Air Vehicle (AV)');
-    click($$('#uiPlPoc [data-act=pledpoc]')[avAt]); await settle();
-    C.chk('a row’s Edit opens the row: its name, and a primary and an alternate under each column', $('#uiPlEd h4').textContent === 'The row Air Vehicle (AV)'
+    const avAt = rowsTxt().indexOf('Air Vehicle (AV)');
+    click(cards()[avAt].querySelector('.ploadd') || editOf(avAt)); await settle();
+    C.chk('§116 Add a contact on an empty card opens its row: its name, and a primary and an alternate under each column: its name, and a primary and an alternate under each column', $('#uiPlEd h4').textContent === 'The row Air Vehicle (AV)'
       && $('[data-f=l]').value === 'Air Vehicle (AV)' && $$('#uiPlEd fieldset legend').map(x => x.textContent).join('|') === 'O&M|Full Fund|Initial Spares|OPN'
       && $$('#uiPlEd input[type=text], #uiPlEd input[type=email]').length === 1 + 4 * 6 && $$('#uiPlEd input[type=checkbox]').length === 4);
     type('[data-f="om.p.n"]', 'Dana Reyes'); type('[data-f="om.p.r"]', 'Fin mgr'); type('[data-f="om.p.e"]', 'bad mail');
@@ -427,23 +432,23 @@ try {
     const na = $('[data-f="sp.na"]'); na.checked = true; na.dispatchEvent(new W.Event('change', { bubbles: true })); await settle();
     C.chk('§113 N/A on a column takes its boxes away and keeps what was typed in the others', !$('[data-f="sp.p.n"]') && $('[data-f="om.a.n"]').value === 'Jo Park');
     await press('[data-act=plsave]');
-    const avRow = $$('#uiPlPoc tbody tr')[avAt];
-    C.chk('saved: the row shows each contact with initials, role and an email link', !$('#uiPlEd') && avRow.querySelector('td.pc0 .plpri .pln').textContent === 'Dana Reyes'
-      && avRow.querySelector('td.pc0 .plav').textContent === 'DR' && avRow.querySelector('td.pc0 .plpri a').getAttribute('href') === 'mailto:d.reyes@example.mil'
-      && avRow.querySelector('td.pc3 .pln').textContent === 'Lee Tran' && !avRow.querySelector('td.pc3 a'));
-    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('td.pc0 .plalt .plaltk') || {}).textContent === 'Alt'
-      && (avRow.querySelector('td.pc0 .plalt .pln') || {}).textContent === 'Jo Park' && (avRow.querySelector('td.pc2') || {}).textContent === 'N/A' && avRow.querySelector('td.pc2').className.includes('plna'));
+    const avRow = cards()[avAt];
+    C.chk('saved: the card shows each contact with initials, role and an email link', !$('#uiPlEd') && !avRow.classList.contains('ploempty') && !avRow.querySelector('.plonone')
+      && (avRow.querySelector('li.pc0 .plpri .pln') || {}).textContent === 'Dana Reyes'
+      && (avRow.querySelector('li.pc0 .plav') || {}).textContent === 'DR' && (avRow.querySelector('li.pc0 .plpri a') || { getAttribute: () => '' }).getAttribute('href') === 'mailto:d.reyes@example.mil'
+      && (avRow.querySelector('li.pc3 .pln') || {}).textContent === 'Lee Tran' && !avRow.querySelector('li.pc3 a'));
+    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('li.pc0 .plalt .plaltk') || {}).textContent === 'Alt'
+      && (avRow.querySelector('li.pc0 .plalt .pln') || {}).textContent === 'Jo Park' && (avRow.querySelector('li.pc2 .plnav') || {}).textContent === 'N/A' && !avRow.querySelector('li.pc2 .plp'));
+    C.eq('§116 … the card lists only the columns that hold someone or N/A, in the columns’ order, each under a tag of its column’s colour', tagsOf(avRow),
+      ['pc0:O&M', 'pc2:Initial Spares', 'pc3:OPN']);
     C.eq('§113 … stored as a primary and an alternate, and N/A', J(SP.pulseOf().poc.rows.find(x => x.l === 'Air Vehicle (AV)').c),
       J({ om: { p: { n: 'Dana Reyes', r: 'Fin mgr', e: 'd.reyes@example.mil' }, a: { n: 'Jo Park', r: '', e: 'j.park@example.mil' } }, sp: { na: true }, opn: { p: { n: 'Lee Tran', r: '', e: '' } } }));
-    C.chk('… and the phone’s list says the same under the row', $$('#uiPlPocList h4').some(h => h.textContent === 'Air Vehicle (AV)')
-      && /Dana Reyes\s*Fin mgr/.test($$('#uiPlPocList h4').find(h => h.textContent === 'Air Vehicle (AV)').nextElementSibling.textContent)
-      && /AltJo Park/.test($$('#uiPlPocList h4').find(h => h.textContent === 'Air Vehicle (AV)').nextElementSibling.textContent));
+    C.chk('§116 … and every other card stays the quiet one', cards().every((c, i) => i === avAt || c.classList.contains('ploempty')) && !$('#uiPlPocList'));
     // §113 the row renamed, moved and a new one added; the columns renamed, one added, one taken off with its contacts
-    const rowsTxt = () => $$('#uiPlPoc tbody th').map(th => th.textContent);
-    click($$('#uiPlPoc [data-act=pledpoc]')[avAt]); await settle();
+    click(editOf(avAt)); await settle();
     type('[data-f=l]', 'Air Vehicle Office'); await press('[data-act=plsave]');
-    C.chk('§113 a row renamed keeps its place and its contacts', rowsTxt()[avAt] === 'Air Vehicle Office' && /Dana Reyes/.test($$('#uiPlPoc tbody tr')[avAt].textContent));
-    click($$('#uiPlPoc [data-act=pledpoc]')[avAt]); await settle(); await press('[data-act=plmove][data-v="-1"]');
+    C.chk('§113 a row renamed keeps its place and its contacts', rowsTxt()[avAt] === 'Air Vehicle Office' && /Dana Reyes/.test(cards()[avAt].textContent));
+    click(editOf(avAt)); await settle(); await press('[data-act=plmove][data-v="-1"]');
     C.chk('§113 Move up moves it one place, the form staying open on it', rowsTxt()[avAt - 1] === 'Air Vehicle Office' && !!$('#uiPlEd') && /Moved up/.test(doc.getElementById('uiMsg') ? doc.getElementById('uiMsg').textContent : 'Moved up'));
     await press('[data-act=plcancel]');
     const nBefore = rowsTxt().length;
@@ -462,8 +467,10 @@ try {
     W.confirm = () => true; await press('[data-act=plsave]');
     const ids = SP.pulseOf().poc.cols.map(c => c.id);
     C.chk('§113 … Yes: the renamed column keeps its id and contacts, the emptied one goes, the new one is added with an id of its own',
-      J($$('#uiPlPoc thead th').map(th => th.textContent)) === J(['PMO', 'Operations & Maintenance', 'Full Fund', 'Initial Spares', 'Support Equipment'])
-      && J(ids.slice(0, 3)) === J(['om', 'ff', 'sp']) && /^c\d+$/.test(ids[3]), J(ids));
+      J(SP.pulseOf().poc.cols.map(c => c.l)) === J(['Operations & Maintenance', 'Full Fund', 'Initial Spares', 'Support Equipment'])
+      && J(tagsOf(cards()[rowsTxt().indexOf('Air Vehicle Office')])) === J(['pc0:Operations & Maintenance', 'pc2:Initial Spares'])
+      && J(tagsOf(cards()[rowsTxt().indexOf('Test Equipment (TE)')])) === J(['pc1:Full Fund'])
+      && J(ids.slice(0, 3)) === J(['om', 'ff', 'sp']) && /^c\d+$/.test(ids[3]), J(ids) + ' ' + J(cards().map(tagsOf)));
     C.chk('§113 … and the contact under the column taken off is gone with it', !/Lee Tran/.test($('#uiPlPoc').textContent) && /Dana Reyes/.test($('#uiPlPoc').textContent));
     // §113 a line for all PMOs, roles, the note
     await press('[data-act=pladd][data-v=all]');
@@ -471,6 +478,8 @@ try {
     C.chk('§113 an alternate with no primary is refused', /^Not saved: the alternate needs a primary contact first/.test($('#uiPlErr').textContent));
     type('[data-f="p.n"]', 'Lee Tran'); type('[data-f="p.e"]', 'l.tran@example.mil'); await press('[data-act=plsave]');
     C.chk('§113 the line shows under All PMOs, the primary and the alternate', /^Initial SparesLee Tranl\.tran@example\.milAltKim Patel$/.test(($('#uiPlAllPmo li') || {}).textContent), $('#uiPlAllPmo') && $('#uiPlAllPmo').textContent);
+    C.chk('§116 … All PMOs is the last card, after every row’s, its line’s subject a tag that edits it', ($('#uiPlPoc') || {}).lastElementChild === $('#uiPlAllPmo') && ($('#uiPlAllPmo .ploh') || {}).textContent === 'All PMOs'
+      && !!$('#uiPlAllPmo li > .pltag.pltagn > button[data-act=pledall]') && $$('#uiPlPoc > section.plo').length === cards().length + 1);
     await press('[data-act=pladd][data-v=role]'); type('[data-f=r]', 'Branch Chief'); type('[data-f=n]', 'Alex Moreau'); await press('[data-act=plsave]');
     await press('[data-act=pladd][data-v=role]'); type('[data-f=r]', 'Deputy'); type('[data-f=n]', ''); await press('[data-act=plsave]');
     C.chk('§113 a role with no one holding it is refused, saying to write VACANT', /VACANT when no one does/.test($('#uiPlErr').textContent));
@@ -489,16 +498,19 @@ try {
     C.chk('§113 a role taken off, after asking', asked === 'Take the role “Deputy” off?' && J($$('#uiPlRoles li b').map(b => b.textContent)) === J(['Branch Chief']));
     await press('[data-act=pladd][data-v=note]'); type('[data-f=t]', 'Takes effect 1 January'); await press('[data-act=plsave]');
     C.chk('§113 the line under the contacts', ($('#uiPlNote') || {}).textContent === 'Takes effect 1 January');
+    const at = el => [...$('#uiPlContacts').querySelectorAll('*')].indexOf(el);
+    C.chk('§116 the key leadership and roles first, then the cards, then the note', at($('#uiPlRoles')) > -1 && at($('#uiPlRoles')) < at($('#uiPlPoc')) && at($('#uiPlPoc')) < at($('#uiPlNote')),
+      [at($('#uiPlRoles')), at($('#uiPlPoc')), at($('#uiPlNote'))].join());
     // §113 a row taken off, after a question that counts its contacts
     const avNow = rowsTxt().indexOf('Air Vehicle Office');
-    click($$('#uiPlPoc [data-act=pledpoc]')[avNow]); await settle();
+    click(editOf(avNow)); await settle();
     asked = ''; W.confirm = q => { asked = q; return false; }; await press('[data-act=pldel]');
     C.chk('§113 taking a row off asks first, counting its contacts; No keeps it', asked === 'Take the row “Air Vehicle Office” off the points of contact?\n\nIts 2 contacts go with it.' && rowsTxt().includes('Air Vehicle Office'), asked);
     W.confirm = () => true; await press('[data-act=pldel]');
     C.chk('§113 … Yes takes it off', !rowsTxt().includes('Air Vehicle Office') && !$('#uiPlEd'));
     W.confirm = () => true;
     // no picker narrows the contacts: the page has no filter bar to carry a chip and Clear all (§78)
-    C.chk('the contacts have no picker: every row and every column is shown', !$('#uiPlContacts select') && $$('#uiPlPoc thead th').length === 1 + SP.pulseOf().poc.cols.length)
+    C.chk('the contacts have no picker: every row is a card', !$('#uiPlContacts select') && cards().length === SP.pulseOf().poc.rows.length)
     C.eq('no script error on the keeper’s page', tt.errors.filter(e => !/^Not implemented/.test(String(e))), []);
 
     // the copy shows it all and changes none of it
@@ -514,6 +526,10 @@ try {
       && /Lee Tran/.test((vm.querySelector('#uiPlAllPmo') || {}).textContent) && /Branch Chief/.test((vm.querySelector('#uiPlRoles') || {}).textContent) && (vm.querySelector('#uiPlNote') || {}).textContent === 'Takes effect 1 January');
     C.chk('… and draws no button that writes, edits or adds', !vm.querySelector('[data-act=pledmsg], [data-act=pledmeet], [data-act=pledpoc], [data-act=pledall], [data-act=pledrole], [data-act=pladd], [data-act=plmove], [data-act=plsave], [data-act=pldel], #uiPlEd')
       && !vm.querySelector('#uiPlPoc th.plact, #uiPlPoc td.plact'));
+    C.chk('§116 … its cards are the same, a card’s name plain words, an empty card saying so with nothing to press',
+      [...vm.querySelectorAll('#uiPlPoc > section.plo:not(.ploall) .ploh')].map(h => h.innerHTML).join('|') === SP.pulseOf().poc.rows.map(r => r.l).join('|')
+      && [...vm.querySelectorAll('#uiPlPoc .ploempty')].length > 0 && [...vm.querySelectorAll('#uiPlPoc .ploempty .plonone')].every(x => x.innerHTML === 'No one named yet')
+      && !vm.querySelector('#uiPlPoc button'));
     C.eq('§115 … its roles are the same boxes, the position as plain words with no pencil', [...vm.querySelectorAll('#uiPlRoles > li')].map(li => [...li.children].map(c => c.tagName + ':' + c.innerHTML)), [['B:Branch Chief', 'SPAN:Alex Moreau']]);
     C.eq('no script error in the copy', vo.errors.filter(e => !/^Not implemented/.test(String(e))), []);
     vo.close();

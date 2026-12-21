@@ -1599,7 +1599,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
   before and after at 1440, 1366 and 390 px.
 - Nothing is built until he says go.
 
-#### 217. APEX: Pulse's points of contact as cards by office (Brad, 21 Dec 2026, with a photograph of the contacts card: "I'm not 100% in love with this design. Give me some options"; of the four drawn (A cards by office, B directory, C compact grid, D organization chart), "Go with the cards by office")
+#### 217. APEX: Pulse's points of contact as cards by office (Brad, 21 Dec 2026, with a photograph of the contacts card: "I'm not 100% in love with this design. Give me some options"; of the four drawn (A cards by office, B directory, C compact grid, D organization chart), "Go with the cards by office"; built on his "Go on 217" of 21 Dec 2026 as APEX 2026-12-21.2, CONTRACT §116)
 - **What he sees:** the contacts card is a table, one row per PMO and one coloured column per appropriation. With a few people
   named, most of it is cells holding a dash, and the people who are named are hard to find.
 - **What is there today:** APEX 2026-12-21. On a computer the card draws the table (`#uiPlPoc`), then the lines for all PMOs,
@@ -1627,7 +1627,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
     cards to a row at each width.
   - A planted mistake for each, the full run, a CONTRACT section, and photographs before and after at 1440, 1366 and 390 px,
     the keeper's and the copy's.
-- Nothing is built until he says go.
+- Built on his "Go on 217" (APEX 2026-12-21.2).
 
 ## Later
 
