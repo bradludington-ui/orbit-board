@@ -1,0 +1,3 @@
+v212-w2-go-split-hidden	SURVIVED on C, reported 17 Dec 12:05 PM EST; expected: its check is npm run gosplit, a browser check (proved v2.25 W3: 16 of 53 fail on the mutant)
+v225-int-173-meter-track	expected to survive, told 17 Dec 12:05 PM EST; its check is npm run lines, a browser check (proved v2.25 int)
+v200-u44-end-picker-every	SURVIVED on B (05:35 UTC 18 Dec), reported 18 Dec ~12:45 AM EST: guards the RECORD panel's Which awards to picker when the destination list holds one key twice (offer it once, under the name the board reads); not money or data loss, a wrong name on screen. 5 Dec "caught" was by import blocks 122-134 (PMO-copy tests that never draw this picker): most likely a fluke. Item 175's checks read Goes to and the bulk setter, not this picker.
