@@ -2911,7 +2911,15 @@ function ui_pubCtx(Mp, P) {
   }
   return { program: typeof P.pub.program === 'string' ? P.pub.program : UI_PUB_PROGRAM, fm: P.pub.fm && typeof P.pub.fm === 'object' ? P.pub.fm : {}, asOfLabel: Mp.asOfLabel, today: ui_today(), dataDay: up ? up.oldest : '',
     uploaded: up ? up.text + (up.more ? ' (' + up.more + ')' : '') + '.' : '', emblem, model: Mp, bae: ui_rep(Mp), mandOff: !!(Mp.shown && Array.isArray(Mp.shown.lanes) && !Mp.shown.lanes.includes('mand')),
-    ufrFiles: Object.keys(P.ufr).sort().map(k => ({ fy: P.ufr[k].fy, name: P.ufr[k].name || '', day: ui_day(P.ufr[k].importedAt) })) };
+    ufrFiles: Object.keys(P.ufr).sort().map(k => ({ fy: P.ufr[k].fy, name: P.ufr[k].name || '', day: ui_day(P.ufr[k].importedAt) })), pulse: ui_pubPulse() };
+}
+// §119 what Pulse gives the spend plan PDFs' page 1, in words as its page prints them: the newest message, the next five dates
+// (not past), every role and the points of contact; SP.publishPulseFor takes from it what each document prints
+function ui_pubPulse() {
+  const V = SP.pulseView(ui_today()), C = V.poc || {};
+  return { month: SP.monthWords(V.today.slice(0, 7)), msg: V.msg ? { ym: V.msg.ym, h: V.msg.h, t: V.msg.t || '' } : null,
+    dates: V.meet.filter(m => !m.past).slice(0, 5).map(m => ({ day: ui_plDay(m.d), nm: ui_plNm(m), w: m.w || '', when: ui_plDays(m.days) })),
+    roles: (C.roles || []).map(o => ({ r: o.r, n: o.n })), cols: C.cols || [], rows: C.rows || [], all: C.all || [] };
 }
 function ui_vPublish(M) {
   const { Mp, P, D } = ui_pubData(M), vo = ui_vo(), Rd = ui_pubData(M, 'd');

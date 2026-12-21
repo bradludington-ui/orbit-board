@@ -4699,3 +4699,38 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
     - the primaries are marked Primary on paper, which is still one upright sheet.
   - Seven planted mistakes, each caught by name (recovery/v227/apex-planted-220-221.jsonl).
 - Version `2026-12-21.4`.
+
+## §119 Pulse on page 1 of every spend plan PDF (Brad, 21 Dec 2026: "Let's also add the pulse to the first page of each of the spend plan PDFs and include the POCs chart as well. Only show the PMO specific ones on the PMO specific spend plans except add the roles for the ones I added individually. Show me a mock-up of the first page. Keep the original contents of the first page as well. I need all this to fit on the first page"; of three layouts drawn for him, "Go with option C"; on an appropriation's PDF, "That appropriation's")
+
+- **Everything page 1 had stays**, in its order: the header, the execution status tables and the notes.
+- **A strip under the header.** The newest month's message on the left: its heading and its text, cut at a whole line
+  after three lines when it is longer, then *The whole message is on Pulse in APEX.* **Coming up** on the right: the next
+  five dates not past, one line each (the day, the name, what it covers, and the days to it).
+- **Who supports you, at the foot of page 1.**
+  - *Key leadership and roles*: every role, eight boxes to a row and at most two rows. VACANT is printed in red. Past
+    sixteen roles, the last box says how many more are on Pulse. The roles are on every PDF.
+  - The points of contact that are the document's own:
+    - An appropriation's PDF lists every office (one not applicable there is left off) with that appropriation's
+      primary and alternate, three columns, one line each, then the All PMOs lines named for that appropriation.
+    - A PMO's PDF lists that office alone, each appropriation under its coloured tag, with the primary (name, role, email)
+      and the alternate.
+    - The primary is marked *Primary* and the alternate *Alt* (§118).
+    - A role or email too long for its place is left off whole. An office name too long keeps its short name in brackets
+      ("Business Oper... (BOP)").
+- **It fits on page 1.** While Pulse is on the page, the tables stop above the foot. The rows and notes tighten in steps
+  (rows from 11 points to 8.5, notes from 7-point type to 6) only as far as they must to fit.
+- **With nothing in Pulse, page 1 is as it was.** The tagged PDF reads the strip after the header and the foot after the
+  notes. Nothing stored changes, and no figure moves.
+- **Checks: `pulse-pdf.test.mjs`** (102, Chromium, reads every PDF's page 1 with pdftotext):
+  - Pulse empty: nothing from it is printed, and the layout is as before.
+  - Pulse full:
+    - every word page 1 had is still there, with as many pages;
+    - the message, the five dates and every role are present, and no past date;
+    - each PDF has its own contacts and no other's;
+    - every office is named;
+    - All PMOs appears only on the appropriation it names;
+    - nothing runs off the page or into the CUI line, and no two lines overlap;
+    - the rows tighten no further than needed.
+  - Fuller (17 roles, every office named): still one page 1.
+  - Twelve planted mistakes, each caught by name (recovery/v227/apex-planted-222.jsonl).
+- Version `2026-12-21.5`.

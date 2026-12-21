@@ -1716,27 +1716,30 @@ and add/delete them. In some cases I need to be able to input two names"*.
 - **What testing showed.** Page 1 is landscape Letter. The appropriation PDFs are its fullest case: O&M on the made-up plan
   has a fiscal-year table and a table with a row for each PMO and year (16 rows). The tables and notes fill down to about
   three quarters of the page, but across most of its width.
-- **The proposed fix (as the mockup).**
-  - Everything now on page 1 stays, in its order: the header, the tables and the notes. The tables narrow to the left
-    two thirds, and their columns keep their headings and figures.
-  - A *Sustainment Pulse · month* column on the right third has, top to bottom: the month's message, Coming up (the next five
-    dates, one line each), Key leadership and roles (every role, two to a row), and the points of contact.
-  - **Points of contact.** A PMO's PDF has that office's contacts alone, each appropriation under its coloured tag, with
-    the primary marked Primary and the alternate marked Alt (item 220). An appropriation's PDF lists every office with that
-    appropriation's primary and alternate on one line each, and All PMOs last. The roles appear on every PDF.
-  - **It always fits.** The page fits at the fullest case. A message too long for the column is cut at a whole line, ending
-    "… (the whole message is on Pulse in APEX)". A list of contacts too long is shortened the same way, and so is a long
-    role. Nothing moves onto page 2.
-  - With nothing in Pulse, the column is left out and page 1 is as it is today.
-  - The tagged PDF reads the column after the notes.
-- **Checks.** A test in publish.test that reads page 1's text from every PDF of the made-up plan, with Pulse at its fullest:
-  - everything page 1 has today is still there;
+- **The proposed fix: layout C** (Brad, 21 Dec 2026, choosing from three mockups: "Go with option C"; and, on an
+  appropriation's PDF: "That appropriation's").
+  - Everything now on page 1 stays, in its order: the header, the tables and the notes, across the page's full width.
+  - **A strip under the header**: the month's message on the left (its heading and text, cut at a whole line when long,
+    then "The whole message is on Pulse in APEX."), and **Coming up** on the right: the next five dates, one line each,
+    with the days to each.
+  - **Who supports you, at the foot of the page**: *Key leadership and roles* (every role, in boxes across the page,
+    VACANT in red) on every PDF; then the points of contact.
+  - **Points of contact.** An appropriation's PDF lists every office with that appropriation's primary and alternate, one
+    line each, in three columns, and the All PMOs lines for that appropriation last. A PMO's PDF has that office's
+    contacts alone, each appropriation under its coloured tag, primary (name, role, email) and alternate. The primary is
+    marked Primary and the alternate Alt (item 220).
+  - **It fits on page 1.** The table rows and notes tighten while Pulse is on the page. A list too long for its room ends
+    with "and N more on Pulse in APEX".
+  - With nothing in Pulse, page 1 is as it is today, byte for byte.
+  - The tagged PDF reads the strip after the header, and the foot after the notes.
+- **Built on his "Go on 222" and "Go with option C" (21 Dec 2026).**
+- **Checks.** A test that reads page 1's text from every PDF of the made-up plan, with Pulse at its fullest:
+  - everything page 1 has today is still there, and the page count is unchanged;
   - the message, dates and roles are present;
-  - on a PMO's PDF, only that office's contacts; on an appropriation's PDF, every office's for that appropriation alone;
-  - nothing past the page's edge or the CUI line, and the page count is unchanged.
+  - on a PMO's PDF, only that office's contacts; on an appropriation's PDF, that appropriation's alone;
+  - nothing past the page's edge or into the CUI line;
+  - an empty Pulse leaves the PDF as it was.
   Each check has a planted mistake. There are pictures of page 1 before and after, for an appropriation and for a PMO.
-- **To confirm with him:** whether an appropriation PDF should show that appropriation's contacts (as drawn) or every
-  appropriation's; and whether the fiscal-year clock belongs there (left out, for room).
 
 ## Later
 

@@ -1,5 +1,14 @@
 ## Shipped
 
+### APEX 2026-12-21.5: Pulse on page 1 of every spend plan PDF -- item 222, built on Brad's "Go on 222" and "Go with option C" of 21 Dec 2026
+- **Item 222 (CONTRACT §119):** page 1 of each spend plan PDF keeps everything it had. It adds, under the header, a strip
+  with the month's message and the next five dates. At the foot of the page is *Who supports you*, with every role on every
+  PDF and the document's own points of contact. An appropriation's PDF has that appropriation's contacts for every office;
+  a PMO's has that office's alone. The tables tighten only as far as they must to fit on page 1. With Pulse empty, page 1
+  is as it was.
+- **Checks:** the new pulse-pdf.test (102, Chromium, reads every PDF's page 1); twelve planted mistakes, each caught.
+  The full APEX run: all 96 test files passed.
+
 ### APEX 2026-12-21.4: Pulse marks the primary in words, and the message fills its card -- items 220 and 221, built on Brad's "Go on 220 and 221" of 21 Dec 2026
 - **Item 220 (CONTRACT §118):** the coloured circle of initials beside each primary contact is gone. The primary has a
   *Primary* tag in front of the name, drawn as *Alt* is, in each office's card, in All PMOs and on the printed bulletin.
