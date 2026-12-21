@@ -1599,6 +1599,36 @@ and add/delete them. In some cases I need to be able to input two names"*.
   before and after at 1440, 1366 and 390 px.
 - Nothing is built until he says go.
 
+#### 217. APEX: Pulse's points of contact as cards by office (Brad, 21 Dec 2026, with a photograph of the contacts card: "I'm not 100% in love with this design. Give me some options"; of the four drawn (A cards by office, B directory, C compact grid, D organization chart), "Go with the cards by office")
+- **What he sees:** the contacts card is a table, one row per PMO and one coloured column per appropriation. With a few people
+  named, most of it is cells holding a dash, and the people who are named are hard to find.
+- **What is there today:** APEX 2026-12-21. On a computer the card draws the table (`#uiPlPoc`), then the lines for all PMOs,
+  then *Key leadership and roles* as boxes (§115), then the note. On a phone the table is already hidden and each row is drawn
+  as a heading with only the appropriations that have someone (`#uiPlPocList`).
+- **Proposed (option A as drawn):** *Key leadership and roles* comes first, as the row of boxes under the heading. Under it, one
+  card per PMO in a grid that wraps (four to a row at 1440 and 1366 px, two on a tablet, one on a phone). Each card shows:
+  - the PMO's name;
+  - for each appropriation that has someone, its name on a small tag in its column colour, then the person with their
+    initials, role and email, and the alternate under them marked ALT;
+  - an appropriation marked N/A as its tag with N/A.
+  A PMO with no one named is a quieter card with a dashed edge that says *No one named yet*. The lines for all PMOs are one
+  more card at the end, headed *All PMOs*. The note stays last. Nothing stored changes, so a saved plan opens in cards with
+  every person in place.
+  - For the keeper, pressing a PMO's name changes the row, as it does today. On an empty card, *No one named yet* is followed
+    by *Add a contact*, which opens the same row form. Add a row, Columns…, Add a line for all PMOs, Add a role and Add a note
+    stay where they are.
+  - A view-only copy draws the same cards with nothing to press.
+  - The table goes. The phone's list becomes the cards, so one drawing serves every width.
+- **Checks:**
+  - pulse.test: one card per row, in order; only the appropriations that have someone, each with its tag, person, role,
+    email and alternate; N/A; the empty card; the All PMOs card; the roles first; the keeper's press opens the row's form; the
+    copy has nothing to press.
+  - The design check: cards in one row are one height, none is cut off, no sideways scroll at any width, and the number of
+    cards to a row at each width.
+  - A planted mistake for each, the full run, a CONTRACT section, and photographs before and after at 1440, 1366 and 390 px,
+    the keeper's and the copy's.
+- Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
