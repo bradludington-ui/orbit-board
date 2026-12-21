@@ -26,13 +26,15 @@ const UI_NAV = [
   // §84 Performance to Plan (Brad, 9 Dec 2026: "I want to be able to pull the end of year review at any point"), named Plan vs
   // Actual here because the full name wraps in the menu. §86: it is the last item of Spend Plans, after the appropriations (Brad,
   // 9 Dec 2026: "Move Plan vs Actual to the bottom of the Spend Plans section under OPN"); §84 had put it under Briefing, after
-  // the Summary. Three sentences tell a reader where it is (the message when a start of the year is set, the note above the
-  // start-of-year rows, Help): each names this group, and test/ptp-review reads the group off the drawn menu to hold them to it.
-  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
+  // the Summary. §114 (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools"): the last item of Tools, after SRRB, and
+  // Spend Plans ends at OPN again. Three sentences tell a reader where it is (the message when a start of the year is set, the
+  // note above the start-of-year rows, Help): each names its group, and test/ptp-review reads the group off the drawn menu to
+  // hold them to it.
+  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
   // §76 TOOLS, under Spend Plans (Brad, 4 Dec 2026: "create a section called Tools under Browse and before Briefing.
   // Let's put Unfundeds, CR Cash Needs, and SRRB in this section"; Browse is Spend Plans since §83). CR Cash Needs is a short
   // name: the menu of a 1366 px window does not fit 'Continuing Resolution' on one line (review UX-1).
-  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
+  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB'], ['ptp', 'Plan vs Actual']] },   // §114 Plan vs Actual last
   { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },   // §70 SFWG mode
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
@@ -1176,7 +1178,7 @@ function ui_holdBar(compact) {
   }).join('');
   return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>'
     // its own bar, beside the hold bar and not inside it: §77's bar lists only its holds (hold.test reads #uiHold's rows)
-    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Spend Plans) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
+    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Tools) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 // a pull line's requirement key, as SP.requirementsOf writes it: its block (appropriation|FY), then PMO, title and CCaR
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
@@ -4049,7 +4051,7 @@ function ui_vHelpAll() {
       '<strong>Coming up</strong>, beside the clock, lists the last date held this fiscal year and the next eight, each with the days to it. <strong>Every date</strong> opens the whole list, every year, with a dashed line at today; press it again to close it.',
       '<strong>Points of contact.</strong> A table you lay out: its rows (the Budget office and each PMO to start with) and its columns (the four appropriations to start with, up to six) are yours to rename, add, move and take off. '
       + 'Each cell holds a primary contact and an alternate, each with a name, a role and an email (the role and email may be left out), or is marked N/A. Press a row’s name (it has a pencil beside it) to change the whole row; <strong>Columns…</strong> names the columns. '
-      + 'Under the table: the lines for <strong>All PMOs</strong> (one subject, its primary and alternate), the office’s <strong>Other roles</strong> (a role and who holds it, VACANT when no one does), and a note of your own, one line, such as when the list takes effect. Press a line or a role to change it. '
+      + 'Under the table: the lines for <strong>All PMOs</strong> (one subject, its primary and alternate), <strong>Key leadership and roles</strong> (a box for each position, with who holds it, VACANT when no one does; <strong>Add a role</strong> adds one, and Move up and Move down set their order), and a note of your own, one line, such as when the list takes effect. Press a line or a box to change it. '
       + 'All of it is typed here by hand and never read from the CCaR pull. An email opens your mail program. On a phone the table is a list under each row.',
       'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates, rows, lines, roles and empty cells this page does not have yet.',
     ])
@@ -4146,7 +4148,7 @@ function ui_vHelpAll() {
     ])
     // §84 (review, 9 Dec 2026: Help named neither the start of the year nor its view)
     + '<h3 class="sub">The start of the year, and Plan vs Actual</h3>' + li([
-      '<strong>Plan vs Actual</strong>, under Spend Plans, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
+      '<strong>Plan vs Actual</strong>, under Tools, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
       + 'at any time of the year. It shows the plan for the year, the plan and actual to date and what is obligated now, by month, by PMO and IPT, and why the plan differs: '
       + 'new plan events, dropped ones, amounts changed in place and dollars moved between months, with a check that they add up to the plan now.',
       'In its months, <strong>To date</strong> is Prior Yr through Data through, and <strong>Year</strong> is every month, No date included, so the Year of Actual is everything obligated now.',
@@ -5028,7 +5030,9 @@ function ui_vPulse(M) {
     + (can && !(U.ed && U.ed.kind === 'meet') || allBtn ? '<div class="acts">' + (can && !(U.ed && U.ed.kind === 'meet') ? '<button type="button" data-act="pledmeet" data-v="" data-fkey="pledmeet:new">Add a date</button>' : '') + allBtn + '</div>' : '')
     + (U.all && V.meet.length ? '<div class="plall" id="uiPlAll"><h4 class="sub">Every date, every year</h4>' + tl + '</div>' : '') + '</section>';
   // §113 the contacts as the keeper lays them out: a table on a computer, a list under each row on a phone (CSS shows one);
-  // under it the lines for all PMOs, the office's other roles and the keeper's one line. Every row and column is shown: no
+  // under it the lines for all PMOs, the key leadership and roles as a row of boxes (§115, as on Brad's slide: the position
+  // small on top, who holds it under it; for the keeper the whole box presses through its role's button), and the keeper's
+  // one line. Every row and column is shown: no
   // picker narrows them, as the page has no filter bar for a chip and Clear all (§78). A column's colour is its place.
   const PC = P.poc, cols = PC.cols, has = ui_plHas(PC), ed = U.ed && ['poc', 'cols', 'all', 'role', 'note'].includes(U.ed.kind) ? U.ed.kind : '';
   const pc = i => ' pc' + (i % UI_PL_COLS);
@@ -5043,12 +5047,12 @@ function ui_vPulse(M) {
   const list = '<div class="plpocl" id="uiPlPocList">' + PC.rows.map(r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
     return '<h4 class="sub">' + nmB('pledpoc', r.id, 'pledpocl', 'Edit the row ' + r.l, r.l) + '</h4>' + (got.length ? '<ul>' + got.map(([c, i, v]) => '<li><b class="' + pc(i).trim() + '">' + ui_e(c.l) + '</b><span>' + (v.na ? 'N/A' : who(v.p, false) + who(v.a, true)) + '</span></li>').join('') + '</ul>' : '<p class="none">No contact listed.</p>'); }).join('') + '</div>';
   const allL = PC.all.length ? '<h4 class="sub">All PMOs</h4><ul class="plalll" id="uiPlAllPmo">' + PC.all.map(x => '<li><b>' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</b><span>' + who(x.p, false) + who(x.a, true) + '</span></li>').join('') + '</ul>' : '';
-  const roleL = PC.roles.length ? '<h4 class="sub">Other roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
+  const roleL = PC.roles.length ? '<h4 class="sub">Key leadership and roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
   const note = PC.note ? '<p class="plnote" id="uiPlNote">' + ui_e(PC.note) + '</p>' : '';
   const add = (k, lab) => '<button type="button" data-act="pladd" data-v="' + k + '" data-fkey="pladd:' + k + '">' + lab + '</button>';
   const keep = can && !ed ? '<div class="acts" id="uiPlPocActs">' + add('poc', 'Add a row') + add('cols', 'Columns…') + add('all', 'Add a line for all PMOs') + add('role', 'Add a role') + add('note', PC.note ? 'Edit the note' : 'Add a note') + '</div>' : '';
   const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">Who supports you</h3>'
-    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a row’s name, a line or a role to change it.</p>' : '') + (has || can ? (PC.rows.length ? tbl + list : '') + allL + roleL + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
+    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a row’s name, a line or a box to change it.</p>' : '') + (has || can ? (PC.rows.length ? tbl + list : '') + allL + roleL + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
   return '<div class="pl" id="uiPulse">' + head + msgCard + rhCard + pocCard + '</div>';
 }
 function ui_drawMain(M) {

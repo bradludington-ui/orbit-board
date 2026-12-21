@@ -1,0 +1,8 @@
+{"id": "215-menu-back", "test": "ptp-review", "result": "CAUGHT", "by": "✗ §114 the menu: Briefing is Pulse (Sustainment Pulse, §110), Overview (the Summary its top since §99), Monthly Outlook (§90), Slide Blocks "}
+{"id": "215-tools-noptp", "test": "srrb", "result": "CAUGHT", "by": "✗ the menu: Briefing, then Spend Plans, then Tools holding Unfunded, CR Cash Needs, SRRB and Plan vs Actual — got \"[[\\\"Briefing\\\",[\\\"Pulse\\\""}
+{"id": "215-msg-old", "test": "ptp-review", "result": "CAUGHT", "by": "✗ the message when a start of the year is set names the view as the menu does, and the group it is under: Plan vs Actual (Tools) — O&M: the "}
+{"id": "215-help-old", "test": "ptp-review", "result": "CAUGHT", "by": "✗ §114 … and its first line says where the view is: Plan vs Actual, under Tools — [\"Plan vs Actual, under Spend Plans, is Performance to Pla"}
+{"id": "216-head-old", "test": "pulse", "result": "CAUGHT", "by": "✗ §115 the roles are boxes under “Key leadership and roles”: in each the position (pressable, with its pencil), then who holds it — got [\"Ot"}
+{"id": "216-copy-pencil", "test": "pulse", "result": "CAUGHT", "by": "✗ … and draws no button that writes, edits or adds"}
+{"id": "216-not-boxes", "test": "design", "result": "CAUGHT", "by": "✗ at 1440 px: Sustainment Pulse, the roles are boxes under “Key leadership and roles”, each position above who holds it, one height in a row"}
+{"id": "216-no-whole-box", "test": "design", "result": "CAUGHT", "by": "✗ at 1440 px: Sustainment Pulse, pressing a role’s box away from its words opens that role’s form"}

@@ -1564,7 +1564,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
 - **Proposed:** measure audit-board's heap block by block under each way, fix what holds it, then make the fast way the default
   with a check in `boot-same` that a board really takes it.
 
-#### 215. APEX: Plan vs Actual moved from Spend Plans to Tools (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools"; queued, not built)
+#### 215. APEX: Plan vs Actual moved from Spend Plans to Tools (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools"; built on his "Go on 215 and 216" of 21 Dec 2026 as APEX 2026-12-21, CONTRACT §114)
 - **What he sees:** Plan vs Actual is the last entry under Spend Plans, after OPN (CONTRACT §86, his word of 9 Dec 2026). He
   wants it under Tools, beside Unfunded, CR Cash Needs and SRRB.
 - **What is needed:** one change to the menu (`UI_NAV` in `90-ui.js`), and the three sentences that tell a reader where it is
@@ -1577,7 +1577,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
   run, the design check, and photographs of the menu before and after at 1440, 1366 and 390 px.
 - Nothing is built until he says go.
 
-#### 216. APEX: Pulse's leadership and roles shown as a row of boxes, as on his slide (Brad, 21 Dec 2026, with a photograph of his slide: "On the POC section, I also need to be able to add those boxes at the bottom of this photo for key leadership positions and roles"; queued, not built)
+#### 216. APEX: Pulse's leadership and roles shown as a row of boxes, as on his slide (Brad, 21 Dec 2026, with a photograph of his slide: "On the POC section, I also need to be able to add those boxes at the bottom of this photo for key leadership positions and roles"; built on his "Go on 215 and 216" of 21 Dec 2026 as APEX 2026-12-21, CONTRACT §115)
 - **What he sees:** his slide ends with a row of small boxes, one per key position, each with the position above and who
   holds it below (or VACANT). No name from the photograph is in any file.
 - **What is there today:** APEX 2026-12-20.3 (item 213) already keeps these: **Add a role** on the contacts card takes a

@@ -476,6 +476,12 @@ try {
     C.chk('§113 a role with no one holding it is refused, saying to write VACANT', /VACANT when no one does/.test($('#uiPlErr').textContent));
     type('[data-f=n]', 'VACANT'); await press('[data-act=plsave]');
     C.chk('§113 the roles in the keeper’s order, VACANT marked', J($$('#uiPlRoles li b').map(b => b.textContent)) === J(['Branch Chief', 'Deputy']) && !!$('#uiPlRoles li:nth-child(2) .plvac'));
+    // §115 (Brad, 21 Dec 2026, with his slide): a box each, under Key leadership and roles; in each box the position first, a
+    // button with the pencil, then who holds it
+    C.eq('§115 the roles are boxes under “Key leadership and roles”: in each the position (pressable, with its pencil), then who holds it',
+      [($('#uiPlRoles') || {}).previousElementSibling && $('#uiPlRoles').previousElementSibling.textContent,
+        $$('#uiPlRoles > li').map(li => [...li.children].map(c => c.tagName + (c.querySelector('button.plnm .plpen') ? '+pen' : '') + ':' + c.textContent))],
+      ['Key leadership and roles', [['B+pen:Branch Chief', 'SPAN:Alex Moreau'], ['B+pen:Deputy', 'SPAN:VACANT']]]);
     click($$('#uiPlRoles [data-act=pledrole]')[1]); await settle(); await press('[data-act=plmove][data-v="-1"]'); await press('[data-act=plcancel]');
     C.eq('§113 a role moved up', $$('#uiPlRoles li b').map(b => b.textContent), ['Deputy', 'Branch Chief']);
     click($$('#uiPlRoles [data-act=pledrole]')[0]); await settle();
@@ -508,6 +514,7 @@ try {
       && /Lee Tran/.test((vm.querySelector('#uiPlAllPmo') || {}).textContent) && /Branch Chief/.test((vm.querySelector('#uiPlRoles') || {}).textContent) && (vm.querySelector('#uiPlNote') || {}).textContent === 'Takes effect 1 January');
     C.chk('… and draws no button that writes, edits or adds', !vm.querySelector('[data-act=pledmsg], [data-act=pledmeet], [data-act=pledpoc], [data-act=pledall], [data-act=pledrole], [data-act=pladd], [data-act=plmove], [data-act=plsave], [data-act=pldel], #uiPlEd')
       && !vm.querySelector('#uiPlPoc th.plact, #uiPlPoc td.plact'));
+    C.eq('§115 … its roles are the same boxes, the position as plain words with no pencil', [...vm.querySelectorAll('#uiPlRoles > li')].map(li => [...li.children].map(c => c.tagName + ':' + c.innerHTML)), [['B:Branch Chief', 'SPAN:Alex Moreau']]);
     C.eq('no script error in the copy', vo.errors.filter(e => !/^Not implemented/.test(String(e))), []);
     vo.close();
 

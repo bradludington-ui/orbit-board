@@ -4560,3 +4560,40 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
   The design check measures the filled table (a fifth column, two names, N/A, a line for all PMOs, two roles, the line) and
   each new form at 1440, 1366, 1024 and 390 px.
 - Version `2026-12-20.3`.
+
+## §114 Plan vs Actual is under Tools (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools")
+
+- **Where:** the last item of **Tools**, after SRRB: Unfunded, CR Cash Needs, SRRB, Plan vs Actual. **Spend Plans** ends at OPN
+  again. This replaces §86's place (the last item of Spend Plans, after OPN), on his word; the view itself, its figures, its
+  pickers, its workbook sheet and its slide pictures do not change. A view-only copy's menu is the keeper's, so it moves there
+  too.
+- **The three sentences that say where it is** name Tools now: the message when a start of the year is set (*Plan vs Actual
+  (Tools)*), the note above the start-of-year rows, and the first line of Help's section on it (*Plan vs Actual, under Tools,
+  is Performance to Plan*). `ptp-review.test.mjs` reads the group off the menu as drawn and holds all three to it.
+- **Checks:** the menu's order in `ptp-review`, `srrb`, `find`, `overview` and `view-only` (the copy's menu); the message's
+  place in `ptp-buttons`; four planted
+  mistakes (the item left under Spend Plans, missing from Tools, the message and Help still naming Spend Plans) each fail one.
+- Version `2026-12-21`, with §115.
+
+## §115 Key leadership and roles drawn as a row of boxes (Brad, 21 Dec 2026, with a photograph of his one-page list: "On the POC section, I also need to be able to add those boxes at the bottom of this photo for key leadership positions and roles")
+
+- **What was there:** §113 already keeps the roles (*Add a role*: a position and who holds it, VACANT when no one does; up to
+  twenty-four, in his order). They were drawn as a two-column list headed *Other roles*.
+- **Now:** under the lines for All PMOs, headed **Key leadership and roles**, one box for each, in a row that wraps, as on his
+  slide: the position small and muted on top, who holds it in bold under it, *VACANT* in magenta in the same place. Each box is
+  at least 170 px wide, so a 1440 or 1366 px window holds six to a row and a 1024 px window four; a phone holds two to a row.
+  Boxes in one row are one height.
+- **Kept by the keeper as before:** the position is a quiet button with the pencil (§113), and the whole box presses through
+  it, so a press anywhere on a box opens that role's form; Move up and Move down set the order; *Add a role* adds a box. The
+  hint above the table reads *Press a row's name, a line or a box to change it.* A view-only copy draws the same boxes with the
+  position as plain words, no pencil and nothing to press.
+- **Nothing stored changes:** `poc.roles` is §113's `{id, r, n}`, so a saved plan opens with its roles as boxes, and Import
+  from last version, the door and the copy are as §113 states them.
+- **Help:** Sustainment Pulse's section names *Key leadership and roles* and says a box is pressed to change it.
+- **Checks:** `pulse.test.mjs` (170 checks): the heading, and in each box the position (a button with its pencil) before who
+  holds it; in the copy, the same boxes with the position as plain words. The design check (129 checks) fills eight made-up
+  roles and measures at 1440, 1366, 1024 and 390 px: the heading, the position above the name, one height in a row, four or
+  more to a row and at least two rows on a computer, two to a row on a phone, and a real pointer pressing a box at its far
+  corner, away from its words, opens that role's form. Four planted mistakes (the old heading, a pencil in the copy, a list
+  instead of boxes, only the words pressable) each fail one.
+- Version `2026-12-21`.

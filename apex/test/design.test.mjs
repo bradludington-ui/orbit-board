@@ -341,6 +341,10 @@ try {
     r.push(SP.pulseSetRow(null, { l: 'Logistics Integration (LI)', c: { ff: { p: { n: 'Ivy Moss', r: '', e: 'i.moss@example.mil' } } } }));
     r.push(SP.pulseSetAll(null, { l: 'Initial Spares', p: { n: 'Lee Tran', r: 'Spares analyst', e: 'l.tran@example.mil' }, a: { n: 'Kim Patel', r: '', e: 'k.patel@example.mil' } }));
     r.push(SP.pulseSetRole(null, { r: 'Branch Chief', n: 'Alex Moreau' }), SP.pulseSetRole(null, { r: 'Deputy Branch Chief', n: 'VACANT' }), SP.pulseSetNote('Takes effect 1 January'));
+    // §115 enough roles for the boxes to fill a row at every width and wrap (made-up names)
+    r.push(SP.pulseSetRole(null, { r: 'Operations Officer', n: 'Jordan Vale' }), SP.pulseSetRole(null, { r: 'Procurement Section Chief', n: 'Casey Lund' }),
+      SP.pulseSetRole(null, { r: 'Reimbursables (RBA)', n: 'Sam Ortiz' }), SP.pulseSetRole(null, { r: 'Analytics & Integration', n: 'VACANT' }),
+      SP.pulseSetRole(null, { r: 'Spares Section Chief', n: 'Drew Halley' }), SP.pulseSetRole(null, { r: 'O&M Branch Lead', n: 'Morgan Reed' }));
     return r.every(x => x.ok);
   });
   let copyHtml = null;
@@ -384,6 +388,22 @@ try {
     const altM = await p.evaluate(() => [...document.querySelectorAll('#uiMain .plalt')].filter(x => x.offsetParent !== null && x.querySelector('.plmail')).map(x => {
       const n = x.querySelector('.pln').getBoundingClientRect(), m = x.querySelector('.plmail').getBoundingClientRect(); return [x.textContent, Math.round(m.top - n.bottom)]; }));
     C.chk('at ' + width + ' px: Sustainment Pulse, an alternate’s email is under the name, never beside it', altM.length >= 2 && altM.every(x => x[1] >= -1), J(altM));
+    // §115 key leadership and roles as a row of boxes, as on Brad's slide: the position above who holds it, one height in a row,
+    // four or more to a row on a computer and two on a phone, and the whole box presses (a real pointer, at its far corner)
+    const box = await p.evaluate(() => {
+      const L = [...document.querySelectorAll('#uiPlRoles > li')].filter(x => x.offsetParent !== null), rows = new Map();
+      for (const li of L) { const r = li.getBoundingClientRect(), t = Math.round(r.top); if (!rows.has(t)) rows.set(t, []); rows.get(t).push(Math.round(r.height)); }
+      const order = L.map(li => { const b = li.querySelector(':scope > b'), n = li.querySelector(':scope > .pln'); return !!b && !!n && b.getBoundingClientRect().bottom <= n.getBoundingClientRect().top + 1; });
+      const h = (document.querySelector('#uiPlRoles') || {}).previousElementSibling;
+      return { n: L.length, rows: [...rows.values()], above: order.every(Boolean), head: h ? h.textContent : '' };
+    });
+    C.chk('at ' + width + ' px: Sustainment Pulse, the roles are boxes under “Key leadership and roles”, each position above who holds it, one height in a row, '
+      + (phone ? 'two' : 'four or more') + ' to a row', box.n === 8 && box.head === 'Key leadership and roles' && box.above && box.rows.every(r => r.every(x => x === r[0]))
+      && (phone ? box.rows.every((r, i) => r.length === 2 || (i === box.rows.length - 1 && r.length === 1)) : box.rows[0].length >= 4 && box.rows.length >= 2), J(box));
+    const far = await p.evaluate(() => { const li = [...document.querySelectorAll('#uiPlRoles > li')].find(x => x.offsetParent !== null); li.scrollIntoView({ block: 'center' }); const r = li.getBoundingClientRect(); return [r.right - 6, r.bottom - 6]; });
+    await p.mouse.click(far[0], far[1]); await p.waitForTimeout(250);
+    C.chk('at ' + width + ' px: Sustainment Pulse, pressing a role’s box away from its words opens that role’s form', await p.evaluate(() => { const e = document.getElementById('uiPlEd'); return !!e && /Edit the role/.test(e.getAttribute('aria-label') || '') && (e.querySelector('[data-f=r]') || {}).value === 'Branch Chief'; }));
+    await p.evaluate(() => { const b = document.querySelector('#uiMain [data-act=plcancel]'); if (b) b.click(); }); await p.waitForTimeout(200);
     for (const [act, what] of [['pledmsg', 'the message form'], ['pledmeet', 'the date form'], ['pledpoc', 'the contacts form'],
       ['pladd][data-v=cols', 'the columns form (§113)'], ['pledall', 'the line for all PMOs (§113)'], ['pledrole', 'the role form (§113)'], ['pladd][data-v=note', 'the line under the contacts (§113)']]) {
       const ok = await p.evaluate(a => { const b = [...document.querySelectorAll('#uiMain [data-act=' + a + ']')].find(x => x.offsetParent !== null); if (b) b.click(); return !!b; }, act); await p.waitForTimeout(250);

@@ -122,10 +122,12 @@ try {
   // §76 (Brad, 4 Dec 2026): "create a section called Tools under Browse and before Briefing. Let's put Unfundeds, CR Cash Needs, and SRRB in this section"
   const groups = [...doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', [...g.querySelectorAll('button')].map(b => b.textContent)]);
   // §83 (Brad, 7 Dec 2026): Briefing first, Browse renamed Spend Plans; Tools stays under it
-  // §86 (Brad, 9 Dec 2026): Plan vs Actual is the last item of Spend Plans, after OPN
-  C.eq('the menu: Briefing, then Spend Plans, then Tools holding Unfunded, CR Cash Needs and SRRB', J(groups.filter(g => ['Spend Plans', 'Tools', 'Briefing'].includes(g[0]))),
-    J([['Briefing', ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB']]]));
-  C.chk('one item in the menu, SRRB, last under Tools', !!nav() && nav().textContent === 'SRRB' && nav().closest('.navg').getAttribute('aria-label') === 'Tools' && !nav().nextElementSibling);
+  // §86 (Brad, 9 Dec 2026) put Plan vs Actual last under Spend Plans; §114 (Brad, 21 Dec 2026: "Let's move Plan vs Actual to
+  // tools") puts it last under Tools, after SRRB
+  C.eq('the menu: Briefing, then Spend Plans, then Tools holding Unfunded, CR Cash Needs, SRRB and Plan vs Actual', J(groups.filter(g => ['Spend Plans', 'Tools', 'Briefing'].includes(g[0]))),
+    J([['Briefing', ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB', 'Plan vs Actual']]]));
+  C.chk('one item in the menu, SRRB, under Tools, with only Plan vs Actual below it', !!nav() && nav().textContent === 'SRRB' && nav().closest('.navg').getAttribute('aria-label') === 'Tools'
+    && !!nav().nextElementSibling && nav().nextElementSibling.getAttribute('data-v') === 'ptp' && !nav().nextElementSibling.nextElementSibling);
   await click(nav());
   C.chk('with a pull that has no SRRB column the page says so', /The CCaR pull loaded has no column headed SRRB/.test(main().querySelector('#uiSrrbEmpty').textContent) && !main().querySelector('#uiSrrbT'));
   S.applyImport(await S.parseFiles([{ name: 'om.csv', data: csv(NEW, OM.map(r => Object.assign({}, r, { SRRB: r.SRRB === 'No' ? 'No' : '' }))) }], { now: '2026-11-10T12:00:00.000Z' }));

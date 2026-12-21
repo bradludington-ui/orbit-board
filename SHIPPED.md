@@ -1,5 +1,20 @@
 ## Shipped
 
+### APEX 2026-12-21: Plan vs Actual under Tools; key leadership and roles as a row of boxes -- items 215 and 216, built on Brad's "Go on 215 and 216" of 21 Dec 2026
+- **Item 215 (CONTRACT §114):** Plan vs Actual is the last item of Tools, after SRRB; Spend Plans ends at OPN again. This
+  replaces §86's place, on his word ("Let's move Plan vs Actual to tools"). The message when a start of the year is set, the
+  note above the start-of-year rows and Help's first line on the view say *Tools*. A view-only copy's menu moves with it.
+- **Item 216 (CONTRACT §115):** Pulse's roles are drawn as boxes in a row that wraps, under *Key leadership and roles*, as on
+  his slide: the position small on top, who holds it in bold, VACANT in magenta; six to a row at 1440 and 1366 px, four at
+  1024, two on a phone, one height in a row. The keeper presses anywhere on a box to change it (the pencil as on the rows);
+  a view-only copy draws the boxes with nothing to press. Nothing stored changes. No name from his slide is in any file.
+- **Checks:** the full APEX run (its first pass failed one check: `ptp-buttons` still expected the message to say *Spend
+  Plans*; it now expects *Tools* and passes 43 of 43, with nothing else changed); `pulse.test` 170 and the design check 129, with new checks for the boxes (the heading, the
+  position above the name, one height, how many to a row, a real pointer pressing a box away from its words, the copy's
+  plain boxes); the menu's order in `ptp-review`, `srrb`, `find`, `overview` and `view-only`. Eight planted mistakes, each
+  caught (recovery/v227/apex-planted-215-216.jsonl). Photographs before and after at 1440, 1366 and 390 px, the keeper's
+  page and a view-only copy.
+
 ### v2.27 (20 Dec 2026) and APEX 2026-12-20.3 -- built on Brad's "Let's do all except number three" of 20 Dec 2026 (items 178, 186, 209, 166, 169 (b), 196), with item 213 on his answers of the same day
 Not built from the go: item 170 (the runbook, "number three"), the Pulse read-ahead shading (Brad: "Skip the shading"). The
 older found-while-building lists (63, 71, 82, 84, 131, 135, 146, 147) were re-checked against today's board, as he chose
