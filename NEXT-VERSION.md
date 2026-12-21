@@ -67,9 +67,12 @@ hardening, no longer a stopgap. Each item below waits for his go, as every item 
 - **Ran:** on Brad's go of 26 Nov, on `0ce315f`, on four machines from 4 Dec; finished 5 Dec 2026. 3,419 caught, 13
   equivalent, 170 survived; none crashed and none failed to apply (`recovery/v225/sweep/results.jsonl`). The survivors are
   items 174-177, built in v2.25 (see `SHIPPED.md`).
-- **Running again** (all of it): on Brad's go of 17 Dec 2026 (*"Go on the sweep"*), on `2e30ed14` (v2.26 as merged), all
-  3,688 mutations, from 7:13 AM EST; results are saved as they come in `recovery/v226/sweep/results.jsonl`. It reports and
-  changes nothing; a survivor is a gap, logged as an item with the check it needs.
+- **Ran again** (all of it): on Brad's go of 17 Dec 2026 (*"Go on the sweep"*), on `2e30ed14` (v2.26 as merged), on four
+  machines from 7:13 AM EST on 17 Dec; finished 20 Dec 2026, 8:36 PM EST. Of 3,688: 3,666 caught, 19 equivalent, 3 survived;
+  none crashed and none failed to apply (`recovery/v226/sweep/results.jsonl`). Two survivors are caught by browser checks the
+  sweep does not run, proved in v2.25: `v212-w2-go-split-hidden` (`npm run gosplit`) and `v225-int-173-meter-track` (`npm run
+  lines`). The third, `v200-u44-end-picker-every` (the Which awards to picker names the wrong destination when the list holds
+  one key twice; on screen only), was a false catch on 5 Dec; it becomes an item only on Brad's word.
 
 #### 169. Watch it used, and count what is used (the count stays on this computer)
 - **Why:** the Help guide is at its 70,000-character limit and many screens carry warnings and questions: signs the tool may be
