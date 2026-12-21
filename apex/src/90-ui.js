@@ -4789,7 +4789,6 @@ const UI_PL_COLS = SP.PULSE_MAX.cols;   // §117 the store's limit, read, not re
 const ui_plNoC = () => ({ n: '', r: '', e: '' });
 const ui_plVac = n => /^vacant$/i.test(n) ? ' plvac' : '';   // §117 a VACANT name, marked
 const ui_plHas = C => C.rows.some(r => Object.keys(r.c || {}).length) || C.all.length || C.roles.length || !!C.note;
-function ui_plInitials(n) { const w = String(n || '').split(/\s+/).filter(Boolean); return ((w[0] || '')[0] || '') + (w.length > 1 ? w[w.length - 1][0] : ''); }
 function ui_plMail(e) { return e ? '<a class="plmail" href="mailto:' + ui_e(e) + '">' + ui_e(e) + '</a>' : ''; }
 
 // the keeper's form, while it is open: {kind: 'msg' | 'meet' | 'poc' | 'cols' | 'all' | 'role' | 'note', …, err}
@@ -5047,17 +5046,19 @@ function ui_vPulse(M) {
   // page has no filter bar for a chip and Clear all (§78). A column's colour is its place.
   const cols = PC.cols, has = ui_plHas(PC), ed = U.ed && UI_PL_POCF.includes(U.ed.kind) ? U.ed.kind : '';
   const pc = i => ' pc' + (i % UI_PL_COLS);
-  const who = (c, alt) => c ? '<span class="' + (alt ? 'plalt' : 'plpri') + '">' + (alt ? '<span class="plaltk">Alt</span>' : '') + '<span class="pln' + ui_plVac(c.n) + '">' + ui_e(c.n || '—') + '</span>'
+  // §118 WHO IS WHICH, IN WORDS (Brad, 21 Dec 2026: "remove the bold initials in a color circle ... just mark as Primary like we did
+  // for alternates"): the primary carries a Primary tag drawn as the alternate's Alt is, and no circle of initials.
+  const who = (c, alt) => c ? '<span class="' + (alt ? 'plalt' : 'plpri') + '"><span class="plkey">' + (alt ? 'Alt' : 'Primary') + '</span><span class="pln' + ui_plVac(c.n) + '">' + ui_e(c.n || '—') + '</span>'
     + (c.r ? '<span class="plr">' + ui_e(c.r) + '</span>' : '') + ui_plMail(c.e) + '</span>' : '';
-  const ppl = (v, av) => '<div class="plp' + (av ? '' : ' plnoav') + '">' + (av ? '<span class="plav" aria-hidden="true">' + ui_e(ui_plInitials(v.p ? v.p.n : v.a.n)) + '</span>' : '') + who(v.p, false) + who(v.a, true) + '</div>';
+  const ppl = v => '<div class="plp">' + who(v.p, false) + who(v.a, true) + '</div>';
   const pen = '<svg class="plpen" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11.2 2.3l2.5 2.5L5.4 13.1 2.3 13.7l.6-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const nmB = (act, id, fk, lab, txt) => can ? '<button type="button" class="plnm" data-act="' + act + '" data-v="' + ui_e(id) + '" data-fkey="' + fk + ':' + ui_e(id) + '" aria-label="' + ui_e(lab) + '"><span>' + ui_e(txt) + '</span>' + pen + '</button>' : ui_e(txt);
   const card = r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
     return '<section class="plo' + (got.length ? '' : ' ploempty') + '" aria-label="' + ui_e(r.l) + '"><h4 class="ploh">' + nmB('pledpoc', r.id, 'pledpoc', 'Edit the row ' + r.l, r.l) + '</h4>'
-      + (got.length ? '<ul class="plol">' + got.map(([c, i, v]) => '<li class="' + pc(i).trim() + '"><span class="pltag">' + ui_e(c.l) + '</span>' + (v.na ? '<span class="plnav">N/A</span>' : ppl(v, true)) + '</li>').join('') + '</ul>'
+      + (got.length ? '<ul class="plol">' + got.map(([c, i, v]) => '<li class="' + pc(i).trim() + '"><span class="pltag">' + ui_e(c.l) + '</span>' + (v.na ? '<span class="plnav">N/A</span>' : ppl(v)) + '</li>').join('') + '</ul>'
         : '<p class="plonone">No one named yet' + (can ? '<span class="ploadds"> · <button type="button" class="plnm ploadd" data-act="pledpoc" data-v="' + ui_e(r.id) + '" data-fkey="pledpocadd:' + ui_e(r.id) + '" aria-label="Add a contact to ' + ui_e(r.l) + '"><span>Add a contact</span></button></span>' : '') + '</p>') + '</section>'; };
   const allC = PC.all.length ? '<section class="plo ploall" id="uiPlAllPmo" aria-label="All PMOs"><h4 class="ploh">All PMOs</h4><ul class="plol">'
-    + PC.all.map(x => '<li><span class="pltag pltagn">' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</span>' + ppl(x, false) + '</li>').join('') + '</ul></section>' : '';
+    + PC.all.map(x => '<li><span class="pltag pltagn">' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</span>' + ppl(x) + '</li>').join('') + '</ul></section>' : '';
   const cards = PC.rows.length || PC.all.length ? '<div class="plcards" id="uiPlPoc">' + PC.rows.map(card).join('') + allC + '</div>' : '';
   const roleL = PC.roles.length ? '<h4 class="sub">Key leadership and roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + ui_plVac(x.n) + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
   const note = PC.note ? '<p class="plnote" id="uiPlNote">' + ui_e(PC.note) + '</p>' : '';

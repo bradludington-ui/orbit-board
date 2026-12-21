@@ -1,5 +1,16 @@
 ## Shipped
 
+### APEX 2026-12-21.4: Pulse marks the primary in words, and the message fills its card -- items 220 and 221, built on Brad's "Go on 220 and 221" of 21 Dec 2026
+- **Item 220 (CONTRACT §118):** the coloured circle of initials beside each primary contact is gone. The primary has a
+  *Primary* tag in front of the name, drawn as *Alt* is, in each office's card, in All PMOs and on the printed bulletin.
+- **Item 221 (CONTRACT §118):** the month's message runs the full width of its card. Before, it was capped at about 82
+  characters, leaving the right half of a wide card empty. The large first letter stays in the first paragraph.
+- **Checks:** `pulse.test` 180 and `pulse-print.test` 29: the Primary tag on every primary, the two tags drawn alike from one
+  left edge, no circle, the message as wide as its card at 1440 and 1366 px, the second paragraph not pushed in, and Primary
+  on paper with the sheet still one page. Seven planted mistakes, each caught by name
+  (recovery/v227/apex-planted-220-221.jsonl). The full APEX run: all 95 test files passed. Photographs before and after at 1440, 1366 and 390 px, the
+  keeper's page, a view-only copy and on paper.
+
 ### APEX 2026-12-21.3: Pulse tidied, and printed as a one-page bulletin -- items 218 and 219, built on Brad's "Go on 218 and the one-page bulletin" of 21 Dec 2026
 - **Item 218 (CONTRACT §117):** two faults fixed. First, moving a month's message onto a month that has its own message and
   emptying it no longer deletes both: the month it came from goes and the other month's message is kept. Second, Import from

@@ -4679,3 +4679,23 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
     (the Overview, Find, Calendar, Settings and Outlook stayed landscape when it was planted), and is recorded as equivalent
     (recovery/v227/apex-planted-218-219.jsonl).
 - Version `2026-12-21.3`.
+
+## §118 Pulse: the primary marked Primary, and the message the card's width (Brad, 21 Dec 2026, from photos of his own Pulse: "Can we remove the bold initials in a color circle? No need for those, just mark as Primary like we did for alternates." and "My message is consolidated into a left side of the box. Seems odd. Let's fix"; then "Go on 220 and 221")
+
+- **Primary, in words.** In each office's card and in All PMOs, the primary contact has a *Primary* tag in front of the
+  name, drawn as the alternate's *Alt* tag is: the same grey, size, weight and left edge. The coloured circle of initials
+  that §116 put beside the primary is gone, and so is the space it took, so the primary and the alternate start at the
+  same left edge. The printed bulletin (§117) carries the same tags. Nothing stored changes.
+- **The message fills its card.** The month's message ran in a column of about 82 characters at the card's left (§110's
+  reading width), leaving the right of a wide card empty. It now runs the card's whole width. A phone already filled it.
+  The first paragraph holds its large first letter, so a one-line first paragraph no longer pushes the next one in.
+- **Checks:**
+  - `pulse.test.mjs` (180): every primary is marked Primary in front of the name, the alternate Alt, there is no circle,
+    and All PMOs' line reads *Primary … Alt …*.
+  - `pulse-print.test.mjs` (29, Chromium):
+    - at 1440 and 1366 px the message is as wide as its card;
+    - the two tags are drawn alike from the same left edge, and there is no circle;
+    - a one-line first paragraph keeps its large letter, and the second starts at the left;
+    - the primaries are marked Primary on paper, which is still one upright sheet.
+  - Seven planted mistakes, each caught by name (recovery/v227/apex-planted-220-221.jsonl).
+- Version `2026-12-21.4`.

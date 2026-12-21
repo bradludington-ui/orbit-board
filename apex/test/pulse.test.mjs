@@ -458,11 +458,12 @@ try {
     C.chk('§113 N/A on a column takes its boxes away and keeps what was typed in the others', !$('[data-f="sp.p.n"]') && $('[data-f="om.a.n"]').value === 'Jo Park');
     await press('[data-act=plsave]');
     const avRow = cards()[avAt];
-    C.chk('saved: the card shows each contact with initials, role and an email link', !$('#uiPlEd') && !avRow.classList.contains('ploempty') && !avRow.querySelector('.plonone')
+    C.chk('saved: the card shows each contact with role and an email link, the primary marked Primary (§118)', !$('#uiPlEd') && !avRow.classList.contains('ploempty') && !avRow.querySelector('.plonone')
       && (avRow.querySelector('li.pc0 .plpri .pln') || {}).textContent === 'Dana Reyes'
-      && (avRow.querySelector('li.pc0 .plav') || {}).textContent === 'DR' && (avRow.querySelector('li.pc0 .plpri a') || { getAttribute: () => '' }).getAttribute('href') === 'mailto:d.reyes@example.mil'
+      && (avRow.querySelector('li.pc0 .plpri > .plkey:first-child') || {}).textContent === 'Primary' && (avRow.querySelector('li.pc3 .plpri > .plkey:first-child') || {}).textContent === 'Primary'
+      && !$('#uiPulse .plav') && (avRow.querySelector('li.pc0 .plpri a') || { getAttribute: () => '' }).getAttribute('href') === 'mailto:d.reyes@example.mil'
       && (avRow.querySelector('li.pc3 .pln') || {}).textContent === 'Lee Tran' && !avRow.querySelector('li.pc3 a'));
-    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('li.pc0 .plalt .plaltk') || {}).textContent === 'Alt'
+    C.chk('§113 … the alternate under the primary, marked Alt, and N/A where it was ticked', (avRow.querySelector('li.pc0 .plalt > .plkey:first-child') || {}).textContent === 'Alt' && avRow.querySelectorAll('li.pc0 .plkey').length === 2
       && (avRow.querySelector('li.pc0 .plalt .pln') || {}).textContent === 'Jo Park' && (avRow.querySelector('li.pc2 .plnav') || {}).textContent === 'N/A' && !avRow.querySelector('li.pc2 .plp'));
     C.eq('§116 … the card lists only the columns that hold someone or N/A, in the columns’ order, each under a tag of its column’s colour', tagsOf(avRow),
       ['pc0:O&M', 'pc2:Initial Spares', 'pc3:OPN']);
@@ -502,7 +503,7 @@ try {
     type('[data-f=l]', 'Initial Spares'); type('[data-f="a.n"]', 'Kim Patel'); await press('[data-act=plsave]');
     C.chk('§113 an alternate with no primary is refused', /^Not saved: the alternate needs a primary contact first/.test($('#uiPlErr').textContent));
     type('[data-f="p.n"]', 'Lee Tran'); type('[data-f="p.e"]', 'l.tran@example.mil'); await press('[data-act=plsave]');
-    C.chk('§113 the line shows under All PMOs, the primary and the alternate', /^Initial SparesLee Tranl\.tran@example\.milAltKim Patel$/.test(($('#uiPlAllPmo li') || {}).textContent), $('#uiPlAllPmo') && $('#uiPlAllPmo').textContent);
+    C.chk('§113 the line shows under All PMOs, the primary and the alternate', /^Initial SparesPrimaryLee Tranl\.tran@example\.milAltKim Patel$/.test(($('#uiPlAllPmo li') || {}).textContent), $('#uiPlAllPmo') && $('#uiPlAllPmo').textContent);
     C.chk('§116 … All PMOs is the last card, after every row’s, its line’s subject a tag that edits it', ($('#uiPlPoc') || {}).lastElementChild === $('#uiPlAllPmo') && ($('#uiPlAllPmo .ploh') || {}).textContent === 'All PMOs'
       && !!$('#uiPlAllPmo li > .pltag.pltagn > button[data-act=pledall]') && $$('#uiPlPoc > section.plo').length === cards().length + 1);
     await press('[data-act=pladd][data-v=role]'); type('[data-f=r]', 'Branch Chief'); type('[data-f=n]', 'Alex Moreau'); await press('[data-act=plsave]');

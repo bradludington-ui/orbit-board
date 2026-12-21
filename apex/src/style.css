@@ -1325,6 +1325,8 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plpocc .plkk{color:var(--plOrange)}
 .pl .plhead{margin:4px 0 8px;font-size:19px;line-height:1.25;color:var(--sink)}
 .pl .pltext p{margin:0 0 9px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+/* §118 the first paragraph holds its own large letter: with the message the card's width, a one-line paragraph let it push the next in */
+.pl .pltext p:first-child{display:flow-root}
 .pl .pltext p:first-child::first-letter{font-size:32px;font-weight:800;float:left;line-height:1;margin:2px 6px 0 0;color:var(--plPurple)}
 .pl .plpast{margin:6px 0;font-size:12px;color:var(--smut)}
 .pl .pllink{color:var(--slink);text-decoration:underline;min-height:24px}
@@ -1366,17 +1368,14 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl li.pc3 .pltag{background:var(--pc3)}.pl li.pc4 .pltag{background:var(--pc4)}.pl li.pc5 .pltag{background:var(--pc5)}
 .pl .pltag.pltagn{background:#e6e9f0;color:#2d3746}
 .pl .pltag.pltagn button.plnm{min-height:18px;font-weight:700}
-.pl .plp{position:relative;padding-left:38px;min-height:30px}
-.pl .plp.plnoav{padding-left:0;min-height:0}
-.pl .plav{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
-.pl li.pc0 .plav{background:var(--pc0)}.pl li.pc1 .plav{background:var(--pc1)}.pl li.pc2 .plav{background:var(--pc2)}
-.pl li.pc3 .plav{background:var(--pc3)}.pl li.pc4 .plav{background:var(--pc4)}.pl li.pc5 .plav{background:var(--pc5)}
 .pl .plnav{display:block;color:var(--smut);font-weight:600}
 .pl .plonone{margin:0;font-size:12px;font-style:italic;color:var(--smut)}
 .pl .plonone button.ploadd{font-style:normal;font-weight:600;color:var(--slink)}
 .pl .plpri,.pl .plalt{display:block}
 .pl .plalt{margin-top:6px;padding-top:5px;border-top:1px dashed var(--sline)}
-.pl .plaltk{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+/* §118 Primary and Alt are one kind of tag, in front of the name */
+.pl .plkey{display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#e6e9f0;color:#3b4553;font-size:11px;font-weight:700;line-height:16px}
+.pl .plpri .pln{display:inline}
 .pl .plalt .pln{display:inline;font-weight:600}
 .pl .plvac{color:var(--plMag);font-weight:700;letter-spacing:.02em}
 /* §115 key leadership and roles: a box each, in a row that wraps, as on Brad's slide; the position small on top, who holds it in bold */
@@ -1415,7 +1414,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 /* §111 THE FISCAL-YEAR CLOCK (Brad, 20 Dec 2026: "I like the fiscal year clock"): the dial beside Coming up, and Every date a
    press away. The message has the page's width now, its lines held to a reading length; the dates card, the width the dial
    and the list need side by side. The dial is a picture (role img, its label in words), drawn by its viewBox at any width. */
-.pl .pltext{max-width:82ch}
 .pl .plclockrow{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:8px 28px;align-items:start;margin:4px 0 6px}
 .pl .plclockw{min-width:0}
 .pl svg.plclock{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
@@ -1482,7 +1480,6 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .plkk{font-size:8.5px;letter-spacing:.1em}
   .pl .plhead{margin:1px 0 3px;font-size:13px}
   .pl .plmsg{padding-left:9px;border-left:3px solid var(--plPurple)}
-  .pl .pltext{max-width:none}
   .pl .pltext p{margin:0 0 4px;font-size:10px;line-height:1.4}
   .pl .pltext p:first-child::first-letter{font-size:inherit;font-weight:inherit;float:none;margin:0;color:inherit}
   .pl .plclockrow{grid-template-columns:1.85in minmax(0,1fr);gap:4px 18px;margin:0}
@@ -1512,8 +1509,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .ploh{margin:0 0 1px;font-size:10px}
   .pl .plol li{margin:0 0 1px}
   .pl .pltag{margin:0 5px 0 0;padding:0 5px;font-size:8px;line-height:13px;vertical-align:1px}
-  .pl .plp,.pl .plp.plnoav{display:inline;padding:0;min-height:0}
-  .pl .plav{display:none}
+  .pl .plp{display:inline}
   .pl .plpri,.pl .plalt{display:inline}
   .pl .plpri .pln,.pl .plalt .pln{display:inline;font-weight:700}
   .pl .plr{display:inline;font-size:8.5px}
@@ -1522,7 +1518,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .plalt .plmail{display:inline;width:auto}
   .pl .plalt{margin:0;padding:0;border:0}
   .pl .plalt::before{content:' · '}
-  .pl .plaltk{margin-right:3px;padding:0 3px;font-size:7.5px;line-height:12px}
+  .pl .plkey{margin-right:3px;padding:0 3px;font-size:7.5px;line-height:12px}
   .pl .plnav{display:inline;font-size:9px}
   .pl .plonone{font-size:9px}
   .pl .plnote{margin:0;font-size:9px}

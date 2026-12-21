@@ -97,6 +97,45 @@ try {
     print: (document.getElementById('uiPlPrint') || {}).textContent || null }));
   C.chk('(on screen: a card for every office and All PMOs, Coming up full, eight roles)', scr.cards === seeded.rows.length + 1 && scr.cu === 9 && scr.roles === 8, J(scr));
   C.eq('§117 Pulse has a Print button', scr.print, 'Print');
+  // §118 on screen, at both desktop widths: the message runs the card's width, and who is which is said in words
+  for (const w of [1440, 1366]) {
+    await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(200);
+    const s8 = await p.evaluate(() => {
+      const card = document.getElementById('uiPlMsg'), tx = card && card.querySelector('.pltext'), cs = card && getComputedStyle(card);
+      const inner = card ? card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
+      const k = q => { const e = document.querySelector(q); if (!e) return null; const c = getComputedStyle(e), r = e.getBoundingClientRect();
+        return { t: e.textContent, x: Math.round(r.left - e.closest('li').getBoundingClientRect().left), h: Math.round(r.height), bg: c.backgroundColor, fs: c.fontSize, fw: c.fontWeight, col: c.color }; };
+      const li = [...document.querySelectorAll('#uiPlPoc li')].find(l => l.querySelector('.plalt'));
+      if (li) li.setAttribute('data-t118', '1');
+      return { text: tx ? Math.round(tx.getBoundingClientRect().width) : 0, inner: Math.round(inner), circles: document.querySelectorAll('#uiPulse .plav').length,
+        pri: k('#uiPlPoc li[data-t118] .plpri > .plkey'), alt: k('#uiPlPoc li[data-t118] .plalt > .plkey'),
+        bare: [...document.querySelectorAll('#uiPlPoc .plpri, #uiPlPoc .plalt')].filter(e => !(e.firstElementChild && e.firstElementChild.classList.contains('plkey'))).length };
+    });
+    C.chk('§118 at ' + w + ' px the message runs the whole width of its card', s8.inner > 600 && s8.text >= s8.inner - 2, J(s8));
+    C.chk('§118 … every primary is marked Primary and every alternate Alt, in front of the name', s8.pri && s8.pri.t === 'Primary' && s8.alt && s8.alt.t === 'Alt' && s8.bare === 0, J(s8));
+    C.chk('§118 … the two tags drawn alike and from the same left edge, and no circle of initials', s8.pri && s8.alt && s8.pri.x === s8.alt.x && s8.pri.h === s8.alt.h
+      && s8.pri.bg === s8.alt.bg && s8.pri.fs === s8.alt.fs && s8.pri.fw === s8.alt.fw && s8.pri.col === s8.alt.col && s8.circles === 0, J(s8));
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
+  // §118 a message whose first paragraph is one line at the card's width: the large first letter stays in that paragraph
+  {
+    const T8 = 'Year-end push: confirm your award dates and bring the unfunded list in rank order';
+    const set = await p.evaluate(T8 => SP.pulseSetMsg('2026-12', T8, 'Short first line.\n\nThe second paragraph starts at the left edge of the card.').ok, T8);
+    await go('pulse');
+    for (const w of [1440, 1366]) {
+      await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(200);
+      const m = await p.evaluate(() => {
+        const tx = document.querySelector('#uiPlMsg .pltext'), ps = tx ? tx.querySelectorAll('p') : [], rg = document.createRange();
+        if (!ps[1] || !ps[1].firstChild) return { ps: ps.length };
+        rg.setStart(ps[1].firstChild, 0); rg.setEnd(ps[1].firstChild, 1);
+        return { ps: ps.length, indent: Math.round(rg.getClientRects()[0].left - tx.getBoundingClientRect().left), cap: getComputedStyle(ps[0], '::first-letter').float };
+      });
+      C.chk('§118 at ' + w + ' px a one-line first paragraph keeps its large letter, and the second starts at the left', set && m.ps === 2 && m.cap === 'left' && m.indent === 0, J(m));
+    }
+    const back = await p.evaluate(([T8, M]) => SP.pulseSetMsg('2026-12', T8, M).ok, [T8, MSG]);
+    C.chk('(the fullest message put back)', back);
+    await go('pulse');
+  }
   // pressing Print opens the browser's print window
   await p.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
   { const b = await p.$('#uiPlPrint'); if (b) await b.click(); }   // looked for, not waited on: a page without it fails above, by name
@@ -117,6 +156,7 @@ try {
   const flat = pg.text.replace(/\s+/g, ' ');
   const missing = [...seeded.rows, ...seeded.names, ...ROLES.flat(), 'All PMOs', 'Initial Spares', 'Reimbursables', 'Contacts are reviewed each quarter', 'Questions go to your office’s analyst'].filter(w => !flat.includes(w));
   C.eq('§117 … every office, contact and role is on the sheet, the message whole, and the note', J(missing), '[]');
+  C.chk('§118 … the primaries marked Primary on paper too', (flat.match(/Primary /g) || []).length >= seeded.filled, flat.slice(0, 400));
   const words = ['Print', 'Edit', 'Add a contact', 'Add a date', 'Every date', 'Write a message', 'Add a row', 'Columns…', 'Add a role', 'Press a card', 'Past messages', 'Data through'];
   C.eq('§117 … and no button, hint, list of past messages or line of figures', J(words.filter(w => new RegExp('(^|[^\\w])' + w.replace(/[.*+?^${}()|[\]\\…]/g, '\\$&') + '([^\\w]|$)').test(pg.text))), '[]');
   // what paper draws: the print rules, at the sheet's width (Letter upright less the 0.4 in sides: 7.7 in, 739 px)
