@@ -1,5 +1,20 @@
 ## Shipped
 
+### APEX 2026-12-21: Plan vs Actual under Tools; key leadership and roles as a row of boxes -- items 215 and 216, built on Brad's "Go on 215 and 216" of 21 Dec 2026
+- **Item 215 (CONTRACT §114):** Plan vs Actual is the last item of Tools, after SRRB; Spend Plans ends at OPN again. This
+  replaces §86's place, on his word ("Let's move Plan vs Actual to tools"). The message when a start of the year is set, the
+  note above the start-of-year rows and Help's first line on the view say *Tools*. A view-only copy's menu moves with it.
+- **Item 216 (CONTRACT §115):** Pulse's roles are drawn as boxes in a row that wraps, under *Key leadership and roles*, as on
+  his slide: the position small on top, who holds it in bold, VACANT in magenta; six to a row at 1440 and 1366 px, four at
+  1024, two on a phone, one height in a row. The keeper presses anywhere on a box to change it (the pencil as on the rows);
+  a view-only copy draws the boxes with nothing to press. Nothing stored changes. No name from his slide is in any file.
+- **Checks:** the full APEX run (its first pass failed one check: `ptp-buttons` still expected the message to say *Spend
+  Plans*; it now expects *Tools* and passes 43 of 43, with nothing else changed); `pulse.test` 170 and the design check 129, with new checks for the boxes (the heading, the
+  position above the name, one height, how many to a row, a real pointer pressing a box away from its words, the copy's
+  plain boxes); the menu's order in `ptp-review`, `srrb`, `find`, `overview` and `view-only`. Eight planted mistakes, each
+  caught (recovery/v227/apex-planted-215-216.jsonl). Photographs before and after at 1440, 1366 and 390 px, the keeper's
+  page and a view-only copy.
+
 ### v2.27 (20 Dec 2026) and APEX 2026-12-20.3 -- built on Brad's "Let's do all except number three" of 20 Dec 2026 (items 178, 186, 209, 166, 169 (b), 196), with item 213 on his answers of the same day
 Not built from the go: item 170 (the runbook, "number three"), the Pulse read-ahead shading (Brad: "Skip the shading"). The
 older found-while-building lists (63, 71, 82, 84, 131, 135, 146, 147) were re-checked against today's board, as he chose
@@ -32,7 +47,12 @@ older found-while-building lists (63, 71, 82, 84, 131, 135, 146, 147) were re-ch
 **APEX 2026-12-20.3**
 - **Item 196 (CONTRACT §112):** the publish figures are worked out once for what they read (`SP.publishData` keeps four answers
   a plan model); tables are measured in one pass; the workbook reader skips decoding a cell with no `&`. Every figure is the
-  one a fresh model gives. The speed was not timed again after the change.
+  one a fresh model gives. Timed after merging (21 Dec 2026, Chromium, made-up pull copied 10 and 30 times: 6,102 and
+  18,302 lines; the draw and its layout, median of four, before = APEX 2026-12-20.2): at 10× SFWG mode 203 → 117 ms first,
+  129 → 72 ms again; Publish 175 → 138 and 122 → 70; Unfunded 37 → 6; Settings 44 → 21; the Outlook again 47 → 19; the
+  import unchanged (about 0.5 s). At 30× Publish 533 → 465 first, 298 → 210 again; SFWG mode 479 → 361 and 307 → 178; the
+  import 1.36 → 1.20 s. The first draw gains less than item 196 expected (about 0.7 s → 0.3 s at 30×), since it still
+  works the figures out once; every other view is within the measurement's noise.
 - **Item 213 (CONTRACT §113), Pulse's points of contact laid out by hand:** rows and up to six columns of his own (renamed,
   added, moved, taken off; the Budget office a row like the others); a primary and an alternate in each cell, or N/A; lines for
   All PMOs; the office's other roles (VACANT allowed); one line under the card. A plan from before is shown in the new shape and

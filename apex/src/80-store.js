@@ -44,7 +44,7 @@ function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
 // "Which version this is"). Help says it, and every file this page writes (Save, Save a copy, a view-only copy) carries it in
 // its head as <meta name="apex-version" content="...">, so the version that wrote a file can be read without opening it in
 // APEX. It is not the saved data's format (ST_V): a new version reads every older version's files.
-SP.VERSION = '2026-12-20.3';
+SP.VERSION = '2026-12-21';
 const ST_VIEW_KEY = 'sfcbsp.view';     // ORBIT's prio27*/spmt* share this file:// origin; ours never collide with them
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 // What #app holds in the shell before the UI draws. Used only when the page was captured after the UI had drawn (a
@@ -2326,7 +2326,7 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString(), ufr: st_ysUfr(st, ap) } });
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
-    + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+    + '. Plan vs Actual (Tools), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
 };
 // §101 an unfunded list loaded after the start of the year was set (the plan Brad said yes to, 12 Dec 2026: "with its own Use
 // the list loaded now for a list imported later"): the lists loaded now become the start of the year's, for that appropriation

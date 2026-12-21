@@ -1570,6 +1570,35 @@ and add/delete them. In some cases I need to be able to input two names"*.
 - **Proposed:** measure audit-board's heap block by block under each way, fix what holds it, then make the fast way the default
   with a check in `boot-same` that a board really takes it.
 
+#### 215. APEX: Plan vs Actual moved from Spend Plans to Tools (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools"; built on his "Go on 215 and 216" of 21 Dec 2026 as APEX 2026-12-21, CONTRACT §114)
+- **What he sees:** Plan vs Actual is the last entry under Spend Plans, after OPN (CONTRACT §86, his word of 9 Dec 2026). He
+  wants it under Tools, beside Unfunded, CR Cash Needs and SRRB.
+- **What is needed:** one change to the menu (`UI_NAV` in `90-ui.js`), and the three sentences that tell a reader where it is
+  say Tools instead of Spend Plans: the message when a start of the year is set (`80-store.js`), the note above the
+  start-of-year rows, and Help. `test/ptp-review` reads the group off the drawn menu and holds those sentences to it, so it
+  follows on its own; the tests that walk the menu in order (view-only, srrb, ptp-buttons, find) are read again for the new
+  order.
+- **Proposed:** Plan vs Actual last under Tools, after SRRB: Unfunded, CR Cash Needs, SRRB, Plan vs Actual. Spend Plans ends at
+  OPN again. Nothing changes but the menu and the three sentences. A CONTRACT section saying it replaces §86's place; the full
+  run, the design check, and photographs of the menu before and after at 1440, 1366 and 390 px.
+- Nothing is built until he says go.
+
+#### 216. APEX: Pulse's leadership and roles shown as a row of boxes, as on his slide (Brad, 21 Dec 2026, with a photograph of his slide: "On the POC section, I also need to be able to add those boxes at the bottom of this photo for key leadership positions and roles"; built on his "Go on 215 and 216" of 21 Dec 2026 as APEX 2026-12-21, CONTRACT §115)
+- **What he sees:** his slide ends with a row of small boxes, one per key position, each with the position above and who
+  holds it below (or VACANT). No name from the photograph is in any file.
+- **What is there today:** APEX 2026-12-20.3 (item 213) already keeps these: **Add a role** on the contacts card takes a
+  position and who holds it ("A name, or VACANT"), and each is changed or taken off by pressing it. They are drawn as a
+  two-column list headed *Other roles*, not as boxes.
+- **Proposed:** draw them as boxes in a row under *All PMOs*, as the slide does: the position small and muted on top, the
+  name in bold under it, VACANT in the same place; the boxes wrap to as many rows as they need (four or more to a row at
+  1440, two on a phone). The heading reads *Key leadership and roles*. The keeper presses a box to change it, with the same
+  pencil as the rows, and **Add a role** adds a box; the order is the order they are added, and Move up / Move down move one.
+  A view-only copy shows the boxes with no pencil. Nothing stored changes, so a saved plan opens with its roles as boxes.
+- **Checks:** pulse.test (the boxes, their order, VACANT, press to change), the design check (one height in a row, no box
+  cut off, no sideways scroll at any width), a planted mistake for each, the full run, CONTRACT section, and photographs
+  before and after at 1440, 1366 and 390 px.
+- Nothing is built until he says go.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

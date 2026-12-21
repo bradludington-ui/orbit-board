@@ -78,19 +78,20 @@ try {
   await A.imp([om(START), { name: 'ff.csv', data: csv([FFROW]) }], T[0]);
   const r0 = S.setYearStart('om', 'current', '2026-10-01T14:00:00.000Z');
   C.chk('set: START is the start of the year for O&M', r0.ok && S.yearStartOf('om').importedAt === T[0]);
-  // ---- §86 WHERE THE VIEW IS: last under Spend Plans, after OPN, and out of Briefing. Read off the menu as it is drawn.
+  // ---- §86 WHERE THE VIEW IS, and §114 (Brad, 21 Dec 2026: "Let's move Plan vs Actual to tools"): last under Tools, after
+  // SRRB, and out of Briefing and Spend Plans. Read off the menu as it is drawn.
   const navOf = doc => [...doc.querySelectorAll('#uiNav .navg')].map(g => [g.getAttribute('aria-label') || '', [...g.querySelectorAll('button')].map(b => b.textContent)]);
   const itemOf = doc => doc.querySelector('#uiNav [data-v="ptp"]');
   const placeOf = doc => { const g = itemOf(doc) && itemOf(doc).closest('.navg'); return g ? g.getAttribute('aria-label') : null; };
-  C.eq('§86 the menu: Briefing is Pulse (Sustainment Pulse, §110), Overview (the Summary its top since §99), Monthly Outlook (§90), Slide Blocks and Spend Plan PDFs; Spend Plans ends OPN, Plan vs Actual',
-    J(navOf(A.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
-    J([['Briefing', ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
-  C.eq('… it is in the menu once, the item above it is OPN, and nothing in its group is below it',
-    J([A.doc.querySelectorAll('#uiNav [data-v="ptp"]').length, ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent, !!(itemOf(A.doc) || {}).nextElementSibling]), J([1, 'OPN', false]));
+  C.eq('§114 the menu: Briefing is Pulse (Sustainment Pulse, §110), Overview (the Summary its top since §99), Monthly Outlook (§90), Slide Blocks and Spend Plan PDFs; Spend Plans ends at OPN; Tools ends SRRB, Plan vs Actual',
+    J(navOf(A.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans' || g[0] === 'Tools')),
+    J([['Briefing', ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB', 'Plan vs Actual']]]));
+  C.eq('… it is in the menu once, the item above it is SRRB, and nothing in its group is below it',
+    J([A.doc.querySelectorAll('#uiNav [data-v="ptp"]').length, ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent, !!(itemOf(A.doc) || {}).nextElementSibling]), J([1, 'SRRB', false]));
   // the place a sentence must name is the menu's own heading over the item, never a word kept here
   const PLACE = placeOf(A.doc);
-  C.eq('… so the group a sentence names is Spend Plans', PLACE, 'Spend Plans');
-  C.chk('the message when a start of the year is set names the view as the menu does, and the group it is under: Plan vs Actual (Spend Plans)',
+  C.eq('… so the group a sentence names is Tools', PLACE, 'Tools');
+  C.chk('the message when a start of the year is set names the view as the menu does, and the group it is under: Plan vs Actual (Tools)',
     r0.message.includes('. Plan vs Actual (' + PLACE + '), and What changed') && !/Briefing/.test(r0.message) && !/Performance to Plan/.test(r0.message), r0.message);
   await A.imp([om(NOW)], T[1]);
   C.eq('Data through is Nov 2026, as the fixture needs', S.state.settings.asOf, '2026-11');
@@ -212,8 +213,8 @@ try {
   C.chk('Help has a section on the start of the year and Plan vs Actual', hd.includes('The start of the year, and Plan vs Actual'), J(hd));
   const hs = [...A.main().querySelectorAll('h3.sub')].find(h => h.textContent === 'The start of the year, and Plan vs Actual');
   const hl = hs && hs.nextElementSibling ? [...hs.nextElementSibling.querySelectorAll('li')].map(li => li.textContent) : [];
-  C.chk('§86 … and its first line says where the view is: Plan vs Actual, under Spend Plans', hl.length >= 4 && hl[0].startsWith('Plan vs Actual, under ' + PLACE + ', is Performance to Plan') && !hl.some(t => /Briefing/.test(t)), J(hl.map(t => t.slice(0, 70))));
-  C.eq('§86 … with Help open the menu is as it was: the item still last under Spend Plans', J([placeOf(A.doc), ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent]), J(['Spend Plans', 'OPN']));
+  C.chk('§114 … and its first line says where the view is: Plan vs Actual, under Tools', hl.length >= 4 && hl[0].startsWith('Plan vs Actual, under ' + PLACE + ', is Performance to Plan') && !hl.some(t => /Briefing/.test(t)), J(hl.map(t => t.slice(0, 70))));
+  C.eq('§114 … with Help open the menu is as it was: the item still last under Tools', J([placeOf(A.doc), ((itemOf(A.doc) || {}).previousElementSibling || {}).textContent]), J(['Tools', 'SRRB']));
   const mv = [...A.main().querySelectorAll('h3.sub')].find(h => h.textContent === 'Moving to a new version of APEX');
   C.chk('… and Moving to a new version says the start of the year comes too', !!mv && /start of the year/.test(mv.nextElementSibling ? mv.nextElementSibling.textContent : ''));
   C.eq('no script error on the page', J(errs(A.t)), '[]');
@@ -242,8 +243,8 @@ try {
   Cp.t.close();
   // §86 the copy's own menu: a reader finds the view where the keeper does, and it draws there
   const Vo = await page(voA);
-  C.eq('§86 a view-only copy: Briefing and Spend Plans as the keeper’s page draws them, the Monthly Outlook with them (§95), Plan vs Actual last after OPN', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans')),
-    J([['Briefing', ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN', 'Plan vs Actual']]]));
+  C.eq('§114 a view-only copy: Briefing, Spend Plans and Tools as the keeper’s page draws them, the Monthly Outlook with them (§95), Plan vs Actual last under Tools after SRRB', J(navOf(Vo.doc).filter(g => g[0] === 'Briefing' || g[0] === 'Spend Plans' || g[0] === 'Tools')),
+    J([['Briefing', ['Pulse', 'Overview', 'Outlook', 'Slide Blocks', 'Spend Plan PDFs']], ['Spend Plans', ['PMO Spend Plan', 'O&M', 'Full Fund', 'Initial Spares', 'OPN']], ['Tools', ['Unfunded', 'CR Cash Needs', 'SRRB', 'Plan vs Actual']]]));
   const vm = await Vo.view('ptp');
   C.chk('… pressed there, it is the item pressed, and the view draws O&M FY27',
     (Vo.doc.querySelector('#uiNav [aria-pressed=true]') || {}).textContent === 'Plan vs Actual' && vm.querySelectorAll('section.ptpblk[data-bk="om|2027"]').length === 1,

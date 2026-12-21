@@ -1082,10 +1082,18 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .pl .plalt .pln{display:inline;font-weight:600}
 .pl td.plna{color:var(--smut);font-weight:600}
 .pl .plvac{color:var(--plMag);font-weight:700;letter-spacing:.02em}
-.pl .plalll,.pl .plroles{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--sline);border-bottom:0}
-.pl .plalll li,.pl .plroles li{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
-.pl .plalll li > *,.pl .plroles li > *{padding:8px 10px}
-.pl .plalll li > b,.pl .plroles li > b{background:var(--spanel2,#eef1f5);border-right:1px solid var(--sline)}
+.pl .plalll{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--sline);border-bottom:0}
+.pl .plalll li{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--sline);font-size:13px;overflow-wrap:anywhere}
+.pl .plalll li > *{padding:8px 10px}
+.pl .plalll li > b{background:var(--spanel2,#eef1f5);border-right:1px solid var(--sline)}
+.pl .plroles{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pl .plroles li{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 12px 10px;border:1px solid var(--sline);border-radius:6px;background:var(--spanel2,#eef1f5);overflow-wrap:anywhere}
+.pl .plroles li > b{font-size:12px;font-weight:400;color:var(--smut)}
+.pl .plroles li > b button.plnm{font-weight:400;color:inherit}
+.pl .plroles li > b button.plnm::after{content:'';position:absolute;inset:0;border-radius:6px}
+.pl .plroles li:has(> b > button.plnm):hover{border-color:var(--sedge)}
+.pl .plroles li > .pln{font-size:14px;color:var(--sink)}
+.pl .plroles li > .pln.plvac{color:var(--plMag)}
 .pl button.plnm{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .pl button.plnm .plpen{flex:none;color:var(--slink)}
 .pl button.plnm:hover{background:none;color:var(--slink)}
@@ -1151,8 +1159,9 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
   .pl .pltl::before{left:54px}
   .pl .plap{min-width:0;width:100%;padding:0}
   .pl .plmailf input,.pl .plfld{width:100%}
-  .pl .plalll,.pl .plroles{border:0}.pl .plalll li,.pl .plroles li{grid-template-columns:minmax(0,1fr)}
-  .pl .plalll li > b,.pl .plroles li > b{border-right:0;background:none;padding:8px 0 2px}.pl .plalll li > span,.pl .plroles li > span{padding:0 0 8px}
+  .pl .plalll{border:0}.pl .plalll li{grid-template-columns:minmax(0,1fr)}
+  .pl .plroles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pl .plalll li > b{border-right:0;background:none;padding:8px 0 2px}.pl .plalll li > span{padding:0 0 8px}
 }
 @media print{.pl .plnextm{outline:0}}
 </style>
@@ -8969,7 +8978,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-20.3';
+SP.VERSION = '2026-12-21';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -10842,7 +10851,7 @@ SP.setYearStart = function setYearStart(ap, which, nowIso) {
   st.yearStart = Object.assign({}, st_isObj(st.yearStart) ? st.yearStart : {}, { [ap]: { setAt: nowIso || new Date().toISOString(), ufr: st_ysUfr(st, ap) } });
   st_changed(false);
   return { ok: true, message: a.label + ': the pull of ' + w(at) + ' is the start of the year' + (was ? ', in place of the pull of ' + w(was.importedAt) : '')
-    + '. Plan vs Actual (Spend Plans), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
+    + '. Plan vs Actual (Tools), and What changed and What moved when set to Since the start of the year, compare with it until you set another or clear it.' };
 };
 SP.setYearStartUfr = function setYearStartUfr(ap) {
   const st = SP.state, a = SP.APS.find(x => x.id === ap), y = a ? SP.yearStartOf(ap) : null;
@@ -11188,8 +11197,8 @@ const UI_LANES = [['disc', 'Discretionary'], ['mand', 'Mandatory']];
 const UI_LEVELS = ['PMO', 'Title', 'Plan Event', 'CCaR'];
 const UI_NAV = [
   { h: 'Briefing', items: [['pulse', 'Pulse'], ['overview', 'Overview'], ['outlook', 'Outlook'], ['slides', 'Slide Blocks'], ['publish', 'Spend Plan PDFs']] },
-  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label]), [['ptp', 'Plan vs Actual']]) },
-  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB']] },
+  { h: 'Spend Plans', items: [['pmos', 'PMO Spend Plan']].concat(SP.APS.map(a => [a.id, a.label])) },
+  { h: 'Tools', items: [['ufr', 'Unfunded'], ['cr', 'CR Cash Needs'], ['srrb', 'SRRB'], ['ptp', 'Plan vs Actual']] },
   { h: 'Explore', items: [['find', 'Requirements'], ['mypmo', 'My PMO'], ['cal', 'Calendar'], ['charts', 'Charts'], ['sfwg', 'SFWG']] },
   { h: 'Data checks', items: [['na', 'Unobligated'], ['report', 'Import Report'], ['changes', 'What Changed']] },
   { h: 'Set up', items: [['settings', 'Settings']] },
@@ -12091,7 +12100,7 @@ function ui_holdBar(compact) {
     return '<li data-ys="' + a.id + '">' + lead + '<span class="hwhat">No start of the year set</span>' + set + '</li>';
   }).join('');
   return '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiHold' + (compact ? 'C' : '') + '"><p class="cardnote">Uploading several times a day? Hold a pull and every import after it is compared with that pull, until you release it. Kept in this file.</p><ul>' + rows + '</ul></div>'
-    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Spend Plans) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
+    + '<div class="holdbar' + (compact ? ' compact' : '') + '" id="uiYsBar' + (compact ? 'C' : '') + '"><p class="cardnote">The start of the year is the pull Plan vs Actual (Tools) measures against, and What changed and What moved when set to Since the start of the year. It stays until you set another or clear it, whatever you import or hold.</p><ul id="uiYearStart' + (compact ? 'C' : '') + '">' + ys + '</ul></div>' + ui_sinceBar();
 }
 const ui_lineReq = l => l.parts[0] + '|' + l.parts[1] + '|' + l.parts[2] + '\u0000' + l.parts[3] + '\u0000' + l.parts[5];
 function ui_chMoved(M, F, list, all) {
@@ -14544,7 +14553,7 @@ function ui_vHelpAll() {
       '<strong>Coming up</strong>, beside the clock, lists the last date held this fiscal year and the next eight, each with the days to it. <strong>Every date</strong> opens the whole list, every year, with a dashed line at today; press it again to close it.',
       '<strong>Points of contact.</strong> A table you lay out: its rows (the Budget office and each PMO to start with) and its columns (the four appropriations to start with, up to six) are yours to rename, add, move and take off. '
       + 'Each cell holds a primary contact and an alternate, each with a name, a role and an email (the role and email may be left out), or is marked N/A. Press a row’s name (it has a pencil beside it) to change the whole row; <strong>Columns…</strong> names the columns. '
-      + 'Under the table: the lines for <strong>All PMOs</strong> (one subject, its primary and alternate), the office’s <strong>Other roles</strong> (a role and who holds it, VACANT when no one does), and a note of your own, one line, such as when the list takes effect. Press a line or a role to change it. '
+      + 'Under the table: the lines for <strong>All PMOs</strong> (one subject, its primary and alternate), <strong>Key leadership and roles</strong> (a box for each position, with who holds it, VACANT when no one does; <strong>Add a role</strong> adds one, and Move up and Move down set their order), and a note of your own, one line, such as when the list takes effect. Press a line or a box to change it. '
       + 'All of it is typed here by hand and never read from the CCaR pull. An email opens your mail program. On a phone the table is a list under each row.',
       'All three are saved in the plan file, shown (not changed) in a view-only copy, and brought across by <strong>Import from last version</strong>, which takes the months, dates, rows, lines, roles and empty cells this page does not have yet.',
     ])
@@ -14636,7 +14645,7 @@ function ui_vHelpAll() {
       + 'one block can show two Obligation % on this page, and the chart card says so.',
     ])
     + '<h3 class="sub">The start of the year, and Plan vs Actual</h3>' + li([
-      '<strong>Plan vs Actual</strong>, under Spend Plans, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
+      '<strong>Plan vs Actual</strong>, under Tools, is Performance to Plan: the pull on screen measured against the pull set as <strong>the start of the year</strong>, '
       + 'at any time of the year. It shows the plan for the year, the plan and actual to date and what is obligated now, by month, by PMO and IPT, and why the plan differs: '
       + 'new plan events, dropped ones, amounts changed in place and dollars moved between months, with a check that they add up to the plan now.',
       'In its months, <strong>To date</strong> is Prior Yr through Data through, and <strong>Year</strong> is every month, No date included, so the Year of Actual is everything obligated now.',
@@ -15359,12 +15368,12 @@ function ui_vPulse(M) {
   const list = '<div class="plpocl" id="uiPlPocList">' + PC.rows.map(r => { const got = cols.map((c, i) => [c, i, r.c && r.c[c.id]]).filter(x => x[2]);
     return '<h4 class="sub">' + nmB('pledpoc', r.id, 'pledpocl', 'Edit the row ' + r.l, r.l) + '</h4>' + (got.length ? '<ul>' + got.map(([c, i, v]) => '<li><b class="' + pc(i).trim() + '">' + ui_e(c.l) + '</b><span>' + (v.na ? 'N/A' : who(v.p, false) + who(v.a, true)) + '</span></li>').join('') + '</ul>' : '<p class="none">No contact listed.</p>'); }).join('') + '</div>';
   const allL = PC.all.length ? '<h4 class="sub">All PMOs</h4><ul class="plalll" id="uiPlAllPmo">' + PC.all.map(x => '<li><b>' + nmB('pledall', x.id, 'pledall', 'Edit the line ' + x.l, x.l) + '</b><span>' + who(x.p, false) + who(x.a, true) + '</span></li>').join('') + '</ul>' : '';
-  const roleL = PC.roles.length ? '<h4 class="sub">Other roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
+  const roleL = PC.roles.length ? '<h4 class="sub">Key leadership and roles</h4><ul class="plroles" id="uiPlRoles">' + PC.roles.map(x => '<li><b>' + nmB('pledrole', x.id, 'pledrole', 'Edit the role ' + x.r, x.r) + '</b><span class="pln' + (/^vacant$/i.test(x.n) ? ' plvac' : '') + '">' + ui_e(x.n) + '</span></li>').join('') + '</ul>' : '';
   const note = PC.note ? '<p class="plnote" id="uiPlNote">' + ui_e(PC.note) + '</p>' : '';
   const add = (k, lab) => '<button type="button" data-act="pladd" data-v="' + k + '" data-fkey="pladd:' + k + '">' + lab + '</button>';
   const keep = can && !ed ? '<div class="acts" id="uiPlPocActs">' + add('poc', 'Add a row') + add('cols', 'Columns…') + add('all', 'Add a line for all PMOs') + add('role', 'Add a role') + add('note', PC.note ? 'Edit the note' : 'Add a note') + '</div>' : '';
   const pocCard = '<section class="plcard plpocc" id="uiPlContacts" aria-label="Points of contact"><span class="plkk">Points of contact</span><h3 class="plhead">Who supports you</h3>'
-    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a row’s name, a line or a role to change it.</p>' : '') + (has || can ? (PC.rows.length ? tbl + list : '') + allL + roleL + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
+    + (ed ? ui_plFormHtml(ed) : '') + (can && !ed && (PC.rows.length || PC.all.length || PC.roles.length) ? '<p class="plhint">Press a row’s name, a line or a box to change it.</p>' : '') + (has || can ? (PC.rows.length ? tbl + list : '') + allL + roleL + note : '<p class="none" id="uiPlNoPoc">No points of contact yet.</p>') + keep + '</section>';
   return '<div class="pl" id="uiPulse">' + head + msgCard + rhCard + pocCard + '</div>';
 }
 function ui_drawMain(M) {
