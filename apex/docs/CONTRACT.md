@@ -4781,3 +4781,32 @@ never under one of them (`pb_svcAt`). No test pull held such a row before, so no
   - Three planted mistakes, each caught: the unknown money under the first service, under the last service, and the No
     service column left off (recovery/v227/apex-planted-224.jsonl).
 - Version `2026-12-22.2`.
+
+## §122 "Who supports you" on page 1 of the spend plan PDFs, cleaned up (Brad, 22 Dec 2026, from a photo of page 1 of his own spend plan PDF: "Let's clean this section of the spend plan PDFs up. A lot going on and not blocked in a good reading format"; of three layouts drawn for him, "Go with option C")
+
+Only the block at the foot of page 1 (§119) changes. What it holds is unchanged, and so is the rest of every PDF. Each
+page-1 word still stays on page 1, and the tables still shrink only as far as they must.
+
+- **A navy bar** reads WHO SUPPORTS YOU · and the month. *Key leadership and roles* is at its right end, over the boxes it
+  names: a line of its own left too little room on the fullest page 1.
+- **The roles.** Each role gets a box, with the role on the left and the name on the right of one line.
+  - A row holds as many boxes (eight down to four) as print every role and name whole. The rows are kept even: eight roles
+    are four and four. There are at most three rows; past that, the last box says how many more are on Pulse.
+  - A name is never cut for its role: a role cut short is the last resort, at four to a row.
+- **A PMO's PDF** has one card a column, side by side. Each card has the column's colour and name on its head.
+  - Inside, Primary sits above Alternate, each a tag and the name, with the role and email under it (each printed whole or
+    left off).
+  - Both names start where the wider tag ends. "Alternate" is written out; "Alt" is gone.
+- **An appropriation's PDF** has one card in that appropriation's colour, with its title on the head.
+  - Inside, the offices are in three columns, each a ruled table headed PMO | Primary | Alternate, at most four rows to a
+    column (the last line then says how many more).
+  - A card an office was drawn first. It took about 35 points more than page 1 has on the fullest appropriation, so it was
+    not kept.
+- Tests: `pulse-pdf.test.mjs` (103).
+  - The appropriation's columns are each headed PMO, Primary and Alternate.
+  - A PMO's cards mark each contact Primary or Alternate, with role and email.
+  - On the fuller O&M (nineteen roles, eleven of them long), the roles three rows hold are whole and in order, and the last
+    box says how many more. A long role is printed whole with its name beside it.
+  - Four planted mistakes, each caught (recovery/v227/apex-planted-225.jsonl): eight boxes to a row whatever the names, the
+    Alternate heading left off, the old Alt tag, and no "how many more" box.
+- Version `2026-12-22.3`.

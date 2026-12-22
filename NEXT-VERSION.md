@@ -1775,7 +1775,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
   - C: the roles in the same 4 × 2 grid, then one card per appropriation with its colour as the card's head, and Primary
     above Alternate.
   - In each, every role and name is printed whole, and the title and email go on a second line under the name.
-- **Needed.** Brad's choice of layout, then go. Not built.
+- **Built** on Brad's "Go with option C" of 22 Dec 2026 as APEX 2026-12-22.3 (CONTRACT §122).
 
 ## Later
 
