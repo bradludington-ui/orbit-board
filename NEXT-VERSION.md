@@ -1777,6 +1777,22 @@ and add/delete them. In some cases I need to be able to input two names"*.
   - In each, every role and name is printed whole, and the title and email go on a second line under the name.
 - **Built** on Brad's "Go with option C" of 22 Dec 2026 as APEX 2026-12-22.3 (CONTRACT §122).
 
+#### 225. APEX: a rank box shows its whole number (Brad, 22 Dec 2026, from a photo of his unfunded ranking: "The unfunded ranking is partially cutoff by the arrows to move it up and down")
+- **What he sees.** In the ranking's Rank column, each two-digit rank shows only its first digit and part of the second
+  ("5(" for 56).
+- **What testing showed.** The rank box is a number field, and the browser puts its own up/down spinner inside the box.
+  - Rack & Stack's box is 44 px wide at 15 px bold. In Chromium here the spinner leaves about 20 px for the digits: "56"
+    (15 px) barely fits, and "156" (23 px) does not.
+  - Edge on Windows draws a wider spinner that stays on screen, which is what the photo shows.
+  - The same field is the rank box on the Unfunded page and in SFWG mode.
+  - The design check does not see it: the browser's spinner is not an element, so nothing measures what it covers.
+- **Proposed.**
+  - Take the browser's spinner off the three rank boxes. The digits then get the whole box, and a three-digit rank fits.
+  - Moving a line stays as it is: type the rank, press ↑ or ↓ in the box, press ▲ ▼, or drag ⠿.
+  - The design check gains a check that every rank box shows its whole number, on every view and width, and that no rank
+    box has the spinner.
+- **Needed.** Brad's go. Not built.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
