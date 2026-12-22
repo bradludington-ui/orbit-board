@@ -1762,6 +1762,21 @@ and add/delete them. In some cases I need to be able to input two names"*.
   before too. Proposed: one such line in a test pull, read in both views. Built on Brad's "Go on test" of 22 Dec 2026 as
   APEX 2026-12-22.2 (CONTRACT §121): `unknown-svc.test`.
 
+#### 224. APEX: the "Who supports you" block on page 1 of the spend plan PDFs reads cleanly (Brad, 22 Dec 2026, from a photo of page 1 of his own spend plan PDF: "Let's clean this section of the spend plan PDFs up. A lot going on and not blocked in a good reading format")
+- **What he sees.** The block added in item 222 sits at the foot of page 1.
+  - Eight role boxes run in one row, so most role names are cut short ("Sustainment Finance Division…") and one name too.
+  - The contacts are three loose columns of run-on text (tag, Primary, name, title, email on one line), with nothing boxing
+    them.
+  - The page's own footer line sits right under the block. There is a wide empty space above the block.
+- **Proposed.** Three mock-ups, all with made-up names and the rest of page 1 unchanged:
+  - A: one boxed panel. The roles go in a 4 × 2 grid, then a ruled table with Appropriation | Primary | Alternate.
+  - B: two columns. The roles go on the left as a list with each name on the right, and the contacts on the right, by
+    appropriation.
+  - C: the roles in the same 4 × 2 grid, then one card per appropriation with its colour as the card's head, and Primary
+    above Alternate.
+  - In each, every role and name is printed whole, and the title and email go on a second line under the name.
+- **Needed.** Brad's choice of layout, then go. Not built.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
