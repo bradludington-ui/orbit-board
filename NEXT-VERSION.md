@@ -1759,7 +1759,8 @@ and add/delete them. In some cases I need to be able to input two names"*.
   after.
 - **Still open, found while building it:** no test pull holds money on a service APEX does not know, so nothing checks that
   the SRRB view and CR cash needs put that money in the unknown-service place (`pb_svcAt`). It was untested in the two copies
-  before too. Proposed: one such line in a test pull, read in both views. Not built.
+  before too. Proposed: one such line in a test pull, read in both views. Built on Brad's "Go on test" of 22 Dec 2026 as
+  APEX 2026-12-22.2 (CONTRACT §121): `unknown-svc.test`.
 
 ## Later
 

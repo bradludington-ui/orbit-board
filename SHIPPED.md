@@ -1,5 +1,16 @@
 ## Shipped
 
+### APEX 2026-12-22.2: money on a service APEX does not know is tested -- built on Brad's "Go on test" of 22 Dec 2026
+- **CONTRACT §121.** Nothing on screen, on paper or in a file changes. This closes the gap found in item 223: no test pull
+  held a row whose Budget names no service.
+  - The new `unknown-svc.test` (7) proves that SRRB and CR Cash Needs put that money under *No service*, after the six
+    services, and never under one of them.
+- **Checks.**
+  - Three planted mistakes, each caught: the money under the first service, under the last service, and the No service
+    column left off (recovery/v227/apex-planted-224.jsonl).
+  - The item 223 survivor (`223-svcAt-unknown-first`) is now caught too.
+  - The full APEX run: all 98 test files passed.
+
 ### APEX 2026-12-22: the last three cleanups -- item 223, built on Brad's "Let's tackle those next issues" of 22 Dec 2026
 - **Item 223 (CONTRACT §120).** Nothing on screen, on paper or in a file changes.
   - **Changes and Charts** read one kept comparison of the two pulls. Before, Changes compared every line of both again on
@@ -18,6 +29,7 @@
     after (`DESIGN_STYLES`).
   - The full APEX run: all 97 test files passed.
   - Photographs before and after at 1440, 1366 and 390 px.
+- Merged on Brad's word at 10:12 PM EST (PR #134, merge commit 98b71cea); GitHub's test run passed on ffecf496.
 
 ### APEX 2026-12-21.5: Pulse on page 1 of every spend plan PDF -- item 222, built on Brad's "Go on 222" and "Go with option C" of 21 Dec 2026
 - **Item 222 (CONTRACT §119):** page 1 of each spend plan PDF keeps everything it had. It adds, under the header, a strip

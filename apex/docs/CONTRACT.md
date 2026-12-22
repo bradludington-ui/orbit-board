@@ -4766,3 +4766,18 @@ Nothing on screen, on paper or in a file changes. These are the cleanups left op
     after an import, a hold, a settings change and a switch of what it compares with (the start of the year and back). A
     failure is said, and it is not retried on every draw.
 - Version `2026-12-22`.
+
+## §121 Money on a service APEX does not know is tested (Brad, 22 Dec 2026, of the gap found in item 223: "Go on test")
+
+Nothing on screen, on paper or in a file changes. A pull row whose Budget names no service is read as *Service not
+identified*. The SRRB list and CR Cash Needs put its money in their last place, *No service*, after the six services, and
+never under one of them (`pb_svcAt`). No test pull held such a row before, so nothing checked it.
+
+- Tests: `unknown-svc.test.mjs` (new, 7). A made-up O&M pull with a USAF row, an ANG row and a row whose Budget names no
+  service, all marked SRRB Yes.
+  - SRRB shows the six services, then No service, and the unknown money is under No service alone.
+  - CR Cash Needs lists USAF, ANG, then No service last, each with its own requirement, and the appropriation's total counts
+    the unknown money once.
+  - Three planted mistakes, each caught: the unknown money under the first service, under the last service, and the No
+    service column left off (recovery/v227/apex-planted-224.jsonl).
+- Version `2026-12-22.2`.
