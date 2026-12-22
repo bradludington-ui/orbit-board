@@ -143,8 +143,13 @@ try {
     const others = seeded.names.filter(x => !mine.some(m => m.n === x.n));
     const missN = mine.filter(x => !T.includes(x.n)).map(x => x.n), extra = others.filter(x => T.includes(x.n)).map(x => x.n + ' (' + x.col + ', ' + x.row + ')');
     C.chk('§119 ' + b.id + ': ' + (b.kind === 'ap' ? 'that appropriation’s contacts for every office, and no other column’s' : 'that office’s contacts alone'), !missN.length && !extra.length && !/more on Pulse/.test(T), J({ missN, extra }));
-    if (b.kind === 'ap' && mine.length) C.chk('§119 ' + b.id + ': each contact marked Primary or Alt, and the heading names the appropriation', (T.match(/\bPrimary\b/g) || []).length >= mine.filter(x => x.w === 'p').length && (T.match(/\bAlt\b/g) || []).length >= mine.filter(x => x.w === 'a').length && T.includes(b.label + ' points of contact, by PMO'), T.slice(-600));
-    if (b.kind === 'pmo' && mine.length) C.chk('§119 ' + b.id + ': each column under its own name, role and email beside the primary', T.includes(b.label + ' points of contact') && (T.match(/\bPrimary\b/g) || []).length >= mine.filter(x => x.w === 'p').length && (T.match(/\bAlt\b/g) || []).length >= mine.filter(x => x.w === 'a').length && /@example\.mil/.test(T), T.slice(-600));
+    // §122 one card for the appropriation: its title on the head, and each column of offices under PMO, Primary and Alternate
+    if (b.kind === 'ap' && mine.length) {
+      const hd = b.p1.ls.find(l => l.t.includes(b.label + ' points of contact, by PMO')), cols = Math.min(3, seeded.rows.length);
+      const heads = b.p1.ls.filter(l => hd && l.y0 > hd.y1 && l.y0 < hd.y1 + 12).map(l => l.t).join(' ');
+      C.chk('§122 ' + b.id + ': the heading names the appropriation, and every column of offices is headed PMO, Primary, Alternate', !!hd && (heads.match(/\bPMO\b/g) || []).length === cols && (heads.match(/\bPrimary\b/g) || []).length === cols && (heads.match(/\bAlternate\b/g) || []).length === cols, heads);
+    }
+    if (b.kind === 'pmo' && mine.length) C.chk('§122 ' + b.id + ': each column a card under its own name, each contact marked Primary or Alternate, with role and email', T.includes(b.label + ' points of contact') && (T.match(/\bPrimary\b/g) || []).length >= mine.filter(x => x.w === 'p').length && (T.match(/\bAlternate\b/g) || []).length >= mine.filter(x => x.w === 'a').length && /@example\.mil/.test(T), T.slice(-600));
     // an office's name on the contacts list: whole, or cut with its short name in brackets kept
     if (b.kind === 'ap' && mine.length) {
       const hd = b.p1.ls.find(l => l.t.includes('points of contact, by PMO')), below = hd ? b.p1.ls.filter(l => l.y0 > hd.y1).map(l => l.t).join('\n') : '';
@@ -169,22 +174,26 @@ try {
   // size between it and the smallest
   const rowsB = pitch(B.find(d => d.id === 'ap:om'), /^FY2\d\b/).filter(v => v < 20);
   C.chk('§119 full O&M: the rows tightened, and only as far as needed (not the smallest)', rowsB.length >= 10 && rowsB.every(v => v < 11 && v > 8.5), J(rowsB));
-  // fuller still: seventeen roles (two rows of boxes, the last saying how many more) and every office named in O&M, so the foot
+  // fuller still: nineteen roles (§122: three rows of six boxes, the last saying how many more) and every office named in O&M, so the foot
   // is taller than the room left under the O&M tables at their own size: the rows and notes must tighten, and still fit page 1
   const fuller = await p.evaluate(() => {
     const ok = [];
-    for (let i = 0; i < 9; i++) ok.push(SP.pulseSetRole(null, { r: 'Section Lead ' + (i + 1), n: 'Lead Person' + (i + 1) }));
+    for (let i = 0; i < 11; i++) ok.push(SP.pulseSetRole(null, { r: 'Sustainment Finance Section Lead ' + (i + 1), n: 'Lead Person' + (i + 1) }));   // §122 long roles: fewer boxes to a row
     const P = SP.pulseOf().poc;
     P.rows.forEach((r, i) => { const c = Object.assign({}, r.c || {}); c.om = { p: { n: 'Om Person' + i, r: 'Budget Analyst', e: '' }, a: { n: 'Om Alt' + i, r: '', e: '' } }; ok.push(SP.pulseSetRow(r.id, { l: r.l, c })); });
     return { ok: ok.every(x => x && x.ok), roles: SP.pulseOf().poc.roles.length, rows: P.rows.length };
   });
-  C.chk('(fuller: nine more roles and every office named in O&M)', fuller.ok && fuller.roles === 17 && fuller.rows <= 12, J(fuller));
+  C.chk('(fuller: eleven more roles and every office named in O&M)', fuller.ok && fuller.roles === 19 && fuller.rows <= 12, J(fuller));
   const F = (await make('fuller')).find(d => d.id === 'ap:om'), a0 = A.find(d => d.id === 'ap:om'), FT = F.p1.text;
   const lostF = [...words(a0.p1.text)].filter(([w, k]) => (words(FT).get(w) || 0) < k).map(([w]) => w);
   const rowsF = pitch(F, /^FY2\d\b/).filter(v => v < 20);
   C.chk('§119 fuller O&M: every word page 1 had is still on page 1, as many pages, the rows tightened to fit', !lostF.length && F.n === a0.n && rowsF.length >= 10 && rowsF.every(v => v < 11 && v >= 8.5), J({ lostF: lostF.slice(0, 10), rowsF, pages: [a0.n, F.n] }));
-  const missF = Array.from({ length: fuller.rows }, (_, i) => 'Om Person' + i).concat(['Lead Person1', 'Lead Person7', 'and 2 more on Pulse in APEX']).filter(w => !FT.includes(w));
-  C.chk('§119 fuller O&M: every office’s contact, fifteen roles and how many more', !missF.length && !FT.includes('Lead Person8'), J(missF));
+  // §122 as many roles as three rows of boxes hold, each whole and in order; past that the last box says how many more
+  const moreF = /and (\d+) more on Pulse in APEX/.exec(FT), shownF = 19 - (moreF ? +moreF[1] : 0), roleNames = ROLES.map(r => r[1]).concat(Array.from({ length: 11 }, (_, i) => 'Lead Person' + (i + 1)));
+  const missF = Array.from({ length: fuller.rows }, (_, i) => 'Om Person' + i).concat(roleNames.slice(0, shownF)).filter(w => !new RegExp(w + '(?!\\d)').test(FT));
+  const extraF = roleNames.slice(shownF).filter(w => new RegExp(w + '(?!\\d)').test(FT));
+  C.chk('§122 fuller O&M: every office’s contact, the roles three rows hold, whole and in order, and how many more', !missF.length && !extraF.length && !!moreF && shownF >= 11, J({ missF, extraF, shownF }));
+  C.chk('§122 fuller O&M: a long role is printed whole, its name beside it', /Sustainment Finance Section Lead 1\b/.test(FT), FT.slice(-400));
   {
     const L = F.p1.ls, lap = [];
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {

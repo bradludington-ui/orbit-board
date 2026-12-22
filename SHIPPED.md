@@ -1,5 +1,17 @@
 ## Shipped
 
+### APEX 2026-12-22.3: "Who supports you" on the spend plan PDFs, cleaned up -- built on Brad's "Go with option C" of 22 Dec 2026
+- **CONTRACT §122** (item 224). Only the block at the foot of page 1 changes.
+  - A navy bar.
+  - The roles in boxes, each role and name on one line and printed whole.
+  - On a PMO's PDF, one card a column, Primary above Alternate with role and email.
+  - On an appropriation's PDF, one card in its colour, with the offices in ruled columns headed PMO | Primary | Alternate.
+- **Checks.**
+  - `pulse-pdf.test` (103).
+  - Four planted mistakes, each caught (recovery/v227/apex-planted-225.jsonl).
+  - Every word on page 1 stays on page 1.
+  - The full APEX run: all 98 test files passed.
+
 ### APEX 2026-12-22.2: money on a service APEX does not know is tested -- built on Brad's "Go on test" of 22 Dec 2026
 - **CONTRACT §121.** Nothing on screen, on paper or in a file changes. This closes the gap found in item 223: no test pull
   held a row whose Budget names no service.
@@ -10,6 +22,7 @@
     column left off (recovery/v227/apex-planted-224.jsonl).
   - The item 223 survivor (`223-svcAt-unknown-first`) is now caught too.
   - The full APEX run: all 98 test files passed.
+- Merged on Brad's word at 7:53 AM EST (PR #135, merge commit e49a27c7); GitHub's test run passed on 2eb8475c.
 
 ### APEX 2026-12-22: the last three cleanups -- item 223, built on Brad's "Let's tackle those next issues" of 22 Dec 2026
 - **Item 223 (CONTRACT §120).** Nothing on screen, on paper or in a file changes.

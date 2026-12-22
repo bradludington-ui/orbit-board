@@ -561,7 +561,7 @@ SP.publishPulseFor = function publishPulseFor(doc, pulse) {
       lines.push({ o: pb_txt(r.l), p: pk(c && c.p), a: pk(c && c.a) });
     }
     for (const x of A(pulse.all)) if (x && (K(x.l) === apL || K(x.l) === apLong)) { const p = pk(x.p), a = pk(x.a); if (p || a) lines.push({ o: 'All PMOs', p, a }); }
-    if (lines.some(l => l.p || l.a)) pocs = { kind: 'ap', title: doc.label + ' points of contact, by PMO', lines };
+    if (lines.some(l => l.p || l.a)) pocs = { kind: 'ap', title: doc.label + ' points of contact, by PMO', ink: PB_PULSE_INK[(at < 0 ? 0 : at) % PB_PULSE_INK.length], lines };
   } else if (doc.kind === 'pmo') {
     const row = rows.find(r => r && K(r.l) === K(doc.label)) || (doc.code ? rows.find(r => r && /\(/.test(r.l) && K(SP.pmoCode(r.l)) === K(doc.code)) : null);
     if (row) {
@@ -665,7 +665,6 @@ SP.publishPages = function publishPages(doc, ctx) {
     }
     return x;
   };
-  const who2 = (c, alt) => [{ s: alt ? 'Alt' : 'Primary', tag: true, size: 6, bold: true }, { s: c.n || 'No name given', bold: true }];
   if (PU && (PU.msg || PU.dates.length)) {
     // the strip under the header: the month's message on the left, Coming up on the right (the whole width when it is alone)
     const y0 = y + 2, xm = PB.L + 9, xr = PB.R - 7, split = PU.msg && PU.dates.length ? PB.L + Math.round((PB.R - PB.L) * 0.58) : xr;
@@ -704,76 +703,108 @@ SP.publishPages = function publishPages(doc, ctx) {
     }
     y = y0 + h + 6;
   }
-  // the foot: who supports you, laid out once to be measured (draw false) and once on page 1 after the notes
+  // the foot: who supports you, laid out once to be measured (draw false) and once on page 1 after the notes. §122 (Brad, 22 Dec
+  // 2026: "Let's clean this section of the spend plan PDFs up. A lot going on and not blocked in a good reading format"; of three
+  // layouts, "Go with option C"): a navy bar, the roles in a grid of boxes wide enough to print each whole, then one card per
+  // column (a PMO's PDF) or per office (an appropriation's), its name on a coloured head, Primary above Alternate
   const foot = (top, draw) => {
     const W = PB.R - PB.L;
     let yy = top;
     const D = fn => { if (draw) fn(); };
-    D(() => { Ln(PB.L, top, PB.R, top, { stroke: PUL.org, lw: 1.5 }); into(nd('H2'), () => T(PB.L, top + 10, 'WHO SUPPORTS YOU' + (PU.month ? ' · ' + PU.month.toUpperCase() : ''), { size: 7.5, bold: true, color: PUL.org })); });
-    yy += 14;
-    const sub = t => { D(() => { into(nd('H3'), () => T(PB.L, yy + 8, t, { size: 7, bold: true, color: PUL.navy })); Ln(PB.L, yy + 10.5, PB.R, yy + 10.5, { stroke: PUL.edge, lw: 0.5 }); }); yy += 13; };
+    D(() => { Rc(PB.L, top, W, 11, { fill: PUL.navy }); into(nd('H2'), () => T(PB.L + 6, top + 8, 'WHO SUPPORTS YOU' + (PU.month ? ' · ' + PU.month.toUpperCase() : ''), { size: 7.5, bold: true, color: '#FFFFFF' })); });
+    // the roles' heading stands at the bar's right end, over the boxes it names: a line of its own did not leave page 1 room
+    yy += 13;
+    const sub = t => { D(() => into(nd('H3'), () => T(PB.L + 2, yy + 7, t, { size: 7, bold: true, color: PUL.navy }))); yy += 10; };
+    // an office's name too long for its room keeps its short name in brackets: "Business Oper... (BOP)"
+    const fitName = (o, size, room) => {
+      const br = /^(.*\S)\s*(\([^()]*\))$/.exec(o);
+      if (br && SP.pdfTextWidth(o, size, true) > room) { const tail = ' ' + br[2], left = room - SP.pdfTextWidth(tail, size, true); if (left > 20) return SP.pdfWrap(br[1], size, true, left, 1)[0] + tail; }
+      return o;
+    };
     if (PU.roles.length) {
-      sub('Key leadership and roles');
-      const per = 8, gap = 4, bw = (W - gap * (per - 1)) / per, n = PU.roles.length, show = n > per * 2 ? per * 2 - 1 : n;
-      const rows = Math.ceil(Math.min(n, per * 2) / per);
+      D(() => into(nd('H3'), () => T(PB.R - 6, top + 8, 'Key leadership and roles', { size: 7, color: '#FFFFFF', align: 'r' })));
+      // a box a role, the role on the left and the name on the right of one line; as many boxes to a row (eight down to four)
+      // as print every role and name whole, at most three rows, the last box then saying how many more
+      const n = PU.roles.length, gap = 2, bh = 13, wR = o => SP.pdfTextWidth(o.r, 6, false), wN = o => SP.pdfTextWidth(o.n, 7.5, true);
+      const fits = per => { const bw = (W - gap * (per - 1)) / per; return PU.roles.slice(0, per * 3).every(o => wR(o) + wN(o) + 14 <= bw); };
+      let per = 8;
+      while (per > 4 && !fits(per)) per--;
+      per = Math.ceil(Math.min(n, per * 3) / Math.ceil(Math.min(n, per * 3) / per));   // the rows even: eight in fives is four and four
+      const bw = (W - gap * (per - 1)) / per, cap = per * 3, show = n > cap ? cap - 1 : n, boxes = Math.min(n, cap), rows = Math.ceil(boxes / per);
       D(() => {
-        for (let i = 0; i < Math.min(n, per * 2); i++) {
-          const bx = PB.L + (i % per) * (bw + gap), by = yy + Math.floor(i / per) * 22;
-          Rc(bx, by, bw, 19, { fill: PUL.box, stroke: PUL.edge, lw: 0.5 });
+        for (let i = 0; i < boxes; i++) {
+          const bx = PB.L + (i % per) * (bw + gap), by = yy + Math.floor(i / per) * (bh + gap);
+          Rc(bx, by, bw, bh, { fill: '#FFFFFF', stroke: PUL.edge, lw: 0.5 });
           into(nd('P'), () => {
-            if (i < show) {
-              const o = PU.roles[i];
-              T(bx + 3.5, by + 7, SP.pdfWrap(o.r, 5.8, false, bw - 7, 1)[0] || '', { size: 5.8, color: PB.mut });
-              T(bx + 3.5, by + 15.5, SP.pdfWrap(o.n, 7, true, bw - 7, 1)[0] || '', { size: 7, bold: true, color: /^vacant$/i.test(o.n) ? PUL.vac : PB.ink });
-            } else T(bx + 3.5, by + 11.5, SP.pdfWrap('and ' + (n - show) + ' more on Pulse in APEX', 6, false, bw - 7, 1)[0], { size: 6, color: PB.mut });
+            if (i >= show) { T(bx + 4, by + 9, SP.pdfWrap('and ' + (n - show) + ' more on Pulse in APEX', 6.5, false, bw - 8, 1)[0], { size: 6.5, color: PB.mut }); return; }
+            const o = PU.roles[i], nm = SP.pdfWrap(o.n, 7.5, true, bw - 8, 1)[0] || '', room = bw - 14 - SP.pdfTextWidth(nm, 7.5, true);
+            if (o.r && room > 12) T(bx + 4, by + 9, SP.pdfWrap(o.r, 6, false, room, 1)[0] || '', { size: 6, color: PB.mut });
+            T(bx + bw - 4, by + 9, nm, { size: 7.5, bold: true, align: 'r', color: /^vacant$/i.test(o.n) ? PUL.vac : PB.ink });
           });
         }
       });
-      yy += rows * 22;
+      yy += rows * (bh + gap) + 2;
     }
+    // a PMO's card: a coloured head with the column's name, then the primary and the alternate, each a line with a tag and
+    // the name, and under it the role and email (each printed whole or left off)
+    const CARD_H = 50;
+    const card = (cx, cy, cw, head, ink, p, a) => {
+      Rc(cx, cy, cw, 11, { fill: ink });
+      Rc(cx, cy + 11, cw, CARD_H - 11, { fill: '#FFFFFF', stroke: PUL.edge, lw: 0.5 });
+      into(nd('P'), () => {
+        T(cx + 4, cy + 8, fitName(head, 7, cw - 8), { size: 7, bold: true, color: '#FFFFFF' });
+        if (!p && !a) { T(cx + 4, cy + 21, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
+        let by = cy + 20.5;
+        const x0 = cx + 4 + SP.pdfTextWidth('Alternate', 5.8, true) + 8;   // both names start where the wider tag ends
+        for (const [v, w] of [[p, 'Primary'], [a, 'Alternate']]) {
+          run(cx + 4, by, x0, [{ s: w, tag: true, size: 5.8, bold: true }]);
+          if (v) {
+            run(x0, by, cx + cw - 4, [{ s: v.n || 'No name given', bold: true, size: 7.5 }]);
+            run(x0, by + 8, cx + cw - 4, [v.r ? { s: v.r, color: PB.mut, size: 6.2, whole: true } : null, v.e ? { s: (v.r ? '· ' : '') + v.e, color: PUL.blue, size: 6.2, whole: true } : null]);
+          } else T(x0, by, '—', { size: 7, color: PB.mut });
+          by += 17;
+        }
+      });
+    };
     const P0 = PU.pocs;
     if (P0 && P0.kind === 'ap') {
-      sub(P0.title);
-      const nc = 3, gap = 12, cw = (W - gap * (nc - 1)) / nc, maxR = 4, n = P0.lines.length, show = n > nc * maxR ? nc * maxR - 1 : n;
-      const rows = Math.ceil(Math.min(n, nc * maxR) / nc);
+      // one card in the appropriation's colour, its title on the head; inside, the offices in three columns, each a ruled table
+      // of PMO | Primary | Alternate, at most four rows to a column (the last line then says how many more)
+      const nc = 3, maxR = 4, pad = 5, gap = 12, n = P0.lines.length, cap = nc * maxR, show = n > cap ? cap - 1 : n;
+      const rows = Math.ceil(Math.min(n, cap) / nc), cw = (W - pad * 2 - gap * (nc - 1)) / nc, rh = 9, hh = 10 + 1 + 8 + rows * rh + 2;
       D(() => {
-        for (let i = 0; i < Math.min(n, nc * maxR); i++) {
-          const cx = PB.L + Math.floor(i / rows) * (cw + gap), by = yy + (i % rows) * 9.5;
-          Ln(cx, by + 9.5, cx + cw, by + 9.5, { stroke: PUL.edge, lw: 0.3 });
+        Rc(PB.L, yy, W, 10, { fill: P0.ink || PUL.navy });
+        Rc(PB.L, yy + 10, W, hh - 10, { fill: '#FFFFFF', stroke: PUL.edge, lw: 0.5 });
+        into(nd('H3'), () => T(PB.L + 6, yy + 7.5, P0.title, { size: 7, bold: true, color: '#FFFFFF' }));
+        const ty = yy + 11;
+        for (let k = 0; k < nc && k * rows < Math.min(n, cap); k++) {
+          const cx = PB.L + pad + k * (cw + gap), px = cx + Math.round(cw * 0.45), ax = cx + Math.round(cw * 0.73);
+          into(null, () => { for (const [x, h] of [[cx, 'PMO'], [px, 'Primary'], [ax, 'Alternate']]) T(x, ty + 6, h, { size: 6, bold: true, color: PB.mut }); });
+          Ln(cx, ty + 8, cx + cw, ty + 8, { stroke: PUL.edge, lw: 0.5 });
+        }
+        for (let i = 0; i < Math.min(n, cap); i++) {
+          const k = Math.floor(i / rows), cx = PB.L + pad + k * (cw + gap), by = ty + 8 + (i % rows) * rh;
+          const px = cx + Math.round(cw * 0.45), ax = cx + Math.round(cw * 0.73);
+          if (i % rows < rows - 1) Ln(cx, by + rh, cx + cw, by + rh, { stroke: PUL.box, lw: 0.5 });
           into(nd('P'), () => {
             if (i >= show) { T(cx, by + 7, 'and ' + (n - show) + ' more on Pulse in APEX', { size: 6.5, color: PB.mut }); return; }
-            const l = P0.lines[i], ox = cx + Math.round(cw * 0.36);
-            // an office's name too long for its place keeps its short name in brackets: "Business Oper... (BOP)"
-            const room = ox - 4 - cx, br = /^(.*\S)\s*(\([^()]*\))$/.exec(l.o);
-            let o = l.o;
-            if (br && SP.pdfTextWidth(o, 7, true) > room) { const tail = ' ' + br[2], left = room - SP.pdfTextWidth(tail, 7, true); if (left > 20) o = SP.pdfWrap(br[1], 7, true, left, 1)[0] + tail; }
-            run(cx, by + 7, ox - 4, [{ s: o, bold: true }]);
-            if (!l.p && !l.a) { T(ox, by + 7, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
-            const parts = [];
-            if (l.p) parts.push(...who2(l.p, false));
-            if (l.p && l.a) parts.push({ s: '·', color: PB.mut });
-            if (l.a) parts.push(...who2(l.a, true));
-            run(ox, by + 7, cx + cw, parts);
+            const l = P0.lines[i];
+            run(cx, by + 7, px - 4, [{ s: fitName(l.o, 7, px - 4 - cx), bold: true }]);
+            if (!l.p && !l.a) { T(px, by + 7, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
+            if (l.p) run(px, by + 7, ax - 4, [{ s: l.p.n || 'No name given' }]); else T(px, by + 7, '—', { size: 7, color: PB.mut });
+            if (l.a) run(ax, by + 7, cx + cw, [{ s: l.a.n || 'No name given' }]); else T(ax, by + 7, '—', { size: 7, color: PB.mut });
           });
         }
       });
-      yy += rows * 9.5 + 1;
+      yy += hh;
     } else if (P0 && P0.kind === 'pmo') {
       sub(P0.title);
-      const n = P0.cols.length, gap = 10, cw = (W - gap * (n - 1)) / n;
-      D(() => P0.cols.forEach((c, i) => {
-        const cx = PB.L + i * (cw + gap);
-        into(nd('P'), () => {
-          run(cx, yy + 7, cx + cw, [{ s: c.l, tag: true, fill: c.ink, color: '#FFFFFF', size: 6.5, bold: true }]);
-          if (!c.p && !c.a) { T(cx + 2, yy + 16.5, 'No one named yet', { size: 6.5, color: PB.mut }); return; }
-          const line = (v, alt, by) => run(cx + 2, by, cx + cw, who2(v, alt).concat([v.r ? { s: '· ' + v.r, color: PB.mut, whole: true } : null, v.e ? { s: '· ' + v.e, color: PUL.blue, whole: true } : null]));
-          if (c.p) line(c.p, false, yy + 16.5);
-          if (c.a) line(c.a, true, yy + (c.p ? 25.5 : 16.5));
-        });
-      }));
-      yy += 28;
+      // one card a column, side by side, each with its role and email under the name
+      const n = P0.cols.length, gap = 8, cw = (W - gap * (n - 1)) / n;
+      D(() => P0.cols.forEach((c, i) => card(PB.L + i * (cw + gap), yy, cw, c.l, c.ink, c.p, c.a)));
+      yy += CARD_H + 2;
     }
-    return yy - top;
+    return yy - top + 1;
   };
   const FOOT = PU && (PU.roles.length || PU.pocs) ? foot(0, false) : 0;
   if (FOOT) LIM1 = PB.bodyEnd - FOOT - 6;
