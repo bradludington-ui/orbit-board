@@ -214,7 +214,7 @@ function ui_model() {
   catch (e) { ui.modelErr = (e && e.message) || String(e); ui.model = null; }
   return ui.model;
 }
-function ui_invalidate() { ui.model = null; ui.modelErr = null; ui.pubM = null; ui.pubMd = null; ui.iptM = null; ui.iptL = null; }
+function ui_invalidate() { ui.model = null; ui.modelErr = null; ui.pubM = null; ui.pubMd = null; ui.iptM = null; ui.iptL = null; ui.chD = null; }
 
 // ---------------------------------------------------------------------------------------------------------------
 // THE MESSAGE LINE: every result and every error is said here, with its reason; nothing is swallowed
@@ -1115,15 +1115,20 @@ function ui_chOff(b, sl, M) {
 // with an IPT picked, only the lines of the IPT's requirements (a dropped one is in none). Worked out once per pair of
 // pulls and settings.
 const UI_MOVED_MAX = 5;
-function ui_chDiff() {
+// §120 THE TWO PULLS COMPARED, ONCE PER CHANGE (item 207.3: Changes read every line of both pulls again on each redraw, about
+// 20 ms at 4,900 lines, while Charts kept its answer). One keeper for both views: the answer, or the error it met, kept while
+// the pull compared with, the pull on screen and the settings are the same objects and words, and dropped with the model
+// (ui_invalidate). Charts reads an error as nothing moved; Changes says it.
+function ui_diff() {
   const st = ui_state(), start = ui_sinceStart(), src = start ? st.pulls.yearStart : (st && st.pulls && st.pulls.previous) || {}, cur = ui_pulls(), set = ui_settings(), sk = JSON.stringify(set);
   if (!ui.chD || ui.chD.prev !== src || ui.chD.cur !== cur || ui.chD.sk !== sk) {
-    let D = {};
-    try { D = ui_fn('diffPulls') ? SP.diffPulls(ui_prevPulls(), cur, set) : {}; } catch (e) { D = {}; }
-    ui.chD = { prev: src, cur, sk, D };
+    let D = {}, err = null;
+    try { D = SP.diffPulls(ui_prevPulls(), cur, set); } catch (e) { D = {}; err = e; }
+    ui.chD = { prev: src, cur, sk, D, err };
   }
-  return ui.chD.D;
+  return ui.chD;
 }
+function ui_chDiff() { return ui_fn('diffPulls') ? ui_diff().D : {}; }
 // §84 THE START OF THE YEAR: what What changed and What moved compare with. 'start' only while some appropriation has a start
 // of the year (cleared, the choice goes back to the last pull by itself); every appropriation without one is left out of the
 // comparison then, and the view says which.
@@ -3578,8 +3583,9 @@ function ui_vChanges(M) {
   const baeSec = ui_baeChanges();
   let D = {};
   if (!ui_fn('diffPulls')) return out.concat(['<p class="none">What changed is not available yet (SP.diffPulls is missing).</p>', baeSec]).join('');
-  try { D = SP.diffPulls(ui_prevPulls(), ui_pulls(), ui_settings()); }
-  catch (e) { return out.concat(['<p class="err">What changed could not be worked out: ' + ui_e((e && e.message) || e) + '</p>', baeSec]).join(''); }
+  const dd = ui_diff();
+  if (dd.err) { const e = dd.err; return out.concat(['<p class="err">What changed could not be worked out: ' + ui_e((e && e.message) || e) + '</p>', baeSec]).join(''); }
+  D = dd.D;
   const aps = Object.keys(D);
   if (!aps.length) { out.push('<p class="none">Only one pull so far. After the next import of an appropriation, this view shows what changed in it.</p>', baeSec); return out.join(''); }
   if (ui_obbbaCompared(ui_kept(ui_prevPulls(), 'pulls'), ui_pullsKept(), aps)) out[1] = head(true);     // §23: as the comparison reads them

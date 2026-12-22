@@ -4734,3 +4734,35 @@ Item 212. Built on top of §110, in the same pull request, before §110 merged (
   - Fuller (17 roles, every office named): still one page 1.
   - Twelve planted mistakes, each caught by name (recovery/v227/apex-planted-222.jsonl).
 - Version `2026-12-21.5`.
+
+## §120 The last three cleanups (Brad, 22 Dec 2026, of the list of what to consider next: "Let's tackle those next issues")
+
+Nothing on screen, on paper or in a file changes. These are the cleanups left open from items 197 and 207.
+
+- **The two pulls are compared once per change** (item 207.3). Changes used to compare every line of both pulls again on
+  each redraw (about 20 ms at 4,900 lines), while Charts kept its answer. Both now read one kept answer (`ui_diff`).
+  - It is kept while the same pull compared with, the same pull on screen and the same settings stand. It is dropped with
+    the model, at any change of the plan.
+  - An error is kept with it. Changes says the error; Charts shows nothing moved, as before.
+- **One rule, written once** (item 197.7).
+  - A month in words is one reader, `SP.ymWords(ym, sep)`: "Dec 2026" on screen and "Dec-2026" in the published files
+    (formerly `pb_monthWords`).
+  - A month as a count of months (`eng_ymN`, `eng_ymOf`) was copied into the charts, the outlook and the annual outlook; it
+    is written once. A service's place in a row of figures (`pb_svcAt`) was copied into the SRRB view and CR cash needs; it
+    is written once.
+- **Style settings that never applied** (item 197.6). The §65 type layer is laid over the earlier styles, so 58 earlier
+  settings were always overwritten by a later rule for the same selector: sizes, weights, padding, letter spacing, three
+  whole rules, and copies of the §82 controls' own settings. They are taken out (about 1,000 characters).
+  - A setting that still applies to another selector in its list stays.
+- **How it is known nothing moved.** `DESIGN_STYLES=<file> node apex/test/design.test.mjs` records a fingerprint for every
+  element in each of the 215 states it measures, at 1440, 1366, 1024 and 390 px and in a view-only copy. The fingerprint
+  covers every computed property, the `::before`, `::after` and `::first-letter` parts, its place and size on the page, and
+  its own words. Custom properties (`--topH`, `--theadH`, Rack & Stack's `--rs…`) are left out. They are the page's
+  measures of itself, set as it draws, so they change with a run's timing; the properties that read them are compared.
+  - The build before and the build after give the same style and place for all 220,938 elements. The only words that
+    differ are the page's own script, and the import's date and time, which come from the run's clock.
+- Tests:
+  - `diff-once.test.mjs` (new): the comparison is made once, however often Changes and Charts are drawn. It is made again
+    after an import, a hold, a settings change and a switch of what it compares with (the start of the year and back). A
+    failure is said, and it is not retried on every draw.
+- Version `2026-12-22`.
