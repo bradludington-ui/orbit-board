@@ -9203,7 +9203,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-22';
+SP.VERSION = '2026-12-22.2';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
