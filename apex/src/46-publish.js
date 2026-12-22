@@ -204,10 +204,9 @@ function pb_dateWords(iso) { return SP.dayWords(String(iso || '')); }
 // AN AWARD DATE IS ITS MONTH (Brad, 17 Nov 2026: "let's just do the format of mmm-yyyy. I'd like to leave out the actual day
 // … this will help negate any issues with having multiple days within the month"). 'YYYY-MM' -> 'Dec-2025'; a record's plan
 // events of one month are one entry.
-function pb_monthWords(ym) {
-  const m = /^(\d{4})-(\d{2})/.exec(String(ym || ''));
-  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? SP.CAL_MONTHS[Number(m[2]) - 1] + '-' + m[1] : '';
-}
+// §120 a service's place in a row of figures; one not in SP.SERVICES goes in the last place, PB_NSVC (the SRRB view and the CR
+// cash needs each had their own copy)
+function pb_svcAt(name) { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; }
 function pb_fileSafe(s) { return String(s).replace(/[\\/:*?"<>|\u0000-\u001F]+/g, '-').replace(/\s+/g, ' ').trim(); }
 
 // the one PMO a short form names (§40), or undefined: "PROP" is Propulsion (PP), "Training" is Training Systems (TSS).
@@ -390,7 +389,7 @@ function pb_publishWork(M, ufr, pub, opts) {
     let A = 0, O = 0, U = 0;
     for (let i = 0; i < n; i++) { svc.push(pb_fig(app[i], obl[i], uf[i])); A += app[i]; O += obl[i]; U += uf[i]; }
     const ck = list[0].ccarKey;
-    const dl = [...dates].sort().map(pb_monthWords);
+    const dl = [...dates].sort().map(ym => SP.ymWords(ym, '-'));
     if (nodate && rows) dl.push('No date');
     // the plan events' titles, in the order they fall (the earliest date of each; one with no date last), then by name
     const events = [...pes.values()].map(e => ({ name: pb_major(e.sp, '(no plan event)'), first: e.first }))
@@ -1190,7 +1189,7 @@ SP.srrbView = function srrbView(M, pulls, view, F) {
   const has = Object.keys(pulls && typeof pulls === 'object' ? pulls : {}).some(k => pulls[k] && Array.isArray(pulls[k].headers) && pulls[k].headers.some(h => SP.normKey(h) === 'srrb'));
   const pmoAt = new Map(), pmoLabel = new Map();
   (M.pmos || []).forEach((p, i) => { pmoAt.set(p.key, i); pmoLabel.set(p.key, p.label); });
-  const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
+  const svcAt = pb_svcAt;
   const all = [];
   for (const b of M.blocks || []) {
     const by = new Map(), other = new Map(), obl = new Map();
@@ -1720,7 +1719,7 @@ SP.crView = function crView(M, opt) {
   if (!C.ok) return { ok: false, why: C.why, fy: null, cols: [], aps: [], total: { amt: [], sum: 0 }, n: 0, out, offices: [] };
   const nc = C.cols.length, colOf = iso => { for (let i = 0; i < nc; i++) if (iso >= C.cols[i].from && iso <= C.cols[i].to) return i; return -1; };
   const pmoLabel = new Map(); (M.pmos || []).forEach(p => pmoLabel.set(p.key, p.label));
-  const svcAt = name => { const i = SP.SERVICES.indexOf(name); return i < 0 ? PB_NSVC : i; };
+  const svcAt = pb_svcAt;
   const apMap = new Map();
   // §106 each office: the spellings its rows use (for its label) and what of its money is left out, added as out is
   const offs = new Map();

@@ -1,5 +1,24 @@
 ## Shipped
 
+### APEX 2026-12-22: the last three cleanups -- item 223, built on Brad's "Let's tackle those next issues" of 22 Dec 2026
+- **Item 223 (CONTRACT §120).** Nothing on screen, on paper or in a file changes.
+  - **Changes and Charts** read one kept comparison of the two pulls. Before, Changes compared every line of both again on
+    each redraw (item 207.3).
+  - **One month reader** writes "Dec 2026" on screen and "Dec-2026" in the files. The month counter and a service's place in
+    a row are each written once, where there were copies (item 197.7).
+  - **58 style settings** that a later rule always overrode are taken out (item 197.6).
+- **Checks.**
+  - The new diff-once test (11).
+  - Ten planted mistakes:
+    - Eight are caught. One of them was caught only once a check for switching to the start of the year was added.
+    - One is equivalent, with its reason.
+    - One is an open gap: no test pull holds money on a service APEX does not know. That was true before, too.
+    (recovery/v227/apex-planted-223.jsonl)
+  - Every element's computed style and place, in all 215 states of the design check, is the same on the build before and
+    after (`DESIGN_STYLES`).
+  - The full APEX run: all 97 test files passed.
+  - Photographs before and after at 1440, 1366 and 390 px.
+
 ### APEX 2026-12-21.5: Pulse on page 1 of every spend plan PDF -- item 222, built on Brad's "Go on 222" and "Go with option C" of 21 Dec 2026
 - **Item 222 (CONTRACT §119):** page 1 of each spend plan PDF keeps everything it had. It adds, under the header, a strip
   with the month's message and the next five dates. At the foot of the page is *Who supports you*, with every role on every
@@ -8,6 +27,8 @@
   is as it was.
 - **Checks:** the new pulse-pdf.test (102, Chromium, reads every PDF's page 1); twelve planted mistakes, each caught.
   The full APEX run: all 96 test files passed.
+- Merged on Brad's word at 12:18 PM EST (PR #133, merge commit 2401a447, with 2026-12-21.2 to .5); GitHub's test run passed
+  on cd572efb.
 
 ### APEX 2026-12-21.4: Pulse marks the primary in words, and the message fills its card -- items 220 and 221, built on Brad's "Go on 220 and 221" of 21 Dec 2026
 - **Item 220 (CONTRACT §118):** the coloured circle of initials beside each primary contact is gone. The primary has a

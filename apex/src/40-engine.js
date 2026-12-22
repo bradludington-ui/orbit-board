@@ -2007,10 +2007,16 @@ SP.requirementsOf = function requirementsOf(M) {
   return out;
 };
 // 'YYYY-MM' -> 'Feb 2027', the month a reader looks for (the tables' Mon-YYYY is the as-of label's)
-SP.ymWords = function ymWords(ym) {
+// a month 'YYYY-MM' in words: "Dec 2026"; with sep '-' "Dec-2026", as the published files write it (§120: the one reader
+// of the two spellings, which were written apart, pb_monthWords for the files)
+SP.ymWords = function ymWords(ym, sep) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
-  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? SP.CAL_MONTHS[Number(m[2]) - 1] + ' ' + m[1] : '';
+  return m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? SP.CAL_MONTHS[Number(m[2]) - 1] + (typeof sep === 'string' ? sep : ' ') + m[1] : '';
 };
+// §120 a month 'YYYY-MM' as a count of months (null for anything else), and back: written once for the charts, the outlook and
+// the annual outlook, which each had their own copy
+function eng_ymN(ym) { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; }
+function eng_ymOf(n) { return Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1); }
 
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -2034,7 +2040,7 @@ SP.ymWords = function ymWords(ym) {
 // ---------------------------------------------------------------------------------------------------------------
 SP.chartsOf = function chartsOf(M, reqs) {
   const R = Array.isArray(reqs) ? reqs : [];
-  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
+  const ymN = eng_ymN;
   const asOfN = ymN(M.asOf);
   const cols = M.cols.filter(c => c.id !== 'nodate' || R.some(r => r.events.some(e => e.ym === null)))
     .map(c => ({ index: c.index, label: c.label, closed: !!c.closed, awarded: 0, late: 0, projected: 0, total: 0 }));
@@ -2139,8 +2145,8 @@ SP.outlookPmoModel = function outlookPmoModel(M, key) {
 SP.outlookOf = function outlookOf(M, reqs, top) {
   const R = Array.isArray(reqs) ? reqs : [], N = Number.isInteger(top) && top > 0 ? top : SP.OUTLOOK_LIST;
   const asOf = M && typeof M.asOf === 'string' ? M.asOf : '', E = M ? M.E : null;
-  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
-  const ymOf = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1);
+  const ymN = eng_ymN;
+  const ymOf = eng_ymOf;
   const a = ymN(asOf);
   // the month's column, as eng_colOf places a date: Oct of E - 1 is 1, Sep of E is 12
   const colOf = ym => { const n = ymN(ym); if (n === null || !Number.isInteger(E)) return null; const i = n - ((E - 1) * 12 + 9) + 1; return i >= 1 && i <= 12 ? i : null; };
@@ -2533,8 +2539,8 @@ SP.annualOf = function annualOf(X, o) {
   const out = { ap: apPick, pmo: pk, pmoLabel: null, aps: (X && X.aps ? X.aps : []).filter(a => !apPick || a.ap === apPick),
     missing: (X && X.missing ? X.missing : []).filter(a => !apPick || a.ap === apPick), E, asOf, asOfLabel: X ? X.asOfLabel : '' };
   const sum = a => a.reduce((t, v) => t + v, 0);
-  const ymN = ym => { const m = /^(\d{4})-(\d{2})$/.exec(String(ym || '')); return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null; };
-  const ymOf = n => Math.floor(n / 12) + '-' + SP.pad2(n % 12 + 1);
+  const ymN = eng_ymN;
+  const ymOf = eng_ymOf;
   // the blocks, each read whole or as one office's part
   const parts = [];
   for (const b of (X && X.blocks ? X.blocks : []).filter(b => !apPick || b.ap === apPick)) {

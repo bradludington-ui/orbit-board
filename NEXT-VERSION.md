@@ -1741,7 +1741,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
   - an empty Pulse leaves the PDF as it was.
   Each check has a planted mistake. There are pictures of page 1 before and after, for an appropriation and for a PMO.
 
-#### 223. APEX: the last three cleanups (Brad, 22 Dec 2026, of the list of what to consider next: "Let's tackle those next issues"; built on that word)
+#### 223. APEX: the last three cleanups (Brad, 22 Dec 2026, of the list of what to consider next: "Let's tackle those next issues"; built on that word as APEX 2026-12-22, CONTRACT §120)
 - **What he sees.** Nothing changes on screen, on paper or in a file. These are the cleanups left open from items 197 and 207.
 - **What is needed.**
   1. **(207.3) Changes and Charts compare the two pulls again on every redraw.** `SP.diffPulls` reads every line of both
@@ -1757,6 +1757,9 @@ and add/delete them. In some cases I need to be able to input two names"*.
 - **Proof that nothing moves.** Every element's computed style on every view is recorded at 1440, 1366 and 390 px and in a
   view-only copy, before and after, and must be identical. Also: the design check, the full run, and photographs before and
   after.
+- **Still open, found while building it:** no test pull holds money on a service APEX does not know, so nothing checks that
+  the SRRB view and CR cash needs put that money in the unknown-service place (`pb_svcAt`). It was untested in the two copies
+  before too. Proposed: one such line in a test pull, read in both views. Not built.
 
 ## Later
 

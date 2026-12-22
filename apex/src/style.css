@@ -19,8 +19,7 @@ html{-webkit-text-size-adjust:100%;
      --theadH are what they cover, measured by the screens (90-ui.js ui_layout) as the top grows and shrinks */
   scroll-padding-top:calc(var(--topH, 140px) + var(--theadH, 0px) + 8px);scroll-padding-bottom:calc(var(--cuiH) + 8px)}
 /* a column at least the window's height, so on a short view the bottom CUI line sits at the bottom, not mid-screen */
-body{margin:0;background:var(--sbg);color:#111;font:13px/1.35 Calibri,Carlito,"Segoe UI",Arial,sans-serif;
-  min-height:100vh;display:flex;flex-direction:column}
+body{margin:0;background:var(--sbg);min-height:100vh;display:flex;flex-direction:column}
 #app{flex:1 0 auto;min-width:0}
 
 /* the CUI marking stays on screen at the top and the bottom whatever is scrolled (§6 item 14) */
@@ -36,17 +35,17 @@ body{margin:0;background:var(--sbg);color:#111;font:13px/1.35 Calibri,Carlito,"S
 
 /* the top bar: sticky under the CUI line, so Save, the save state and the views never scroll away */
 header.top{position:sticky;top:var(--cuiH);z-index:30;background:var(--sbg2);color:var(--sink);border-bottom:1px solid var(--sline);box-shadow:0 1px 3px rgba(24,32,41,.25)}
-.bar1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 14px;background:var(--sbg2);color:var(--sink)}
-.brand{margin:0;font-size:20px;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;letter-spacing:.03em}
+.bar1{display:flex;flex-wrap:wrap;align-items:center;background:var(--sbg2);color:var(--sink)}
+.brand{margin:0;font-size:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 .brand .logo{height:26px;width:auto;flex:none;color:var(--sink);--apex-accent:var(--steal)}
 /* the name as text, beside the drawn one: read aloud and found by a search, not shown twice */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .brand .bs{font-size:13px;font-weight:400;letter-spacing:0;color:var(--smut);padding-left:9px;border-left:1px solid var(--sedge)}
-.brand .ey{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid var(--steal);background:var(--ssel);color:var(--slink);font-size:12px;font-weight:700;letter-spacing:0}
+.brand .ey{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid var(--steal);background:var(--ssel);color:var(--slink);font-size:12px;letter-spacing:0}
 .brand .ey:empty{display:none}
 /* §30 when the data was uploaded: a pill beside the Data through month, plain while it is a week old or less, ochre past a
    week, wine past thirty days; its words say the same */
-.upd{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--sedge);background:var(--cell);color:var(--sink);font-size:13px;font-weight:700;white-space:nowrap}
+.upd{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--sedge);background:var(--cell);color:var(--sink);font-size:13px;white-space:nowrap}
 .upd[hidden]{display:none}
 .upd-aging{background:#f3e6cf;border-color:var(--ochre);color:#5c3706}
 .upd-old{background:var(--wine);border-color:var(--wine);color:#fff}
@@ -59,9 +58,8 @@ header.top .upd.upd2{border-radius:10px}
 .bar1 .fld{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
 .bar1 input{font:inherit}
 .bar1 input[type=number]{width:5.2em}
-.bar1 input:disabled{background:var(--spanel2);color:var(--smut)}
 .bar1 .grow{flex:1 1 0;min-width:0}
-.bar1 button{font:inherit;white-space:nowrap}
+.bar1 button{white-space:nowrap}
 .savest{font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:3px}
 .savest.clean{color:var(--sink);border:1px solid var(--sedge)}
 .savest.dirty{color:#fff;background:var(--ochre)}
@@ -90,10 +88,10 @@ nav.views{flex:0 0 144px;display:flex;flex-direction:column;gap:2px;padding:10px
 nav.views[hidden]{display:none}
 nav.views button{font:inherit;text-align:left;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:none;color:var(--onAcc);cursor:pointer}
 nav.views button:hover{background:#3a536c;color:#fff}
-nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--onAcc);color:var(--acc);font-weight:700;box-shadow:inset 3px 0 0 var(--steal)}
+nav.views button[aria-pressed=true]{background:var(--onAcc);border-color:var(--onAcc);color:var(--acc);box-shadow:inset 3px 0 0 var(--steal)}
 @media (max-width:900px){
   .shell{display:block}
-  nav.views{position:static;flex-direction:row;flex-wrap:wrap;max-height:none;padding:6px 10px}
+  nav.views{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}
 }
 
 /* the switches */
@@ -145,8 +143,8 @@ main{display:block;padding:6px 16px 28px;max-width:100%}
 /* every view but the Overview is on a light sheet, in v12's colours, as the workbook and the pictures print it */
 main.sheet{margin:8px 8px 12px 0;padding:6px 10px 28px;background:var(--spanel);color:#111;border-radius:8px;border:1px solid var(--sline)}
 main:focus{outline:none}
-h2.title{margin:10px 0 4px;padding:5px 10px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;overflow-wrap:anywhere}
-h3.sub,h4.sub{margin:14px 0 4px;color:var(--navy);font-size:14px}
+h2.title{margin:10px 0 4px;background:var(--navy);color:#fff;overflow-wrap:anywhere}
+h3.sub,h4.sub{margin:14px 0 4px;color:var(--navy)}
 h4.sub{font-size:13px}
 .l2,.l3,.note{margin:3px 0;color:#333;overflow-wrap:anywhere}
 .l3{font-style:italic}
@@ -233,7 +231,7 @@ input[type=month]:focus-within{outline:3px solid var(--focus);outline-offset:1px
 }
 table.grid{border-collapse:collapse;font-size:12px;background:var(--cell)}
 .grid th,.grid td{border:1px solid var(--grid);padding:2px 6px;vertical-align:top}
-.grid thead tr.hd th,.grid tr.hd th{background:var(--gold);border:1px solid var(--box);border-top-width:2px;border-bottom-width:2px;font-weight:700;text-align:center;white-space:nowrap}
+.grid thead tr.hd th,.grid tr.hd th{background:var(--gold);border:1px solid var(--box);border-top-width:2px;border-bottom-width:2px;text-align:center;white-space:nowrap}
 .grid tr.hd th:first-child{border-left-width:2px}
 .grid tr.hd th:last-child{border-right-width:2px}
 .grid tr.hd th.lab{text-align:left}
@@ -245,7 +243,7 @@ table.grid{border-collapse:collapse;font-size:12px;background:var(--cell)}
 .grid .wrap{max-width:30em;overflow-wrap:anywhere}
 .grid th.lab{min-width:16em;max-width:30em;font-weight:400;white-space:normal;overflow-wrap:anywhere}
 .grid tr.total th,.grid tr.total td{background:var(--navy);color:#fff;font-weight:700;border-color:var(--navy)}
-.grid th.apg{vertical-align:middle;font-weight:700}
+.grid th.apg{vertical-align:middle}
 .dag,.ddag,.sect{margin-left:2px;font-weight:700;color:#7a5a00}
 /* on a TOTAL row's navy the dark gold read 1.77:1 and could not be seen: the mark that says the total mixes in an entered,
    every-service Authorized was a smudge (review SCR2-3). The gold of the header rows is about 9.8:1 on the navy. */
@@ -276,11 +274,11 @@ main .tg:hover{background:none;text-decoration:underline;color:inherit}
 .blk tr.strip td{background:var(--strip);font-weight:700;color:#000}
 /* a mark in a PMO block's strip (§14.5, review M4-5) takes the strip's black: the dark gold read about 4.3:1 on its blue */
 .blk tr.strip td .dag,.blk tr.strip td .ddag,.blk tr.strip td .sect{color:inherit}
-.bar{margin:14px 0 0;padding:4px 8px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.bar{margin:14px 0 0;background:var(--navy);color:#fff;overflow-wrap:anywhere}
 .bar.bar2{background:var(--navy2)}
 h3.bar{margin-top:16px}
 .blkctl{display:flex;justify-content:flex-start;gap:10px;padding:4px 0}
-.nabar{margin:6px 0 2px;padding:3px 8px;background:var(--navy);color:#fff;font-weight:700;font-size:13px}
+.nabar{margin:6px 0 2px;padding:3px 8px;background:var(--navy);color:#fff;font-size:13px}
 h3.nabar{font-size:13px}
 /* an appropriation's Unobligated list, folded (review I02): the bar is the button, with how many and how much under it */
 details.nafold>summary{display:block;list-style:none;cursor:pointer}
@@ -354,9 +352,9 @@ section.chg{margin-bottom:18px}
 
 /* THE OVERVIEW (§18), on the dark shell. Its buttons and status counts restate main's own rules on dark. */
 main.ov{color:var(--sink);padding:10px 8px 28px 0}
-main.ov .ovhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+main.ov .ovhead{flex-wrap:wrap;align-items:center;gap:6px 14px}
 main.ov .grow{flex:1 1 0}
-.ovtitle{margin:0;font-size:20px;font-weight:700}
+.ovtitle{margin:0}
 .ovsub,.ovshown,.cardnote,.ovlab{color:var(--smut)}
 .ovshown{margin:4px 0 0;font-size:12px}
 .seg{display:inline-flex;gap:4px}
@@ -364,8 +362,8 @@ main.ov .seg button{padding:4px 14px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
 .tile,.card{background:linear-gradient(180deg,var(--spanel2),var(--spanel));border:1px solid var(--sline);border-radius:10px;padding:12px 14px}
 .tile{display:flex;flex-direction:column;min-width:0}
-.tl{color:var(--smut);font-size:12px}
-.tv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tl{color:var(--smut)}
+.tv{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ts{color:var(--smut);font-size:12px;min-height:1.35em}
 main.ov .dag,main.ov .ddag,main.ov .sect{color:var(--ochre);font-size:15px}
 .stc{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px}
@@ -374,8 +372,8 @@ main.ov .dag,main.ov .ddag,main.ov .sect{color:var(--ochre);font-size:15px}
 /* §99 the Overview's fiscal-year part, under the Summary's table it now opens with */
 main.ov .ovfyhead{margin-top:22px;padding-top:14px;border-top:1px solid var(--sline)}
 .ovtwo{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
-.card h3{margin:0 0 4px;font-size:14px}
-.cardnote{margin:0 0 8px;font-size:12px}
+.card h3{margin:0 0 4px}
+.cardnote{margin:0 0 8px}
 /* the charts lined up: a row for each appropriation, a column for each fiscal year (§18.3). With three years or more the
    charts take the page's whole width and Approved by appropriation goes beneath; a window too narrow for the columns
    scrolls the charts sideways inside their card, never the page. */
@@ -446,7 +444,7 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 .navg{display:flex;flex-direction:column;gap:2px}
 /* a group's heading stands out from its items (Brad, 16 Nov 2026: "a little more bold so it's easy to quickly see how
    everything is grouped"): white, heavier and larger, over a rule that parts it from the group above */
-.navh{margin:12px 4px 3px;padding:9px 6px 0;border-top:1px solid #4d6781;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:800}
+.navh{margin:12px 4px 3px;padding:9px 6px 0;border-top:1px solid #4d6781;text-transform:uppercase}
 /* §83 the first group has a heading now (Briefing): no rule above it at the top of the menu */
 .navg:first-child .navh{margin-top:0;padding-top:0;border-top:0}
 @media (max-width:900px){.navg{flex-direction:row;flex-wrap:wrap;align-items:center}.navh{margin:0 4px 0 8px;padding:0;border-top:0}}
@@ -460,10 +458,10 @@ main.ov .findbar select{max-width:16em}
 .findtwo{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:12px;align-items:start}
 .fsheet{background:var(--cell);color:#111;border-radius:8px;border:1px solid var(--sline);margin:0}
 .findt{width:100%}
-main.ov .findt .tg{color:var(--navy);font-weight:700;text-align:left;border:0;background:none;padding:2px 0}
+main.ov .findt .tg{color:var(--navy);text-align:left;border:0;background:none;padding:2px 0}
 main.ov .findt .tg:hover{background:none;color:var(--navy);text-decoration:underline}
 .findt th.lab{min-width:14em}
-.findt .fsub{display:block;font-size:11px;color:#444;font-weight:400}
+.findt .fsub{display:block;color:#444;font-weight:400}
 .findt tr.cur th,.findt tr.cur td{background:var(--ssel)}
 .findt td.fw{white-space:nowrap}
 .when{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -472,11 +470,10 @@ main.ov .findt .tg:hover{background:none;color:var(--navy);text-decoration:under
 /* the one opened stays on screen while the list scrolls */
 .finddet{position:sticky;top:calc(var(--topH, 96px) + 8px)}
 @media (max-width:1100px){.finddet{position:static}}
-.finddet h3{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
+.finddet h3{overflow-wrap:anywhere}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--sline);font-size:13px}
 .kv span{color:var(--smut);white-space:nowrap}
 .kv b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.finddet .acts{margin-top:10px}
 .findnote{margin-top:10px}
 /* REVIEW GROUP A (finding things). The detail beside the list scrolls inside itself on a wide window, so its last plan events and
    its Open button are always reachable (I03); a jump or a press brings it, or its row, into view below the pinned top. */
@@ -495,20 +492,20 @@ main.ov .findt .tg:hover{background:none;color:var(--navy);text-decoration:under
 /* My PMO's pickers are the first thing on the page, at the left, where someone who opens the file now and then looks
    first (Brad, 16 Nov 2026: "the PMO selection is way off to the right") */
 .pmobar{margin:2px 0 8px;padding:8px 12px;background:var(--spanel);border:1px solid var(--sline);border-left:4px solid var(--steal);border-radius:8px;gap:8px 18px}
-main.ov .pmobar label{color:var(--sink);font-weight:700;font-size:14px}
+main.ov .pmobar label{color:var(--sink)}
 main.ov .pmobar select{max-width:26em}
 .pmotwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .plist{list-style:none;margin:0;padding:0}
-.plist li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--sline);font-size:13px}
-.plist .fd{flex:0 0 68px;color:var(--ochre);font-weight:700}
+.plist li{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--sline);font-size:13px}
+.plist .fd{flex:0 0 68px;color:var(--ochre)}
 .plist .fp{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .plist .fa{font-variant-numeric:tabular-nums;white-space:nowrap}
-.plist .fsub{display:block;font-size:11px;color:var(--smut)}
-main.ov .plist .tg,main.ov .calt .tg{border:0;background:none;padding:2px 0;color:var(--slink);font-weight:700;text-align:left;text-decoration:underline}
-main.ov .plist .tg:hover{background:none;color:var(--sink)}
+.plist .fsub{display:block;color:var(--smut)}
+main.ov .plist .tg,main.ov .calt .tg{border:0;background:none;padding:2px 0;color:var(--slink);text-align:left}
+main.ov .plist .tg:hover{background:none}
 main.ov .calt .tg:hover{background:none}
 .card[data-list=late] .fd{color:var(--wine)}
-.pmoall{margin:4px 0 6px;font-size:14px;color:var(--sink)}
+.pmoall{margin:4px 0 6px;color:var(--sink)}
 @media (max-width:1100px){.pmotwo{grid-template-columns:minmax(0,1fr)}}
 .calcard{padding:8px 10px}
 /* THE AWARD CALENDAR, made calm (Brad, 13 Nov 2026, of a long list on his screen: "Seems overwhelming visually"). What was
@@ -524,7 +521,7 @@ main.ov .calt .tg:hover{background:none}
 .calt thead th.lab{text-align:left}
 .calt thead th.now{color:var(--sink);box-shadow:inset 0 -3px 0 var(--steal)}
 .calt th.lab{text-align:left;white-space:normal;min-width:15em;max-width:26em;font-weight:400;overflow-wrap:anywhere}
-.calt .fsub{display:block;font-size:11px;color:#566273}
+.calt .fsub{display:block;color:#566273}
 .calt thead th.cl{background:var(--sdeep)}
 /* the closed months end at one line, in the heading and down every row */
 .calt td.cl + td:not(.cl),.calt thead th.cl + th:not(.cl){border-left:2px solid var(--steal)}
@@ -546,7 +543,7 @@ main.ov .calt .tg:hover,main.ov .calt .tg:focus-visible{color:var(--slink);text-
 .calt td .cchip.c-aw:before{content:"\2713\00a0";float:left;opacity:.75}
 .calt td .cchip.c-late:before{content:"!\00a0";float:left}
 /* THE CHARTS VIEW (§26) */
-.chcard{margin:0 0 12px}.chcard h3{margin:0 0 2px;font-size:15px}
+.chcard{margin:0 0 12px}.chcard h3{margin:0 0 2px}
 .chtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chtwo .chcard{min-width:0}
 @media (max-width:1100px){.chtwo{grid-template-columns:1fr}}
 .chsvg{display:block;width:100%;height:auto;background:var(--cell);border:1px solid var(--sline);border-radius:6px}
@@ -748,7 +745,7 @@ table.rst tr.rsmoved{outline:3px solid #d4a24e;outline-offset:-3px}
 .rswas{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:800;background:#d4a24e;color:#1b1b1b;border-radius:10px;padding:1px 8px}
 table.rst th.rsnm{text-align:left;font-weight:400}
 .rsn1,.rsn2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rsn1 .tg{font-weight:800;font-size:15px;color:#111;background:none;border:0;padding:0;text-align:left;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.rsn1 .tg{font-weight:800;font-size:15px;color:#111;background:none;border:0;padding:0;text-align:left;cursor:pointer;max-width:100%;vertical-align:bottom}
 table.grid.rst tr.mv > th.lab{padding-left:20px}
 table.grid.rst tr.mv > th.lab::before{top:50%;transform:translateY(-50%);left:5px;font-size:16px}
 .rsn2{font-size:12px;color:#3b4553;margin-top:3px}
@@ -852,7 +849,7 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
 .sfnote{display:block;font-weight:700}.sfnh{font-weight:400;color:var(--smut);font-size:12.5px}
 .sfnote textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:5px 8px;resize:vertical}
 .rsnmt{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfhead{flex-wrap:wrap}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
+@media (max-width:640px){.sfdetw{position:sticky;left:4px;max-width:calc(100vw - 96px)}.rsstrip.sfstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.sfpes li{grid-template-columns:minmax(0,1fr) 80px 90px}.sfpes .sfpw{grid-column:1/-1}}
 
 /* §71 THE PHONE, LESS CLUTTERED (Brad, 3 Dec 2026: "Clean up the phone UI, too cluttered"). 640 px and narrower only: the
    top bar is the brand, the year, the save state and More, with the dates on one small line under them; Export Excel, Full
@@ -884,7 +881,7 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   .sfhead{flex-wrap:nowrap;padding:6px 10px;gap:8px}.sftitle{font-size:16px}.sfhead .sfsub{display:none}
   .sfhead .sfexit{padding:4px 10px;min-height:34px;font-size:14px}
   .sfbar{gap:6px 8px}.sfbar .seg button{font-size:14px;padding:4px 10px;min-height:36px}.sfbar .seg + .seg{margin-left:0}
-  .sfctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:end}
+  .sfctl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sfctl label{display:flex;flex-direction:column;align-items:stretch;text-align:left;font-size:12.5px;gap:2px}.sfctl select{width:100%}
   .sfctl .grow{display:none}.sfctl .sfcount{align-self:center}
   /* §72 EVERY PAGE'S PICKERS ONE WAY (Brad, 3 Dec 2026: "Clean up the drop downs and boxes on the phone UI, they're all over
@@ -954,7 +951,6 @@ table.sft tr.sfdet > td{background:#fffbea;white-space:normal;overflow:visible}
   /* tiles two to a row, not one: four tiles are one screen less of scrolling */
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
   .tile{padding:9px 10px}
-  .tv{font-size:20px}
   /* rows of a table keep their height: only the figure a finger presses grows */
   #uiMain table button,#uiMain table select{min-height:30px}
   /* the PMO scoreboard is a table with no scrolling box of its own: it widened the page by 25 px */

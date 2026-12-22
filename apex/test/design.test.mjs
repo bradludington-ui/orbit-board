@@ -34,7 +34,7 @@
 process.env.TZ = 'America/New_York';
 import { chromium } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
@@ -271,6 +271,27 @@ try {
     await p.waitForTimeout(40);
     const list = await p.evaluate(MEASURE, { phone, except: EXCEPT.map(e => [e[0], e[1]]) });
     note(state, list); states++;
+    // §120 DESIGN_STYLES=<file>: a fingerprint of every element's computed style in this state (and of its ::before, ::after and
+    // ::first-letter), one line a state, so two builds can be shown to paint the same. Records only; it checks nothing.
+    if (process.env.DESIGN_STYLES) {
+      const fp = await p.evaluate(() => {
+        const h = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); };
+        // a custom property (--topH, --theadH, Rack & Stack's --rs…) is the page's own measure of itself, set as it draws and
+        // read by real properties, which are compared: left out, so a run's timing is not read as a change of style
+        const all = cs => { let t = ''; for (let i = 0; i < cs.length; i++) if (!cs[i].startsWith('--')) t += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';'; return t; };
+        const path = el => { const a = []; for (let e = el; e && e !== document.documentElement; e = e.parentElement) { let i = 1; for (let s = e.previousElementSibling; s; s = s.previousElementSibling) i++; a.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ':' + i); } return a.reverse().join('>'); };
+        const out = {};
+        for (const el of document.querySelectorAll('body, body *')) {
+          const r = el.getBoundingClientRect();
+          // s: every computed property, and the ::before, ::after and ::first-letter parts'; r: its place and size; t: its own words
+          const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join('');
+          out[path(el)] = { s: h(all(getComputedStyle(el)) + ['::before', '::after', '::first-letter'].map(ps => all(getComputedStyle(el, ps))).join('|')),
+            r: [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10).join(','), t: h(own) };
+        }
+        return out;
+      });
+      appendFileSync(process.env.DESIGN_STYLES, JSON.stringify({ state, fp }) + '\n');
+    }
     if (process.env.DESIGN_SHOTS) {
       mkdirSync(process.env.DESIGN_SHOTS, { recursive: true });
       await p.screenshot({ path: join(process.env.DESIGN_SHOTS, String(states).padStart(3, '0') + ' ' + state.replace(/[^\w&,-]+/g, ' ').trim() + '.png'), fullPage: false });
