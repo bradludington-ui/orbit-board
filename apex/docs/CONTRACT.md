@@ -4868,3 +4868,22 @@ amber `#fff4d6` for the month the data runs through.
     lost `x` on a total; the burn-up's "Goal" left off; a black goal line; a slide lighting the month after; a blank status
     cell lit; the PDF bar drawn to the goal; the mark drawn at Obl %.
 - Version `2026-12-23`.
+
+## §124 A rank box shows its whole number (Brad, 22 Dec 2026, from a photo of his unfunded ranking: "The unfunded ranking is partially cutoff by the arrows to move it up and down"; 23 Dec 2026: "Go on 225")
+
+A rank box is a number field, and the browser drew its own up/down arrows inside it, over the number: in Rack & Stack's
+44 px box they left about 20 px for the digits, so a two-digit rank showed "5(" and a three-digit one did not fit. Edge on
+Windows draws wider arrows that stay on screen, which is what the photo showed.
+
+- The browser's arrows are off on all three rank boxes: the Unfunded page, Rack & Stack and SFWG mode. The number has the
+  whole box.
+- A line still moves the same ways: type its rank, press ↑ or ↓ in the box, press ▲ ▼, or drag ⠿.
+- **The design check now sees it.** The arrows are not an element, so nothing measured what they covered. Now every rank box
+  on screen (the first, and the one with the longest number) is hovered, photographed and read back pixel by pixel. Inside
+  its edge, apart from where its number is written and the rows its rounded corners reach, it must be its own background.
+  Its number must also fit between its paddings. The check reads 18 boxes over the run.
+- Tests: `design.test.mjs` (138).
+  - On the code before this change, it finds the arrows in 10 states (the Unfunded page, Rack & Stack and SFWG mode).
+  - Two planted mistakes, each caught (recovery/v227/apex-planted-225-rankbox.jsonl): the arrows back on, and Rack & Stack's
+    box made too narrow for its number.
+- Version `2026-12-23.2`.

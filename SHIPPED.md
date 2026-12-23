@@ -1,5 +1,14 @@
 ## Shipped
 
+### APEX 2026-12-23.2: a rank box shows its whole number -- item 225, built on Brad's "Go on 225" of 23 Dec 2026
+- **CONTRACT §124** (item 225). The browser's up/down arrows are off on the three rank boxes (Unfunded, Rack & Stack, SFWG
+  mode), so the whole number shows. A line moves as before: type, ↑ ↓ in the box, ▲ ▼, or drag ⠿.
+- **Checks.**
+  - The design check now hovers each rank box, photographs it and reads it back: nothing but its number inside it, and the
+    number fits. On the code before this change it finds the arrows in 10 states.
+  - Two planted mistakes, each caught (recovery/v227/apex-planted-225-rankbox.jsonl).
+  - The full APEX run: all 99 test files passed.
+
 ### APEX 2026-12-23: Spotlight, the charts pop on screen, on the slides and in the PDFs -- item 226, built on Brad's "Go on 226" of 23 Dec 2026
 - **CONTRACT §123** (item 226). Five colours join the rule on Brad's word: royal blue, its lighter top, the plan tint,
   magenta for the goal, and pale amber for the month the data runs through. Status green, yellow and red are unchanged.
@@ -16,6 +25,7 @@
   - Found by `scope-review.test` before shipping: the shaded Actual key had no plain colour under it when printed; it now has
     royal blue.
   - The full APEX run: all 99 test files passed.
+- Merged on Brad's word at 8:37 AM EST (PR #137, merge commit fecbfe5c); GitHub's test run passed on 845c6d33.
 
 ### APEX 2026-12-22.3: "Who supports you" on the spend plan PDFs, cleaned up -- built on Brad's "Go with option C" of 22 Dec 2026
 - **CONTRACT §122** (item 224). Only the block at the foot of page 1 changes.

@@ -1791,7 +1791,7 @@ and add/delete them. In some cases I need to be able to input two names"*.
   - Moving a line stays as it is: type the rank, press ↑ or ↓ in the box, press ▲ ▼, or drag ⠿.
   - The design check gains a check that every rank box shows its whole number, on every view and width, and that no rank
     box has the spinner.
-- **Needed.** Brad's go. Not built.
+- **Built** on Brad's "Go on 225" of 23 Dec 2026 as APEX 2026-12-23.2 (CONTRACT §124).
 
 #### 226. APEX: the charts pop, Spotlight, on screen and carried to the slides and PDFs (Brad, 23 Dec 2026: "If I wanted some of the chart and image colors to pop more, what could that look like?", then, of four mock-ups, "Go with Spotlight, on the slides and PDFs too")
 - **What he sees.** The screen's charts are a muted steel blue on a grey-blue card. The plan bars are nearly the card's

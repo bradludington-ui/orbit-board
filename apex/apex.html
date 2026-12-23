@@ -785,6 +785,8 @@ main .ordbtn{min-height:var(--ctlHc);padding:2px 8px;font-size:12px;border-radiu
 .ordmine{font-size:12px;color:var(--sink);align-self:center;font-style:italic}
 .urkw{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .urk{width:3.4em;text-align:right}
+.urk{-moz-appearance:textfield;appearance:textfield}
+.urk::-webkit-inner-spin-button,.urk::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .urkf{display:block;color:var(--ochre);font-weight:700}
 .urkm{font-weight:400;font-style:italic;margin-left:8px}
 .urkreset{margin-left:6px}
@@ -9238,7 +9240,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-23';
+SP.VERSION = '2026-12-23.2';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
