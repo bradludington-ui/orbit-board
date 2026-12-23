@@ -1777,6 +1777,47 @@ and add/delete them. In some cases I need to be able to input two names"*.
   - In each, every role and name is printed whole, and the title and email go on a second line under the name.
 - **Built** on Brad's "Go with option C" of 22 Dec 2026 as APEX 2026-12-22.3 (CONTRACT §122).
 
+#### 225. APEX: a rank box shows its whole number (Brad, 22 Dec 2026, from a photo of his unfunded ranking: "The unfunded ranking is partially cutoff by the arrows to move it up and down")
+- **What he sees.** In the ranking's Rank column, each two-digit rank shows only its first digit and part of the second
+  ("5(" for 56).
+- **What testing showed.** The rank box is a number field, and the browser puts its own up/down spinner inside the box.
+  - Rack & Stack's box is 44 px wide at 15 px bold. In Chromium here the spinner leaves about 20 px for the digits: "56"
+    (15 px) barely fits, and "156" (23 px) does not.
+  - Edge on Windows draws a wider spinner that stays on screen, which is what the photo shows.
+  - The same field is the rank box on the Unfunded page and in SFWG mode.
+  - The design check does not see it: the browser's spinner is not an element, so nothing measures what it covers.
+- **Proposed.**
+  - Take the browser's spinner off the three rank boxes. The digits then get the whole box, and a three-digit rank fits.
+  - Moving a line stays as it is: type the rank, press ↑ or ↓ in the box, press ▲ ▼, or drag ⠿.
+  - The design check gains a check that every rank box shows its whole number, on every view and width, and that no rank
+    box has the spinner.
+- **Needed.** Brad's go. Not built.
+
+#### 226. APEX: the charts pop, Spotlight, on screen and carried to the slides and PDFs (Brad, 23 Dec 2026: "If I wanted some of the chart and image colors to pop more, what could that look like?", then, of four mock-ups, "Go with Spotlight, on the slides and PDFs too")
+- **What he sees.** The screen's charts are a muted steel blue on a grey-blue card. The plan bars are nearly the card's
+  colour, and the goal is a thin black dash.
+- **What testing showed.** Each colour set was checked for colour-blind separation and contrast on white.
+  - A brighter green against a brighter red fails (deutan ΔE 5.7), so the status colours stay #00B050, #FFD700 and #C00000.
+  - Royal blue #1D4ED8 against magenta #DB2777 passes everything (worst ΔE 16.3, both at least 3:1 on white).
+  - The slide pictures and the PDFs hold no charts: they are tables. The slides are a measured mirror of the v12 workbook
+    (navy title, gold header).
+- **Proposed (Spotlight).**
+  - Screen charts (Overview, Briefing, Plan vs Actual, goal, burn-up, awards and plan-event charts):
+    - royal-blue bars shaded top to bottom, with a light-blue plan;
+    - a magenta goal line labelled "Goal" at its end;
+    - charts on white cards;
+    - the month we are in lit in pale amber, and its figure printed on its bar.
+  - Slides: the month we are in is lit (a royal-blue header cell marked "◂ now", a pale-amber column, its Obligation %
+    larger). Every other figure and colour stays.
+  - PDFs:
+    - the page-1 header band in royal blue;
+    - a small bar beside Obl % in the fiscal-year and PMO tables, blue to what is obligated, with a magenta mark at
+      today's OSD goal and a one-line key.
+  - Workbook and 1A9A: unchanged.
+  - The new colours are a change to the colour rule, made on Brad's word, and the CONTRACT says so.
+- **Built** on Brad's "Go on 226" of 23 Dec 2026 as APEX 2026-12-23 (CONTRACT §123). The slide heading does not say
+  "now", as the mock-up did: the lit month is the latest month with actuals, which is not always this month.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.

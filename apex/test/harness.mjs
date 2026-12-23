@@ -178,6 +178,25 @@ export function fy108Source(name, text, cur) {
   return s;
 }
 
+// §123 SPOTLIGHT (Brad, 23 Dec 2026: "Go with Spotlight, on the slides and PDFs too"): a slide lights the month the data runs
+// through (a royal-blue heading, a pale-amber column, its Obligation % larger; a blank status cell stays unlit). A test that
+// holds a picture to the code before a change gives that old code the same lit column, so the two draw alike everywhere
+// else, byte for byte. Each rewrite must find its place exactly once, or it throws.
+export function fy123Source(name, text) {
+  if (!/70-pictures\.js$/.test(name)) return text;
+  let s = String(text);
+  for (const [a, b] of [
+    ["  white: '#FFFFFF', filtered: '#8A3A00',", "  white: '#FFFFFF', filtered: '#8A3A00',\n  spot: '#1D4ED8', now: '#FFF4D6',"],
+    ['  const closedFill = c => (c.closed ? PIC.closed : null);', '  const lit = c => c.index === model.asOfIndex;\n  const closedFill = c => (lit(c) ? PIC.now : c.closed ? PIC.closed : null);'],
+    [".concat(V.map(c => cell(c.label, 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)),", ".concat(V.map(c => (lit(c) ? cell(c.label, 'c', pic_font(T.fHead, true), PIC.white, PIC.spot) : cell(c.label, 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold))),"],
+    [": cell(pic_pct(o.v), 'c', fBandB, PIC.navy, closedFill(c));", ": cell(pic_pct(o.v), 'c', lit(c) ? pic_font(T.fBand * 1.2, true) : fBandB, PIC.navy, closedFill(c));"],
+    ["return cell('', 'c', fBandB, PIC.ink, c ? closedFill(c) : null);", "return cell('', 'c', fBandB, PIC.ink, c && c.closed ? PIC.closed : null);"]]) {
+    if (s.split(a).length !== 2) throw new Error('fy123Source: ' + a.trim().slice(0, 60) + ' is not in the old pictures once');
+    s = s.replace(a, b);
+  }
+  return s;
+}
+
 // §108 (Brad, 19 Dec 2026: "On the dashboard, the line is too long. Reduce by 25%"): a record title (a tree's second level)
 // is drawn in its own span, so a long one can end in "…". A test that holds a view's markup to the code before a change gives
 // that old code the same span (fy108Tree), so the two draw alike exactly where nothing but the span moved. It must find both

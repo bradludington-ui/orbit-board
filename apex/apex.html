@@ -13,6 +13,7 @@
   --cuiH:20px;
   --sbg:#c4ccd6; --sbg2:#d9dfe7; --spanel:#d9dfe7; --spanel2:#c9d0da; --sline:#aeb7c3; --sedge:#627185; --sink:#182029; --smut:#3b4553;
   --steal:#055795; --sblue:#055795;
+  --spot:#1D4ED8; --spotHi:#3B82F6; --spotPlan:#c7d6f7; --goal:#DB2777; --spotNow:#fff4d6;
   --sbtn:#ced5de; --ssel:#c3d4e6; --slink:#0b4f8a; --sdeep:#c2ccd9; --cell:#eef1f5; --ochre:#7a4a08; --wine:#8c1d3f; --acc:#25394d; --onAcc:#eaf0f6;
 }
 *{box-sizing:border-box}
@@ -284,7 +285,7 @@ main.ov .ovfyhead{margin-top:22px;padding-top:14px;border-top:1px solid var(--sl
 .ovcharts[data-cols="1"]{grid-template-columns:minmax(0,560px)}
 .ovfyh{font-weight:700;font-size:13px;text-align:center;color:var(--sink);padding:2px 0;border-bottom:1px solid var(--sline)}
 .ovaph{grid-column:1/-1;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--slink)}
-.ovc{margin:0;padding:8px;border:1px solid var(--sline);border-radius:8px;background:var(--cell);min-width:0}
+.ovc{margin:0;padding:8px;border:1px solid var(--sline);border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(20,40,70,.15);min-width:0}
 .ovc figcaption{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 main.ov .ovopen{border:0;background:none;padding:2px 0;min-height:0;font-weight:700;color:var(--slink);text-decoration:underline}
 main.ov .ovopen:hover{background:none;color:var(--sink)}
@@ -292,18 +293,21 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 .ovsvg{display:block;width:100%;height:auto}
 .ovsvg .gl{stroke:var(--sline);stroke-width:1}
 .ovsvg .ax{fill:var(--smut);font-size:9px}
-.ovsvg .ba{fill:var(--steal)}
-.ovsvg .bp{fill:rgba(5,87,149,.16);stroke:var(--sblue);stroke-width:1;stroke-dasharray:3 2}
-.ovsvg .gline{fill:none;stroke:var(--sink);stroke-width:1.5}
-.ovsvg .gdot{fill:var(--sink)}
+.ovsvg .ba{fill:url(#uiSpotGrad) var(--spot)}
+.ovsvg .bp{fill:var(--spotPlan);stroke:var(--spot);stroke-width:1;stroke-dasharray:3 2}
+.ovsvg .gline{fill:none;stroke:var(--goal);stroke-width:2.5}
+.ovsvg .gdot{fill:var(--goal)}
+.ovsvg .ovlit,.chsvg .chlit{fill:var(--spotNow)}
+.ovsvg .ovv{fill:var(--sink);font-size:9px;font-weight:700}
+.ovsvg .glab,.chsvg .glab{fill:var(--sink);font-weight:700}.ovsvg .glab{font-size:9px}
 .ovsvg .ovnone{fill:var(--sink);font-size:11px}
 .ovlab{margin:2px 0 0;font-size:11px;overflow-wrap:anywhere}
 .ovleg{margin:8px 0 0;font-size:12px;color:var(--smut)}
 .k{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
 .ovleg .k:first-child,.ovaps .k{margin-left:0}
-.ka{background:var(--steal)}
-.kp{background:rgba(5,87,149,.16);border:1px dashed var(--sblue)}
-.kg{background:var(--sink);height:2px;vertical-align:3px}
+.ka{background:var(--spot) linear-gradient(var(--spotHi),var(--spot))}
+.kp{background:var(--spotPlan);border:1px dashed var(--spot)}
+.kg{background:var(--goal);height:3px;vertical-align:3px}
 .ovap{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .donut{width:120px;height:120px;flex:none}
 .ovaps{border-collapse:collapse;font-size:13px;flex:1 1 150px}
@@ -416,25 +420,26 @@ main.ov .calt .tg:hover,main.ov .calt .tg:focus-visible{color:var(--slink);text-
 .calt td .cchip{display:block;text-align:right}
 .calt td .cchip.c-aw:before{content:"\2713\00a0";float:left;opacity:.75}
 .calt td .cchip.c-late:before{content:"!\00a0";float:left}
+.spdefs{position:absolute;width:0;height:0;overflow:hidden}
 .chcard{margin:0 0 12px}.chcard h3{margin:0 0 2px}
 .chtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chtwo .chcard{min-width:0}
 @media (max-width:1100px){.chtwo{grid-template-columns:1fr}}
-.chsvg{display:block;width:100%;height:auto;background:var(--cell);border:1px solid var(--sline);border-radius:6px}
+.chsvg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--sline);border-radius:6px;box-shadow:0 2px 6px rgba(20,40,70,.15)}
 .chsvg text{font:11px Calibri,Carlito,"Segoe UI",Arial,sans-serif;fill:var(--sink)}
 .chsvg .ax{fill:var(--smut)}.chsvg .ax.now{fill:var(--sink);font-weight:700}.chsvg .gl{stroke:#cfd6de;stroke-width:1}
-.chsvg .chv{font-weight:600}
+.chsvg .chv{font-weight:600}.chsvg .chv.now{font-weight:700;font-size:13px}
 .chb-awarded{fill:#00B050;background:#00B050}.chb-late{fill:var(--red);background:var(--red)}
-.chb-projected{fill:var(--strip);stroke:var(--sblue);stroke-width:1;stroke-dasharray:3 2;background:var(--strip);outline:1px dashed var(--sblue);outline-offset:-1px}
+.chb-projected{fill:var(--spotPlan);stroke:var(--spot);stroke-width:1;stroke-dasharray:3 2;background:var(--spotPlan);outline:1px dashed var(--spot);outline-offset:-1px}
 .chkey i.chb-late{background:repeating-linear-gradient(45deg,var(--red) 0 3px,#eba3a3 3px 5px)}
 .cht.chmonths{margin-top:8px;width:auto;min-width:min(100%,40em)}
 .chmonths caption{text-align:left;font-weight:700;color:var(--sink);padding:0 0 3px;font-size:12px}
 .chmonths tbody tr.cl th,.chmonths tbody tr.cl td{background:var(--sdeep)}
 .chmonths td.chlate{color:var(--wine);font-weight:700}
 .chmonths tfoot th,.chmonths tfoot td{font-weight:700;border-top:2px solid var(--sedge);border-bottom:0}
-.chnow{stroke:var(--steal);stroke-width:2}.chsvg .chnowt{fill:var(--slink);font-weight:700}
+.chnow{stroke:var(--spot);stroke-width:2}.chsvg .chnowt{fill:var(--slink);font-weight:700}
 .chkey{margin:6px 0 0;font-size:12px;color:var(--smut);display:flex;flex-wrap:wrap;gap:4px 16px}
 .chk i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.bk-act{background:var(--sblue)}.bk-plan{background:repeating-linear-gradient(90deg,var(--sblue) 0 3px,transparent 3px 6px)}.bk-goal{background:repeating-linear-gradient(90deg,var(--sink) 0 5px,transparent 5px 8px)}
+.bk-act{background:var(--spot)}.bk-plan{background:repeating-linear-gradient(90deg,var(--spot) 0 3px,transparent 3px 6px)}.bk-goal{background:var(--goal);height:3px!important;vertical-align:3px!important}
 .cht{border-collapse:collapse;width:100%;font-size:12px}
 .cht th,.cht td{padding:5px 6px;border-bottom:1px solid #d5dbe3;text-align:left;vertical-align:middle}
 .cht thead th{color:var(--smut);font-weight:600;border-bottom:1px solid var(--sedge);white-space:nowrap}
@@ -445,8 +450,8 @@ main.ov .cht .tg{border:0;background:none;padding:2px 0;color:var(--sink);font-w
 main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(--slink);text-decoration:underline}
 .chbarc{white-space:nowrap;width:55%}
 .chtrack{display:inline-block;position:relative;width:60%;height:16px;background:#dfe5ec;border-radius:3px;vertical-align:middle}
-.chfill{position:absolute;left:0;top:0;bottom:0;background:var(--sblue);border-radius:3px}
-.chgoal{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--sink)}
+.chfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--spotHi),var(--spot));border-radius:3px}
+.chgoal{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--goal)}
 .chpct{display:inline-block;margin-left:8px;font-weight:700;font-variant-numeric:tabular-nums;vertical-align:middle}
 .chgl{margin-left:8px;color:var(--smut);font-size:11px;vertical-align:middle}
 .chlbar{display:inline-block;height:16px;border-radius:3px;vertical-align:middle;min-width:3px}
@@ -460,9 +465,9 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
 .chheat td.tot{font-weight:600}
 .chburns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .chburn{margin:0}
-.burn .bgoal{fill:none;stroke:var(--sink);stroke-width:1.5;stroke-dasharray:5 4}
-.burn .barea{fill:rgba(5,87,149,.16)}.burn .bact{fill:none;stroke:var(--sblue);stroke-width:2.5}.burn .bdot{fill:var(--sblue)}
-.burn .bplan{fill:none;stroke:var(--sblue);stroke-width:2;stroke-dasharray:2 4}.burn .bhit{fill:transparent}
+.burn .bgoal{fill:none;stroke:var(--goal);stroke-width:2.5}
+.burn .barea{fill:rgba(29,78,216,.18)}.burn .bact{fill:none;stroke:var(--spot);stroke-width:2.5}.burn .bdot{fill:var(--spot)}
+.burn .bplan{fill:none;stroke:var(--spot);stroke-width:2;stroke-dasharray:2 4}.burn .bhit{fill:transparent}
 .chgap{font-weight:700}.chgap.behind{color:var(--wine)}
 @media (min-width:1101px){
   .calcard .tw{overflow:visible}
@@ -485,12 +490,10 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
   main.sheet{margin:0;border:0;border-radius:0}
   main.ov{--sink:#000;--smut:#333;--spanel:#fff;--spanel2:#fff;--sline:#888;color:#000}
   .ovc{background:#fff}
-  .ovsvg .gline{stroke:#000}.ovsvg .gdot{fill:#000}.kg{background:#000}
+  .ovsvg .gline{stroke:var(--goal)}.ovsvg .gdot{fill:var(--goal)}.kg{background:var(--goal)}
   main.ov .dag,main.ov .ddag,main.ov .sect{color:#7a5a00}
   .ts{color:#333}
   .ovshown.filtered{color:#8a3a00}
-  .ovsvg .ba{fill:#0b6f67}.ka{background:#0b6f67}
-  .ovsvg .bp{fill:rgba(31,58,104,.14);stroke:#1F3A68}.kp{background:rgba(31,58,104,.14);border-color:#1F3A68}
   main.ov .k,main.ov .stc,.ovsvg,.donut{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cui{position:static}
   body{display:block;min-height:0}
@@ -817,7 +820,7 @@ table.pubdocs thead th:nth-last-child(-n+2){text-align:center}
 .chmvs{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 10px}
 .chmv{background:var(--cell);border:1px solid var(--sline);border-radius:6px;padding:5px 12px;min-width:120px}
 .chmv span{display:block;font-size:12px;color:var(--smut)}.chmv b{font-size:17px}.chmv.bad b{color:var(--wine)}
-.mv-l{fill:#b4601f;background:#b4601f}.mv-e{fill:#5f8fc4;background:#5f8fc4}
+.mv-l{fill:#b4601f;background:#b4601f}.mv-e{fill:var(--spot);background:var(--spot)}
 .chmvt caption,.chgoalt caption{text-align:left;font-weight:700;color:var(--sink);padding:0 0 3px;font-size:12px}
 .chsvg .gl-bg{fill:var(--cell);stroke:var(--sline)}.chsvg .glmark{stroke:var(--sink);stroke-width:3}
 .chsvg .glsay{font-weight:700}.chsvg .glsay.short{fill:var(--wine)}.chsvg .glsay.ok{fill:#0b6b2e}
@@ -1001,7 +1004,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .answ{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid var(--sink);vertical-align:-1px}
 .an-ontime{fill:var(--green);background:var(--green)}.an-early{fill:#5fb8a8;background:#5fb8a8}.an-late{fill:var(--yellow);background:var(--yellow)}
 .an-late3{fill:var(--red);background:var(--red)}.an-nodate{fill:#9aa6b4;background:#9aa6b4}.an-open{fill:#46505e;background:#46505e}
-.an-nextfy{fill:var(--steal);background:var(--steal)}.an-later{fill:#c3d4e6;background:#c3d4e6}.an-dropped{fill:#fff;background:#fff}
+.an-nextfy{fill:var(--spot);background:var(--spot)}.an-later{fill:#c3d4e6;background:#c3d4e6}.an-dropped{fill:#fff;background:#fff}
 .ansvg .anb{stroke:var(--sink);stroke-width:.5}
 @media (max-width:900px){.anrow{flex-wrap:wrap}.anrow > *{flex:1 1 100% !important}}
 @media print{
@@ -1219,6 +1222,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 </head>
 <body>
 <div class="cui cui-top" role="note">CUI//REL TO US DoW</div>
+<svg class="spdefs" width="0" height="0" viewBox="0 0 1 1" aria-hidden="true" focusable="false"><defs><linearGradient id="uiSpotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs></svg>
 <div id="app"><p class="boot-note">Opening APEX&hellip;<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p></div>
 <div class="cui cui-bottom" role="note">CUI//REL TO US DoW</div>
 <script id="spState" type="application/json">null</script>
@@ -5579,6 +5583,7 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
 };
 
 const PB = Object.freeze({ W: 792, H: 612, L: 18, R: 774, bodyEnd: 592, rowH: 9.5,
+  spot: '#1D4ED8', spotHi: '#4A7BE8', goal: '#DB2777', track: '#E6EBF3',
   band: '#8EAADB', deep: '#2A5BA8', rule: '#555555', soft: '#EEF1F5', head: '#CBD9E8', red: '#B00000', ink: '#000000', mut: '#444444',
   status: Object.freeze({ green: '#00B050', yellow: '#FFD700', red: '#C00000' }),
   statusInk: Object.freeze({ green: '#FFFFFF', yellow: '#000000', red: '#FFFFFF' }) });
@@ -5659,6 +5664,7 @@ SP.publishPages = function publishPages(doc, ctx) {
     pg.ops.push({ t: 'img', name: 'emblem', x: x + (box - info.w * k) / 2, y: yy + (box - info.h * k) / 2, w: info.w * k, h: info.h * k });
   };
   const mini = () => { if (!C.emblem) return PB.L; emblemAt(PB.L, 21, 20); return PB.L + 25; };
+  const spotBand = (a, b) => { const n = 30, w = (b - a) / n; for (let i = 0; i < n; i++) Rc(a + i * w, 57, w + (i < n - 1 ? 0.5 : 0), 12, { fill: pb_mix(PB.spot, PB.spotHi, i / (n - 1)) }); };
   const header = (line1, line2, bandText, right, who, hl) => {
     const hasEmb = !!C.emblem;
     const xl = hasEmb ? PB.L + 62 : PB.L, cx = (xl + right) / 2;
@@ -5666,11 +5672,11 @@ SP.publishPages = function publishPages(doc, ctx) {
     into(P(hl), () => { T(cx, 37, line1, { size: 12, bold: true, align: 'c' }); T(cx, 51, line2, { size: 12, bold: true, align: 'c' }); });
     if (hasEmb) {
       const x0 = PB.L + 27, fade = 150, n = 30, w = fade / n;
-      for (let i = 0; i < n; i++) Rc(x0 + i * w, 57, w + 0.5, 12, { fill: pb_mix(PB.deep, PB.band, i / (n - 1)) });
-      Rc(x0 + fade, 57, right - x0 - fade, 12, { fill: PB.band });
+      for (let i = 0; i < n; i++) Rc(x0 + i * w, 57, w + 0.5, 12, { fill: pb_mix(PB.deep, PB.spot, i / (n - 1)) });
+      spotBand(x0 + fade, right);
       emblemAt(PB.L, 24, 54);
-    } else Rc(xl, 57, right - xl, 12, { fill: PB.band });
-    into(P('P'), () => T(cx, 66, bandText, { size: 8.5, bold: true, align: 'c' }));
+    } else spotBand(xl, right);
+    into(P('P'), () => T(cx, 66, bandText, { size: 8.5, bold: true, align: 'c', color: '#FFFFFF' }));
     if (who) into(P('P'), () => T(xl, 79, who, { size: 7 }));
     into(P('P'), () => T(xl, who ? 88 : 79, asOf, { size: 7 }));
     y = 98;
@@ -5851,7 +5857,13 @@ SP.publishPages = function publishPages(doc, ctx) {
       for (const c of cols) {
         cur = c === cols[0] ? nd('TH', tr, { Scope: 'Row' }) : nd('TD', tr);
         const v = c.v(r);
-        if (c.status) {
+        if (c.meter) {
+          Rc(x, y, c.w, RH, { fill: r.total ? PB.soft : null, stroke: PB.rule, lw: 0.4 });
+          const tx = x + 4, tw = c.w - 8, th = Math.min(5, RH - 4), ty = y + (RH - th) / 2, f = v => Math.min(1, Math.max(0, v));
+          Rc(tx, ty, tw, th, { fill: PB.track });
+          if (typeof r.oblPct === 'number' && isFinite(r.oblPct) && r.oblPct > 0) Rc(tx, ty, tw * f(r.oblPct), th, { fill: PB.spot });
+          if (!r.total && typeof r.goal === 'number' && isFinite(r.goal)) Rc(tx + tw * f(r.goal) - 0.75, ty - 1.5, 1.5, th + 3, { fill: PB.goal });
+        } else if (c.status) {
           const st = r.status;
           Rc(x, y, c.w, RH, { fill: st && PB.status[st] ? PB.status[st] : (r.total ? PB.soft : null), stroke: PB.rule, lw: 0.4 });
           if (st && PB.status[st]) T(x + c.w / 2, y + RH - 3, SP.statusWord(st), { size: RS, bold: true, align: 'c', color: PB.statusInk[st] });
@@ -5870,8 +5882,9 @@ SP.publishPages = function publishPages(doc, ctx) {
   const mApp = r => { const m = r.total ? '' : SP.approvedMark(r, C.model); if (m) marks.add(m); return SP.fmtM(r.approved) + m; };
   const mAuth = r => { const m = r.total ? '' : SP.authMark(r, C.model); if (m) marks.add(m); return SP.fmtM(r.authorized) + m; };
   const figCols = [
-    { h: 'Approved ($M)', w: 78, v: mApp }, { h: 'Authorized ($M)', w: 78, v: mAuth }, { h: 'Obligated ($M)', w: 78, v: r => SP.fmtM(r.obligated) },
-    { h: 'Unobligated ($M)', w: 82, v: r => SP.fmtM(r.unobligated) }, { h: 'Obl %', w: 56, v: r => (r.oblPct === null || r.oblPct === undefined ? '' : SP.fmtPct(r.oblPct)) },
+    { h: 'Approved ($M)', w: 70, v: mApp }, { h: 'Authorized ($M)', w: 70, v: mAuth }, { h: 'Obligated ($M)', w: 70, v: r => SP.fmtM(r.obligated) },
+    { h: 'Unobligated ($M)', w: 74, v: r => SP.fmtM(r.unobligated) }, { h: 'Obl %', w: 56, v: r => (r.oblPct === null || r.oblPct === undefined ? '' : SP.fmtPct(r.oblPct)) },
+    { h: 'Obl % bar · goal mark', w: 100, meter: true, v: () => '' },
     { h: 'OSD Goal %', w: 60, v: r => (r.total || r.goal === null || r.goal === undefined ? '' : SP.fmtPct(r.goal)) },
     { h: 'Delta (pp)', w: 56, v: r => (r.total || r.delta === null || r.delta === undefined ? '' : SP.fmtDelta(r.delta)) },
     { h: 'Status', w: 64, status: true, v: () => '' }];
@@ -5956,7 +5969,7 @@ SP.publishPages = function publishPages(doc, ctx) {
       cur = nd('H1');
       T(cx, y0 + 40, SP.fyText(sec.fy) + ' Spend Plan', { size: 34, bold: true, align: 'c' });
       const bw = 520, bx = cx - bw / 2, n = 40, w = bw / 2 / n;
-      for (let i = 0; i < n; i++) { const c = pb_mix(PB.band, PB.deep, i / (n - 1)); Rc(bx + i * w, y0 + 56, w + 0.5, 30, { fill: c }); Rc(bx + bw - (i + 1) * w - 0.5, y0 + 56, w + 0.5, 30, { fill: c }); }
+      for (let i = 0; i < n; i++) { const c = pb_mix(PB.spotHi, PB.spot, i / (n - 1)); Rc(bx + i * w, y0 + 56, w + 0.5, 30, { fill: c }); Rc(bx + bw - (i + 1) * w - 0.5, y0 + 56, w + 0.5, 30, { fill: c }); }
       T(cx, y0 + 78, PB_AP_LONG[sec.ap] || sec.apLabel, { size: 20, bold: true, align: 'c', color: '#FFFFFF' });
       if (doc.kind === 'pmo') T(cx, y0 + 108, doc.label, { size: 15, bold: true, align: 'c' });
       cur = null;
@@ -8829,6 +8842,7 @@ const PIC_W = 2000, PIC_H = 675;
 const PIC = Object.freeze({
   navy: '#1F3A68', gold: '#FFE699', box: '#404040', grid: '#808080', ink: '#1A1A1A', closed: '#F2F2F2', plan: '#808080',
   white: '#FFFFFF', filtered: '#8A3A00',
+  spot: '#1D4ED8', now: '#FFF4D6',
   status: Object.freeze({ green: '#00B050', yellow: '#FFD700', red: '#C00000' }),
   statusInk: Object.freeze({ green: '#FFFFFF', yellow: '#000000', red: '#FFFFFF' }),
 });
@@ -8925,10 +8939,11 @@ function pic_layout(ctx, block, model, opt) {
   const nNum = V.length + 2;
   const fPmoB = pic_font(T.fPmo, true), fBandB = pic_font(T.fBand, true), fPlan = pic_font(T.fBand, true, true);
   const cell = (t, align, font, ink, fill) => ({ t, align, font, ink, fill: fill || null });
-  const closedFill = c => (c.closed ? PIC.closed : null);
+  const lit = c => c.index === model.asOfIndex;
+  const closedFill = c => (lit(c) ? PIC.now : c.closed ? PIC.closed : null);
   const rows = [];
   rows.push({ kind: 'head', cells: [cell(isPmo ? 'Requirement Title' : 'PMO', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold), cell('Total', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)]
-    .concat(V.map(c => cell(c.label, 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)), [cell('Total', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)]) });
+    .concat(V.map(c => (lit(c) ? cell(c.label, 'c', pic_font(T.fHead, true), PIC.white, PIC.spot) : cell(c.label, 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold))), [cell('Total', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)]) });
   for (const p of pic_rowsOf(block, opt)) {
     rows.push({ kind: 'pmo', cells: [cell(p.label, 'l', fPmoB, PIC.navy), cell(pic_money(p.total), 'r', fPmoB, PIC.navy)]
       .concat(V.map(c => cell(pic_money(p.cols[c.index]), 'r', fPmoB, PIC.navy, closedFill(c))), [cell(pic_money(p.total), 'r', fPmoB, PIC.navy)]) });
@@ -8944,11 +8959,11 @@ function pic_layout(ctx, block, model, opt) {
     cell(pic_pct(sl.oblPct), 'c', fBandB, PIC.navy),
     c => {
       const o = block.obl[c.index] || {};
-      return o.kind === 'plan' ? cell(pic_pct(o.v), 'c', fPlan, PIC.plan, closedFill(c)) : cell(pic_pct(o.v), 'c', fBandB, PIC.navy, closedFill(c));
+      return o.kind === 'plan' ? cell(pic_pct(o.v), 'c', fPlan, PIC.plan, closedFill(c)) : cell(pic_pct(o.v), 'c', lit(c) ? pic_font(T.fBand * 1.2, true) : fBandB, PIC.navy, closedFill(c));
     }));
   rows.push(band('OSD Goal %', cell(pic_pct(sl.goal), 'c', fBandB, PIC.navy), c => cell(pic_pct(block.goalC[c.index]), 'c', fBandB, PIC.navy, closedFill(c))));
   const st = (status, plan, c) => {
-    if (!status || !PIC.status[status]) return cell('', 'c', fBandB, PIC.ink, c ? closedFill(c) : null);
+    if (!status || !PIC.status[status]) return cell('', 'c', fBandB, PIC.ink, c && c.closed ? PIC.closed : null);
     const word = SP.statusWord(status);
     if (plan) return cell(word, 'c', fPlan, PIC.statusInk[status], PIC.status[status]);
     return cell(word, 'c', fBandB, PIC.statusInk[status], PIC.status[status]);
@@ -9223,7 +9238,7 @@ function st_holdsYearStart(st) {
   return st_isObj(st) && (any(st.yearStart) || (st_isObj(st.pulls) && any(st.pulls.yearStart)));
 }
 function st_formatOf(st) { return st_holdsYearStart(st) ? ST_V_YS : ST_V; }
-SP.VERSION = '2026-12-22.3';
+SP.VERSION = '2026-12-23';
 const ST_VIEW_KEY = 'sfcbsp.view';
 const ST_PULL_KEYS = ['om', 'ff', 'sp', 'opn', 'unidentified'];
 const ST_BOOT_NOTE = '<p class="boot-note">Opening APEX…<span class="boot-late">If this stays, download the file and open it in Edge, Chrome or Safari.</span></p>';
@@ -11867,7 +11882,7 @@ function ui_ovFy(M) {
   return fys.includes(M.E) ? M.E : null;
 }
 function ui_ovChart(c) {
-  const W = 300, H = 132, L = 30, R = 6, T = 8, B = 20, pw = W - L - R, ph = H - T - B;
+  const W = 300, H = 138, L = 30, R = 6, T = 14, B = 20, pw = W - L - R, ph = H - T - B;
   const vals = c.months.flatMap(m => [m.v, m.goal]).filter(x => typeof x === 'number' && isFinite(x));
   const top = Math.max(1, ...vals), step = pw / 12, y = v => T + ph - Math.max(0, v) / top * ph;
   let g = '';
@@ -11876,6 +11891,8 @@ function ui_ovChart(c) {
       + '<text class="ax" x="' + (L - 4) + '" y="' + (y(f) + 3).toFixed(1) + '" text-anchor="end">' + (f * 100) + '%</text>';
   }
   const pts = [];
+  const lit = c.months.reduce((a, m, i) => (m.kind !== 'plan' && typeof m.v === 'number' && isFinite(m.v) ? i : a), -1);
+  if (lit >= 0) g += '<rect class="ovlit" x="' + (L + lit * step + 1).toFixed(1) + '" y="' + (T - 12) + '" width="' + (step - 2).toFixed(1) + '" height="' + (ph + 12) + '"/>';
   c.months.forEach((m, i) => {
     const x = L + i * step;
     const say = m.label + ': ' + (m.v === null ? 'no figure' : SP.fmtPct(m.v) + (m.kind === 'plan' ? ' planned' : ' actual'))
@@ -11884,6 +11901,7 @@ function ui_ovChart(c) {
       const yy = y(m.v);
       g += '<rect class="b ' + (m.kind === 'plan' ? 'bp' : 'ba') + '" x="' + (x + 3).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + (step - 6).toFixed(1)
         + '" height="' + Math.max(0, T + ph - yy).toFixed(1) + '"><title>' + ui_e(say) + '</title></rect>';
+      if (i === lit) g += '<text class="ovv" x="' + (x + step / 2).toFixed(1) + '" y="' + (yy - 3).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtPct(m.v)) + '</text>';
     }
     if (typeof m.goal === 'number' && isFinite(m.goal)) pts.push([(x + step / 2).toFixed(1), y(m.goal).toFixed(1)]);
     g += '<text class="ax" x="' + (x + step / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + ui_e(m.label.slice(0, 1)) + '</text>';
@@ -11892,7 +11910,9 @@ function ui_ovChart(c) {
   const why = empty ? ['Nothing obligated or planned', 'in ' + c.months[0].label + ' to ' + c.months[c.months.length - 1].label + ', and no OSD goal',
     c.later && c.later.v !== 0 ? 'Obligation % in the ' + c.later.label + ' column: ' + SP.fmtPct(c.later.v) : ''].filter(Boolean) : [];
   why.forEach((w, i) => { g += '<text class="ovnone" x="' + (L + pw / 2) + '" y="' + (T + ph / 2 - 12 + i * 14) + '" text-anchor="middle">' + ui_e(w) + '</text>'; });
-  if (pts.length) g += '<polyline class="gline" points="' + pts.map(p => p.join(',')).join(' ') + '"/>' + pts.map(p => '<circle class="gdot" cx="' + p[0] + '" cy="' + p[1] + '" r="2"/>').join('');
+  if (pts.length) { const e = pts[pts.length - 1];
+    g += '<polyline class="gline" points="' + pts.map(p => p.join(',')).join(' ') + '"/>' + pts.map(p => '<circle class="gdot" cx="' + p[0] + '" cy="' + p[1] + '" r="2"/>').join('')
+      + '<text class="glab" x="' + (Number(e[0]) - 4).toFixed(1) + '" y="' + (Number(e[1]) - 5).toFixed(1) + '" text-anchor="end">Goal</text>'; }
   return '<svg class="ovsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' ' + SP.fyText(c.fy) + ': Obligation % by month against the OSD goal' + (why.length ? '. ' + why[0] + ' ' + why.slice(1).join('. ') : '')) + '">' + g + '</svg>';
 }
 function ui_ovDonut(byAp) {
@@ -12252,6 +12272,8 @@ function ui_chBars(C, M) {
   let g = '';
   const lastClosed = C.cols.reduce((a, c, i) => (c.closed ? i : a), -1);
   if (lastClosed >= 0) g += '<rect class="chclosed" x="' + L + '" y="' + T + '" width="' + ((lastClosed + 1) * step).toFixed(1) + '" height="' + ph + '"/>';
+  const lit = C.cols.findIndex(c => c.index === M.asOfIndex);
+  if (lit >= 0) g += '<rect class="chlit" x="' + (L + lit * step + 1).toFixed(1) + '" y="' + T + '" width="' + (step - 2) + '" height="' + ph + '"/>';
   for (let v = 0; v <= topM + 1e-9; v += sM) g += '<line class="gl" data-tick="' + v + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v * 1e8).toFixed(1) + '" y2="' + y(v * 1e8).toFixed(1) + '"/>'
     + '<text class="ax" x="' + (L - 6) + '" y="' + (y(v * 1e8) + 4).toFixed(1) + '" text-anchor="end">' + ui_e(v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })) + '</text>';
   C.cols.forEach((c, i) => {
@@ -12264,7 +12286,7 @@ function ui_chBars(C, M) {
         + ui_e(c.label + ': ' + word + ' ' + SP.fmtMText(c[k]) + ' ($M)') + '</title></rect>';
       if (k === 'late') g += '<rect class="chhatch" aria-hidden="true" x="' + x.toFixed(1) + '" y="' + at.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="url(#uiChHatch)"/>';
     }
-    if (c.total !== 0) g += '<text class="chv" x="' + (x + bw / 2).toFixed(1) + '" y="' + (at - 5).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtMText(c.total)) + '</text>';
+    if (c.total !== 0) g += '<text class="chv' + (i === lit ? ' now' : '') + '" x="' + (x + bw / 2).toFixed(1) + '" y="' + (at - 5).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtMText(c.total)) + '</text>';
     g += '<text class="ax' + (c.index === M.asOfIndex ? ' now' : '') + '" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle">' + ui_e(c.label) + '</text>';
   });
   if (lastClosed >= 0 && lastClosed < n - 1) { const x = L + (lastClosed + 1) * step;
@@ -12273,7 +12295,7 @@ function ui_chBars(C, M) {
     + '<defs><pattern id="uiChHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#fff" fill-opacity="0.7"/></pattern></defs>' + g + '</svg>';
 }
 function ui_chBurn(c) {
-  const W = 300, H = 150, L = 32, R = 8, T = 10, B = 20, pw = W - L - R, ph = H - T - B, ms = c.months, step = pw / (ms.length - 1 || 1);
+  const W = 300, H = 154, L = 32, R = 8, T = 14, B = 20, pw = W - L - R, ph = H - T - B, ms = c.months, step = pw / (ms.length - 1 || 1);
   const num = v => typeof v === 'number' && isFinite(v);
   const top = Math.max(1, ...ms.flatMap(m => [m.v, m.goal]).filter(num)), x = i => L + i * step, y = v => T + ph - Math.max(0, v) / top * ph;
   let g = '';
@@ -12283,11 +12305,14 @@ function ui_chBurn(c) {
   const goal = pts('goal').filter(Boolean), last = ms.reduce((a, m, i) => (m.kind === 'actual' && num(m.v) ? i : a), -1);
   const act = ms.map((m, i) => (i <= last && num(m.v) ? [x(i).toFixed(1), y(m.v).toFixed(1)] : null)).filter(Boolean);
   const plan = ms.map((m, i) => (i >= Math.max(0, last) && num(m.v) ? [x(i).toFixed(1), y(m.v).toFixed(1)] : null)).filter(Boolean);
-  if (goal.length > 1) g += '<polyline class="bgoal" points="' + goal.map(p => p.join(',')).join(' ') + '"/>';
+  if (last >= 0) g = '<rect class="chlit" x="' + (x(last) - step / 2).toFixed(1) + '" y="' + (T - 12) + '" width="' + step.toFixed(1) + '" height="' + (ph + 12) + '"/>' + g;
+  if (goal.length > 1) { const e = goal[goal.length - 1];
+    g += '<polyline class="bgoal" points="' + goal.map(p => p.join(',')).join(' ') + '"/><text class="glab" x="' + (Number(e[0]) - 4).toFixed(1) + '" y="' + (Number(e[1]) - 5).toFixed(1) + '" text-anchor="end">Goal</text>'; }
   if (act.length > 1) g += '<polygon class="barea" points="' + act.map(p => p.join(',')).join(' ') + ' ' + act[act.length - 1][0] + ',' + (T + ph) + ' ' + act[0][0] + ',' + (T + ph) + '"/>';
   if (plan.length > 1) g += '<polyline class="bplan" points="' + plan.map(p => p.join(',')).join(' ') + '"/>';
   if (act.length > 1) g += '<polyline class="bact" points="' + act.map(p => p.join(',')).join(' ') + '"/>';
   if (act.length === 1) g += '<circle class="bdot" cx="' + act[0][0] + '" cy="' + act[0][1] + '" r="3"/>';
+  if (last >= 0 && num(ms[last].v)) g += '<text class="chv now" x="' + x(last).toFixed(1) + '" y="' + (y(ms[last].v) - 7).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtPct(ms[last].v)) + '</text>';
   ms.forEach((m, i) => { if (num(m.v)) g += '<circle class="bhit" cx="' + x(i).toFixed(1) + '" cy="' + y(m.v).toFixed(1) + '" r="6"><title>' + ui_e(m.label + ': ' + SP.fmtPct(m.v) + (m.kind === 'plan' ? ' planned' : ' actual')
     + (num(m.goal) ? '; OSD goal ' + SP.fmtPct(m.goal) : '')) + '</title></circle>'; });
   return '<svg class="chsvg burn" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' ' + SP.fyText(c.fy) + ': Obligation % to date and planned, against the OSD goal') + '">' + g + '</svg>';

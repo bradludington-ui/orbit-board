@@ -292,9 +292,35 @@ try {
   C.chk('page 1: the emblem is placed, inside its 54 pt box, its shape kept', p1.ops.some(o => o.t === 'img' && o.name === 'emblem' && o.w === 54 && o.h === 27));
   // §33.7 the emblem sits in the band: the band runs out from behind it, from the emblem's blue into the band's colour
   const strips = p1.ops.filter(o => o.t === 'rect' && o.y === 57 && o.h === 12);
-  C.eq('page 1: the band fades from the emblem’s blue to its own colour, in strips that lap, then runs on in one piece',
-    J([strips.length, strips[0].fill, strips[0].x, strips[29].fill, strips[1].x - strips[0].x < strips[0].w, strips[30].fill, strips[30].x + strips[30].w]), J([31, '#2A5BA8', 45, '#8EAADB', true, '#8EAADB', 774]));
-  C.chk('page 1: the emblem is drawn after the band, so it lies over the band’s start', p1.ops.findIndex(o => o.t === 'img') > p1.ops.indexOf(strips[30]));
+  // §123 Spotlight (Brad, 23 Dec 2026): past the emblem's fade the band runs from royal blue to a lighter blue, in strips that
+  // lap, to the title area's right end, and its words are white (restated: #2A5BA8, #1D4ED8, #4A7BE8)
+  const lapped = ss => ss.every((o, i) => i === 0 || o.x < ss[i - 1].x + ss[i - 1].w);
+  C.eq('page 1: the band fades from the emblem’s blue into royal blue, then on to a lighter blue, in strips that lap, to the right end',
+    J([strips.length, strips[0].fill, strips[0].x, strips[29].fill, strips[30].fill, strips[59].fill, lapped(strips), strips[59].x + strips[59].w]), J([60, '#2A5BA8', 45, '#1D4ED8', '#1D4ED8', '#4A7BE8', true, 774]));
+  C.chk('page 1: the band’s words are white', p1.ops.some(o => o.t === 'text' && /^Execution status/.test(o.s) && o.color === '#FFFFFF'));
+  // §123 the obligated bar beside Obl %: in each row of page 1's tables, a track 92 points long (the column's 100 less 4 at each
+  // side), blue to the Obl % printed just left of it (capped at the track), and a magenta mark 1.5 wide centred at the OSD
+  // Goal % printed in the cell after it; the TOTAL row has no goal, so no mark. Read against the figures the row prints.
+  {
+    const head = p1.ops.filter(o => o.t === 'text' && o.s === 'Obl % bar · goal mark');
+    const tracks = p1.ops.filter(o => o.t === 'rect' && o.fill === '#E6EBF3');
+    const pctOf = t => (t && /%$/.test(t.s) ? Number(t.s.replace(/[%,]/g, '')) / 100 : null);
+    const got = tracks.map(tk => {
+      // the row's own figure: of the texts at that column's place, the one whose line sits closest under the track
+      const near = x => p1.ops.filter(o => o.t === 'text' && Math.abs(o.x - x) < 1e-6 && o.y > tk.y && o.y < tk.y + 10).sort((a, b) => a.y - b.y)[0];
+      const obl = near(tk.x - 8), goal = near(tk.x + 152);
+      const bar = p1.ops.filter(o => o.t === 'rect' && o.fill === '#1D4ED8' && o.y === tk.y && o.x === tk.x);
+      const mark = p1.ops.filter(o => o.t === 'rect' && o.fill === '#DB2777' && o.y === tk.y - 1.5);
+      const want = pctOf(obl), wantG = pctOf(goal), cap = v => Math.min(1, Math.max(0, v));
+      return { w: tk.w, obl: obl && obl.s, goal: goal && goal.s,
+        barOk: want > 0 ? bar.length === 1 && Math.abs(bar[0].w - 92 * cap(want)) < 0.05 : bar.length === 0,
+        markOk: wantG === null ? mark.length === 0 : mark.length === 1 && Math.abs(mark[0].x + 0.75 - (tk.x + 92 * cap(wantG))) < 0.05 && mark[0].w === 1.5 };
+    });
+    C.chk('§123 page 1: both tables carry the bar column, headed as its key', head.length === 2 && tracks.length >= 5 && tracks.every(t => t.w === 92), J([head.length, tracks.length]));
+    C.chk('§123 page 1: each bar is blue to the Obl % its row prints', got.every(g => g.obl !== undefined && g.barOk), J(got.filter(g => !g.barOk)));
+    C.chk('§123 page 1: each mark stands at the OSD Goal % its row prints, and a row with no goal has none', got.every(g => g.markOk) && got.some(g => pctOf(g.goal ? { s: g.goal } : null) === null) && got.some(g => pctOf(g.goal ? { s: g.goal } : null) !== null), J(got.filter(g => !g.markOk)));
+  }
+  C.chk('page 1: the emblem is drawn after the band, so it lies over the band’s start', p1.ops.findIndex(o => o.t === 'img') > p1.ops.indexOf(strips[59]));
   C.eq('every page carries the emblem at the top left: large on a page with the full header, small on the unfunded list',
     J(P.pages.map(p => p.ops.filter(o => o.t === 'img').map(o => [o.x, o.w, o.h]))), J([[[18, 54, 27]], [[18, 54, 27]], [[18, 54, 27]], [[18, 20, 10]]]));
   const blk27 = M.blocks.find(b => b.key === 'om|2027');
@@ -344,7 +370,7 @@ try {
   C.chk('with no unfunded list the last page and the notes say so; with no names or emblem none is printed',
     texts(P0.pages[P0.pages.length - 1]).includes('No unfunded list is loaded.') && texts(P0.pages[0]).some(s => /No unfunded list is loaded: Required equals Approved/.test(s))
     && !texts(P0.pages[0]).some(s => /Lead/.test(s)) && !P0.pages.some(p => p.ops.some(o => o.t === 'img')) && texts(P0.pages[0]).includes('Spend Plan')
-    && J(P0.pages[0].ops.filter(o => o.t === 'rect' && o.y === 57).map(o => [o.x, o.w, o.fill])) === J([[18, 756, '#8EAADB']]));
+    && ((bs => bs.length === 30 && bs[0].x === 18 && bs[0].fill === '#1D4ED8' && bs[29].fill === '#4A7BE8' && Math.abs(bs[29].x + bs[29].w - 774) < 1e-9)(P0.pages[0].ops.filter(o => o.t === 'rect' && o.y === 57))));
   // a long section: no record's block of service rows is split across pages
   const big = { id: 'ap:om', kind: 'ap', ap: 'om', label: 'O&M', long: 'Operations & Maintenance', file: 'Big.pdf', stoplight: { rows: [], total: {}, pmoRows: [] }, ufr: [],
     sections: [{ ap: 'om', apLabel: 'O&M', fy: 2027, total: fig(0, 0, 0), svc: [0, 1, 2, 3, 4, 5].map(() => fig(0, 0, 0)), n: 40,

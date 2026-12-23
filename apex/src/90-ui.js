@@ -577,8 +577,10 @@ function ui_ovFy(M) {
 }
 // one block's months: a bar for each month's Obligation % (an actual in a closed month, the plan after, as the slide
 // block prints it) and a line through the OSD goal. The words are in each mark's title and in the picture's own label.
+// §123 SPOTLIGHT (Brad, 23 Dec 2026): the month the data runs through is lit and its figure printed over its bar, and the
+// goal line says "Goal" at its end; the top margin is wide enough for both words over a bar at 100%.
 function ui_ovChart(c) {
-  const W = 300, H = 132, L = 30, R = 6, T = 8, B = 20, pw = W - L - R, ph = H - T - B;
+  const W = 300, H = 138, L = 30, R = 6, T = 14, B = 20, pw = W - L - R, ph = H - T - B;
   const vals = c.months.flatMap(m => [m.v, m.goal]).filter(x => typeof x === 'number' && isFinite(x));
   const top = Math.max(1, ...vals), step = pw / 12, y = v => T + ph - Math.max(0, v) / top * ph;
   let g = '';
@@ -587,6 +589,8 @@ function ui_ovChart(c) {
       + '<text class="ax" x="' + (L - 4) + '" y="' + (y(f) + 3).toFixed(1) + '" text-anchor="end">' + (f * 100) + '%</text>';
   }
   const pts = [];
+  const lit = c.months.reduce((a, m, i) => (m.kind !== 'plan' && typeof m.v === 'number' && isFinite(m.v) ? i : a), -1);
+  if (lit >= 0) g += '<rect class="ovlit" x="' + (L + lit * step + 1).toFixed(1) + '" y="' + (T - 12) + '" width="' + (step - 2).toFixed(1) + '" height="' + (ph + 12) + '"/>';
   c.months.forEach((m, i) => {
     const x = L + i * step;
     const say = m.label + ': ' + (m.v === null ? 'no figure' : SP.fmtPct(m.v) + (m.kind === 'plan' ? ' planned' : ' actual'))
@@ -595,6 +599,7 @@ function ui_ovChart(c) {
       const yy = y(m.v);
       g += '<rect class="b ' + (m.kind === 'plan' ? 'bp' : 'ba') + '" x="' + (x + 3).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + (step - 6).toFixed(1)
         + '" height="' + Math.max(0, T + ph - yy).toFixed(1) + '"><title>' + ui_e(say) + '</title></rect>';
+      if (i === lit) g += '<text class="ovv" x="' + (x + step / 2).toFixed(1) + '" y="' + (yy - 3).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtPct(m.v)) + '</text>';
     }
     if (typeof m.goal === 'number' && isFinite(m.goal)) pts.push([(x + step / 2).toFixed(1), y(m.goal).toFixed(1)]);
     g += '<text class="ax" x="' + (x + step / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + ui_e(m.label.slice(0, 1)) + '</text>';
@@ -606,7 +611,9 @@ function ui_ovChart(c) {
   const why = empty ? ['Nothing obligated or planned', 'in ' + c.months[0].label + ' to ' + c.months[c.months.length - 1].label + ', and no OSD goal',
     c.later && c.later.v !== 0 ? 'Obligation % in the ' + c.later.label + ' column: ' + SP.fmtPct(c.later.v) : ''].filter(Boolean) : [];
   why.forEach((w, i) => { g += '<text class="ovnone" x="' + (L + pw / 2) + '" y="' + (T + ph / 2 - 12 + i * 14) + '" text-anchor="middle">' + ui_e(w) + '</text>'; });
-  if (pts.length) g += '<polyline class="gline" points="' + pts.map(p => p.join(',')).join(' ') + '"/>' + pts.map(p => '<circle class="gdot" cx="' + p[0] + '" cy="' + p[1] + '" r="2"/>').join('');
+  if (pts.length) { const e = pts[pts.length - 1];
+    g += '<polyline class="gline" points="' + pts.map(p => p.join(',')).join(' ') + '"/>' + pts.map(p => '<circle class="gdot" cx="' + p[0] + '" cy="' + p[1] + '" r="2"/>').join('')
+      + '<text class="glab" x="' + (Number(e[0]) - 4).toFixed(1) + '" y="' + (Number(e[1]) - 5).toFixed(1) + '" text-anchor="end">Goal</text>'; }
   return '<svg class="ovsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' ' + SP.fyText(c.fy) + ': Obligation % by month against the OSD goal' + (why.length ? '. ' + why[0] + ' ' + why.slice(1).join('. ') : '')) + '">' + g + '</svg>';
 }
 function ui_ovDonut(byAp) {
@@ -1056,6 +1063,9 @@ function ui_chBars(C, M) {
   let g = '';
   const lastClosed = C.cols.reduce((a, c, i) => (c.closed ? i : a), -1);
   if (lastClosed >= 0) g += '<rect class="chclosed" x="' + L + '" y="' + T + '" width="' + ((lastClosed + 1) * step).toFixed(1) + '" height="' + ph + '"/>';
+  // §123 the month the data runs through is lit, and its total printed larger
+  const lit = C.cols.findIndex(c => c.index === M.asOfIndex);
+  if (lit >= 0) g += '<rect class="chlit" x="' + (L + lit * step + 1).toFixed(1) + '" y="' + T + '" width="' + (step - 2) + '" height="' + ph + '"/>';
   for (let v = 0; v <= topM + 1e-9; v += sM) g += '<line class="gl" data-tick="' + v + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v * 1e8).toFixed(1) + '" y2="' + y(v * 1e8).toFixed(1) + '"/>'
     + '<text class="ax" x="' + (L - 6) + '" y="' + (y(v * 1e8) + 4).toFixed(1) + '" text-anchor="end">' + ui_e(v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })) + '</text>';
   C.cols.forEach((c, i) => {
@@ -1069,7 +1079,7 @@ function ui_chBars(C, M) {
       // a late part is hatched over its red, so it is told from awarded by more than its colour (§26; review I26)
       if (k === 'late') g += '<rect class="chhatch" aria-hidden="true" x="' + x.toFixed(1) + '" y="' + at.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" fill="url(#uiChHatch)"/>';
     }
-    if (c.total !== 0) g += '<text class="chv" x="' + (x + bw / 2).toFixed(1) + '" y="' + (at - 5).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtMText(c.total)) + '</text>';
+    if (c.total !== 0) g += '<text class="chv' + (i === lit ? ' now' : '') + '" x="' + (x + bw / 2).toFixed(1) + '" y="' + (at - 5).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtMText(c.total)) + '</text>';
     g += '<text class="ax' + (c.index === M.asOfIndex ? ' now' : '') + '" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle">' + ui_e(c.label) + '</text>';
   });
   // the closed months end at one line, as on the calendar; its words sit in the band above the bars, never among them
@@ -1080,7 +1090,7 @@ function ui_chBars(C, M) {
 }
 // one block's burn-up: the Obligation % the slide block prints, month by month, as a line against the OSD goal
 function ui_chBurn(c) {
-  const W = 300, H = 150, L = 32, R = 8, T = 10, B = 20, pw = W - L - R, ph = H - T - B, ms = c.months, step = pw / (ms.length - 1 || 1);
+  const W = 300, H = 154, L = 32, R = 8, T = 14, B = 20, pw = W - L - R, ph = H - T - B, ms = c.months, step = pw / (ms.length - 1 || 1);
   const num = v => typeof v === 'number' && isFinite(v);
   const top = Math.max(1, ...ms.flatMap(m => [m.v, m.goal]).filter(num)), x = i => L + i * step, y = v => T + ph - Math.max(0, v) / top * ph;
   let g = '';
@@ -1090,11 +1100,15 @@ function ui_chBurn(c) {
   const goal = pts('goal').filter(Boolean), last = ms.reduce((a, m, i) => (m.kind === 'actual' && num(m.v) ? i : a), -1);
   const act = ms.map((m, i) => (i <= last && num(m.v) ? [x(i).toFixed(1), y(m.v).toFixed(1)] : null)).filter(Boolean);
   const plan = ms.map((m, i) => (i >= Math.max(0, last) && num(m.v) ? [x(i).toFixed(1), y(m.v).toFixed(1)] : null)).filter(Boolean);
-  if (goal.length > 1) g += '<polyline class="bgoal" points="' + goal.map(p => p.join(',')).join(' ') + '"/>';
+  // §123 the month the data runs through is lit, its figure printed by its point, and the goal named at its end
+  if (last >= 0) g = '<rect class="chlit" x="' + (x(last) - step / 2).toFixed(1) + '" y="' + (T - 12) + '" width="' + step.toFixed(1) + '" height="' + (ph + 12) + '"/>' + g;
+  if (goal.length > 1) { const e = goal[goal.length - 1];
+    g += '<polyline class="bgoal" points="' + goal.map(p => p.join(',')).join(' ') + '"/><text class="glab" x="' + (Number(e[0]) - 4).toFixed(1) + '" y="' + (Number(e[1]) - 5).toFixed(1) + '" text-anchor="end">Goal</text>'; }
   if (act.length > 1) g += '<polygon class="barea" points="' + act.map(p => p.join(',')).join(' ') + ' ' + act[act.length - 1][0] + ',' + (T + ph) + ' ' + act[0][0] + ',' + (T + ph) + '"/>';
   if (plan.length > 1) g += '<polyline class="bplan" points="' + plan.map(p => p.join(',')).join(' ') + '"/>';
   if (act.length > 1) g += '<polyline class="bact" points="' + act.map(p => p.join(',')).join(' ') + '"/>';
   if (act.length === 1) g += '<circle class="bdot" cx="' + act[0][0] + '" cy="' + act[0][1] + '" r="3"/>';
+  if (last >= 0 && num(ms[last].v)) g += '<text class="chv now" x="' + x(last).toFixed(1) + '" y="' + (y(ms[last].v) - 7).toFixed(1) + '" text-anchor="middle">' + ui_e(SP.fmtPct(ms[last].v)) + '</text>';
   ms.forEach((m, i) => { if (num(m.v)) g += '<circle class="bhit" cx="' + x(i).toFixed(1) + '" cy="' + y(m.v).toFixed(1) + '" r="6"><title>' + ui_e(m.label + ': ' + SP.fmtPct(m.v) + (m.kind === 'plan' ? ' planned' : ' actual')
     + (num(m.goal) ? '; OSD goal ' + SP.fmtPct(m.goal) : '')) + '</title></circle>'; });
   return '<svg class="chsvg burn" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ui_e(c.apLabel + ' ' + SP.fyText(c.fy) + ': Obligation % to date and planned, against the OSD goal') + '">' + g + '</svg>';

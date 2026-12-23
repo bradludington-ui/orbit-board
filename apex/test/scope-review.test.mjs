@@ -145,7 +145,7 @@ try {
     await p.emulateMedia({ media: null });
     const scr = await p.evaluate(() => ({ ts: getComputedStyle(document.querySelector('.ovsum .l3.filtered')).color, ba: getComputedStyle(document.querySelector('.ovsvg rect.ba')).fill,
       hidden: getComputedStyle(document.querySelector('main.ov .seg button')).display }));
-    C.eq('on screen nothing changed: the table’s “shown” line, the actual bar and the FY buttons are as before', scr, { ts: 'rgb(138, 58, 0)', ba: 'rgb(5, 87, 149)', hidden: 'block' });     // §25: ORBIT's Harbor muted ink and blue
+    C.eq('on screen nothing changed: the table’s “shown” line, the actual bar and the FY buttons are as before', scr, { ts: 'rgb(138, 58, 0)', ba: 'url("#uiSpotGrad") rgb(29, 78, 216)', hidden: 'block' });     // §25: ORBIT's Harbor muted ink; §123 (Brad, 23 Dec 2026, "Go on 226"): the bar is Spotlight's royal-blue shading
     C.eq('print: no script error', p.errs, []);
     await p.context().close();
   }
