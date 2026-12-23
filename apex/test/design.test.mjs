@@ -228,7 +228,7 @@ const note = (state, list) => {
     seen.get(k).push(state);
   }
 };
-let states = 0;
+let states = 0, rankSeen = 0;
 try {
   const FX = join(tmp.dir, 'fx'); mkdirSync(FX);
   py([join(HERE, 'fixture', 'make_fixture.py'), '--out', FX]);
@@ -296,6 +296,54 @@ try {
       mkdirSync(process.env.DESIGN_SHOTS, { recursive: true });
       await p.screenshot({ path: join(process.env.DESIGN_SHOTS, String(states).padStart(3, '0') + ' ' + state.replace(/[^\w&,-]+/g, ' ').trim() + '.png'), fullPage: false });
     }
+    await rankBoxes(p, state);
+  };
+  // §124 (Brad, 22 Dec 2026: "The unfunded ranking is partially cutoff by the arrows to move it up and down") a rank box is a
+  // number field, and the browser draws its own up/down arrows inside it. They are not an element, so MEASURE cannot see
+  // what they cover. Here every rank box on screen with the longest number, and the first, is hovered (the arrows show on a
+  // hover), photographed and read back pixel by pixel: inside its edge, everywhere but where its number is written, the box
+  // is its own ground; and the number fits in the room between its paddings. After the photographs, so they are not hovered.
+  const rankBoxes = async (p, state) => {
+    const ids = await p.evaluate(() => {
+      const v = [...document.querySelectorAll('input.urk')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && e.value !== ''; });
+      if (!v.length) return [];
+      const long = v.reduce((a, e) => (e.value.length > a.value.length ? e : a), v[0]);
+      return [...new Set([v[0], long])].map((e, i) => (e.setAttribute('data-rkchk', String(i)), String(i)));
+    });
+    for (const id of ids) {
+      const el = p.locator('input.urk[data-rkchk="' + id + '"]');
+      await el.scrollIntoViewIfNeeded(); await el.hover(); await p.waitForTimeout(60);
+      const png = (await el.screenshot()).toString('base64');
+      const r = await p.evaluate(async ([id, png]) => {
+        const e = document.querySelector('input.urk[data-rkchk="' + id + '"]'), cs = getComputedStyle(e), b = e.getBoundingClientRect();
+        const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, img.width, img.height).data, k = img.width / b.width;
+        // from the computed style alone: an input's clientLeft and clientWidth are not its border and inner width in Chromium
+        // (9 and 23 on a 41 px box), and its font shorthand reads empty
+        g.font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(' '); const tw = g.measureText(e.value).width;
+        const n = k => parseFloat(cs[k]) || 0, bl = n('borderLeftWidth'), br = n('borderRightWidth'), bt = n('borderTopWidth'), bb = n('borderBottomWidth');
+        const x0 = bl + n('paddingLeft'), x1 = b.width - br - n('paddingRight'), room = x1 - x0;
+        const al = cs.textAlign, t0 = al === 'right' || al === 'end' ? x1 - tw : al === 'center' ? x0 + (room - tw) / 2 : x0, t1 = t0 + tw;
+        const bg = (cs.backgroundColor.match(/[\d.]+/g) || []).map(Number);
+        let off = 0;
+        // the rows a rounded corner reaches are left out: the arrows stand in the middle of the box
+        const rad = Math.max(n('borderTopRightRadius'), n('borderBottomRightRadius'), n('borderTopLeftRadius'), n('borderBottomLeftRadius'));
+        for (let y = Math.ceil(Math.max(bt + 1, rad) * k); y < Math.floor(Math.min(b.height - bb - 1, b.height - rad) * k); y++)
+          for (let x = Math.ceil((bl + 1) * k); x < Math.floor((b.width - br - 1) * k); x++) {
+            if (x >= (t0 - 2) * k && x <= (t1 + 2) * k) continue;
+            const i = (y * img.width + x) * 4;
+            if (Math.abs(px[i] - bg[0]) > 24 || Math.abs(px[i + 1] - bg[1]) > 24 || Math.abs(px[i + 2] - bg[2]) > 24) off++;
+          }
+        e.removeAttribute('data-rkchk');
+        return { what: 'input.urk “' + (e.getAttribute('aria-label') || 'rank') + '”', tw, room, off };
+      }, [id, png]);
+      const f = [];
+      if (r.off > 2) f.push(['C', r.what, 'something besides its number is drawn inside the rank box (the browser’s up/down arrows)']);
+      if (r.tw > r.room + 0.5) f.push(['C', r.what, 'its number is wider than the room inside the box']);
+      note(state, f); rankSeen++;
+    }
+    if (ids.length) await p.mouse.move(0, 0);
   };
   // §87 THE CHECK CAN SEE A PAGE WIDER THAN ITS WINDOW. A strip 2 px wider than the window is laid over the page, measured
   // and taken away: with it the measure must say so, to the pixel, and without it nothing. `width` is the window this test
@@ -527,6 +575,8 @@ if (browser) await browser.close();
 tmp.rm();
 
 C.chk('it measured every view (' + states + ' states)', states >= 80, String(states));
+// §124 the rank boxes were found and read: on the Unfunded page, in Rack & Stack and in SFWG mode, at every width
+C.chk('it read the rank boxes back from the screen (' + rankSeen + ' boxes)', rankSeen >= 18, String(rankSeen));
 console.log('design: ' + states + ' states measured, ' + found.length + ' different findings' + (found.length ? ' (' + Object.entries(found.reduce((o, k) => (o[k[0]] = (o[k[0]] || 0) + 1, o), {})).map(([r, n]) => r + ' ' + n).join(', ') + ')' : ''));
 if (process.env.DESIGN_OUT) writeFileSync(process.env.DESIGN_OUT, JSON.stringify([...seen].map(([k, v]) => [k, v.length, v[0]]), null, 1));   // every finding, for working through them
 const RULES = { K: 'one look for each kind of control', R: 'side by side, one height', T: 'a target of at least 24 by 24 px',
