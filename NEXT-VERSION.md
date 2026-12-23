@@ -1793,6 +1793,30 @@ and add/delete them. In some cases I need to be able to input two names"*.
     box has the spinner.
 - **Needed.** Brad's go. Not built.
 
+#### 226. APEX: the charts pop, Spotlight, on screen and carried to the slides and PDFs (Brad, 23 Dec 2026: "If I wanted some of the chart and image colors to pop more, what could that look like?", then, of four mock-ups, "Go with Spotlight, on the slides and PDFs too")
+- **What he sees.** The screen's charts are a muted steel blue on a grey-blue card. The plan bars are nearly the card's
+  colour, and the goal is a thin black dash.
+- **What testing showed.** Each colour set was checked for colour-blind separation and contrast on white.
+  - A brighter green against a brighter red fails (deutan ΔE 5.7), so the status colours stay #00B050, #FFD700 and #C00000.
+  - Royal blue #1D4ED8 against magenta #DB2777 passes everything (worst ΔE 16.3, both at least 3:1 on white).
+  - The slide pictures and the PDFs hold no charts: they are tables. The slides are a measured mirror of the v12 workbook
+    (navy title, gold header).
+- **Proposed (Spotlight).**
+  - Screen charts (Overview, Briefing, Plan vs Actual, goal, burn-up, awards and plan-event charts):
+    - royal-blue bars shaded top to bottom, with a light-blue plan;
+    - a magenta goal line labelled "Goal" at its end;
+    - charts on white cards;
+    - the month we are in lit in pale amber, and its figure printed on its bar.
+  - Slides: the month we are in is lit (a royal-blue header cell marked "◂ now", a pale-amber column, its Obligation %
+    larger). Every other figure and colour stays.
+  - PDFs:
+    - the page-1 header band in royal blue;
+    - a small bar beside Obl % in the fiscal-year and PMO tables, blue to what is obligated, with a magenta mark at
+      today's OSD goal and a one-line key.
+  - Workbook and 1A9A: unchanged.
+  - The new colours are a change to the colour rule, made on Brad's word, and the CONTRACT says so.
+- **Needed.** Brad's yes on the slide and PDF reading, shown in the mock-up, then the build.
+
 ## Later
 
 Logged and kept, but not in the next version. Each needs Brad's go again when its time comes.
