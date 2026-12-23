@@ -4810,3 +4810,61 @@ page-1 word still stays on page 1, and the tables still shrink only as far as th
   - Four planted mistakes, each caught (recovery/v227/apex-planted-225.jsonl): eight boxes to a row whatever the names, the
     Alternate heading left off, the old Alt tag, and no "how many more" box.
 - Version `2026-12-22.3`.
+
+## §123 Spotlight: the charts pop, on screen, on the slides and in the PDFs (Brad, 23 Dec 2026: "If I wanted some of the chart and image colors to pop more, what could that look like?"; of four sets drawn for him, "Go with Spotlight, on the slides and PDFs too"; of how it carries to the slides and PDFs, "Go on 226")
+
+The charts were a muted steel blue on a grey-blue card. The plan bars were nearly the card's own colour, and the goal was
+a thin black dash. Spotlight adds five colours to the rule (on Brad's word, as this file's design rule asks): royal blue
+`#1D4ED8` for what happened, `#3B82F6` for its lighter top, `#c7d6f7` for the plan, magenta `#DB2777` for the goal, and pale
+amber `#fff4d6` for the month the data runs through.
+
+- **Checked before it was chosen.** Royal blue against magenta stays apart for every kind of colour blindness checked
+  (worst ΔE 16.3), and each is at least 3:1 on white.
+  - The status colours stay `#00B050`, `#FFD700` and `#C00000`: a brighter green and red fail that check (ΔE 5.7).
+  - Nothing is told by colour alone. The goal line is named "Goal", the lit month prints its figure, and the late part of an
+    awards bar keeps its hatching.
+- **On screen** (the Summary's charts, Awards by month, the burn-ups, the PMO scoreboard's bars, what moved, the plan-event
+  chart's next-year part):
+  - bars are royal blue, shaded lighter at the top (one shading, drawn once in the page);
+  - the plan is the light tint with a dashed royal-blue edge;
+  - the goal line is solid magenta and says "Goal" at its end;
+  - the charts sit on white cards;
+  - the month the data runs through is lit in pale amber, with its figure printed over its bar or point (on Awards by
+    month, its total is printed larger).
+  - The Summary's chart and the burn-up are 6 points taller at the top, to leave room for those words.
+  - The printed Summary keeps these colours; it no longer swaps them for its own teal and black.
+- **The slides.** The month the data runs through has a royal-blue heading in white over a pale-amber column, and its
+  Obligation % is a fifth larger. Every other figure and colour stays as v12 draws it, so a slide still matches the
+  workbook.
+  - A status keeps its own colour. A blank status cell is never lit, since pale amber beside a yellow "Within 10" would
+    read as a status (review S9).
+  - The heading does not say "now", as the mock-up did: the lit month is the latest month with actuals, which is not
+    always the month it is today.
+- **The PDFs.**
+  - Page 1's band fades from the emblem's blue into royal blue, then on to a lighter blue (`#4A7BE8`), with its words in
+    white (5.2:1 or better where they stand). The section break page's band fades the same way.
+  - The fiscal-year and PMO tables on page 1 gain a column, *Obl % bar · goal mark*: a bar, blue to the Obl % its row prints
+    (full at 100%), with a magenta mark at the OSD Goal % its row prints. The TOTAL row has no goal, so no mark.
+  - To make room, Approved, Authorized and Obligated are 70 points wide (were 78) and Unobligated 74 (was 82). Every word
+    still fits, and page 1 still holds its tables, the notes and "Who supports you".
+- **Unchanged:** the Excel workbook, the 1A9A, the Spend Plan Source, the Plan vs Actual slide, and the appropriations'
+  own colours.
+- **Found and fixed while testing it.** The first build wrote each Awards-by-month total with an empty `x`, so every total
+  stood at the left edge. The new test reads each total's place against its bar and caught it.
+- Tests:
+  - `spotlight.test.mjs` (new, 14 checks), on a plan whose figures are worked by hand. It holds: the five colours; the one
+    shading; the magenta goal line; white cards; October lit on the Summary chart, on Awards by month and on the burn-up,
+    each with its own figure (32.79%; 4.00) in its place; "Goal" at the end of each goal line.
+  - `pictures.test.mjs` (155): on every slide, an appropriation's and a PMO's, only October is lit, read back from the PNG
+    too. The older-code comparison gives that code the same lit column (`fy123Source` in `harness.mjs`), so every other
+    pixel still matches byte for byte.
+  - `publish.test.mjs` (198): the new band, its white words, and each bar and mark read against the figures its row
+    prints.
+  - `overview.test.mjs`: the plot's top and bottom moved from 8 and 112 to 14 and 118.
+  - `scope-review.test.mjs`: the screen's bar is now the royal-blue shading. Its printed-contrast check found that the
+    shaded key had no plain colour under its shading, so it read as blank. The key now has royal blue under the shading
+    (6.7:1 on white).
+  - Eight planted mistakes, each caught (recovery/v227/apex-planted-226.jsonl): the Summary lighting the month after; the
+    lost `x` on a total; the burn-up's "Goal" left off; a black goal line; a slide lighting the month after; a blank status
+    cell lit; the PDF bar drawn to the goal; the mark drawn at Obl %.
+- Version `2026-12-23`.

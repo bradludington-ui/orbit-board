@@ -13,7 +13,8 @@
 //   - with a BAE report loaded (CONTRACT §14.3, rule 6), every picture is the CCaR plan's: each cell of each block is the
 //     one it is with no report, but for the Obligation % label's word ('CCaR plan' where the report covers the block),
 //     and the band's Total column is the oracle's plan headline (test/fixture/oracle.py, bae-all);
-//   - with no report, every PNG is the one the code before the report drew (commit 0c71592, on main), byte for byte (that code given §96's and §108's rewrites: fy96Source, fy108Source).
+//   - §123: the month the data runs through is lit on every slide, and nothing else is (Spotlight);
+//   - with no report, every PNG is the one the code before the report drew (commit 0c71592, on main), byte for byte (that code given §96's, §108's and §123's rewrites: fy96Source, fy108Source, fy123Source).
 //
 //   node apex/test/pictures.test.mjs
 import { chromium } from 'playwright-core';
@@ -22,7 +23,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CHROME } from '../../tools/chrome.mjs';
-import { pageHtml, checks, scratchDir, fy96Source, fy108Source } from './harness.mjs';
+import { pageHtml, checks, scratchDir, fy96Source, fy108Source, fy123Source } from './harness.mjs';
 const fy2 = y => 'FY' + String(y).slice(-2);   // CONTRACT §96: a fiscal year reads FY27, worked out here, not by the page
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -63,7 +64,7 @@ async function pageBefore(dir) {
   for (const f of ['spend-plan/build.mjs'].concat(ls.stdout.split('\n').filter(Boolean))) {
     const r = spawnSync('git', ['-C', REPO, 'show', BEFORE + ':' + f], { maxBuffer: 1 << 28 });
     if (r.status !== 0) return null;
-    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy108Source(f, fy96Source(f, r.stdout), readFileSync(join(REPO, 'apex/src/70-pictures.js'), 'utf8')));   // §96, §108
+    writeFileSync(join(root, f.replace(/^spend-plan\//, '')), fy123Source(f, fy108Source(f, fy96Source(f, r.stdout), readFileSync(join(REPO, 'apex/src/70-pictures.js'), 'utf8'))));   // §96, §108, §123
   }
   const { assemble } = await import(pathToFileURL(join(root, 'build.mjs')).href);
   return assemble({ modules: MODS });
@@ -421,6 +422,52 @@ print(json.dumps(out))
     return { same: u.length === v.length && u.every((b, i) => b === v[i]), n: u.length };
   });
   C.chk('a PNG that already holds a pHYs keeps one: adding 150 dpi again changes no byte', again.same && again.n > 1000, J(again));
+
+  // ============================================================ §123 Spotlight: the month the data runs through is lit
+  // Brad, 23 Dec 2026: "Go with Spotlight, on the slides and PDFs too". The fixture's data runs through October 2026
+  // (pulled 9 Nov 2026), so on every slide, an appropriation's and a PMO's, the October column and only it is lit: a
+  // royal-blue heading in white, a pale-amber column, the Obligation % in it drawn larger; a status keeps its own colour and
+  // a blank status cell is never lit (S9). The PNG is read back at the heading and at a lit and an unlit cell. Restated:
+  const SPOT = '#1D4ED8', NOW = '#FFF4D6', GOLD = '#FFE699', LIT = 'Oct';
+  const sp = await ev(async ({ SPOT, NOW, GOLD }) => {
+    const ctx = document.createElement('canvas').getContext('2d'), out = [];
+    const each = [];
+    for (const b of __M.blocks) each.push([b, null]);
+    for (const p of __M.pmos) for (const b of p.blocks) each.push([b, { pmo: p }]);
+    for (const [b, opt] of each) {
+      const L = pic_layout(ctx, b, __M, opt || undefined), head = L.rows[0].cells;
+      const litJ = head.map((c, j) => (c.fill === SPOT ? j : -1)).filter(j => j >= 0);
+      const j = litJ[0];
+      const bodyRows = L.rows.filter(r => r.kind === 'pmo' || r.kind === 'band');
+      const oblRow = L.rows.filter(r => r.kind === 'band')[2], stRow = L.rows.filter(r => r.kind === 'band')[4];
+      const notStatus = bodyRows.filter(r => r !== stRow);
+      const sizeOf = f => Number((String(f).match(/(\d+(?:\.\d+)?)px/) || [])[1]);
+      // the PNG, read at the heading's middle, a lit cell's middle and the unlit cell beside it
+      const cv = SP.blockCanvas(b, __M, opt || undefined), g = cv.getContext('2d');
+      const xOf = k => L.ox + (L.widths.slice(0, k).reduce((a, w) => a + w, 0) + L.widths[k] / 2) * L.scale;
+      const yOf = r => { let y = L.oy + PIC_T.titleH * L.scale; for (const q of L.rows) { if (q === r) return y + q.h * L.scale / 2; y += q.h * L.scale; } return NaN; };
+      const px = (x, y) => [...g.getImageData(Math.round(x), Math.round(y), 1, 1).data.slice(0, 3)];
+      // a lit cell with no text in it: a PMO row's '-' would put ink at its middle, so read a quarter in from the left
+      const xq = k => L.ox + (L.widths.slice(0, k).reduce((a, w) => a + w, 0) + L.widths[k] / 4) * L.scale;
+      const r1 = L.rows.find(r => r.kind === 'band');
+      out.push({ n: SP.pictureName(b, opt || undefined), nLit: litJ.length, label: j === undefined ? null : head[j].t, ink: j === undefined ? null : head[j].ink,
+        golds: head.filter((c, k) => k !== j).every(c => c.fill === GOLD),
+        col: j === undefined ? false : notStatus.every(r => r.cells[j].fill === NOW) && bodyRows.every(r => r.cells.every((c, k) => k === j || c.fill !== NOW)),
+        big: j === undefined ? null : [sizeOf(oblRow.cells[j].font), sizeOf(oblRow.cells[j + 1].font)],
+        stOk: j === undefined ? false : (stRow.cells[j].t === '' ? stRow.cells[j].fill !== NOW : !!stRow.cells[j].fill && stRow.cells[j].fill !== NOW),
+        pxHead: j === undefined ? null : px(xq(j), yOf(L.rows[0])), pxLit: j === undefined ? null : px(xq(j), yOf(r1)), pxNext: j === undefined ? null : px(xq(j + 1), yOf(r1)) });
+    }
+    return out;
+  }, { SPOT, NOW, GOLD });
+  const hex = a => '#' + a.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  C.chk('§123: every slide, an appropriation’s and a PMO’s, lights exactly one column, October’s, its heading white on royal blue', sp.length === blocks.length + pmoNames.length
+    && sp.every(x => x.nLit === 1 && x.label === LIT && x.ink === '#FFFFFF'), J(sp.filter(x => !(x.nLit === 1 && x.label === LIT)).slice(0, 3)));
+  C.chk('§123: … every other heading keeps v12’s gold', sp.every(x => x.golds), J(sp.filter(x => !x.golds).map(x => x.n)));
+  C.chk('§123: … the column under it is pale amber in every row but OSD Status, and no other cell is', sp.every(x => x.col), J(sp.filter(x => !x.col).map(x => x.n)));
+  C.chk('§123: … its Obligation % is drawn larger than its neighbour’s', sp.every(x => x.big[0] > x.big[1]), J(sp.map(x => x.big).slice(0, 3)));
+  C.chk('§123: … its OSD Status keeps a status’s own colour, and a blank status cell is not lit (S9)', sp.every(x => x.stOk), J(sp.filter(x => !x.stOk).map(x => x.n)));
+  C.chk('§123: the PNG is royal blue at the lit heading, pale amber in the lit column and not beside it', sp.every(x => hex(x.pxHead) === SPOT && hex(x.pxLit) === NOW && hex(x.pxNext) !== NOW),
+    J(sp.slice(0, 2).map(x => [x.n, hex(x.pxHead), hex(x.pxLit), hex(x.pxNext)])));
 
   // =========================================================================== the clipboard (§10)
   const copy = await ev(async () => {

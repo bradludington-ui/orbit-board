@@ -279,8 +279,9 @@ try {
     const T = await boot([{ name: 'om.csv', data: csv(OM3) }, { name: 'sp.csv', data: csv(SP3) }]);
     let m = T.main();
     const rects = [...m.querySelectorAll('.ovc[data-bk="sp|2027"] svg rect.b')];
+    // the plot runs from y 14 to 118 since §123 gave its top room for "Goal" and the lit month's figure (it was 8 to 112)
     C.chk('MC-7: a bar above 100% says 200.00% and stays inside the plot', rects[0].querySelector('title').textContent.startsWith('Oct: 200.00% actual')
-      && rects.every(r => Number(r.getAttribute('y')) >= 8 && Number(r.getAttribute('y')) + Number(r.getAttribute('height')) <= 112.05), J(rects.slice(0, 2).map(r => [r.getAttribute('y'), r.getAttribute('height')])));
+      && rects.every(r => Number(r.getAttribute('y')) >= 14 && Number(r.getAttribute('y')) + Number(r.getAttribute('height')) <= 118.05), J(rects.slice(0, 2).map(r => [r.getAttribute('y'), r.getAttribute('height')])));
     C.chk('… and FY27 alone, every share above zero, draws the split', m.querySelectorAll('svg.donut circle').length === 2);
     m = await T.fy('all');
     C.eq('MC-7: with a negative Approved (O&M -2.0M) the table still lists both', [...m.querySelectorAll('.ovaps tbody tr')].map(tr => [tr.getAttribute('data-ap'), Number(tr.querySelector('td[data-c]').getAttribute('data-c'))]),

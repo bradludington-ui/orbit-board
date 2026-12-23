@@ -20,6 +20,7 @@ const PIC_W = 2000, PIC_H = 675;
 const PIC = Object.freeze({
   navy: '#1F3A68', gold: '#FFE699', box: '#404040', grid: '#808080', ink: '#1A1A1A', closed: '#F2F2F2', plan: '#808080',
   white: '#FFFFFF', filtered: '#8A3A00',
+  spot: '#1D4ED8', now: '#FFF4D6',   // §123 Spotlight: the month the data runs through, its heading and its column
   status: Object.freeze({ green: '#00B050', yellow: '#FFD700', red: '#C00000' }),
   // white on red and green, black on yellow: the word must be readable on its own colour, which never stands alone
   statusInk: Object.freeze({ green: '#FFFFFF', yellow: '#000000', red: '#FFFFFF' }),
@@ -140,11 +141,14 @@ function pic_layout(ctx, block, model, opt) {
   const nNum = V.length + 2;                 // Total, the columns, Total
   const fPmoB = pic_font(T.fPmo, true), fBandB = pic_font(T.fBand, true), fPlan = pic_font(T.fBand, true, true);
   const cell = (t, align, font, ink, fill) => ({ t, align, font, ink, fill: fill || null });
-  const closedFill = c => (c.closed ? PIC.closed : null);
+  // §123 SPOTLIGHT (Brad, 23 Dec 2026: "Go with Spotlight, on the slides and PDFs too"): the month the data runs through is
+  // lit, a royal-blue heading over a pale-amber column, its Obligation % drawn larger. A status keeps its own colour.
+  const lit = c => c.index === model.asOfIndex;
+  const closedFill = c => (lit(c) ? PIC.now : c.closed ? PIC.closed : null);
   const rows = [];
   // the header
   rows.push({ kind: 'head', cells: [cell(isPmo ? 'Requirement Title' : 'PMO', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold), cell('Total', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)]
-    .concat(V.map(c => cell(c.label, 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)), [cell('Total', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)]) });
+    .concat(V.map(c => (lit(c) ? cell(c.label, 'c', pic_font(T.fHead, true), PIC.white, PIC.spot) : cell(c.label, 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold))), [cell('Total', 'c', pic_font(T.fHead, true), PIC.ink, PIC.gold)]) });
   // the PMO rows: every PMO with money in the block (§6 item 11), never a typed list
   for (const p of pic_rowsOf(block, opt)) {
     rows.push({ kind: 'pmo', cells: [cell(p.label, 'l', fPmoB, PIC.navy), cell(pic_money(p.total), 'r', fPmoB, PIC.navy)]
@@ -168,13 +172,14 @@ function pic_layout(ctx, block, model, opt) {
     c => {
       const o = block.obl[c.index] || {};
       // a planned percentage is not an obligation: italic and grey, as §8 prints it
-      return o.kind === 'plan' ? cell(pic_pct(o.v), 'c', fPlan, PIC.plan, closedFill(c)) : cell(pic_pct(o.v), 'c', fBandB, PIC.navy, closedFill(c));
+      return o.kind === 'plan' ? cell(pic_pct(o.v), 'c', fPlan, PIC.plan, closedFill(c)) : cell(pic_pct(o.v), 'c', lit(c) ? pic_font(T.fBand * 1.2, true) : fBandB, PIC.navy, closedFill(c));
     }));
   rows.push(band('OSD Goal %', cell(pic_pct(sl.goal), 'c', fBandB, PIC.navy), c => cell(pic_pct(block.goalC[c.index]), 'c', fBandB, PIC.navy, closedFill(c))));
   // no status (no goal here, or No date): no fill but the closed months' grey, as the workbook and the screens draw it. A
   // word-less gold cell beside a yellow "Within 10" read as a status by colour alone (review S9)
   const st = (status, plan, c) => {
-    if (!status || !PIC.status[status]) return cell('', 'c', fBandB, PIC.ink, c ? closedFill(c) : null);
+    // a blank status cell is never lit: pale amber beside a yellow "Within 10" would read as a status by colour alone (S9)
+    if (!status || !PIC.status[status]) return cell('', 'c', fBandB, PIC.ink, c && c.closed ? PIC.closed : null);
     const word = SP.statusWord(status);
     // a plan status: its fill and readable ink, in italic, as the workbook prints it (CONTRACT §8)
     if (plan) return cell(word, 'c', fPlan, PIC.statusInk[status], PIC.status[status]);

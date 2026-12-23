@@ -1,5 +1,22 @@
 ## Shipped
 
+### APEX 2026-12-23: Spotlight, the charts pop on screen, on the slides and in the PDFs -- item 226, built on Brad's "Go on 226" of 23 Dec 2026
+- **CONTRACT §123** (item 226). Five colours join the rule on Brad's word: royal blue, its lighter top, the plan tint,
+  magenta for the goal, and pale amber for the month the data runs through. Status green, yellow and red are unchanged.
+  - **On screen:** bars are royal blue, shaded from the top; the goal line is magenta and named "Goal"; charts sit on white
+    cards; the month the data runs through is lit, with its figure printed.
+  - **Slides:** that month has a royal-blue heading over a pale-amber column, and its Obligation % is drawn larger.
+  - **PDFs:** page 1's band is royal blue with white words, and the fiscal-year and PMO tables gain an *Obl % bar · goal mark*
+    column.
+  - Unchanged: the workbook, the 1A9A, the Spend Plan Source and the Plan vs Actual slide.
+- **Checks.**
+  - The new `spotlight.test` (14); `pictures.test` (155); `publish.test` (198); `overview.test`'s plot bounds moved.
+  - Eight planted mistakes, each caught (recovery/v227/apex-planted-226.jsonl).
+  - Found by the new test before shipping: every Awards-by-month total had lost its place across.
+  - Found by `scope-review.test` before shipping: the shaded Actual key had no plain colour under it when printed; it now has
+    royal blue.
+  - The full APEX run: all 99 test files passed.
+
 ### APEX 2026-12-22.3: "Who supports you" on the spend plan PDFs, cleaned up -- built on Brad's "Go with option C" of 22 Dec 2026
 - **CONTRACT §122** (item 224). Only the block at the foot of page 1 changes.
   - A navy bar.
@@ -11,6 +28,7 @@
   - Four planted mistakes, each caught (recovery/v227/apex-planted-225.jsonl).
   - Every word on page 1 stays on page 1.
   - The full APEX run: all 98 test files passed.
+- Merged on Brad's word at 12:57 PM EST (PR #136, merge commit 458121e9); GitHub's test run passed on e67bc818.
 
 ### APEX 2026-12-22.2: money on a service APEX does not know is tested -- built on Brad's "Go on test" of 22 Dec 2026
 - **CONTRACT §121.** Nothing on screen, on paper or in a file changes. This closes the gap found in item 223: no test pull

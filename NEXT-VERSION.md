@@ -1815,7 +1815,8 @@ and add/delete them. In some cases I need to be able to input two names"*.
       today's OSD goal and a one-line key.
   - Workbook and 1A9A: unchanged.
   - The new colours are a change to the colour rule, made on Brad's word, and the CONTRACT says so.
-- **Needed.** Brad's yes on the slide and PDF reading, shown in the mock-up, then the build.
+- **Built** on Brad's "Go on 226" of 23 Dec 2026 as APEX 2026-12-23 (CONTRACT §123). The slide heading does not say
+  "now", as the mock-up did: the lit month is the latest month with actuals, which is not always this month.
 
 ## Later
 

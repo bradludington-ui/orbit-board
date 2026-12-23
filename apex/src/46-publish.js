@@ -507,6 +507,9 @@ SP.publishData = function publishData(M, ufr, pub, opts) {
 // THE PAGE IS USED TO ITS EDGES (Brad, 17 Nov 2026: "I want to maximize the landscape of each PDF"): a quarter-inch margin
 // left and right, which is as close as an office printer prints, and the body runs down to the CUI line.
 const PB = Object.freeze({ W: 792, H: 612, L: 18, R: 774, bodyEnd: 592, rowH: 9.5,
+  // §123 Spotlight: the page-1 band in royal blue (white words over it read at 5.2:1 or better), the obligated bar and the
+  // goal's magenta mark
+  spot: '#1D4ED8', spotHi: '#4A7BE8', goal: '#DB2777', track: '#E6EBF3',
   band: '#8EAADB', deep: '#2A5BA8', rule: '#555555', soft: '#EEF1F5', head: '#CBD9E8', red: '#B00000', ink: '#000000', mut: '#444444',
   status: Object.freeze({ green: '#00B050', yellow: '#FFD700', red: '#C00000' }),
   statusInk: Object.freeze({ green: '#FFFFFF', yellow: '#000000', red: '#FFFFFF' }) });
@@ -611,6 +614,8 @@ SP.publishPages = function publishPages(doc, ctx) {
     pg.ops.push({ t: 'img', name: 'emblem', x: x + (box - info.w * k) / 2, y: yy + (box - info.h * k) / 2, w: info.w * k, h: info.h * k });
   };
   const mini = () => { if (!C.emblem) return PB.L; emblemAt(PB.L, 21, 20); return PB.L + 25; };
+  // §123 the band from royal blue to a lighter blue, in strips that lap by half a point, as the emblem's fade is drawn
+  const spotBand = (a, b) => { const n = 30, w = (b - a) / n; for (let i = 0; i < n; i++) Rc(a + i * w, 57, w + (i < n - 1 ? 0.5 : 0), 12, { fill: pb_mix(PB.spot, PB.spotHi, i / (n - 1)) }); };
   // the full header: emblem, two title lines, the band, who and when. `right` is where the title area ends
   const header = (line1, line2, bandText, right, who, hl) => {
     const hasEmb = !!C.emblem;
@@ -623,11 +628,11 @@ SP.publishPages = function publishPages(doc, ctx) {
       // fading into the band's colour over its first 150 points, so the two read as one piece. The fade is thin strips, each
       // lapping the next by half a point: two that only touch show a hairline between them in some readers.
       const x0 = PB.L + 27, fade = 150, n = 30, w = fade / n;
-      for (let i = 0; i < n; i++) Rc(x0 + i * w, 57, w + 0.5, 12, { fill: pb_mix(PB.deep, PB.band, i / (n - 1)) });
-      Rc(x0 + fade, 57, right - x0 - fade, 12, { fill: PB.band });
+      for (let i = 0; i < n; i++) Rc(x0 + i * w, 57, w + 0.5, 12, { fill: pb_mix(PB.deep, PB.spot, i / (n - 1)) });
+      spotBand(x0 + fade, right);
       emblemAt(PB.L, 24, 54);
-    } else Rc(xl, 57, right - xl, 12, { fill: PB.band });
-    into(P('P'), () => T(cx, 66, bandText, { size: 8.5, bold: true, align: 'c' }));
+    } else spotBand(xl, right);
+    into(P('P'), () => T(cx, 66, bandText, { size: 8.5, bold: true, align: 'c', color: '#FFFFFF' }));
     if (who) into(P('P'), () => T(xl, 79, who, { size: 7 }));
     into(P('P'), () => T(xl, who ? 88 : 79, asOf, { size: 7 }));
     y = 98;
@@ -828,7 +833,14 @@ SP.publishPages = function publishPages(doc, ctx) {
       for (const c of cols) {
         cur = c === cols[0] ? nd('TH', tr, { Scope: 'Row' }) : nd('TD', tr);
         const v = c.v(r);
-        if (c.status) {
+        if (c.meter) {
+          // §123 the obligated bar: blue to Obl %, a magenta mark at the OSD goal; its words are the Obl % and OSD Goal % cells
+          Rc(x, y, c.w, RH, { fill: r.total ? PB.soft : null, stroke: PB.rule, lw: 0.4 });
+          const tx = x + 4, tw = c.w - 8, th = Math.min(5, RH - 4), ty = y + (RH - th) / 2, f = v => Math.min(1, Math.max(0, v));
+          Rc(tx, ty, tw, th, { fill: PB.track });
+          if (typeof r.oblPct === 'number' && isFinite(r.oblPct) && r.oblPct > 0) Rc(tx, ty, tw * f(r.oblPct), th, { fill: PB.spot });
+          if (!r.total && typeof r.goal === 'number' && isFinite(r.goal)) Rc(tx + tw * f(r.goal) - 0.75, ty - 1.5, 1.5, th + 3, { fill: PB.goal });
+        } else if (c.status) {
           const st = r.status;
           Rc(x, y, c.w, RH, { fill: st && PB.status[st] ? PB.status[st] : (r.total ? PB.soft : null), stroke: PB.rule, lw: 0.4 });
           if (st && PB.status[st]) T(x + c.w / 2, y + RH - 3, SP.statusWord(st), { size: RS, bold: true, align: 'c', color: PB.statusInk[st] });
@@ -847,8 +859,9 @@ SP.publishPages = function publishPages(doc, ctx) {
   const mApp = r => { const m = r.total ? '' : SP.approvedMark(r, C.model); if (m) marks.add(m); return SP.fmtM(r.approved) + m; };
   const mAuth = r => { const m = r.total ? '' : SP.authMark(r, C.model); if (m) marks.add(m); return SP.fmtM(r.authorized) + m; };
   const figCols = [
-    { h: 'Approved ($M)', w: 78, v: mApp }, { h: 'Authorized ($M)', w: 78, v: mAuth }, { h: 'Obligated ($M)', w: 78, v: r => SP.fmtM(r.obligated) },
-    { h: 'Unobligated ($M)', w: 82, v: r => SP.fmtM(r.unobligated) }, { h: 'Obl %', w: 56, v: r => (r.oblPct === null || r.oblPct === undefined ? '' : SP.fmtPct(r.oblPct)) },
+    { h: 'Approved ($M)', w: 70, v: mApp }, { h: 'Authorized ($M)', w: 70, v: mAuth }, { h: 'Obligated ($M)', w: 70, v: r => SP.fmtM(r.obligated) },
+    { h: 'Unobligated ($M)', w: 74, v: r => SP.fmtM(r.unobligated) }, { h: 'Obl %', w: 56, v: r => (r.oblPct === null || r.oblPct === undefined ? '' : SP.fmtPct(r.oblPct)) },
+    { h: 'Obl % bar · goal mark', w: 100, meter: true, v: () => '' },
     { h: 'OSD Goal %', w: 60, v: r => (r.total || r.goal === null || r.goal === undefined ? '' : SP.fmtPct(r.goal)) },
     { h: 'Delta (pp)', w: 56, v: r => (r.total || r.delta === null || r.delta === undefined ? '' : SP.fmtDelta(r.delta)) },
     { h: 'Status', w: 64, status: true, v: () => '' }];
@@ -945,8 +958,8 @@ SP.publishPages = function publishPages(doc, ctx) {
       cur = nd('H1');
       T(cx, y0 + 40, SP.fyText(sec.fy) + ' Spend Plan', { size: 34, bold: true, align: 'c' });
       const bw = 520, bx = cx - bw / 2, n = 40, w = bw / 2 / n;
-      // the band, fading in from both ends to the emblem's blue at the middle
-      for (let i = 0; i < n; i++) { const c = pb_mix(PB.band, PB.deep, i / (n - 1)); Rc(bx + i * w, y0 + 56, w + 0.5, 30, { fill: c }); Rc(bx + bw - (i + 1) * w - 0.5, y0 + 56, w + 0.5, 30, { fill: c }); }
+      // the band, fading in from both ends to royal blue at the middle (§123)
+      for (let i = 0; i < n; i++) { const c = pb_mix(PB.spotHi, PB.spot, i / (n - 1)); Rc(bx + i * w, y0 + 56, w + 0.5, 30, { fill: c }); Rc(bx + bw - (i + 1) * w - 0.5, y0 + 56, w + 0.5, 30, { fill: c }); }
       T(cx, y0 + 78, PB_AP_LONG[sec.ap] || sec.apLabel, { size: 20, bold: true, align: 'c', color: '#FFFFFF' });
       if (doc.kind === 'pmo') T(cx, y0 + 108, doc.label, { size: 15, bold: true, align: 'c' });
       cur = null;

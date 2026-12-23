@@ -11,6 +11,9 @@
   /* the frame */
   --sbg:#c4ccd6; --sbg2:#d9dfe7; --spanel:#d9dfe7; --spanel2:#c9d0da; --sline:#aeb7c3; --sedge:#627185; --sink:#182029; --smut:#3b4553;
   --steal:#055795; --sblue:#055795;
+  /* §123 SPOTLIGHT, the charts' colours (Brad, 23 Dec 2026: "Go with Spotlight, on the slides and PDFs too"): royal blue for
+     what happened, its light tint for the plan, magenta for the goal, pale amber for the month the data runs through */
+  --spot:#1D4ED8; --spotHi:#3B82F6; --spotPlan:#c7d6f7; --goal:#DB2777; --spotNow:#fff4d6;
   --sbtn:#ced5de; --ssel:#c3d4e6; --slink:#0b4f8a; --sdeep:#c2ccd9; --cell:#eef1f5; --ochre:#7a4a08; --wine:#8c1d3f; --acc:#25394d; --onAcc:#eaf0f6;
 }
 *{box-sizing:border-box}
@@ -383,7 +386,7 @@ main.ov .ovfyhead{margin-top:22px;padding-top:14px;border-top:1px solid var(--sl
 .ovcharts[data-cols="1"]{grid-template-columns:minmax(0,560px)}
 .ovfyh{font-weight:700;font-size:13px;text-align:center;color:var(--sink);padding:2px 0;border-bottom:1px solid var(--sline)}
 .ovaph{grid-column:1/-1;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--slink)}
-.ovc{margin:0;padding:8px;border:1px solid var(--sline);border-radius:8px;background:var(--cell);min-width:0}
+.ovc{margin:0;padding:8px;border:1px solid var(--sline);border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(20,40,70,.15);min-width:0}
 .ovc figcaption{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 main.ov .ovopen{border:0;background:none;padding:2px 0;min-height:0;font-weight:700;color:var(--slink);text-decoration:underline}
 main.ov .ovopen:hover{background:none;color:var(--sink)}
@@ -391,18 +394,21 @@ main.ov .ovopen:hover{background:none;color:var(--sink)}
 .ovsvg{display:block;width:100%;height:auto}
 .ovsvg .gl{stroke:var(--sline);stroke-width:1}
 .ovsvg .ax{fill:var(--smut);font-size:9px}
-.ovsvg .ba{fill:var(--steal)}
-.ovsvg .bp{fill:rgba(5,87,149,.16);stroke:var(--sblue);stroke-width:1;stroke-dasharray:3 2}
-.ovsvg .gline{fill:none;stroke:var(--sink);stroke-width:1.5}
-.ovsvg .gdot{fill:var(--sink)}
+.ovsvg .ba{fill:url(#uiSpotGrad) var(--spot)}
+.ovsvg .bp{fill:var(--spotPlan);stroke:var(--spot);stroke-width:1;stroke-dasharray:3 2}
+.ovsvg .gline{fill:none;stroke:var(--goal);stroke-width:2.5}
+.ovsvg .gdot{fill:var(--goal)}
+.ovsvg .ovlit,.chsvg .chlit{fill:var(--spotNow)}
+.ovsvg .ovv{fill:var(--sink);font-size:9px;font-weight:700}
+.ovsvg .glab,.chsvg .glab{fill:var(--sink);font-weight:700}.ovsvg .glab{font-size:9px}
 .ovsvg .ovnone{fill:var(--sink);font-size:11px}
 .ovlab{margin:2px 0 0;font-size:11px;overflow-wrap:anywhere}
 .ovleg{margin:8px 0 0;font-size:12px;color:var(--smut)}
 .k{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
 .ovleg .k:first-child,.ovaps .k{margin-left:0}
-.ka{background:var(--steal)}
-.kp{background:rgba(5,87,149,.16);border:1px dashed var(--sblue)}
-.kg{background:var(--sink);height:2px;vertical-align:3px}
+.ka{background:var(--spot) linear-gradient(var(--spotHi),var(--spot))}
+.kp{background:var(--spotPlan);border:1px dashed var(--spot)}
+.kg{background:var(--goal);height:3px;vertical-align:3px}
 .ovap{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .donut{width:120px;height:120px;flex:none}
 .ovaps{border-collapse:collapse;font-size:13px;flex:1 1 150px}
@@ -542,16 +548,18 @@ main.ov .calt .tg:hover,main.ov .calt .tg:focus-visible{color:var(--slink);text-
 .calt td .cchip{display:block;text-align:right}
 .calt td .cchip.c-aw:before{content:"\2713\00a0";float:left;opacity:.75}
 .calt td .cchip.c-late:before{content:"!\00a0";float:left}
+/* §123 the one shaded fill every chart's bar reads (url(#uiSpotGrad)); its drawing takes no room */
+.spdefs{position:absolute;width:0;height:0;overflow:hidden}
 /* THE CHARTS VIEW (§26) */
 .chcard{margin:0 0 12px}.chcard h3{margin:0 0 2px}
 .chtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chtwo .chcard{min-width:0}
 @media (max-width:1100px){.chtwo{grid-template-columns:1fr}}
-.chsvg{display:block;width:100%;height:auto;background:var(--cell);border:1px solid var(--sline);border-radius:6px}
+.chsvg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--sline);border-radius:6px;box-shadow:0 2px 6px rgba(20,40,70,.15)}
 .chsvg text{font:11px Calibri,Carlito,"Segoe UI",Arial,sans-serif;fill:var(--sink)}
 .chsvg .ax{fill:var(--smut)}.chsvg .ax.now{fill:var(--sink);font-weight:700}.chsvg .gl{stroke:#cfd6de;stroke-width:1}
-.chsvg .chv{font-weight:600}
+.chsvg .chv{font-weight:600}.chsvg .chv.now{font-weight:700;font-size:13px}
 .chb-awarded{fill:#00B050;background:#00B050}.chb-late{fill:var(--red);background:var(--red)}
-.chb-projected{fill:var(--strip);stroke:var(--sblue);stroke-width:1;stroke-dasharray:3 2;background:var(--strip);outline:1px dashed var(--sblue);outline-offset:-1px}
+.chb-projected{fill:var(--spotPlan);stroke:var(--spot);stroke-width:1;stroke-dasharray:3 2;background:var(--spotPlan);outline:1px dashed var(--spot);outline-offset:-1px}
 /* a late part is hatched, on the bar and on its key, so it is not told from awarded by colour alone (review I26) */
 .chkey i.chb-late{background:repeating-linear-gradient(45deg,var(--red) 0 3px,#eba3a3 3px 5px)}
 .cht.chmonths{margin-top:8px;width:auto;min-width:min(100%,40em)}
@@ -559,10 +567,10 @@ main.ov .calt .tg:hover,main.ov .calt .tg:focus-visible{color:var(--slink);text-
 .chmonths tbody tr.cl th,.chmonths tbody tr.cl td{background:var(--sdeep)}
 .chmonths td.chlate{color:var(--wine);font-weight:700}
 .chmonths tfoot th,.chmonths tfoot td{font-weight:700;border-top:2px solid var(--sedge);border-bottom:0}
-.chnow{stroke:var(--steal);stroke-width:2}.chsvg .chnowt{fill:var(--slink);font-weight:700}
+.chnow{stroke:var(--spot);stroke-width:2}.chsvg .chnowt{fill:var(--slink);font-weight:700}
 .chkey{margin:6px 0 0;font-size:12px;color:var(--smut);display:flex;flex-wrap:wrap;gap:4px 16px}
 .chk i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.bk-act{background:var(--sblue)}.bk-plan{background:repeating-linear-gradient(90deg,var(--sblue) 0 3px,transparent 3px 6px)}.bk-goal{background:repeating-linear-gradient(90deg,var(--sink) 0 5px,transparent 5px 8px)}
+.bk-act{background:var(--spot)}.bk-plan{background:repeating-linear-gradient(90deg,var(--spot) 0 3px,transparent 3px 6px)}.bk-goal{background:var(--goal);height:3px!important;vertical-align:3px!important}
 .cht{border-collapse:collapse;width:100%;font-size:12px}
 .cht th,.cht td{padding:5px 6px;border-bottom:1px solid #d5dbe3;text-align:left;vertical-align:middle}
 .cht thead th{color:var(--smut);font-weight:600;border-bottom:1px solid var(--sedge);white-space:nowrap}
@@ -573,8 +581,8 @@ main.ov .cht .tg{border:0;background:none;padding:2px 0;color:var(--sink);font-w
 main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(--slink);text-decoration:underline}
 .chbarc{white-space:nowrap;width:55%}
 .chtrack{display:inline-block;position:relative;width:60%;height:16px;background:#dfe5ec;border-radius:3px;vertical-align:middle}
-.chfill{position:absolute;left:0;top:0;bottom:0;background:var(--sblue);border-radius:3px}
-.chgoal{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--sink)}
+.chfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--spotHi),var(--spot));border-radius:3px}
+.chgoal{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--goal)}
 .chpct{display:inline-block;margin-left:8px;font-weight:700;font-variant-numeric:tabular-nums;vertical-align:middle}
 .chgl{margin-left:8px;color:var(--smut);font-size:11px;vertical-align:middle}
 .chlbar{display:inline-block;height:16px;border-radius:3px;vertical-align:middle;min-width:3px}
@@ -588,9 +596,9 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
 .chheat td.tot{font-weight:600}
 .chburns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .chburn{margin:0}
-.burn .bgoal{fill:none;stroke:var(--sink);stroke-width:1.5;stroke-dasharray:5 4}
-.burn .barea{fill:rgba(5,87,149,.16)}.burn .bact{fill:none;stroke:var(--sblue);stroke-width:2.5}.burn .bdot{fill:var(--sblue)}
-.burn .bplan{fill:none;stroke:var(--sblue);stroke-width:2;stroke-dasharray:2 4}.burn .bhit{fill:transparent}
+.burn .bgoal{fill:none;stroke:var(--goal);stroke-width:2.5}
+.burn .barea{fill:rgba(29,78,216,.18)}.burn .bact{fill:none;stroke:var(--spot);stroke-width:2.5}.burn .bdot{fill:var(--spot)}
+.burn .bplan{fill:none;stroke:var(--spot);stroke-width:2;stroke-dasharray:2 4}.burn .bhit{fill:transparent}
 .chgap{font-weight:700}.chgap.behind{color:var(--wine)}
 /* on a window wide enough for the whole table the card does not scroll sideways, so the headings can stay under the top bar */
 @media (min-width:1101px){
@@ -627,14 +635,12 @@ main.ov .cht .tg:hover,main.ov .cht .tg:focus-visible{background:none;color:var(
   main.sheet{margin:0;border:0;border-radius:0}
   main.ov{--sink:#000;--smut:#333;--spanel:#fff;--spanel2:#fff;--sline:#888;color:#000}
   .ovc{background:#fff}
-  .ovsvg .gline{stroke:#000}.ovsvg .gdot{fill:#000}.kg{background:#000}
+  .ovsvg .gline{stroke:var(--goal)}.ovsvg .gdot{fill:var(--goal)}.kg{background:var(--goal)}
   main.ov .dag,main.ov .ddag,main.ov .sect{color:#7a5a00}
   /* colours fixed for the dark frame were left on white paper at 1.5:1, and the keys and status fills are backgrounds,
      which a browser drops from print unless told to keep them (review UX-3) */
   .ts{color:#333}
   .ovshown.filtered{color:#8a3a00}
-  .ovsvg .ba{fill:#0b6f67}.ka{background:#0b6f67}
-  .ovsvg .bp{fill:rgba(31,58,104,.14);stroke:#1F3A68}.kp{background:rgba(31,58,104,.14);border-color:#1F3A68}
   main.ov .k,main.ov .stc,.ovsvg,.donut{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cui{position:static}
   /* a column the window's height is a page's height on paper: the Summary printed a blank second page */
@@ -1055,7 +1061,7 @@ table.pubdocs thead th:nth-last-child(-n+2){text-align:center}
 .chmvs{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 10px}
 .chmv{background:var(--cell);border:1px solid var(--sline);border-radius:6px;padding:5px 12px;min-width:120px}
 .chmv span{display:block;font-size:12px;color:var(--smut)}.chmv b{font-size:17px}.chmv.bad b{color:var(--wine)}
-.mv-l{fill:#b4601f;background:#b4601f}.mv-e{fill:#5f8fc4;background:#5f8fc4}
+.mv-l{fill:#b4601f;background:#b4601f}.mv-e{fill:var(--spot);background:var(--spot)}
 .chmvt caption,.chgoalt caption{text-align:left;font-weight:700;color:var(--sink);padding:0 0 3px;font-size:12px}
 .chsvg .gl-bg{fill:var(--cell);stroke:var(--sline)}.chsvg .glmark{stroke:var(--sink);stroke-width:3}
 .chsvg .glsay{font-weight:700}.chsvg .glsay.short{fill:var(--wine)}.chsvg .glsay.ok{fill:#0b6b2e}
@@ -1280,7 +1286,7 @@ table.olli tr.antot th,table.olli tr.antot td{font-weight:700;border-top:2px sol
 .answ{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid var(--sink);vertical-align:-1px}
 .an-ontime{fill:var(--green);background:var(--green)}.an-early{fill:#5fb8a8;background:#5fb8a8}.an-late{fill:var(--yellow);background:var(--yellow)}
 .an-late3{fill:var(--red);background:var(--red)}.an-nodate{fill:#9aa6b4;background:#9aa6b4}.an-open{fill:#46505e;background:#46505e}
-.an-nextfy{fill:var(--steal);background:var(--steal)}.an-later{fill:#c3d4e6;background:#c3d4e6}.an-dropped{fill:#fff;background:#fff}
+.an-nextfy{fill:var(--spot);background:var(--spot)}.an-later{fill:#c3d4e6;background:#c3d4e6}.an-dropped{fill:#fff;background:#fff}
 .ansvg .anb{stroke:var(--sink);stroke-width:.5}
 @media (max-width:900px){.anrow{flex-wrap:wrap}.anrow > *{flex:1 1 100% !important}}
 @media print{
